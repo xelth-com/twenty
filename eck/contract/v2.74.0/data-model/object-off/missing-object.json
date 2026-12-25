@@ -1,0 +1,43 @@
+{
+  "case": "missing-object",
+  "caller": "admin (Admin)",
+  "title": "an object that does not exist",
+  "effect": {
+    "nothing": true
+  },
+  "names": {},
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 12,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "00000000-0000-4000-8000-000000000001",
+      "updatePayload": {
+        "icon": "IconX"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Object to update not found",
+          "extensions": {
+            "subCode": "OBJECT_METADATA_NOT_FOUND",
+            "userFriendlyMessage": "Object not found.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

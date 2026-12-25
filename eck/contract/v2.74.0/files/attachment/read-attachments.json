@@ -1,0 +1,113 @@
+{
+  "case": "attachment/read-attachments",
+  "title": "The files tab of the person",
+  "steps": [
+    {
+      "step": "list",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindManyAttachments",
+          "query": "query FindManyAttachments($filter: AttachmentFilterInput, $orderBy: [AttachmentOrderByInput], $limit: Int) { attachments(filter: $filter, orderBy: $orderBy, first: $limit) { edges { node { id name fileCategory file { fileId label extension url } fullPath deletedAt targetPersonId createdBy { source name } } } totalCount } }",
+          "variables": {
+            "filter": {
+              "targetPersonId": {
+                "eq": "c202014f-5e4b-4641-aecf-d8f58855014b"
+              }
+            },
+            "orderBy": [
+              {
+                "createdAt": "DescNullsFirst"
+              }
+            ],
+            "limit": 60
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "attachments": {
+              "edges": [
+                {
+                  "node": {
+                    "id": "f135bbdc-2a0b-4daf-ba77-c43921e8b709",
+                    "name": "eck-files picture.png",
+                    "fileCategory": "OTHER",
+                    "file": [
+                      {
+                        "label": "eck picture (1).png",
+                        "fileId": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+                        "extension": ".png",
+                        "url": "http://localhost:3700/file/files-field/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f?token=<redacted:jwt:444 characters>"
+                      }
+                    ],
+                    "fullPath": "",
+                    "deletedAt": null,
+                    "targetPersonId": "c202014f-5e4b-4641-aecf-d8f58855014b",
+                    "createdBy": {
+                      "source": "MANUAL",
+                      "name": "Jane Austen"
+                    }
+                  }
+                }
+              ],
+              "totalCount": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "read the address of the list",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/png",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1692,
+          "sha256": "2efba1f8ffeef65b4410b0c031053ea0d3e0b1f83013b88d4d8f618e1c7a8421",
+          "isTheUploadedFile": true
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c202014f-5e4b-4641-aecf-d8f58855014b": "the person \"attached to\"",
+    "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f": "the file one",
+    "f135bbdc-2a0b-4daf-ba77-c43921e8b709": "the attachment \"attachment\""
+  }
+}

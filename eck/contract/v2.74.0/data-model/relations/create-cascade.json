@@ -1,0 +1,489 @@
+{
+  "case": "create-cascade",
+  "caller": "admin (Admin)",
+  "title": "with a cascade on delete",
+  "effect": {
+    "created": [
+      {
+        "kind": "field",
+        "name": "eckDmCarrier.ownedParcels",
+        "row": {
+          "id": "01a2ab62-15a5-749b-9c25-5f56f555c031",
+          "universalIdentifier": "488f4c44-8cfe-46f4-b0bc-569b818d5ac9",
+          "type": "RELATION",
+          "name": "ownedParcels",
+          "label": "Owned parcels",
+          "description": "EckDmCarriers Eck Dm Parcel",
+          "icon": "IconListNumbers",
+          "isActive": true,
+          "isSystem": false,
+          "isUIEditable": true,
+          "isSystemSideEffect": false,
+          "isNullable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isAuditLogged": true,
+          "disabledFieldPermissionActions": null,
+          "createdAt": "2026-12-25T04:07:41.407Z",
+          "updatedAt": "2026-12-25T04:07:41.407Z",
+          "defaultValue": null,
+          "options": null,
+          "settings": {
+            "relationType": "ONE_TO_MANY"
+          },
+          "formula": null,
+          "isLabelSyncedWithName": false,
+          "morphId": null,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "relation": {
+            "type": "ONE_TO_MANY",
+            "source": "eckDmCarrier.ownedParcels",
+            "target": "eckDmParcel.ownerCarrier",
+            "targetFieldId": "01a2ab62-15a5-749b-9c25-59c47fe4c78a"
+          },
+          "morphRelations": null
+        }
+      },
+      {
+        "kind": "field",
+        "name": "eckDmParcel.ownerCarrier",
+        "row": {
+          "id": "01a2ab62-15a5-749b-9c25-59c47fe4c78a",
+          "universalIdentifier": "c7319c11-2773-45ca-b998-d81d0f68f158",
+          "type": "RELATION",
+          "name": "ownerCarrier",
+          "label": "Owner carrier",
+          "description": "EckDmParcels tied to the Eck Dm Carrier",
+          "icon": "IconUsers",
+          "isActive": true,
+          "isSystem": false,
+          "isUIEditable": true,
+          "isSystemSideEffect": false,
+          "isNullable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isAuditLogged": true,
+          "disabledFieldPermissionActions": null,
+          "createdAt": "2026-12-25T04:07:41.407Z",
+          "updatedAt": "2026-12-25T04:07:41.407Z",
+          "defaultValue": null,
+          "options": null,
+          "settings": {
+            "onDelete": "SET_NULL",
+            "relationType": "MANY_TO_ONE",
+            "joinColumnName": "ownerCarrierId"
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "morphId": null,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "relation": {
+            "type": "MANY_TO_ONE",
+            "source": "eckDmParcel.ownerCarrier",
+            "target": "eckDmCarrier.ownedParcels",
+            "targetFieldId": "01a2ab62-15a5-749b-9c25-5f56f555c031"
+          },
+          "morphRelations": null
+        }
+      },
+      {
+        "kind": "index",
+        "name": "index eckDmParcel[ownerCarrier]",
+        "row": {
+          "id": "01a2ab62-15a5-749b-9c25-685883113b72",
+          "createdAt": "2026-12-25T04:07:41.407Z",
+          "updatedAt": "2026-12-25T04:07:41.407Z",
+          "name": "IDX_f1d701a4dc154c6d2223d39f971",
+          "indexWhereClause": null,
+          "indexType": "BTREE",
+          "isUnique": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": true
+        }
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[ownerCarrier] part 0",
+        "row": {
+          "id": "01a2ab62-1dcb-747c-83b5-4f1daeba0432",
+          "fieldMetadataId": "01a2ab62-15a5-749b-9c25-59c47fe4c78a",
+          "subFieldName": null,
+          "createdAt": "2026-12-25T04:07:43.819Z",
+          "updatedAt": "2026-12-25T04:07:43.819Z",
+          "order": 0
+        }
+      },
+      {
+        "kind": "pageLayoutWidget",
+        "name": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+        "row": {
+          "id": "01a2ab62-15a5-749b-9c25-7d3c3d2a8667",
+          "universalIdentifier": "880d1210-17a7-5305-b6d8-a378cbd15224",
+          "isSystemSideEffect": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "pageLayoutTabId": "01a2ab5f-7cad-727c-aab3-3fba7a4334dc",
+          "title": "",
+          "type": "FORM_FIELD",
+          "objectMetadataId": "01a2ab5f-7b1a-717a-bdc5-fb85e79a2f5d",
+          "gridPosition": {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 12
+          },
+          "position": {
+            "__typename": "PageLayoutWidgetVerticalListPosition",
+            "layoutMode": "VERTICAL_LIST",
+            "index": 6,
+            "heightBehavior": null
+          },
+          "configuration": {
+            "__typename": "FormFieldConfiguration",
+            "configurationType": "FORM_FIELD",
+            "fieldMetadataId": "01a2ab62-15a5-749b-9c25-59c47fe4c78a"
+          },
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "createdAt": "2026-12-25T04:07:41.412Z",
+          "updatedAt": "2026-12-25T04:07:41.412Z",
+          "isActive": true,
+          "deletedAt": null,
+          "isOverridden": false,
+          "applicationName": "Custom",
+          "applicationGrantedIframeMediaPermissions": []
+        }
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmCarrier.ownedParcels in view \"All Eck Dm Carriers\" TABLE of eckDmCarrier",
+        "row": {
+          "id": "01a2ab62-15a5-749b-9c25-74851f875e25",
+          "universalIdentifier": "cf3f5c91-92b1-5882-a9aa-38be49a3150c",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": true,
+          "isCanonical": true,
+          "fieldMetadataId": "01a2ab62-15a5-749b-9c25-5f56f555c031",
+          "isVisible": true,
+          "size": 180,
+          "position": 7,
+          "aggregateOperation": null,
+          "viewId": "01a2ab60-0a30-74fd-a544-52cd32345f60",
+          "viewFieldGroupId": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "label": null,
+          "conditionalAvailability": null,
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "createdAt": "2026-12-25T04:07:41.412Z",
+          "updatedAt": "2026-12-25T04:07:41.412Z",
+          "isActive": true,
+          "isOverridden": false
+        }
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmCarrier.ownedParcels in view \"Eck Dm Carrier Record Page Fields\" FIELDS_WIDGET of eckDmCarrier",
+        "row": {
+          "id": "01a2ab62-15a5-749b-9c25-78bbbc623c0d",
+          "universalIdentifier": "8539c887-1d58-584f-bcc8-2943851688f1",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": true,
+          "isCanonical": true,
+          "fieldMetadataId": "01a2ab62-15a5-749b-9c25-5f56f555c031",
+          "isVisible": true,
+          "size": 180,
+          "position": 6,
+          "aggregateOperation": null,
+          "viewId": "01a2ab60-0a31-730a-832f-77c0685bf7f3",
+          "viewFieldGroupId": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "label": null,
+          "conditionalAvailability": null,
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "createdAt": "2026-12-25T04:07:41.413Z",
+          "updatedAt": "2026-12-25T04:07:41.413Z",
+          "isActive": true,
+          "isOverridden": false
+        }
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmParcel.ownerCarrier in view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+        "row": {
+          "id": "01a2ab62-15a5-749b-9c25-6f63b4a8bf99",
+          "universalIdentifier": "d1f45874-8b9e-5fd9-82ed-1dea1349b1e2",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": true,
+          "isCanonical": true,
+          "fieldMetadataId": "01a2ab62-15a5-749b-9c25-59c47fe4c78a",
+          "isVisible": true,
+          "size": 180,
+          "position": 12,
+          "aggregateOperation": null,
+          "viewId": "01a2ab5f-7b21-7687-aa95-eb42caf2dc98",
+          "viewFieldGroupId": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "label": null,
+          "conditionalAvailability": null,
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "createdAt": "2026-12-25T04:07:41.411Z",
+          "updatedAt": "2026-12-25T04:07:41.411Z",
+          "isActive": true,
+          "isOverridden": false
+        }
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmParcel.ownerCarrier in view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel",
+        "row": {
+          "id": "01a2ab62-15a5-749b-9c25-73bbde422f77",
+          "universalIdentifier": "530ec8ce-d4d8-5d9c-b3d6-5839e0f82533",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": true,
+          "isCanonical": true,
+          "fieldMetadataId": "01a2ab62-15a5-749b-9c25-59c47fe4c78a",
+          "isVisible": true,
+          "size": 180,
+          "position": 10,
+          "aggregateOperation": null,
+          "viewId": "01a2ab5f-7b22-71df-a5e8-a077c6c8565f",
+          "viewFieldGroupId": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "label": null,
+          "conditionalAvailability": null,
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "createdAt": "2026-12-25T04:07:41.412Z",
+          "updatedAt": "2026-12-25T04:07:41.412Z",
+          "isActive": true,
+          "isOverridden": false
+        }
+      }
+    ],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption",
+      "fieldPermission",
+      "index",
+      "objectMetadata",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "rowLevelPermissionPredicate",
+      "searchFieldMetadata",
+      "view",
+      "viewField",
+      "viewFieldGroup",
+      "viewFilter",
+      "viewSort"
+    ],
+    "events": [
+      {
+        "type": "CREATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2ab62-15a5-749b-9c25-5f56f555c031",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 30
+      },
+      {
+        "type": "CREATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2ab62-15a5-749b-9c25-59c47fe4c78a",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 30
+      },
+      {
+        "type": "CREATED",
+        "metadataName": "index",
+        "recordId": "01a2ab62-15a5-749b-9c25-685883113b72",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 12
+      },
+      {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ab62-15a5-749b-9c25-7d3c3d2a8667",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 18
+      },
+      {
+        "type": "CREATED",
+        "metadataName": "viewField",
+        "recordId": "01a2ab62-15a5-749b-9c25-74851f875e25",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 22
+      },
+      {
+        "type": "CREATED",
+        "metadataName": "viewField",
+        "recordId": "01a2ab62-15a5-749b-9c25-78bbbc623c0d",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 22
+      },
+      {
+        "type": "CREATED",
+        "metadataName": "viewField",
+        "recordId": "01a2ab62-15a5-749b-9c25-6f63b4a8bf99",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 22
+      },
+      {
+        "type": "CREATED",
+        "metadataName": "viewField",
+        "recordId": "01a2ab62-15a5-749b-9c25-73bbde422f77",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 22
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "index": true,
+      "pageLayoutWidget": true,
+      "viewField": true
+    }
+  },
+  "names": {
+    "01a2ab5f-7b1a-717a-bdc5-fb85e79a2f5d": "eckDmParcel",
+    "01a2ab60-0a2c-7131-9d44-f7595011172f": "eckDmCarrier",
+    "01a2ab62-15a5-749b-9c25-59c47fe4c78a": "eckDmParcel.ownerCarrier",
+    "01a2ab62-15a5-749b-9c25-5f56f555c031": "eckDmCarrier.ownedParcels",
+    "01a2ab62-15a5-749b-9c25-685883113b72": "index eckDmParcel[ownerCarrier]",
+    "01a2ab62-1dcb-747c-83b5-4f1daeba0432": "index eckDmParcel[ownerCarrier] part 0",
+    "01a2ab62-15a5-749b-9c25-7d3c3d2a8667": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+    "01a2ab5f-7cad-727c-aab3-3fba7a4334dc": "tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+    "01a2ab62-15a5-749b-9c25-74851f875e25": "viewField eckDmCarrier.ownedParcels in view \"All Eck Dm Carriers\" TABLE of eckDmCarrier",
+    "01a2ab60-0a30-74fd-a544-52cd32345f60": "view \"All Eck Dm Carriers\" TABLE of eckDmCarrier",
+    "01a2ab62-15a5-749b-9c25-78bbbc623c0d": "viewField eckDmCarrier.ownedParcels in view \"Eck Dm Carrier Record Page Fields\" FIELDS_WIDGET of eckDmCarrier",
+    "01a2ab60-0a31-730a-832f-77c0685bf7f3": "view \"Eck Dm Carrier Record Page Fields\" FIELDS_WIDGET of eckDmCarrier",
+    "01a2ab62-15a5-749b-9c25-6f63b4a8bf99": "viewField eckDmParcel.ownerCarrier in view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+    "01a2ab5f-7b21-7687-aa95-eb42caf2dc98": "view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+    "01a2ab62-15a5-749b-9c25-73bbde422f77": "viewField eckDmParcel.ownerCarrier in view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel",
+    "01a2ab5f-7b22-71df-a5e8-a077c6c8565f": "view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 8792,
+    "lastEventAfterAnswerMs": 9,
+    "frames": [
+      "index: CREATED",
+      "fieldMetadata: CREATED CREATED",
+      "pageLayoutWidget: CREATED",
+      "viewField: CREATED CREATED CREATED CREATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconUsers",
+          "label": "Owner carrier",
+          "name": "ownerCarrier",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab5f-7b1a-717a-bdc5-fb85e79a2f5d",
+          "type": "RELATION",
+          "relationCreationPayload": {
+            "type": "MANY_TO_ONE",
+            "targetObjectMetadataId": "01a2ab60-0a2c-7131-9d44-f7595011172f",
+            "targetFieldLabel": "Owned parcels",
+            "targetFieldIcon": "IconListNumbers"
+          },
+          "settings": {
+            "relationType": "MANY_TO_ONE",
+            "onDelete": "CASCADE",
+            "joinColumnName": "ownerCarrierId"
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createOneField": {
+          "id": "01a2ab62-15a5-749b-9c25-59c47fe4c78a",
+          "type": "RELATION",
+          "name": "ownerCarrier",
+          "label": "Owner carrier",
+          "description": "EckDmParcels tied to the Eck Dm Carrier",
+          "icon": "IconUsers",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T04:07:41.407Z",
+          "updatedAt": "2026-12-25T04:07:41.407Z",
+          "settings": {
+            "onDelete": "SET_NULL",
+            "relationType": "MANY_TO_ONE",
+            "joinColumnName": "ownerCarrierId"
+          },
+          "formula": null,
+          "defaultValue": null,
+          "options": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2ab5f-7b1a-717a-bdc5-fb85e79a2f5d",
+            "__typename": "Object"
+          },
+          "relation": {
+            "type": "MANY_TO_ONE",
+            "sourceObjectMetadata": {
+              "id": "01a2ab5f-7b1a-717a-bdc5-fb85e79a2f5d",
+              "nameSingular": "eckDmParcel",
+              "namePlural": "eckDmParcels",
+              "__typename": "Object"
+            },
+            "targetObjectMetadata": {
+              "id": "01a2ab60-0a2c-7131-9d44-f7595011172f",
+              "nameSingular": "eckDmCarrier",
+              "namePlural": "eckDmCarriers",
+              "__typename": "Object"
+            },
+            "sourceFieldMetadata": {
+              "id": "01a2ab62-15a5-749b-9c25-59c47fe4c78a",
+              "name": "ownerCarrier",
+              "__typename": "Field"
+            },
+            "targetFieldMetadata": {
+              "id": "01a2ab62-15a5-749b-9c25-5f56f555c031",
+              "name": "ownedParcels",
+              "__typename": "Field"
+            },
+            "__typename": "Relation"
+          },
+          "morphRelations": null,
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

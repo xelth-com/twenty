@@ -1,0 +1,74 @@
+{
+  "case": "serve/other-workspace",
+  "title": "A second workspace",
+  "steps": [
+    {
+      "step": "its file with a token of ours",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/f11e0000-0001-4a7c-8001-3b8e64585fc1?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "workspaces the admin may enter",
+      "observed": [
+        {
+          "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "displayName": "Apple",
+          "hasLoginToken": true
+        },
+        {
+          "id": "3b8e6458-5fc1-4e63-8563-008ccddaa6db",
+          "displayName": "YCombinator",
+          "hasLoginToken": true
+        }
+      ]
+    },
+    {
+      "step": "entering YCombinator from http://localhost:3700",
+      "observed": "Token is not valid for this workspace"
+    },
+    {
+      "step": "entering YCombinator from http://yc.localhost:3700",
+      "observed": "Token is not valid for this workspace"
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "12120cd3-e1ac-4c70-8bed-35c90940fd45",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "3b8e6458-5fc1-4e63-8563-008ccddaa6db": "the workspace YCombinator",
+    "12120cd3-e1ac-4c70-8bed-35c90940fd45": "the file served",
+    "f11e0000-0001-4a7c-8001-3b8e64585fc1": "a file of YCombinator"
+  }
+}

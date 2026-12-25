@@ -1,0 +1,28 @@
+{
+  "case": "renamed-old-name",
+  "caller": "admin (Admin)",
+  "title": "and under the old one",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmParcels(first: 1) { edges { node { remark } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "remark": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "case": "settings-number",
+  "caller": "admin (Admin)",
+  "title": "decimals and form of a number",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.weight",
+        "id": "01a2abb0-6ca4-7279-a148-f044b9ddb5ae",
+        "changes": {
+          "updatedAt": {
+            "before": "2026-12-25T05:33:15.361Z",
+            "after": "2026-12-25T05:34:26.797Z"
+          },
+          "settings": {
+            "before": {
+              "type": "number",
+              "decimals": 0
+            },
+            "after": {
+              "type": "percentage",
+              "decimals": 2
+            }
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abb0-6ca4-7279-a148-f044b9ddb5ae",
+        "updatedFields": [
+          "settings"
+        ],
+        "diff": {
+          "settings": {
+            "before": {
+              "type": "number",
+              "decimals": 0
+            },
+            "after": {
+              "decimals": 2,
+              "type": "percentage"
+            }
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2abb0-6ca4-7279-a148-f044b9ddb5ae": "eckDmParcel.weight",
+    "01a2abaf-ab91-722c-be2b-32a8c9177917": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 3988,
+    "lastEventAfterAnswerMs": 4,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb0-6ca4-7279-a148-f044b9ddb5ae",
+      "updatePayload": {
+        "settings": {
+          "decimals": 2,
+          "type": "percentage"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abb0-6ca4-7279-a148-f044b9ddb5ae",
+          "type": "NUMBER",
+          "name": "weight",
+          "label": "Weight",
+          "description": "",
+          "icon": "IconNumbers",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:33:15.361Z",
+          "updatedAt": "2026-12-25T05:34:26.797Z",
+          "settings": {
+            "type": "percentage",
+            "decimals": 2
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abaf-ab91-722c-be2b-32a8c9177917",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

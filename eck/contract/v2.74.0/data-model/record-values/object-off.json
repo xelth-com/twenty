@@ -1,0 +1,138 @@
+{
+  "case": "object-off",
+  "caller": "admin (Admin)",
+  "title": "the object deactivated",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "commandMenuItem",
+        "name": "commandMenuItem NAVIGATION \"Eck Dm Packets\" to eckDmPacket",
+        "id": "01a2abe6-f5e9-730c-bef4-ac27c3821dc6",
+        "changes": {
+          "isActive": {
+            "before": true,
+            "after": false
+          },
+          "updatedAt": {
+            "before": "2026-12-25T06:34:44.478Z",
+            "after": "2026-12-25T06:35:10.979Z"
+          }
+        }
+      },
+      {
+        "kind": "object",
+        "name": "eckDmPacket",
+        "id": "01a2abe6-f2ec-70c1-bb40-333b207da851",
+        "changes": {
+          "isActive": {
+            "before": true,
+            "after": false
+          },
+          "updatedAt": {
+            "before": "2026-12-25T06:34:44.478Z",
+            "after": "2026-12-25T06:35:10.979Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "commandMenuItem",
+      "navigationMenuItem",
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "01a2abe6-f5e9-730c-bef4-ac27c3821dc6",
+        "updatedFields": [
+          "isActive"
+        ],
+        "diff": {
+          "isActive": {
+            "before": true,
+            "after": false
+          }
+        },
+        "before": 29,
+        "after": 29
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "objectMetadata",
+        "recordId": "01a2abe6-f2ec-70c1-bb40-333b207da851",
+        "updatedFields": [
+          "isActive"
+        ],
+        "diff": {
+          "isActive": {
+            "before": true,
+            "after": false
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "commandMenuItem": true,
+      "objectMetadata": true
+    }
+  },
+  "names": {
+    "01a2abe6-f2ec-70c1-bb40-333b207da851": "eckDmPacket",
+    "01a2abe6-f5e8-737f-9453-41aab91ca18f": "eckDmPacket.name",
+    "01a2abe6-f5e9-730c-bef4-ac27c3821dc6": "commandMenuItem NAVIGATION \"Eck Dm Packets\" to eckDmPacket"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 9212,
+    "lastEventAfterAnswerMs": 8,
+    "frames": [
+      "objectMetadata: UPDATED",
+      "commandMenuItem: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abe6-f2ec-70c1-bb40-333b207da851",
+      "updatePayload": {
+        "isActive": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneObject": {
+          "id": "01a2abe6-f2ec-70c1-bb40-333b207da851",
+          "nameSingular": "eckDmPacket",
+          "namePlural": "eckDmPackets",
+          "labelSingular": "Eck Dm Packet",
+          "labelPlural": "Eck Dm Packets",
+          "description": "",
+          "icon": "IconListNumbers",
+          "color": "gray",
+          "isActive": false,
+          "isSearchable": true,
+          "openRecordIn": "USER_CHOICE",
+          "createdAt": "2026-12-25T06:32:49.132Z",
+          "updatedAt": "2026-12-25T06:35:10.979Z",
+          "labelIdentifierFieldMetadataId": "01a2abe6-f5e8-737f-9453-41aab91ca18f",
+          "imageIdentifierFieldMetadataId": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "__typename": "Object"
+        }
+      }
+    }
+  }
+}

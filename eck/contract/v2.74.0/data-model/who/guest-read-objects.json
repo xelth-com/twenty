@@ -1,0 +1,34 @@
+{
+  "case": "guest-read-objects",
+  "caller": "guest (Guest)",
+  "title": "the objects",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {
+    "01a2abea-04a5-7678-abab-0fe9941e3bb9": "eckDmParcel"
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "ObjectMetadataItems",
+    "document": "documents.json: ObjectMetadataItems",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "objects": {
+          "edges": [
+            {
+              "node": {
+                "id": "01a2abea-04a5-7678-abab-0fe9941e3bb9",
+                "nameSingular": "eckDmParcel"
+              }
+            }
+          ],
+          "howMany": 49
+        }
+      }
+    }
+  }
+}

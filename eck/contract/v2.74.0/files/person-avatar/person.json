@@ -1,0 +1,41 @@
+{
+  "case": "person-avatar/person",
+  "title": "A person without a picture",
+  "steps": [
+    {
+      "step": "with a picture",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOnePerson",
+          "query": "mutation CreateOnePerson($input: PersonCreateInput!) { createPerson(data: $input) { id deletedAt avatarFile { fileId label extension url } } }",
+          "variables": {
+            "input": {
+              "name": {
+                "firstName": "eck-files with a picture",
+                "lastName": "Person"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createPerson": {
+              "id": "0330174b-9189-4a46-aef0-3da0fd36bb2a",
+              "deletedAt": null,
+              "avatarFile": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "names": {
+    "0330174b-9189-4a46-aef0-3da0fd36bb2a": "the person \"with a picture\""
+  }
+}

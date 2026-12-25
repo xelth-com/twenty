@@ -1,0 +1,28 @@
+{
+  "case": "turn-round-records",
+  "caller": "admin (Admin)",
+  "title": "the record API after",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmParcels(first: 5) { edges { node { name secondCarrier { edges { node { name } } } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": null
+      },
+      "errors": [
+        {
+          "message": "Data validation error.",
+          "extensions": {
+            "code": "INTERNAL_SERVER_ERROR"
+          }
+        }
+      ]
+    }
+  }
+}

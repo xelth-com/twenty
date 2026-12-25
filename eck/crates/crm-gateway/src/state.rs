@@ -49,8 +49,10 @@ use crate::config::Unserved;
 use crate::native::refusal;
 use crate::release::contract_text;
 use crate::stream::Streams;
+use crate::surface::Decisions;
 
-pub use write::{Callers, ViewCaller, MAX_ATTEMPTS};
+pub(crate) use write::view_mutation;
+pub use write::{Callers, ViewCaller, MAX_ATTEMPTS, VIEW_WRITE_CONDITION};
 
 /// The schema snapshot and the data file the gateway is built with: fixed by the reference it
 /// serves (the release of `eck/REFERENCE_VERSION`), so they are in the binary.
@@ -377,6 +379,7 @@ impl StateServing {
     pub async fn note_unreadable(&self, what: &str, upstream: Upstream) -> StateVerdict {
         self.forward_marked(
             format!("a /metadata request that is {what} may change workspace state"),
+            "",
             upstream,
         )
         .await
@@ -384,12 +387,17 @@ impl StateServing {
 
     /// A request that may change workspace state goes to the reference: the state is marked stale first, then it is
     /// forwarded. With **no reference configured** it is refused by name before any write: a reference that does not exist
-    /// cannot have changed, and the stored state is the truth.
-    async fn forward_marked(&self, reason: String, upstream: Upstream) -> StateVerdict {
+    /// cannot have changed, and the stored state is the truth. `decided` is what the refusal adds (`surface`).
+    async fn forward_marked(
+        &self,
+        reason: String,
+        decided: &str,
+        upstream: Upstream,
+    ) -> StateVerdict {
         match upstream {
             Upstream::None => {
                 let why = format!(
-                    "{reason}; it would be forwarded, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set): nothing is marked"
+                    "{reason}; it would be forwarded, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set): nothing is marked{decided}"
                 );
                 info!(%why, "refused: no upstream");
                 StateVerdict::Refused(refusal(&why))
@@ -517,6 +525,7 @@ impl StateServing {
                     Some(names) => {
                         self.forward_marked(
                             format!("a forwarded /metadata mutation: {}", names.join(",")),
+                            &Decisions::embedded().explain("/metadata", OpKind::Mutation, &names),
                             upstream,
                         )
                         .await
@@ -525,6 +534,7 @@ impl StateServing {
                         self.forward_marked(
                             "a forwarded /metadata mutation whose root fields could not be told"
                                 .into(),
+                            "",
                             upstream,
                         )
                         .await
@@ -655,6 +665,9 @@ impl StateServing {
     }
 }
 
+/// What of a read of the menu is not served.
+pub(crate) const MENU_READ_CONDITION: &str = "not when `targetRecordIdentifier` is asked of an item that points at a calendar event, an inbox thread or a record with a stored picture";
+
 /// What a state read asks of the navigation menu.
 struct Menu {
     listed: bool,
@@ -723,7 +736,7 @@ pub enum Upstream {
 /// fragment is the reference's validation error and contributes nothing), an inline fragment too, whatever its type
 /// condition or directives - a view mutation hidden under either is still a view mutation. No schema is needed, and the walk
 /// is iterative (no depth to exhaust).
-fn root_field_names(op: &Operation<'_>) -> Vec<String> {
+pub(crate) fn root_field_names(op: &Operation<'_>) -> Vec<String> {
     resolved_roots(op.selection, &op.fragments)
 }
 

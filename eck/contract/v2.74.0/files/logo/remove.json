@@ -1,0 +1,118 @@
+{
+  "case": "logo/remove",
+  "title": "The logo is taken away",
+  "steps": [
+    {
+      "step": "set null",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "UpdateWorkspace",
+          "query": "mutation UpdateWorkspace($input: UpdateWorkspaceInput!) { updateWorkspace(data: $input) { id logo } }",
+          "variables": {
+            "input": {
+              "logo": null
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updateWorkspace": {
+              "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+              "logo": ""
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the old address",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/core-picture/64bf3317-6226-4487-98f6-ab6f12903a71?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": [
+        {
+          "id": "64bf3317-6226-4487-98f6-ab6f12903a71",
+          "path": "core-picture/64bf3317-6226-4487-98f6-ab6f12903a71.png"
+        }
+      ]
+    },
+    "storage": {
+      "added": [],
+      "removed": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/64bf3317-6226-4487-98f6-ab6f12903a71.png (1691 bytes)"
+      ]
+    },
+    "stored": {
+      "workspace": {
+        "before": [
+          {
+            "logo": "https://twentyhq.github.io/placeholder-images/workspaces/apple-logo.png",
+            "logoFileId": "64bf3317-6226-4487-98f6-ab6f12903a71"
+          }
+        ],
+        "after": [
+          {
+            "logo": null,
+            "logoFileId": null
+          }
+        ]
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 8
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "64bf3317-6226-4487-98f6-ab6f12903a71",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "64bf3317-6226-4487-98f6-ab6f12903a71": "the file second logo"
+  }
+}

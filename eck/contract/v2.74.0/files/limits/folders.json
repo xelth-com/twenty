@@ -1,0 +1,337 @@
+{
+  "case": "limits/folders",
+  "title": "Folders a browser may not name",
+  "steps": [
+    {
+      "step": "RecordExport: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "RecordExport"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Direct upload is not supported for file folder record-export",
+              "extensions": {
+                "subCode": "BAD_REQUEST",
+                "userFriendlyMessage": "Direct upload is not supported for this file type.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "BuiltLogicFunction: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "BuiltLogicFunction"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Direct upload is not supported for file folder built-logic-function",
+              "extensions": {
+                "subCode": "BAD_REQUEST",
+                "userFriendlyMessage": "Direct upload is not supported for this file type.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "BuiltFrontComponent: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "BuiltFrontComponent"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Direct upload is not supported for file folder built-front-component",
+              "extensions": {
+                "subCode": "BAD_REQUEST",
+                "userFriendlyMessage": "Direct upload is not supported for this file type.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "PublicAsset: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "PublicAsset"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Direct upload is not supported for file folder public-asset",
+              "extensions": {
+                "subCode": "BAD_REQUEST",
+                "userFriendlyMessage": "Direct upload is not supported for this file type.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "Source: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "Source"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Direct upload is not supported for file folder source",
+              "extensions": {
+                "subCode": "BAD_REQUEST",
+                "userFriendlyMessage": "Direct upload is not supported for this file type.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "Dependencies: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "Dependencies"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Direct upload is not supported for file folder dependencies",
+              "extensions": {
+                "subCode": "BAD_REQUEST",
+                "userFriendlyMessage": "Direct upload is not supported for this file type.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "GeneratedSdkClient: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "GeneratedSdkClient"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Direct upload is not supported for file folder generated-sdk-client",
+              "extensions": {
+                "subCode": "BAD_REQUEST",
+                "userFriendlyMessage": "Direct upload is not supported for this file type.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "Dpa: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "Dpa"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Direct upload is not supported for file folder dpa",
+              "extensions": {
+                "subCode": "BAD_REQUEST",
+                "userFriendlyMessage": "Direct upload is not supported for this file type.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "WorkspaceDataExport: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "WorkspaceDataExport"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Direct upload is not supported for file folder workspace-data-export",
+              "extensions": {
+                "subCode": "BAD_REQUEST",
+                "userFriendlyMessage": "Direct upload is not supported for this file type.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "files-field: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "files-field"
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "errors": [
+            {
+              "message": "Value \"files-field\" does not exist in \"FileFolder\" enum. Did you mean the enum value \"FilesField\"?",
+              "extensions": {
+                "http": {
+                  "status": 400
+                },
+                "code": "BAD_USER_INPUT",
+                "userFriendlyMessage": "An error occurred."
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

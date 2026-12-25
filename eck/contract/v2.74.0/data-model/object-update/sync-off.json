@@ -1,0 +1,102 @@
+{
+  "case": "sync-off",
+  "caller": "admin (Admin)",
+  "title": "names no longer follow the labels",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "object",
+        "name": "eckDmPacket",
+        "id": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+        "changes": {
+          "updatedAt": {
+            "before": "2026-12-25T04:36:47.290Z",
+            "after": "2026-12-25T04:37:18.953Z"
+          },
+          "isLabelSyncedWithName": {
+            "before": true,
+            "after": false
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "objectMetadata",
+        "recordId": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+        "updatedFields": [
+          "isLabelSyncedWithName"
+        ],
+        "diff": {
+          "isLabelSyncedWithName": {
+            "before": true,
+            "after": false
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "objectMetadata": true
+    }
+  },
+  "names": {
+    "01a2ab7b-80ad-713d-9dac-93512e9a61a8": "eckDmPacket",
+    "01a2ab7b-82de-71ff-bf5f-4834af610367": "eckDmPacket.name"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 13580,
+    "lastEventAfterAnswerMs": 23,
+    "frames": [
+      "objectMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+      "updatePayload": {
+        "isLabelSyncedWithName": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneObject": {
+          "id": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+          "nameSingular": "eckDmPacket",
+          "namePlural": "eckDmPackets",
+          "labelSingular": "Eck Dm Packet",
+          "labelPlural": "Eck Dm Packets",
+          "description": "Changed",
+          "icon": "IconTruck",
+          "color": "blue",
+          "isActive": true,
+          "isSearchable": true,
+          "openRecordIn": "USER_CHOICE",
+          "createdAt": "2026-12-25T04:35:27.533Z",
+          "updatedAt": "2026-12-25T04:37:18.953Z",
+          "labelIdentifierFieldMetadataId": "01a2ab7b-82de-71ff-bf5f-4834af610367",
+          "imageIdentifierFieldMetadataId": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "__typename": "Object"
+        }
+      }
+    }
+  }
+}

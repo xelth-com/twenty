@@ -1,0 +1,182 @@
+{
+  "case": "serve/signed-twice",
+  "title": "Two reads, two addresses",
+  "steps": [
+    {
+      "step": "first",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOneEckProbe",
+          "query": "query FindOneEckProbe($objectRecordId: UUID!) { eckProbe(filter: {id: {eq: $objectRecordId}}) { id name deletedAt fFiles { fileId label extension url } } }",
+          "variables": {
+            "objectRecordId": "57ca06d5-a0a5-41ea-9c23-1822d720ea76"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "eckProbe": {
+              "id": "57ca06d5-a0a5-41ea-9c23-1822d720ea76",
+              "name": "eck-files served",
+              "deletedAt": null,
+              "fFiles": [
+                {
+                  "label": "served.png",
+                  "fileId": "12120cd3-e1ac-4c70-8bed-35c90940fd45",
+                  "extension": ".png",
+                  "url": "http://localhost:3700/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=<redacted:jwt:444 characters>"
+                },
+                {
+                  "label": "other.txt",
+                  "fileId": "92cbe308-7f66-416a-bcac-b598755ac3c4",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/92cbe308-7f66-416a-bcac-b598755ac3c4?token=<redacted:jwt:444 characters>"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "second",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOneEckProbe",
+          "query": "query FindOneEckProbe($objectRecordId: UUID!) { eckProbe(filter: {id: {eq: $objectRecordId}}) { id name deletedAt fFiles { fileId label extension url } } }",
+          "variables": {
+            "objectRecordId": "57ca06d5-a0a5-41ea-9c23-1822d720ea76"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "eckProbe": {
+              "id": "57ca06d5-a0a5-41ea-9c23-1822d720ea76",
+              "name": "eck-files served",
+              "deletedAt": null,
+              "fFiles": [
+                {
+                  "label": "served.png",
+                  "fileId": "12120cd3-e1ac-4c70-8bed-35c90940fd45",
+                  "extension": ".png",
+                  "url": "http://localhost:3700/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=<redacted:jwt:444 characters>"
+                },
+                {
+                  "label": "other.txt",
+                  "fileId": "92cbe308-7f66-416a-bcac-b598755ac3c4",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/92cbe308-7f66-416a-bcac-b598755ac3c4?token=<redacted:jwt:444 characters>"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "as a member",
+      "as": "member (Member)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOneEckProbe",
+          "query": "query FindOneEckProbe($objectRecordId: UUID!) { eckProbe(filter: {id: {eq: $objectRecordId}}) { id name deletedAt fFiles { fileId label extension url } } }",
+          "variables": {
+            "objectRecordId": "57ca06d5-a0a5-41ea-9c23-1822d720ea76"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "eckProbe": {
+              "id": "57ca06d5-a0a5-41ea-9c23-1822d720ea76",
+              "name": "eck-files served",
+              "deletedAt": null,
+              "fFiles": [
+                {
+                  "label": "served.png",
+                  "fileId": "12120cd3-e1ac-4c70-8bed-35c90940fd45",
+                  "extension": ".png",
+                  "url": "http://localhost:3700/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=<redacted:jwt:444 characters>"
+                },
+                {
+                  "label": "other.txt",
+                  "fileId": "92cbe308-7f66-416a-bcac-b598755ac3c4",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/92cbe308-7f66-416a-bcac-b598755ac3c4?token=<redacted:jwt:444 characters>"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the two addresses are equal",
+      "observed": false
+    },
+    {
+      "step": "the address without its token is equal",
+      "observed": true
+    },
+    {
+      "step": "claims for the member",
+      "observed": {
+        "length": 444,
+        "alg": "ES256",
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "fileId": "12120cd3-e1ac-4c70-8bed-35c90940fd45",
+        "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "type": "FILE",
+        "livesSeconds": 86400,
+        "hasIssuedAt": true
+      }
+    },
+    {
+      "step": "two addresses of one answer have the same token",
+      "observed": false
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "12120cd3-e1ac-4c70-8bed-35c90940fd45",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "92cbe308-7f66-416a-bcac-b598755ac3c4",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "12120cd3-e1ac-4c70-8bed-35c90940fd45": "the file served",
+    "92cbe308-7f66-416a-bcac-b598755ac3c4": "the file other",
+    "57ca06d5-a0a5-41ea-9c23-1822d720ea76": "the eckProbe \"served\""
+  }
+}

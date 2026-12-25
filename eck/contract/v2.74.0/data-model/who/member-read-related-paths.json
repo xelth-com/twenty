@@ -1,0 +1,30 @@
+{
+  "case": "member-read-related-paths",
+  "caller": "member (Member)",
+  "title": "the related record paths",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {},
+  "request": {
+    "route": "/metadata",
+    "operationName": "FindManyRelatedRecordPaths",
+    "document": "documents.json: FindManyRelatedRecordPaths",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

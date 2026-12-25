@@ -1,0 +1,144 @@
+{
+  "case": "limits/fields",
+  "title": "The field a file is for",
+  "steps": [
+    {
+      "step": "no field: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "FilesField"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "fieldMetadataId or fieldMetadataUniversalIdentifier must be provided",
+              "extensions": {
+                "subCode": "BAD_REQUEST",
+                "userFriendlyMessage": "fieldMetadataId or fieldMetadataUniversalIdentifier must be provided",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "a text field: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Field 9ec55a37-8079-4123-8e50-c8dae84a4f37 of type TEXT does not hold files",
+              "extensions": {
+                "subCode": "BAD_REQUEST",
+                "userFriendlyMessage": "Files cannot be uploaded to this field.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "no such field: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Could not find any entity of type \"FieldMetadataEntity\" matching: {\n    \"select\": [\n        \"applicationId\",\n        \"universalIdentifier\",\n        \"type\"\n    ],\n    \"where\": {\n        \"workspaceId\": \"20202020-1c25-4d02-bf25-6aeccf7ea419\",\n        \"id\": \"00000000-0000-4000-8000-000000000001\"\n    }\n}",
+              "extensions": {
+                "code": "INTERNAL_SERVER_ERROR",
+                "userFriendlyMessage": "An error occurred."
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "no uuid: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "nothing"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "invalid input syntax for type uuid: \"nothing\"",
+              "extensions": {
+                "code": "INTERNAL_SERVER_ERROR",
+                "userFriendlyMessage": "An error occurred."
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    }
+  ],
+  "names": {
+    "ac7460f7-059f-4d96-b2b9-e062c60434b2": "the field eckProbe.fText",
+    "9ec55a37-8079-4123-8e50-c8dae84a4f37": "the universal identifier of the field eckProbe.fText",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple"
+  }
+}

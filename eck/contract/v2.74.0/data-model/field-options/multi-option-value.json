@@ -1,0 +1,235 @@
+{
+  "case": "multi-option-value",
+  "caller": "admin (Admin)",
+  "title": "an option’s value of a multi-select",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.marks",
+        "id": "01a2abb5-31cc-763c-88f4-6dc6b8d8c82c",
+        "changes": {
+          "updatedAt": {
+            "before": "2026-12-25T05:38:26.355Z",
+            "after": "2026-12-25T05:40:39.042Z"
+          },
+          "options": {
+            "before": [
+              {
+                "id": "b5844b62-83dd-4e3f-9231-7e381e39470a",
+                "value": "OPTION_1",
+                "label": "Option 1",
+                "position": 0,
+                "color": "green"
+              },
+              {
+                "id": "0edacd4c-8cc5-413f-8856-f7e300b6665a",
+                "value": "OPTION_2",
+                "label": "Option 2",
+                "position": 1,
+                "color": "turquoise"
+              },
+              {
+                "id": "ed79b7be-488c-4b28-bfd7-be649d004f55",
+                "value": "OPTION_3",
+                "label": "Option 3",
+                "position": 2,
+                "color": "sky"
+              }
+            ],
+            "after": [
+              {
+                "id": "b5844b62-83dd-4e3f-9231-7e381e39470a",
+                "value": "RENAMED",
+                "label": "Option 1",
+                "position": 0,
+                "color": "green"
+              },
+              {
+                "id": "0edacd4c-8cc5-413f-8856-f7e300b6665a",
+                "value": "OPTION_2",
+                "label": "Option 2",
+                "position": 1,
+                "color": "turquoise"
+              },
+              {
+                "id": "ed79b7be-488c-4b28-bfd7-be649d004f55",
+                "value": "OPTION_3",
+                "label": "Option 3",
+                "position": 2,
+                "color": "sky"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abb5-31cc-763c-88f4-6dc6b8d8c82c",
+        "updatedFields": [
+          "options"
+        ],
+        "diff": {
+          "options": {
+            "before": [
+              {
+                "id": "b5844b62-83dd-4e3f-9231-7e381e39470a",
+                "color": "green",
+                "label": "Option 1",
+                "value": "OPTION_1",
+                "position": 0
+              },
+              {
+                "id": "0edacd4c-8cc5-413f-8856-f7e300b6665a",
+                "color": "turquoise",
+                "label": "Option 2",
+                "value": "OPTION_2",
+                "position": 1
+              },
+              {
+                "id": "ed79b7be-488c-4b28-bfd7-be649d004f55",
+                "color": "sky",
+                "label": "Option 3",
+                "value": "OPTION_3",
+                "position": 2
+              }
+            ],
+            "after": [
+              {
+                "color": "green",
+                "id": "b5844b62-83dd-4e3f-9231-7e381e39470a",
+                "label": "Option 1",
+                "position": 0,
+                "value": "RENAMED"
+              },
+              {
+                "color": "turquoise",
+                "id": "0edacd4c-8cc5-413f-8856-f7e300b6665a",
+                "label": "Option 2",
+                "position": 1,
+                "value": "OPTION_2"
+              },
+              {
+                "color": "sky",
+                "id": "ed79b7be-488c-4b28-bfd7-be649d004f55",
+                "label": "Option 3",
+                "position": 2,
+                "value": "OPTION_3"
+              }
+            ]
+          }
+        },
+        "before": 29,
+        "after": 29
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadataOption",
+        "recordId": "01a2abb5-31cc-763c-88f4-742e54172195",
+        "updatedFields": [
+          "value"
+        ],
+        "diff": {
+          "value": {
+            "before": "OPTION_1",
+            "after": "RENAMED"
+          }
+        },
+        "before": 14,
+        "after": 14
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "fieldMetadataOption": true
+    }
+  },
+  "names": {
+    "01a2abb5-31cc-763c-88f4-6dc6b8d8c82c": "eckDmParcel.marks",
+    "01a2abb4-6fee-712c-be32-4c391d12d4e6": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 4759,
+    "lastEventAfterAnswerMs": 3,
+    "frames": [
+      "fieldMetadataOption: UPDATED",
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb5-31cc-763c-88f4-6dc6b8d8c82c",
+      "updatePayload": {
+        "options": [
+          {
+            "id": "b5844b62-83dd-4e3f-9231-7e381e39470a",
+            "value": "RENAMED",
+            "label": "Option 1",
+            "position": 0,
+            "color": "green"
+          },
+          {
+            "id": "0edacd4c-8cc5-413f-8856-f7e300b6665a",
+            "value": "OPTION_2",
+            "label": "Option 2",
+            "position": 1,
+            "color": "turquoise"
+          },
+          {
+            "id": "ed79b7be-488c-4b28-bfd7-be649d004f55",
+            "value": "OPTION_3",
+            "label": "Option 3",
+            "position": 2,
+            "color": "sky"
+          }
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abb5-31cc-763c-88f4-6dc6b8d8c82c",
+          "type": "MULTI_SELECT",
+          "name": "marks",
+          "label": "Marks",
+          "description": "",
+          "icon": "IconTags",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:38:26.355Z",
+          "updatedAt": "2026-12-25T05:40:39.042Z",
+          "settings": null,
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abb4-6fee-712c-be32-4c391d12d4e6",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

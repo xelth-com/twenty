@@ -1,0 +1,22 @@
+{
+  "case": "unique-first",
+  "caller": "admin (Admin)",
+  "title": "a value in the unique field",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "mutation C { createEckDmParcel(data: { name: \"Unique 1\", code: \"A\" }) { code } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createEckDmParcel": {
+          "code": "A"
+        }
+      }
+    }
+  }
+}

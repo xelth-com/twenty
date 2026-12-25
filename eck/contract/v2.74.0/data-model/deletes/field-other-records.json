@@ -1,0 +1,53 @@
+{
+  "case": "field-other-records",
+  "caller": "admin (Admin)",
+  "title": "the other values after",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query Records {\n  eckDmParcels(first: 40, orderBy: [{ name: AscNullsFirst }], filter: { or: [{ deletedAt: { is: NULL } }, { deletedAt: { is: NOT_NULL } }] }) {\n    edges {\n      node {\n        name\n        deletedAt\n        price { amountMicros currencyCode }\n      }\n    }\n  }\n}",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "name": "Full",
+                "deletedAt": null,
+                "price": {
+                  "amountMicros": 5,
+                  "currencyCode": "EUR"
+                }
+              }
+            },
+            {
+              "node": {
+                "name": "In the bin",
+                "deletedAt": "2026-12-25T06:28:34.109Z",
+                "price": {
+                  "amountMicros": null,
+                  "currencyCode": "USD"
+                }
+              }
+            },
+            {
+              "node": {
+                "name": "Kept",
+                "deletedAt": null,
+                "price": {
+                  "amountMicros": null,
+                  "currencyCode": "USD"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

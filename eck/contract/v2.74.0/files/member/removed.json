@@ -1,0 +1,124 @@
+{
+  "case": "member/removed",
+  "title": "The member is removed from the workspace",
+  "steps": [
+    {
+      "step": "remove",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "DeleteUserWorkspace",
+          "query": "mutation DeleteUserWorkspace($workspaceMemberIdToDelete: String!) { deleteUserFromWorkspace(workspaceMemberIdToDelete: $workspaceMemberIdToDelete) { id } }",
+          "variables": {
+            "workspaceMemberIdToDelete": "d3b7d7c0-ed6f-4c21-9d5e-bd9c77241114"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "deleteUserFromWorkspace": {
+              "id": "d11dbb7c-d3ef-4fcf-abb0-de6cfc48c5fc"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the picture",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/core-picture/d61c637b-c750-422b-b442-fd706b533c4d?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": [
+        {
+          "id": "d61c637b-c750-422b-b442-fd706b533c4d",
+          "path": "core-picture/d61c637b-c750-422b-b442-fd706b533c4d.png"
+        }
+      ]
+    },
+    "storage": {
+      "added": [],
+      "removed": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/d61c637b-c750-422b-b442-fd706b533c4d.png (1691 bytes)"
+      ]
+    },
+    "stored": {
+      "members": {
+        "before": [
+          {
+            "id": "d3b7d7c0-ed6f-4c21-9d5e-bd9c77241114",
+            "avatarUrl": "http://localhost:3700/file/core-picture/d61c637b-c750-422b-b442-fd706b533c4d",
+            "isDeleted": false
+          }
+        ],
+        "after": []
+      },
+      "users": {
+        "before": [
+          {
+            "isDeleted": false
+          }
+        ],
+        "after": [
+          {
+            "isDeleted": true
+          }
+        ]
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 14
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "d61c637b-c750-422b-b442-fd706b533c4d",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "d3b7d7c0-ed6f-4c21-9d5e-bd9c77241114": "the member made here",
+    "d61c637b-c750-422b-b442-fd706b533c4d": "the file picture"
+  }
+}

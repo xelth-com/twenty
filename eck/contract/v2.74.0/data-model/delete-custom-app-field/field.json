@@ -1,0 +1,154 @@
+{
+  "case": "field",
+  "caller": "admin (Admin)",
+  "title": "a field of a standard object",
+  "effect": {
+    "created": [],
+    "deleted": [
+      {
+        "kind": "field",
+        "name": "company.employees",
+        "id": "e1171791-2207-4595-b496-4a4bb19dd8d9"
+      },
+      {
+        "kind": "pageLayoutWidget",
+        "name": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of company",
+        "id": "cc8db948-7bb1-450d-9c54-ac215374eea7"
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField company.employees in view \"All Companies\" TABLE of company",
+        "id": "969d1273-4c6b-4f38-b792-7f14cbf69400"
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField company.employees in view \"All Companies\" TABLE of company",
+        "id": "6d3fc842-dd6a-43ac-848f-65fff4df3e7d"
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField company.employees in view \"Company Record Page Fields\" FIELDS_WIDGET of company",
+        "id": "000670c6-2a75-472a-8cc8-3fdd984f6f50"
+      }
+    ],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption",
+      "fieldPermission",
+      "objectMetadata",
+      "pageLayout",
+      "pageLayoutFilter",
+      "pageLayoutFilterBinding",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "rowLevelPermissionPredicate",
+      "searchFieldMetadata",
+      "view",
+      "viewField",
+      "viewFieldGroup",
+      "viewFilter",
+      "viewSort"
+    ],
+    "events": [
+      {
+        "type": "DELETED",
+        "metadataName": "fieldMetadata",
+        "recordId": "e1171791-2207-4595-b496-4a4bb19dd8d9",
+        "updatedFields": null,
+        "diff": null,
+        "before": 29,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "cc8db948-7bb1-450d-9c54-ac215374eea7",
+        "updatedFields": null,
+        "diff": null,
+        "before": 19,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "viewField",
+        "recordId": "969d1273-4c6b-4f38-b792-7f14cbf69400",
+        "updatedFields": null,
+        "diff": null,
+        "before": 22,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "viewField",
+        "recordId": "000670c6-2a75-472a-8cc8-3fdd984f6f50",
+        "updatedFields": null,
+        "diff": null,
+        "before": 22,
+        "after": null
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "pageLayoutWidget": true,
+      "viewField": true
+    }
+  },
+  "names": {
+    "e1171791-2207-4595-b496-4a4bb19dd8d9": "company.employees",
+    "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f": "company",
+    "cc8db948-7bb1-450d-9c54-ac215374eea7": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of company",
+    "969d1273-4c6b-4f38-b792-7f14cbf69400": "viewField company.employees in view \"All Companies\" TABLE of company",
+    "6d3fc842-dd6a-43ac-848f-65fff4df3e7d": "viewField company.employees in view \"All Companies\" TABLE of company",
+    "000670c6-2a75-472a-8cc8-3fdd984f6f50": "viewField company.employees in view \"Company Record Page Fields\" FIELDS_WIDGET of company"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 17606,
+    "lastEventAfterAnswerMs": 56,
+    "frames": [
+      "pageLayoutWidget: DELETED",
+      "viewField: DELETED DELETED",
+      "fieldMetadata: DELETED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneFieldMetadataItem",
+    "document": "documents.json: DeleteOneFieldMetadataItem",
+    "variables": {
+      "idToDelete": "e1171791-2207-4595-b496-4a4bb19dd8d9"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deleteOneField": {
+          "id": "e1171791-2207-4595-b496-4a4bb19dd8d9",
+          "type": "NUMBER",
+          "name": "employees",
+          "label": "Employees",
+          "description": "Number of employees in the company",
+          "icon": "IconUsers",
+          "isActive": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-11-18T17:06:06.695Z",
+          "updatedAt": "2026-12-25T06:11:18.879Z",
+          "settings": null,
+          "formula": null,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

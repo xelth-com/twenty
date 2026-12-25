@@ -1,0 +1,175 @@
+{
+  "case": "rich-text/image-removed-from-text",
+  "title": "The image is deleted in the editor: the text is sent without it and without `files`",
+  "steps": [
+    {
+      "step": "save",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "UpdateOneNote",
+          "query": "mutation UpdateOneNote($idToUpdate: UUID!, $input: NoteUpdateInput!) { updateNote(id: $idToUpdate, data: $input) { id title deletedAt bodyV2 { blocknote markdown tiptap files { fileId label extension url } } } }",
+          "variables": {
+            "idToUpdate": "1c0ba6aa-b69c-47c0-82df-01118ff15df7",
+            "input": {
+              "bodyV2": {
+                "blocknote": null,
+                "markdown": null,
+                "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"only text\"}]}]}"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updateNote": {
+              "id": "1c0ba6aa-b69c-47c0-82df-01118ff15df7",
+              "title": "eck-files note",
+              "deletedAt": null,
+              "bodyV2": {
+                "blocknote": null,
+                "markdown": "only text",
+                "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"only text\"}]}]}",
+                "files": [
+                  {
+                    "label": "pasted.png",
+                    "fileId": "d85f8962-6d1c-40c3-818f-1deccd73ab1c",
+                    "extension": ".png",
+                    "url": "http://localhost:3700/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c?token=<redacted:jwt:444 characters>"
+                  },
+                  {
+                    "label": "dropped.txt",
+                    "fileId": "b5b2bcd3-3891-43ed-b2ca-f14e52d6602c",
+                    "extension": ".txt",
+                    "url": "http://localhost:3700/file/files-field/b5b2bcd3-3891-43ed-b2ca-f14e52d6602c?token=<redacted:jwt:444 characters>"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the image",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/png",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1692,
+          "sha256": "289466e8413264271d17efa97181abc1c1b6ba5995262867033eefceda8da8c0"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "note": {
+        "before": [
+          {
+            "bodyV2Tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"above\"}]},{\"type\":\"image\",\"attrs\":{\"src\":\"http://localhost:3700/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c\",\"alt\":\"pasted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":\"d85f8962-6d1c-40c3-818f-1deccd73ab1c\",\"href\":\"\"}},{\"type\":\"image\",\"attrs\":{\"src\":\"http://localhost:3700/file/files-field/5e929340-4c93-440f-a8c6-de6bd2371e57\",\"alt\":\"unlisted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":\"5e929340-4c93-440f-a8c6-de6bd2371e57\",\"href\":\"\"}}]}",
+            "bodyV2Markdown": "above\n\n![pasted.png](http://localhost:3700/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c)\n\n![unlisted.png](http://localhost:3700/file/files-field/5e929340-4c93-440f-a8c6-de6bd2371e57)",
+            "bodyV2Blocknote": null,
+            "bodyV2Files": [
+              {
+                "label": "pasted.png",
+                "fileId": "d85f8962-6d1c-40c3-818f-1deccd73ab1c",
+                "extension": ".png"
+              },
+              {
+                "label": "dropped.txt",
+                "fileId": "b5b2bcd3-3891-43ed-b2ca-f14e52d6602c",
+                "extension": ".txt"
+              }
+            ],
+            "isDeleted": false
+          }
+        ],
+        "after": [
+          {
+            "bodyV2Tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"only text\"}]}]}",
+            "bodyV2Markdown": "only text",
+            "bodyV2Blocknote": null,
+            "bodyV2Files": [
+              {
+                "label": "pasted.png",
+                "fileId": "d85f8962-6d1c-40c3-818f-1deccd73ab1c",
+                "extension": ".png"
+              },
+              {
+                "label": "dropped.txt",
+                "fileId": "b5b2bcd3-3891-43ed-b2ca-f14e52d6602c",
+                "extension": ".txt"
+              }
+            ],
+            "isDeleted": false
+          }
+        ]
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 12
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "d85f8962-6d1c-40c3-818f-1deccd73ab1c",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "b5b2bcd3-3891-43ed-b2ca-f14e52d6602c",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "1c0ba6aa-b69c-47c0-82df-01118ff15df7": "the note \"a note\"",
+    "d85f8962-6d1c-40c3-818f-1deccd73ab1c": "the file pasted",
+    "b5b2bcd3-3891-43ed-b2ca-f14e52d6602c": "the file dropped",
+    "5e929340-4c93-440f-a8c6-de6bd2371e57": "the file unlisted"
+  }
+}

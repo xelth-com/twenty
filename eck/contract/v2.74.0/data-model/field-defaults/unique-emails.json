@@ -1,0 +1,321 @@
+{
+  "case": "unique-emails",
+  "caller": "admin (Admin)",
+  "title": "unique emails",
+  "effect": {
+    "created": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.onlyMail",
+        "row": {
+          "id": "01a2ab39-d7c0-745b-a099-42175e70b292",
+          "universalIdentifier": "00768c9c-25b8-436c-921c-6677fbfb780e",
+          "type": "EMAILS",
+          "name": "onlyMail",
+          "label": "Only mail",
+          "description": "",
+          "icon": "IconMail",
+          "isActive": true,
+          "isSystem": false,
+          "isUIEditable": true,
+          "isSystemSideEffect": false,
+          "isNullable": true,
+          "isUnique": true,
+          "isSearchable": false,
+          "isAuditLogged": true,
+          "disabledFieldPermissionActions": null,
+          "createdAt": "2026-12-25T03:23:42.955Z",
+          "updatedAt": "2026-12-25T03:23:42.955Z",
+          "defaultValue": null,
+          "options": null,
+          "settings": {
+            "maxNumberOfValues": 10
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "morphId": null,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "relation": null,
+          "morphRelations": null
+        }
+      },
+      {
+        "kind": "index",
+        "name": "index eckDmParcel[onlyMail]",
+        "row": {
+          "id": "01a2ab39-d7c0-745b-a099-4a7aea876d20",
+          "createdAt": "2026-12-25T03:23:42.961Z",
+          "updatedAt": "2026-12-25T03:23:42.961Z",
+          "name": "IDX_UNIQUE_46da22b2d43d7800feec5d78ad5",
+          "indexWhereClause": "\"deletedAt\" IS NULL",
+          "indexType": "BTREE",
+          "isUnique": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": true
+        }
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[onlyMail] part 0",
+        "row": {
+          "id": "01a2ab39-dc6a-71ed-9bf9-1d7b8482f67c",
+          "fieldMetadataId": "01a2ab39-d7c0-745b-a099-42175e70b292",
+          "subFieldName": null,
+          "createdAt": "2026-12-25T03:23:45.642Z",
+          "updatedAt": "2026-12-25T03:23:45.642Z",
+          "order": 0
+        }
+      },
+      {
+        "kind": "pageLayoutWidget",
+        "name": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+        "row": {
+          "id": "01a2ab39-d7c0-745b-a099-54cfaaea08da",
+          "universalIdentifier": "d7b93146-3de3-5243-8d77-f4b5b4c8227b",
+          "isSystemSideEffect": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "pageLayoutTabId": "01a2ab32-f22b-7759-87f1-a3bb052b5115",
+          "title": "",
+          "type": "FORM_FIELD",
+          "objectMetadataId": "01a2ab32-eff4-718c-b19e-7709fc00a0ba",
+          "gridPosition": {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 12
+          },
+          "position": {
+            "__typename": "PageLayoutWidgetVerticalListPosition",
+            "layoutMode": "VERTICAL_LIST",
+            "index": 20,
+            "heightBehavior": null
+          },
+          "configuration": {
+            "__typename": "FormFieldConfiguration",
+            "configurationType": "FORM_FIELD",
+            "fieldMetadataId": "01a2ab39-d7c0-745b-a099-42175e70b292"
+          },
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "createdAt": "2026-12-25T03:23:42.963Z",
+          "updatedAt": "2026-12-25T03:23:42.963Z",
+          "isActive": true,
+          "deletedAt": null,
+          "isOverridden": false,
+          "applicationName": "Custom",
+          "applicationGrantedIframeMediaPermissions": []
+        }
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmParcel.onlyMail in view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+        "row": {
+          "id": "01a2ab39-d7c0-745b-a099-4f3f28c1afd3",
+          "universalIdentifier": "463b4dfa-ed40-5fb0-8faf-4e07fbb52bea",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": true,
+          "isCanonical": true,
+          "fieldMetadataId": "01a2ab39-d7c0-745b-a099-42175e70b292",
+          "isVisible": true,
+          "size": 180,
+          "position": 25,
+          "aggregateOperation": null,
+          "viewId": "01a2ab32-effa-70db-b21a-4619f6283b1d",
+          "viewFieldGroupId": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "label": null,
+          "conditionalAvailability": null,
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "createdAt": "2026-12-25T03:23:42.962Z",
+          "updatedAt": "2026-12-25T03:23:42.962Z",
+          "isActive": true,
+          "isOverridden": false
+        }
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmParcel.onlyMail in view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel",
+        "row": {
+          "id": "01a2ab39-d7c0-745b-a099-53ab270dd5e5",
+          "universalIdentifier": "13f70682-98b6-5bef-ac86-f37c68684d19",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": true,
+          "isCanonical": true,
+          "fieldMetadataId": "01a2ab39-d7c0-745b-a099-42175e70b292",
+          "isVisible": true,
+          "size": 180,
+          "position": 24,
+          "aggregateOperation": null,
+          "viewId": "01a2ab32-effa-70db-b21a-495d700d108e",
+          "viewFieldGroupId": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "label": null,
+          "conditionalAvailability": null,
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "createdAt": "2026-12-25T03:23:42.963Z",
+          "updatedAt": "2026-12-25T03:23:42.963Z",
+          "isActive": true,
+          "isOverridden": false
+        }
+      }
+    ],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption",
+      "fieldPermission",
+      "index",
+      "objectMetadata",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "rowLevelPermissionPredicate",
+      "searchFieldMetadata",
+      "view",
+      "viewField",
+      "viewFieldGroup",
+      "viewFilter",
+      "viewSort"
+    ],
+    "events": [
+      {
+        "type": "CREATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2ab39-d7c0-745b-a099-42175e70b292",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 29
+      },
+      {
+        "type": "CREATED",
+        "metadataName": "index",
+        "recordId": "01a2ab39-d7c0-745b-a099-4a7aea876d20",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 12
+      },
+      {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ab39-d7c0-745b-a099-54cfaaea08da",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 18
+      },
+      {
+        "type": "CREATED",
+        "metadataName": "viewField",
+        "recordId": "01a2ab39-d7c0-745b-a099-4f3f28c1afd3",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 22
+      },
+      {
+        "type": "CREATED",
+        "metadataName": "viewField",
+        "recordId": "01a2ab39-d7c0-745b-a099-53ab270dd5e5",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 22
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "index": true,
+      "pageLayoutWidget": true,
+      "viewField": true
+    }
+  },
+  "names": {
+    "01a2ab32-eff4-718c-b19e-7709fc00a0ba": "eckDmParcel",
+    "01a2ab39-d7c0-745b-a099-42175e70b292": "eckDmParcel.onlyMail",
+    "01a2ab39-d7c0-745b-a099-4a7aea876d20": "index eckDmParcel[onlyMail]",
+    "01a2ab39-dc6a-71ed-9bf9-1d7b8482f67c": "index eckDmParcel[onlyMail] part 0",
+    "01a2ab39-d7c0-745b-a099-54cfaaea08da": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+    "01a2ab32-f22b-7759-87f1-a3bb052b5115": "tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+    "01a2ab39-d7c0-745b-a099-4f3f28c1afd3": "viewField eckDmParcel.onlyMail in view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+    "01a2ab32-effa-70db-b21a-4619f6283b1d": "view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+    "01a2ab39-d7c0-745b-a099-53ab270dd5e5": "viewField eckDmParcel.onlyMail in view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel",
+    "01a2ab32-effa-70db-b21a-495d700d108e": "view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 10122,
+    "lastEventAfterAnswerMs": 8,
+    "frames": [
+      "index: CREATED",
+      "pageLayoutWidget: CREATED",
+      "fieldMetadata: CREATED",
+      "viewField: CREATED CREATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconMail",
+          "label": "Only mail",
+          "name": "onlyMail",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab32-eff4-718c-b19e-7709fc00a0ba",
+          "type": "EMAILS",
+          "settings": {
+            "maxNumberOfValues": 10
+          },
+          "isUnique": true
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createOneField": {
+          "id": "01a2ab39-d7c0-745b-a099-42175e70b292",
+          "type": "EMAILS",
+          "name": "onlyMail",
+          "label": "Only mail",
+          "description": "",
+          "icon": "IconMail",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": true,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T03:23:42.955Z",
+          "updatedAt": "2026-12-25T03:23:42.955Z",
+          "settings": {
+            "maxNumberOfValues": 10
+          },
+          "formula": null,
+          "defaultValue": null,
+          "options": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2ab32-eff4-718c-b19e-7709fc00a0ba",
+            "__typename": "Object"
+          },
+          "relation": null,
+          "morphRelations": null,
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "case": "serve/signed-out",
+  "title": "The address after its reader has signed out",
+  "steps": [
+    {
+      "step": "claims of the address the member got",
+      "observed": {
+        "length": 444,
+        "alg": "ES256",
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "fileId": "12120cd3-e1ac-4c70-8bed-35c90940fd45",
+        "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "type": "FILE",
+        "livesSeconds": 86400,
+        "hasIssuedAt": true
+      }
+    },
+    {
+      "step": "signed in",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/png",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1691,
+          "sha256": "3d8b12a02947fb7abcdf926fe8b24d806a81abd05b8f85a99f8a00e188347db1",
+          "isTheUploadedFile": true
+        }
+      }
+    },
+    {
+      "step": "the session cookie after the sign-out",
+      "observed": "UNAUTHENTICATED"
+    },
+    {
+      "step": "signed out",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/png",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1691,
+          "sha256": "3d8b12a02947fb7abcdf926fe8b24d806a81abd05b8f85a99f8a00e188347db1",
+          "isTheUploadedFile": true
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "12120cd3-e1ac-4c70-8bed-35c90940fd45",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "12120cd3-e1ac-4c70-8bed-35c90940fd45": "the file served"
+  }
+}

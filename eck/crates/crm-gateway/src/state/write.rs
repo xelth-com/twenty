@@ -95,18 +95,37 @@ pub trait Callers: Send + Sync {
 ///
 /// The mutations of the navigation menu too: the four, and the three of one item, which the frontend does not send.
 pub(super) fn is_view_mutation(name: &str) -> bool {
-    if is_navigation_mutation(name) || ONE_ITEM.contains(&name) {
-        return true;
+    view_mutation(name).is_some()
+}
+
+/// A mutation of views or of the menu: `Ok` with the condition it is served under, `Err` with the words it is refused by name with.
+pub(crate) fn view_mutation(name: &str) -> Option<Result<&'static str, String>> {
+    if is_navigation_mutation(name) {
+        return Some(Ok(MENU_WRITE_CONDITION));
+    }
+    if ONE_ITEM.contains(&name) {
+        return Some(Err(one_item_words(name)));
     }
     let rules = Rules::embedded();
-    rules
+    if rules
         .str_list("frontend_mutations")
         .iter()
         .any(|m| m == name)
-        || rules
-            .get("unsupported_mutations")
-            .and_then(Value::as_object)
-            .is_some_and(|m| m.contains_key(name))
+    {
+        return Some(Ok(VIEW_WRITE_CONDITION));
+    }
+    if !rules
+        .get("unsupported_mutations")
+        .and_then(Value::as_object)?
+        .contains_key(name)
+    {
+        return None;
+    }
+    let refused = crm_views::coerce::arguments(rules, name, &json!({}));
+    Some(match refused {
+        Err(crm_views::rules::Stop::Unsupported(u)) => Err(unsupported_words(name, &u)),
+        _ => Ok(VIEW_WRITE_CONDITION),
+    })
 }
 
 const ONE_ITEM: [&str; 3] = [
@@ -129,6 +148,20 @@ fn rules_of(name: &str) -> &'static Rules {
 
 /// The one alias of the recorded documents below a mutation: the fragment of the menu asks a field under its old name.
 const RECORDED_ALIAS: (&str, &str, &str) = (MENU_ITEM, "inboxChannelId", "agentChatChannelId");
+
+fn one_item_words(name: &str) -> String {
+    format!("{name} is not served: the frontend writes navigation menu items with the mutations of many")
+}
+
+fn unsupported_words(name: &str, why: &crm_views::Unsupported) -> String {
+    format!("{name}: {} ({})", why.detail, why.code)
+}
+
+/// What of the seventeen served view mutations is served.
+pub const VIEW_WRITE_CONDITION: &str = "in the shapes the reference was recorded in, one per document, on a table or board view of the workspace; anything else is refused by name";
+
+/// What of the four mutations of the menu is served.
+const MENU_WRITE_CONDITION: &str = "in the documents the reference was recorded with; an inbox channel, a workflow or an agent as the target, and links and conditions the recordings do not show, are refused by name";
 
 /// Ids, the time and hash tokens of a write: uuids and the clock.
 pub(super) struct Made;
@@ -195,9 +228,7 @@ impl StateServing {
             ));
         }
         if let Some(name) = top.iter().find(|n| ONE_ITEM.contains(&n.as_str())) {
-            return by_name(format!(
-                "{name} is not served: the frontend writes navigation menu items with the mutations of many"
-            ));
+            return by_name(one_item_words(name));
         }
         let Some(callers) = callers.filter(|c| c.writes()) else {
             return by_name(
@@ -317,7 +348,7 @@ impl StateServing {
                     };
                 }
                 Written::Unsupported(u) => {
-                    return by_name(format!("{name}: {} ({})", u.detail, u.code));
+                    return by_name(unsupported_words(&name, &u));
                 }
                 Written::Applied { state, effects } => (*state, effects),
             };

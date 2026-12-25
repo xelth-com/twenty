@@ -615,7 +615,7 @@ fn what_the_reader_refused_before_it_still_refuses() {
 
 /// A read by id of a view row that is not there (WP-064 stage 2b-1): the reference answers `NOT_FOUND` with `data.<root>` null
 /// (`E.destroy.after.*`, a destroyed view and its children read by id). The reader gives the recorded answer, as text, key
-/// order included, for the five roots it serves; the roots it does not serve at all, and an id that is not a uuid, stay refused.
+/// order included, for the six roots it serves; the roots it does not serve at all, and an id that is not a uuid, stay refused.
 #[test]
 fn a_row_that_is_not_there_is_answered_not_found_as_the_reference_does_where_a_recording_shows_it()
 {
@@ -669,16 +669,14 @@ fn a_row_that_is_not_there_is_answered_not_found_as_the_reference_does_where_a_r
             ("getViewField".to_string(), 2),
             ("getViewFieldGroup".to_string(), 1),
             ("getViewFilter".to_string(), 2),
+            ("getViewFilterGroup".to_string(), 1),
             ("getViewGroup".to_string(), 2),
         ]
     );
     refused.sort();
     assert_eq!(
         refused,
-        vec![
-            ("getViewFilterGroup".to_string(), "root"),
-            ("getViewSort".to_string(), "argument-form"),
-        ],
+        vec![("getViewSort".to_string(), "argument-form")],
         "the forms that are not served are refused whatever the id"
     );
     // a row that IS there is answered as before, an id that is not a uuid is refused by name
@@ -701,6 +699,40 @@ fn a_row_that_is_not_there_is_answered_not_found_as_the_reference_does_where_a_r
         .read("{ getView(id: \"nope\") { id } }", None, &Value::Null)
         .unwrap_err();
     assert_eq!(e.kind, "argument-form");
+}
+
+/// `getViewFilterGroup` is a served root (WP-085): the row the REST calls left is read as the reference read it by GraphQL. The recorded
+/// group hangs on a view this state does not hold, so both sides name the one it does.
+#[test]
+fn a_view_filter_group_is_read_by_id_as_the_reference_reads_it() {
+    use crm_state::reader::{Outcome, Reader};
+    let (schema, cfg) = (common::schema(), common::config());
+    let mut row = rest_body("R.viewFilterGroups.patch");
+    row["viewId"] = json!(VIEW);
+    let (mut state, _) = build(&[]).unwrap();
+    state.views.rows.insert(
+        (Kind::ViewFilterGroup, row["id"].as_str().unwrap().into()),
+        crm_state::viewstate::Held {
+            ord: state.views.next_ord,
+            row: Row::from_value(Kind::ViewFilterGroup, row).unwrap(),
+            absent: Default::default(),
+        },
+    );
+    let rec = common::read_json(&format!("{REST}/R.viewFilterGroups.after-delete.json"));
+    let mut expected = rec["response"]["body"]["data"].clone();
+    expected["getViewFilterGroup"]["viewId"] = json!(VIEW);
+    assert!(cfg.is_served("getViewFilterGroup"));
+    let answer = Reader::new(&schema, &cfg, &state)
+        .read(
+            rec["request"]["query"].as_str().unwrap(),
+            rec["request"]["operationName"].as_str(),
+            &rec["request"]["variables"],
+        )
+        .unwrap();
+    let Outcome::Answered(data) = answer else {
+        panic!("{answer:?}")
+    };
+    assert_eq!(data.to_string(), expected.to_string());
 }
 
 /// WP-064 stage 2b-3, from the live reference: an updated group keeps its place in the list of its view (`S.ord.groups-*`: three groups

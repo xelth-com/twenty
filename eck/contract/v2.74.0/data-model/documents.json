@@ -1,0 +1,87 @@
+{
+ "CreateOneObjectMetadataItem": {
+  "constant": "CREATE_ONE_OBJECT_METADATA_ITEM",
+  "kind": "mutation",
+  "query": "mutation CreateOneObjectMetadataItem($input: CreateOneObjectInput!) {\n  createOneObject(input: $input) {\n    id\n    universalIdentifier\n    nameSingular\n    namePlural\n    labelSingular\n    labelPlural\n    description\n    icon\n    color\n    isRemote\n    isActive\n    isSystem\n    isUIEditable\n    isUICreatable\n    isSearchable\n    openRecordIn\n    shortcut\n    duplicateCriteria\n    createdAt\n    updatedAt\n    labelIdentifierFieldMetadataId\n    imageIdentifierFieldMetadataId\n    isLabelSyncedWithName\n    applicationId\n    fieldsList {\n      id\n      universalIdentifier\n      type\n      name\n      label\n      description\n      icon\n      isActive\n      isSystem\n      isUIEditable\n      isSystemSideEffect\n      isNullable\n      isUnique\n      isSearchable\n      createdAt\n      updatedAt\n      defaultValue\n      options\n      settings\n      formula\n      isLabelSyncedWithName\n      morphId\n      applicationId\n      relation {\n        type\n        sourceObjectMetadata {\n          id\n          nameSingular\n          namePlural\n          __typename\n        }\n        targetObjectMetadata {\n          id\n          nameSingular\n          namePlural\n          __typename\n        }\n        sourceFieldMetadata {\n          id\n          name\n          __typename\n        }\n        targetFieldMetadata {\n          id\n          name\n          __typename\n        }\n        __typename\n      }\n      morphRelations {\n        type\n        sourceObjectMetadata {\n          id\n          nameSingular\n          namePlural\n          __typename\n        }\n        targetObjectMetadata {\n          id\n          nameSingular\n          namePlural\n          __typename\n        }\n        sourceFieldMetadata {\n          id\n          name\n          __typename\n        }\n        targetFieldMetadata {\n          id\n          name\n          __typename\n        }\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "CreateOneFieldMetadataItem": {
+  "constant": "CREATE_ONE_FIELD_METADATA_ITEM",
+  "kind": "mutation",
+  "query": "mutation CreateOneFieldMetadataItem($input: CreateOneFieldMetadataInput!) {\n  createOneField(input: $input) {\n    id\n    type\n    name\n    label\n    description\n    icon\n    isActive\n    isUIEditable\n    isUnique\n    isSearchable\n    isNullable\n    createdAt\n    updatedAt\n    settings\n    formula\n    defaultValue\n    options\n    isLabelSyncedWithName\n    applicationId\n    object {\n      id\n      __typename\n    }\n    relation {\n      type\n      sourceObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      targetObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      sourceFieldMetadata {\n        id\n        name\n        __typename\n      }\n      targetFieldMetadata {\n        id\n        name\n        __typename\n      }\n      __typename\n    }\n    morphRelations {\n      type\n      sourceObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      targetObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      sourceFieldMetadata {\n        id\n        name\n        __typename\n      }\n      targetFieldMetadata {\n        id\n        name\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "UpdateOneFieldMetadataItem": {
+  "constant": "UPDATE_ONE_FIELD_METADATA_ITEM",
+  "kind": "mutation",
+  "query": "mutation UpdateOneFieldMetadataItem($idToUpdate: UUID!, $updatePayload: UpdateFieldInput!) {\n  updateOneField(input: {id: $idToUpdate, update: $updatePayload}) {\n    id\n    type\n    name\n    label\n    description\n    icon\n    isActive\n    isUIEditable\n    isUnique\n    isSearchable\n    isNullable\n    createdAt\n    updatedAt\n    settings\n    formula\n    isLabelSyncedWithName\n    applicationId\n    object {\n      id\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "UpdateOneObjectMetadataItem": {
+  "constant": "UPDATE_ONE_OBJECT_METADATA_ITEM",
+  "kind": "mutation",
+  "query": "mutation UpdateOneObjectMetadataItem($idToUpdate: UUID!, $updatePayload: UpdateObjectPayload!) {\n  updateOneObject(input: {id: $idToUpdate, update: $updatePayload}) {\n    id\n    nameSingular\n    namePlural\n    labelSingular\n    labelPlural\n    description\n    icon\n    color\n    isActive\n    isSearchable\n    openRecordIn\n    createdAt\n    updatedAt\n    labelIdentifierFieldMetadataId\n    imageIdentifierFieldMetadataId\n    isLabelSyncedWithName\n    applicationId\n    __typename\n  }\n}"
+ },
+ "DeleteOneObjectMetadataItem": {
+  "constant": "DELETE_ONE_OBJECT_METADATA_ITEM",
+  "kind": "mutation",
+  "query": "mutation DeleteOneObjectMetadataItem($idToDelete: UUID!) {\n  deleteOneObject(input: {id: $idToDelete}) {\n    id\n    nameSingular\n    namePlural\n    labelSingular\n    labelPlural\n    description\n    icon\n    color\n    isActive\n    isSearchable\n    openRecordIn\n    createdAt\n    updatedAt\n    labelIdentifierFieldMetadataId\n    imageIdentifierFieldMetadataId\n    isLabelSyncedWithName\n    applicationId\n    __typename\n  }\n}"
+ },
+ "DeleteOneFieldMetadataItem": {
+  "constant": "DELETE_ONE_FIELD_METADATA_ITEM",
+  "kind": "mutation",
+  "query": "mutation DeleteOneFieldMetadataItem($idToDelete: UUID!) {\n  deleteOneField(input: {id: $idToDelete}) {\n    id\n    type\n    name\n    label\n    description\n    icon\n    isActive\n    isUnique\n    isSearchable\n    isNullable\n    createdAt\n    updatedAt\n    settings\n    formula\n    applicationId\n    object {\n      id\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "CreateOneIndexMetadataItem": {
+  "constant": "CREATE_ONE_INDEX_METADATA_ITEM",
+  "kind": "mutation",
+  "query": "mutation CreateOneIndexMetadataItem($input: CreateOneIndexInput!) {\n  createOneIndex(input: $input) {\n    id\n    name\n    indexType\n    isUnique\n    applicationId\n    isSystemSideEffect\n    indexWhereClause\n    createdAt\n    updatedAt\n    indexFieldMetadataList {\n      id\n      fieldMetadataId\n      subFieldName\n      createdAt\n      updatedAt\n      order\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "DeleteOneIndexMetadataItem": {
+  "constant": "DELETE_ONE_INDEX_METADATA_ITEM",
+  "kind": "mutation",
+  "query": "mutation DeleteOneIndexMetadataItem($idToDelete: UUID!) {\n  deleteOneIndex(input: {id: $idToDelete}) {\n    id\n    name\n    __typename\n  }\n}"
+ },
+ "ObjectMetadataItems": {
+  "constant": "FIND_MANY_OBJECT_METADATA_ITEMS",
+  "kind": "query",
+  "query": "fragment ObjectMetadataFields on Object {\n  id\n  universalIdentifier\n  nameSingular\n  namePlural\n  labelSingular\n  labelPlural\n  color\n  description\n  icon\n  isRemote\n  isActive\n  isSystem\n  isAuditLogged\n  isUIEditable\n  isUICreatable\n  createdAt\n  updatedAt\n  labelIdentifierFieldMetadataId\n  imageIdentifierFieldMetadataId\n  applicationId\n  shortcut\n  isLabelSyncedWithName\n  isSearchable\n  openRecordIn\n  duplicateCriteria\n  disabledObjectPermissionActions\n  searchFieldMetadataList {\n    id\n    fieldMetadataId\n    tsVectorFieldMetadataId\n    position\n    createdAt\n    updatedAt\n    __typename\n  }\n  indexMetadataList {\n    id\n    createdAt\n    updatedAt\n    name\n    indexWhereClause\n    indexType\n    isUnique\n    applicationId\n    isSystemSideEffect\n    indexFieldMetadataList {\n      id\n      fieldMetadataId\n      subFieldName\n      createdAt\n      updatedAt\n      order\n      __typename\n    }\n    __typename\n  }\n  fieldsList {\n    id\n    universalIdentifier\n    type\n    name\n    label\n    description\n    icon\n    isActive\n    isSystem\n    isUIEditable\n    isSystemSideEffect\n    isNullable\n    isUnique\n    isSearchable\n    createdAt\n    updatedAt\n    defaultValue\n    options\n    settings\n    formula\n    isLabelSyncedWithName\n    morphId\n    applicationId\n    relation {\n      type\n      sourceObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      targetObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      sourceFieldMetadata {\n        id\n        name\n        __typename\n      }\n      targetFieldMetadata {\n        id\n        name\n        __typename\n      }\n      __typename\n    }\n    morphRelations {\n      type\n      sourceObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      targetObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      sourceFieldMetadata {\n        id\n        name\n        __typename\n      }\n      targetFieldMetadata {\n        id\n        name\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n  __typename\n}\n\nquery ObjectMetadataItems {\n  objects(paging: {first: 1000}) {\n    edges {\n      node {\n        ...ObjectMetadataFields\n        __typename\n      }\n      __typename\n    }\n    pageInfo {\n      hasNextPage\n      hasPreviousPage\n      startCursor\n      endCursor\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "ObjectRecordCounts": {
+  "constant": "OBJECT_RECORD_COUNTS",
+  "kind": "query",
+  "query": "query ObjectRecordCounts {\n  objectRecordCounts {\n    objectNamePlural\n    totalCount\n    __typename\n  }\n}"
+ },
+ "MostlyEmptyFieldMetadataIds": {
+  "constant": "MOSTLY_EMPTY_FIELD_METADATA_IDS",
+  "kind": "query",
+  "query": "query MostlyEmptyFieldMetadataIds($objectMetadataId: UUID!) {\n  mostlyEmptyFieldMetadataIds(objectMetadataId: $objectMetadataId)\n}"
+ },
+ "CreateValidationRule": {
+  "constant": "CREATE_VALIDATION_RULE",
+  "kind": "mutation",
+  "query": "mutation CreateValidationRule($input: CreateValidationRuleInput!) {\n  createValidationRule(input: $input) {\n    ...ValidationRuleFragment\n    __typename\n  }\n}\n\nfragment ValidationRuleFragment on ValidationRule {\n  id\n  objectMetadataId\n  name\n  description\n  icon\n  errorFieldMetadataId\n  expression\n  message\n  isActive\n  __typename\n}"
+ },
+ "UpdateValidationRule": {
+  "constant": "UPDATE_VALIDATION_RULE",
+  "kind": "mutation",
+  "query": "mutation UpdateValidationRule($input: UpdateValidationRuleInput!) {\n  updateValidationRule(input: $input) {\n    ...ValidationRuleFragment\n    __typename\n  }\n}\n\nfragment ValidationRuleFragment on ValidationRule {\n  id\n  objectMetadataId\n  name\n  description\n  icon\n  errorFieldMetadataId\n  expression\n  message\n  isActive\n  __typename\n}"
+ },
+ "DeleteValidationRule": {
+  "constant": "DELETE_VALIDATION_RULE",
+  "kind": "mutation",
+  "query": "mutation DeleteValidationRule($id: UUID!) {\n  deleteValidationRule(id: $id) {\n    ...ValidationRuleFragment\n    __typename\n  }\n}\n\nfragment ValidationRuleFragment on ValidationRule {\n  id\n  objectMetadataId\n  name\n  description\n  icon\n  errorFieldMetadataId\n  expression\n  message\n  isActive\n  __typename\n}"
+ },
+ "FindManyValidationRules": {
+  "constant": "FIND_MANY_VALIDATION_RULES",
+  "kind": "query",
+  "query": "query FindManyValidationRules($objectMetadataId: UUID!) {\n  validationRules(objectMetadataId: $objectMetadataId) {\n    ...ValidationRuleFragment\n    __typename\n  }\n}\n\nfragment ValidationRuleFragment on ValidationRule {\n  id\n  objectMetadataId\n  name\n  description\n  icon\n  errorFieldMetadataId\n  expression\n  message\n  isActive\n  __typename\n}"
+ },
+ "FindValidationRulesReadingField": {
+  "constant": "FIND_VALIDATION_RULES_READING_FIELD",
+  "kind": "query",
+  "query": "query FindValidationRulesReadingField($fieldMetadataId: UUID!) {\n  validationRulesReadingField(fieldMetadataId: $fieldMetadataId) {\n    ...ValidationRuleFragment\n    __typename\n  }\n}\n\nfragment ValidationRuleFragment on ValidationRule {\n  id\n  objectMetadataId\n  name\n  description\n  icon\n  errorFieldMetadataId\n  expression\n  message\n  isActive\n  __typename\n}"
+ },
+ "FindManyRelatedRecordPaths": {
+  "constant": "FIND_MANY_RELATED_RECORD_PATHS",
+  "kind": "query",
+  "query": "query FindManyRelatedRecordPaths {\n  relatedRecordPaths {\n    ...RelatedRecordPathFragment\n    __typename\n  }\n}\n\nfragment RelatedRecordPathFragment on RelatedRecordPath {\n  id\n  objectMetadataId\n  firstFieldMetadataId\n  secondFieldMetadataId\n  thirdFieldMetadataId\n  isInherent\n  isActive\n  __typename\n}"
+ }
+}

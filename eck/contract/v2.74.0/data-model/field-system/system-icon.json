@@ -1,0 +1,45 @@
+{
+  "case": "system-icon",
+  "caller": "admin (Admin)",
+  "title": "the icon of a system field",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abd1-b6ad-75df-b04f-9ec8417ad1a1": "eckDmParcel.createdAt"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 18,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abd1-b6ad-75df-b04f-9ec8417ad1a1",
+      "updatePayload": {
+        "icon": "IconTruck"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Cannot edit system-managed field \"createdAt\" properties: icon",
+          "extensions": {
+            "subCode": "FIELD_MUTATION_NOT_ALLOWED",
+            "userFriendlyMessage": "This field cannot be modified.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

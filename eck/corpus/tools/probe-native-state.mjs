@@ -7,14 +7,14 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { ECK, sleep, CONTRACT_DIR, REFERENCE_URL, REFERENCE_PORT } from './lib.mjs';
+import { ECK, sleep, CONTRACT_DIR, REFERENCE_URL, REFERENCE_PORT, GATEWAY_URL } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
 const key = fs.readFileSync(opt('key-file'), 'utf8').trim();
 const [gwHost, gwPort] = opt('gateway', '127.0.0.1:3450').split(':');
 const gap = Math.ceil(60000 / Math.min(60, Number(opt('per-minute', '60'))));
-const HOST = 'localhost:3410';
+const HOST = new URL(GATEWAY_URL).host;
 let last = 0;
 const post = async (host, port, body, { auth, paced, locale = 'en' } = {}) => {
   if (paced) { const wait = last + gap - Date.now(); if (wait > 0) await sleep(wait); last = Date.now(); }
@@ -55,6 +55,7 @@ add('getPageLayouts(objectMetadataId)', `{ getPageLayouts(objectMetadataId: "${o
 // per-id reads, by id and by variable
 add('getView(id)', `query($id: String!) { getView(id: $id) { id name type viewFields { id } viewGroups { id } } }`, { id: viewId });
 add('getView(unknown id)', 'query($id: String!) { getView(id: $id) { id } }', { id: '00000000-0000-4000-8000-000000000000' });
+add('getViewFilterGroup(unknown id)', 'query($id: String!) { getViewFilterGroup(id: $id) { id logicalOperator viewId } }', { id: '00000000-0000-4000-8000-000000000000' });
 add('getViewFields(viewId)', `{ getViewFields(viewId: "${viewId}") { id position isVisible } }`);
 add('getPageLayout(id)', `{ getPageLayout(id: "${layoutId}") { id name type tabs { id title widgets { id title type } } } }`);
 add('getPageLayoutTabs(pageLayoutId)', `{ getPageLayoutTabs(pageLayoutId: "${layoutId}") { id title } }`);

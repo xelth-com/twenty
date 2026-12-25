@@ -1,0 +1,31 @@
+{
+  "case": "rename-record",
+  "caller": "admin (Admin)",
+  "title": "the linked record under the new name",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmParcels(filter: { name: { eq: \"Linked\" } }) { edges { node { haulierId haulier { name } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "haulierId": "6e0163a2-b3d3-4d61-8676-fc8dbe8ed7b3",
+                "haulier": {
+                  "name": "Ship"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "case": "needed-without-default-records",
+  "caller": "admin (Admin)",
+  "title": "what the records hold in it",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query Records {\n  eckDmParcels(first: 40, orderBy: [{ name: AscNullsFirst }], filter: { or: [{ deletedAt: { is: NULL } }, { deletedAt: { is: NOT_NULL } }] }) {\n    edges {\n      node {\n        name\n        deletedAt\n        bareNumber\n      }\n    }\n  }\n}",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "name": "In the bin",
+                "deletedAt": "2026-12-25T03:16:33.786Z",
+                "bareNumber": null
+              }
+            },
+            {
+              "node": {
+                "name": "Kept",
+                "deletedAt": null,
+                "bareNumber": null
+              }
+            },
+            {
+              "node": {
+                "name": "New with defaults",
+                "deletedAt": null,
+                "bareNumber": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

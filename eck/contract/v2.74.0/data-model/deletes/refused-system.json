@@ -1,0 +1,42 @@
+{
+  "case": "refused-system",
+  "caller": "admin (Admin)",
+  "title": "a system field",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abe2-cc69-713e-bf88-9b4c654e2138": "eckDmParcel.createdAt"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 34,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneFieldMetadataItem",
+    "document": "documents.json: DeleteOneFieldMetadataItem",
+    "variables": {
+      "idToDelete": "01a2abe2-cc69-713e-bf88-9b4c654e2138"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Cannot delete standard field \"createdAt\"",
+          "extensions": {
+            "subCode": "FIELD_MUTATION_NOT_ALLOWED",
+            "userFriendlyMessage": "This field cannot be modified.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

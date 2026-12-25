@@ -1,0 +1,173 @@
+{
+  "case": "attachment/by-api-key",
+  "title": "The same with the API key",
+  "steps": [
+    {
+      "step": "by the key: ask for an upload",
+      "as": "key (the API key)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "eck-key.txt",
+            "size": 1031,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "5e631a03-a654-449f-9ee2-6a215db5ed3b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "6072f869-5c81-4736-a437-4b2877a39df9",
+              "uploadUrl": "http://localhost:3700/file-upload/6072f869-5c81-4736-a437-4b2877a39df9?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:00:12.296Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "by the key: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/6072f869-5c81-4736-a437-4b2877a39df9?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1031,
+          "sha256": "de3c4637da4eb12a96603a8b461b2b339d6e102a0985e14e5c38e87b4d3fedb2"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "by the key: complete",
+      "as": "key (the API key)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "6072f869-5c81-4736-a437-4b2877a39df9"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "6072f869-5c81-4736-a437-4b2877a39df9",
+              "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/6072f869-5c81-4736-a437-4b2877a39df9.txt",
+              "size": 1031,
+              "createdAt": "2026-12-25T07:45:12.237Z",
+              "url": "http://localhost:3700/file/files-field/6072f869-5c81-4736-a437-4b2877a39df9?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "attachment by the key",
+      "as": "key (the API key)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneAttachment",
+          "query": "mutation CreateOneAttachment($input: AttachmentCreateInput!) { createAttachment(data: $input) { id name fileCategory file { fileId label extension url } fullPath deletedAt targetPersonId } }",
+          "variables": {
+            "input": {
+              "name": "eck-files key.txt",
+              "targetPersonId": "c202014f-5e4b-4641-aecf-d8f58855014b",
+              "file": [
+                {
+                  "fileId": "6072f869-5c81-4736-a437-4b2877a39df9",
+                  "label": "eck-key.txt"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createAttachment": {
+              "id": "72443be6-a77e-4d50-8241-cfa39d3f0fbb",
+              "name": "eck-files key.txt",
+              "fileCategory": "OTHER",
+              "file": [
+                {
+                  "label": "eck-key.txt",
+                  "fileId": "6072f869-5c81-4736-a437-4b2877a39df9",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/6072f869-5c81-4736-a437-4b2877a39df9?token=<redacted:jwt:444 characters>"
+                }
+              ],
+              "fullPath": "",
+              "deletedAt": null,
+              "targetPersonId": "c202014f-5e4b-4641-aecf-d8f58855014b"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "6072f869-5c81-4736-a437-4b2877a39df9",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "6072f869-5c81-4736-a437-4b2877a39df9",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "5e631a03-a654-449f-9ee2-6a215db5ed3b": "the field attachment.file",
+    "20202020-15db-460e-8166-c7b5d87ad4be": "the universal identifier of the field attachment.file",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c202014f-5e4b-4641-aecf-d8f58855014b": "the person \"attached to\"",
+    "6072f869-5c81-4736-a437-4b2877a39df9": "the file by the key",
+    "72443be6-a77e-4d50-8241-cfa39d3f0fbb": "the attachment \"attachment by the key\""
+  }
+}

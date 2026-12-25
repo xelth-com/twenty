@@ -1,0 +1,667 @@
+{
+    "task_id":  "rest-of-port",
+    "findings":  [
+                     {
+                         "id":  "F03-1",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/rest-of-port/handoffs/01-claude-framing.md",
+                                               "line":  29
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/checks.rs",
+                                               "line":  24
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/checks.rs",
+                                               "line":  196
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/checks.rs",
+                                               "line":  218
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/gate.rs",
+                                               "line":  225
+                                           }
+                                       ],
+                         "claim":  "Native metadata writes (075, 076), identity/member writes (077), and template-created workspaces (082) violate the preconditions of crm-migrate (\"substitute and carry\"), stranding any customized or newly created workspace on v2.74.0 with no upgrade path to future Twenty releases.",
+                         "trigger":  "Creating a workspace via 082 or writing any user, member, role, custom object/field, page layout, or navigation item via 075-077, then attempting crm-migrate to the next upstream Twenty tag.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/checks.rs:18-269",
+                                              "observation":  "check_seeds refuses any store without a SeedRecord from a reference Postgres dump (no-recorded-seed); check_identity refuses any native user or membership (native-identity); check_state_authorship refuses any non-view state root or entity change (native-state-change)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/gate.rs:200-232",
+                                              "observation":  "plan_records refuses any live change on UPGRADE_INPUTS (12 types including workspaceMember) with native-record-on-upgrade-input."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/rest-of-port/handoffs/01-claude-framing.md:26-33",
+                                              "observation":  "The plan schedules 075 (nav/page-layout writes), 076 (data-model writes), 077 (identity/settings writes), and 082 (workspace create from a remapped template) with no migration package."
+                                          }
+                                      ],
+                         "verification":  "Mutate one non-view entity (e.g. NavigationMenuItem or Role) or insert one crm_auth_user row in a copy of the v2.59.3 live store and run crm-migrate; confirm immediate refusal with native-state-change or native-identity.",
+                         "remedy":  "Add a migration architecture package before or alongside 076/077/082—either diffing consecutive release templates (standard-objects/workspace-state diff) and three-way merging native metadata/identity entities, or replaying native metadata/identity/record events into an offline reference upgrade container—and preserve canonical seed IDs or an explicit ID-remapping lens for 082 stores.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-agy-framing-gemini.md",
+                                        "thread":  "256cca47-1090-40d3-828b-f7acce92c376",
+                                        "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                        "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T02:18:52+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T02:43:39+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Confirmed in crm-migrate/src/checks.rs (no-recorded-seed, native-identity, check_state_authorship). The plan now has WP-088 (upgrade of a natively written store, three-way by template diff) and the definition of finished names it.",
+                                             "evidence":  "sed -n 20,30p and 190,222p of eck/crates/crm-migrate/src/checks.rs: the three refusals are there",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T02:43:39+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: blocker",
+                                             "evidence":  "sed -n 20,30p and 190,222p of eck/crates/crm-migrate/src/checks.rs: the three refusals are there",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2",
+                                             "severity":  "blocker"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "judged":  {
+                                        "severity":  "blocker",
+                                        "evidence":  "sed -n 20,30p and 190,222p of eck/crates/crm-migrate/src/checks.rs: the three refusals are there",
+                                        "when":  "2026-12-25T02:43:39+01:00",
+                                        "by_model":  "claude-fable-5-2",
+                                        "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                        "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4"
+                                    }
+                     },
+                     {
+                         "id":  "F03-2",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  108
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  146
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  398
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/permissions.rs",
+                                               "line":  38
+                                           }
+                                       ],
+                         "claim":  "Object and field metadata have two disconnected sources of truth: Native, WriteSetup, and Permissions load definitions.json from disk once at gateway startup, while /metadata serves and mutates StateServing in SurrealDB, so runtime data-model writes (076) will leave /graphql, /rest (081), validation, and permissions stale and break restarts.",
+                         "trigger":  "Creating or editing an object, field, relation, or select option on /metadata (076) and immediately querying or writing records of that object on /graphql or /rest (081), or restarting the gateway.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:108-149,398-405",
+                                              "observation":  "Native::open reads config.definitions from disk once to build WorkspaceMetadata, served object IDs, and Permissions; enable_writes reads config.definitions from disk again to build WriteSetup (TailMetadata, select options, unique_fields)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/permissions.rs:38-58",
+                                              "observation":  "Permissions::new builds a static HashMap\u003cUuid, String\u003e of universalIdentifiers from the startup definitions JSON rather than from StateServing."
+                                          }
+                                      ],
+                         "verification":  "Inspect Native struct fields in eck/crates/crm-gateway/src/native.rs:79-96 and confirm workspace, writes.setup, and permissions have no update path from StateServing::swap.",
+                         "remedy":  "Before 076 and 081 solidify against static WorkspaceMetadata, derive an atomic Arc\u003cWorkspaceSnapshot\u003e (WorkspaceMetadata, WriteSetup, Permissions.universal, served set) directly from StateServing at open and on every committed metadata revision, retiring definitions.json as a runtime file.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-agy-framing-gemini.md",
+                                        "thread":  "256cca47-1090-40d3-828b-f7acce92c376",
+                                        "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                        "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T02:18:52+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T02:43:40+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Confirmed: Native::open reads config.definitions from disk once (native.rs:107-111) and Permissions::new takes the same value (159). The plan now has WP-087 before 076 and 082.",
+                                             "evidence":  "grep -n definitions eck/crates/crm-gateway/src/native.rs: lines 107-111, 159",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T02:43:40+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: major",
+                                             "evidence":  "grep -n definitions eck/crates/crm-gateway/src/native.rs: lines 107-111, 159",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2",
+                                             "severity":  "major"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "judged":  {
+                                        "severity":  "major",
+                                        "evidence":  "grep -n definitions eck/crates/crm-gateway/src/native.rs: lines 107-111, 159",
+                                        "when":  "2026-12-25T02:43:40+01:00",
+                                        "by_model":  "claude-fable-5-2",
+                                        "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                        "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4"
+                                    }
+                     },
+                     {
+                         "id":  "F03-3",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  106
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/proxy.rs",
+                                               "line":  75
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/proxy.rs",
+                                               "line":  197
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/proxy.rs",
+                                               "line":  344
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  498
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/identity.rs",
+                                               "line":  185
+                                           }
+                                       ],
+                         "claim":  "Gateway deployment and authorization hardening (084) is scheduled too late in Wave 2 and misses an active startup blocker: Native::open unconditionally rejects non-loopback listen addresses even with native identity and permissions enabled, non-POST preflights (OPTIONS) bypass CORS headers, StateServing exposes sensitive workspace state (apiKeys, webhooks, getRoles) to any signed-in role including Guest, and login throttling allows trivial account or reverse-proxy IP lockouts.",
+                         "trigger":  "Binding eck-crm to 0.0.0.0 in a container, sending a browser OPTIONS preflight to /graphql or /rest, querying getRoles/apiKeys/webhooks as Guest, or sending 10 wrong passwords for an admin email behind a reverse proxy.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:106,973-982",
+                                              "observation":  "Native::open calls check_loopback(listen)? unconditionally at line 106, bailing on 0.0.0.0 or LAN addresses even when ECK_CRM_NATIVE_IDENTITY=on."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/proxy.rs:75-83,197-207,344-359",
+                                              "observation":  "proxy::graphql and proxy::metadata fall through to forward() whenever req.method() != Method::POST; with no_upstream=true, OPTIONS preflights hit no_upstream() and return JSON errors with no Access-Control-Allow-* headers."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:498-520; eck/crates/crm-gateway/src/identity.rs:150-163,185-189",
+                                              "observation":  "StateServing::route serves any query root with serve=true in workspace-state.json without inspecting caller permission flags, and Identity throttles per email (10 failures) and raw TCP peer SocketAddr (50 failures)."
+                                          }
+                                      ],
+                         "verification":  "Start eck-crm with ECK_CRM_LISTEN=0.0.0.0:3480 and ECK_CRM_NATIVE_IDENTITY=on (fails immediately at check_loopback), or send OPTIONS /graphql with Origin set and ECK_CRM_UPSTREAM unset (returns 200 eck_unsupported without Access-Control-Allow-Methods).",
+                         "remedy":  "Move 084 ahead of Wave 2 writes: allow non-loopback listen when ECK_CRM_NATIVE_IDENTITY=on and ECK_CRM_STARTUP=on (no bridge), handle OPTIONS preflight for configured public origins across /graphql, /metadata, and /rest, gate /metadata state roots and mutations by caller permission flags, and key throttling on (account, trusted-proxy-resolved client IP) pairs.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-agy-framing-gemini.md",
+                                        "thread":  "256cca47-1090-40d3-828b-f7acce92c376",
+                                        "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                        "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T02:18:52+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T02:43:40+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Confirmed: check_loopback(listen)? is unconditional (native.rs:106). WP-084 moves to right after the wave-1 merges and lifts the fence when sign-in is native and no reference is configured; the caller check of state reads, the preflight and the proxy address were already in its brief.",
+                                             "evidence":  "grep -n check_loopback eck/crates/crm-gateway/src/native.rs: line 106",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T02:43:40+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: major",
+                                             "evidence":  "grep -n check_loopback eck/crates/crm-gateway/src/native.rs: line 106",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2",
+                                             "severity":  "major"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "judged":  {
+                                        "severity":  "major",
+                                        "evidence":  "grep -n check_loopback eck/crates/crm-gateway/src/native.rs: line 106",
+                                        "when":  "2026-12-25T02:43:40+01:00",
+                                        "by_model":  "claude-fable-5-2",
+                                        "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                        "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4"
+                                    }
+                     },
+                     {
+                         "id":  "F03-4",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  413
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  94
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  280
+                                           }
+                                       ],
+                         "claim":  "AddQueryToEventStream currently discards the query\u0027s operationSignature and Streams::publish broadcasts workspace-wide without per-session permission checks, so 079 (live record events) risks leaking restricted record events across roles or missing filter-exit transitions unless the stream registry and filter matcher are redesigned.",
+                         "trigger":  "A mutation updates a record so it leaves another session\u0027s filtered board column, or mutates a restricted object/hung attachment while a Guest or Object-restricted session holds an open onEventSubscription stream.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/startup.rs:413-421",
+                                              "observation":  "Startup::operation extracts only eventStreamId and queryId from addQueryToEventStream\u0027s input object, ignoring operationSignature (object name, filter, variables)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/stream.rs:88-100,280-316",
+                                              "observation":  "Entry stores queries as HashSet\u003cString\u003e and Streams::publish sends identical frames to every open stream in the workspace regardless of the session\u0027s role or row-level rules."
+                                          }
+                                      ],
+                         "verification":  "Inspect AddQueryToEventStream requests in eck/corpus/v2.74.0/01-navigation.jsonl and compare their input fields against event_input() in eck/crates/crm-gateway/src/startup.rs:413.",
+                         "remedy":  "Store parsed operationSignature (target object + compiled filter) and session role context per registered query in Streams; on each crm_event entry, evaluate caller read/row-rule permissions and test both event.before and event.after against registered filters so records entering or leaving filtered views emit the exact queryIds without cross-role leakage.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-agy-framing-gemini.md",
+                                        "thread":  "256cca47-1090-40d3-828b-f7acce92c376",
+                                        "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                        "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T02:18:52+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T02:43:41+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Taken into the plan of WP-079: a registered query keeps its signature and the session\u0027s role, an event is judged against before and after. The registry stores query ids only today (stream.rs), as the inventory of 2026-12-25 also found.",
+                                             "evidence":  "",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-5",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/rest-of-port/handoffs/01-claude-framing.md",
+                                               "line":  43
+                                           },
+                                           {
+                                               "path":  "eck/compat/permission-intrinsics.json",
+                                               "line":  4
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/lib.rs",
+                                               "line":  64
+                                           },
+                                           {
+                                               "path":  "eck/docs/ARCHITECTURE.md",
+                                               "line":  289
+                                           }
+                                       ],
+                         "claim":  "Choice 1 (unindexed query-time global search) has no scan bound across ~40 tables for per-keystroke command-menu queries and omits Brain search (D12), while Choice 2 (naive UUID regeneration on a recorded workspace template) will break universalIdentifier-keyed permission lookups and embedded JSON ID references.",
+                         "trigger":  "Typing a multi-character search in the command menu on a 100k+ record store (074), or signing in to a newly created workspace (082) where system-object universalIdentifiers or embedded layout/view references were remapped inconsistently.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/rest-of-port/handoffs/01-claude-framing.md:43-48",
+                                              "observation":  "Choice 1 proposes query-time ranking with no stored index; Choice 2 proposes giving a fresh recorded workspace template new IDs on create through the existing importer."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/compat/permission-intrinsics.json:4; eck/crates/crm-exec/src/lib.rs:64; eck/crates/crm-state/src/norm.rs:78-92",
+                                              "observation":  "compat/permission-intrinsics.json keys system-object rules strictly by universalIdentifier and refuses any workspace containing an unknown system-object universalIdentifier; single-object text sort already required a 50,000-row cap (TEXT_ORDER_SCAN_MAX)."
+                                          }
+                                      ],
+                         "verification":  "Run RC1 to measure 40-table full-scan + simple-lexer latency at 47k and 250k rows; inspect every JSON field holding UUID strings across eck/compat/workspace-state.json and eck/crates/crm-migrate/src/hop_v2_59_to_v2_74.rs.",
+                         "remedy":  "For 074, compute and store normalized Postgres-simple token/weight vectors on write (or via the event log) and add ECK_CRM_SEARCH=reference|brain. For 082, classify every template identifier into immutable contract IDs (universalIdentifier) versus remappable instance UUIDs (including references inside overrides, conditionalAvailability, filters, and field_group_order), or retain canonical template UUIDs in single-workspace stores.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-agy-framing-gemini.md",
+                                        "thread":  "256cca47-1090-40d3-828b-f7acce92c376",
+                                        "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                        "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T02:18:52+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T02:43:42+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "WP-074 now measures at about 50,000 and 250,000 rows and states the trigger for an index as a number; a generated-query twin is added. WP-082 keeps universal identifiers and renews instance ids wherever they occur. The brain is the owner\u0027s decision, named in the roadmap.",
+                                             "evidence":  "",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-6",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/rest-of-port/handoffs/01-claude-framing.md",
+                                               "line":  19
+                                           },
+                                           {
+                                               "path":  "eck/docs/ARCHITECTURE.md",
+                                               "line":  431
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/lib.rs",
+                                               "line":  10
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  395
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/commands.rs",
+                                               "line":  3
+                                           }
+                                       ],
+                         "claim":  "The \"finished\" first-release plan omits the Phase-5 WMS Store adapter and Brain hooks (ARCHITECTURE D10, D12), defers frontComponent serving (094) needed by eck/wms-app on first boot, lacks a durable background worker for \u003e5,000-row view index builds and retention tasks, and provides no online admin/backup path while SurrealKV holds its directory lock.",
+                         "trigger":  "Booting the gateway with wms-app installed in workspace state, sorting/filtering an object past 5,000 rows without prebuilt composite indexes, or rotating keys/passwords/backups without downtime.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/ARCHITECTURE.md:214-224,285-315,431-452",
+                                              "observation":  "ARCHITECTURE.md Section 13 defines First Release (Phase 5) as daily warehouse operation with WMS storage (D10) and Brain search (D12), and Section 8 mandates background index builds above ~5,000 rows."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/lib.rs:10-12; eck/crates/crm-gateway/src/startup.rs:395-400; eck/crates/crm-gateway/src/commands.rs:1-6,29",
+                                              "observation":  "crm-store only implements StandaloneStore; startup.rs refuses frontComponent(id) by name (causing a refusal toast on the Warehouse nav item at first boot); commands.rs cannot run user/key commands while a running gateway holds the store open."
+                                          }
+                                      ],
+                         "verification":  "Check eck/docs/notes/current-user.md:332 (Warehouse landing toast from refused FindOneFrontComponent) and eck/crates/crm-gateway/src/commands.rs:101-112 (open_existing fails while gateway holds SurrealKV lock).",
+                         "remedy":  "Explicitly decide whether v1 targets standalone Twenty or WMS Phase 5; if WMS Phase 5, add the WMS Store HTTP adapter, pull browser-only frontComponent + application-token serving out of 094 into v1, and add a background worker + admin/snapshot control socket on the running gateway.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-agy-framing-gemini.md",
+                                        "thread":  "256cca47-1090-40d3-828b-f7acce92c376",
+                                        "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                        "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T02:18:52+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T02:43:42+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "The roadmap now says plainly that the WMS storage adapter and the brain are outside this plan\u0027s definition and are the owner\u0027s decision; WP-096 (operations: backup, admin commands on a running service, a task runner) and WP-089 (nothing visible is broken, including FindOneFrontComponent at start-up) are added.",
+                                             "evidence":  "",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-7",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-perm/src/lib.rs",
+                                               "line":  32
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  532
+                                           },
+                                           {
+                                               "path":  "eck/collab/rest-of-port/handoffs/01-claude-framing.md",
+                                               "line":  29
+                                           }
+                                       ],
+                         "claim":  "Serving role and permission mutations in 077 without expanding crm-perm beyond the five recorded role shapes will allow an Admin to save a valid role change in Settings that causes GetCurrentUser to fail and locks assigned members out of the workspace.",
+                         "trigger":  "An Admin uses Settings -\u003e Roles (077) to toggle canDestroyAllObjectRecords=false while leaving canUpdateAllObjectRecords=true, and an assigned member reloads the app.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-perm/src/lib.rs:32-36",
+                                              "observation":  "crm_perm::compute refuses roles where update/soft-delete/destroy booleans differ, canReadAllObjectRecords is false, or object/field permissions take shapes outside the recorded callers."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/startup.rs:532-533",
+                                              "observation":  "Startup::current_user calls compute() and turns any crm_perm::Refusal into a GetCurrentUser refusal, preventing workspace entry for that caller."
+                                          }
+                                      ],
+                         "verification":  "Pass a RoleDef with canUpdateAllObjectRecords=true and canDestroyAllObjectRecords=false to crm_perm::compute in a unit test and observe Refusal.",
+                         "remedy":  "Couple 077 with a full permission-matrix derivation covering every role/flag/object/field combination writable through Settings, and enforce an invariant in 077\u0027s write handler that no role mutation commits unless crm_perm::compute succeeds for the resulting role.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-agy-framing-gemini.md",
+                                        "thread":  "256cca47-1090-40d3-828b-f7acce92c376",
+                                        "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                        "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T02:18:52+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T02:43:43+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Taken into the plan of WP-077: no role change commits unless crm-perm computes the resulting role, or the whole matrix is derived first.",
+                                             "evidence":  "",
+                                             "base_commit":  "f9997c4c664c44408f7a3548d572e7a94b83b761",
+                                             "tree_sha256":  "0c8dfbbe9a629704aba3b99aed47b6c3a33e1a34f71c6ffc447ee794bc7d6cc4",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     }
+                 ],
+    "ratings":  [
+                    {
+                        "n":  2,
+                        "consult_id":  "2b917c33-e300-4e9b-a7b9-3e9c03f3e011",
+                        "lineage":  "gemini :: gemini-4-carbon-high [agy]",
+                        "provider":  "gemini",
+                        "model":  "gemini-4-carbon-high",
+                        "engine":  "agy",
+                        "purpose":  "framing",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T02:08:05+01:00",
+                        "useful":  "yes",
+                        "note":  "Seven findings, all confirmed in the code or the architecture; three packages added (087, 088, 096), the order changed, the definition of finished extended.",
+                        "when":  "2026-12-25T02:43:48+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "claude-fable-5-2",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1798163028
+                    },
+                    {
+                        "n":  1,
+                        "consult_id":  "45ece04e-afc7-4194-bcbd-8afd0555f6c3",
+                        "lineage":  "mistral :: mistral-large-4 [vibe]",
+                        "provider":  "mistral",
+                        "model":  "mistral-large-4",
+                        "engine":  "vibe",
+                        "purpose":  "framing",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T02:08:05+01:00",
+                        "useful":  "yes",
+                        "note":  "The reply\u0027s JSON was malformed so no finding was recorded, but its prose gave the hide-what-is-refused clause (now WP-089), the demo rows of a fresh workspace for 082, the whole-store diff for 073 and the generated search twin for 074.",
+                        "when":  "2026-12-25T02:43:48+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "claude-fable-5-2",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1798163028
+                    }
+                ]
+}

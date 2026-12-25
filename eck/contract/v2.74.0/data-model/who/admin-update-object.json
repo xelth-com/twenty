@@ -1,0 +1,102 @@
+{
+  "case": "admin-update-object",
+  "caller": "admin (Admin)",
+  "title": "an object’s description",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "object",
+        "name": "eckDmParcel",
+        "id": "01a2abea-04a5-7678-abab-0fe9941e3bb9",
+        "changes": {
+          "description": {
+            "before": "by key",
+            "after": "by admin"
+          },
+          "updatedAt": {
+            "before": "2026-12-25T06:40:56.441Z",
+            "after": "2026-12-25T06:44:23.544Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "objectMetadata",
+        "recordId": "01a2abea-04a5-7678-abab-0fe9941e3bb9",
+        "updatedFields": [
+          "description"
+        ],
+        "diff": {
+          "description": {
+            "before": "by key",
+            "after": "by admin"
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "objectMetadata": true
+    }
+  },
+  "names": {
+    "01a2abea-04a5-7678-abab-0fe9941e3bb9": "eckDmParcel",
+    "01a2abea-0732-71f7-8aea-678a5f8811a6": "eckDmParcel.name"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 7606,
+    "answeredAfterMs": 13492,
+    "lastEventAfterAnswerMs": 22,
+    "frames": [
+      "objectMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abea-04a5-7678-abab-0fe9941e3bb9",
+      "updatePayload": {
+        "description": "by admin"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneObject": {
+          "id": "01a2abea-04a5-7678-abab-0fe9941e3bb9",
+          "nameSingular": "eckDmParcel",
+          "namePlural": "eckDmParcels",
+          "labelSingular": "Eck Dm Parcel",
+          "labelPlural": "Eck Dm Parcels",
+          "description": "by admin",
+          "icon": "IconListNumbers",
+          "color": "gray",
+          "isActive": true,
+          "isSearchable": true,
+          "openRecordIn": "USER_CHOICE",
+          "createdAt": "2026-12-25T06:36:10.277Z",
+          "updatedAt": "2026-12-25T06:44:23.544Z",
+          "labelIdentifierFieldMetadataId": "01a2abea-0732-71f7-8aea-678a5f8811a6",
+          "imageIdentifierFieldMetadataId": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "__typename": "Object"
+        }
+      }
+    }
+  }
+}
