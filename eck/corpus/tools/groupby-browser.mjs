@@ -295,7 +295,10 @@ const main = async () => {
       if (!moved) throw new Error('step 4 moved no card');
       const stale = (await cards(S2)).find((c) => c.id === moved.id);
       rec.saw.beforeAskingAgain = stale ? `still in ${names[stale.col]} (no update by itself: automatic refetch is out of scope)` : 'not on screen';
-      await S2.b.send('Page.reload'); await loaded(S2, 'By Stage'); await sleep(2500); await S2.b.settle({ quiet: 2000, timeout: 60000 });
+      // the old page shows the text too until it is gone
+      await S2.b.evaluate('window.beforeReload = true'); await S2.b.send('Page.reload');
+      if (!(await S2.b.waitFor(`!window.beforeReload && document.body.innerText.includes('By Stage')`, 120000))) throw new Error('the page did not come back after the reload');
+      await sleep(2500); await S2.b.settle({ quiet: 2000, timeout: 60000 });
       const now = (await cards(S2)).find((c) => c.id === moved.id);
       rec.saw.afterAskingAgain = now ? names[now.col] : 'not on screen';
       check(`after it asks again the card "${moved.name}" is in Screening`, now?.col === 1, rec.saw.afterAskingAgain, { needsWrite: true });
