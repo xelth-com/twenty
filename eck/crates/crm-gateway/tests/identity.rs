@@ -103,6 +103,9 @@ fn definitions() -> Value {
             field(object_id, base + 8, "name", "TEXT", true, Value::Null),
         ]);
     }
+    let mut locale = field(THING, 50, "locale", "TEXT", true, Value::Null);
+    locale["isSystem"] = true.into();
+    fields.push(locale);
     json!({
         "workspaceId": WORKSPACE,
         "objects": [object(THING, "thing", "things"), object(MEMBER_OBJECT, "workspaceMember", "workspaceMembers")],
@@ -2865,6 +2868,51 @@ fn rest_reads_records_in_its_own_envelope_and_refuses_the_rest_by_name() {
                 "{route}"
             );
         }
+        // a system field is no dimension, on both endpoints; when a record was made is one
+        for name in ["locale", "position"] {
+            let sentence = format!("Field \"{name}\" is not supported in groupBy");
+            let a = get(format!(
+                "/rest/things/groupBy?group_by=%5B%7B%22{name}%22%3Atrue%7D%5D"
+            ))
+            .await;
+            assert_eq!(
+                (a.status, a.json),
+                (
+                    400,
+                    json!({"statusCode": 400, "error": "BadRequestException", "messages": [sentence]})
+                )
+            );
+            let query =
+                format!("{{ thingsGroupBy(groupBy: [{{{name}: true}}]) {{ totalCount }} }}");
+            let a = send(
+                &rig,
+                "POST",
+                "/graphql",
+                &bearer,
+                Some(json!({"query": query})),
+            )
+            .await;
+            assert_eq!(
+                a.json,
+                json!({"data": {"thingsGroupBy": null}, "errors": [{"message": sentence,
+                    "extensions": {"subCode": "INVALID_QUERY_INPUT", "userFriendlyMessage": "An error occurred.", "code": "BAD_USER_INPUT"}}]})
+            );
+        }
+        let query = "{ thingsGroupBy(groupBy: [{createdAt: {granularity: MONTH, timeZone: \"UTC\"}}]) { totalCount } }";
+        let a = send(
+            &rig,
+            "POST",
+            "/graphql",
+            &bearer,
+            Some(json!({"query": query})),
+        )
+        .await;
+        assert_eq!(
+            a.json,
+            json!({"data": {"thingsGroupBy": [{"totalCount": 1}]}})
+        );
+        let a = send(&rig, "GET", "/rest/?x=1", &[], None).await;
+        assert_eq!(a.json["message"], "Cannot GET /rest/?x=1");
         // a write is refused by name and nothing is written
         let applies = rig.counting.applies.load(Ordering::SeqCst);
         for method in ["POST", "PATCH", "PUT", "DELETE"] {

@@ -265,7 +265,7 @@ fn parse_query(query: &str) -> Value {
     Value::Object(out)
 }
 
-/// The refusals of the credential, as the reference's REST middleware words them. Only the two that were observed are its own words.
+/// The refusals of the credential, as the reference's REST middleware words them. Only the three that were observed are its own words.
 pub(crate) fn no_credential() -> Response {
     guard_response(403, "Missing authentication token", "FORBIDDEN_EXCEPTION")
 }
@@ -279,7 +279,7 @@ pub(crate) fn credential_refused(reply: Reply) -> Response {
         .as_str()
         .unwrap_or("Token invalid.")
         .to_owned();
-    let mut response = if message == "Token invalid." {
+    let mut response = if matches!(message.as_str(), "Token invalid." | "Token has expired.") {
         guard_response(401, &message, "UNAUTHENTICATED")
     } else {
         respond(

@@ -7,7 +7,9 @@ What the reference answers is `docs/upstream/26-rest-observed.md`; this is what 
 * `crates/crm-gateway/src/rest.rs`. The routes `/rest` and `/rest/*` exist only when no reference is configured and native identity is on; otherwise they are forwarded as before.
 * The credential is checked first, as on `/graphql`. Then the ported parsers (`crm-port`) read the arguments in the reference's order.
 * A read becomes one GraphQL record request with variables and runs through `Native::handle_authenticated`, so the permission gate, the filter and ordering rules and
-  the executor are the ones GraphQL uses. Nothing in `crm-core`, `crm-exec` or `crm-perm` was changed. The answer is put into the REST envelope: plain lists for `edges`, JSON
+  the executor are the ones GraphQL uses. One rule of `crm-core` was mended for both
+  endpoints: the dimensions of a group-by follow `isFieldMetadataSupportedInGroupBy`: no system field, read from `isSystem` of the
+  definitions (a field whose flag is missing is refused by name), no one-to-many relation, and a morph relation goes by the fields it stands for. The answer is put into the REST envelope: plain lists for `edges`, JSON
   parts without the names they do not hold, group aggregates as texts.
 * `searchVector` is a field REST shows by default and the store does not hold. It is computed from the object's search fields (`crm-port/src/text_search.rs`): a port of the default
   parser of Postgres 16, the `simple` dictionary and `unaccent`. The tables are generated from the source and from a running Postgres (`corpus/tools/gen-text-search-*.mjs`).
@@ -35,7 +37,6 @@ The twin (`corpus/tools/rest-twin.mjs`, 2026-12-25, the last run; counts by rout
 * 2,910 answers come from the recordings, 1,564 were crafted and asked of the read clone in the run. There is one key, of the role Admin; the other roles were asked with sessions.
 * The search vector: 15,215 texts, equal to Postgres 16 in all of them (415 are kept in `crates/crm-port/data/text-search.jsonl`).
 * The record replay is as before (340 equal, 90 equal by design, 194 refused, 0 different); the store-call net has 4,503 cases, 0 wrong.
-* An expired token is refused with the reference's status and sentence, and a `code: eck_unsupported` besides: its wording was seen only after the last build.
 
 ## What is refused by name
 

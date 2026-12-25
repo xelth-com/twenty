@@ -58,6 +58,19 @@ export const craftedCases = ({ definitions, ids }) => {
     if (rnd(3) === 0) params.filter = `createdAt[gte]:"2026-11-${10 + rnd(18)}T00:00:00.000Z"`;
     add(`group.${i}`, 'group-by', `/${object}/groupBy?${q(params)}`, i % 3 === 0 ? ALL : ['key', 'demo']);
   }
+  // every field of every object as the one dimension, in the forms its type takes; no `limit`, so that the groups compare as a set
+  const parts = { FULL_NAME: ['firstName', 'lastName'], CURRENCY: ['amountMicros', 'currencyCode'], LINKS: ['primaryLinkLabel', 'primaryLinkUrl', 'secondaryLinks'], EMAILS: ['primaryEmail', 'additionalEmails'], PHONES: ['primaryPhoneNumber', 'primaryPhoneCountryCode', 'primaryPhoneCallingCode', 'additionalPhones'], ADDRESS: ['addressStreet1', 'addressCity', 'addressState', 'addressCountry', 'addressPostcode', 'addressLat'], ACTOR: ['source', 'name', 'workspaceMemberId', 'context'], RICH_TEXT: ['markdown', 'blocknote'] };
+  const plural = new Map(definitions.objects.map((o) => [o.id, o.namePlural]));
+  for (const field of definitions.fields) {
+    const object = plural.get(field.objectMetadataId);
+    const relation = /RELATION/.test(field.type);
+    const forms = [[field.name, true]];
+    if (relation && field.settings?.relationType === 'MANY_TO_ONE') forms.push([`${field.name}Id`, true], [field.name, { id: true }]);
+    if (/^DATE/.test(field.type)) forms.push([field.name, { granularity: 'MONTH_OF_THE_YEAR' }], [field.name, { granularity: 'MONTH', timeZone: 'UTC' }]);
+    for (const part of parts[field.type] ?? []) forms.push([field.name, { [part]: true }]);
+    for (const [name, definition] of forms) add(`dimension.${object}.${name}.${definition === true ? 'true' : Object.values(definition)[0] === true ? Object.keys(definition)[0] : definition.granularity}`, 'dimensions', `/${object}/groupBy?${q({ group_by: JSON.stringify([{ [name]: definition }]), aggregate: '["totalCount"]' })}`);
+  }
+  add('root.query', 'root', '/?x=1', [...ALL, 'none', 'bad']);
   for (const kind of ['views', 'viewFields', 'viewFilters', 'viewFilterGroups', 'viewGroups', 'viewSorts']) add(`metadata.${kind}`, 'metadata', `/metadata/${kind}?limit=200`);
   return cases;
 };
