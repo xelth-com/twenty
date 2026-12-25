@@ -42,21 +42,22 @@ export const dashboardParts = (kit) => {
   const clean = async (base) => {
     if (await drop()) await sleep(12000);
     const now = await snapshot(); const used = new Set([...now.values()].filter((x) => x.kind === 'dashboard').map((x) => x.row.pageLayoutId));
-    if (base) for (const { kind, row } of now.values()) if (kind === 'pageLayout' && row.type === 'DASHBOARD' && !base.has(`pageLayout:${row.id}`) && !used.has(row.id)) await quietly('DestroyPageLayout', { id: row.id });
+    // a refused create leaves its layout behind; the job may take one while we look
+    for (const { kind, row } of now.values()) if (kind === 'pageLayout' && row.type === 'DASHBOARD' && !used.has(row.id) && (base ? !base.has(`pageLayout:${row.id}`) : row.name === 'Dashboard Layout')) await quietly('DestroyPageLayout', { id: row.id }).catch((e) => { if (!/not found|not find/.test(e.message)) throw e; });
     await purge();
   };
   const make = async (title, more = {}) => { const { createDashboard: d } = await record(CREATE, { input: { id: uuid(), title: `${PREFIX} ${title}`, ...more } }); nameId(d.id, `the dashboard "${title}"`); return d; };
   /** A dashboard with everything the editor can put on it, in two tabs. */
-  const rich = async (title) => {
+  const rich = async (title, { list = true } = {}) => {
     const d = await make(title); const l = await readLayout(d.pageLayoutId);
     const view = (await quietly('CreateView', { input: { id: uuid(), name: `${PREFIX} All Pets`, icon: 'IconTable', type: 'TABLE_WIDGET', objectMetadataId: object('pet') } })).createView; nameId(view.id, 'the view of the table');
     await quietly(SAVE, { id: l.id, input: toInput(l, (x) => {
       const t = x.tabs[0]; t.title = 'Figures'; t.icon = 'IconChartBar';
       t.widgets = [text(t.id, 'Text', grid(0, 0)), iframe(t.id, 'Frame', grid(0, 4)), count(t.id, 'Number', grid(0, 8)), bar(t.id, 'Bars', grid(4, 0, 6, 6)), widget(t.id, 'Table', 'RECORD_TABLE', grid(4, 6, 6, 6), { configurationType: 'RECORD_TABLE', viewId: view.id }, { objectMetadataId: object('pet') }),
         { ...iframe(t.id, 'Hidden by a condition', grid(10, 0)), conditionalAvailability: { type: 'VARIABLE', path: 'featureFlags.IS_AI_CHAT_INBOX_ENABLED' } }, iframe(t.id, 'Switched off', grid(10, 4))];
-      x.tabs.push(tab('List', 1, (id) => [iframe(id, 'First of the list', at(0)), iframe(id, 'Second of the list', at(1))], { layoutMode: 'VERTICAL_LIST', icon: 'IconList' })); return x;
+      if (list) x.tabs.push(tab('List', 1, (id) => [iframe(id, 'First of the list', at(0)), iframe(id, 'Second of the list', at(1))], { layoutMode: 'VERTICAL_LIST', icon: 'IconList' })); return x;
     }) });
-    const now = await readLayout(l.id); await quietly('UpdatePageLayoutTab', { id: tabOf(now, 'List').id, input: { icon: 'IconList' } }); await quietly('UpdatePageLayoutWidget', { id: widgetOf(now, 'Switched off').id, input: { isActive: false } });
+    const now = await readLayout(l.id); if (list) await quietly('UpdatePageLayoutTab', { id: tabOf(now, 'List').id, input: { icon: 'IconList' } }); await quietly('UpdatePageLayoutWidget', { id: widgetOf(now, 'Switched off').id, input: { isActive: false } });
     return { d, l: await readLayout(l.id), view };
   };
 
@@ -119,7 +120,7 @@ export const dashboardParts = (kit) => {
     await clean(); const base = await snapshot(); await listen();
     try {
       await kase('duplicate/own', 'A dashboard with every kind of widget, duplicated; the copy duplicated; the table of the copy changed', async (c) => {
-        const { d, l, view } = await rich('everything'); await c.fresh();
+        const { d, l, view } = await rich('everything', { list: false }); await c.fresh();
         const copy = (await c.write('the dashboard', 'admin', 'DuplicateDashboard', { id: d.id })).data?.duplicateDashboard; await c.read('the original', 'admin', FIND, { id: l.id }); if (!copy) return; nameId(copy.id, 'the copy');
         const { data } = await c.read('the copy', 'admin', FIND, { id: copy.pageLayoutId }); await c.write('the copy of the copy', 'admin', 'DuplicateDashboard', { id: copy.id });
         const table = data.getPageLayout.tabs.flatMap((t) => t.widgets).find((w) => w.type === 'RECORD_TABLE');
@@ -128,12 +129,17 @@ export const dashboardParts = (kit) => {
         await c.write('the table left out of the copy, its view destroyed first, as the editor does', 'admin', 'DestroyView', { id: table?.configuration.viewId }); await c.read('the original then', 'admin', FIND, { id: l.id });
         await c.write('one that does not exist', 'admin', 'DuplicateDashboard', { id: uuid() });
       });
+      await kase('duplicate/list', 'A dashboard with a tab that is a list, duplicated', async (c) => { const { d } = await rich('with a list'); await c.fresh(); await c.write('the dashboard', 'admin', 'DuplicateDashboard', { id: d.id }); });
       await kase('duplicate/standard', 'A dashboard of the application whose tab was renamed, duplicated', async (c) => {
         const { dashboards } = await record('query T { dashboards(first: 50) { edges { node { id title pageLayoutId } } } }', {}); const list = dashboards.edges.map((e) => e.node); let of;
         for (const x of list) { const l = await readLayout(x.pageLayoutId); if (!l.name.startsWith(PREFIX) && base.get(`pageLayout:${l.id}`)?.row.applicationId !== kit.customApplication) { of = { x, l }; break; } } if (!of) { c.note('No dashboard of an application here.'); return; }
         const t = of.l.tabs[0]; await quietly('UpdatePageLayoutTab', { id: t.id, input: { title: 'Renamed here' } }); await quietly('UpdatePageLayoutWidget', { id: t.widgets[0].id, input: { title: 'Widget renamed here' } }); await c.fresh();
         const copy = (await c.write('the dashboard', 'admin', 'DuplicateDashboard', { id: of.x.id })).data?.duplicateDashboard; await c.read('the original', 'admin', FIND, { id: of.l.id }); if (copy) await c.read('the copy', 'admin', FIND, { id: copy.pageLayoutId });
         await quietly('UpdatePageLayoutTab', { id: t.id, input: { title: t.title } }); await quietly('UpdatePageLayoutWidget', { id: t.widgets[0].id, input: { title: t.widgets[0].title } }); if (copy) await record(DESTROY, { idToDestroy: copy.id });
+      });
+      await kase('duplicate/rest', 'The same through REST', async (c) => {
+        const d = await make('by REST'); await c.fresh(); const post = (id) => ({ method: 'POST', route: `/rest/dashboards/${id}/duplicate` });
+        await c.write('the dashboard', 'admin', '', {}, post(d.id)); await c.write('one that does not exist', 'admin', '', {}, post(uuid())); await c.write('by a Guest', 'guest', '', {}, post(d.id));
       });
       await kase('duplicate/callers', 'A dashboard made and duplicated by others', async (c) => {
         const d = await make('asked by others'); await c.fresh();
@@ -182,13 +188,17 @@ export const dashboardParts = (kit) => {
     }
   };
 
+  // the indexes of a new object are made by a job, and until then the data model takes no change; under load that took eight minutes
+  const settled = async (act) => { for (let i = 0; ; i++) { try { return await act(); } catch (e) { if (i === 100 || !/deferred schema operation/.test(e.message)) throw e; await sleep(8000); } } };
   /** An object made for it: its item in the menu and one of ours on it, while it is switched off, on, and gone. */
   parts['commands-object'] = async () => {
-    const NAME = 'eckLwThing'; const gone = async () => { const o = (await quietly('query O { objects(paging: { first: 300 }) { edges { node { id nameSingular } } } }', {})).objects.edges.map((e) => e.node).find((x) => x.nameSingular === NAME); if (o) await quietly('DeleteOneObjectMetadataItem', { idToDelete: o.id }); };
+    const NAME = 'eckLwThing'; const gone = async () => { const o = (await quietly('query O { objects(paging: { first: 300 }) { edges { node { id nameSingular } } } }', {})).objects.edges.map((e) => e.node).find((x) => x.nameSingular === NAME); if (o) await settled(() => quietly('DeleteOneObjectMetadataItem', { idToDelete: o.id })); };
     await gone(); await listen(); await startState();
     try {
       await kase('commands-object/life', 'An object, the items that name it, and the object switched off, on and deleted', async (c) => {
-        const o = (await quietly('CreateOneObjectMetadataItem', { input: { object: { nameSingular: NAME, namePlural: `${NAME}s`, labelSingular: 'eck lw thing', labelPlural: 'eck lw things', icon: 'IconListNumbers', color: 'gray', isLabelSyncedWithName: false } } })).createOneObject; await load(); await c.fresh();
+        const o = (await quietly('CreateOneObjectMetadataItem', { input: { object: { nameSingular: NAME, namePlural: `${NAME}s`, labelSingular: 'eck lw thing', labelPlural: 'eck lw things', icon: 'IconListNumbers', color: 'gray', isLabelSyncedWithName: false } } })).createOneObject; await load();
+        await settled(() => quietly('UpdateOneObjectMetadataItem', { idToUpdate: o.id, updatePayload: { description: 'ready' } }));
+        await c.fresh();
         const own = (await c.write('an item for its records', 'admin', CREATE_ITEM, { input: { engineComponentKey: 'EXPORT_RECORDS', label: `${PREFIX} things`, availabilityType: 'RECORD_SELECTION', availabilityObjectMetadataId: o.id } })).data.createCommandMenuItem;
         const ids = [...(await snapshot()).values()].filter((x) => x.kind === 'commandMenuItem' && (x.row.navigationTargetObjectMetadataId === o.id || x.row.id === own.id)).map((x) => x.row.id); c.say('itemsBefore', await itemRows(ids));
         await c.write('the object switched off', 'admin', 'UpdateOneObjectMetadataItem', { idToUpdate: o.id, updatePayload: { isActive: false } }); await c.read('its items', 'admin', 'query L { commandMenuItems { id label isActive availabilityObjectMetadataId navigationTargetObjectMetadataId } }', {}); c.say('itemsWhileOff', await itemRows(ids));

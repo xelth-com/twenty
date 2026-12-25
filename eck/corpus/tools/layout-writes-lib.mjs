@@ -118,7 +118,7 @@ export const kase = async (id, title, body, { note } = {}) => {
       const times = list.map((f) => f.at - answeredAt);
       if (list.length) { told[s.name] = { afterAnswerMs: times, ...(twin ? { sameAs: twin.name } : { frames: plain }), ...(others.length ? { others } : {}) }; seen.push({ name: s.name, text: JSON.stringify(plain) }); }
     }
-    if (Object.keys(told).length) step.frames = step.frames ? { ...step.frames, late: told } : told;
+    if (Object.keys(told).length) step.frames = !step.frames ? told : typeof step.frames === 'string' ? { atFirst: step.frames, late: told } : { ...step.frames, late: told };
   };
   const send = async (label, caller, document, variables, { session, headers, route = '/metadata', method } = {}) => {
     for (let attempt = 0; ; attempt++) {
