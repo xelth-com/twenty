@@ -1,0 +1,181 @@
+{
+ "case": "forms/destroy-deleted",
+ "title": "Destroy a company that is soft deleted",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)",
+   "id": "c93abe39-c8f6-4f85-8f5a-9a77c3d09fa6",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)",
+   "id": "2a7f9bed-3fa8-4869-8ffa-48f754e3a39e",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "unregistered",
+   "of": "guest (Guest)",
+   "id": "df319f37-1311-4bc7-9cb1-55fb9a8dcadb",
+   "queries": {},
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "destroy the company",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation DestroyOneCompany($id: UUID!) { destroyCompany(id: $id) { id } }",
+    "variables": {
+     "id": "2ed81683-7741-44d5-8a27-1fb6182b7a10"
+    }
+   },
+   "sentAt": "2026-12-25T10:39:32.240Z",
+   "answeredAt": "2026-12-25T10:39:32.493Z",
+   "tookMs": 253,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyCompany": {
+       "id": "2ed81683-7741-44d5-8a27-1fb6182b7a10"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 37
+ },
+ "frames": [
+  {
+   "frame": "writer#1",
+   "at": "2026-12-25T10:39:34.711Z",
+   "afterSentMs": 2471,
+   "afterAnswerMs": 2218,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "c93abe39-c8f6-4f85-8f5a-9a77c3d09fa6",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "DESTROYED",
+         "objectNameSingular": "company",
+         "recordId": "2ed81683-7741-44d5-8a27-1fb6182b7a10",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": null,
+          "before": {
+           "id": "2ed81683-7741-44d5-8a27-1fb6182b7a10",
+           "createdAt": "2026-12-25T10:38:12.908Z",
+           "updatedAt": "2026-12-25T10:38:52.347Z",
+           "deletedAt": "2026-12-25T10:38:13.150Z",
+           "name": "eck-live deleted",
+           "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+           },
+           "position": -3,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'deleted':4 'eck':2 'eck-live':1 'live':3",
+           "accountOwnerId": null,
+           "employees": 9,
+           "tagline": "",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "workPolicy": [],
+           "visaSponsorship": false,
+           "accountOwner": null,
+           "people": [],
+           "opportunities": [],
+           "calendarEventTargets": [],
+           "attachments": [],
+           "eckprobesmorphcompany": [],
+           "messageThreadTargets": [],
+           "eckprobes": [],
+           "taskTargets": [],
+           "noteTargets": [],
+           "previousEmployees": [],
+           "caredForPets": [],
+           "devices": [],
+           "callTargets": [],
+           "inboxThreadTargets": []
+          },
+          "after": null,
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:company"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "other#1",
+   "at": "2026-12-25T10:39:39.697Z",
+   "afterSentMs": 7457,
+   "afterAnswerMs": 7204,
+   "event": "next",
+   "sameAs": "writer#1"
+  }
+ ],
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "2ed81683-7741-44d5-8a27-1fb6182b7a10": "the deleted company"
+ }
+}

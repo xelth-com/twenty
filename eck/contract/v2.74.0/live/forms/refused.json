@@ -1,0 +1,149 @@
+{
+ "case": "forms/refused",
+ "title": "Writes that are refused: guest updates, a record that is not there, an unknown field",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)",
+   "id": "c93abe39-c8f6-4f85-8f5a-9a77c3d09fa6",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)",
+   "id": "2a7f9bed-3fa8-4869-8ffa-48f754e3a39e",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "unregistered",
+   "of": "guest (Guest)",
+   "id": "df319f37-1311-4bc7-9cb1-55fb9a8dcadb",
+   "queries": {},
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "update the company",
+   "as": "guest (Guest)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOneCompany($idToUpdate: UUID!, $input: CompanyUpdateInput!) { updateCompany(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "d1493e0b-4b1b-4b07-ba72-822bf4555dcf",
+     "input": {
+      "employees": 1
+     }
+    }
+   },
+   "sentAt": "2026-12-25T10:46:03.698Z",
+   "answeredAt": "2026-12-25T10:46:03.818Z",
+   "tookMs": 120,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCompany": null
+     },
+     "errors": [
+      {
+       "message": "Entity performing the request does not have permission",
+       "extensions": {
+        "userFriendlyMessage": "User does not have permission.",
+        "subCode": "PERMISSION_DENIED",
+        "code": "FORBIDDEN"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": "update the company",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOneCompany($idToUpdate: UUID!, $input: CompanyUpdateInput!) { updateCompany(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "63e449dd-6576-4319-914d-97bc120a47f2",
+     "input": {
+      "employees": 1
+     }
+    }
+   },
+   "sentAt": "2026-12-25T10:46:03.818Z",
+   "answeredAt": "2026-12-25T10:46:03.918Z",
+   "tookMs": 100,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCompany": null
+     },
+     "errors": [
+      {
+       "message": "Record not found",
+       "extensions": {
+        "subCode": "RECORD_NOT_FOUND",
+        "userFriendlyMessage": "This record does not exist or has been deleted.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": "update the company",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOneCompany($idToUpdate: UUID!, $input: CompanyUpdateInput!) { updateCompany(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "d1493e0b-4b1b-4b07-ba72-822bf4555dcf",
+     "input": {
+      "nothing": 1
+     }
+    }
+   },
+   "sentAt": "2026-12-25T10:46:03.918Z",
+   "answeredAt": "2026-12-25T10:46:04.282Z",
+   "tookMs": 364,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCompany": null
+     },
+     "errors": [
+      {
+       "message": "Object company doesn't have any \"nothing\" field.",
+       "extensions": {
+        "subCode": "INVALID_ARGS_DATA",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 30
+ },
+ "frames": [],
+ "names": {
+  "d1493e0b-4b1b-4b07-ba72-822bf4555dcf": "company 1 of the batch"
+ }
+}

@@ -1,0 +1,133 @@
+{
+ "case": "browser/view-with-filter",
+ "title": "A view with a saved filter on the name is opened",
+ "address": "/objects/companies?viewId=c712bdfc-3427-4c03-b6fd-013ca5a412f2",
+ "stream": [
+  {
+   "ms": 1203,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "079ccc97-4206-44d9-8c13-2a95dbcbbe8a",
+     "queryId": "record-table-empty-company",
+     "operationSignature": {
+      "objectNameSingular": "company",
+      "variables": {
+       "filter": {
+        "name": {
+         "ilike": "%eck-live browser%"
+        }
+       },
+       "orderBy": [
+        {
+         "position": "AscNullsFirst"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 1848,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "079ccc97-4206-44d9-8c13-2a95dbcbbe8a",
+     "queryId": "record-table-virtualized-company",
+     "operationSignature": {
+      "objectNameSingular": "company",
+      "variables": {
+       "filter": {
+        "name": {
+         "ilike": "%eck-live browser%"
+        }
+       },
+       "orderBy": [
+        {
+         "position": "AscNullsFirst"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 1879,
+   "operation": "RemoveQueryFromEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "079ccc97-4206-44d9-8c13-2a95dbcbbe8a",
+     "queryId": "timeline-activities-company-ca920cdd-786f-4f4e-9269-9b7852f3f1fe"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "removeQueryFromEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 1891,
+   "operation": "RemoveQueryFromEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "079ccc97-4206-44d9-8c13-2a95dbcbbe8a",
+     "queryId": "record-show-company-ca920cdd-786f-4f4e-9269-9b7852f3f1fe-85e37909-9a40-4f22-8c17-056b4f4ec6d1"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "removeQueryFromEventStream": true
+    }
+   }
+  }
+ ],
+ "framesOfThePage": [],
+ "otherOperations": [
+  {
+   "ms": 1187,
+   "operation": "GetAgentChatChannels"
+  },
+  {
+   "ms": 1188,
+   "operation": "GetAgentChatChannelSummaries"
+  },
+  {
+   "ms": 1198,
+   "operation": "MyConnectedAccounts"
+  },
+  {
+   "ms": 1202,
+   "operation": "MyMessageChannels"
+  },
+  {
+   "ms": 1203,
+   "operation": "MyCalendarChannels"
+  },
+  {
+   "ms": 1203,
+   "operation": "AggregateCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  }
+ ]
+}
