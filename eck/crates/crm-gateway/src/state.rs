@@ -27,6 +27,7 @@
 
 mod deleted_records;
 mod identifiers;
+pub mod model;
 mod write;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};

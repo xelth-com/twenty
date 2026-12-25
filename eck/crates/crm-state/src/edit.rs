@@ -8,9 +8,12 @@ use crm_views::rows::{Kind, Row};
 use crm_views::{Effects, Source};
 use serde_json::{Map, Value};
 
+use crate::config::Config;
+use crate::copies::{branch_field, listed};
+use crate::definitions::MORPH_TAIL;
 use crate::navigation;
 use crate::norm::{EntityKey, RootKey, State};
-use crate::viewstate::{is_row_root, is_row_type, kind_of, type_of, STORED_KINDS};
+use crate::viewstate::{is_row_root, is_row_type, STORED_KINDS};
 use crate::StateError;
 
 const FIELD_GROUP: &str = "ViewFieldGroup";
@@ -52,6 +55,13 @@ pub enum Shown {
 
 fn wrong(message: String) -> StateError {
     StateError::Stored(format!("edit: {message}"))
+}
+
+fn field_of(branch: &EntityKey) -> EntityKey {
+    EntityKey {
+        type_name: "Field".into(),
+        id: branch.id.clone(),
+    }
 }
 
 fn named(key: &EntityKey) -> String {
@@ -129,9 +139,14 @@ impl StateEdit {
 }
 
 impl State {
-    /// The state after an edit, its revision one higher; an edit of nothing gives the state as it is. An edit that would leave the state
-    /// naming what it does not hold, or a list with an entity that lacks what the others have, is an error.
-    pub fn edited(&self, edit: &StateEdit, source: &mut dyn Source) -> Result<State, StateError> {
+    /// The state after an edit, its revision one higher; an edit of nothing gives the state as it is. An error: a put entity that lacks what
+    /// the others of its type have, and an edit that brings a [flaw](crate::copies::Flaw) the state did not have.
+    pub fn edited(
+        &self,
+        config: &Config,
+        edit: &StateEdit,
+        source: &mut dyn Source,
+    ) -> Result<State, StateError> {
         if edit.is_empty() {
             return Ok(self.clone());
         }
@@ -139,8 +154,12 @@ impl State {
         self.has_every_key(edit)?;
         let mut next = self.clone();
         for key in &edit.remove_entities {
+            self.is_no_branch(edit, key)?;
             if next.entities.remove(key).is_none() {
                 return Err(wrong(format!("{} is not stored", named(key))));
+            }
+            if key.type_name == MORPH_TAIL {
+                next.entities.remove(&field_of(key));
             }
             if key.type_name == FIELD_GROUP {
                 for groups in next.views.field_group_order.values_mut() {
@@ -149,11 +168,17 @@ impl State {
             }
         }
         for (key, doc) in &edit.put_entities {
+            self.is_no_branch(edit, key)?;
             if doc.get("id").and_then(Value::as_str) != Some(key.id.as_str()) {
                 return Err(wrong(format!(
                     "the document of {} has another id",
                     named(key)
                 )));
+            }
+            if key.type_name == MORPH_TAIL {
+                let field = branch_field(&key.id, doc);
+                let field = field.ok_or_else(|| wrong(format!("{} has no name", named(key))))?;
+                next.entities.insert(field_of(key), field);
             }
             let is_new = next.entities.insert(key.clone(), doc.clone()).is_none();
             if key.type_name == FIELD_GROUP && is_new {
@@ -192,9 +217,31 @@ impl State {
         };
         let mut next = next.apply_effects(&rows)?;
         next.check_links()?;
-        next.names_only_what_it_holds(edit)?;
         next.revision = self.revision + 1;
-        Ok(next)
+        let mut flaws = next.flaws(config);
+        if !flaws.is_empty() {
+            let before = self.flaws(config);
+            flaws.retain(|flaw| !before.contains(flaw));
+        }
+        match flaws.first() {
+            Some(flaw) => Err(wrong(flaw.to_string())),
+            None => Ok(next),
+        }
+    }
+
+    /// The `Field` of a branch follows its [`MORPH_TAIL`]: nobody puts or removes it.
+    fn is_no_branch(&self, edit: &StateEdit, key: &EntityKey) -> Result<(), StateError> {
+        let tail = EntityKey {
+            type_name: MORPH_TAIL.into(),
+            id: key.id.clone(),
+        };
+        let is_branch = key.type_name == "Field"
+            && (self.entities.contains_key(&tail)
+                || edit.put_entities.iter().any(|(put, _)| *put == tail));
+        if is_branch {
+            return Err(wrong(format!("{} is kept as its branch is", named(key))));
+        }
+        Ok(())
     }
 
     /// A list is refused as not imported as soon as one entity in it lacks an asked key.
@@ -203,10 +250,19 @@ impl State {
         for (key, _) in &edit.put_entities {
             shared.entry(&key.type_name).or_default();
         }
+        let fields: BTreeSet<&str> = self
+            .entities
+            .iter()
+            .filter(|(key, _)| key.type_name == "Object")
+            .flat_map(|(_, object)| listed(object.get("fieldsList"), "Field"))
+            .collect();
         for (key, doc) in &self.entities {
             let Some(shared) = shared.get_mut(key.type_name.as_str()) else {
                 continue;
             };
+            if key.type_name == "Field" && !fields.contains(key.id.as_str()) {
+                continue;
+            }
             match shared {
                 Some(keys) => keys.retain(|name| doc.contains_key(*name)),
                 None => *shared = Some(doc.keys().map(String::as_str).collect()),
@@ -227,90 +283,5 @@ impl State {
             }
         }
         Ok(())
-    }
-
-    /// What is put refers to nothing that is not there, and what stays to nothing that is removed: a reference anywhere in an entity or a
-    /// root, or an id in a row.
-    fn names_only_what_it_holds(&self, edit: &StateEdit) -> Result<(), StateError> {
-        let put: BTreeSet<&EntityKey> = edit.put_entities.iter().map(|(key, _)| key).collect();
-        let put_roots: BTreeSet<&RootKey> = edit.put_roots.iter().map(|(key, _)| key).collect();
-        let mut removed: BTreeSet<(&str, &str)> = edit
-            .remove_entities
-            .iter()
-            .map(|key| (key.type_name.as_str(), key.id.as_str()))
-            .collect();
-        for (kind, id) in &edit.remove_rows {
-            removed.insert((type_of(*kind), id.as_str()));
-            if *kind == Kind::View {
-                removed.insert(("MinimalView", id.as_str()));
-            }
-        }
-        let entities = self.entities.iter().map(|(key, doc)| {
-            (
-                named(key),
-                put.contains(key),
-                doc.values().collect::<Vec<_>>(),
-            )
-        });
-        let roots = self.roots.iter().map(|(key, value)| {
-            let name = format!("the root {}({})", key.field, key.args);
-            (name, put_roots.contains(key), vec![value])
-        });
-        for (name, is_put, values) in entities.chain(roots) {
-            let mut refs = Vec::new();
-            for value in values {
-                refs_in(value, &mut refs);
-            }
-            let dangling = refs.into_iter().find(|(type_name, id)| {
-                removed.contains(&(*type_name, *id)) || (is_put && !self.holds(type_name, id))
-            });
-            if let Some((type_name, id)) = dangling {
-                return Err(wrong(format!(
-                    "{name} refers to {type_name} {id}, which is not stored"
-                )));
-            }
-        }
-        let mut gone: BTreeSet<&str> = removed.iter().map(|(_, id)| *id).collect();
-        // an object is in the state twice, under one id
-        for key in self.entities.keys() {
-            gone.remove(key.id.as_str());
-        }
-        for ((kind, id), held) in &self.views.rows {
-            let Value::Object(row) = held.row.to_value() else {
-                continue;
-            };
-            let names = row.iter().find(|(key, value)| {
-                key.ends_with("Id") && value.as_str().is_some_and(|value| gone.contains(value))
-            });
-            if let Some((key, _)) = names {
-                return Err(wrong(format!(
-                    "the {} {id} names under `{key}` what is removed",
-                    kind.name()
-                )));
-            }
-        }
-        Ok(())
-    }
-
-    fn holds(&self, type_name: &str, id: &str) -> bool {
-        match kind_of(type_name) {
-            Some(kind) => self.views.get(kind, id).is_some(),
-            None if type_name == "MinimalView" => self.views.get(Kind::View, id).is_some(),
-            None => self.entity(type_name, id).is_some(),
-        }
-    }
-}
-
-fn refs_in<'a>(value: &'a Value, out: &mut Vec<(&'a str, &'a str)>) {
-    match value {
-        Value::Array(all) => all.iter().for_each(|one| refs_in(one, out)),
-        Value::Object(map) => {
-            let text = |key: &str| map.get(key).and_then(Value::as_str);
-            match (text("$ref"), text("id")) {
-                (Some(type_name), Some(id)) => out.push((type_name, id)),
-                _ => map.values().for_each(|one| refs_in(one, out)),
-            }
-        }
-        _ => {}
     }
 }

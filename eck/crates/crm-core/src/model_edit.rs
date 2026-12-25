@@ -3,6 +3,7 @@
 //! gets it from [`apply_rules`].
 
 use std::collections::HashSet;
+use std::fmt;
 
 use serde_json::Value;
 use uuid::Uuid;
@@ -20,7 +21,8 @@ pub struct RecordEdit {
     pub conditions: Vec<Condition>,
 }
 
-/// Keys are stored keys, values are in stored form. "Empty" is absent, null, or an object whose every part is empty.
+/// Keys are stored keys, values are in stored form. "Empty" is absent, null, or an object with parts whose every part is empty; the `{}`
+/// of a RAW_JSON field is a value.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Rule {
     /// Sets the key where it is empty.
@@ -31,7 +33,7 @@ pub enum Rule {
     Drop {
         key: String,
     },
-    /// The value goes to `to`, `from` is gone.
+    /// The value goes to `to`, `from` is gone. An empty one goes, and `to` stays.
     Move {
         from: String,
         to: String,
@@ -54,17 +56,19 @@ pub enum Condition {
         /// Soft-deleted records are not compared.
         live_only: bool,
     },
-    /// The path is neither null nor absent in any record.
+    /// The path is empty in no record.
     NoNulls { path: Vec<String> },
 }
 
 /// Why the records do not allow a change; `ids`: up to 100, by id.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ModelRefusal {
+    /// `values`: what the records `ids` share, one per path of the condition.
     #[error("records of the object {object} have the same values (condition {condition})")]
     Duplicates {
         object: Uuid,
         condition: usize,
+        values: Vec<Value>,
         ids: Vec<Uuid>,
     },
     #[error("records of the object {object} have no value (condition {condition})")]
@@ -79,12 +83,31 @@ pub enum ModelRefusal {
         key: String,
         ids: Vec<Uuid>,
     },
-    #[error("the change edits {records} records of the object {object}, more than the {limit} one change may edit")]
+    /// Of all objects of the change together.
+    #[error("the change {what} {records} records, more than the {limit} it may")]
     TooLarge {
-        object: Uuid,
+        what: Budget,
         records: u64,
         limit: u64,
     },
+}
+
+/// What the size of a change is measured in. A [`Rule::RemoveAll`] counts as neither.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Budget {
+    /// The records whose document the rules of their object change.
+    Edits,
+    /// The records a rule or a condition is asked of, found or not.
+    Looks,
+}
+
+impl fmt::Display for Budget {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Budget::Edits => "edits",
+            Budget::Looks => "looks at",
+        })
+    }
 }
 
 /// What the rules make of one record.
@@ -193,7 +216,7 @@ impl Condition {
     /// Whether a record breaks this alone.
     pub fn broken_by(&self, record: &Data) -> bool {
         match self {
-            Condition::NoNulls { path } => at(record, path).is_none_or(Value::is_null),
+            Condition::NoNulls { path } => is_empty(at(record, path)),
             Condition::NoDuplicates { .. } => false,
         }
     }
@@ -255,7 +278,9 @@ fn same(a: &Data, b: &Data) -> bool {
 fn is_empty(value: Option<&Value>) -> bool {
     match value {
         None | Some(Value::Null) => true,
-        Some(Value::Object(parts)) => parts.values().all(|part| is_empty(Some(part))),
+        Some(Value::Object(parts)) => {
+            !parts.is_empty() && parts.values().all(|part| is_empty(Some(part)))
+        }
         Some(_) => false,
     }
 }
@@ -358,7 +383,7 @@ mod tests {
             &rule,
         );
         let rule = [fill("a", json!("x"))];
-        for value in [json!(""), json!(false), json!(0), json!([])] {
+        for value in [json!(""), json!(false), json!(0), json!([]), json!({})] {
             untouched(json!({ "a": value }), &rule);
         }
     }
@@ -390,6 +415,8 @@ mod tests {
         );
         let parts = json!({"a": {"x": null}, "b": 2});
         assert_eq!(after(parts, &rule), json!({"b": 2}));
+        let no_parts = data(json!({"a": {}, "b": 2}));
+        assert!(apply_rules(&no_parts, &rule).is_err());
     }
 
     #[test]
@@ -482,6 +509,34 @@ mod tests {
         assert!(!condition.broken_by(&data(json!({"a": ""}))));
         assert!(condition.broken_by(&data(json!({"a": null}))));
         assert!(condition.broken_by(&data(json!({}))));
+    }
+
+    #[test]
+    fn a_value_of_parts_is_none_when_every_part_is() {
+        let no_nulls = |path: &str| Condition::NoNulls {
+            path: path.split('.').map(str::to_string).collect(),
+        };
+        let half = data(json!({"a": {"amountMicros": 1, "currencyCode": null}}));
+        assert!(!no_nulls("a").broken_by(&half));
+        assert!(no_nulls("a.currencyCode").broken_by(&half));
+        let none = data(json!({"a": {"amountMicros": null, "currencyCode": null}}));
+        assert!(no_nulls("a").broken_by(&none));
+        assert!(no_nulls("a.amountMicros").broken_by(&data(json!({"a": null}))));
+        assert!(!no_nulls("a").broken_by(&data(json!({"a": {}}))));
+    }
+
+    #[test]
+    fn a_change_that_is_too_large_says_in_what() {
+        let refusal = |what| ModelRefusal::TooLarge {
+            what,
+            records: 7,
+            limit: 5,
+        };
+        assert_eq!(
+            refusal(Budget::Edits).to_string(),
+            "the change edits 7 records, more than the 5 it may"
+        );
+        assert!(refusal(Budget::Looks).to_string().contains("looks at 7"));
     }
 
     #[test]

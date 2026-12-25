@@ -25,6 +25,7 @@
 #![forbid(unsafe_code)]
 
 pub mod config;
+pub mod copies;
 pub mod definitions;
 pub mod edit;
 pub mod locale;

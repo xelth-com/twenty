@@ -36,6 +36,7 @@ pub mod auth;
 mod index;
 pub mod key;
 pub mod mark;
+pub mod model;
 mod schema;
 pub mod seed;
 mod standalone;
