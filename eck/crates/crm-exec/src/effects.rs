@@ -176,7 +176,6 @@ pub struct EffectRules {
     through: Vec<ThroughRule>,
     /// The types of a record's own events: by object (universal identifier, `None` for any) and action; `None` is a type turned off.
     own: HashMap<(Option<String>, Action), Option<ActivityType>>,
-    pinned: HashSet<String>,
 }
 
 fn text_of(value: &Value, key: &str) -> Option<String> {
@@ -308,13 +307,6 @@ impl EffectRules {
             timeline,
             through: Vec::new(),
             own: HashMap::new(),
-            pinned: state
-                .get("navigationMenuItems")
-                .and_then(Value::as_array)
-                .ok_or("the state has no list of navigation menu items")?
-                .iter()
-                .filter_map(|item| text_of(item, "targetRecordId"))
-                .collect(),
         };
         rules.read_types(workspace, state)?;
         Ok(rules)
@@ -496,11 +488,6 @@ impl EffectRules {
         let paths = vec![vec!["createdAt".to_string()]];
         self.timeline_object()
             .map(|timeline| (timeline, IndexSpec { paths }))
-    }
-
-    /// Whether a navigation menu item names the record: the reference deletes the item when the record is soft-deleted.
-    pub fn is_pinned(&self, id: &str) -> bool {
-        self.pinned.contains(id)
     }
 
     fn rule_of(&self, object: &ObjectMetadata) -> Result<&ObjectRule, String> {

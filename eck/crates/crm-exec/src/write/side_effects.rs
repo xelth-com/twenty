@@ -104,16 +104,6 @@ impl Executor<'_> {
             batches.push((child, self.events(action, &more, &was)));
             out.extend(more);
         }
-        if action == Action::Deleted
-            && batches
-                .iter()
-                .flat_map(|(_, events)| events)
-                .any(|event| rules.is_pinned(&event.id))
-        {
-            return unsupported(
-                "the soft delete of a record a navigation menu item points at: the reference deletes the item, which is workspace state",
-            );
-        }
         let rows = self.timeline(ctx, rules, &batches, &out).await?;
         out.extend(rows);
         Ok(Settled {

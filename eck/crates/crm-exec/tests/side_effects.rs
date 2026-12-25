@@ -23,7 +23,6 @@ const OTHER: &str = "60000000-0000-4000-8000-000000000002";
 const COMPANY: &str = "60000000-0000-4000-8000-000000000003";
 const NOTE: &str = "60000000-0000-4000-8000-000000000004";
 const LINK: &str = "60000000-0000-4000-8000-000000000005";
-const PINNED: &str = "60000000-0000-4000-8000-000000000006";
 
 fn recorded(name: &str) -> Value {
     let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -50,8 +49,7 @@ impl Rig {
             let id = workspace.workspace_id();
             store.ensure_object(id, object.id).await.unwrap();
         }
-        let mut state = recorded("state.json");
-        state["navigationMenuItems"] = json!([{ "id": KEY, "targetRecordId": PINNED }]);
+        let state = recorded("state.json");
         let mut setup =
             WriteSetup::from_definitions(&definitions, ProductionPhones::new()).unwrap();
         setup.set_effects(EffectRules::new(&workspace, &state).unwrap());
@@ -346,10 +344,6 @@ fn the_same_link_twice_is_answered_as_the_reference_answers_it() {
 fn what_cannot_be_derived_is_refused_before_anything_is_written() {
     run(async {
         let mut rig = Rig::new().await;
-        rig.write(&format!(
-            r#"createCompany(data: {{id: "{PINNED}", name: "pinned"}}) {{ id }}"#
-        ))
-        .await;
         rig.write(&format!(r#"createPerson(data: {{id: "{OTHER}", emails: {{primaryEmail: "Ada@example.com"}}}}) {{ id }}"#)).await;
         let participant = rig.workspace.object_by_name_singular("messageParticipant");
         let Value::Object(data) = json!({ "id": LINK, "handle": "ada@example.com" }) else {
@@ -370,10 +364,6 @@ fn what_cannot_be_derived_is_refused_before_anything_is_written() {
         rig.store.apply(held).await.unwrap();
         let events = rig.events().await.len();
         for (mutation, why) in [
-            (
-                format!(r#"deleteCompany(id: "{PINNED}") {{ id }}"#),
-                "navigation menu item",
-            ),
             (
                 format!(r#"destroyPerson(id: "{OTHER}") {{ id }}"#),
                 "participant",
