@@ -149,6 +149,16 @@ pub trait Store: Send + Sync {
         )))
     }
 
+    /// Write a change of the data model (WP-087, 3.2, see [`model`]), all or nothing. The default refuses, as above.
+    async fn change_model(
+        &self,
+        _change: model::ModelChange,
+    ) -> Result<model::ModelChanged, model::ModelError> {
+        Err(model::ModelError::Fault(StoreError::Unavailable(
+            "this store keeps no workspace state".into(),
+        )))
+    }
+
     /// Say that the stored workspace state is no longer the reference's (a mutation was forwarded
     /// to it): sets the stale flag of the state mark, with the instant and the reason. Does
     /// nothing when the store holds no state. Cleared by the next [`Store::replace_state`].
@@ -194,6 +204,28 @@ pub struct WriteBatch {
     /// Who did it; opaque to the store, copied into each event.
     pub actor: serde_json::Value,
     pub changes: Vec<Change>,
+    /// The model the batch was made from. The store refuses it with [`StoreError::ModelMoved`] when it holds another one now.
+    /// `None` for who makes records without a model: the import, the migration, tests.
+    pub model: Option<ModelStamp>,
+}
+
+impl WriteBatch {
+    pub fn new(at: impl Into<String>, actor: serde_json::Value, changes: Vec<Change>) -> Self {
+        WriteBatch {
+            at: at.into(),
+            actor,
+            changes,
+            model: None,
+        }
+    }
+}
+
+/// Which model a store holds, as its state mark says ([`StateMark::model`]). The stale flag is part of it: setting it moves no revision.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModelStamp {
+    pub generation: String,
+    pub model_revision: u64,
+    pub stale: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -303,6 +335,9 @@ pub enum StoreError {
     /// `apply` refused; nothing was changed.
     #[error("the batch conflicts with the stored rows: {0:?}")]
     Conflict(Vec<Conflict>),
+    /// `apply` refused; nothing was changed: the batch was made from another model than the store holds.
+    #[error("the model of the workspace is no longer the one the batch was made from")]
+    ModelMoved,
     /// The batch itself is malformed.
     #[error("invalid batch: {0}")]
     Invalid(String),

@@ -386,10 +386,10 @@ async fn seed(store: &Arc<StandaloneStore>) {
     );
     data.insert("locale".into(), json!("fr-FR"));
     store
-        .apply(WriteBatch {
-            at: "2026-11-20T06:00:00.000000Z".into(),
-            actor: json!({"source": "IMPORT"}),
-            changes: vec![Change::Create {
+        .apply(WriteBatch::new(
+            "2026-11-20T06:00:00.000000Z",
+            json!({"source": "IMPORT"}),
+            vec![Change::Create {
                 key: RecordKey {
                     workspace: WORKSPACE.parse().unwrap(),
                     object: MEMBER_OBJECT.parse().unwrap(),
@@ -397,7 +397,7 @@ async fn seed(store: &Arc<StandaloneStore>) {
                 },
                 data,
             }],
-        })
+        ))
         .await
         .unwrap();
     common::hold_model(store, &definitions()).await;

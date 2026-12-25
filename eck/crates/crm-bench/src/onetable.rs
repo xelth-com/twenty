@@ -888,11 +888,7 @@ mod tests {
     }
 
     fn batch(changes: Vec<Change>) -> WriteBatch {
-        WriteBatch {
-            at: "2026-11-19T09:30:00.000000Z".into(),
-            actor: json!({}),
-            changes,
-        }
+        WriteBatch::new("2026-11-19T09:30:00.000000Z", json!({}), changes)
     }
 
     /// The frozen writer still writes and reads its layout: create, replace

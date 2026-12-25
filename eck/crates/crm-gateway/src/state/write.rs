@@ -458,6 +458,7 @@ impl StateServing {
         let after = Current {
             generation: current.generation.clone(),
             revision: next.revision,
+            model_revision: current.model_revision,
             state: Arc::new(next),
             snapshot: current.snapshot.clone(),
             stale: None,
@@ -497,6 +498,7 @@ impl StateServing {
         if let Some(held) = loaded.as_mut() {
             if held.generation == next.generation && held.revision == made_from {
                 held.revision = next.revision;
+                held.model_revision = next.model_revision;
                 held.state = next.state.clone();
                 held.snapshot = next.snapshot.clone();
             }

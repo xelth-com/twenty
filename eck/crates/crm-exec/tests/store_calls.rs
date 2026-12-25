@@ -456,6 +456,7 @@ async fn net(dir: PathBuf) {
                     &document,
                     &case.variables,
                     &Caller::api_key("50000000-0000-4000-8000-000000000001", "store-calls"),
+                    None,
                 )
                 .await
         } else {
@@ -487,7 +488,7 @@ async fn net(dir: PathBuf) {
         let kind = match &result {
             Err(ExecError::Unsupported(_)) if not_through => "unsupported by the rule",
             Err(ExecError::Unsupported(_)) => "unsupported by the engine",
-            Err(ExecError::Store(_)) => "store failed",
+            Err(_) => "store failed",
             Ok(executed)
                 if executed
                     .errors

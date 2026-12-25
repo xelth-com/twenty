@@ -5,7 +5,7 @@
 //! that was sent to it, and the twin-write run that compares the two).
 
 use std::collections::{HashMap, HashSet};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -15,7 +15,7 @@ use crm_core::classify::{
 use crm_core::metadata::workspace_from_api_json;
 use crm_core::order::TextOrder;
 use crm_exec::effects::EffectRules;
-use crm_exec::{Caller, ExecError, Executor, Options, WriteSetup};
+use crm_exec::{Caller, ExecError, Executed, Executor, Options, WriteSetup};
 use crm_store::{
     Applied, Bindings, Conflict, ConflictReason, Event, EventKind, IndexSpec, IndexState,
     Options as StoreOptions, StandaloneStore, Store, StoreError, WriteBatch,
@@ -290,6 +290,25 @@ impl Rig {
         variables: Value,
         caller: &Caller,
     ) -> Result<Value, String> {
+        match self.executed(query, variables, caller).await {
+            Ok(executed) => {
+                let mut body = json!({"data": executed.data});
+                if !executed.errors.is_empty() {
+                    body["errors"] = Value::Array(executed.errors);
+                }
+                Ok(body)
+            }
+            Err(ExecError::Unsupported(why)) => Err(why),
+            Err(e) => panic!("{e}"),
+        }
+    }
+
+    async fn executed(
+        &self,
+        query: &str,
+        variables: Value,
+        caller: &Caller,
+    ) -> Result<Executed, ExecError> {
         let document = parse(query).unwrap();
         let options = ClassifyOptions {
             max_root_fields: DEFAULT_MAX_ROOT_FIELDS,
@@ -305,26 +324,16 @@ impl Rig {
             options: &self.options,
             gate: None,
         };
-        match executor
+        executor
             .execute_write(
                 &self.setup,
                 &request,
                 &document,
                 variables.as_object().unwrap(),
                 caller,
+                None,
             )
             .await
-        {
-            Ok(executed) => {
-                let mut body = json!({"data": executed.data});
-                if !executed.errors.is_empty() {
-                    body["errors"] = Value::Array(executed.errors);
-                }
-                Ok(body)
-            }
-            Err(ExecError::Unsupported(why)) => Err(why),
-            Err(ExecError::Store(e)) => panic!("the store failed: {e}"),
-        }
     }
 
     async fn events(&self) -> Vec<Event> {
@@ -1225,6 +1234,96 @@ fn a_clients_empty_text_is_stored_null_and_a_defaults_empty_text_is_stored_empty
 }
 
 #[test]
+fn a_write_says_whether_it_is_stored_and_what_it_deleted_even_when_its_answer_cannot_be_read() {
+    /// Reads nothing more after a write, once `armed`.
+    struct Failing {
+        inner: StandaloneStore,
+        armed: Arc<AtomicBool>,
+        written: AtomicBool,
+    }
+    #[async_trait]
+    impl Store for Failing {
+        async fn read(&self, q: &str, b: Bindings) -> Result<Vec<Value>, StoreError> {
+            if self.written.load(Ordering::SeqCst) {
+                return Err(StoreError::Timeout);
+            }
+            self.inner.read(q, b).await
+        }
+        async fn apply(&self, batch: WriteBatch) -> Result<Applied, StoreError> {
+            let armed = self.armed.load(Ordering::SeqCst);
+            self.written.store(armed, Ordering::SeqCst);
+            self.inner.apply(batch).await
+        }
+        async fn events_after(&self, a: u64, l: usize) -> Result<Vec<Event>, StoreError> {
+            self.inner.events_after(a, l).await
+        }
+        async fn ensure_object(&self, w: Uuid, o: Uuid) -> Result<(), StoreError> {
+            self.inner.ensure_object(w, o).await
+        }
+        async fn ensure_index(&self, o: Uuid, i: &IndexSpec) -> Result<IndexState, StoreError> {
+            self.inner.ensure_index(o, i).await
+        }
+        async fn indexes(&self, o: Uuid) -> Result<Vec<(IndexSpec, IndexState)>, StoreError> {
+            self.inner.indexes(o).await
+        }
+        fn origin(&self) -> &str {
+            self.inner.origin()
+        }
+    }
+    run(async {
+        let armed = Arc::new(AtomicBool::new(false));
+        let shared = armed.clone();
+        let rig = rig_with(move |inner| {
+            Arc::new(Failing {
+                inner,
+                armed: shared,
+                written: AtomicBool::new(false),
+            })
+        })
+        .await;
+        rig.run(CREATE_COMPANY, json!({"data": {"id": id(1), "name": "a"}}))
+            .await
+            .unwrap();
+        for n in [11, 12] {
+            let q = "mutation($data: PersonCreateInput!) { createPerson(data: $data) { id } }";
+            let data = json!({"data": {"id": id(n), "companyId": id(1)}});
+            rig.run(q, data).await.unwrap();
+        }
+        let caller = Caller::api_key(KEY, "twin-key");
+        let update = "mutation($id: UUID!, $data: PersonUpdateInput!) { updatePerson(id: $id, data: $data) { id } }";
+        let delete = "mutation($id: UUID!) { deletePerson(id: $id) { id company { name } } }";
+        for (query, variables, committed, deleted) in [
+            (
+                update,
+                json!({"id": id(11), "data": {"jobTitle": "b"}}),
+                true,
+                vec![],
+            ),
+            (
+                update,
+                json!({"id": id(99), "data": {"jobTitle": "b"}}),
+                false,
+                vec![],
+            ),
+            (delete, json!({"id": id(11)}), true, vec![id(11)]),
+        ] {
+            let done = rig.executed(query, variables, &caller).await.unwrap();
+            let named: Vec<String> = done.soft_deleted.iter().map(Uuid::to_string).collect();
+            assert_eq!((done.committed, named), (committed, deleted));
+        }
+        let events = rig.events().await.len();
+        armed.store(true, Ordering::SeqCst);
+        match rig.executed(delete, json!({"id": id(12)}), &caller).await {
+            Err(ExecError::AnswerUnread { soft_deleted, .. }) => {
+                assert_eq!(soft_deleted, [id(12).parse::<Uuid>().unwrap()])
+            }
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(rig.events().await.len(), events + 1);
+    });
+}
+
+#[test]
 fn a_write_whose_answer_reaches_a_placeholder_is_refused_and_writes_nothing() {
     run(async {
         let mut rig = rig().await;
@@ -1352,7 +1451,7 @@ fn a_write_that_reaches_a_viewer_scoped_object_is_refused_and_writes_nothing() {
 
 mod permission {
     use super::*;
-    use crm_exec::{Executed, Gate};
+    use crm_exec::Gate;
     use crm_perm::{Computed, Intrinsics, ObjectPermissions, Position};
     use std::collections::HashMap;
     use std::sync::Mutex;
@@ -1571,6 +1670,7 @@ mod permission {
                     &document,
                     &serde_json::Map::new(),
                     &Caller::api_key(KEY, "perm-test"),
+                    None,
                 )
                 .await
         }

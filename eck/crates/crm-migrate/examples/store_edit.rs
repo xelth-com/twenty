@@ -103,10 +103,10 @@ async fn workflow_run_change(dir: &Path) -> Result<()> {
         .ok_or_else(|| anyhow!("a row without data"))?;
     data.insert("name".into(), json!("edited by store_edit"));
     store
-        .apply(WriteBatch {
-            at: AT.into(),
-            actor: json!({"source": "MANUAL"}),
-            changes: vec![Change::Replace {
+        .apply(WriteBatch::new(
+            AT,
+            json!({"source": "MANUAL"}),
+            vec![Change::Replace {
                 key: RecordKey {
                     workspace: workspace.parse()?,
                     object,
@@ -116,7 +116,7 @@ async fn workflow_run_change(dir: &Path) -> Result<()> {
                 expect: rev,
                 kind: ReplaceKind::Updated,
             }],
-        })
+        ))
         .await
         .map_err(|e| anyhow!("the change was refused: {e}"))?;
     drop(store);

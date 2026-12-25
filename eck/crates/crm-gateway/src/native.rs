@@ -5,7 +5,7 @@
 //! In this development mode the gateway does not check who is asking, so it
 //! starts native serving only on a loopback address.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::HashSet;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -14,14 +14,14 @@ use anyhow::{bail, Context};
 use axum::http::{header, HeaderMap};
 use crm_auth::StoredSession;
 use crm_core::classify::{
-    classify, parse, Classification, ClassifyOptions, Document, OperationKind, RefuseReason,
-    StaticRequest, DEFAULT_MAX_ROOT_FIELDS,
+    classify, parse, Classification, ClassifyOptions, Document, OperationKind, RecordRequest,
+    RefuseReason, StaticRequest, DEFAULT_MAX_ROOT_FIELDS,
 };
 use crm_core::metadata::compare::{check_report, compare_definitions};
 use crm_core::metadata::{OperationLookup, ResolverMethod, WorkspaceMetadata};
 use crm_core::order::TextOrder;
 use crm_exec::{ExecError, Executor};
-use crm_store::{read_workspace, Options as StoreOptions, StandaloneStore, Store};
+use crm_store::{read_workspace, Options as StoreOptions, StandaloneStore, Store, StoreError};
 use serde_json::{json, Map, Value};
 use tracing::{info, warn};
 use uuid::Uuid;
@@ -36,7 +36,7 @@ use crate::identity::{Authenticated, Identity, IdentityConfig};
 use crate::locale::{self, Spoken};
 use crate::permissions::Table;
 use crate::snapshot::{served_mark, ModelConfig, Models, WorkspaceSnapshot};
-use crate::state::{Current, StateServing};
+use crate::state::{Current, StateServing, Unsettled, Wrote};
 
 /// The header of a natively answered response.
 pub const SERVED_HEADER: &str = "x-eck-served";
@@ -72,6 +72,7 @@ struct Writes {
 }
 
 /// Where the caller of a mutation comes from.
+#[derive(Clone, Copy)]
 enum CallerSource<'a> {
     /// Development mode without identity: the reference tells (`caller.rs`).
     Reference {
@@ -288,11 +289,11 @@ impl Native {
             Authenticated::ApiKey { .. } => CallerKind::Key,
             Authenticated::Session { .. } => CallerKind::Session,
         };
+        current.fresh()?;
         #[cfg(feature = "test-hooks")]
         if let Some(fixed) = current.snapshot.fixed() {
             return Ok((fixed, kind));
         }
-        current.fresh()?;
         let role_id = match auth {
             Authenticated::ApiKey { key } => key.role_id.as_str().to_owned(),
             Authenticated::Session { session, .. } => {
@@ -542,7 +543,7 @@ impl Native {
                 host: None,
             },
         };
-        self.handle_in(current, body, source, None).await
+        self.handle_in(current, body, source, None).await.0
     }
 
     /// Decides one request body of `POST /graphql` (no credential: a mutation cannot be performed).
@@ -593,45 +594,45 @@ impl Native {
         source: CallerSource<'_>,
         headers: Option<&HeaderMap>,
     ) -> Verdict {
-        match self.state.current().await {
-            Ok(current) => self.handle_in(&current, body, source, headers).await,
+        let source = &source;
+        self.state
+            .settled(
+                |current| async move { self.handle_in(&current, body, *source, headers).await },
+            )
+            .await
             // never forwarded: it may be a mutation
-            Err(error) => {
-                warn!(%error, "refused: the workspace state cannot be read");
-                Verdict::Refused(refusal(&format!(
-                    "the stored workspace state cannot be read: {error}"
-                )))
-            }
-        }
+            .unwrap_or_else(|unsettled| Verdict::Refused(unsettled.refusal()))
     }
 
-    /// The function under every entry: `current` is the state and the model the whole request is answered by.
+    /// The function under every entry: `current` is the state and the model the whole request is answered by. Beside the verdict:
+    /// whether it wrote.
     async fn handle_in(
         &self,
         current: &Current,
         body: &[u8],
         source: CallerSource<'_>,
         headers: Option<&HeaderMap>,
-    ) -> Verdict {
+    ) -> (Verdict, Wrote) {
         let started = Instant::now();
+        let read = |verdict| (verdict, Wrote::Nothing);
         let Ok(Value::Object(request)) = serde_json::from_slice::<Value>(body) else {
             // Not a single JSON request object (a batch, a malformed body):
             // not something this layer classifies.
-            return Verdict::Forward;
+            return read(Verdict::Forward);
         };
         let Some(query) = request.get("query").and_then(Value::as_str) else {
-            return Verdict::Forward;
+            return read(Verdict::Forward);
         };
         let operation_name = request.get("operationName").and_then(Value::as_str);
         let variables = match request.get("variables") {
             None | Some(Value::Null) => Map::new(),
             Some(Value::Object(map)) => map.clone(),
-            Some(_) => return Verdict::Forward,
+            Some(_) => return read(Verdict::Forward),
         };
 
         let document = match parse(query) {
             Ok(document) => document,
-            Err(reason) => return self.unserved_verdict(describe(&reason)),
+            Err(reason) => return read(self.unserved_verdict(describe(&reason))),
         };
         let options = ClassifyOptions {
             max_root_fields: DEFAULT_MAX_ROOT_FIELDS,
@@ -643,13 +644,13 @@ impl Native {
             &current.snapshot.workspace,
             &options,
         ) {
-            Classification::Forward => return Verdict::Forward,
+            Classification::Forward => return read(Verdict::Forward),
             Classification::Refuse(reason) => {
                 // the same group-by root twice: the reference's own sentence (`validate.dup.root`), `data` empty
                 if let RefuseReason::DuplicateRootField(name) = &reason {
                     if let Some(body) = duplicate_group_by_root(&current.snapshot.workspace, name) {
                         info!(root = %name, "answered natively: a group-by root twice");
-                        return Verdict::Answer(body);
+                        return read(Verdict::Answer(body));
                     }
                 }
                 // with native writes on, a mutation is never forwarded: a write that reached the reference instead
@@ -657,16 +658,17 @@ impl Native {
                 if self.writes.is_some() && mutates(&document, operation_name) {
                     let why = describe(&reason);
                     info!(%why, "refused: a mutation, never forwarded");
-                    return Verdict::Refused(refusal(&why));
+                    return read(Verdict::Refused(refusal(&why)));
                 }
-                return self.unserved_verdict(describe(&reason));
+                return read(self.unserved_verdict(describe(&reason)));
             }
             Classification::RecordDerived(request) => {
-                return self
-                    .handle_search(
+                return read(
+                    self.handle_search(
                         current, &request, &document, &variables, &source, headers, started,
                     )
-                    .await;
+                    .await,
+                );
             }
             Classification::Records(request) => request,
         };
@@ -685,10 +687,10 @@ impl Native {
         }
         for operation in &request.operations {
             if !SERVED_READS.contains(&operation.method) {
-                return self.unserved_verdict(format!(
+                return read(self.unserved_verdict(format!(
                     "the {:?} operation `{}`",
                     operation.method, operation.field_name
-                ));
+                )));
             }
         }
         let label = request
@@ -702,7 +704,7 @@ impl Native {
             Ok(computed) => computed,
             Err(why) => {
                 info!(%why, "refused: the caller's permissions are not known");
-                return Verdict::Refused(refusal(&why));
+                return read(Verdict::Refused(refusal(&why)));
             }
         };
         tracing::debug!(
@@ -710,7 +712,7 @@ impl Native {
             "the caller's permissions were computed"
         );
         let gate = gate_of(current, computed.as_ref());
-        match self
+        let verdict = match self
             .executor_with(current, gate.as_ref())
             .execute(&request, &document, &variables)
             .await
@@ -729,8 +731,21 @@ impl Native {
                 }
                 Verdict::Answer(Value::Object(body))
             }
-            Err(ExecError::Unsupported(why)) => self.unserved_verdict(why),
-            Err(ExecError::Store(error)) => store_failed(&error),
+            Err(error) => self.failed(error),
+        };
+        read(verdict)
+    }
+
+    /// What becomes of a request the engine did not answer.
+    fn failed(&self, error: ExecError) -> Verdict {
+        match error {
+            ExecError::Unsupported(why) => self.unserved_verdict(why),
+            ExecError::Store(error) => store_failed(&error),
+            ExecError::ModelMoved => Verdict::Refused(Unsettled::Moved.refusal()),
+            ExecError::AnswerUnread { cause, .. } => {
+                warn!(%cause, "a write is done, and its answer could not be read");
+                Verdict::Refused(Unsettled::AnswerUnread.refusal())
+            }
         }
     }
 }
@@ -791,66 +806,26 @@ impl Native {
                 }
                 Verdict::Answer(Value::Object(body))
             }
-            Err(ExecError::Unsupported(why)) => self.unserved_verdict(why),
-            Err(ExecError::Store(error)) => store_failed(&error),
+            Err(error) => self.failed(error),
         }
     }
 
-    /// The records of the objects a request deletes from (softly) that navigation menu items point at, and that are there.
-    async fn records_in_the_menu(
-        &self,
-        current: &Current,
-        request: &crm_core::classify::RecordRequest,
-    ) -> BTreeSet<(String, String)> {
-        let objects: HashSet<String> = request
-            .operations
-            .iter()
-            .filter(|o| {
-                matches!(
-                    o.method,
-                    ResolverMethod::DeleteOne | ResolverMethod::DeleteMany
-                )
-            })
-            .map(|o| o.object_id.to_string())
-            .collect();
-        if objects.is_empty() {
-            return BTreeSet::new();
+    /// Lets the navigation menu items of the records a request deleted go.
+    fn menu_follows(&self, current: &Current, request: &RecordRequest, deleted: &[Uuid]) {
+        if deleted.is_empty() {
+            return;
         }
-        let named = current.records_in_the_menu(|object| objects.contains(object));
-        self.records_that(true, &named).await
-    }
-
-    /// Those of `records` that are there and not deleted, or those that are not; one that cannot be read is in neither.
-    async fn records_that(
-        &self,
-        are_there: bool,
-        records: &BTreeSet<(String, String)>,
-    ) -> BTreeSet<(String, String)> {
-        let mut found = BTreeSet::new();
-        for (object, record) in records {
-            let Ok(object_id) = object.parse::<Uuid>() else {
-                continue;
-            };
-            let mut bindings = crm_store::Bindings::new();
-            bindings.insert("t".into(), crm_store::table_of(object_id).into());
-            bindings.insert("id".into(), record.clone().into());
-            let Ok(answers) = self
-                .store
-                .read("SELECT data FROM type::record($t, $id)", bindings)
-                .await
-            else {
-                continue;
-            };
-            let row = answers
-                .first()
-                .and_then(Value::as_array)
-                .and_then(|a| a.first());
-            let there = row.is_some_and(|row| row["data"]["deletedAt"].is_null());
-            if there == are_there {
-                found.insert((object.clone(), record.clone()));
-            }
-        }
-        found
+        let of_request = |object: &str| {
+            let mut operations = request.operations.iter();
+            operations.any(|o| o.object_id.to_string() == object)
+        };
+        let deleted: HashSet<String> = deleted.iter().map(Uuid::to_string).collect();
+        let named = current.records_in_the_menu(of_request).into_iter();
+        let gone = named.map(|(_, record)| record);
+        self.state.records_deleted(
+            current.snapshot.workspace.workspace_id().to_string(),
+            gone.filter(|record| deleted.contains(record)).collect(),
+        );
     }
 
     /// A mutation of imported objects: performed here, or refused; with native writes on it is never forwarded.
@@ -858,13 +833,14 @@ impl Native {
     async fn handle_mutation(
         &self,
         current: &Current,
-        request: &crm_core::classify::RecordRequest,
+        request: &RecordRequest,
         document: &crm_core::classify::Document,
         variables: &Map<String, Value>,
         operation_name: Option<&str>,
         source: &CallerSource<'_>,
         started: Instant,
-    ) -> Verdict {
+    ) -> (Verdict, Wrote) {
+        let unwritten = |verdict| (verdict, Wrote::Nothing);
         let label = request
             .operations
             .iter()
@@ -873,53 +849,54 @@ impl Native {
             .join(",");
         let Some(writes) = &self.writes else {
             let first = &request.operations[0];
-            return self.unserved_verdict(format!(
+            return unwritten(self.unserved_verdict(format!(
                 "the {:?} operation `{}`",
                 first.method, first.field_name
-            ));
+            )));
         };
         let setup = match &current.snapshot.setup {
             Ok(setup) => setup,
             Err(why) => {
                 let why = format!("a record write: the definitions do not serve writes: {why}");
                 info!(%why, "refused: a mutation, not served natively and never forwarded");
-                return Verdict::Refused(refusal(&why));
+                return unwritten(Verdict::Refused(refusal(&why)));
             }
         };
         let caller = match self.caller_of(current, writes, source).await {
             Ok(caller) => caller,
             Err(error) => {
                 warn!(%error, "refused: the caller could not be resolved");
-                return Verdict::Refused(json!({
+                return unwritten(Verdict::Refused(json!({
                     "errors": [{
                         "message": format!("not served natively: {error}"),
                         "extensions": { "code": "eck_caller_unresolved" }
                     }],
                     "data": null
-                }));
+                })));
             }
         };
         let computed = match self.computed_of(current, source).await {
             Ok(computed) => computed,
             Err(why) => {
                 info!(%why, "refused: the caller's permissions are not known");
-                return Verdict::Refused(refusal(&why));
+                return unwritten(Verdict::Refused(refusal(&why)));
             }
         };
         let gate = gate_of(current, computed.as_ref());
-        let in_menu = self.records_in_the_menu(current, request).await;
         match self
             .executor_with(current, gate.as_ref())
-            .execute_write(setup, request, document, variables, &caller)
+            .execute_write(
+                setup,
+                request,
+                document,
+                variables,
+                &caller,
+                Some(current.model()),
+            )
             .await
         {
             Ok(executed) => {
-                if !in_menu.is_empty() {
-                    let gone = self.records_that(false, &in_menu).await;
-                    let gone = gone.into_iter().map(|(_, record)| record).collect();
-                    let workspace = current.snapshot.workspace.workspace_id().to_string();
-                    self.state.records_deleted(workspace, gone);
-                }
+                self.menu_follows(current, request, &executed.soft_deleted);
                 info!(
                     operation = operation_name.unwrap_or(""),
                     roots = %label,
@@ -931,13 +908,30 @@ impl Native {
                 if !executed.errors.is_empty() {
                     body.insert("errors".into(), Value::Array(executed.errors));
                 }
-                Verdict::Answer(Value::Object(body))
+                let wrote = match executed.committed {
+                    true => Wrote::Records,
+                    false => Wrote::Nothing,
+                };
+                (Verdict::Answer(Value::Object(body)), wrote)
             }
             Err(ExecError::Unsupported(why)) => {
                 info!(%why, "refused: a mutation, not served natively and never forwarded");
-                Verdict::Refused(refusal(&why))
+                unwritten(Verdict::Refused(refusal(&why)))
             }
-            Err(ExecError::Store(error)) => store_failed(&error),
+            Err(error) => {
+                let wrote = match &error {
+                    ExecError::AnswerUnread { soft_deleted, .. } => {
+                        self.menu_follows(current, request, soft_deleted);
+                        Wrote::Records
+                    }
+                    // these two can come from the commit itself, which may have landed
+                    ExecError::Store(StoreError::Unavailable(_) | StoreError::Timeout) => {
+                        Wrote::Unclear
+                    }
+                    _ => Wrote::Nothing,
+                };
+                (self.failed(error), wrote)
+            }
         }
     }
 }
@@ -1029,7 +1023,7 @@ fn same_definitions(file: &Value, stored: &Value, config: &NativeConfig) -> anyh
     )
 }
 
-fn store_failed(error: &crm_store::StoreError) -> Verdict {
+fn store_failed(error: &StoreError) -> Verdict {
     warn!(%error, "the store failed");
     Verdict::Refused(json!({
         "errors": [{

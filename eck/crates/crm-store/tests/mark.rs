@@ -289,11 +289,11 @@ async fn records_are_counted_soft_deleted_ones_too() {
         })
         .collect();
     store
-        .apply(WriteBatch {
-            at: "2026-11-19T00:00:00.000000Z".into(),
-            actor: json!({}),
+        .apply(WriteBatch::new(
+            "2026-11-19T00:00:00.000000Z",
+            json!({}),
             changes,
-        })
+        ))
         .await
         .unwrap();
     assert_eq!(count_records(&store, object).await.unwrap(), 3);

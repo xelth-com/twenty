@@ -81,11 +81,7 @@ fn bindings(value: Value) -> Bindings {
 }
 
 fn batch(changes: Vec<Change>) -> WriteBatch {
-    WriteBatch {
-        at: AT.to_string(),
-        actor: json!({ "workspaceMemberId": "m1" }),
-        changes,
-    }
+    WriteBatch::new(AT, json!({ "workspaceMemberId": "m1" }), changes)
 }
 
 fn create(k: RecordKey, d: Value) -> Change {

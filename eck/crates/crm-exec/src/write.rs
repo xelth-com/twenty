@@ -65,8 +65,8 @@ use crm_port::shared_basics::is_valid_uuid;
 use crm_port::tail_metadata::TailMetadata;
 use crm_port::url_helpers::{is_safe_url, DefaultUrlParser};
 use crm_store::{
-    object_source, Applied, Bindings, Change, ConflictReason, RecordKey, ReplaceKind, StoreError,
-    WriteBatch,
+    object_source, Applied, Bindings, Change, ConflictReason, ModelStamp, RecordKey, ReplaceKind,
+    StoreError, WriteBatch,
 };
 use graphql_parser::query::{Definition, Field, OperationDefinition, Selection};
 use serde_json::{json, Map, Value};
@@ -241,6 +241,9 @@ impl From<ExecError> for Fail {
         match error {
             ExecError::Unsupported(message) => Fail::Unsupported(message),
             ExecError::Store(error) => Fail::Store(error),
+            ExecError::ModelMoved => Fail::Store(StoreError::ModelMoved),
+            // only `execute_write` makes it, of what comes out of here
+            ExecError::AnswerUnread { cause, .. } => Fail::Unsupported(cause),
         }
     }
 }
@@ -530,6 +533,10 @@ struct Ctx<'a> {
     micros: i64,
     /// The access of the write, as it was asked of the permission rule (empty without a gate).
     accesses: Mutex<Vec<Access>>,
+    /// The model the request is made from; the store refuses the write under another one.
+    model: Option<ModelStamp>,
+    /// Set by the commit: the ids of the records deleted softly.
+    written: OnceLock<Vec<Uuid>>,
 }
 
 fn tree_value(tree: &JsTree) -> Option<Value> {
@@ -604,6 +611,7 @@ impl Executor<'_> {
         document: &Document,
         supplied_variables: &Map<String, Value>,
         caller: &Caller,
+        model: Option<ModelStamp>,
     ) -> Result<Executed, ExecError> {
         let variables = variables_of(document, request.definition_index, supplied_variables);
         let Some(Definition::Operation(OperationDefinition::Mutation(mutation))) =
@@ -632,30 +640,47 @@ impl Executor<'_> {
             instant: instant_of_micros(micros),
             micros,
             accesses: Mutex::new(Vec::new()),
+            model,
+            written: OnceLock::new(),
         };
         let mut data = Map::new();
         let mut errors = Vec::new();
         let mut outcome = self.write_root(&ctx, operation, field, &variables).await;
-        if matches!(outcome, Err(Fail::Answer(_))) {
+        let written = ctx.written.get().cloned();
+        if matches!(outcome, Err(Fail::Answer(_))) && written.is_none() {
             if let Err(first) = self.settled_before_the_rule(&ctx, operation, field, &variables) {
                 outcome = Err(first);
             }
         }
-        match outcome {
-            Ok(value) => {
+        match (outcome, written.clone()) {
+            (Ok(value), _) => {
                 data.insert(operation.response_key.clone(), value);
             }
-            Err(Fail::Answer(error)) => {
+            (Err(Fail::Answer(error)), _) => {
                 data.insert(operation.response_key.clone(), Value::Null);
                 errors.push(error);
             }
-            Err(Fail::Unsupported(message)) => return Err(ExecError::Unsupported(message)),
-            Err(Fail::Store(error)) => return Err(ExecError::Store(error)),
+            (Err(Fail::Unsupported(cause)), Some(soft_deleted)) => {
+                return Err(ExecError::AnswerUnread {
+                    cause,
+                    soft_deleted,
+                })
+            }
+            (Err(Fail::Store(error)), Some(soft_deleted)) => {
+                return Err(ExecError::AnswerUnread {
+                    cause: error.to_string(),
+                    soft_deleted,
+                })
+            }
+            (Err(Fail::Unsupported(message)), None) => return Err(ExecError::Unsupported(message)),
+            (Err(Fail::Store(error)), None) => return Err(error.into()),
         }
         Ok(Executed {
             data: Value::Object(data),
             errors,
             accesses: ctx.accesses.into_inner().unwrap_or_default(),
+            committed: written.is_some(),
+            soft_deleted: written.unwrap_or_default(),
         })
     }
 
@@ -1303,17 +1328,27 @@ impl Executor<'_> {
                 last_seq: 0,
             });
         }
+        let soft_deleted: Vec<Uuid> = changes
+            .iter()
+            .filter_map(|change| match change {
+                Change::Replace {
+                    key,
+                    kind: ReplaceKind::Deleted,
+                    ..
+                } => Some(key.id),
+                _ => None,
+            })
+            .collect();
         let settled = self.settle(ctx, object, changes, before).await?;
         let mut actor = actor_parts(&ctx.caller.actor);
         if let Some(from) = settled.by_foreign_key {
             actor.insert("byForeignKeyFrom".into(), from.into());
         }
-        let batch = WriteBatch {
-            at: ctx.instant.clone(),
-            actor: Value::Object(actor),
-            changes: settled.changes,
-        };
-        Ok(self.store.apply(batch).await?)
+        let mut batch = WriteBatch::new(ctx.instant.clone(), Value::Object(actor), settled.changes);
+        batch.model = ctx.model.clone();
+        let applied = self.store.apply(batch).await?;
+        let _ = ctx.written.set(soft_deleted);
+        Ok(applied)
     }
 
     // ---- reading the rows a change is about ------------------------------------------------------------------------------------

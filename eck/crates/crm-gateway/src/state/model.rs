@@ -6,12 +6,14 @@ use crm_state::edit::StateEdit;
 use serde_json::Value;
 use uuid::Uuid;
 
-/// The document that asks: its selection is checked before anything is planned, and the answer is made by it before anything is written.
+/// The document that asks and the right it needs: its selection is checked before anything is planned, and the answer is made by it before anything is written.
 #[derive(Debug, Clone, Copy)]
 pub struct Asked<'d> {
     pub query: &'d str,
     pub operation_name: Option<&'d str>,
     pub locale: &'d str,
+    /// The permission flag the caller needs, `DATA_MODEL` for the data model. The method judges it, in every attempt, before the plan.
+    pub right: &'d str,
 }
 
 pub enum Planned {

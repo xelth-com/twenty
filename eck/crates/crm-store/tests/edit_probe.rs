@@ -68,11 +68,11 @@ fn person(n: u64, round: u64) -> Data {
 }
 
 fn batch(changes: Vec<Change>) -> WriteBatch {
-    WriteBatch {
-        at: "2026-12-25T09:30:00.000000Z".to_string(),
-        actor: json!({ "workspaceMemberId": "m1" }),
+    WriteBatch::new(
+        "2026-12-25T09:30:00.000000Z",
+        json!({ "workspaceMemberId": "m1" }),
         changes,
-    }
+    )
 }
 
 async fn open_at(path: &Path) -> StandaloneStore {

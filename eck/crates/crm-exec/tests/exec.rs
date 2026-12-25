@@ -264,11 +264,11 @@ async fn fixture_with(extra: Vec<Change>) -> Fixture {
     ];
     changes.extend(extra);
     inner
-        .apply(WriteBatch {
-            at: "2026-11-19T00:00:00.000000Z".into(),
-            actor: json!({"test": true}),
+        .apply(WriteBatch::new(
+            "2026-11-19T00:00:00.000000Z",
+            json!({"test": true}),
             changes,
-        })
+        ))
         .await
         .unwrap();
     let options = Options {
@@ -2480,11 +2480,11 @@ fn the_real_scan_limit_refuses_fifty_thousand_and_one_and_sorts_fifty_thousand()
                 break;
             }
             f.store
-                .apply(WriteBatch {
-                    at: "2026-11-19T00:00:00.000000Z".into(),
-                    actor: json!({"test": true}),
+                .apply(WriteBatch::new(
+                    "2026-11-19T00:00:00.000000Z",
+                    json!({"test": true}),
                     changes,
-                })
+                ))
                 .await
                 .unwrap();
         }
@@ -2494,16 +2494,16 @@ fn the_real_scan_limit_refuses_fifty_thousand_and_one_and_sorts_fifty_thousand()
         assert_eq!(numbers(&data, "people").len(), 3);
         // one more makes 50,001 matching records: refused by name, never cut
         f.store
-            .apply(WriteBatch {
-                at: "2026-11-19T00:00:00.000000Z".into(),
-                actor: json!({"test": true}),
-                changes: vec![create(
+            .apply(WriteBatch::new(
+                "2026-11-19T00:00:00.000000Z",
+                json!({"test": true}),
+                vec![create(
                     &ws,
                     PERSON,
                     99_999_999,
                     json!({"jobTitle": "one more"}),
                 )],
-            })
+            ))
             .await
             .unwrap();
         let message = refused(&f, ordering).await;

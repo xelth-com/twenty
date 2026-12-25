@@ -166,11 +166,11 @@ async fn fixture() -> Fixture {
         create(ROCKET, 7, json!({"name": "Smith"})),
     ];
     store
-        .apply(WriteBatch {
-            at: "2026-11-19T00:00:00.000000Z".into(),
-            actor: json!({"test": true}),
+        .apply(WriteBatch::new(
+            "2026-11-19T00:00:00.000000Z",
+            json!({"test": true}),
             changes,
-        })
+        ))
         .await
         .unwrap();
     Fixture {

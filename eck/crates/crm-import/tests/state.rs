@@ -526,8 +526,8 @@ fn the_other_locales_are_kept_as_what_differs() {
         assert!(done.fetch.failures.is_empty(), "{:?}", done.fetch.failures);
         let mark = read_state_mark(&store).await.unwrap().unwrap();
         assert_eq!(mark.locales, locales);
-        let (generation, text) = read_state_locale(&store, "de-DE").await.unwrap().unwrap();
-        assert_eq!(generation, mark.generation);
+        let (under, text) = read_state_locale(&store, "de-DE").await.unwrap().unwrap();
+        assert_eq!(under, mark);
         let texts = LocaleTexts::from_text("de-DE", &text).unwrap();
         let state = &done.fetch.state;
         let counts = state.entity_counts();

@@ -895,6 +895,11 @@ fn when_the_state_moved_it_is_read_again_and_the_rule_applied_again() {
         let (status, body) = reply(rig.serving.handle(&rename("Ours"), None, Some(&who)).await);
         assert_eq!(status, 200);
         assert_eq!(body["data"]["updateView"]["name"], "Ours");
+        assert_eq!(
+            rig.serving.models_built(),
+            0,
+            "a write of views is no new model"
+        );
         // the first try found the mark moved, the second landed on top of the other writer's state
         assert_eq!(counted(&rig).0, 2);
         let (mark, _) = read_state(rig.store.as_ref()).await.unwrap();
@@ -1271,6 +1276,7 @@ fn a_read_overtaken_every_time_is_made_with_the_view_writes_held_back() {
                         tokio::time::sleep(Duration::from_millis(100)).await;
                         *late.lock().unwrap() = Some((write.is_finished(), write));
                     }
+                    ReadStage::Taken => {}
                     ReadStage::Looked => panic!("overtaken every time, and yet nothing newer"),
                 }
             })

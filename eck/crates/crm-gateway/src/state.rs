@@ -28,6 +28,7 @@
 mod deleted_records;
 mod identifiers;
 pub mod model;
+mod settled;
 mod write;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -48,8 +49,8 @@ use crm_state::schema::Schema;
 use crm_state::viewstate::STATE_FORMAT;
 use crm_state::Refusal;
 use crm_store::{
-    read_state_locale, read_state_mark, read_workspace, ImportMark, StateMark, StateStale, Store,
-    StoredWorkspace,
+    read_state_locale, read_state_mark, read_workspace, ImportMark, ModelStamp, StateMark,
+    StateStale, Store, StoredWorkspace,
 };
 use serde_json::{json, Map, Value};
 use tokio::sync::{Mutex, RwLock};
@@ -63,6 +64,7 @@ use crate::snapshot::{Models, WorkspaceSnapshot};
 use crate::stream::Streams;
 use crate::surface::Decisions;
 
+pub(crate) use settled::{Unsettled, Wrote};
 pub(crate) use write::view_mutation;
 pub use write::{Callers, ViewCaller, MAX_ATTEMPTS, VIEW_WRITE_CONDITION};
 
@@ -90,6 +92,7 @@ pub enum StateVerdict {
 struct Loaded {
     generation: String,
     revision: u64,
+    model_revision: u64,
     state: Arc<State>,
     snapshot: Arc<WorkspaceSnapshot>,
 }
@@ -103,6 +106,7 @@ impl Loaded {
             snapshot: self.snapshot.clone(),
             generation: self.generation.clone(),
             revision: self.revision,
+            model_revision: self.model_revision,
             stale: mark.stale.clone(),
         })
     }
@@ -132,6 +136,8 @@ struct DueFrames {
 #[cfg(feature = "test-hooks")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReadStage {
+    /// A request of records has taken the state it is answered from.
+    Taken,
     /// An answer is made; the look for a newer state follows.
     Made,
     /// The look found nothing newer; the answer is given next.
@@ -154,10 +160,19 @@ pub struct Current {
     pub(crate) snapshot: Arc<WorkspaceSnapshot>,
     pub(crate) generation: String,
     pub(crate) revision: u64,
+    pub(crate) model_revision: u64,
     pub(crate) stale: Option<StateStale>,
 }
 
 impl Current {
+    pub(crate) fn model(&self) -> ModelStamp {
+        ModelStamp {
+            generation: self.generation.clone(),
+            model_revision: self.model_revision,
+            stale: self.stale.is_some(),
+        }
+    }
+
     /// `Err`: why the state may not be read as the workspace's.
     pub(crate) fn fresh(&self) -> Result<(), String> {
         match &self.stale {
@@ -170,6 +185,9 @@ impl Current {
     }
 }
 
+/// The texts of the locales asked for since the model of this generation and revision was made: a change of labels changes them.
+type HeldTexts = ((String, u64), HashMap<String, Arc<LocaleTexts>>);
+
 pub struct StateServing {
     store: Arc<dyn Store>,
     schema: Schema,
@@ -177,8 +195,7 @@ pub struct StateServing {
     unserved: Unserved,
     models: Models,
     loaded: RwLock<Option<Loaded>>,
-    /// The texts of the locales asked for since the import of this generation.
-    texts: RwLock<(String, HashMap<String, Arc<LocaleTexts>>)>,
+    texts: RwLock<HeldTexts>,
     /// The writes of this workspace, one at a time in this process (decision 7): held from the computation of the caller
     /// and the read of the state the rule is applied to until the swap of the new one, its frames queued (owned, so that
     /// the commit's own task holds it to its end).
@@ -192,6 +209,8 @@ pub struct StateServing {
     cuts: Arc<std::sync::atomic::AtomicU64>,
     #[cfg(feature = "test-hooks")]
     read_hook: std::sync::Mutex<Option<ReadHook>>,
+    #[cfg(feature = "test-hooks")]
+    built: std::sync::atomic::AtomicUsize,
 }
 
 impl StateServing {
@@ -263,6 +282,7 @@ impl StateServing {
             loaded: RwLock::new(Some(Loaded {
                 generation: mark.generation,
                 revision: mark.revision,
+                model_revision: mark.model_revision,
                 state,
                 snapshot,
             })),
@@ -273,6 +293,8 @@ impl StateServing {
             cuts: Arc::default(),
             #[cfg(feature = "test-hooks")]
             read_hook: std::sync::Mutex::new(None),
+            #[cfg(feature = "test-hooks")]
+            built: Default::default(),
         })
     }
 
@@ -327,7 +349,7 @@ impl StateServing {
     }
 
     /// The texts of a locale that belong to the state read: none for the language it is stored in, a refusal for a locale the store does
-    /// not hold (or holds of another import).
+    /// not hold (or holds of another model).
     async fn texts_of(
         &self,
         current: &Current,
@@ -336,16 +358,17 @@ impl StateServing {
         if locale == self.config.locale {
             return Ok(None);
         }
+        let of = (current.generation.clone(), current.model_revision);
         {
             let held = self.texts.read().await;
-            if held.0 == current.generation {
+            if held.0 == of {
                 if let Some(texts) = held.1.get(locale) {
                     return Ok(Some(texts.clone()));
                 }
             }
         }
         let refused = |why: String| Refusal::new("locale", why);
-        let (generation, text) = read_state_locale(self.store.as_ref(), locale)
+        let (mark, text) = read_state_locale(self.store.as_ref(), locale)
             .await
             .map_err(|e| refused(format!("the texts of {locale} cannot be read: {e}")))?
             .ok_or_else(|| {
@@ -353,16 +376,16 @@ impl StateServing {
                     "the caller's language is {locale}, and the stored workspace state was not imported in it (`crm-import --state-only --locales`, which replaces that state, native view changes included)"
                 ))
             })?;
-        if generation != current.generation {
+        if (mark.generation, mark.model_revision) != of {
             return Err(refused(format!(
-                "the workspace state was imported again while its texts in {locale} were read"
+                "the workspace state was imported again, or its model changed, while its texts in {locale} were read"
             )));
         }
         let texts =
             Arc::new(LocaleTexts::from_text(locale, &text).map_err(|e| refused(e.to_string()))?);
         let mut held = self.texts.write().await;
-        if held.0 != generation {
-            *held = (generation, HashMap::new());
+        if held.0 != of {
+            *held = (of, HashMap::new());
         }
         held.1.insert(locale.to_owned(), texts.clone());
         Ok(Some(texts))
@@ -378,6 +401,13 @@ impl StateServing {
     #[doc(hidden)]
     pub fn set_read_hook(&self, hook: Option<ReadHook>) {
         *self.read_hook.lock().unwrap() = hook;
+    }
+
+    /// Tests only: how often a model was built after the start.
+    #[cfg(feature = "test-hooks")]
+    #[doc(hidden)]
+    pub fn models_built(&self) -> usize {
+        self.built.load(std::sync::atomic::Ordering::SeqCst)
     }
 
     #[cfg(feature = "test-hooks")]
@@ -411,7 +441,7 @@ impl StateServing {
 
     /// What the store holds now: what is loaded, or loaded again when an import or a write of another process replaced it. The
     /// marks and the rows are read together (one read): a state is never built from a mark of one moment and rows of another. The
-    /// model is made again only for another generation: a view write changes no definition.
+    /// model is made again only where the mark names another one: a view write changes no definition.
     pub(crate) async fn current(&self) -> anyhow::Result<Current> {
         const NO_STATE: &str = "the store holds no workspace state";
         let mark = read_state_mark(self.store.as_ref())
@@ -432,7 +462,9 @@ impl StateServing {
             bail!("{}", wrong_format(mark.format));
         }
         let state = Arc::new(State::from_stored(rows)?);
-        let held = loaded.as_ref().filter(|l| l.generation == mark.generation);
+        let held = loaded
+            .as_ref()
+            .filter(|l| l.generation == mark.generation && l.model_revision == mark.model_revision);
         let snapshot = match held {
             Some(l) => l.snapshot.clone(),
             None => {
@@ -443,6 +475,8 @@ impl StateServing {
                     &state,
                     stored.import.as_ref(),
                 )?;
+                #[cfg(feature = "test-hooks")]
+                self.built.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                 // an import can bring an object this process has not seen
                 snapshot.ensure_objects(self.store.as_ref()).await?;
                 snapshot
@@ -451,6 +485,7 @@ impl StateServing {
         *loaded = Some(Loaded {
             generation: mark.generation.clone(),
             revision: mark.revision,
+            model_revision: mark.model_revision,
             state: state.clone(),
             snapshot: snapshot.clone(),
         });
@@ -459,6 +494,7 @@ impl StateServing {
             snapshot,
             generation: mark.generation,
             revision: mark.revision,
+            model_revision: mark.model_revision,
             stale: mark.stale,
         })
     }

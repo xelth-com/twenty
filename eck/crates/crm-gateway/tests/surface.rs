@@ -187,17 +187,17 @@ async fn seeded(now: Timestamp) -> Arc<StandaloneStore> {
         .await
         .unwrap();
     store
-        .apply(WriteBatch {
-            at: "2026-11-20T06:00:00.000000Z".into(),
-            actor: json!({"source": "IMPORT"}),
-            changes: vec![Change::Create {
+        .apply(WriteBatch::new(
+            "2026-11-20T06:00:00.000000Z",
+            json!({"source": "IMPORT"}),
+            vec![Change::Create {
                 key,
                 data: serde_json::Map::from_iter([(
                     "name".to_owned(),
                     json!({"firstName": "Ann", "lastName": "Apple"}),
                 )]),
             }],
-        })
+        ))
         .await
         .unwrap();
     store

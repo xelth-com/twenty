@@ -126,11 +126,11 @@ async fn store_with_three_people(ws: &WorkspaceMetadata) -> Arc<dyn Store> {
         })
         .collect();
     store
-        .apply(WriteBatch {
-            at: "2026-11-19T00:00:00.000000Z".into(),
-            actor: json!({}),
+        .apply(WriteBatch::new(
+            "2026-11-19T00:00:00.000000Z",
+            json!({}),
             changes,
-        })
+        ))
         .await
         .unwrap();
     store

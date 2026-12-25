@@ -39,7 +39,7 @@ use crate::identity::Authenticated;
 use crate::locale::SOURCE;
 use crate::native::{Native, Verdict, SERVED_HEADER};
 use crate::permissions::Table;
-use crate::state::{Current, StateServing};
+use crate::state::{Current, StateServing, Unsettled, Wrote};
 
 mod metadata;
 
@@ -341,7 +341,8 @@ pub(crate) async fn answer(
     let (status, body) = match route(native, caller, request).await {
         Ok(body) => (200, body),
         Err(failure) => {
-            let refused = failure.body["code"] == "eck_unsupported";
+            let code = failure.body["code"].as_str();
+            let refused = code.is_some_and(|code| code.starts_with("eck_"));
             if refused {
                 tracing::info!(method = request.method, path = %request.path.chars().take(120).collect::<String>(),
                     why = %failure.body["messages"][0], "refused: a REST request");
@@ -377,22 +378,47 @@ async fn route(
             (method, _) => unserved(format!("a REST write ({method}): stage 2 of WP-081")),
         });
     }
-    let current = native
+    native
         .state()
-        .current()
+        .settled(|current| {
+            let (first, segments, query) = (&first, &segments, &query);
+            async move {
+                let read = Read {
+                    native,
+                    current: &current,
+                    caller,
+                };
+                let answer = answer_by(&read, request, first, segments, query).await;
+                (answer, Wrote::Nothing)
+            }
+        })
         .await
-        .map_err(|e| unserved(format!("the stored workspace state cannot be read: {e}")))?;
-    let read = Read {
-        native,
-        current: &current,
-        caller,
-    };
+        .unwrap_or_else(|unsettled| {
+            let (code, message) = unsettled.told();
+            let (status, error) = match unsettled {
+                Unsettled::Unreadable(_) => (501, "NotImplementedException"),
+                _ => (503, "ServiceUnavailableException"),
+            };
+            let mut failure = Failure::exception(status, error, &message);
+            failure.body["code"] = code.into();
+            Err(failure)
+        })
+}
+
+/// The answer to a GET, from one state.
+async fn answer_by(
+    read: &Read<'_>,
+    request: &RestRequest<'_>,
+    first: &str,
+    segments: &[&str],
+    query: &Value,
+) -> Result<Value, Failure> {
     if first == "metadata" && segments.len() > 1 {
-        if let Some(answered) = metadata::answer(&current, &segments[1..], &query) {
+        if let Some(answered) = metadata::answer(read.current, &segments[1..], query) {
             return answered;
         }
     }
-    if OTHER_ROUTES.contains(&first.as_str())
+    if OTHER_ROUTES.contains(&first)
         && !(first == "open-api"
             && !matches!(
                 segments.get(1).map(|s| s.to_ascii_lowercase()).as_deref(),
@@ -404,11 +430,11 @@ async fn route(
     let path = parse_core_path(Some("GET"), request.path)?;
     let last = segments.last().copied().unwrap_or_default();
     if segments.len() > 1 && last.eq_ignore_ascii_case("groupBy") {
-        return group_by(&read, &path.object, &query).await;
+        return group_by(read, &path.object, query).await;
     }
     match path.id {
-        Some(id) => find_one(&read, &path.object, &id, &query).await,
-        None => find_many(&read, &path.object, &query).await,
+        Some(id) => find_one(read, &path.object, &id, query).await,
+        None => find_many(read, &path.object, query).await,
     }
 }
 

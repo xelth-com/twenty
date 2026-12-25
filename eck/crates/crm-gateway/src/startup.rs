@@ -29,7 +29,7 @@ use crate::identity::Authenticated;
 use crate::locale::{Spoken, SOURCE};
 use crate::native::{refusal, Native, Verdict};
 use crate::release::contract_text;
-use crate::state::Current;
+use crate::state::{Current, Wrote};
 use crate::stream::{self, Caps, Streams};
 
 /// The root fields this layer decides: a request with one of them is never forwarded and never reaches the state's reader.
@@ -407,14 +407,17 @@ impl Startup {
                 Ok(a) => a,
                 Err(r) => return reply(refusal(&r.message), false),
             };
-            let value = match self
-                .operation(native, auth, session, spoken, &field.name, &args)
-                .await
-            {
+            let value = match field.name.as_str() {
+                "currentUser" => self.current_user(native, auth, session, spoken).await,
+                name => self
+                    .operation(session, name, &args)
+                    .map_err(|why| refusal(&why)),
+            };
+            let value = match value {
                 Ok(v) => v,
-                Err(why) => {
-                    info!(operation = %field.name, %why, "refused: a start-up operation not served natively");
-                    return reply(refusal(&why), false);
+                Err(refused) => {
+                    info!(operation = %field.name, why = %refused["errors"][0]["message"], "refused: a start-up operation not served natively");
+                    return reply(refused, false);
                 }
             };
             let Some(def) = self.schema.field(&root, &field.name) else {
@@ -476,12 +479,9 @@ impl Startup {
     }
 
     /// One root field's value, or the reason it is refused.
-    async fn operation(
+    fn operation(
         &self,
-        native: &Native,
-        auth: &Authenticated,
         session: &StoredSession,
-        spoken: &Spoken,
         name: &str,
         args: &Map<String, Value>,
     ) -> Result<Value, String> {
@@ -489,10 +489,6 @@ impl Startup {
             return Err(why);
         }
         match name {
-            "currentUser" => {
-                self.current_user(native, auth, session, spoken.clone()?)
-                    .await
-            }
             // switched on (`not_served`): a feature this server does not have
             "myConnectedAccounts"
             | "myMessageChannels"
@@ -608,18 +604,38 @@ impl Startup {
 
     // ---- GetCurrentUser -----------------------------------------------------------------------------------------
 
-    /// The whole `currentUser` of the caller, as a value that holds every field this server can say; a selection of
-    /// a field it cannot is refused by name (`project_held`).
+    /// `Err`: the body of the refusal.
     async fn current_user(
         &self,
         native: &Native,
+        auth: &Authenticated,
+        session: &StoredSession,
+        spoken: &Spoken,
+    ) -> Result<Value, Value> {
+        let locale = spoken.as_deref().map_err(|why| refusal(why))?;
+        native
+            .state()
+            .settled(|current| async move {
+                let user = self.current_user_of(native, &current, auth, session, locale);
+                (user.await, Wrote::Nothing)
+            })
+            .await
+            .map_err(|unsettled| unsettled.refusal())?
+            .map_err(|why| refusal(&why))
+    }
+
+    /// The whole `currentUser` of the caller, as a value that holds every field this server can say; a selection of
+    /// a field it cannot is refused by name (`project_held`).
+    async fn current_user_of(
+        &self,
+        native: &Native,
+        current: &Current,
         auth: &Authenticated,
         session: &StoredSession,
         locale: &str,
     ) -> Result<Value, String> {
         let identity = native.identity().ok_or("native identity is not on")?;
         let state = native.state();
-        let current = state.current().await.map_err(|e| e.to_string())?;
         current.fresh()?;
         let store = identity.store();
         let user = store
@@ -651,7 +667,7 @@ impl Startup {
         let mut workspace = Map::new();
         for (part, query) in &self.parts {
             let data = state
-                .ask_of(&current, query, locale)
+                .ask_of(current, query, locale)
                 .await
                 .map_err(|e| format!("currentWorkspace.{part}: {e}"))?;
             let Some(Value::Object(fields)) = data.get("currentWorkspace").cloned() else {
@@ -672,7 +688,7 @@ impl Startup {
         let own_member = self
             .member(
                 native,
-                &current,
+                current,
                 auth,
                 &format!(
                     "filter: {{id: {{eq: {}}}}}, first: 1",
@@ -696,7 +712,7 @@ impl Startup {
             let page = self
                 .member(
                     native,
-                    &current,
+                    current,
                     auth,
                     &format!(
                         "first: {MEMBERS_PAGE}, offset: {offset}, orderBy: [{{createdAt: AscNullsFirst}}, {{id: AscNullsFirst}}]"
@@ -720,7 +736,7 @@ impl Startup {
         let deleted: Vec<Value> = self
             .member(
                 native,
-                &current,
+                current,
                 auth,
                 "filter: {deletedAt: {is: NOT_NULL}}, first: 200",
                 "id name { firstName lastName } avatarUrl userEmail",

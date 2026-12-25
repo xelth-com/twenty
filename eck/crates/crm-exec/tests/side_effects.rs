@@ -88,7 +88,7 @@ impl Rig {
         let result = if query.starts_with("mutation") {
             let caller = Caller::api_key(KEY, "a key");
             executor
-                .execute_write(&self.setup, &request, &document, &none, &caller)
+                .execute_write(&self.setup, &request, &document, &none, &caller, None)
                 .await
         } else {
             executor.execute(&request, &document, &none).await
@@ -97,7 +97,7 @@ impl Rig {
             Ok(executed) if executed.errors.is_empty() => Ok(executed.data),
             Ok(executed) => Ok(json!({ "errors": executed.errors })),
             Err(ExecError::Unsupported(why)) => Err(why),
-            Err(ExecError::Store(e)) => panic!("the store failed: {e}"),
+            Err(e) => panic!("{e}"),
         }
     }
 
@@ -349,10 +349,10 @@ fn what_cannot_be_derived_is_refused_before_anything_is_written() {
         let Value::Object(data) = json!({ "id": LINK, "handle": "ada@example.com" }) else {
             unreachable!()
         };
-        let held = WriteBatch {
-            at: "2026-12-25T00:00:00.000000Z".into(),
-            actor: json!({}),
-            changes: vec![Change::Create {
+        let held = WriteBatch::new(
+            "2026-12-25T00:00:00.000000Z",
+            json!({}),
+            vec![Change::Create {
                 key: RecordKey {
                     workspace: rig.workspace.workspace_id(),
                     object: participant.unwrap().id,
@@ -360,7 +360,7 @@ fn what_cannot_be_derived_is_refused_before_anything_is_written() {
                 },
                 data,
             }],
-        };
+        );
         rig.store.apply(held).await.unwrap();
         let events = rig.events().await.len();
         for (mutation, why) in [

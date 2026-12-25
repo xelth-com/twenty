@@ -8,7 +8,7 @@ use crm_core::model_edit::{ModelRefusal, RecordEdit};
 use crm_state::viewstate::{StoredControl, StoredViewRow};
 use uuid::Uuid;
 
-use crate::StoreError;
+use crate::{StateWriteError, StoreError};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ModelChange {
@@ -103,4 +103,96 @@ pub enum ModelError {
     /// The mark could not be asked whether the change landed.
     #[error("the outcome of the change is unknown: {0}")]
     Unknown(String),
+}
+
+impl From<StateWriteError> for ModelError {
+    fn from(error: StateWriteError) -> ModelError {
+        match error {
+            StateWriteError::Moved(why) => ModelError::Moved(why),
+            StateWriteError::Fault(why) => ModelError::Fault(why),
+            StateWriteError::Unknown(why) => ModelError::Unknown(why),
+        }
+    }
+}
+
+/// The types of entities that are part of the model: what a snapshot is built from (WP-087, 2.4).
+const MODEL_TYPES: [&str; 17] = [
+    "Object",
+    "Field",
+    "MorphTail",
+    "Index",
+    "IndexField",
+    "SearchField",
+    "MinimalObjectMetadata",
+    "Application",
+    "ApplicationContentItem",
+    "TimelineActivityType",
+    "Workspace",
+    "Role",
+    "FieldPermission",
+    "RolePermissionFlag",
+    "PermissionFlag",
+    "RowLevelPermissionPredicate",
+    "RowLevelPermissionPredicateGroup",
+];
+
+/// Those that are not. `RoleHidden` holds identifiers and an instant, nothing a right is computed from.
+const OTHER_TYPES: [&str; 7] = [
+    "PageLayout",
+    "PageLayoutTab",
+    "PageLayoutWidget",
+    "CommandMenuItem",
+    "ViewFieldGroup",
+    "RoleHidden",
+    "Webhook",
+];
+
+const MODEL_ROOTS: [&str; 9] = [
+    "objects",
+    "fields",
+    "minimalMetadata",
+    "currentWorkspace",
+    "findManyApplications",
+    "getRoles",
+    "getRole",
+    "getPermissionFlags",
+    "timelineActivityTypes",
+];
+
+const OTHER_ROOTS: [&str; 13] = [
+    "getPageLayouts",
+    "getPageLayout",
+    "getPageLayoutTabs",
+    "getPageLayoutTab",
+    "getPageLayoutWidgets",
+    "getPageLayoutWidget",
+    "commandMenuItems",
+    "commandMenuItem",
+    "navigationMenuItems",
+    "navigationMenuItem",
+    "getViewFieldGroups",
+    "getViewFieldGroup",
+    "webhooks",
+];
+
+/// Do these rows make another model? A type or a root on neither list is refused: whoever adds one has to say what it is.
+pub(crate) fn raises_model(rows: &StateRows) -> Result<bool, StoreError> {
+    let types = rows.put_entities.iter().map(|(t, _, _)| t);
+    let types = types.chain(rows.remove_entities.iter().map(|(t, _)| t));
+    let roots = rows.put_roots.iter().map(|(f, _, _)| f);
+    let roots = roots.chain(rows.remove_roots.iter().map(|(f, _)| f));
+    let named = types
+        .map(|t| ("type", t, MODEL_TYPES.as_slice(), OTHER_TYPES.as_slice()))
+        .chain(roots.map(|f| ("root", f, MODEL_ROOTS.as_slice(), OTHER_ROOTS.as_slice())));
+    let mut raises = !rows.locales.is_empty();
+    for (what, name, model, other) in named {
+        if model.contains(&name.as_str()) {
+            raises = true;
+        } else if !other.contains(&name.as_str()) {
+            return Err(StoreError::Invalid(format!(
+                "nothing says whether the {what} {name} is part of the model"
+            )));
+        }
+    }
+    Ok(raises)
 }

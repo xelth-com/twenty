@@ -249,18 +249,17 @@ async fn make(dir: &Path, side: &Side) {
             .unwrap();
     }
     store
-        .apply(WriteBatch {
-            at: AT.into(),
-            actor: json!({"source": "IMPORT"}),
-            changes: side
-                .records
+        .apply(WriteBatch::new(
+            AT,
+            json!({"source": "IMPORT"}),
+            side.records
                 .iter()
                 .map(|(object, id, data)| Change::Create {
                     key: key(*object, *id),
                     data: map(data.clone()),
                 })
                 .collect(),
-        })
+        ))
         .await
         .unwrap();
     let count = |object: u128| side.records.iter().filter(|r| r.0 == object).count() as u64;
@@ -453,11 +452,11 @@ impl World {
                 .await
                 .unwrap();
         store
-            .apply(WriteBatch {
-                at: "2026-12-05T10:00:00.000000Z".into(),
-                actor: json!({"source": actor}),
+            .apply(WriteBatch::new(
+                "2026-12-05T10:00:00.000000Z",
+                json!({"source": actor}),
                 changes,
-            })
+            ))
             .await
             .unwrap();
         drop(store);
