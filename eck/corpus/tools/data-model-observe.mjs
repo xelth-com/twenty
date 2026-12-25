@@ -787,6 +787,57 @@ PARTS.deletes = async () => {
 };
 
 // ---- 10. who may ------------------------------------------------------------------------------------------------------------------------
+// what a change does to the records themselves: their values, their time of change, their timeline, and the keys other objects point at them by
+PARTS['record-values'] = async () => {
+  const o = await makeObject(...PARCEL); const seen = {};
+  must(await records('mutation { createEckDmParcels(data: [{ name: "One", position: 1 }, { name: "Two", position: 2 }]) { id } }'), 'records');
+  const look = async (id, title, sel = '', object = 'eckDmParcels') => {
+    const q = `query L { ${object}(first: 10, orderBy: [{ name: AscNullsFirst }]) { edges { node { id name updatedAt ${sel} timelineActivities(first: 50) { edges { node { id } } } } } } }`;
+    const ask = async () => must(await records(q), id).edges.map((e) => e.node);
+    let rows = await ask(); const first = !Object.keys(seen).length;
+    if (first) for (let i = 0; i < 60 && rows.some((r) => !r.timelineActivities.edges.length); i += 1) { await sleep(1000); rows = await ask(); } else { await sleep(3000); rows = await ask(); }
+    const data = rows.map(({ id: key, updatedAt, timelineActivities, ...rest }) => {
+      const was = seen[key]; seen[key] = { updatedAt, n: timelineActivities.edges.length };
+      return { ...rest, updatedAtMoved: was ? was.updatedAt !== updatedAt : null, newTimelineRows: was ? seen[key].n - was.n : null };
+    });
+    save(id, 'admin', title, { route: '/graphql', query: q }, { status: 200, body: { records: data } }, { note: 'The records as answered, with whether updatedAt and the number of timeline rows differ from the case before; asked three seconds after the change.' });
+    say(id, { status: 200, body: { data } });
+  };
+  await look('start', 'two records before any change');
+  const text = must(await write('new-field', 'a new field with a default', 'CreateOneFieldMetadataItem', { input: fieldInput('TEXT', 'Remark', o.id, { defaultValue: "'x'" }) }), 'field');
+  await look('new-field-records', 'the records after', 'remark');
+  await write('field-renamed', 'the field renamed', 'UpdateOneFieldMetadataItem', updateField(text.id, { label: 'Notice', name: 'notice' }));
+  await look('field-renamed-records', 'the records after', 'notice');
+  const sel = await makeField('SELECT', 'Stage', o.id); const O = sel.options;
+  must(await records('mutation { updateEckDmParcels(data: { stage: OPTION_1 }, filter: { name: { eq: "One" } }) { id } }'), 'stage');
+  must(await records('mutation { updateEckDmParcels(data: { stage: OPTION_2 }, filter: { name: { eq: "Two" } }) { id } }'), 'stage');
+  await look('option-start', 'the records with an option each', 'stage');
+  await write('option-value', 'the value of the first option changed', 'UpdateOneFieldMetadataItem', updateField(sel.id, { options: O.map((x, i) => (i ? x : { ...x, value: 'FIRST' })) }));
+  await look('option-value-records', 'the records after', 'stage');
+  await write('option-removed', 'the second option removed', 'UpdateOneFieldMetadataItem', updateField(sel.id, { options: [{ ...O[0], value: 'FIRST' }, { ...O[2], position: 1 }] }));
+  await look('option-removed-records', 'the records after', 'stage');
+
+  const FIELDS = 'query F($a: UUID!) { fields(paging: { first: 200 }, filter: { objectMetadataId: { eq: $a } }) { edges { node { id name type label isActive settings } } } }';
+  const tails = (d) => ({ fields: { edges: d.fields.edges.filter((e) => /EckDm/.test(e.node.name)) } });
+  const one = await recordId('One');
+  must(await records('mutation A($p: ID!) { createAttachment(data: { name: "Eck Dm file", targetEckDmParcelId: $p }) { id } }', { p: one }), 'an attachment');
+  const FILE = (keys) => `query { attachments(filter: { name: { eq: "Eck Dm file" } }) { edges { node { id name ${keys} } } } }`;
+  await read('branch', 'the field of attachment that points at the object', undefined, { a: standard('attachment') }, { query: FIELDS, pick: tails });
+  await query('branch-record', 'an attachment of a record', FILE('targetEckDmParcelId targetEckDmParcel { name }'));
+  await write('object-renamed', 'the object renamed', 'UpdateOneObjectMetadataItem', updateObject(o.id, { labelSingular: 'Eck Dm Packet', labelPlural: 'Eck Dm Packets', nameSingular: 'eckDmPacket', namePlural: 'eckDmPackets' }));
+  await look('object-renamed-records', 'the records after', 'stage', 'eckDmPackets');
+  await read('object-renamed-branch', 'the field of attachment after', undefined, { a: standard('attachment') }, { query: FIELDS, pick: tails });
+  await query('object-renamed-branch-record', 'the attachment under the new key', FILE('targetEckDmPacketId targetEckDmPacket { name }'));
+  await query('object-renamed-old-key', 'and under the old one', FILE('targetEckDmParcelId'));
+
+  await write('field-off', 'a field deactivated', 'UpdateOneFieldMetadataItem', updateField(text.id, { isActive: false }));
+  await write('object-off', 'the object deactivated', 'UpdateOneObjectMetadataItem', updateObject(o.id, { isActive: false }));
+  await look('object-off-records', 'the records of the deactivated object with the deactivated field', 'notice', 'eckDmPackets');
+  await read('off-objects', 'the list of objects with the deactivated object and its fields', 'ObjectMetadataItems', {}, { pick: (d) => ({ objects: { edges: d.objects.edges.filter((e) => e.node.id === o.id).map((e) => ({ node: { id: e.node.id, nameSingular: e.node.nameSingular, isActive: e.node.isActive, fieldsList: e.node.fieldsList.map((x) => ({ name: x.name, isActive: x.isActive })).sort((a, b) => (a.name < b.name ? -1 : 1)) } })) } }) });
+  await read('off-fields', 'the paged list of fields with the deactivated one', undefined, { a: o.id }, { query: FIELDS, pick: (d) => ({ fields: { edges: d.fields.edges.filter((e) => e.node.name === 'notice') } }) });
+  await read('off-paged-objects', 'the paged list of objects with the deactivated one', undefined, {}, { query: 'query O { objects(paging: { first: 1000 }) { edges { node { id nameSingular isActive } } } }', pick: objectsOf((n) => n.id === o.id) });
+  for (const e of must(await records('query { attachments(filter: { name: { eq: "Eck Dm file" } }) { edges { node { id } } } }'), 'attachments').edges) must(await records('mutation D($id: UUID!) { destroyAttachment(id: $id) { id } }', { id: e.node.id }), 'destroy');
+};
 PARTS.who = async () => {
   const o = await makeObject(...PARCEL); const f = await makeField('TEXT', 'Remark', o.id); await loadState();
   const company = standard('company');
