@@ -1,6 +1,6 @@
 // WP-077a: the stock frontend's own documents of the settings of people and access, as it sends them.
 //
-//   node eck/corpus/tools/identity-documents.mjs <checkout with packages/twenty-front> [--check]
+//   node eck/corpus/tools/identity-documents.mjs <checkout with packages/twenty-front> [--check] [--operations A,B --out <file>]
 //
 // Reads the frontend's generated documents (syntax trees, fragments already inlined), prints each as Apollo does: `__typename` in every
 // selection but an operation's root. Writes `eck/contract/<release>/identity-writes/documents.json`: { operation: { kind, query } }.
@@ -79,6 +79,7 @@ const print = (n) => {
 };
 
 const root = process.argv[2];
+const opt = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : fallback; };
 if (!root) throw new Error('usage: identity-documents.mjs <checkout> [--check]');
 const trees = new Map();
 for (const line of fs.readFileSync(path.join(root, 'packages/twenty-front/src/generated-metadata/graphql.ts'), 'utf8').split('\n')) {
@@ -109,14 +110,14 @@ if (process.argv.includes('--check')) {
 }
 
 const out = {};
-for (const name of OPERATIONS) {
+for (const name of opt('operations')?.split(',') ?? OPERATIONS) {
   const tree = trees.get(name);
   if (!tree) { console.log(`not in the frontend: ${name}`); continue; }
   const doc = JSON.parse(tree);
   const op = doc.definitions.find((d) => d.kind === 'OperationDefinition');
   out[op.name.value] = { kind: op.operation, query: print(doc) };
 }
-const dir = path.join(CONTRACT_DIR, 'identity-writes');
-fs.mkdirSync(dir, { recursive: true });
-fs.writeFileSync(path.join(dir, 'documents.json'), `${JSON.stringify(out, null, 1)}\n`);
+const file = path.resolve(opt('out', path.join(CONTRACT_DIR, 'identity-writes', 'documents.json')));
+fs.mkdirSync(path.dirname(file), { recursive: true });
+fs.writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);
 console.log(`${Object.keys(out).length} documents`);
