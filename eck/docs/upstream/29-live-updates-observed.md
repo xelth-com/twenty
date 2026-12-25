@@ -117,7 +117,7 @@ reads ordinary objects), key (the API key, Admin's rights).
 
 15. **Only the record that holds the foreign key has an event.** A person moved from one company to another: one `UPDATED` of the person, none of either company (`relations/person-to-other-company`), by id or by `connect`
     (`relations/person-by-connect`). The same for a note's or a task's target (`relations/note-create`, `relations/task-create`: the note, then the `noteTarget`, each `CREATED`; the note has no second event) and a morph
-    relation (`relations/pet-to-other-rocket`).
+    relation (`relations/pet-to-other-rocket`). A deal moved to another column of a board is a plain update of `stage` and `position` (`relations/opportunity-move`).
 16. **What the database does by itself is not told.** A company is destroyed: `DESTROYED` of the company, nothing of the person whose `companyId` became null (`relations/company-destroy`). A rocket is destroyed: nothing of its pet
     (`relations/rocket-destroy`). A note is destroyed: nothing of its targets, which are gone too (`relations/note-destroy`).
 17. **What the server does by itself is told.** Soft deleting a note soft deletes its targets, restoring it restores them: a `DELETED` or `RESTORED` of the note and, in a second frame, one per target
@@ -176,7 +176,8 @@ reads ordinary objects), key (the API key, Admin's rights).
     (`callers/admin-first-pet-create`, `-pet-update`, `-note-on-rocket`: `comparedWithARead`, `inFrameNotInRead`; both runs). When demo's stream was opened first, and so served first, the key is not there
     (`callers/demo-first-pet-create`, `-pet-update`, `-note-on-rocket`). Upstream adds the relations to the one record it has for all streams, with the rights of the stream it is serving, and never takes them out again
     (`subscriptions/object-record-event/object-record-event-publisher.ts`, `utils/process-nested-relations.helper.ts` **[source]**). It concerns relations only: the fields of the record itself are cut for each stream.
-    It needs an earlier stream whose user sees the record whole: after demo's own stream, whose copy of a company is cut, nobody was sent the link of demo's private thread (`through/thread-company-update-demo-first`: `lists`). And it needs a later user who may read
+    It seems to need an earlier stream whose user sees the record whole: after demo's own stream, for whom a field of the company is cut, nobody was sent the link of demo's private thread (`through/thread-company-update-demo-first`: `lists`); presumably his frame is made from
+    a copy, the file that would tell is one of the two not opened. And it needs a later user who may read
     nothing of the related object: one who may read it, but not this row or this field, has the relation read anew with his own rights (`through/*`, rules 31 and 32).
 31. **Rows.** Which rows a user may see decides too, Admin included: demo begins a chat thread and names it; only demo's stream is told, not the admin's, whose read says "Record not found" (`rows/thread-create`, `rows/thread-update`). The moment the member is
     added to it his stream gets his own `inboxThreadParticipant` and the `UPDATED` thread, whole, with `before` from the time he could not read it (`rows/thread-shared`), and all that follows (`rows/thread-update-shared`). In the `participants` of
@@ -192,7 +193,7 @@ reads ordinary objects), key (the API key, Admin's rights).
 ## 8. What the worker adds, and how long it takes
 
 35. **The timeline is written by the worker and told like any other record**: after a create, update, soft delete or restore one `timelineActivity` per record and per record it concerns (`worker/company-create`, `worker/company-delete`, `worker/company-restore`); for a note
-    linked to a company one on the note and one on the company, for each change (`worker/note`, `worker/note-update`). Its `userId` and `workspaceMemberId` are `null`; who did it stands in the record (`createdBy`, `workspaceMember`). A destroyed record gets none
+    linked to a company one on the note and one on the company, for each change (`worker/note`, `worker/note-update`). Its `userId` and `workspaceMemberId` are `null`; who did it stands in the record (`workspaceMember`; its `createdBy` is "System"). A destroyed record gets none
     (`worker/company-destroy`, `worker/person-destroy`), and the entries it had go without a word.
 36. **A second change by the same member within ten minutes changes the entry there is**: `UPDATED timelineActivity`, `updatedFields: ["properties"]`, the two changes merged into one, `before` from the first and `after` from the last
     (`worker/company-update-again`, `worker/company-update-other-field`). Another member gets an entry of his own (`worker/company-update-other-member`). The ten minutes: `packages/twenty-server/src/modules/timeline/repositories/timeline-activity.repository.ts` 385-394 **[source]**.
@@ -221,17 +222,18 @@ reads ordinary objects), key (the API key, Admin's rights).
 
 ## 10. The stream itself
 
-41. **It opens with a comment (`:`) and an empty `next` at once, then a comment every 12 s and an empty `next` every 30 s** (`stream/open`, 75 s). No `id:` and no `retry:` line.
+41. **It opens with a comment (`:`) and an empty `next` at once, then a comment every 12 s and an empty `next` every 30 s** (`stream/open`, 75 s; for 36 minutes to within 6 ms, 181 comments and 73 empty `next`: `life/older-than-its-token`). No `id:` and no `retry:` line.
 42. **Records and metadata share the stream, each in frames of their own**: a company and a view written at the same moment came as two frames, one with `objectRecordEventsWithQueryIds`, one with `metadataEvents` (`stream/both-kinds`). Metadata events come without a query being registered.
     A stream opened with `x-locale: de-DE` was sent the same record events as one in English, names of timeline entries too (`stream/both-kinds`); only metadata events are translated (`subscriptions/event-stream.resolver.ts` **[source]**, `14-view-writes-observed.md`).
 43. **When the connection is lost the queries are gone at once**: registering on the closed stream answers `false`; opened again under the same id it is a new stream, which is sent nothing until the queries are registered again, and never what was written in between
     (`stream/closed-and-opened-again`).
 44. **An id opened a second time while the first connection is still there** (the same user): the queries are dropped, and after registering again **both** connections are sent the events. When the first one closes, it takes the entry with it: the second stays open and **is sent nothing more**,
     and registering on it answers `false` (`stream/same-id-twice`). A client that comes back with a new id, as the page does, never meets this.
-45. **A stream outlives its session.** After signing out the stream goes on being sent events, and the old token still registers (`stream/signed-out`).
+45. **A stream outlives its token and its session.** The token lives 30 minutes; the stream was sent every write for 36, the last ones at 30, 33 and 36 minutes as quickly as the first (`life/older-than-its-token`). Registering on it with the old token is then refused
+    (`UNAUTHENTICATED`, "Token has expired."), with a new session of the same user it is not. After signing out the stream goes on being sent events, and the old token still registers (`stream/signed-out`).
 46. **A slow reader loses nothing and holds nobody up.** One stream stopped reading for 90 s while 40 updates of 20 companies were sent to it, 123 MB in all; the server kept it all, did not close it, and sent it in order when reading went on. Another stream got its frames all the while
     (`slow/slow-reader`). No limit was met; what the server does with more memory in use was not tried.
-47. The life of a stream beyond its token (30 minutes): being recorded (`live.sh life`).
+47. **What the server remembers of a stream lives 30 minutes** in Redis and is renewed while the stream is open (`subscriptions/event-stream.service.ts`, `event-stream.resolver.ts` **[source]**): at 33 and 36 minutes the queries were still there (`life/older-than-its-token`).
 
 ## 11. What the page does with a frame
 
@@ -289,7 +291,7 @@ The right answer for the same three writes is recorded too, with demo's stream s
   even for his good query, and the third, admin's, nothing (`events` in `poison/ends-with`, `poison/no-such-field`, `poison/no-such-operator`, and with a filter of the page and an attachment that has a file `poison/a-filter-the-page-offers`). Nobody is told: the registration is answered `true` (rule 2), the stream stays open, the
   server logs `[Event] Not implemented yet for field type "FILES"`. Only events of the object of that query are lost; others still come on the same stream (`page-filters/silent-then-removed`: the timeline entry of the very company).
 - *How it ends.* When the query is removed, from the next write on; what was missed is not sent later, except that the next `before` shows it (`page-filters/silent-then-removed`, for the other streams `poison/and-removed`). A reload does not end it: the list is read rightly, then the page
-  registers the same query again and is silent again (`page-filters/silent-then-reload`).
+  registers the same query again and is silent again (`page-filters/silent-then-reload`). These two cases were run with `endsWith` on a company, the one of the other streams with `FILES`.
 - *Ours*: a query is weighed for its own stream only; an error in it never touches another query or another stream; a filter over `FILES` is answered by the same rule the read of a list uses. That rule is recorded: a read with each of
   the four filters finds the record with a file by "contains" and "is not empty" and not by the other two (`silencing.*.read` in `page-filters/matching`), and the empty one the other way round (`verdict` in `page-filters/empty`).
 
