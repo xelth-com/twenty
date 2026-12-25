@@ -174,19 +174,21 @@ const births = () => {
 const RULES = (states, workspaces) => {
   const WORKFLOWS = '8b213cac-a68b-4ffe-817a-3ec994e9932d'; // prefill-workflows.util.ts
   const PRINCIPALS = '7b5f3f6e-2c0d-4f0e-9d53-6f1a2c8f4b10'; // principal-base-access-role.constant.ts
-  const rule = (name, f) => ({ name, values: states.map((rows, s) => new Set(f((t) => rows.filter((r) => r.table === t).map((r) => r.row), workspaces[s]).filter(Boolean))) });
-  const uidOf = (list, id) => list.find((x) => x.id === id)?.universalIdentifier;
-  const ofPermission = (table, column, target) => (q, w) => q(table).map((x) => v5(`${table}:${uidOf(q('role'), x.roleId)}:${uidOf(q(target), x[column])}`, w.workspaceCustomApplicationId));
+  const tables = states.map((rows) => { const m = new Map(); for (const r of rows) { if (!m.has(r.table)) m.set(r.table, []); m.get(r.table).push(r.row); } return (t) => m.get(t) ?? []; });
+  const rule = (name, f) => ({ name, values: states.map((_, s) => new Set(f(tables[s], workspaces[s]).filter(Boolean))) });
+  const uids = new Map(states.flatMap((rows) => rows.map((r) => [r.row.id, r.row.universalIdentifier])));
+  const uidOf = (id) => uids.get(id);
+  const ofPermission = (table, column) => (q, w) => q(table).map((x) => v5(`${table}:${uidOf(x.roleId)}:${uidOf(x[column])}`, w.workspaceCustomApplicationId));
   const SEEDS = ['owner', 'directMessageFirstWorkspaceMemberId', 'directMessageSecondWorkspaceMemberId', 'participant', 'channel', 'ownParticipant'].map((x) => `agentChatThread:${x}`).concat(['attachmentNotOfMessage', 'callRecordingNotOfCalendarEvent']);
   return [
     ...['coreQuickLeadWorkflow', 'coreCreateCompanyWorkflow', 'coreQuickLeadWorkflowVersion', 'coreCreateCompanyWorkflowVersion', 'quickLeadWorkflowUniversalIdentifier', 'createCompanyWorkflowUniversalIdentifier', 'quickLeadWorkflowVersionUniversalIdentifier', 'createCompanyWorkflowVersionUniversalIdentifier']
       .map((n) => rule(`v5("${n}:<workspace id>", ${WORKFLOWS})`, (_, w) => [v5(`${n}:${w.id}`, WORKFLOWS)])),
     rule(`v5("<userWorkspace id>", ${PRINCIPALS})`, (q) => q('userWorkspace').map((u) => v5(u.id, PRINCIPALS))),
     ...['rule', 'group', 'predicate'].map((kind) => rule(`v5("<seed>:${kind}", <universalIdentifier of the role>), seed one of ${SEEDS.join(', ')}`, (q) => q('role').flatMap((r) => SEEDS.map((x) => v5(`${x}:${kind}`, r.universalIdentifier))))),
-    rule('v5("objectPermission:<role>:<object>", <custom application>), each by its universalIdentifier', ofPermission('objectPermission', 'objectMetadataId', 'objectMetadata')),
-    rule('v5("fieldPermission:<role>:<field>", <custom application>), each by its universalIdentifier', ofPermission('fieldPermission', 'fieldMetadataId', 'fieldMetadata')),
+    rule('v5("objectPermission:<role>:<object>", <custom application>), each by its universalIdentifier', ofPermission('objectPermission', 'objectMetadataId')),
+    rule('v5("fieldPermission:<role>:<field>", <custom application>), each by its universalIdentifier', ofPermission('fieldPermission', 'fieldMetadataId')),
     rule('v5("view:<object>:INITIAL", <custom application>), the object by its universalIdentifier', (q, w) => q('objectMetadata').map((o) => v5(`view:${o.universalIdentifier}:INITIAL`, w.workspaceCustomApplicationId))),
-    rule('v5("viewField:<view>:<field>", <custom application>), each by its universalIdentifier', (q, w) => q('viewField').map((x) => v5(`viewField:${uidOf(q('view'), x.viewId)}:${uidOf(q('fieldMetadata'), x.fieldMetadataId)}`, w.workspaceCustomApplicationId))),
+    rule('v5("viewField:<view>:<field>", <custom application>), each by its universalIdentifier', (q, w) => q('viewField').map((x) => v5(`viewField:${uidOf(x.viewId)}:${uidOf(x.fieldMetadataId)}`, w.workspaceCustomApplicationId))),
     rule(`v5("<universalIdentifier of the role>:roleTarget", ${PRINCIPALS})`, (q) => q('role').map((r) => v5(`${r.universalIdentifier}:roleTarget`, PRINCIPALS))),
   ];
 };
@@ -252,10 +254,14 @@ const demo = () => {
   }
   const w = states.map((rows) => rows.find((r) => r.table === 'workspace').row);
   out.workspace = Object.fromEntries(Object.keys(w[0]).filter((c) => JSON.stringify(w[0][c]) !== JSON.stringify(w[1][c])).map((c) => [c, { fresh: w[0][c], demo: w[1][c] }]));
+  out['born by'] = Object.fromEntries(['fresh', 'demo'].map((n, s) => { const list = states[s].filter((r) => r.table === 'upgradeMigration').map((r) => r.row); const first = list.find((r) => r.isInitial); return [n, { version: first?.executedByVersion, at: first?.createdAt, 'upgrade commands run since': list.filter((r) => !r.isInitial).length, 'last by': list.map((r) => r.executedByVersion).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1) }]; }));
   out['feature flags'] = Object.fromEntries(['fresh', 'demo'].map((n, s) => [n, Object.fromEntries(states[s].filter((r) => r.table === 'featureFlag').map((r) => [r.row.key, r.row.value]))]));
   out['rows of the other tables'] = Object.fromEntries([...new Set(states.flatMap((rows) => rows.map((r) => r.table)))].filter((t) => !DEFINITIONS.includes(t) && !t.startsWith('records.')).sort().map((t) => [t, states.map((rows) => rows.filter((r) => r.table === t).length)]));
   out['records by table'] = Object.fromEntries(Object.keys(theirs.records).map((t) => [t, [mine.records[t]?.length ?? 0, theirs.records[t]]]));
   // An index of the engine carries the id of its object without the dashes
+  // The rules found in the births, asked of a workspace that is older than they are: how many of its rows carry a computed id
+  const all = [load(mine), load(theirs)];
+  out['rows whose id a rule of the births computes'] = Object.fromEntries(RULES(all, all.map((rows) => rows.find((r) => r.table === 'workspace').row)).map((q) => [q.name, Object.fromEntries(['fresh', 'demo'].map((n, s) => [n, all[s].filter((r) => q.values[s].has(r.row.id) || q.values[s].has(r.row.universalIdentifier)).length]))]));
   const structures = [read(args[1], 'settled', 'structure.json'), read(args[2], 'structure.json')].map((x, s) => JSON.parse(JSON.stringify(x).replace(/_([0-9a-f]{32})(?=\\")/g, (all, h) => { const o = states[s].find((r) => r.table === 'objectMetadata' && r.row.id.replace(/-/g, '') === h); return o ? `_<id of ${o.row.nameSingular}>` : all; })));
   const tables = structures.map((x) => Object.keys(x.tables));
   out['structure of the schema'] = { 'tables only in the fresh one': tables[0].filter((t) => !tables[1].includes(t)), 'tables only in the demo': tables[1].filter((t) => !tables[0].includes(t)),
