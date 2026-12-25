@@ -18,23 +18,26 @@ What the reference answers is `docs/upstream/26-rest-observed.md`; this is what 
 
 ## Numbers
 
-The twin (`corpus/tools/rest-twin.mjs`, 2026-12-25, the last run; counts by route and caller in `rest-twin.json`): 4,474 answers, **0 different**.
+The twin (`corpus/tools/rest-twin.mjs`, 2026-12-25, the last run; counts by route and caller in `rest-twin.json`): 16,560 answers, **0 different**.
 
 | caller | equal | cursor | unordered | refused by name |
 | --- | ---: | ---: | ---: | ---: |
-| key (Admin) | 1220 | 68 | 1 | 590 |
-| Admin, session | 282 | 36 | 0 | 85 |
-| Member, session | 283 | 35 | 0 | 85 |
-| Guest, session | 343 | 35 | 0 | 156 |
-| Object-restricted, session | 583 | 61 | 0 | 182 |
-| Impersonate-only, session | 283 | 35 | 0 | 85 |
-| no credential, a bad one | 26 | 0 | 0 | 0 |
-| together | 3020 | 270 | 1 | 1183 |
+| key (Admin) | 2187 | 68 | 117 | 1521 |
+| Admin, session | 1248 | 36 | 116 | 1017 |
+| Member, session | 1250 | 35 | 116 | 1016 |
+| Guest, session | 1310 | 35 | 116 | 1087 |
+| Object-restricted, session | 1551 | 61 | 115 | 1113 |
+| Impersonate-only, session | 1250 | 35 | 116 | 1016 |
+| no credential, a bad one | 28 | 0 | 0 | 0 |
+| together | 8824 | 270 | 696 | 6770 |
 
+* 12,078 of these are one question: a group-by over every field of every object, in each form its type takes, without `limit` and `order_by`, for the six callers: 5,795 equal,
+  695 with the same groups in another order, 5,588 refused by name (a relation given `true`, a composite given `true`, more groups than the reference's 50 without an order, a join).
+* An answer `Query read timeout` of the reference is its database client giving up on a loaded machine: the twin asks again up to three times, and what stays counts as different.
 * `cursor`: all but the texts of the page's cursors is equal, and both sides' cursors name the same record and the same keys. The reference puts Postgres' text of the value in
   (`2026-11-18 17:06:26.453582+00`), our store holds milliseconds; the values are ours by `corpus/ignore.toml`. `unordered`: a group-by without `order_by`, the same groups in another order.
-* Of the equal ones 1,139 differ in the order of a record's keys, which is not compared.
-* 2,910 answers come from the recordings, 1,564 were crafted and asked of the read clone in the run. There is one key, of the role Admin; the other roles were asked with sessions.
+* Of the equal ones 3,348 differ in the order of a record's keys, which is not compared.
+* 2,910 answers come from the recordings, 13,650 were crafted and asked of the read clone in the run. There is one key, of the role Admin; the other roles were asked with sessions.
 * The search vector: 15,215 texts, equal to Postgres 16 in all of them (415 are kept in `crates/crm-port/data/text-search.jsonl`).
 * The record replay is as before (340 equal, 90 equal by design, 194 refused, 0 different); the store-call net has 4,503 cases, 0 wrong.
 
@@ -49,7 +52,7 @@ The envelope is `{"statusCode":501,"error":"NotImplementedException","messages":
 | `include_records_sample` | records inside groups are not in the executor's group-by |
 | `POST /rest/<plural>/duplicates` | the criteria of `findDuplicates` are not in the executor; the answers are recorded |
 | means, percentages and other aggregates whose text is Postgres' own numeric | the scale of the division would have to be ported |
-| `/rest/metadata/objects`, `fields`, `pageLayouts`, `pageLayoutTabs`, `pageLayoutWidgets`, `webhooks`, `apiKeys` | `objects` and `fields` have a shape of their own; the others are not compared with what the state holds yet |
+| `/rest/metadata/objects`, `fields`, `pageLayouts`, `pageLayoutTabs`, `pageLayoutWidgets`, `webhooks`, `apiKeys` | `objects` and `fields` have a shape of their own; the others are not compared with what the state holds yet. Whoever serves `objects`, `fields`, `views` or `pageLayouts` has to answer in the caller's language (`Native::locale_of`, `docs/notes/locales.md`): their names and labels are translated. What is served today (filters, groups and sorts) holds no such text |
 | lists of view rows with more than one row | the reference reads them without an order, and it is no function of the rows. `views` and `viewFields` also show keys the state does not hold (`viewFieldIds`, `universalOverrides`, `isOverridden`, ..) |
 | a group-by without a dimension | the reference answers one empty group per record (50); recorded, not built |
 | `/rest/open-api/*` | a document of 1.2 MB made from every object and field; the generator (`open-api/utils`) would have to be ported and is a package of its own |
