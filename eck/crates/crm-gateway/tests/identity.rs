@@ -6,6 +6,8 @@
 //! tests can say what the development-mode bridge sends and, as important, what it never does: our cookie, our
 //! tokens and our keys never reach it; the reference's session never reaches the client.
 
+mod common;
+
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -19,13 +21,12 @@ use crm_auth::{
     issue_api_key, revoke_api_key, set_password, Argon2Hasher, MembershipId, Password, Policy,
     RngCoreAdapter, RoleId, StoredMembership, ThrottleLimits, Timestamp, UserId, WorkspaceId,
 };
-use crm_core::metadata::workspace_from_api_json;
-use crm_core::order::TextOrder;
 use crm_gateway::app;
 use crm_gateway::bridge::{Bridge, UNKNOWN_REFERENCE_SESSION};
-use crm_gateway::config::{Config, NativeConfig, Unserved};
+use crm_gateway::config::{Config, Unserved};
 use crm_gateway::identity::{Identity, IdentityConfig};
 use crm_gateway::native::Native;
+use crm_gateway::snapshot::Models;
 use crm_store::{
     Applied, AuthStore, Bindings, Change, Event, IdentityImport, ImportedUser, IndexSpec,
     IndexState, MembershipRecord, Options as StoreOptions, RecordKey, StandaloneStore, Store,
@@ -103,28 +104,15 @@ fn definitions() -> Value {
             field(object_id, base + 8, "name", "TEXT", true, Value::Null),
         ]);
     }
+    let mut locale = field(THING, 50, "locale", "TEXT", true, Value::Null);
+    locale["isSystem"] = true.into();
+    fields.push(locale);
     json!({
         "workspaceId": WORKSPACE,
         "objects": [object(THING, "thing", "things"), object(MEMBER_OBJECT, "workspaceMember", "workspaceMembers")],
         "fields": fields,
         "applications": [],
     })
-}
-
-/// The part of the workspace state the rule of what a write leaves behind is made from, with no timeline activity types.
-fn effect_state(definitions: &Value) -> Value {
-    let node = |object: &Value| {
-        json!({"node": {"id": object["id"], "universalIdentifier": object["universalIdentifier"], "nameSingular": object["nameSingular"],
-                        "isSystem": object["isSystem"], "isAuditLogged": true, "labelIdentifierFieldMetadataId": null,
-                        "fieldsList": [], "indexMetadataList": []}})
-    };
-    let edges: Vec<Value> = definitions["objects"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(node)
-        .collect();
-    json!({"objects": {"edges": edges}, "timelineActivityTypes": [], "navigationMenuItems": []})
 }
 
 fn run<F>(future: F)
@@ -311,7 +299,6 @@ struct Rig {
     counting: Arc<Counting>,
     auth: Arc<StandaloneStore>,
     now_ms: Arc<AtomicI64>,
-    _dir: tempfile::TempDir,
 }
 
 const T0: i64 = 1_795_156_121_000; // 2026-11-20T06:28:41Z
@@ -402,10 +389,10 @@ async fn seed(store: &Arc<StandaloneStore>) {
     );
     data.insert("locale".into(), json!("fr-FR"));
     store
-        .apply(WriteBatch {
-            at: "2026-11-20T06:00:00.000000Z".into(),
-            actor: json!({"source": "IMPORT"}),
-            changes: vec![Change::Create {
+        .apply(WriteBatch::new(
+            "2026-11-20T06:00:00.000000Z",
+            json!({"source": "IMPORT"}),
+            vec![Change::Create {
                 key: RecordKey {
                     workspace: WORKSPACE.parse().unwrap(),
                     object: MEMBER_OBJECT.parse().unwrap(),
@@ -413,17 +400,13 @@ async fn seed(store: &Arc<StandaloneStore>) {
                 },
                 data,
             }],
-        })
+        ))
         .await
         .unwrap();
+    common::hold_model(store, &definitions()).await;
 }
 
 async fn new_rig(options: Options) -> Rig {
-    let defs = definitions();
-    let dir = tempfile::tempdir().unwrap();
-    let defs_path = dir.path().join("definitions.json");
-    std::fs::write(&defs_path, defs.to_string()).unwrap();
-    let ws = workspace_from_api_json(&defs).unwrap();
     let auth = Arc::new(
         StandaloneStore::in_memory(StoreOptions::default())
             .await
@@ -433,9 +416,6 @@ async fn new_rig(options: Options) -> Rig {
     rig_on(
         options,
         auth,
-        dir,
-        defs_path,
-        ws,
         Arc::new(AtomicI64::new(T0)),
         Upstream::default(),
     )
@@ -445,49 +425,25 @@ async fn new_rig(options: Options) -> Rig {
 async fn rig_on(
     options: Options,
     auth: Arc<StandaloneStore>,
-    dir: tempfile::TempDir,
-    defs_path: std::path::PathBuf,
-    ws: crm_core::metadata::WorkspaceMetadata,
     now_ms: Arc<AtomicI64>,
     upstream: Upstream,
 ) -> Rig {
-    // what a role allows is WP-067's own test (`tests/permissions.rs`); here every caller may do everything
-    let allow_everything = crm_perm::Computed {
-        permission_flags: Vec::new(),
-        objects: ws
-            .objects()
-            .iter()
-            .map(|o| crm_perm::ObjectPermissions {
-                object_id: o.id.to_string(),
-                can_create: true,
-                can_read: true,
-                can_read_some: true,
-                can_update: true,
-                can_soft_delete: true,
-                can_destroy: true,
-                unreadable_fields: Vec::new(),
-                uneditable_fields: Vec::new(),
-                rule: None,
-            })
-            .collect(),
-    };
     let counting = Arc::new(Counting {
         inner: auth.clone(),
         reads: AtomicUsize::new(0),
         applies: AtomicUsize::new(0),
     });
-    let mut native = Native::new(
-        counting.clone() as Arc<dyn Store>,
-        ws,
-        &["thing".to_string()],
-        if options.rest {
-            Unserved::Refuse
-        } else {
-            Unserved::Forward
-        },
-        TextOrder::Refuse,
-    )
-    .unwrap();
+    // what a role allows has tests of its own (WP-067); here every caller may do everything
+    let allowed = common::everything(&definitions(), Vec::new());
+    let models = Models::OfState(common::serving(&["thing"]).fixed_for_tests(allowed));
+    let unserved = if options.rest {
+        Unserved::Refuse
+    } else {
+        Unserved::Forward
+    };
+    let mut native = Native::over(counting.clone() as Arc<dyn Store>, models, unserved)
+        .await
+        .unwrap();
     native.ensure_objects().await.unwrap();
     let upstream_addr = serve(
         TcpListener::bind("127.0.0.1:0").await.unwrap(),
@@ -524,25 +480,8 @@ async fn rig_on(
     )
     .unwrap();
     native.set_identity(Arc::new(identity));
-    native.set_permissions(
-        crm_gateway::permissions::Permissions::new(&definitions())
-            .unwrap()
-            .fixed_for_tests(allow_everything),
-    );
     if options.writes {
-        let native_config = NativeConfig {
-            store: dir.path().join("store"),
-            definitions: defs_path,
-            objects: None,
-            unserved: Unserved::Forward,
-            text_order: TextOrder::Refuse,
-            writes: true,
-        };
-        native
-            .enable_writes(&native_config, &upstream_url)
-            .await
-            .unwrap();
-        native.set_effects(&effect_state(&definitions())).unwrap();
+        native.enable_writes(&upstream_url).await.unwrap();
     }
     let gateway_config = Config {
         listen: gateway,
@@ -553,9 +492,6 @@ async fn rig_on(
         no_upstream: options.rest,
         ..app::Extras::default()
     };
-    if options.rest {
-        native.set_rest(crm_gateway::rest::RestMetadata::new(&definitions()));
-    }
     let router = app::router_full(&gateway_config, None, Some(Arc::new(native)), extras).unwrap();
     tokio::spawn(async move {
         axum::serve(
@@ -572,7 +508,6 @@ async fn rig_on(
         counting,
         auth,
         now_ms,
-        _dir: dir,
     }
 }
 
@@ -2105,10 +2040,6 @@ fn the_bridge_carries_the_reference_session_and_never_ours_and_never_the_referen
 fn after_a_restart_the_bridge_is_empty_and_a_forwarded_request_gets_the_references_own_session_refusal(
 ) {
     run(async {
-        let defs = definitions();
-        let dir = tempfile::tempdir().unwrap();
-        let defs_path = dir.path().join("definitions.json");
-        std::fs::write(&defs_path, defs.to_string()).unwrap();
         let auth = Arc::new(
             StandaloneStore::in_memory(StoreOptions::default())
                 .await
@@ -2122,25 +2053,18 @@ fn after_a_restart_the_bridge_is_empty_and_a_forwarded_request_gets_the_referenc
                 ..Options::default()
             },
             auth.clone(),
-            dir,
-            defs_path.clone(),
-            workspace_from_api_json(&defs).unwrap(),
             now.clone(),
             Upstream::default(),
         )
         .await;
         let me = sign_in(&first).await;
         // the same store, a new gateway (the same public origin is not needed: a Bearer carries no origin)
-        let dir2 = tempfile::tempdir().unwrap();
         let second = rig_on(
             Options {
                 bridge: true,
                 ..Options::default()
             },
             auth,
-            dir2,
-            defs_path,
-            workspace_from_api_json(&defs).unwrap(),
             now,
             Upstream::default(),
         )
@@ -2865,6 +2789,52 @@ fn rest_reads_records_in_its_own_envelope_and_refuses_the_rest_by_name() {
                 "{route}"
             );
         }
+        // a system field is no dimension, on both endpoints; when a record was made is one
+        for name in ["locale", "position"] {
+            let sentence = format!("Field \"{name}\" is not supported in groupBy");
+            let a = get(format!(
+                "/rest/things/groupBy?group_by=%5B%7B%22{name}%22%3Atrue%7D%5D"
+            ))
+            .await;
+            assert_eq!(
+                (a.status, a.json),
+                (
+                    400,
+                    json!({"statusCode": 400, "error": "BadRequestException", "messages": [sentence]})
+                )
+            );
+            let query =
+                format!("{{ thingsGroupBy(groupBy: [{{{name}: true}}]) {{ totalCount }} }}");
+            let a = send(
+                &rig,
+                "POST",
+                "/graphql",
+                &bearer,
+                Some(json!({"query": query})),
+            )
+            .await;
+            // the member of this rig speaks French
+            assert_eq!(
+                a.json,
+                json!({"data": {"thingsGroupBy": null}, "errors": [{"message": sentence,
+                    "extensions": {"subCode": "INVALID_QUERY_INPUT", "userFriendlyMessage": "Une erreur s'est produite.", "code": "BAD_USER_INPUT"}}]})
+            );
+        }
+        let query = "{ thingsGroupBy(groupBy: [{createdAt: {granularity: MONTH, timeZone: \"UTC\"}}]) { totalCount } }";
+        let a = send(
+            &rig,
+            "POST",
+            "/graphql",
+            &bearer,
+            Some(json!({"query": query})),
+        )
+        .await;
+        assert_eq!(
+            a.json,
+            json!({"data": {"thingsGroupBy": [{"totalCount": 1}]}})
+        );
+        let a = send(&rig, "GET", "/rest/?x=1", &[], None).await;
+        assert_eq!(a.json["message"], "Cannot GET /rest/?x=1");
         // a write is refused by name and nothing is written
         let applies = rig.counting.applies.load(Ordering::SeqCst);
         for method in ["POST", "PATCH", "PUT", "DELETE"] {

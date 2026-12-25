@@ -50,7 +50,13 @@ on their own only after `cp $ECK_TARGET/debug/eck-crm $ECK_RUN/capture/writes/ec
 - `surface.sh`: what the gateway of a worker's tree answers of every operation of the frontend, against the tables of `docs/notes/surface.md`
   (`surface.sh write` puts them there). Asks no reference and starts no gateway.
 
+- `locales-twin.sh`: the state in 35 locales, refusals, event streams and a migrated store against the read clone (`docs/notes/locales.md`); it needs a store of
+  its own import (`locales-twin.sh import`, about ten minutes).
 - `files.sh`, `files-browser.sh`: not part of the round. What stock Twenty does with files, observed on the clone on 3700, which they write to (`docs/upstream/28-files-observed.md`, section 12).
+- `fresh.sh`: not part of the round. How stock Twenty makes a workspace on an empty database, observed on the disposable stack on 3750, which it empties and fills (`docs/upstream/30-fresh-workspace-observed.md`).
+- `state-rights.sh`: not part of the round. Who may read which root of the workspace state, observed on the disposable stack on 3540, on which it makes roles, keys, a webhook
+  and an invitation and takes them back with `clean` (`docs/upstream/31-state-rights-observed.md`).
+- `state-rights-twin.sh`: the same questions asked of 3540 and of this tree's gateway over an import of it (`docs/notes/state-rights.md`). In a worker's tree, after `state-rights.sh prepare`.
 
 Beside the round, `search` (WP-074); these run in a worker's tree (`$WT_TREE/src`, `$WT_TREE/target`):
 

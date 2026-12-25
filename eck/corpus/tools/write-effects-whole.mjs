@@ -54,6 +54,8 @@ const words = (value, side) => {
   if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map((k) => [k, words(value[k], side)]));
   return value;
 };
+// columns the reference fills and the definitions have no field for: only these are known, any other fails the run
+const KNOWN_UNHELD = new Set(['attachment._accessGroupIds']);
 const unheld = {};
 const rowInWords = (row, side, columns, table, made) => {
   const out = {};
@@ -131,6 +133,8 @@ console.log(`steps after which more jobs waited for later than before: ${later.l
 console.log(`different: ${differences.length}`);
 for (const d of differences.slice(0, Number(opt('max-diffs', '25')))) console.log(`DIFFERENT ${d.scene} / ${d.step}: ${d.table} ${d.kind}\n  at ${d.path}\n  A ${d.a}\n  B ${d.b}`);
 if (opt('report', '')) fs.writeFileSync(opt('report', ''), JSON.stringify({ steps, per, used, unheld, unexplained, later, differences }, null, 1));
+const unknown = Object.keys(unheld).filter((k) => !KNOWN_UNHELD.has(k));
+if (unknown.length) console.log(`columns of the reference nobody has named: ${unknown.join(', ')}`);
 const equal = Object.values(per).reduce((n, t) => n + t.equal, 0);
 if (!equal || !jobs) console.log('nothing was compared: the run is no evidence');
-process.exit(differences.length || unexplained.length || !equal || !jobs ? 1 : 0);
+process.exit(differences.length || unexplained.length || unknown.length || !equal || !jobs ? 1 : 0);

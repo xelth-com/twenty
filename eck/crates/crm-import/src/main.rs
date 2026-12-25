@@ -8,7 +8,8 @@ use anyhow::{bail, Context, Result};
 
 use crm_import::api::{HttpApi, RetryPolicy, Secret};
 use crm_import::check::{
-    check_definitions, check_exit_code, check_report, compare_definitions, read_definitions,
+    check_definitions, check_exit_code, check_report, compare_definitions, flaws_report,
+    read_definitions,
 };
 use crm_import::fill::{fill_definitions, fill_exit_code, fill_report};
 use crm_import::hidden::{refuse_hidden_rows, refuse_hidden_rows_of_the_mark};
@@ -194,9 +195,9 @@ async fn run(config: Config) -> Result<i32> {
         return record_seed(&config).await;
     }
     if config.check_definitions {
-        let check = check_definitions(&config.to).await?;
-        print!("{}", check_report(&check));
-        return Ok(check_exit_code(&check));
+        let (check, flaws) = check_definitions(&config.to).await?;
+        print!("{}{}", check_report(&check), flaws_report(&flaws));
+        return Ok(check_exit_code(&check).max(i32::from(!flaws.is_empty())));
     }
     if config.fill_definitions {
         return fill(&config).await;

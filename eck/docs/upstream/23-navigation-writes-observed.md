@@ -11,6 +11,7 @@ seen in a run; everything else names or belongs to a case.
 | 7i67p | probes 144, who 64, identifiers 50, cascade 11 | 269 | 0 |
 | uz0f4 | standard (items of applications, the reset) | 31 | 0 |
 | efooo | more (conditions, links, requests of several items) | 67 | 0 |
+| loc3 | locale (names by language), kept in `locale/` | 20 | 0 |
 
 A case file: the caller, the request, the whole answer, `before` (the rows as the difference to `state/baseline.json`), `change`, the
 collection hashes that moved, the record identifier each reader was shown, the frames each of the four signed-in users was sent.
@@ -122,7 +123,37 @@ In an update the place, the circle and the depth are checked only if the parent 
   stream and the seven hashes. Restoring brings nothing back. Renaming sends no navigation event; the next read has the new label.
 - Destroying a view removes its items without a navigation event.
 
-## 9. Not settled
+## 9. Names by language (run loc3, `locale/`)
+
+Folders of the workspace and favorites named "Home", "Open", "Chats" and "Automations", written by the key in de-DE, by Admin, the Member and
+the Guest; read and listened to in several languages. Of the four words the catalog has a German one for "Home" ("Startseite", fr-FR "Accueil")
+and "Automations" ("Automatisierungen", "Automatisations"); "Open" and "Chats" come back as they are in de-DE and fr-FR. So a name a user typed is translated like
+the name of a standard item, also when it belongs to the workspace's own application. The items the workspace has, in each language:
+`locale/names-found.json`.
+
+| | language |
+|---|---|
+| the answer of a write (create, update, delete) | the caller's: the key in de-DE is answered "Startseite", Admin "Home" |
+| `navigationMenuItems` | the reader's |
+| a frame | that of the stream |
+
+- **The language of a user is that of the profile** (`currentUserWorkspace.locale`); `x-locale` is not looked at: Admin and the Member with `de-DE`
+  read and are sent "Home", the Guest with a German profile and `x-locale: en` "Startseite". The language of the API key is that of `x-locale`.
+- **A stream keeps the language it was opened with.** The Guest's stream opened before the profile was changed went on in English beside one
+  opened after it, for the same writes.
+- **In a frame `before.name` and `after.name` are translated, `diff` is not**: "Home" renamed to "Automations" is sent in German as `before`
+  "Startseite", `after` "Automatisierungen", `diff.name` `{before: "Home", after: "Automations"}`, `updatedFields` `["name"]`
+  (`L.key-de.rename-automations`). "Open" renamed to "Chats" has the same words in all three, in both languages (`L.*.rename-chats`). Nothing else in the
+  frames differs by language.
+- What is stored is the name as it was written, also when the writer is German: readers in English are shown it unchanged.
+- An API key cannot open a stream: status 500, "This endpoint is not available to this caller" (`streamOfTheKey` in `names-found.json`).
+
+**What the run left behind.** All members of the stack have an English profile, so the run set the Guest's (`phil.schiler@apple.dev`) to de-DE with the
+mutation of the settings page, `updateWorkspaceMemberSettings`, and back to `en`; both the profile and the member row read `en` after it.
+`updatedAt` of the member row (20202020-1553-45c6-a028-5a9064cce07f) went from 2026-11-18T17:06:26.453Z to 2026-12-25T12:10:12.979Z. No timeline
+entry and no workflow run was made (read 8 seconds after it and again some minutes later). None of its items is left; hash tokens moved.
+
+## 10. Not settled
 
 - **The order of equal positions.** The list is sorted by position only; equal ones come in the order the database gives the rows, and an
   updated row moves to a place the database chooses. The same holds for the order of siblings in a delete and of the events of a reset.

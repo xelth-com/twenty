@@ -23,9 +23,7 @@ use crm_core::classify::{
 use crm_core::metadata::workspace_from_api_json;
 use crm_core::order::TextOrder;
 use crm_exec::effects::EffectRules;
-use crm_exec::{
-    Caller, ExecError, Executed, Executor, Gate, Options, ProductionPhones, WriteSetup,
-};
+use crm_exec::{Caller, ExecError, Executed, Executor, Gate, Options, WriteSetup};
 use crm_perm::{compute, Computed, FlagDef, Intrinsics, ObjectDef, RoleDef};
 use crm_store::{
     read_import_mark, Applied, Bindings, Event, IndexSpec, IndexState, Options as StoreOptions,
@@ -361,12 +359,10 @@ async fn net(dir: PathBuf) {
     )
     .expect("json");
     let workspace = workspace_from_api_json(&definitions).expect("the definitions load");
-    let mut setup =
-        WriteSetup::from_definitions(&definitions, ProductionPhones::new()).expect("write setup");
     let state = json_file("contract/v2.74.0/write-effects/state.json");
-    setup.set_effects(
-        EffectRules::new(&workspace, &state).expect("the rule of what a write leaves behind"),
-    );
+    let effects =
+        EffectRules::new(&workspace, &state).expect("the rule of what a write leaves behind");
+    let setup = WriteSetup::from_definitions(&definitions, Ok(effects)).expect("write setup");
     let around = Around::new(&workspace);
     let inner = StandaloneStore::open_existing(
         &dir.join("store"),
@@ -460,6 +456,7 @@ async fn net(dir: PathBuf) {
                     &document,
                     &case.variables,
                     &Caller::api_key("50000000-0000-4000-8000-000000000001", "store-calls"),
+                    None,
                 )
                 .await
         } else {
@@ -491,7 +488,7 @@ async fn net(dir: PathBuf) {
         let kind = match &result {
             Err(ExecError::Unsupported(_)) if not_through => "unsupported by the rule",
             Err(ExecError::Unsupported(_)) => "unsupported by the engine",
-            Err(ExecError::Store(_)) => "store failed",
+            Err(_) => "store failed",
             Ok(executed)
                 if executed
                     .errors

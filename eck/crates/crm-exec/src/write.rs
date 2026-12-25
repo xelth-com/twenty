@@ -22,7 +22,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 mod side_effects;
@@ -31,7 +31,7 @@ use crate::effects::EffectRules;
 use crate::phone::ProductionPhones;
 use crm_core::args::{to_json, variables_of};
 use crm_core::classify::{Document, RecordOperation, RecordRequest};
-use crm_core::document::{canonicalize, key_entries, Data, KeyKind};
+use crm_core::document::{canonicalize, key_entries, stored_keys, unique_path, Data, KeyKind};
 use crm_core::filter;
 use crm_core::metadata::{
     composite_sub_fields, join_column_name, table_name, FieldMetadata, FieldType, ObjectMetadata,
@@ -65,8 +65,8 @@ use crm_port::shared_basics::is_valid_uuid;
 use crm_port::tail_metadata::TailMetadata;
 use crm_port::url_helpers::{is_safe_url, DefaultUrlParser};
 use crm_store::{
-    object_source, Applied, Bindings, Change, ConflictReason, RecordKey, ReplaceKind, StoreError,
-    WriteBatch,
+    object_source, Applied, Bindings, Change, ConflictReason, ModelStamp, RecordKey, ReplaceKind,
+    StoreError, WriteBatch,
 };
 use graphql_parser::query::{Definition, Field, OperationDefinition, Selection};
 use serde_json::{json, Map, Value};
@@ -121,32 +121,32 @@ fn actor_map(source: &str, name: &str, member: Value) -> Map<String, Value> {
 }
 
 /// What the write path needs besides the store: upstream's flat metadata for `data_arg_processor`, the select options
-/// per field, the unique fields, the phone-number library.
+/// per field, the unique fields, what a write leaves behind.
 pub struct WriteSetup {
     workspace_id: String,
     tail: TailMetadata,
     options_by_field: HashMap<String, Vec<String>>,
     /// Per object, the names of its unique fields (`isUnique` of the definitions).
     unique_fields: HashMap<Uuid, Vec<String>>,
-    phones: ProductionPhones,
-    phone_tables: PhoneCountryTables,
-    /// What a write leaves behind. `None`: every write is refused by name.
-    effects: Option<EffectRules>,
+    /// What a write leaves behind. `Err`: every write is refused by name, with it.
+    pub effects: Result<EffectRules, String>,
+}
+
+/// The phone-number library and its country tables follow from no definition: made once in a process.
+fn phones() -> &'static (ProductionPhones, PhoneCountryTables) {
+    static PHONES: OnceLock<(ProductionPhones, PhoneCountryTables)> = OnceLock::new();
+    PHONES.get_or_init(|| {
+        let library = ProductionPhones::new();
+        let tables = PhoneCountryTables::from_library(&library);
+        (library, tables)
+    })
 }
 
 impl WriteSetup {
-    pub fn effects(&self) -> Option<&EffectRules> {
-        self.effects.as_ref()
-    }
-
-    pub fn set_effects(&mut self, rules: EffectRules) {
-        self.effects = Some(rules);
-    }
-
-    /// From the definitions document (`definitions.json`, the API's nodes) and a phone-number library.
+    /// From the definitions document (`definitions.json`, the API's nodes) and the rule of what a write leaves behind.
     pub fn from_definitions(
         definitions: &Value,
-        phones: ProductionPhones,
+        effects: Result<EffectRules, String>,
     ) -> Result<WriteSetup, String> {
         let workspace_id = definitions
             .get("workspaceId")
@@ -210,15 +210,12 @@ impl WriteSetup {
             }
             flat_fields.push(flat);
         }
-        let phone_tables = PhoneCountryTables::from_library(&phones);
         Ok(WriteSetup {
             workspace_id,
             tail: TailMetadata::from_flat(&flat_objects, &flat_fields),
             options_by_field,
             unique_fields,
-            phones,
-            phone_tables,
-            effects: None,
+            effects,
         })
     }
 }
@@ -244,6 +241,9 @@ impl From<ExecError> for Fail {
         match error {
             ExecError::Unsupported(message) => Fail::Unsupported(message),
             ExecError::Store(error) => Fail::Store(error),
+            ExecError::ModelMoved => Fail::Store(StoreError::ModelMoved),
+            // only `execute_write` makes it, of what comes out of here
+            ExecError::AnswerUnread { cause, .. } => Fail::Unsupported(cause),
         }
     }
 }
@@ -533,6 +533,10 @@ struct Ctx<'a> {
     micros: i64,
     /// The access of the write, as it was asked of the permission rule (empty without a gate).
     accesses: Mutex<Vec<Access>>,
+    /// The model the request is made from; the store refuses the write under another one.
+    model: Option<ModelStamp>,
+    /// Set by the commit: the ids of the records deleted softly.
+    written: OnceLock<Vec<Uuid>>,
 }
 
 fn tree_value(tree: &JsTree) -> Option<Value> {
@@ -607,6 +611,7 @@ impl Executor<'_> {
         document: &Document,
         supplied_variables: &Map<String, Value>,
         caller: &Caller,
+        model: Option<ModelStamp>,
     ) -> Result<Executed, ExecError> {
         let variables = variables_of(document, request.definition_index, supplied_variables);
         let Some(Definition::Operation(OperationDefinition::Mutation(mutation))) =
@@ -635,30 +640,47 @@ impl Executor<'_> {
             instant: instant_of_micros(micros),
             micros,
             accesses: Mutex::new(Vec::new()),
+            model,
+            written: OnceLock::new(),
         };
         let mut data = Map::new();
         let mut errors = Vec::new();
         let mut outcome = self.write_root(&ctx, operation, field, &variables).await;
-        if matches!(outcome, Err(Fail::Answer(_))) {
+        let written = ctx.written.get().cloned();
+        if matches!(outcome, Err(Fail::Answer(_))) && written.is_none() {
             if let Err(first) = self.settled_before_the_rule(&ctx, operation, field, &variables) {
                 outcome = Err(first);
             }
         }
-        match outcome {
-            Ok(value) => {
+        match (outcome, written.clone()) {
+            (Ok(value), _) => {
                 data.insert(operation.response_key.clone(), value);
             }
-            Err(Fail::Answer(error)) => {
+            (Err(Fail::Answer(error)), _) => {
                 data.insert(operation.response_key.clone(), Value::Null);
                 errors.push(error);
             }
-            Err(Fail::Unsupported(message)) => return Err(ExecError::Unsupported(message)),
-            Err(Fail::Store(error)) => return Err(ExecError::Store(error)),
+            (Err(Fail::Unsupported(cause)), Some(soft_deleted)) => {
+                return Err(ExecError::AnswerUnread {
+                    cause,
+                    soft_deleted,
+                })
+            }
+            (Err(Fail::Store(error)), Some(soft_deleted)) => {
+                return Err(ExecError::AnswerUnread {
+                    cause: error.to_string(),
+                    soft_deleted,
+                })
+            }
+            (Err(Fail::Unsupported(message)), None) => return Err(ExecError::Unsupported(message)),
+            (Err(Fail::Store(error)), None) => return Err(error.into()),
         }
         Ok(Executed {
             data: Value::Object(data),
             errors,
             accesses: ctx.accesses.into_inner().unwrap_or_default(),
+            committed: written.is_some(),
+            soft_deleted: written.unwrap_or_default(),
         })
     }
 
@@ -1306,17 +1328,27 @@ impl Executor<'_> {
                 last_seq: 0,
             });
         }
+        let soft_deleted: Vec<Uuid> = changes
+            .iter()
+            .filter_map(|change| match change {
+                Change::Replace {
+                    key,
+                    kind: ReplaceKind::Deleted,
+                    ..
+                } => Some(key.id),
+                _ => None,
+            })
+            .collect();
         let settled = self.settle(ctx, object, changes, before).await?;
         let mut actor = actor_parts(&ctx.caller.actor);
         if let Some(from) = settled.by_foreign_key {
             actor.insert("byForeignKeyFrom".into(), from.into());
         }
-        let batch = WriteBatch {
-            at: ctx.instant.clone(),
-            actor: Value::Object(actor),
-            changes: settled.changes,
-        };
-        Ok(self.store.apply(batch).await?)
+        let mut batch = WriteBatch::new(ctx.instant.clone(), Value::Object(actor), settled.changes);
+        batch.model = ctx.model.clone();
+        let applied = self.store.apply(batch).await?;
+        let _ = ctx.written.set(soft_deleted);
+        Ok(applied)
     }
 
     // ---- reading the rows a change is about ------------------------------------------------------------------------------------
@@ -1412,13 +1444,14 @@ impl Executor<'_> {
         let markdown = NoMarkdown::default();
         let urls = SafeUrls;
         let renderer = TipTapMarkdown;
+        let (library, tables) = phones();
         let guarded = GuardedPhones {
-            inner: &setup.phones,
+            inner: library,
             refused: RefCell::new(None),
         };
         let phones = LibraryPhonesTransform {
             library: &guarded,
-            tables: &setup.phone_tables,
+            tables,
         };
         let context = DataArgContext {
             workspace_id: Some(&setup.workspace_id),
@@ -1754,17 +1787,15 @@ impl Executor<'_> {
             let Some(field) = object.fields.iter().find(|f| &f.name == name) else {
                 continue;
             };
-            let (path, value): (Vec<&str>, Option<&Value>) = match field.field_type {
-                FieldType::Emails => (vec![name.as_str(), "primaryEmail"], doc.get(name).and_then(|d| d.get("primaryEmail"))),
-                FieldType::Links => (vec![name.as_str(), "primaryLinkUrl"], doc.get(name).and_then(|d| d.get("primaryLinkUrl"))),
-                FieldType::Text => (vec![name.as_str()], doc.get(name)),
-                _ => {
-                    return unsupported(format!(
-                        "a write to the unique field `{name}` of `{}` (its type is not one whose index is known)",
-                        object.name_singular
-                    ))
-                }
+            let Some(path) = unique_path(field) else {
+                return unsupported(format!(
+                    "a write to the unique field `{name}` of `{}` (its type is not one whose index is known)",
+                    object.name_singular
+                ));
             };
+            let value = path[1..].iter().fold(doc.get(path[0]), |held, part| {
+                held.and_then(|held| held.get(part))
+            });
             let Some(value) = value.filter(|v| !is_unset(v)) else {
                 continue;
             };
@@ -2015,10 +2046,18 @@ fn contains_nul(value: &Value) -> bool {
 }
 
 /// The rows of a `SELECT record::id(id) AS id, rev, data` of `object`.
+/// The rows a write starts from. A null under a key no field owns, which a renamed or removed field left behind, is nothing: the
+/// write does not carry it on.
 fn rows_from(executor: &Executor<'_>, object: Uuid, rows: &[Value]) -> Result<Vec<Row>, Fail> {
+    let keys = executor
+        .workspace
+        .object_by_id(object)
+        .map(stored_keys)
+        .unwrap_or_default();
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
-        let before = data_of(row).map_err(Fail::from)?;
+        let mut before = data_of(row).map_err(Fail::from)?;
+        before.retain(|key, value| !value.is_null() || keys.contains(key));
         let Some(uuid) = row
             .get("id")
             .and_then(Value::as_str)

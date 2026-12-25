@@ -181,7 +181,25 @@ pub enum ExecError {
     Unsupported(String),
     /// The store failed; the request may be retried.
     #[error("the store failed: {0}")]
-    Store(#[from] StoreError),
+    Store(#[source] StoreError),
+    /// Nothing was written: the request was made from a model the store no longer holds. Whoever took that model makes it again.
+    #[error("{}", StoreError::ModelMoved)]
+    ModelMoved,
+    /// The records are written, and what the request selects of them could not be read. Never to be made again.
+    #[error("the records are written, their answer could not be read: {cause}")]
+    AnswerUnread {
+        cause: String,
+        soft_deleted: Vec<Uuid>,
+    },
+}
+
+impl From<StoreError> for ExecError {
+    fn from(error: StoreError) -> Self {
+        match error {
+            StoreError::ModelMoved => ExecError::ModelMoved,
+            other => ExecError::Store(other),
+        }
+    }
 }
 
 impl From<Unsupported> for ExecError {
@@ -224,6 +242,10 @@ pub struct Executed {
     /// What each root field asked of the permission rule, as built from its compiled form (empty when permissions are off): the
     /// store-call test checks that no table was touched outside it.
     pub accesses: Vec<Access>,
+    /// Whether the request changed the store.
+    pub committed: bool,
+    /// The records it deleted softly, by its own words: not what went with them.
+    pub soft_deleted: Vec<Uuid>,
 }
 
 /// What one root field came to.
@@ -458,6 +480,8 @@ impl Executor<'_> {
             data: Value::Object(data),
             errors,
             accesses,
+            committed: false,
+            soft_deleted: Vec::new(),
         })
     }
 

@@ -2,6 +2,8 @@
 //! identity, start-up and writes on, no reference server) is asked every root field of the released `/metadata` schema and
 //! every field listed for the other two endpoints, and each answer is what the listing says.
 
+mod common;
+
 use std::net::SocketAddr;
 use std::sync::Arc;
 
@@ -10,13 +12,11 @@ use crm_auth::{
     ThrottleLimits, Timestamp, UserId, WorkspaceId,
 };
 use crm_core::metadata::naming::{resolver_name, ResolverMethod};
-use crm_core::metadata::workspace_from_api_json;
-use crm_core::order::TextOrder;
 use crm_gateway::app::{self, Extras};
-use crm_gateway::config::{Config, NativeConfig, Unserved};
+use crm_gateway::config::{Config, Unserved};
 use crm_gateway::identity::{Identity, IdentityConfig};
 use crm_gateway::native::{Native, SERVED_HEADER, UNSUPPORTED_CODE};
-use crm_gateway::permissions::Permissions;
+use crm_gateway::snapshot::Models;
 use crm_gateway::startup::{Startup, StartupConfig};
 use crm_gateway::surface::{record_answer, root_fields, Answer, Class, Decisions, ENDPOINTS};
 use crm_state::norm::Normaliser;
@@ -113,6 +113,7 @@ fn state_import(root: &str) -> StateImport {
     n.ingest_response(&query, None, &Value::Null, &answer)
         .unwrap();
     let (mut state, _) = n.finish().unwrap();
+    common::add_definitions(&mut state, &definitions());
     // without it every view mutation is refused before its name is looked at
     state.views.custom_application_id = Some(THING.into());
     StateImport::from_stored(
@@ -169,6 +170,10 @@ async fn seeded(now: Timestamp) -> Arc<StandaloneStore> {
     .unwrap();
     assert!(store.set_password(&change).await.unwrap());
     store
+        .set_import_mark(&common::mark_of(&definitions()))
+        .await
+        .unwrap();
+    store
         .replace_state(state_import("timelineActivityTypes"))
         .await
         .unwrap();
@@ -182,17 +187,17 @@ async fn seeded(now: Timestamp) -> Arc<StandaloneStore> {
         .await
         .unwrap();
     store
-        .apply(WriteBatch {
-            at: "2026-11-20T06:00:00.000000Z".into(),
-            actor: json!({"source": "IMPORT"}),
-            changes: vec![Change::Create {
+        .apply(WriteBatch::new(
+            "2026-11-20T06:00:00.000000Z",
+            json!({"source": "IMPORT"}),
+            vec![Change::Create {
                 key,
                 data: serde_json::Map::from_iter([(
                     "name".to_owned(),
                     json!({"firstName": "Ann", "lastName": "Apple"}),
                 )]),
             }],
-        })
+        ))
         .await
         .unwrap();
     store
@@ -203,7 +208,6 @@ struct Rig {
     origin: String,
     client: reqwest::Client,
     cookie: String,
-    _dir: tempfile::TempDir,
 }
 
 struct Got {
@@ -274,42 +278,16 @@ impl Rig {
 async fn rig() -> Rig {
     let now = Timestamp(1_800_000_000_000);
     let store = seeded(now).await;
-    let dir = tempfile::tempdir().unwrap();
-    let defs_path = dir.path().join("definitions.json");
-    std::fs::write(&defs_path, definitions().to_string()).unwrap();
-    let workspace = workspace_from_api_json(&definitions()).unwrap();
-    let allowed = crm_perm::Computed {
-        permission_flags: vec!["VIEWS".into()],
-        objects: workspace
-            .objects()
-            .iter()
-            .map(|o| crm_perm::ObjectPermissions {
-                object_id: o.id.to_string(),
-                can_create: true,
-                can_read: true,
-                can_read_some: true,
-                can_update: true,
-                can_soft_delete: true,
-                can_destroy: true,
-                unreadable_fields: Vec::new(),
-                uneditable_fields: Vec::new(),
-                rule: None,
-            })
-            .collect(),
-    };
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let gateway = listener.local_addr().unwrap();
     let origin = format!("http://127.0.0.1:{}", gateway.port());
-    let mut native = Native::new(
-        store.clone() as Arc<dyn Store>,
-        workspace,
-        &["thing".to_string()],
-        Unserved::Refuse,
-        TextOrder::Refuse,
-    )
-    .unwrap();
+    let allowed = common::everything(&definitions(), vec!["VIEWS".into()]);
+    let models = Models::OfState(common::serving(&["thing"]).fixed_for_tests(allowed));
+    let mut native = Native::over(store.clone() as Arc<dyn Store>, models, Unserved::Refuse)
+        .await
+        .unwrap();
     native.ensure_objects().await.unwrap();
-    native.enable_state().await.unwrap();
+    native.enable_state();
     native.set_identity(Arc::new(
         Identity::from_parts(
             store as Arc<dyn AuthStore>,
@@ -330,26 +308,8 @@ async fn rig() -> Rig {
         )
         .unwrap(),
     ));
-    native.set_permissions(
-        Permissions::new(&definitions())
-            .unwrap()
-            .fixed_for_tests(allowed),
-    );
     let nowhere = "http://127.0.0.1:9";
-    native
-        .enable_writes(
-            &NativeConfig {
-                store: dir.path().join("store"),
-                definitions: defs_path,
-                objects: None,
-                unserved: Unserved::Refuse,
-                text_order: TextOrder::Refuse,
-                writes: true,
-            },
-            nowhere,
-        )
-        .await
-        .unwrap();
+    native.enable_writes(nowhere).await.unwrap();
     let extras = Extras {
         startup: Some(Arc::new(Startup::new(StartupConfig::default()).unwrap())),
         no_upstream: true,
@@ -374,7 +334,6 @@ async fn rig() -> Rig {
         origin,
         client: reqwest::Client::builder().no_proxy().build().unwrap(),
         cookie: String::new(),
-        _dir: dir,
     };
     let login = rig
         .post(

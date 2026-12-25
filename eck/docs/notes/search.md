@@ -26,7 +26,40 @@ pairs found it (171 of 22,353 different before the sort was ported, `src/sort.rs
 
 ## What it was checked against
 
-@@CHECKS@@
+**The golden data** (`contract/v2.74.0/search/golden/`, answered by the reference's own Postgres, `tests/golden.rs`): 3,729 vectors, 10,158 queries, 22,353 pairs of a vector
+and a query (match, `ts_rank_cd`, `ts_rank`), 750 composite values, and every character of Unicode as the parser reads it (271 lines of the sweep). 0 different.
+
+**The crafted cases** (`round/search-twin.sh`, 672 cases, 724 answers a caller with the pages after the first; the frontend's 17 recorded searches are among them), each asked of
+the read clone 3590 and of our gateway, the whole body compared:
+
+| caller | asked | equal | of them with records | of them the same error | refused by name | different |
+|---|---|---|---|---|---|---|
+| demo | 724 | 669 | 397 | 45 | 55 | 0 |
+| admin | 724 | 669 | 410 | 32 | 55 | 0 |
+| member | 724 | 669 | 409 | 34 | 55 | 0 |
+| guest | 724 | 669 | 409 | 34 | 55 | 0 |
+| impersonate-only | 724 | 669 | 409 | 34 | 55 | 0 |
+
+The 17 recorded searches are served and equal for every caller. The refused ones are the same 25 reasons for each, all in the table below.
+
+**The generated cases** (`--generated`): 3,305 made of the 706 words the demo store's vectors hold: every word, prefixes of every length to 14, two and three words, the 90
+words most records have (nearly every rank equal, three pages through the ties), words joined by a mark, emails, URLs, phone numbers, digits, letters with accents, words nobody
+has, blanks, inputs of up to 3,000 characters. Dealt out among the five callers twice, so each case was asked by two of them (`--share 0`, `--share 1`):
+
+| caller | first deal: asked | equal | second deal: asked | equal | with records |
+|---|---|---|---|---|---|
+| demo | 737 | 737 | 736 | 736 | 1,198 |
+| admin | 735 | 735 | 737 | 737 | 1,193 |
+| member | 734 | 734 | 735 | 735 | 1,183 |
+| guest | 736 | 736 | 734 | 734 | 1,185 |
+| impersonate-only | 736 | 736 | 736 | 736 | 1,191 |
+
+Different 0, refused 0. In the first deal the loaded reference answered three long inputs with `Query read timeout`; asked again, they were equal (the tool now asks again by
+itself, and counts what stays unanswered apart). These two runs were made with a build that did not yet have the ported sort of `ts_rank`, the refusal of two operators on one
+field and the answer to U+0000; none of the generated cases has any of the three.
+
+**The record replay** (`round/search-records.sh`, sessions 01 and 03 of the five callers): 624 requests, 430 equal, 194 refused by name, 0 different. These sessions hold no
+`search`; the 17 recorded ones are in session 04 and are among the crafted cases.
 
 ## What is refused by name, and why
 
@@ -41,8 +74,9 @@ Each answers `eck_unsupported` with the reason in the message; nothing is guesse
 | a search field, label or image field the role may not read | what the reference finds then was never recorded |
 | `shortLink` in the scope | nobody may read it; the reference finds nothing for some callers and refuses others |
 | a caller whose language the stored state does not hold | the labels would be in another language |
-| in the filter: `is`, an id that is no UUID, an empty `in`, an empty or a null field, several operators for one field, a date-time of another form, any other field | the reference answers with a validation or an internal error whose text is not ported, or drops one operator |
+| in the filter: `is`, an id that is no UUID, an empty `in`, an empty or a null field, several operators for one field, a date-time of another form, any other field or operator | the reference answers with a validation or an internal error whose text is not ported, or drops one operator |
 | `search` twice, beside another root field, with a directive or `__typename` at the root | the reference refuses most of them; the text for `search` is not ported |
+| an input with half of a surrogate pair | the body is refused before its document is read, by the general refusal |
 | `limit` that is no whole number, a missing input, a selection or an argument the type does not have | the reference's GraphQL validation answers; not ported |
 | a cursor of `null`, a cursor with an odd spelling of a UUID | not read as the reference reads it |
 | two search fields of an object at one position | the reference's order between them is not fixed |
@@ -53,7 +87,8 @@ Each answers `eck_unsupported` with the reason in the message; nothing is guesse
 Every search reads the searched columns of every record in its scope, so the time grows with the records. The bound is 50,000 records a request
 (`SEARCH_SCAN_MAX`, `Options::search_scan_max`): **a provisional number**, set before a release build could be timed. Above it the search is refused by name, never cut short.
 
-@@DEBUG@@
+The only times known are of a debug build beside other people's jobs (load 20 to 30 on 8 cores): a median of 2 to 5 seconds a search over a few objects of the demo store, 7 to 10 over
+the frontend's 16: mostly the store's own work, one read for each object in the scope. **They are no basis for the decision**; a release build decides, see the next section.
 
 ## Timings owed
 
@@ -66,7 +101,7 @@ CARGO_TARGET_DIR=~/eck-build/w/<tree>/target cargo build --release --workspace -
 cd ~/eck-build && WT_MEM=6G ./wt.sh runfree <tree> search-bench bash $HOME/eck-build/w/<tree>/src/eck/corpus/round/search-bench.sh release 10
 ```
 
-The script measures 12 inputs 10 times each: through the gateway over the demo store (about 1,200 records, port 3622), then the executor alone over the demo store and over the same
+The script itself has not been run yet (it waits for that build). It measures 12 inputs 10 times each: through the gateway over the demo store (about 1,200 records, port 3622), then the executor alone over the demo store and over the same
 store filled with copies of its own records to 50,000 and to 250,000, over person, company, opportunity, note and task. For each it prints p50, p95 and the longest, one search at a
 time and five at once, the searches a second, and the highest memory of the process. It runs under its own memory limit because five searches at once hold five times the records.
 

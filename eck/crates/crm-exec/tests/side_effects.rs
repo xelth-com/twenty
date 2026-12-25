@@ -10,7 +10,7 @@ use crm_core::classify::{
 use crm_core::metadata::{workspace_from_api_json, WorkspaceMetadata};
 use crm_core::order::TextOrder;
 use crm_exec::effects::EffectRules;
-use crm_exec::{Caller, ExecError, Executor, Options, ProductionPhones, WriteSetup};
+use crm_exec::{Caller, ExecError, Executor, Options, WriteSetup};
 use crm_store::{
     object_source, Change, IndexState, Options as StoreOptions, RecordKey, StandaloneStore, Store,
     WriteBatch,
@@ -23,7 +23,6 @@ const OTHER: &str = "60000000-0000-4000-8000-000000000002";
 const COMPANY: &str = "60000000-0000-4000-8000-000000000003";
 const NOTE: &str = "60000000-0000-4000-8000-000000000004";
 const LINK: &str = "60000000-0000-4000-8000-000000000005";
-const PINNED: &str = "60000000-0000-4000-8000-000000000006";
 
 fn recorded(name: &str) -> Value {
     let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -50,11 +49,9 @@ impl Rig {
             let id = workspace.workspace_id();
             store.ensure_object(id, object.id).await.unwrap();
         }
-        let mut state = recorded("state.json");
-        state["navigationMenuItems"] = json!([{ "id": KEY, "targetRecordId": PINNED }]);
-        let mut setup =
-            WriteSetup::from_definitions(&definitions, ProductionPhones::new()).unwrap();
-        setup.set_effects(EffectRules::new(&workspace, &state).unwrap());
+        let state = recorded("state.json");
+        let effects = EffectRules::new(&workspace, &state);
+        let setup = WriteSetup::from_definitions(&definitions, effects).unwrap();
         Rig {
             options: Options {
                 served: workspace.objects().iter().map(|o| o.id).collect(),
@@ -62,6 +59,7 @@ impl Rig {
                 withheld: Default::default(),
                 viewer_scoped: Default::default(),
                 text_scan_max: crm_exec::TEXT_ORDER_SCAN_MAX,
+                search_scan_max: crm_exec::SEARCH_SCAN_MAX,
                 group_by_bytes_max: crm_exec::GROUP_BY_BYTES_MAX,
             },
             store,
@@ -90,7 +88,7 @@ impl Rig {
         let result = if query.starts_with("mutation") {
             let caller = Caller::api_key(KEY, "a key");
             executor
-                .execute_write(&self.setup, &request, &document, &none, &caller)
+                .execute_write(&self.setup, &request, &document, &none, &caller, None)
                 .await
         } else {
             executor.execute(&request, &document, &none).await
@@ -99,7 +97,7 @@ impl Rig {
             Ok(executed) if executed.errors.is_empty() => Ok(executed.data),
             Ok(executed) => Ok(json!({ "errors": executed.errors })),
             Err(ExecError::Unsupported(why)) => Err(why),
-            Err(ExecError::Store(e)) => panic!("the store failed: {e}"),
+            Err(e) => panic!("{e}"),
         }
     }
 
@@ -226,7 +224,7 @@ fn the_look_at_the_recent_activities_does_not_scan_the_timeline() {
     run(async {
         let rig = Rig::new().await;
         rig.linked_note().await;
-        let (timeline, index) = rig.setup.effects().unwrap().index().unwrap();
+        let (timeline, index) = rig.setup.effects.as_ref().unwrap().index().unwrap();
         while rig.store.ensure_index(timeline, &index).await.unwrap() != IndexState::Ready {
             tokio::time::sleep(std::time::Duration::from_millis(50)).await;
         }
@@ -276,7 +274,7 @@ fn a_destroy_takes_and_empties_by_the_foreign_keys_and_says_so_in_the_event() {
         let last = events.last().unwrap();
         let of_batch: Vec<_> = events.iter().filter(|e| e.batch == last.batch).collect();
         assert_eq!(last.actor["byForeignKeyFrom"], 1);
-        assert_eq!(of_batch[0].key.id.to_string(), COMPANY);
+        assert_eq!(of_batch[0].key.id.unwrap().to_string(), COMPANY);
         assert!(
             of_batch.len() >= 3,
             "the person's column and the company's activity"
@@ -346,19 +344,15 @@ fn the_same_link_twice_is_answered_as_the_reference_answers_it() {
 fn what_cannot_be_derived_is_refused_before_anything_is_written() {
     run(async {
         let mut rig = Rig::new().await;
-        rig.write(&format!(
-            r#"createCompany(data: {{id: "{PINNED}", name: "pinned"}}) {{ id }}"#
-        ))
-        .await;
         rig.write(&format!(r#"createPerson(data: {{id: "{OTHER}", emails: {{primaryEmail: "Ada@example.com"}}}}) {{ id }}"#)).await;
         let participant = rig.workspace.object_by_name_singular("messageParticipant");
         let Value::Object(data) = json!({ "id": LINK, "handle": "ada@example.com" }) else {
             unreachable!()
         };
-        let held = WriteBatch {
-            at: "2026-12-25T00:00:00.000000Z".into(),
-            actor: json!({}),
-            changes: vec![Change::Create {
+        let held = WriteBatch::new(
+            "2026-12-25T00:00:00.000000Z",
+            json!({}),
+            vec![Change::Create {
                 key: RecordKey {
                     workspace: rig.workspace.workspace_id(),
                     object: participant.unwrap().id,
@@ -366,14 +360,10 @@ fn what_cannot_be_derived_is_refused_before_anything_is_written() {
                 },
                 data,
             }],
-        };
+        );
         rig.store.apply(held).await.unwrap();
         let events = rig.events().await.len();
         for (mutation, why) in [
-            (
-                format!(r#"deleteCompany(id: "{PINNED}") {{ id }}"#),
-                "navigation menu item",
-            ),
             (
                 format!(r#"destroyPerson(id: "{OTHER}") {{ id }}"#),
                 "participant",
@@ -392,8 +382,7 @@ fn what_cannot_be_derived_is_refused_before_anything_is_written() {
             let refused = refused.expect_err(&mutation);
             assert!(refused.contains(why), "{mutation}: {refused}");
         }
-        let definitions = recorded("definitions.json");
-        rig.setup = WriteSetup::from_definitions(&definitions, ProductionPhones::new()).unwrap();
+        rig.setup.effects = Err("no timeline activity types".into());
         let refused = rig
             .run(r#"mutation { createCompany(data: {name: "x"}) { id } }"#)
             .await;

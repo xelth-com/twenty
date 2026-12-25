@@ -157,6 +157,14 @@ panel's strongest technical advice was to build ours before anything that
 depends on it. An event that is in the log can be replayed; a feature built
 on events that were never durable inherits their gaps.
 
+A change of the data model that edits many records at once is one event per
+object, not one per record: it carries the rules, in a numbered form, by which
+every record's new content follows from its old. So the log still says,
+**forwards from any checkpoint**, what every record holds at every later
+point; backwards it does not over a rule that drops a value. Only a change
+whose outcome follows from the stored record alone may be written this way.
+It is not an edit by a user, and nothing that reacts to edits reacts to it.
+
 ### D7. Licensing
 
 - Upstream is AGPL-3.0 with two carve-outs: files marked
@@ -398,10 +406,13 @@ survive, as they do in upstream's SQL.
   what a client sends to the microsecond, shows it cut to the millisecond,
   and filters at the millisecond (`eck/docs/upstream/08`, section 6a). We
   store the same and cut in the same two places;
-- **every field of the object is always present**, an empty value as an
-  explicit `null`. SurrealDB distinguishes a missing field from a null one,
-  the mesh's change detection hashes them differently, and "is empty" must
-  not depend on which a writer produced;
+- **a field of the object that a record does not hold is null, and a null that
+  no field owns is nothing.** A writer writes every field, an empty value as an
+  explicit `null`; but a field made here is in no older record, and a removed
+  one leaves its null behind. SurrealDB tells absent and null apart, nothing of
+  ours may: a statement that tests one tests the other and orders them as one,
+  an event shows no change between them, and a **hash over a record is taken
+  after every empty key is left out**, on both sides of the mesh;
 - upstream's read-side rule that an empty text is `''` and an empty list is
   `[]` is applied when shaping results, not baked into storage.
 

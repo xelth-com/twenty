@@ -63,6 +63,12 @@ const idText = (id) => {
   return caseIds.get(k);
 };
 
+/** Only the secrets met so far as marks: for the recordings that keep ids and instants (WP-082). */
+export const maskSecrets = (text) => {
+  let out = String(text);
+  for (const s of secretsByLength()) if (out.includes(s)) out = out.split(s).join(secrets.get(s));
+  return out;
+};
 const secretsByLength = () => [...secrets.keys()].sort((a, b) => b.length - a.length);
 export const cleanText = (text) => {
   let out = String(text);

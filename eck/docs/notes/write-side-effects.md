@@ -60,7 +60,9 @@ one event per change, so the batch's `actor` says where those start: `byForeignK
 on (counted from 0) are the database's and not to be published. It is absent when there are none.
 
 The rules are made once, at the start of the gateway, from the definitions and the stored workspace state (`compat/write-effects.graphql`:
-the timeline activity types, the indexes, the navigation menu items). Without `ECK_CRM_NATIVE_STATE=on` every record write is refused.
+the timeline activity types, the indexes). Without `ECK_CRM_NATIVE_STATE=on`, or with a
+stored state that does not hold them, the gateway starts, reads, and refuses every record write; the log says why. A change of that state
+(a new index) is seen at the next start.
 
 Reads inside a write: the rows by their join column (destroy: one statement per foreign key that points at the object, in one read), the
 targets of a note or a task, the names of the linked records, the activities of the last ten minutes on the timelines concerned.
@@ -76,7 +78,6 @@ targets of a note or a task, the names of the linked records, the activities of 
 | create, soft delete, restore, destroy of a `workspaceMember` | the reference changes the member's account and rights with it |
 | create and update of a `timelineActivity` | the reference checks its type and stamps it |
 | create, update, destroy of a `person` whose changed address, or new company, concerns a held participant | the reference matches the participants anew in jobs |
-| soft delete of a record a navigation menu item points at | the reference deletes the item |
 | restore of a note or task whose target cannot come back (a live one links the same two records) | the reference restores the record and answers with an error: half a write |
 | an update that moves `updatedBy` away from an imported actor whose context the store does not hold | the activity shows the actor before |
 | a target that names two records at once; an update of the moment of a record activities are linked to | never observed |
@@ -102,3 +103,54 @@ Nothing goes missing unseen: the row count of every table is taken at every step
 knows is reported and fails the run. What this cannot see: a change of a row's `searchVector` (left out of the read; WP-074), the tables
 of the `core` schema (workspace state), files.
 
+## 5. The numbers (2026-12-25)
+
+The twin, 20 of the 21 scenes (two runs, logs `wp-073-twin3` and `wp-073-twin4`): 598 writes sent, 597 equal (36 of them the same error
+on both sides), 1 refused by name (the restore in the table above), 0 different; 251 read-backs, all equal. The whole effect of 271
+steps, after 927 jobs of the reference:
+
+| table | equal rows | different |
+| --- | --- | --- |
+| `timelineActivity` | 952 | 0 |
+| `_eckProbe` | 202 | 0 |
+| `company` | 136 | 0 |
+| `person` | 118 | 0 |
+| `noteTarget` | 110 | 0 |
+| `opportunity` | 85 | 0 |
+| `task` | 77 | 0 |
+| `note` | 73 | 0 |
+| `taskTarget` | 52 | 0 |
+| `attachment` | 15, without `_accessGroupIds` (section 7) | 0 |
+
+No row count moved without a row the comparison knows. After two steps (`life-person`, a destroy; `life-opportunity`, the destroy) the
+stack had more delayed jobs than before, 5 and 19; which jobs is not known.
+
+**Not shown by a run**: the scene `attachments`. The first try failed: the read of an activity about an attachment was refused, since
+an attachment has a row rule. The fix (`timeline_read.rs`) came after the binary of these runs. To run it:
+`bash corpus/effects/twin.sh <name> <port> -- --scenes attachments`. That binary is also older than the merge of `eck` and two later
+changes: the refusal of a destroy whose dependents are of an object not served, and the start without the rules.
+
+The twins that were there before (`corpus/effects/writes.sh`), as they were: `many,seeded` 593 sent, 564 equal, 29 refused, 0 different;
+`recorded` 808 sent, 642 equal, 166 refused, 0 different. The store-call net: 4,503 cases, 0 wrong.
+
+## 6. What it costs
+
+The activities of the last ten minutes are looked for on every write. Without an index that read scanned the whole timeline of the test
+store (23,000 rows) each time; `enable_writes` therefore ensures an index on the timeline's `createdAt`, and a test in `side_effects.rs`
+holds the read to that index by its plan. The dependents of a destroy are still found by a scan of each table that has a foreign key at the
+object: a join column has no index in the store.
+
+## 7. Open points
+
+- **Values the reference writes and ours does not**: `attachment._accessGroupIds`. The definitions name no field for it and it belongs
+  to access groups, which upstream implements in Enterprise files; not read, not derived.
+- **A `workspaceMember` update** makes the member's activities here; what else the reference does on it (locale and picture of the account,
+  participants) belongs to the account and is not made.
+- **Files**: destroying an attachment removes the file on the reference (WP-078); here only the row goes.
+- **Not compared**: `searchVector`, the `core` schema, the storage.
+- **A race**: a target made between our read of a note's targets and the commit gets no activity. The reference has the same gap, wider,
+  since its worker reads later. A dependent made in between is safe for the rows read (their revisions are checked), not for one that is new.
+- **Workflows, webhooks, live events**: not here (WP-091, WP-079). The workflow runs the reference made for the twin's writes are counted
+  and removed, not compared.
+- **The older write twin leaves rows on the clone**: `twin-write.mjs` destroys its records, not the activities whose target the database
+  emptied with them, nor the workflow runs. Its report names no ids, so they cannot be told from another worker's afterwards.

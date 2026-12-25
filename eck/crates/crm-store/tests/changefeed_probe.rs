@@ -90,11 +90,7 @@ fn create(n: u64) -> Change {
 }
 
 fn batch(changes: Vec<Change>) -> WriteBatch {
-    WriteBatch {
-        at: AT.to_string(),
-        actor: json!({ "workspaceMemberId": "m1" }),
-        changes,
-    }
+    WriteBatch::new(AT, json!({ "workspaceMemberId": "m1" }), changes)
 }
 
 async fn open_at(path: &Path) -> Result<StandaloneStore, StoreError> {

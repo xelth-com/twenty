@@ -2,8 +2,8 @@
 //! opened, and the table of an object, applied when the object is first used.
 //!
 //! Every statement is `IF NOT EXISTS`, so applying them to an existing store
-//! changes nothing (one exception: the allowed `what` of a state event grew with state format 2, and its
-//! definition is `OVERWRITE`, which is the same text every time). Top-level fields are typed; `data`, `before`, `after` and
+//! changes nothing (two exceptions: the allowed `what` of a state event grew with state format 2 and the
+//! allowed `kind` of an event with WP-087, and their definitions are `OVERWRITE`, which is the same text every time). Top-level fields are typed; `data`, `before`, `after` and
 //! `actor` accept any nested content (`FLEXIBLE`, or `any`).
 //!
 //! Schema 1 was one shared `crm_record` table (rows with `object` and `rid`);
@@ -35,8 +35,9 @@ DEFINE FIELD IF NOT EXISTS batch ON crm_event TYPE string;
 DEFINE FIELD IF NOT EXISTS workspace ON crm_event TYPE string;
 DEFINE FIELD IF NOT EXISTS object ON crm_event TYPE string;
 DEFINE FIELD IF NOT EXISTS rid ON crm_event TYPE string;
-DEFINE FIELD IF NOT EXISTS kind ON crm_event TYPE string
-    ASSERT $value IN ['created', 'updated', 'deleted', 'restored', 'destroyed'];
+DEFINE FIELD OVERWRITE kind ON crm_event TYPE string
+    ASSERT $value IN ['created', 'updated', 'deleted', 'restored', 'destroyed', 'model'];
+DEFINE FIELD IF NOT EXISTS model ON crm_event TYPE option<object> FLEXIBLE;
 DEFINE FIELD IF NOT EXISTS before ON crm_event TYPE null | object FLEXIBLE;
 DEFINE FIELD IF NOT EXISTS after ON crm_event TYPE null | object FLEXIBLE;
 DEFINE FIELD IF NOT EXISTS actor ON crm_event TYPE any;

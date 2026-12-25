@@ -747,3 +747,15 @@ fn the_parts_of_v2_74_0_are_null_when_absent_and_shown_as_stored() {
     );
     assert_eq!(shown["tel"]["primaryPhoneCategory"], json!("Mobile"));
 }
+
+#[test]
+fn a_unique_field_is_compared_by_its_first_part() {
+    let path = |field_type| {
+        let field = field(1, "it", field_type);
+        unique_path(&field).map(|path| path.join("."))
+    };
+    assert_eq!(path(FieldType::Emails).as_deref(), Some("it.primaryEmail"));
+    assert_eq!(path(FieldType::Links).as_deref(), Some("it.primaryLinkUrl"));
+    assert_eq!(path(FieldType::Text).as_deref(), Some("it"));
+    assert_eq!(path(FieldType::Phones), None);
+}

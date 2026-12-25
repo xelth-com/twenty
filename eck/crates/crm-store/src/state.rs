@@ -31,7 +31,8 @@
 use crm_state::viewstate::{StoredControl, StoredState, StoredViewRow};
 use serde_json::{json, Value};
 
-use crate::{Bindings, Data, Store, StoreError};
+use crate::mark::{import_mark_of, IMPORT_MARK};
+use crate::{Bindings, Data, ImportMark, ModelStamp, Store, StoreError};
 
 /// The version of the mark's JSON form: 2 carries `format`, `revision` and `view_rows`; version 1 is the
 /// mark of a store whose state is of format 1, read as such and nothing more.
@@ -111,7 +112,7 @@ pub struct StateChange {
     pub put_rows: Vec<StoredViewRow>,
     /// The view rows that are gone, (kind, id).
     pub remove_rows: Vec<(String, String)>,
-    /// The entities that are gone, (type, id): a destroyed view's view field groups.
+    /// The entities that are gone, (type, id): a destroyed view's view field groups. A type that is part of the model is refused.
     pub remove_entities: Vec<(String, String)>,
     /// The hash tokens after the change, in the reference's order.
     pub hashes: Vec<(String, String)>,
@@ -178,6 +179,9 @@ pub struct StateMark {
     pub format: u32,
     /// The state revision (format 2): one more for every applied write.
     pub revision: u64,
+    /// The revision at which the model last changed (WP-087, 2.4). A mark written before it was kept reads as 0: it is only ever
+    /// compared with itself.
+    pub model_revision: u64,
     /// The number of view rows (format 2).
     pub view_rows: u64,
     /// Changes with every replacement: a reader that holds the state in memory reloads when it
@@ -198,11 +202,21 @@ pub struct StateMark {
 }
 
 impl StateMark {
+    /// Which model the store holds.
+    pub fn model(&self) -> ModelStamp {
+        ModelStamp {
+            generation: self.generation.clone(),
+            model_revision: self.model_revision,
+            stale: self.stale.is_some(),
+        }
+    }
+
     pub fn to_data(&self) -> Data {
         let Value::Object(map) = json!({
             "version": STATE_MARK_VERSION,
             "format": self.format,
             "revision": self.revision,
+            "model_revision": self.model_revision,
             "view_rows": self.view_rows,
             "generation": self.generation,
             "reference": self.reference,
@@ -262,6 +276,10 @@ impl StateMark {
                 Some(_) => Err(format!("the state mark's `{name}` is not a list")),
             }
         };
+        let model_revision = match data.get("model_revision") {
+            None => 0,
+            Some(_) => count("model_revision")?,
+        };
         let left_out = texts("left_out")?;
         let locales = texts("locales")?;
         let stale = match data.get("stale") {
@@ -285,6 +303,7 @@ impl StateMark {
             change,
             format,
             revision,
+            model_revision,
             view_rows,
             generation: text("generation")?,
             reference: text("reference")?,
@@ -325,11 +344,11 @@ pub async fn read_state_mark(store: &dyn Store) -> Result<Option<StateMark>, Sto
     mark_of(results.first())
 }
 
-/// The stored text of a locale, with the generation of the mark it was read under (one read). `None`: the store does not hold the locale.
+/// The stored text of a locale, with the mark it was read under (one read). `None`: the store does not hold the locale.
 pub async fn read_state_locale(
     store: &dyn Store,
     locale: &str,
-) -> Result<Option<(String, String)>, StoreError> {
+) -> Result<Option<(StateMark, String)>, StoreError> {
     let mut bindings = Bindings::new();
     bindings.insert("locale".into(), Value::String(locale.to_owned()));
     let results = store
@@ -348,7 +367,7 @@ pub async fn read_state_locale(
         .and_then(Value::as_array)
         .and_then(|rows| rows.first())
     {
-        Some(row) => Ok(Some((mark.generation, row_text(row, "text")?))),
+        Some(row) => Ok(Some((mark, row_text(row, "text")?))),
         None => Err(StoreError::Unavailable(format!(
             "the state mark lists the locale {locale} and its texts are not stored: the state is damaged; import it again"
         ))),
@@ -399,19 +418,42 @@ pub async fn read_state_rows(store: &dyn Store) -> Result<StoredState, StoreErro
 /// a gateway needs to build its in-memory state and to know which generation and revision it is. A store that holds no mark
 /// is an error, never "format 2": with writes, a state without its mark cannot be told from one that is half written.
 pub async fn read_state(store: &dyn Store) -> Result<(StateMark, StoredState), StoreError> {
-    let results = store
-        .read(
-            "SELECT data FROM crm_state_mark:current; \
-             SELECT type_name, entity_id, doc FROM crm_state_entity ORDER BY type_name, entity_id; \
-             SELECT field, args, top FROM crm_state_root ORDER BY field, args; \
-             SELECT kind, row_id, ord, text FROM crm_state_view_row ORDER BY kind, row_id; \
-             SELECT text FROM crm_state_control:current",
-            Bindings::new(),
-        )
-        .await?;
-    let mark = mark_of(results.first())?.ok_or_else(|| {
+    let results = store.read(STATE_ROWS, Bindings::new()).await?;
+    state_of(&results)?.ok_or_else(|| {
         StoreError::Unavailable("the store holds no workspace state (no state mark)".into())
-    })?;
+    })
+}
+
+/// What a store holds of its workspace besides the records.
+#[derive(Debug, Clone)]
+pub struct StoredWorkspace {
+    /// Which records were imported; `None`: the store has no import mark.
+    pub import: Option<ImportMark>,
+    /// `None`: the store holds no workspace state.
+    pub state: Option<(StateMark, StoredState)>,
+}
+
+/// The import mark and the stored state in **one** read: which objects are served and what they are has to be of one moment.
+pub async fn read_workspace(store: &dyn Store) -> Result<StoredWorkspace, StoreError> {
+    let query = format!("{STATE_ROWS}; {IMPORT_MARK}");
+    let results = store.read(&query, Bindings::new()).await?;
+    Ok(StoredWorkspace {
+        import: import_mark_of(results.last())?,
+        state: state_of(&results)?,
+    })
+}
+
+const STATE_ROWS: &str = "SELECT data FROM crm_state_mark:current; \
+     SELECT type_name, entity_id, doc FROM crm_state_entity ORDER BY type_name, entity_id; \
+     SELECT field, args, top FROM crm_state_root ORDER BY field, args; \
+     SELECT kind, row_id, ord, text FROM crm_state_view_row ORDER BY kind, row_id; \
+     SELECT text FROM crm_state_control:current";
+
+/// The state in the results of [`STATE_ROWS`]; `None` when there is no mark.
+fn state_of(results: &[Value]) -> Result<Option<(StateMark, StoredState)>, StoreError> {
+    let Some(mark) = mark_of(results.first())? else {
+        return Ok(None);
+    };
     let rows_of = |index: usize| -> &[Value] {
         results
             .get(index)
@@ -478,7 +520,7 @@ pub async fn read_state(store: &dyn Store) -> Result<(StateMark, StoredState), S
             }
         }
     }
-    Ok((mark, rows))
+    Ok(Some((mark, rows)))
 }
 
 fn row_text(row: &Value, name: &str) -> Result<String, StoreError> {
@@ -597,6 +639,7 @@ mod tests {
         StateMark {
             format: crm_state::viewstate::STATE_FORMAT,
             revision: 3,
+            model_revision: 2,
             view_rows: 756,
             generation: "g1".into(),
             reference: "Twenty v2.59.3".into(),
@@ -615,6 +658,8 @@ mod tests {
     fn a_mark_without_a_change_id_is_no_change_recorded() {
         // the mark of a store written before stage 3 has no `change`: it opens, with none recorded
         let mut data = mark().to_data();
+        data.remove("model_revision");
+        assert_eq!(StateMark::from_data(&data).unwrap().model_revision, 0);
         data.remove("change");
         assert_eq!(StateMark::from_data(&data).unwrap().change, None);
         let mut m = mark();

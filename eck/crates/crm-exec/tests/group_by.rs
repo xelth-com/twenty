@@ -76,6 +76,11 @@ fn workspace() -> WorkspaceMetadata {
         });
         relation
     };
+    let mut morph_head = to_one("fMorphRelation", COMPANY);
+    morph_head.field_type = FieldType::MorphRelation;
+    if let Some(relation) = morph_head.relation.as_mut() {
+        relation.morph_id = Some(morph_head.universal_identifier.clone());
+    }
     let system = || {
         vec![
             field("id", FieldType::Uuid),
@@ -153,7 +158,7 @@ fn workspace() -> WorkspaceMetadata {
                         field("fFullName", FieldType::FullName),
                         field("fRawJson", FieldType::RawJson),
                         field("fFiles", FieldType::Files),
-                        field("fMorphRelation", FieldType::MorphRelation),
+                        morph_head,
                     ],
                 ),
             ),
@@ -168,6 +173,12 @@ fn workspace() -> WorkspaceMetadata {
             },
         ],
     )
+    .with_system_fields(|field| {
+        Some(matches!(
+            field.name.as_str(),
+            "id" | "position" | "createdAt" | "deletedAt" | "searchVector" | "createdBy"
+        ))
+    })
 }
 
 fn uuid(n: u128) -> String {
@@ -300,11 +311,11 @@ impl Fixture {
 }
 
 fn batch(changes: Vec<Change>) -> WriteBatch {
-    WriteBatch {
-        at: "2026-11-23T00:00:00.000000Z".into(),
-        actor: json!({"test": true}),
+    WriteBatch::new(
+        "2026-11-23T00:00:00.000000Z",
+        json!({"test": true}),
         changes,
-    }
+    )
 }
 
 /// Opportunities: NEW 1..12 (positions 1..12, 1,000 micros each), MEETING 21..23 (positions 21..23, 2,000 each), CUSTOMER 31

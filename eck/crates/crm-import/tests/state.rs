@@ -526,8 +526,8 @@ fn the_other_locales_are_kept_as_what_differs() {
         assert!(done.fetch.failures.is_empty(), "{:?}", done.fetch.failures);
         let mark = read_state_mark(&store).await.unwrap().unwrap();
         assert_eq!(mark.locales, locales);
-        let (generation, text) = read_state_locale(&store, "de-DE").await.unwrap().unwrap();
-        assert_eq!(generation, mark.generation);
+        let (under, text) = read_state_locale(&store, "de-DE").await.unwrap().unwrap();
+        assert_eq!(under, mark);
         let texts = LocaleTexts::from_text("de-DE", &text).unwrap();
         let state = &done.fetch.state;
         let counts = state.entity_counts();
@@ -895,7 +895,7 @@ fn a_state_of_format_5_is_filled_from_the_file() {
 }
 
 fn a_state_is_filled_from_the_file(format: u32) {
-    run(async {
+    run(async move {
         let files = StateFiles::load(&eck(), &release()).unwrap();
         let api = Recorded::new(files.schema.clone());
         let fetched = fetch_state(&api, &files, false).await.unwrap().state;

@@ -3,7 +3,10 @@
 What a session needs to start before it can compare anything with the
 reference. Nothing here needs a rebuild: the release binaries of the
 demonstration are in `C:\Users\Dmytro\twenty-crm-wt\demo` (outside the
-repository).
+repository). They need `ECK_CRM_NATIVE_DEFINITIONS`; a gateway since WP-087
+takes the definitions from the stored state (format 6) and ignores the variable
+with a warning. `definitions.json` stays beside the store: the importer,
+`crm-migrate` and `crm-storediff` read it.
 
 ## The demonstration without Node (since WP-066)
 

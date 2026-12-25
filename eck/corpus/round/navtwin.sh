@@ -3,7 +3,7 @@
 #   navtwin.sh import <port> <store> <requests a minute>       the reference at <port> into stores/<store> (records, state, identity)
 #   navtwin.sh restate <port> <store> <from> [<requests a minute>]   a copy of the import <from>, its state alone taken again
 #   navtwin.sh ours <name> <port> <store> <parts> [<run id>]   the plan of navigation-writes-observe.mjs on our gateway, into out/<name>
-#   navtwin.sh live <name> <parts> [<run id>]                  the plan on the disposable reference 3540, into out/<name> (only items it makes)
+#   navtwin.sh live <name> <parts> [<run id>] [<german user>]  the plan on the disposable reference 3540, into out/<name> (only items it makes)
 #   navtwin.sh compare <reference dir> <name>                  navigation-twin.mjs, the report into out/<name>.report.json
 #   navtwin.sh twin <port> <store>          live, ours and compare, then the part standard on ours against its recording: one job
 #   navtwin.sh views <port> <store>         the recorded view cases (view-twin.mjs) and the INDEX series, each over a copy
@@ -37,7 +37,7 @@ ours)
 live)
   case ,$3, in *,standard,*|*,all,*) echo "not the part standard"; exit 2;; esac
   rm -rf $O/$2; mkdir $O/$2; E=(-e ECK_REFERENCE=http://127.0.0.1:3540 -e ECK_PERM_HOST=localhost:3540 -e ECK_PERM_MAX_PER_MINUTE=1500)
-  for part in ${3//,/ }; do observe --key-file /k/ref-api-key.txt --out /out/$2 --part $part --run ${4:-twin} --per-minute 1500 | tail -20; done;;
+  for part in ${3//,/ }; do observe --key-file /k/ref-api-key.txt --out /out/$2 --part $part --run ${4:-twin} --per-minute 1500 ${5:+--german $5} | tail -20; done;;
 compare) NET=none; node_ eck/corpus/tools/navigation-twin.mjs --reference $2 --ours /out/$3 --report /out/$3.report.json;;
 twin)
   P=gestures,probes,who,identifiers,cascade,more

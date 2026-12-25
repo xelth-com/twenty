@@ -1,5 +1,6 @@
 //! WP-087, unknown U4: how many record edits, each with its event, one transaction on SurrealKV bears, and for how
-//! long other writes wait meanwhile; and the same edits with one event for all of them. Probes, not contract tests:
+//! long other writes wait meanwhile; the same edits with one event for all of them; a pass over the table that finds nothing,
+//! and the removal of a full table. Probes, not contract tests:
 //! `#[ignore]`d, run by name in a release build, nothing asserted about time.
 //!
 //! ```text
@@ -67,11 +68,11 @@ fn person(n: u64, round: u64) -> Data {
 }
 
 fn batch(changes: Vec<Change>) -> WriteBatch {
-    WriteBatch {
-        at: "2026-12-25T09:30:00.000000Z".to_string(),
-        actor: json!({ "workspaceMemberId": "m1" }),
+    WriteBatch::new(
+        "2026-12-25T09:30:00.000000Z",
+        json!({ "workspaceMemberId": "m1" }),
         changes,
-    }
+    )
 }
 
 async fn open_at(path: &Path) -> StandaloneStore {
@@ -315,6 +316,65 @@ async fn edits_with_one_event(records: u64, in_rust: bool) {
     }
 }
 
+/// What a change costs that edits nothing, a pass over the table for a key no record holds and one for values held twice; and what it
+/// costs to remove the table.
+async fn looks_and_removal(records: u64) {
+    const NOTHING: &str = "SELECT VALUE record::id(id) FROM type::table($t) WHERE data.gone != NONE AND data.gone != NULL";
+    const TWICE: &str = "SELECT * FROM (SELECT data.emails.primaryEmail AS mail, count() AS held FROM type::table($t) GROUP BY mail) WHERE held > 1";
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("store");
+    seed(&path, records).await;
+    let raw = Surreal::new::<SurrealKv>(path.clone()).await.unwrap();
+    raw.use_ns("eck").use_db("crm").await.unwrap();
+    let table = key(EDITED, 1).table();
+    println!("{records} records, nothing edited; {}", memory());
+    for (what, statement) in [
+        ("a key nobody holds", NOTHING),
+        ("values held twice", TWICE),
+    ] {
+        for round in 1..=3 {
+            let at = Instant::now();
+            let tx = raw.clone().begin().await.unwrap();
+            let mut read = tx
+                .query(statement)
+                .bind(("t", table.clone()))
+                .await
+                .unwrap();
+            let found = read
+                .take::<surrealdb::types::Value>(0)
+                .unwrap()
+                .into_json_value();
+            assert_eq!(found, json!([]), "{what}");
+            tx.commit().await.unwrap();
+            println!(
+                "  {what}, round {round}: {:.2?}; {}",
+                at.elapsed(),
+                memory()
+            );
+        }
+    }
+    let at = Instant::now();
+    let tx = raw.clone().begin().await.unwrap();
+    tx.query(format!("REMOVE TABLE {table}"))
+        .await
+        .unwrap()
+        .check()
+        .unwrap();
+    let removed = at.elapsed();
+    tx.commit().await.unwrap();
+    println!(
+        "  the table removed: {removed:.2?}, with the commit {:.2?}; {}",
+        at.elapsed(),
+        memory()
+    );
+    let mut info = raw.query("INFO FOR DB").await.unwrap();
+    let info = info
+        .take::<surrealdb::types::Value>(0)
+        .unwrap()
+        .into_json_value();
+    assert!(info["tables"].get(&table).is_none(), "{table}");
+}
+
 const INDEXES: [&[&str]; 3] = [&["createdAt"], &["position"], &["name", "lastName"]];
 
 fn run(records: u64) {
@@ -327,6 +387,7 @@ fn run(records: u64) {
     let spawn = |body: std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send>>| {
         runtime.block_on(async { tokio::spawn(body).await.unwrap() });
     };
+    spawn(Box::pin(looks_and_removal(records)));
     spawn(Box::pin(edits_with_one_event(records, false)));
     spawn(Box::pin(edits_with_one_event(records, true)));
     spawn(Box::pin(edits(records, &INDEXES[..0])));

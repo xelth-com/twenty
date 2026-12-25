@@ -217,11 +217,11 @@ async fn fill(bench: &Bench, rows: usize) -> usize {
             changes.push(Change::Create { key, data });
         }
         held += changes.len();
-        let batch = WriteBatch {
-            at: "2026-12-25T00:00:00.000000Z".into(),
-            actor: json!({ "bench": true }),
+        let batch = WriteBatch::new(
+            "2026-12-25T00:00:00.000000Z",
+            json!({ "bench": true }),
             changes,
-        };
+        );
         bench.store.apply(batch).await.expect("the copies apply");
     }
     held

@@ -26,6 +26,8 @@
 //! recorded one, `{"response": {"data": ...}}`). A tool that pages through
 //! the API concatenates the pages' nodes into arrays.
 
+use std::collections::HashMap;
+
 use serde_json::Value;
 use thiserror::Error;
 use uuid::Uuid;
@@ -376,8 +378,12 @@ pub fn workspace_from_api_json(value: &Value) -> Result<WorkspaceMetadata, Metad
         });
     }
 
+    let mut system: HashMap<Uuid, bool> = HashMap::new();
     for (index, node) in field_nodes.iter().enumerate() {
         let (object_id, field) = field_from_node(node, index)?;
+        if let Some(flag) = node.get("isSystem").and_then(Value::as_bool) {
+            system.insert(field.id, flag);
+        }
         let object_id = object_id
             .ok_or_else(|| wrong(format!("field {}.objectMetadataId", field.name), "a string"))?;
         match objects.iter_mut().find(|object| object.id == object_id) {
@@ -391,7 +397,8 @@ pub fn workspace_from_api_json(value: &Value) -> Result<WorkspaceMetadata, Metad
         }
     }
 
-    Ok(WorkspaceMetadata::new(workspace_id, objects))
+    Ok(WorkspaceMetadata::new(workspace_id, objects)
+        .with_system_fields(|field| system.get(&field.id).copied()))
 }
 
 #[cfg(test)]
@@ -596,6 +603,7 @@ mod tests {
             "type",
             "isNullable",
             "isActive",
+            "isSystem",
             "defaultValue",
             "options",
             "settings",

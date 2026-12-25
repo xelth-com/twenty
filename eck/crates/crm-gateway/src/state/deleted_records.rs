@@ -9,19 +9,23 @@ use crm_views::Context;
 use tracing::{info, warn};
 
 use super::write::{Made, MAX_ATTEMPTS};
-use super::StateServing;
+use super::{Current, StateServing};
 
-impl StateServing {
+impl Current {
     /// The records of the objects `concerned` that an item would go with.
-    pub(crate) async fn records_in_the_menu(
+    pub(crate) fn records_in_the_menu(
         &self,
         concerned: impl Fn(&str) -> bool,
     ) -> BTreeSet<(String, String)> {
-        let Ok((state, None)) = self.current().await else {
-            return BTreeSet::new();
-        };
         let mut found = BTreeSet::new();
-        for item in state.navigation_items().filter(|i| i.view_id.is_none()) {
+        if self.stale.is_some() {
+            return found;
+        }
+        for item in self
+            .state
+            .navigation_items()
+            .filter(|i| i.view_id.is_none())
+        {
             if let Some((object, record)) = crm_state::navigation::target(item) {
                 if concerned(object) {
                     found.insert((object.to_owned(), record.to_owned()));
@@ -30,7 +34,9 @@ impl StateServing {
         }
         found
     }
+}
 
+impl StateServing {
     /// Removes the items of deleted records, after the answer to the delete.
     pub fn records_deleted(self: &Arc<Self>, workspace: String, records: BTreeSet<String>) {
         if records.is_empty() {
@@ -51,7 +57,7 @@ impl StateServing {
     ) -> Result<(), String> {
         for _ in 0..MAX_ATTEMPTS {
             let held = self.writing.clone().lock_owned().await;
-            let current = self.current_marked().await.map_err(|e| e.to_string())?;
+            let current = self.current().await.map_err(|e| e.to_string())?;
             if current.stale.is_some() {
                 return Err("the stored workspace state is stale".into());
             }

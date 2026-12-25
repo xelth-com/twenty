@@ -1,0 +1,1113 @@
+{
+ "tables": {
+  "accessGroup": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"objectMetadataId","type":"uuid","notNull":false,"default":null},{"name":"type","type":"{schema}.\"accessGroup_type_enum\"","notNull":true,"default":null},{"name":"ruleShapeHash","type":"character varying","notNull":true,"default":null},{"name":"unreadableFieldIds","type":"uuid[]","notNull":true,"default":"'{}'::uuid[]"},{"name":"memberFieldValues","type":"jsonb","notNull":false,"default":null},{"name":"value","type":"character varying","notNull":false,"default":null},{"name":"groupHash","type":"text","notNull":true,"default":null},{"name":"compactId","type":"integer","notNull":true,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_3794d47209882e7c43f4f786f33\" ON {schema}.\"accessGroup\" USING btree (\"objectMetadataId\")","CREATE UNIQUE INDEX \"IDX_ACCESS_GROUP_COMPACT_ID_UNIQUE\" ON {schema}.\"accessGroup\" USING btree (\"compactId\")","CREATE INDEX \"IDX_ACCESS_GROUP_RULE_SHAPE_MEMBER_FIELD_VALUES\" ON {schema}.\"accessGroup\" USING btree (\"ruleShapeHash\", \"memberFieldValues\") WHERE (type = 'RLS_MEMBER_VALUE'::{schema}.\"accessGroup_type_enum\")","CREATE INDEX \"IDX_ACCESS_GROUP_RULE_SHAPE_VALUE\" ON {schema}.\"accessGroup\" USING btree (\"ruleShapeHash\", value) WHERE (type = 'RLS_LITERAL_VALUE'::{schema}.\"accessGroup_type_enum\")","CREATE UNIQUE INDEX \"IDX_UNIQUE_b784cebdb5d8238240a4b99b8e2\" ON {schema}.\"accessGroup\" USING btree (\"groupHash\")","CREATE UNIQUE INDEX \"accessGroup_pkey\" ON {schema}.\"accessGroup\" USING btree (id)"],
+   "constraints": ["CHK_ACCESS_GROUP_TYPE_COLUMNS: CHECK ((((type = ANY (ARRAY['ALL_RECORDS'::{schema}.\"accessGroup_type_enum\", 'RLS_RULE'::{schema}.\"accessGroup_type_enum\"])) AND (\"memberFieldValues\" IS NULL) AND (value IS NULL)) OR ((type = 'RLS_MEMBER_VALUE'::{schema}.\"accessGroup_type_enum\") AND (\"memberFieldValues\" IS NOT NULL) AND (value IS NULL)) OR ((type = 'RLS_LITERAL_VALUE'::{schema}.\"accessGroup_type_enum\") AND (\"memberFieldValues\" IS NULL) AND (value IS NOT NULL))))","accessGroup_pkey: PRIMARY KEY (id)"]
+  },
+  "agentTurn": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"agentId","type":"uuid","notNull":false,"default":null},{"name":"status","type":"text","notNull":true,"default":"'completed'::text"},{"name":"error","type":"jsonb","notNull":false,"default":null},{"name":"startedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"endedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"modelId","type":"text","notNull":false,"default":null},{"name":"inputTokens","type":"double precision","notNull":false,"default":null},{"name":"outputTokens","type":"double precision","notNull":false,"default":null},{"name":"cacheReadTokens","type":"numeric","notNull":false,"default":null},{"name":"cacheCreationTokens","type":"numeric","notNull":false,"default":null},{"name":"inputCredits","type":"numeric","notNull":false,"default":null},{"name":"outputCredits","type":"numeric","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"agentTurn_createdBySource_enum\"","notNull":false,"default":"'SYSTEM'::{schema}.\"agentTurn_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"threadId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_ACCESS_GROUP_IDS_01a2ace9255a73698bcbea725a27bc57\" ON {schema}.\"agentTurn\" USING gin (\"_accessGroupIds\")","CREATE INDEX \"IDX_PRIVATE_RECORD_01a2ace9255a73698bcbea725a27bc57\" ON {schema}.\"agentTurn\" USING btree (id) WHERE \"_isPrivate\"","CREATE INDEX \"IDX_a5dcf976f16b8ce26a74de4084d\" ON {schema}.\"agentTurn\" USING btree (\"agentId\")","CREATE INDEX \"IDX_ce2463a1837c7824ffbc5af165e\" ON {schema}.\"agentTurn\" USING btree (\"agentId\", \"createdAt\")","CREATE UNIQUE INDEX \"agentTurn_pkey\" ON {schema}.\"agentTurn\" USING btree (id)"],
+   "constraints": ["FK_3be906dca9d5b50fbfe40e33f07: FOREIGN KEY (\"threadId\") REFERENCES {schema}.\"inboxThread\"(id) ON DELETE CASCADE NOT VALID","agentTurn_pkey: PRIMARY KEY (id)"]
+  },
+  "attachment": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"name","type":"text","notNull":false,"default":null},{"name":"file","type":"jsonb","notNull":false,"default":null},{"name":"fullPath","type":"text","notNull":false,"default":null},{"name":"fileCategory","type":"{schema}.\"attachment_fileCategory_enum\"","notNull":true,"default":"'OTHER'::{schema}.\"attachment_fileCategory_enum\""},{"name":"createdBySource","type":"{schema}.\"attachment_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"attachment_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"attachment_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"attachment_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(name), ''::text))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"targetInboxThreadId","type":"uuid","notNull":false,"default":null},{"name":"targetTaskId","type":"uuid","notNull":false,"default":null},{"name":"targetNoteId","type":"uuid","notNull":false,"default":null},{"name":"targetPersonId","type":"uuid","notNull":false,"default":null},{"name":"targetCompanyId","type":"uuid","notNull":false,"default":null},{"name":"targetOpportunityId","type":"uuid","notNull":false,"default":null},{"name":"targetDashboardId","type":"uuid","notNull":false,"default":null},{"name":"targetMessageId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX attachment_pkey ON {schema}.attachment USING btree (id)"],
+   "constraints": ["FK_09f23b12008e2b4f1262738b088: FOREIGN KEY (\"targetMessageId\") REFERENCES {schema}.message(id) ON DELETE CASCADE NOT VALID","FK_59071b50b641a16741369f61f1a: FOREIGN KEY (\"targetNoteId\") REFERENCES {schema}.note(id) ON DELETE SET NULL NOT VALID","FK_73f3acb2a2eebe7834a9918116d: FOREIGN KEY (\"targetPersonId\") REFERENCES {schema}.person(id) ON DELETE CASCADE NOT VALID","FK_98b0630b4623152b10528bba76a: FOREIGN KEY (\"targetInboxThreadId\") REFERENCES {schema}.\"inboxThread\"(id) ON DELETE CASCADE NOT VALID","FK_b7c6ea80823b826f32fcea66890: FOREIGN KEY (\"targetCompanyId\") REFERENCES {schema}.company(id) ON DELETE CASCADE NOT VALID","FK_e7ae79d27ad97d13b4b7638928c: FOREIGN KEY (\"targetTaskId\") REFERENCES {schema}.task(id) ON DELETE SET NULL NOT VALID","FK_f46951be10839ac85e570507b35: FOREIGN KEY (\"targetOpportunityId\") REFERENCES {schema}.opportunity(id) ON DELETE CASCADE NOT VALID","FK_fff5fb78a7df5db6586ac686c47: FOREIGN KEY (\"targetDashboardId\") REFERENCES {schema}.dashboard(id) ON DELETE CASCADE NOT VALID","attachment_pkey: PRIMARY KEY (id)"]
+  },
+  "blocklist": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"blocklist_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"blocklist_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"blocklist_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"blocklist_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(handle), ''::text))","generated":true},{"name":"handle","type":"text","notNull":false,"default":null},{"name":"scope","type":"{schema}.blocklist_scope_enum","notNull":true,"default":"'WORKSPACE_MEMBER'::{schema}.blocklist_scope_enum"},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"workspaceMemberId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX blocklist_pkey ON {schema}.blocklist USING btree (id)"],
+   "constraints": ["FK_bbaebad9d11e773689cb3cdf997: FOREIGN KEY (\"workspaceMemberId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE CASCADE NOT VALID","blocklist_pkey: PRIMARY KEY (id)"]
+  },
+  "calendarChannelEventAssociation": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"calendarChannelEventAssociation_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"calendarChannelEventAssociation_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"calendarChannelEventAssociation_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"calendarChannelEventAssociation_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(\"eventExternalId\"), ''::text))","generated":true},{"name":"eventExternalId","type":"text","notNull":false,"default":null},{"name":"recurringEventExternalId","type":"text","notNull":false,"default":null},{"name":"calendarChannelId","type":"uuid","notNull":true,"default":null},{"name":"handle","type":"text","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"calendarEventId","type":"uuid","notNull":false,"default":null},{"name":"accountOwnerId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_968d4fd721a78b75c13a1b9ec12\" ON {schema}.\"calendarChannelEventAssociation\" USING btree (\"calendarChannelId\")","CREATE INDEX \"IDX_f34c350d237f0199b4d33298cd8\" ON {schema}.\"calendarChannelEventAssociation\" USING btree (\"eventExternalId\")","CREATE UNIQUE INDEX \"calendarChannelEventAssociation_pkey\" ON {schema}.\"calendarChannelEventAssociation\" USING btree (id)"],
+   "constraints": ["FK_1fc99b189521f153bf3bbac7324: FOREIGN KEY (\"calendarEventId\") REFERENCES {schema}.\"calendarEvent\"(id) ON DELETE CASCADE NOT VALID","FK_3e2cc2e1570005f3cb3866c4dac: FOREIGN KEY (\"accountOwnerId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE SET NULL NOT VALID","calendarChannelEventAssociation_pkey: PRIMARY KEY (id)"]
+  },
+  "calendarEvent": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"calendarEvent_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"calendarEvent_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"calendarEvent_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"calendarEvent_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(title), ''::text))","generated":true},{"name":"title","type":"text","notNull":false,"default":null},{"name":"isCanceled","type":"boolean","notNull":true,"default":"false"},{"name":"isFullDay","type":"boolean","notNull":true,"default":"false"},{"name":"startsAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"endsAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"externalCreatedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"externalUpdatedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"description","type":"text","notNull":false,"default":null},{"name":"location","type":"text","notNull":false,"default":null},{"name":"iCalUid","type":"text","notNull":false,"default":null},{"name":"conferenceSolution","type":"text","notNull":false,"default":null},{"name":"conferenceLinkPrimaryLinkLabel","type":"text","notNull":false,"default":null},{"name":"conferenceLinkPrimaryLinkUrl","type":"text","notNull":false,"default":null},{"name":"conferenceLinkSecondaryLinks","type":"jsonb","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"}],
+   "indexes": ["CREATE INDEX \"IDX_436a8c97506b504cd12f8058d68\" ON {schema}.\"calendarEvent\" USING btree (\"iCalUid\")","CREATE UNIQUE INDEX \"calendarEvent_pkey\" ON {schema}.\"calendarEvent\" USING btree (id)"],
+   "constraints": ["calendarEvent_pkey: PRIMARY KEY (id)"]
+  },
+  "calendarEventParticipant": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"calendarEventParticipant_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"calendarEventParticipant_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"calendarEventParticipant_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"calendarEventParticipant_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(handle), ''::text))","generated":true},{"name":"handle","type":"text","notNull":false,"default":null},{"name":"displayName","type":"text","notNull":false,"default":null},{"name":"isOrganizer","type":"boolean","notNull":true,"default":"false"},{"name":"responseStatus","type":"{schema}.\"calendarEventParticipant_responseStatus_enum\"","notNull":true,"default":"'NEEDS_ACTION'::{schema}.\"calendarEventParticipant_responseStatus_enum\""},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"calendarEventId","type":"uuid","notNull":false,"default":null},{"name":"personId","type":"uuid","notNull":false,"default":null},{"name":"workspaceMemberId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX \"calendarEventParticipant_pkey\" ON {schema}.\"calendarEventParticipant\" USING btree (id)"],
+   "constraints": ["FK_082f03025609e55b3d55de7cc28: FOREIGN KEY (\"calendarEventId\") REFERENCES {schema}.\"calendarEvent\"(id) ON DELETE CASCADE NOT VALID","FK_78e8a7e863f3d614d3d30034479: FOREIGN KEY (\"personId\") REFERENCES {schema}.person(id) ON DELETE SET NULL NOT VALID","FK_cd980caeb07e091a71780e5a367: FOREIGN KEY (\"workspaceMemberId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE SET NULL NOT VALID","calendarEventParticipant_pkey: PRIMARY KEY (id)"]
+  },
+  "calendarEventTarget": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"calendarEventTarget_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"calendarEventTarget_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"calendarEventTarget_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"calendarEventTarget_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE((id)::text, ''::text))","generated":true},{"name":"isAutomaticallyAssigned","type":"boolean","notNull":true,"default":"false"},{"name":"isManuallyAssigned","type":"boolean","notNull":true,"default":"true"},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"calendarEventId","type":"uuid","notNull":false,"default":null},{"name":"targetPersonId","type":"uuid","notNull":false,"default":null},{"name":"targetCompanyId","type":"uuid","notNull":false,"default":null},{"name":"targetOpportunityId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX \"IDX_UNIQUE_75e00e7c3d31b534e3817684e7b\" ON {schema}.\"calendarEventTarget\" USING btree (\"calendarEventId\", \"targetOpportunityId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"IDX_UNIQUE_9bf8fcb425674d0378395973a15\" ON {schema}.\"calendarEventTarget\" USING btree (\"calendarEventId\", \"targetPersonId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"IDX_UNIQUE_d3c4f75ca45d2fa94b5860ec5fb\" ON {schema}.\"calendarEventTarget\" USING btree (\"calendarEventId\", \"targetCompanyId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"calendarEventTarget_pkey\" ON {schema}.\"calendarEventTarget\" USING btree (id)"],
+   "constraints": ["FK_138e52d02dcfd9624f4e82abb8e: FOREIGN KEY (\"targetPersonId\") REFERENCES {schema}.person(id) ON DELETE CASCADE NOT VALID","FK_5f6255902edcffc1d11aa3a1e23: FOREIGN KEY (\"targetOpportunityId\") REFERENCES {schema}.opportunity(id) ON DELETE CASCADE NOT VALID","FK_a9cec8134b8cbefb3b5612210a5: FOREIGN KEY (\"targetCompanyId\") REFERENCES {schema}.company(id) ON DELETE CASCADE NOT VALID","FK_f40e8a55ddff2b80d781cbd9bbb: FOREIGN KEY (\"calendarEventId\") REFERENCES {schema}.\"calendarEvent\"(id) ON DELETE CASCADE NOT VALID","calendarEventTarget_pkey: PRIMARY KEY (id)"]
+  },
+  "call": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"title","type":"text","notNull":false,"default":null},{"name":"direction","type":"{schema}.call_direction_enum","notNull":true,"default":null},{"name":"status","type":"{schema}.call_status_enum","notNull":true,"default":"'RINGING'::{schema}.call_status_enum"},{"name":"outcome","type":"{schema}.call_outcome_enum","notNull":false,"default":null},{"name":"startedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"answeredAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"endedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"externalId","type":"text","notNull":false,"default":null},{"name":"applicationId","type":"uuid","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"call_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"call_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"call_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"call_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(title), ''::text))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"}],
+   "indexes": ["CREATE INDEX \"IDX_4e0543ff5d6fb0c6171c7e296bc\" ON {schema}.call USING btree (\"externalId\")","CREATE UNIQUE INDEX call_pkey ON {schema}.call USING btree (id)"],
+   "constraints": ["call_pkey: PRIMARY KEY (id)"]
+  },
+  "callParticipant": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"callParticipant_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"callParticipant_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"callParticipant_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"callParticipant_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(handle), ''::text))","generated":true},{"name":"handle","type":"text","notNull":false,"default":null},{"name":"displayName","type":"text","notNull":false,"default":null},{"name":"role","type":"{schema}.\"callParticipant_role_enum\"","notNull":true,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"callId","type":"uuid","notNull":false,"default":null},{"name":"personId","type":"uuid","notNull":false,"default":null},{"name":"workspaceMemberId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX \"callParticipant_pkey\" ON {schema}.\"callParticipant\" USING btree (id)"],
+   "constraints": ["FK_2a2e0dbab3f2505725db6f64ebc: FOREIGN KEY (\"callId\") REFERENCES {schema}.call(id) ON DELETE CASCADE NOT VALID","FK_852b83ad2aa88ef20b2e7870d38: FOREIGN KEY (\"workspaceMemberId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE SET NULL NOT VALID","FK_c8e5633de990282e0215248e1bb: FOREIGN KEY (\"personId\") REFERENCES {schema}.person(id) ON DELETE SET NULL NOT VALID","callParticipant_pkey: PRIMARY KEY (id)"]
+  },
+  "callRecording": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"title","type":"text","notNull":false,"default":null},{"name":"status","type":"{schema}.\"callRecording_status_enum\"","notNull":true,"default":"'SCHEDULED'::{schema}.\"callRecording_status_enum\""},{"name":"recordingRequestStatus","type":"{schema}.\"callRecording_recordingRequestStatus_enum\"","notNull":true,"default":"'REQUESTED'::{schema}.\"callRecording_recordingRequestStatus_enum\""},{"name":"applicationId","type":"uuid","notNull":false,"default":null},{"name":"externalBotId","type":"text","notNull":false,"default":null},{"name":"externalRecordingId","type":"text","notNull":false,"default":null},{"name":"startedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"endedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"video","type":"jsonb","notNull":false,"default":null},{"name":"audio","type":"jsonb","notNull":false,"default":null},{"name":"transcript","type":"jsonb","notNull":false,"default":null},{"name":"summaryBlocknote","type":"text","notNull":false,"default":null},{"name":"summaryMarkdown","type":"text","notNull":false,"default":null},{"name":"summaryTiptap","type":"text","notNull":false,"default":null},{"name":"summaryFiles","type":"jsonb","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"callRecording_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"callRecording_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"callRecording_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"callRecording_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(title), ''::text))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"calendarEventId","type":"uuid","notNull":false,"default":null},{"name":"callId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX \"callRecording_pkey\" ON {schema}.\"callRecording\" USING btree (id)"],
+   "constraints": ["FK_77bacb61539822c0763f3382c14: FOREIGN KEY (\"calendarEventId\") REFERENCES {schema}.\"calendarEvent\"(id) ON DELETE SET NULL NOT VALID","FK_98be1d39d8ad4aec5b01ea89d64: FOREIGN KEY (\"callId\") REFERENCES {schema}.call(id) ON DELETE SET NULL NOT VALID","callRecording_pkey: PRIMARY KEY (id)"]
+  },
+  "callTarget": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"callTarget_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"callTarget_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"callTarget_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"callTarget_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE((id)::text, ''::text))","generated":true},{"name":"isAutomaticallyAssigned","type":"boolean","notNull":true,"default":"false"},{"name":"isManuallyAssigned","type":"boolean","notNull":true,"default":"true"},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"callId","type":"uuid","notNull":false,"default":null},{"name":"targetPersonId","type":"uuid","notNull":false,"default":null},{"name":"targetCompanyId","type":"uuid","notNull":false,"default":null},{"name":"targetOpportunityId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX \"IDX_UNIQUE_196e5484e2a1cf0eb7082691f15\" ON {schema}.\"callTarget\" USING btree (\"callId\", \"targetCompanyId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"IDX_UNIQUE_497459646fd3044a138878e62a9\" ON {schema}.\"callTarget\" USING btree (\"callId\", \"targetOpportunityId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"IDX_UNIQUE_c9fb7102fe7953bc378963870a1\" ON {schema}.\"callTarget\" USING btree (\"callId\", \"targetPersonId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"callTarget_pkey\" ON {schema}.\"callTarget\" USING btree (id)"],
+   "constraints": ["FK_25f035a81011f8c58b5907d3b91: FOREIGN KEY (\"targetCompanyId\") REFERENCES {schema}.company(id) ON DELETE CASCADE NOT VALID","FK_29380d6b45670f665e290d4915c: FOREIGN KEY (\"targetPersonId\") REFERENCES {schema}.person(id) ON DELETE CASCADE NOT VALID","FK_6a856690723e8ed98e29bffb5ed: FOREIGN KEY (\"targetOpportunityId\") REFERENCES {schema}.opportunity(id) ON DELETE CASCADE NOT VALID","FK_8b607500d70b837faef2486dfa8: FOREIGN KEY (\"callId\") REFERENCES {schema}.call(id) ON DELETE CASCADE NOT VALID","callTarget_pkey: PRIMARY KEY (id)"]
+  },
+  "campaignDelivery": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"campaignId","type":"uuid","notNull":true,"default":null},{"name":"personId","type":"uuid","notNull":true,"default":null},{"name":"recipientEmail","type":"text","notNull":true,"default":null},{"name":"state","type":"text","notNull":true,"default":"'QUEUED'::text"},{"name":"skipReason","type":"text","notNull":false,"default":null},{"name":"failureReason","type":"text","notNull":false,"default":null},{"name":"claimToken","type":"uuid","notNull":false,"default":null},{"name":"claimExpiresAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"providerMessageId","type":"text","notNull":false,"default":null},{"name":"sentAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"deliveredAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"bouncedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"complainedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"rejectedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"renderingFailedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"}],
+   "indexes": ["CREATE INDEX \"IDX_ACCESS_GROUP_IDS_01a2ace9255a73698bcd0af133110e66\" ON {schema}.\"campaignDelivery\" USING gin (\"_accessGroupIds\")","CREATE INDEX \"IDX_PRIVATE_RECORD_01a2ace9255a73698bcd0af133110e66\" ON {schema}.\"campaignDelivery\" USING btree (id) WHERE \"_isPrivate\"","CREATE UNIQUE INDEX \"IDX_UNIQUE_3726a3647f8a77e68a8b9d37c6b\" ON {schema}.\"campaignDelivery\" USING btree (\"providerMessageId\")","CREATE UNIQUE INDEX \"IDX_UNIQUE_9da382bc767f8645e027a4ede79\" ON {schema}.\"campaignDelivery\" USING btree (\"campaignId\", \"personId\")","CREATE INDEX \"IDX_aed8933218379206df7a39000ee\" ON {schema}.\"campaignDelivery\" USING btree (\"claimToken\")","CREATE INDEX \"IDX_db5edd55019fc47dc95b5da52e6\" ON {schema}.\"campaignDelivery\" USING btree (\"campaignId\", state)","CREATE INDEX \"IDX_eb0e80b3ed3d516f60454561450\" ON {schema}.\"campaignDelivery\" USING btree (\"claimExpiresAt\")","CREATE UNIQUE INDEX \"campaignDelivery_pkey\" ON {schema}.\"campaignDelivery\" USING btree (id)"],
+   "constraints": ["campaignDelivery_pkey: PRIMARY KEY (id)"]
+  },
+  "company": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"name","type":"text","notNull":false,"default":null},{"name":"domainNamePrimaryLinkLabel","type":"text","notNull":false,"default":null},{"name":"domainNamePrimaryLinkUrl","type":"text","notNull":false,"default":null},{"name":"domainNameSecondaryLinks","type":"jsonb","notNull":false,"default":null},{"name":"addressAddressStreet1","type":"text","notNull":false,"default":null},{"name":"addressAddressStreet2","type":"text","notNull":false,"default":null},{"name":"addressAddressCity","type":"text","notNull":false,"default":null},{"name":"addressAddressPostcode","type":"text","notNull":false,"default":null},{"name":"addressAddressState","type":"text","notNull":false,"default":null},{"name":"addressAddressCountry","type":"text","notNull":false,"default":null},{"name":"addressAddressLat","type":"numeric","notNull":false,"default":null},{"name":"addressAddressLng","type":"numeric","notNull":false,"default":null},{"name":"linkedinLinkPrimaryLinkLabel","type":"text","notNull":false,"default":null},{"name":"linkedinLinkPrimaryLinkUrl","type":"text","notNull":false,"default":null},{"name":"linkedinLinkSecondaryLinks","type":"jsonb","notNull":false,"default":null},{"name":"annualRevenueAmountMicros","type":"numeric","notNull":false,"default":null},{"name":"annualRevenueCurrencyCode","type":"text","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"createdBySource","type":"{schema}.\"company_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"company_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"company_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"company_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, ((((((COALESCE(unaccent_immutable(name), ''::text) || ' '::text) || COALESCE(unaccent_immutable(\"domainNamePrimaryLinkLabel\"), ''::text)) || ' '::text) || COALESCE(unaccent_immutable(\"domainNamePrimaryLinkUrl\"), ''::text)) || ' '::text) || COALESCE(unaccent_immutable(translate(regexp_replace((\"domainNameSecondaryLinks\")::text, '\"(label|url)\"\\s*:\\s*'::text, ''::text, 'g'::text), '[]{}\",:'::text, '        '::text)), ''::text)))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"accountOwnerId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX \"IDX_UNIQUE_10f41e6e837c3c40fa07ca9d76f\" ON {schema}.company USING btree (\"domainNamePrimaryLinkUrl\") WHERE (\"deletedAt\" IS NULL)","CREATE INDEX \"IDX_fb1f4905546cfc6d70a971c76f7\" ON {schema}.company USING gin (\"searchVector\")","CREATE UNIQUE INDEX company_pkey ON {schema}.company USING btree (id)"],
+   "constraints": ["FK_abe91dff1e48d77edca339f387c: FOREIGN KEY (\"accountOwnerId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE SET NULL NOT VALID","company_pkey: PRIMARY KEY (id)"]
+  },
+  "dashboard": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"title","type":"text","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"pageLayoutId","type":"uuid","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"dashboard_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"dashboard_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"dashboard_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"dashboard_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(title), ''::text))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"}],
+   "indexes": ["CREATE INDEX \"IDX_f3b76c5322b31cba175b2eccec8\" ON {schema}.dashboard USING gin (\"searchVector\")","CREATE UNIQUE INDEX dashboard_pkey ON {schema}.dashboard USING btree (id)"],
+   "constraints": ["dashboard_pkey: PRIMARY KEY (id)"]
+  },
+  "inboxMessage": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"agentId","type":"uuid","notNull":false,"default":null},{"name":"senderApplicationId","type":"uuid","notNull":false,"default":null},{"name":"role","type":"text","notNull":true,"default":null},{"name":"status","type":"text","notNull":true,"default":"'sent'::text"},{"name":"processedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"senderWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"threadId","type":"uuid","notNull":false,"default":null},{"name":"turnId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_6b582d5852180fc1583b4a1cb1a\" ON {schema}.\"inboxMessage\" USING btree (\"agentId\")","CREATE INDEX \"IDX_ACCESS_GROUP_IDS_01a2ace9255a73698bcc2717fcf77ce5\" ON {schema}.\"inboxMessage\" USING gin (\"_accessGroupIds\")","CREATE INDEX \"IDX_PRIVATE_RECORD_01a2ace9255a73698bcc2717fcf77ce5\" ON {schema}.\"inboxMessage\" USING btree (id) WHERE \"_isPrivate\"","CREATE UNIQUE INDEX \"inboxMessage_pkey\" ON {schema}.\"inboxMessage\" USING btree (id)"],
+   "constraints": ["FK_11b50c7ae4f50c00d4ad394751d: FOREIGN KEY (\"senderWorkspaceMemberId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE SET NULL NOT VALID","FK_1e81752046b0c21eea93fbecd45: FOREIGN KEY (\"turnId\") REFERENCES {schema}.\"agentTurn\"(id) ON DELETE CASCADE NOT VALID","FK_c95b4d2bd85e967f412ef65256c: FOREIGN KEY (\"threadId\") REFERENCES {schema}.\"inboxThread\"(id) ON DELETE CASCADE NOT VALID","inboxMessage_pkey: PRIMARY KEY (id)"]
+  },
+  "inboxMessagePart": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"orderIndex","type":"double precision","notNull":true,"default":null},{"name":"type","type":"text","notNull":true,"default":null},{"name":"textContent","type":"text","notNull":false,"default":null},{"name":"reasoningContent","type":"text","notNull":false,"default":null},{"name":"toolName","type":"text","notNull":false,"default":null},{"name":"toolCallId","type":"text","notNull":false,"default":null},{"name":"toolInput","type":"jsonb","notNull":false,"default":null},{"name":"toolOutput","type":"jsonb","notNull":false,"default":null},{"name":"state","type":"text","notNull":false,"default":null},{"name":"providerExecuted","type":"boolean","notNull":false,"default":null},{"name":"errorMessage","type":"text","notNull":false,"default":null},{"name":"errorDetails","type":"jsonb","notNull":false,"default":null},{"name":"sourceUrlSourceId","type":"text","notNull":false,"default":null},{"name":"sourceUrlUrl","type":"text","notNull":false,"default":null},{"name":"sourceUrlTitle","type":"text","notNull":false,"default":null},{"name":"sourceDocumentSourceId","type":"text","notNull":false,"default":null},{"name":"sourceDocumentMediaType","type":"text","notNull":false,"default":null},{"name":"sourceDocumentTitle","type":"text","notNull":false,"default":null},{"name":"sourceDocumentFilename","type":"text","notNull":false,"default":null},{"name":"fileFilename","type":"text","notNull":false,"default":null},{"name":"fileId","type":"uuid","notNull":false,"default":null},{"name":"providerMetadata","type":"jsonb","notNull":false,"default":null},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"messageId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_0addd97b8051373df4298d58f96\" ON {schema}.\"inboxMessagePart\" USING btree (\"messageId\", \"orderIndex\")","CREATE INDEX \"IDX_ACCESS_GROUP_IDS_01a2ace9255a73698bccb82421649a13\" ON {schema}.\"inboxMessagePart\" USING gin (\"_accessGroupIds\")","CREATE INDEX \"IDX_PRIVATE_RECORD_01a2ace9255a73698bccb82421649a13\" ON {schema}.\"inboxMessagePart\" USING btree (id) WHERE \"_isPrivate\"","CREATE UNIQUE INDEX \"inboxMessagePart_pkey\" ON {schema}.\"inboxMessagePart\" USING btree (id)"],
+   "constraints": ["FK_e728ecdcbdbd275354fee51227a: FOREIGN KEY (\"messageId\") REFERENCES {schema}.\"inboxMessage\"(id) ON DELETE CASCADE NOT VALID","inboxMessagePart_pkey: PRIMARY KEY (id)"]
+  },
+  "inboxMessageReaction": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"agentId","type":"uuid","notNull":false,"default":null},{"name":"emoji","type":"text","notNull":true,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"messageId","type":"uuid","notNull":false,"default":null},{"name":"workspaceMemberId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_ACCESS_GROUP_IDS_01a2ace9255a73698bcc49880fd0ecaf\" ON {schema}.\"inboxMessageReaction\" USING gin (\"_accessGroupIds\")","CREATE INDEX \"IDX_PRIVATE_RECORD_01a2ace9255a73698bcc49880fd0ecaf\" ON {schema}.\"inboxMessageReaction\" USING btree (id) WHERE \"_isPrivate\"","CREATE UNIQUE INDEX \"IDX_UNIQUE_aaac7f0f92d7333afb9955c6e75\" ON {schema}.\"inboxMessageReaction\" USING btree (\"messageId\", \"workspaceMemberId\", emoji) WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"inboxMessageReaction_pkey\" ON {schema}.\"inboxMessageReaction\" USING btree (id)"],
+   "constraints": ["FK_510d9087e04581b943845c3f6b5: FOREIGN KEY (\"messageId\") REFERENCES {schema}.\"inboxMessage\"(id) ON DELETE CASCADE NOT VALID","FK_6981b419d76f6434b5d5e04b13f: FOREIGN KEY (\"workspaceMemberId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE CASCADE NOT VALID","inboxMessageReaction_pkey: PRIMARY KEY (id)"]
+  },
+  "inboxThread": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"title","type":"text","notNull":false,"default":null},{"name":"conversationType","type":"{schema}.\"inboxThread_conversationType_enum\"","notNull":true,"default":"'STANDARD'::{schema}.\"inboxThread_conversationType_enum\""},{"name":"directMessageFirstWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"directMessageSecondWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"isAssistantParticipant","type":"boolean","notNull":true,"default":"true"},{"name":"totalInputTokens","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"totalOutputTokens","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"contextWindowTokens","type":"double precision","notNull":false,"default":null},{"name":"conversationSize","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"totalInputCredits","type":"numeric","notNull":true,"default":"'0'::numeric"},{"name":"totalOutputCredits","type":"numeric","notNull":true,"default":"'0'::numeric"},{"name":"totalCacheReadTokens","type":"numeric","notNull":true,"default":"'0'::numeric"},{"name":"totalCacheCreationTokens","type":"numeric","notNull":true,"default":"'0'::numeric"},{"name":"activeStreamId","type":"text","notNull":false,"default":null},{"name":"pendingQuestionMessageId","type":"uuid","notNull":false,"default":null},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"archivedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"lastActivityAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"lastMessageText","type":"text","notNull":false,"default":null},{"name":"lastMessageSenderWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"writerWorkspaceMemberIds","type":"text[]","notNull":false,"default":null},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"channelId","type":"uuid","notNull":false,"default":null},{"name":"channelArchivedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"channelSnoozedUntil","type":"timestamp with time zone","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"workspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"assigneeId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_50776bffc6318bb6fc2e20d3eaf\" ON {schema}.\"inboxThread\" USING btree (\"channelId\", \"lastActivityAt\")","CREATE INDEX \"IDX_ACCESS_GROUP_IDS_01a2ace9255a73698bcb3b2ec8bb7f9b\" ON {schema}.\"inboxThread\" USING gin (\"_accessGroupIds\")","CREATE INDEX \"IDX_PRIVATE_RECORD_01a2ace9255a73698bcb3b2ec8bb7f9b\" ON {schema}.\"inboxThread\" USING btree (id) WHERE \"_isPrivate\"","CREATE UNIQUE INDEX \"IDX_UNIQUE_06d76a1274c25972ce3024752db\" ON {schema}.\"inboxThread\" USING btree (\"directMessageFirstWorkspaceMemberId\", \"directMessageSecondWorkspaceMemberId\")","CREATE UNIQUE INDEX \"inboxThread_pkey\" ON {schema}.\"inboxThread\" USING btree (id)"],
+   "constraints": ["FK_523f329186579cf633523fb85a8: FOREIGN KEY (\"assigneeId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE SET NULL NOT VALID","FK_bcf330e2d7c7262983d640cb1e9: FOREIGN KEY (\"workspaceMemberId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE CASCADE NOT VALID","inboxThread_pkey: PRIMARY KEY (id)"]
+  },
+  "inboxThreadParticipant": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"lastReadAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"archivedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"snoozedUntil","type":"timestamp with time zone","notNull":false,"default":null},{"name":"isSubscribed","type":"boolean","notNull":true,"default":"true"},{"name":"lastMentionedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"mentionsResolvedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"unreadMessageCount","type":"double precision","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"threadId","type":"uuid","notNull":false,"default":null},{"name":"workspaceMemberId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_ACCESS_GROUP_IDS_01a2ace9255a73698bcb717e996df695\" ON {schema}.\"inboxThreadParticipant\" USING gin (\"_accessGroupIds\")","CREATE INDEX \"IDX_PRIVATE_RECORD_01a2ace9255a73698bcb717e996df695\" ON {schema}.\"inboxThreadParticipant\" USING btree (id) WHERE \"_isPrivate\"","CREATE UNIQUE INDEX \"IDX_UNIQUE_f560ff243235aa62f93985adb90\" ON {schema}.\"inboxThreadParticipant\" USING btree (\"threadId\", \"workspaceMemberId\")","CREATE UNIQUE INDEX \"inboxThreadParticipant_pkey\" ON {schema}.\"inboxThreadParticipant\" USING btree (id)"],
+   "constraints": ["FK_2f1b2188d9f40e19b9dca7866c3: FOREIGN KEY (\"threadId\") REFERENCES {schema}.\"inboxThread\"(id) ON DELETE CASCADE NOT VALID","FK_eda8773c7e5b8a2c94a4b32afbe: FOREIGN KEY (\"workspaceMemberId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE CASCADE NOT VALID","inboxThreadParticipant_pkey: PRIMARY KEY (id)"]
+  },
+  "inboxThreadTarget": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"threadId","type":"uuid","notNull":false,"default":null},{"name":"targetPersonId","type":"uuid","notNull":false,"default":null},{"name":"targetCompanyId","type":"uuid","notNull":false,"default":null},{"name":"targetOpportunityId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_ACCESS_GROUP_IDS_01a2ace9255a73698bcb9a07595f59a1\" ON {schema}.\"inboxThreadTarget\" USING gin (\"_accessGroupIds\")","CREATE INDEX \"IDX_PRIVATE_RECORD_01a2ace9255a73698bcb9a07595f59a1\" ON {schema}.\"inboxThreadTarget\" USING btree (id) WHERE \"_isPrivate\"","CREATE UNIQUE INDEX \"IDX_UNIQUE_31921b331aa04da2cbfdbd3c7c2\" ON {schema}.\"inboxThreadTarget\" USING btree (\"threadId\", \"targetCompanyId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"IDX_UNIQUE_74b7c28fda09d379e2ac2f22544\" ON {schema}.\"inboxThreadTarget\" USING btree (\"threadId\", \"targetOpportunityId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"IDX_UNIQUE_f40a2d5ed085c169c5bab2d2d7c\" ON {schema}.\"inboxThreadTarget\" USING btree (\"threadId\", \"targetPersonId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"inboxThreadTarget_pkey\" ON {schema}.\"inboxThreadTarget\" USING btree (id)"],
+   "constraints": ["FK_1520da3ac9f949b8448403352ac: FOREIGN KEY (\"targetPersonId\") REFERENCES {schema}.person(id) ON DELETE CASCADE NOT VALID","FK_2ceed04a821109e3828f2a28545: FOREIGN KEY (\"threadId\") REFERENCES {schema}.\"inboxThread\"(id) ON DELETE CASCADE NOT VALID","FK_95d93e27e8d09d870857d45396c: FOREIGN KEY (\"targetOpportunityId\") REFERENCES {schema}.opportunity(id) ON DELETE CASCADE NOT VALID","FK_f4b6d3aeab54d3b6da6871878e9: FOREIGN KEY (\"targetCompanyId\") REFERENCES {schema}.company(id) ON DELETE CASCADE NOT VALID","inboxThreadTarget_pkey: PRIMARY KEY (id)"]
+  },
+  "message": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"message_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"message_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"message_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"message_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(subject), ''::text))","generated":true},{"name":"headerMessageId","type":"text","notNull":false,"default":null},{"name":"subject","type":"text","notNull":false,"default":null},{"name":"text","type":"text","notNull":false,"default":null},{"name":"receivedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"isDraft","type":"boolean","notNull":true,"default":"false"},{"name":"isEdited","type":"boolean","notNull":true,"default":"false"},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"messageCampaignId","type":"uuid","notNull":false,"default":null},{"name":"messageThreadId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_543763e64093e0f69a67143ed76\" ON {schema}.message USING btree (\"headerMessageId\")","CREATE UNIQUE INDEX message_pkey ON {schema}.message USING btree (id)"],
+   "constraints": ["FK_51fa5df1094bfdbf99ea91a72fa: FOREIGN KEY (\"messageThreadId\") REFERENCES {schema}.\"messageThread\"(id) ON DELETE CASCADE NOT VALID","FK_e6f710e358c428f95094a4adcaf: FOREIGN KEY (\"messageCampaignId\") REFERENCES {schema}.\"messageCampaign\"(id) ON DELETE SET NULL NOT VALID","message_pkey: PRIMARY KEY (id)"]
+  },
+  "messageCampaign": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"messageCampaign_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageCampaign_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"messageCampaign_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageCampaign_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, ((COALESCE(unaccent_immutable(name), ''::text) || ' '::text) || COALESCE(unaccent_immutable(subject), ''::text)))","generated":true},{"name":"name","type":"text","notNull":true,"default":"''::text"},{"name":"subject","type":"text","notNull":false,"default":null},{"name":"bodyTemplate","type":"text","notNull":false,"default":null},{"name":"fromAddressPrimaryEmail","type":"text","notNull":false,"default":null},{"name":"fromAddressAdditionalEmails","type":"jsonb","notNull":false,"default":null},{"name":"fromAddressCategories","type":"jsonb","notNull":false,"default":null},{"name":"status","type":"{schema}.\"messageCampaign_status_enum\"","notNull":true,"default":"'DRAFT'::{schema}.\"messageCampaign_status_enum\""},{"name":"scheduledAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"sentAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"sentCount","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"deliveredCount","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"failedCount","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"bouncedCount","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"complainedCount","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"skippedCount","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"uniqueClickCount","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"clickRate","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"uniqueOpenCount","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"openRate","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"unsubscribeTopicId","type":"uuid","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"listId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_1e9645a0d30e8ed309abf7bbfe1\" ON {schema}.\"messageCampaign\" USING btree (\"unsubscribeTopicId\")","CREATE INDEX \"IDX_e91757c0ebb42004bef8307b426\" ON {schema}.\"messageCampaign\" USING gin (\"searchVector\")","CREATE UNIQUE INDEX \"messageCampaign_pkey\" ON {schema}.\"messageCampaign\" USING btree (id)"],
+   "constraints": ["FK_9bac7666349e430e00b5d6a6d61: FOREIGN KEY (\"listId\") REFERENCES {schema}.\"messageList\"(id) ON DELETE SET NULL NOT VALID","messageCampaign_pkey: PRIMARY KEY (id)"]
+  },
+  "messageChannelMessageAssociation": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"messageChannelMessageAssociation_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageChannelMessageAssociation_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"messageChannelMessageAssociation_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageChannelMessageAssociation_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(\"messageExternalId\"), ''::text))","generated":true},{"name":"messageExternalId","type":"text","notNull":false,"default":null},{"name":"messageThreadExternalId","type":"text","notNull":false,"default":null},{"name":"direction","type":"{schema}.\"messageChannelMessageAssociation_direction_enum\"","notNull":true,"default":"'INCOMING'::{schema}.\"messageChannelMessageAssociation_direction_enum\""},{"name":"messageChannelId","type":"uuid","notNull":false,"default":null},{"name":"handle","type":"text","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"messageId","type":"uuid","notNull":false,"default":null},{"name":"messageThreadId","type":"uuid","notNull":false,"default":null},{"name":"accountOwnerId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_2e85541b739066142845bdef99a\" ON {schema}.\"messageChannelMessageAssociation\" USING btree (\"messageChannelId\")","CREATE UNIQUE INDEX \"IDX_UNIQUE_8b23e16629403e4eeef7178f9f6\" ON {schema}.\"messageChannelMessageAssociation\" USING btree (\"messageChannelId\", \"messageId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"messageChannelMessageAssociation_pkey\" ON {schema}.\"messageChannelMessageAssociation\" USING btree (id)"],
+   "constraints": ["FK_90ba3764aa5d7742b4921593e1a: FOREIGN KEY (\"accountOwnerId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE SET NULL NOT VALID","FK_9b53fe617a3a4c0fa231703a64f: FOREIGN KEY (\"messageId\") REFERENCES {schema}.message(id) ON DELETE CASCADE NOT VALID","FK_ed17eebc0ece37ca05951cefb30: FOREIGN KEY (\"messageThreadId\") REFERENCES {schema}.\"messageThread\"(id) ON DELETE CASCADE NOT VALID","messageChannelMessageAssociation_pkey: PRIMARY KEY (id)"]
+  },
+  "messageChannelMessageAssociationMessageFolder": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"messageChannelMessageAssociationMessageFolder_createdBySource_e\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageChannelMessageAssociationMessageFolder_createdBySource_e\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"messageChannelMessageAssociationMessageFolder_updatedBySource_e\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageChannelMessageAssociationMessageFolder_updatedBySource_e\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, NULL::text)","generated":true},{"name":"messageFolderId","type":"uuid","notNull":true,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"messageChannelMessageAssociationId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_1db95a87400f7679efc43a15e68\" ON {schema}.\"messageChannelMessageAssociationMessageFolder\" USING btree (\"messageFolderId\")","CREATE UNIQUE INDEX \"IDX_UNIQUE_c1de2c38251a971648808f7e6a6\" ON {schema}.\"messageChannelMessageAssociationMessageFolder\" USING btree (\"messageChannelMessageAssociationId\", \"messageFolderId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"messageChannelMessageAssociationMessageFolder_pkey\" ON {schema}.\"messageChannelMessageAssociationMessageFolder\" USING btree (id)"],
+   "constraints": ["FK_b5510ced6b48600c5a1ab14ec42: FOREIGN KEY (\"messageChannelMessageAssociationId\") REFERENCES {schema}.\"messageChannelMessageAssociation\"(id) ON DELETE CASCADE NOT VALID","messageChannelMessageAssociationMessageFolder_pkey: PRIMARY KEY (id)"]
+  },
+  "messageList": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"messageList_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageList_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"messageList_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageList_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"name","type":"text","notNull":false,"default":null},{"name":"description","type":"text","notNull":false,"default":null},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(name), ''::text))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"}],
+   "indexes": ["CREATE INDEX \"IDX_d1c48fde83b0c0ec4a1203d88cb\" ON {schema}.\"messageList\" USING gin (\"searchVector\")","CREATE UNIQUE INDEX \"messageList_pkey\" ON {schema}.\"messageList\" USING btree (id)"],
+   "constraints": ["messageList_pkey: PRIMARY KEY (id)"]
+  },
+  "messageListMember": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"messageListMember_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageListMember_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"messageListMember_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageListMember_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE((id)::text, ''::text))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"listId","type":"uuid","notNull":false,"default":null},{"name":"personId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX \"IDX_UNIQUE_a4b191d45acc856a8561093dc3b\" ON {schema}.\"messageListMember\" USING btree (\"personId\", \"listId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"messageListMember_pkey\" ON {schema}.\"messageListMember\" USING btree (id)"],
+   "constraints": ["FK_11ef3dc93face56b812aece0637: FOREIGN KEY (\"personId\") REFERENCES {schema}.person(id) ON DELETE CASCADE NOT VALID","FK_62be63807685ee75c30227fd92f: FOREIGN KEY (\"listId\") REFERENCES {schema}.\"messageList\"(id) ON DELETE CASCADE NOT VALID","messageListMember_pkey: PRIMARY KEY (id)"]
+  },
+  "messageParticipant": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"messageParticipant_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageParticipant_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"messageParticipant_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageParticipant_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(handle), ''::text))","generated":true},{"name":"role","type":"{schema}.\"messageParticipant_role_enum\"","notNull":true,"default":"'FROM'::{schema}.\"messageParticipant_role_enum\""},{"name":"handle","type":"text","notNull":false,"default":null},{"name":"displayName","type":"text","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"messageCampaignId","type":"uuid","notNull":false,"default":null},{"name":"messageId","type":"uuid","notNull":false,"default":null},{"name":"personId","type":"uuid","notNull":false,"default":null},{"name":"workspaceMemberId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX \"messageParticipant_pkey\" ON {schema}.\"messageParticipant\" USING btree (id)"],
+   "constraints": ["FK_097516fa4a6f3b2d206e6574fa6: FOREIGN KEY (\"messageCampaignId\") REFERENCES {schema}.\"messageCampaign\"(id) ON DELETE SET NULL NOT VALID","FK_670c8b151ad702613fce89b3662: FOREIGN KEY (\"messageId\") REFERENCES {schema}.message(id) ON DELETE CASCADE NOT VALID","FK_840b9ccea0055abb8b3e980638c: FOREIGN KEY (\"workspaceMemberId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE SET NULL NOT VALID","FK_cbfaa3bb38cced64ea9576016c2: FOREIGN KEY (\"personId\") REFERENCES {schema}.person(id) ON DELETE SET NULL NOT VALID","messageParticipant_pkey: PRIMARY KEY (id)"]
+  },
+  "messageSuppression": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"emailAddress","type":"text","notNull":true,"default":null},{"name":"reason","type":"text","notNull":true,"default":null},{"name":"source","type":"text","notNull":true,"default":null},{"name":"providerEventId","type":"text","notNull":false,"default":null},{"name":"unsubscribeTopicId","type":"uuid","notNull":false,"default":null},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"}],
+   "indexes": ["CREATE INDEX \"IDX_ACCESS_GROUP_IDS_01a2ace9255a73698bcd312c6951a179\" ON {schema}.\"messageSuppression\" USING gin (\"_accessGroupIds\")","CREATE INDEX \"IDX_PRIVATE_RECORD_01a2ace9255a73698bcd312c6951a179\" ON {schema}.\"messageSuppression\" USING btree (id) WHERE \"_isPrivate\"","CREATE UNIQUE INDEX \"IDX_UNIQUE_14866214efbeb5ae8a79feac12d\" ON {schema}.\"messageSuppression\" USING btree (\"emailAddress\", \"unsubscribeTopicId\")","CREATE UNIQUE INDEX \"messageSuppression_pkey\" ON {schema}.\"messageSuppression\" USING btree (id)"],
+   "constraints": ["messageSuppression_pkey: PRIMARY KEY (id)"]
+  },
+  "messageThread": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"messageThread_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageThread_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"messageThread_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageThread_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(subject), ''::text))","generated":true},{"name":"subject","type":"text","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"}],
+   "indexes": ["CREATE UNIQUE INDEX \"messageThread_pkey\" ON {schema}.\"messageThread\" USING btree (id)"],
+   "constraints": ["messageThread_pkey: PRIMARY KEY (id)"]
+  },
+  "messageThreadTarget": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"messageThreadTarget_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageThreadTarget_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"messageThreadTarget_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"messageThreadTarget_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE((id)::text, ''::text))","generated":true},{"name":"isAutomaticallyAssigned","type":"boolean","notNull":true,"default":"false"},{"name":"isManuallyAssigned","type":"boolean","notNull":true,"default":"true"},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"targetCompanyId","type":"uuid","notNull":false,"default":null},{"name":"messageThreadId","type":"uuid","notNull":false,"default":null},{"name":"targetPersonId","type":"uuid","notNull":false,"default":null},{"name":"targetOpportunityId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX \"IDX_UNIQUE_20768e530f061d3d69d769c4086\" ON {schema}.\"messageThreadTarget\" USING btree (\"messageThreadId\", \"targetCompanyId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"IDX_UNIQUE_7c957b135288e84154710892971\" ON {schema}.\"messageThreadTarget\" USING btree (\"messageThreadId\", \"targetOpportunityId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"IDX_UNIQUE_bc68c7cde7013367efffd85dff6\" ON {schema}.\"messageThreadTarget\" USING btree (\"messageThreadId\", \"targetPersonId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"messageThreadTarget_pkey\" ON {schema}.\"messageThreadTarget\" USING btree (id)"],
+   "constraints": ["FK_56c24ab73a8903f72a7ab4b6824: FOREIGN KEY (\"targetPersonId\") REFERENCES {schema}.person(id) ON DELETE CASCADE NOT VALID","FK_61beeb39fe0296fb56068b1fcfa: FOREIGN KEY (\"targetOpportunityId\") REFERENCES {schema}.opportunity(id) ON DELETE CASCADE NOT VALID","FK_bfa1faa6fe9a01833c12912429c: FOREIGN KEY (\"targetCompanyId\") REFERENCES {schema}.company(id) ON DELETE CASCADE NOT VALID","FK_e3164a618efda5efba17de09ad8: FOREIGN KEY (\"messageThreadId\") REFERENCES {schema}.\"messageThread\"(id) ON DELETE CASCADE NOT VALID","messageThreadTarget_pkey: PRIMARY KEY (id)"]
+  },
+  "note": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"title","type":"text","notNull":false,"default":null},{"name":"bodyV2Blocknote","type":"text","notNull":false,"default":null},{"name":"bodyV2Markdown","type":"text","notNull":false,"default":null},{"name":"bodyV2Tiptap","type":"text","notNull":false,"default":null},{"name":"bodyV2Files","type":"jsonb","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"note_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"note_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"note_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"note_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, ((COALESCE(unaccent_immutable(title), ''::text) || ' '::text) || COALESCE(unaccent_immutable(\"bodyV2Markdown\"), ''::text)))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"}],
+   "indexes": ["CREATE INDEX \"IDX_f20de8d7fc74a405e4083051275\" ON {schema}.note USING gin (\"searchVector\")","CREATE UNIQUE INDEX note_pkey ON {schema}.note USING btree (id)"],
+   "constraints": ["note_pkey: PRIMARY KEY (id)"]
+  },
+  "noteTarget": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"noteTarget_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"noteTarget_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"noteTarget_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"noteTarget_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE((id)::text, ''::text))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"targetCompanyId","type":"uuid","notNull":false,"default":null},{"name":"noteId","type":"uuid","notNull":false,"default":null},{"name":"targetPersonId","type":"uuid","notNull":false,"default":null},{"name":"targetOpportunityId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX \"IDX_UNIQUE_af63af1fe284f1d0475a1a2a64b\" ON {schema}.\"noteTarget\" USING btree (\"noteId\", \"targetPersonId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"IDX_UNIQUE_d4caca2b253642e0f16cd7c1790\" ON {schema}.\"noteTarget\" USING btree (\"noteId\", \"targetCompanyId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"IDX_UNIQUE_da8767d0e1e917b432d57881b51\" ON {schema}.\"noteTarget\" USING btree (\"noteId\", \"targetOpportunityId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"noteTarget_pkey\" ON {schema}.\"noteTarget\" USING btree (id)"],
+   "constraints": ["FK_52050fd9cf6b7ba9982ef9d867a: FOREIGN KEY (\"noteId\") REFERENCES {schema}.note(id) ON DELETE CASCADE NOT VALID","FK_5afbc6b8d586b33b1985c5ca1ff: FOREIGN KEY (\"targetPersonId\") REFERENCES {schema}.person(id) ON DELETE CASCADE NOT VALID","FK_659eca453a19006d9f12e76e646: FOREIGN KEY (\"targetOpportunityId\") REFERENCES {schema}.opportunity(id) ON DELETE CASCADE NOT VALID","FK_b10df13291b5386b984298bdf20: FOREIGN KEY (\"targetCompanyId\") REFERENCES {schema}.company(id) ON DELETE CASCADE NOT VALID","noteTarget_pkey: PRIMARY KEY (id)"]
+  },
+  "opportunity": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"name","type":"text","notNull":false,"default":null},{"name":"amountAmountMicros","type":"numeric","notNull":false,"default":null},{"name":"amountCurrencyCode","type":"text","notNull":false,"default":null},{"name":"closeDate","type":"timestamp with time zone","notNull":false,"default":null},{"name":"stage","type":"{schema}.opportunity_stage_enum","notNull":true,"default":"'NEW'::{schema}.opportunity_stage_enum"},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"createdBySource","type":"{schema}.\"opportunity_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"opportunity_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"opportunity_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"opportunity_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(name), ''::text))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"companyId","type":"uuid","notNull":false,"default":null},{"name":"pointOfContactId","type":"uuid","notNull":false,"default":null},{"name":"ownerId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_9f96d65260c4676faac27cb6bf3\" ON {schema}.opportunity USING gin (\"searchVector\")","CREATE INDEX \"IDX_ae112c10e060420923011767b14\" ON {schema}.opportunity USING btree (stage)","CREATE UNIQUE INDEX opportunity_pkey ON {schema}.opportunity USING btree (id)"],
+   "constraints": ["FK_5a104112b21bbebb37fca93a548: FOREIGN KEY (\"companyId\") REFERENCES {schema}.company(id) ON DELETE SET NULL NOT VALID","FK_67371a1e3fd5bac524f7e914bad: FOREIGN KEY (\"ownerId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE SET NULL NOT VALID","FK_ce5aa294b17fe23a0b19267f1e1: FOREIGN KEY (\"pointOfContactId\") REFERENCES {schema}.person(id) ON DELETE SET NULL NOT VALID","opportunity_pkey: PRIMARY KEY (id)"]
+  },
+  "person": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"nameFirstName","type":"text","notNull":false,"default":null},{"name":"nameLastName","type":"text","notNull":false,"default":null},{"name":"emailsPrimaryEmail","type":"text","notNull":false,"default":null},{"name":"emailsAdditionalEmails","type":"jsonb","notNull":false,"default":null},{"name":"emailsCategories","type":"jsonb","notNull":false,"default":null},{"name":"linkedinLinkPrimaryLinkLabel","type":"text","notNull":false,"default":null},{"name":"linkedinLinkPrimaryLinkUrl","type":"text","notNull":false,"default":null},{"name":"linkedinLinkSecondaryLinks","type":"jsonb","notNull":false,"default":null},{"name":"jobTitle","type":"text","notNull":false,"default":null},{"name":"phonesPrimaryPhoneNumber","type":"text","notNull":false,"default":null},{"name":"phonesPrimaryPhoneCountryCode","type":"text","notNull":false,"default":null},{"name":"phonesPrimaryPhoneCallingCode","type":"text","notNull":false,"default":null},{"name":"phonesPrimaryPhoneCategory","type":"text","notNull":false,"default":null},{"name":"phonesAdditionalPhones","type":"jsonb","notNull":false,"default":null},{"name":"avatarUrl","type":"text","notNull":false,"default":null},{"name":"avatarFile","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"createdBySource","type":"{schema}.\"person_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"person_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"person_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"person_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, ((((((((((((((((((((((((COALESCE(unaccent_immutable(\"nameFirstName\"), ''::text) || ' '::text) || COALESCE(unaccent_immutable(\"nameLastName\"), ''::text)) || ' '::text) || COALESCE(unaccent_immutable(\"emailsPrimaryEmail\"), ''::text)) || ' '::text) || COALESCE(unaccent_immutable(split_part(\"emailsPrimaryEmail\", '@'::text, 2)), ''::text)) || ' '::text) || COALESCE(unaccent_immutable(translate((\"emailsAdditionalEmails\")::text, '[]\",'::text, '    '::text)), ''::text)) || ' '::text) || COALESCE(unaccent_immutable(translate(replace((\"emailsAdditionalEmails\")::text, '@'::text, ' '::text), '[]\",'::text, '    '::text)), ''::text)) || ' '::text) || COALESCE(\"phonesPrimaryPhoneNumber\", ''::text)) || ' '::text) || COALESCE(\"phonesPrimaryPhoneCallingCode\", ''::text)) || ' '::text) || COALESCE((\"phonesPrimaryPhoneCallingCode\" || \"phonesPrimaryPhoneNumber\"), ''::text)) || ' '::text) || COALESCE((replace(\"phonesPrimaryPhoneCallingCode\", '+'::text, ''::text) || \"phonesPrimaryPhoneNumber\"), ''::text)) || ' '::text) || COALESCE(('0'::text || \"phonesPrimaryPhoneNumber\"), ''::text)) || ' '::text) || COALESCE(translate(regexp_replace((\"phonesAdditionalPhones\")::text, '\"(number|countryCode|callingCode)\"\\s*:\\s*'::text, ''::text, 'g'::text), '[]{}\",:'::text, '        '::text), ''::text)) || ' '::text) || COALESCE(unaccent_immutable(\"jobTitle\"), ''::text)))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"companyId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX \"IDX_UNIQUE_8a81f90474e54b2a831afb20864\" ON {schema}.person USING btree (\"emailsPrimaryEmail\") WHERE (\"deletedAt\" IS NULL)","CREATE INDEX \"IDX_bbd7aec1976fc684a0a5e4816c9\" ON {schema}.person USING gin (\"searchVector\")","CREATE UNIQUE INDEX person_pkey ON {schema}.person USING btree (id)"],
+   "constraints": ["FK_ee066ddacfce46c9a7cb90edd1a: FOREIGN KEY (\"companyId\") REFERENCES {schema}.company(id) ON DELETE SET NULL NOT VALID","person_pkey: PRIMARY KEY (id)"]
+  },
+  "recordShare": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"recordId","type":"uuid","notNull":true,"default":null},{"name":"objectMetadataId","type":"uuid","notNull":true,"default":null},{"name":"principalId","type":"uuid","notNull":true,"default":null},{"name":"principalType","type":"{schema}.\"recordShare_principalType_enum\"","notNull":true,"default":null},{"name":"accessLevel","type":"{schema}.\"recordShare_accessLevel_enum\"","notNull":true,"default":"'READ'::{schema}.\"recordShare_accessLevel_enum\""},{"name":"rowCause","type":"{schema}.\"recordShare_rowCause_enum\"","notNull":true,"default":null},{"name":"sourceId","type":"uuid","notNull":true,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_4a277b3dad18715d2619fee7c5b\" ON {schema}.\"recordShare\" USING btree (\"principalId\")","CREATE INDEX \"IDX_5519b21a3b491ab8b1ce594b119\" ON {schema}.\"recordShare\" USING btree (\"sourceId\")","CREATE UNIQUE INDEX \"IDX_UNIQUE_2a8112c19cab880dde4b9b122e0\" ON {schema}.\"recordShare\" USING btree (\"objectMetadataId\", \"recordId\", \"principalId\", \"rowCause\", \"sourceId\")","CREATE UNIQUE INDEX \"recordShare_pkey\" ON {schema}.\"recordShare\" USING btree (id)"],
+   "constraints": ["recordShare_pkey: PRIMARY KEY (id)"]
+  },
+  "shortLink": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"shortLink_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"shortLink_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"shortLink_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"shortLink_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, NULL::text)","generated":true},{"name":"authoredTemplateUrl","type":"text","notNull":true,"default":null},{"name":"resolvedDestinationUrl","type":"text","notNull":true,"default":null},{"name":"templateAndResolvedUrlHash","type":"text","notNull":true,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"}],
+   "indexes": ["CREATE UNIQUE INDEX \"IDX_UNIQUE_96a710d1ea663b548a879a47751\" ON {schema}.\"shortLink\" USING btree (\"templateAndResolvedUrlHash\")","CREATE UNIQUE INDEX \"shortLink_pkey\" ON {schema}.\"shortLink\" USING btree (id)"],
+   "constraints": ["shortLink_pkey: PRIMARY KEY (id)"]
+  },
+  "task": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"title","type":"text","notNull":false,"default":null},{"name":"bodyV2Blocknote","type":"text","notNull":false,"default":null},{"name":"bodyV2Markdown","type":"text","notNull":false,"default":null},{"name":"bodyV2Tiptap","type":"text","notNull":false,"default":null},{"name":"bodyV2Files","type":"jsonb","notNull":false,"default":null},{"name":"dueAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"status","type":"{schema}.task_status_enum","notNull":false,"default":"'TODO'::{schema}.task_status_enum"},{"name":"createdBySource","type":"{schema}.\"task_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"task_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"task_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"task_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, ((COALESCE(unaccent_immutable(title), ''::text) || ' '::text) || COALESCE(unaccent_immutable(\"bodyV2Markdown\"), ''::text)))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"assigneeId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_d01a000cf26e1225d894dc3d364\" ON {schema}.task USING gin (\"searchVector\")","CREATE UNIQUE INDEX task_pkey ON {schema}.task USING btree (id)"],
+   "constraints": ["FK_7384988f7eeb777e44802a0baca: FOREIGN KEY (\"assigneeId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE SET NULL NOT VALID","task_pkey: PRIMARY KEY (id)"]
+  },
+  "taskTarget": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"taskTarget_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"taskTarget_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"taskTarget_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"taskTarget_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE((id)::text, ''::text))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"targetCompanyId","type":"uuid","notNull":false,"default":null},{"name":"targetOpportunityId","type":"uuid","notNull":false,"default":null},{"name":"targetPersonId","type":"uuid","notNull":false,"default":null},{"name":"taskId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE UNIQUE INDEX \"IDX_UNIQUE_356945c0521c3380d2fcfd42ecf\" ON {schema}.\"taskTarget\" USING btree (\"taskId\", \"targetOpportunityId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"IDX_UNIQUE_a84a588c9b4600b1226535d4eca\" ON {schema}.\"taskTarget\" USING btree (\"taskId\", \"targetCompanyId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"IDX_UNIQUE_c59cfcdcf0d35ddea660770926b\" ON {schema}.\"taskTarget\" USING btree (\"taskId\", \"targetPersonId\") WHERE (\"deletedAt\" IS NULL)","CREATE UNIQUE INDEX \"taskTarget_pkey\" ON {schema}.\"taskTarget\" USING btree (id)"],
+   "constraints": ["FK_050bf68b54d229f319d6a73ba1c: FOREIGN KEY (\"targetPersonId\") REFERENCES {schema}.person(id) ON DELETE CASCADE NOT VALID","FK_7b5ee65641d4f0b15cdde24aef5: FOREIGN KEY (\"targetOpportunityId\") REFERENCES {schema}.opportunity(id) ON DELETE CASCADE NOT VALID","FK_7e4d4dfe6a4af120a7ece98d77d: FOREIGN KEY (\"targetCompanyId\") REFERENCES {schema}.company(id) ON DELETE CASCADE NOT VALID","FK_c95f3cce2b95309005a9d1ed824: FOREIGN KEY (\"taskId\") REFERENCES {schema}.task(id) ON DELETE CASCADE NOT VALID","taskTarget_pkey: PRIMARY KEY (id)"]
+  },
+  "timelineActivity": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"createdBySource","type":"{schema}.\"timelineActivity_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"timelineActivity_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"timelineActivity_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"timelineActivity_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"happensAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"timelineActivityTypeId","type":"uuid","notNull":false,"default":null},{"name":"timelineActivityTypeSnapshot","type":"jsonb","notNull":false,"default":null},{"name":"properties","type":"jsonb","notNull":false,"default":null},{"name":"linkedRecordCachedName","type":"text","notNull":false,"default":null},{"name":"linkedRecordId","type":"uuid","notNull":false,"default":null},{"name":"linkedObjectMetadataId","type":"uuid","notNull":false,"default":null},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(\"linkedRecordCachedName\"), ''::text))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"},{"name":"targetCompanyId","type":"uuid","notNull":false,"default":null},{"name":"targetDashboardId","type":"uuid","notNull":false,"default":null},{"name":"targetMessageCampaignId","type":"uuid","notNull":false,"default":null},{"name":"targetMessageListId","type":"uuid","notNull":false,"default":null},{"name":"targetNoteId","type":"uuid","notNull":false,"default":null},{"name":"targetOpportunityId","type":"uuid","notNull":false,"default":null},{"name":"targetPersonId","type":"uuid","notNull":false,"default":null},{"name":"targetTaskId","type":"uuid","notNull":false,"default":null},{"name":"workspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"targetWorkflowRunId","type":"uuid","notNull":false,"default":null}],
+   "indexes": ["CREATE INDEX \"IDX_1f72eb0faade7adfd7cd96a5e16\" ON {schema}.\"timelineActivity\" USING btree (\"linkedRecordId\")","CREATE UNIQUE INDEX \"timelineActivity_pkey\" ON {schema}.\"timelineActivity\" USING btree (id)"],
+   "constraints": ["FK_0482ca18fc5e49456ce97cf61aa: FOREIGN KEY (\"targetOpportunityId\") REFERENCES {schema}.opportunity(id) ON DELETE SET NULL NOT VALID","FK_068146151017a5f32c3b152ac04: FOREIGN KEY (\"targetNoteId\") REFERENCES {schema}.note(id) ON DELETE SET NULL NOT VALID","FK_393340ea834ab8660b51d482f29: FOREIGN KEY (\"targetDashboardId\") REFERENCES {schema}.dashboard(id) ON DELETE SET NULL NOT VALID","FK_3c53994e4a67712996d6a9cbf8d: FOREIGN KEY (\"targetWorkflowRunId\") REFERENCES {schema}.\"workflowRun\"(id) ON DELETE CASCADE NOT VALID","FK_4d266cbeff57096026be4b97ee3: FOREIGN KEY (\"targetTaskId\") REFERENCES {schema}.task(id) ON DELETE SET NULL NOT VALID","FK_7460f3992bc8d73165b3b2874e6: FOREIGN KEY (\"targetCompanyId\") REFERENCES {schema}.company(id) ON DELETE CASCADE NOT VALID","FK_875809b410c253073b5aa812c9a: FOREIGN KEY (\"targetPersonId\") REFERENCES {schema}.person(id) ON DELETE CASCADE NOT VALID","FK_a673e094d8178750dc4bba893cc: FOREIGN KEY (\"targetMessageListId\") REFERENCES {schema}.\"messageList\"(id) ON DELETE SET NULL NOT VALID","FK_ab1ef862f90b03052b7c697c7a5: FOREIGN KEY (\"targetMessageCampaignId\") REFERENCES {schema}.\"messageCampaign\"(id) ON DELETE SET NULL NOT VALID","FK_b8af01591f389f596f7be54b13d: FOREIGN KEY (\"workspaceMemberId\") REFERENCES {schema}.\"workspaceMember\"(id) ON DELETE CASCADE NOT VALID","timelineActivity_pkey: PRIMARY KEY (id)"]
+  },
+  "workflowRun": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"name","type":"text","notNull":false,"default":null},{"name":"enqueuedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"startedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"endedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"status","type":"{schema}.\"workflowRun_status_enum\"","notNull":true,"default":"'ENQUEUED'::{schema}.\"workflowRun_status_enum\""},{"name":"createdBySource","type":"{schema}.\"workflowRun_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"workflowRun_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"workflowRun_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"workflowRun_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"state","type":"jsonb","notNull":true,"default":null},{"name":"stepLogs","type":"jsonb","notNull":false,"default":null},{"name":"coreWorkflowId","type":"uuid","notNull":false,"default":null},{"name":"coreWorkflowVersionId","type":"uuid","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, COALESCE(unaccent_immutable(name), ''::text))","generated":true},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"}],
+   "indexes": ["CREATE INDEX \"IDX_261d8661b94dbb98cc85cffab46\" ON {schema}.\"workflowRun\" USING gin (\"searchVector\")","CREATE INDEX \"IDX_84069e90156efdc5c72534df193\" ON {schema}.\"workflowRun\" USING btree (\"coreWorkflowId\", \"createdAt\")","CREATE UNIQUE INDEX \"workflowRun_pkey\" ON {schema}.\"workflowRun\" USING btree (id)"],
+   "constraints": ["workflowRun_pkey: PRIMARY KEY (id)"]
+  },
+  "workspaceMember": {
+   "columns": [{"name":"id","type":"uuid","notNull":true,"default":"uuid_generate_v4()"},{"name":"createdAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"updatedAt","type":"timestamp with time zone","notNull":true,"default":"now()"},{"name":"deletedAt","type":"timestamp with time zone","notNull":false,"default":null},{"name":"position","type":"double precision","notNull":true,"default":"'0'::double precision"},{"name":"nameFirstName","type":"text","notNull":false,"default":null},{"name":"nameLastName","type":"text","notNull":false,"default":null},{"name":"colorScheme","type":"text","notNull":true,"default":"'System'::text"},{"name":"uiScale","type":"text","notNull":true,"default":"'Default'::text"},{"name":"openRecordIn","type":"text","notNull":true,"default":"'SIDE_PANEL'::text"},{"name":"locale","type":"text","notNull":true,"default":"'en'::text"},{"name":"avatarUrl","type":"text","notNull":false,"default":null},{"name":"userEmail","type":"text","notNull":false,"default":null},{"name":"jobTitle","type":"text","notNull":false,"default":null},{"name":"calendarStartDay","type":"double precision","notNull":true,"default":"'7'::double precision"},{"name":"userId","type":"uuid","notNull":true,"default":null},{"name":"timeZone","type":"text","notNull":true,"default":"'system'::text"},{"name":"dateFormat","type":"{schema}.\"workspaceMember_dateFormat_enum\"","notNull":true,"default":"'SYSTEM'::{schema}.\"workspaceMember_dateFormat_enum\""},{"name":"timeFormat","type":"{schema}.\"workspaceMember_timeFormat_enum\"","notNull":true,"default":"'SYSTEM'::{schema}.\"workspaceMember_timeFormat_enum\""},{"name":"numberFormat","type":"{schema}.\"workspaceMember_numberFormat_enum\"","notNull":true,"default":"'SYSTEM'::{schema}.\"workspaceMember_numberFormat_enum\""},{"name":"searchVector","type":"tsvector","notNull":false,"default":"to_tsvector('simple'::regconfig, ((((COALESCE(unaccent_immutable(\"nameFirstName\"), ''::text) || ' '::text) || COALESCE(unaccent_immutable(\"nameLastName\"), ''::text)) || ' '::text) || COALESCE(unaccent_immutable(\"userEmail\"), ''::text)))","generated":true},{"name":"createdBySource","type":"{schema}.\"workspaceMember_createdBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"workspaceMember_createdBySource_enum\""},{"name":"createdByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"createdByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"createdByContext","type":"jsonb","notNull":false,"default":null},{"name":"updatedBySource","type":"{schema}.\"workspaceMember_updatedBySource_enum\"","notNull":false,"default":"'MANUAL'::{schema}.\"workspaceMember_updatedBySource_enum\""},{"name":"updatedByWorkspaceMemberId","type":"uuid","notNull":false,"default":null},{"name":"updatedByName","type":"text","notNull":false,"default":"'System'::text"},{"name":"updatedByContext","type":"jsonb","notNull":false,"default":null},{"name":"_accessGroupIds","type":"integer[]","notNull":false,"default":null},{"name":"_isPrivate","type":"boolean","notNull":true,"default":"false"}],
+   "indexes": ["CREATE UNIQUE INDEX \"IDX_UNIQUE_ca288a7ac39c3f7781cef6f5596\" ON {schema}.\"workspaceMember\" USING btree (\"userEmail\") WHERE (\"deletedAt\" IS NULL)","CREATE INDEX \"IDX_e47451872f70c8f187a6b460ac7\" ON {schema}.\"workspaceMember\" USING gin (\"searchVector\")","CREATE UNIQUE INDEX \"workspaceMember_pkey\" ON {schema}.\"workspaceMember\" USING btree (id)"],
+   "constraints": ["workspaceMember_pkey: PRIMARY KEY (id)"]
+  }
+ },
+ "enums": {
+  "accessGroup_type_enum": [
+   "ALL_RECORDS",
+   "RLS_RULE",
+   "RLS_MEMBER_VALUE",
+   "RLS_LITERAL_VALUE"
+  ],
+  "agentTurn_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "attachment_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "attachment_fileCategory_enum": [
+   "ARCHIVE",
+   "AUDIO",
+   "IMAGE",
+   "PRESENTATION",
+   "SPREADSHEET",
+   "TEXT_DOCUMENT",
+   "VIDEO",
+   "OTHER"
+  ],
+  "attachment_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "blocklist_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "blocklist_scope_enum": [
+   "WORKSPACE_MEMBER",
+   "WORKSPACE"
+  ],
+  "blocklist_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "calendarChannelEventAssociation_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "calendarChannelEventAssociation_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "calendarEventParticipant_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "calendarEventParticipant_responseStatus_enum": [
+   "NEEDS_ACTION",
+   "DECLINED",
+   "TENTATIVE",
+   "ACCEPTED"
+  ],
+  "calendarEventParticipant_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "calendarEventTarget_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "calendarEventTarget_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "calendarEvent_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "calendarEvent_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "callParticipant_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "callParticipant_role_enum": [
+   "FROM",
+   "TO"
+  ],
+  "callParticipant_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "callRecording_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "callRecording_recordingRequestStatus_enum": [
+   "REQUESTED",
+   "CANCELED"
+  ],
+  "callRecording_status_enum": [
+   "SCHEDULED",
+   "JOINING",
+   "RECORDING",
+   "PROCESSING",
+   "COMPLETED",
+   "FAILED",
+   "NOT_RECORDED"
+  ],
+  "callRecording_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "callTarget_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "callTarget_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "call_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "call_direction_enum": [
+   "INBOUND",
+   "OUTBOUND"
+  ],
+  "call_outcome_enum": [
+   "INTERESTED",
+   "NOT_INTERESTED",
+   "CALLBACK_REQUESTED",
+   "MEETING_BOOKED",
+   "WRONG_NUMBER"
+  ],
+  "call_status_enum": [
+   "RINGING",
+   "IN_PROGRESS",
+   "ANSWERED",
+   "NO_ANSWER",
+   "BUSY",
+   "VOICEMAIL",
+   "FAILED"
+  ],
+  "call_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "company_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "company_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "dashboard_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "dashboard_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "inboxThread_conversationType_enum": [
+   "STANDARD",
+   "DIRECT_MESSAGE"
+  ],
+  "messageCampaign_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageCampaign_status_enum": [
+   "DRAFT",
+   "SCHEDULED",
+   "SENDING",
+   "SENT",
+   "SENT_WITH_ERRORS",
+   "CANCELED"
+  ],
+  "messageCampaign_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageChannelMessageAssociationMessageFolder_createdBySource_e": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageChannelMessageAssociationMessageFolder_updatedBySource_e": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageChannelMessageAssociation_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageChannelMessageAssociation_direction_enum": [
+   "INCOMING",
+   "OUTGOING"
+  ],
+  "messageChannelMessageAssociation_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageListMember_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageListMember_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageList_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageList_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageParticipant_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageParticipant_role_enum": [
+   "FROM",
+   "TO",
+   "CC",
+   "BCC",
+   "REPLY_TO"
+  ],
+  "messageParticipant_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageThreadTarget_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageThreadTarget_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageThread_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "messageThread_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "message_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "message_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "noteTarget_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "noteTarget_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "note_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "note_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "opportunity_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "opportunity_stage_enum": [
+   "NEW",
+   "SCREENING",
+   "MEETING",
+   "PROPOSAL",
+   "CUSTOMER"
+  ],
+  "opportunity_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "person_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "person_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "recordShare_accessLevel_enum": [
+   "READ",
+   "READ_WRITE",
+   "FULL",
+   "NONE"
+  ],
+  "recordShare_principalType_enum": [
+   "EVERYONE",
+   "WORKSPACE_MEMBER",
+   "ROLE"
+  ],
+  "recordShare_rowCause_enum": [
+   "OWNER",
+   "MANUAL",
+   "RULE",
+   "APPLICATION"
+  ],
+  "shortLink_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "shortLink_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "taskTarget_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "taskTarget_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "task_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "task_status_enum": [
+   "TODO",
+   "IN_PROGRESS",
+   "DONE"
+  ],
+  "task_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "timelineActivity_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "timelineActivity_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "workflowRun_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "workflowRun_status_enum": [
+   "RUNNING",
+   "COMPLETED",
+   "FAILED",
+   "ENQUEUED",
+   "STOPPING",
+   "STOPPED"
+  ],
+  "workflowRun_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "workspaceMember_createdBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ],
+  "workspaceMember_dateFormat_enum": [
+   "SYSTEM",
+   "MONTH_FIRST",
+   "DAY_FIRST",
+   "YEAR_FIRST"
+  ],
+  "workspaceMember_numberFormat_enum": [
+   "SYSTEM",
+   "COMMAS_AND_DOT",
+   "SPACES_AND_COMMA",
+   "DOTS_AND_COMMA",
+   "APOSTROPHE_AND_DOT"
+  ],
+  "workspaceMember_timeFormat_enum": [
+   "SYSTEM",
+   "HOUR_24",
+   "HOUR_12"
+  ],
+  "workspaceMember_updatedBySource_enum": [
+   "EMAIL",
+   "CALENDAR",
+   "WORKFLOW",
+   "AGENT",
+   "API",
+   "IMPORT",
+   "MANUAL",
+   "SYSTEM",
+   "WEBHOOK",
+   "APPLICATION"
+  ]
+ }
+}

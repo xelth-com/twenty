@@ -39,7 +39,7 @@ migrated)
   rm -rf $M; exit $X ;;
 old)
   # a store imported before the locales were: English as it was, every other locale refused by name
-  S=$L/old; rm -rf $S; cp -r $W/stores/wp071-2740 $S; LOCALES_STORE=$S LOCALES_NAME=old- exec bash $ECK_BIN/locales-twin.sh replay ${2:-en,de-DE} $P ;;
+  S=$L/old; rm -rf $S; cp -r $W/stores/wp071-2740 $S; eck_fill $S || exit 1; LOCALES_STORE=$S LOCALES_NAME=old- exec bash $ECK_BIN/locales-twin.sh replay ${2:-en,de-DE} $P ;;
 refusals)
   N=$L/refusals; rm -rf $N; cp -r $S $N; umask 077
   $B/eck-crm key issue --store $N/store --name "My api key" --role 3e5532cc-55e1-4040-88b7-40980616bd60 > $W/private/$SECRET.out 2> $O/key.log; awk '$1=="secret"{printf "%s", $2}' $W/private/$SECRET.out > $W/private/$SECRET.txt

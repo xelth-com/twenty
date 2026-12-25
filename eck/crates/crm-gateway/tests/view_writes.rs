@@ -9,6 +9,8 @@
 //! * "the state moved" (another writer got in between): the state is read again and the rule applied again; always moved: refused
 //!   by name after the bounded number of attempts; a store fault: refused by name, the state in memory as it was, no frame.
 
+mod common;
+
 use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -17,7 +19,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use crm_gateway::config::Unserved;
 use crm_gateway::state::{
-    Callers, ReadHook, ReadStage, StateServing, StateVerdict, ViewCaller, FRAME_DELAY,
+    Callers, Current, ReadHook, ReadStage, StateServing, StateVerdict, ViewCaller, FRAME_DELAY,
 };
 use crm_gateway::stream::{frame_text, Caps, Streams};
 use crm_state::config::Config as StateConfig;
@@ -198,7 +200,7 @@ struct Who(Result<ViewCaller, String>);
 
 #[async_trait]
 impl Callers for Who {
-    async fn view_caller(&self) -> Result<ViewCaller, String> {
+    async fn view_caller(&self, _: &Current) -> Result<ViewCaller, String> {
         self.0.clone()
     }
 }
@@ -252,7 +254,7 @@ async fn rig_of(state: State, locales: Vec<(String, String)>) -> Rig {
         unknown: Mutex::new(false),
     });
     let serving = Arc::new(
-        StateServing::open(store.clone(), Unserved::Refuse)
+        StateServing::open(store.clone(), Unserved::Refuse, common::no_model())
             .await
             .unwrap(),
     );
@@ -524,7 +526,7 @@ fn a_name_is_answered_in_the_language_of_who_asks() {
             "a stream in a language the store does not hold is closed"
         );
         // the store keeps which views were named, so another process answers the same
-        let again = StateServing::open(rig.store.clone(), Unserved::Refuse)
+        let again = StateServing::open(rig.store.clone(), Unserved::Refuse, common::no_model())
             .await
             .unwrap();
         let body = rename("Open");
@@ -893,6 +895,11 @@ fn when_the_state_moved_it_is_read_again_and_the_rule_applied_again() {
         let (status, body) = reply(rig.serving.handle(&rename("Ours"), None, Some(&who)).await);
         assert_eq!(status, 200);
         assert_eq!(body["data"]["updateView"]["name"], "Ours");
+        assert_eq!(
+            rig.serving.models_built(),
+            0,
+            "a write of views is no new model"
+        );
         // the first try found the mark moved, the second landed on top of the other writer's state
         assert_eq!(counted(&rig).0, 2);
         let (mark, _) = read_state(rig.store.as_ref()).await.unwrap();
@@ -1269,6 +1276,7 @@ fn a_read_overtaken_every_time_is_made_with_the_view_writes_held_back() {
                         tokio::time::sleep(Duration::from_millis(100)).await;
                         *late.lock().unwrap() = Some((write.is_finished(), write));
                     }
+                    ReadStage::Taken => {}
                     ReadStage::Looked => panic!("overtaken every time, and yet nothing newer"),
                 }
             })
@@ -1414,7 +1422,7 @@ struct Changing {
 
 #[async_trait]
 impl Callers for Changing {
-    async fn view_caller(&self) -> Result<ViewCaller, String> {
+    async fn view_caller(&self, _: &Current) -> Result<ViewCaller, String> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         let mut answers = self.answers.lock().unwrap();
         if answers.len() > 1 {

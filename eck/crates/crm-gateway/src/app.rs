@@ -106,7 +106,7 @@ pub fn router_full(
     if state
         .native
         .as_ref()
-        .is_some_and(|n| n.state().is_some() || n.identity().is_some())
+        .is_some_and(|n| n.serves_state() || n.identity().is_some())
     {
         router = router.route("/metadata", any(proxy::metadata));
     }

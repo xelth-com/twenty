@@ -2,6 +2,7 @@
 //! workspace model with operation-name lookup.
 
 pub mod api_json;
+pub mod compare;
 pub mod field_type;
 pub mod model;
 pub mod naming;
