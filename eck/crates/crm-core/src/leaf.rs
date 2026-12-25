@@ -158,7 +158,8 @@ pub fn resolve_leaf(
                 display: entry.key.clone(),
                 kind: LeafKind::Uuid,
                 null_equivalent_text: false,
-                nullable: entry.field.is_nullable,
+                // the reference stores a required relation left empty, too
+                nullable: true,
                 options: Vec::new(),
             })
         }

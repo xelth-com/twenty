@@ -398,7 +398,8 @@ pub fn to_sql_from(terms: &[Term], start: usize) -> OrderSql {
         // ahead of the value.
         // The id is never null, so its placement is the database's order.
         let natural = term.direction.ascending() == term.direction.nulls_first() || term.is_id();
-        // `ORDER BY` takes a path or the name of a column, not an expression.
+        // `ORDER BY` takes a path or the name of a column, not an expression. Only a path is read from an index, so a leaf that is never
+        // empty keeps it: a write stores every key and checks NOT NULL, a rule that makes a key needed asks for `NoNulls`.
         let value = if term.via.is_some() || (term.leaf.nullable && !term.is_id()) {
             let column = format!("crm_v{index}");
             extra.push_str(&format!(
@@ -668,6 +669,10 @@ mod tests {
         let s = to_sql(&compile(&object, Some(&order), &CODE_POINT).unwrap());
         assert_eq!(s.extra_columns, "");
         assert_eq!(s.order_by, "data.position ASC, data.id ASC");
+        // a needed relation can be empty all the same
+        let order = json!([{"companyId": "AscNullsFirst"}]);
+        let s = to_sql(&compile(&object, Some(&order), &CODE_POINT).unwrap());
+        assert_eq!(s.extra_columns, column_of("data.companyId", 0));
     }
 
     /// WP-052: only a null moves with `NULLS FIRST / LAST`; an empty text is the lowest text. The reference, on a column
