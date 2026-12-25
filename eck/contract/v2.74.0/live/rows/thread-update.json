@@ -1,0 +1,312 @@
+{
+ "case": "rows/thread-update",
+ "title": "demo names the thread",
+ "streams": [
+  {
+   "stream": "admin",
+   "of": "admin (Admin)",
+   "id": "d1df8eb0-1df2-4773-a5de-229946000e01",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "member",
+   "of": "member (Member)",
+   "id": "cca91574-c9db-45b4-9572-5199809d5b07",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "guest",
+   "of": "guest (Guest)",
+   "id": "4997c7c7-f30c-4c83-9b83-3504a4099487",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "demo",
+   "of": "demo (Object-restricted)",
+   "id": "7de6bb31-cea2-477b-b856-57b7c118b997",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "impersonate",
+   "of": "impersonate (Impersonate-only)",
+   "id": "bd99f6c4-04e6-4cf4-9289-ebbb4bd9e8f5",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "update the inboxThread",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOneInboxThread($idToUpdate: UUID!, $input: InboxThreadUpdateInput!) { updateInboxThread(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "758a3b4c-d102-476c-8c03-568822e614b7",
+     "input": {
+      "title": "eck-live private thread"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T12:36:38.968Z",
+   "answeredAt": "2026-12-25T12:36:39.401Z",
+   "tookMs": 433,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateInboxThread": {
+       "id": "758a3b4c-d102-476c-8c03-568822e614b7"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 37
+ },
+ "frames": [
+  {
+   "frame": "demo#1",
+   "at": "2026-12-25T12:36:46.226Z",
+   "afterSentMs": 7258,
+   "afterAnswerMs": 6825,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "7de6bb31-cea2-477b-b856-57b7c118b997",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "UPDATED",
+         "objectNameSingular": "inboxThread",
+         "recordId": "758a3b4c-d102-476c-8c03-568822e614b7",
+         "userId": "20202020-9e3b-46d4-a556-88b9ddc2b034",
+         "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+         "properties": {
+          "updatedFields": [
+           "title"
+          ],
+          "before": {
+           "id": "758a3b4c-d102-476c-8c03-568822e614b7",
+           "title": "",
+           "conversationType": "STANDARD",
+           "directMessageFirstWorkspaceMemberId": null,
+           "directMessageSecondWorkspaceMemberId": null,
+           "isAssistantParticipant": true,
+           "totalInputTokens": 0,
+           "totalOutputTokens": 0,
+           "contextWindowTokens": null,
+           "conversationSize": 0,
+           "totalInputCredits": "0",
+           "totalOutputCredits": "0",
+           "totalCacheReadTokens": "0",
+           "totalCacheCreationTokens": "0",
+           "activeStreamId": "",
+           "pendingQuestionMessageId": null,
+           "deletedAt": null,
+           "archivedAt": null,
+           "lastActivityAt": "2026-12-25T12:35:58.118Z",
+           "lastMessageText": "",
+           "lastMessageSenderWorkspaceMemberId": null,
+           "writerWorkspaceMemberIds": [],
+           "createdAt": "2026-12-25T12:35:56.848Z",
+           "updatedAt": "2026-12-25T12:35:56.848Z",
+           "channelId": null,
+           "channelArchivedAt": null,
+           "channelSnoozedUntil": null,
+           "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+           "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+           "workspaceMember": {
+            "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": {
+             "firstName": "Tim",
+             "lastName": "Apple"
+            },
+            "avatarUrl": ""
+           },
+           "assignee": {
+            "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": {
+             "firstName": "Tim",
+             "lastName": "Apple"
+            },
+            "avatarUrl": ""
+           },
+           "recordTargets": [],
+           "participants": [
+            {
+             "id": "ee462768-63ef-468c-b042-af4289011e5b",
+             "threadId": "758a3b4c-d102-476c-8c03-568822e614b7"
+            }
+           ],
+           "attachments": []
+          },
+          "after": {
+           "id": "758a3b4c-d102-476c-8c03-568822e614b7",
+           "title": "eck-live private thread",
+           "conversationType": "STANDARD",
+           "directMessageFirstWorkspaceMemberId": null,
+           "directMessageSecondWorkspaceMemberId": null,
+           "isAssistantParticipant": true,
+           "totalInputTokens": 0,
+           "totalOutputTokens": 0,
+           "contextWindowTokens": null,
+           "conversationSize": 0,
+           "totalInputCredits": "0",
+           "totalOutputCredits": "0",
+           "totalCacheReadTokens": "0",
+           "totalCacheCreationTokens": "0",
+           "activeStreamId": "",
+           "pendingQuestionMessageId": null,
+           "deletedAt": null,
+           "archivedAt": null,
+           "lastActivityAt": "2026-12-25T12:35:58.118Z",
+           "lastMessageText": "",
+           "lastMessageSenderWorkspaceMemberId": null,
+           "writerWorkspaceMemberIds": [],
+           "createdAt": "2026-12-25T12:35:56.848Z",
+           "updatedAt": "2026-12-25T12:36:39.144Z",
+           "channelId": null,
+           "channelArchivedAt": null,
+           "channelSnoozedUntil": null,
+           "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+           "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+           "workspaceMember": {
+            "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": {
+             "firstName": "Tim",
+             "lastName": "Apple"
+            },
+            "avatarUrl": ""
+           },
+           "assignee": {
+            "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": {
+             "firstName": "Tim",
+             "lastName": "Apple"
+            },
+            "avatarUrl": ""
+           },
+           "recordTargets": [],
+           "participants": [
+            {
+             "id": "ee462768-63ef-468c-b042-af4289011e5b",
+             "threadId": "758a3b4c-d102-476c-8c03-568822e614b7"
+            }
+           ],
+           "attachments": []
+          },
+          "diff": {
+           "title": {
+            "before": "",
+            "after": "eck-live private thread"
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "every:inboxThread"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "comparedWithARead": {
+  "inboxThread": {
+   "admin": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "refused": 404,
+     "code": "NotFoundException",
+     "message": "Record not found"
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   },
+   "member": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "refused": 404,
+     "code": "NotFoundException",
+     "message": "Record not found"
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   },
+   "guest": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "refused": 403,
+     "code": "PERMISSION_DENIED",
+     "message": "Entity performing the request does not have permission"
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   },
+   "demo": {
+    "frames": 1,
+    "queryIds": [
+     "every:inboxThread"
+    ],
+    "read": {
+     "keys": 34
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": [
+     "title"
+    ]
+   },
+   "impersonate": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "refused": 403,
+     "code": "PERMISSION_DENIED",
+     "message": "Entity performing the request does not have permission"
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   }
+  }
+ },
+ "received": {
+  "admin": [],
+  "member": [],
+  "guest": [],
+  "demo": [
+   "UPDATED inboxThread"
+  ],
+  "impersonate": []
+ },
+ "names": {
+  "20202020-0687-4c41-b707-ed1bfca972a7": "the member of demo",
+  "758a3b4c-d102-476c-8c03-568822e614b7": "the thread"
+ }
+}
