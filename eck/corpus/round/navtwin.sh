@@ -9,8 +9,9 @@
 #   navtwin.sh views <port> <store>         the recorded view cases (view-twin.mjs) and the INDEX series, each over a copy
 #   navtwin.sh viewlive <port> <store> [<view set aside>] [<rate>]   the view live twin, ours against the disposable stack
 #   (BIN: the gateway to take, default the last build of the tree)
+#   navtwin.sh answers <port> <store> [<minutes>]              does every request get an answer: answer-loop.mjs over a copy
 #   navtwin.sh replay <port> <store> <reference port>          native-state-replay.mjs, the state reads alone
-T=${WT_TREE:?}; W=$HOME/eck-build; C=$T/src/eck; O=$T/out; L=$T/logs; S=$T/stores; mkdir -p $O $L $S; umask 077; E=(); NET=host; G=; ID=on
+T=${WT_TREE:?}; W=$HOME/eck-build; C=$T/src/eck; O=$T/out; L=$T/logs; S=$T/stores; mkdir -p $O $L $S; umask 077; set -o pipefail; E=(); NET=host; G=; ID=on; BAD=0
 node_() { sudo -n docker run --rm --init --network $NET --user "$(id -u):$(id -g)" --memory 1g --cpus 1 -e ECK_CONTRACT_VERSION=v2.74.0 "${E[@]}" -v $T/src:/w:ro -v $W/private:/k:ro -v $O:/out -w /w --entrypoint node twentycrm/twenty:v2.74.0 "$@" < /dev/null; }
 up() { # <name> <port> <store>
   local r=$S/run-$1 b=$S/eck-crm-$1 k=$W/private/w-wp075-$1; rm -rf $r; cp -r $S/$3 $r; cp ${BIN:-$T/target/debug/eck-crm} $b
@@ -33,16 +34,17 @@ restate)
   $S/crm-import-$3 --state-only --from http://127.0.0.1:$2 --key-file $W/private/ref-api-key.txt --to $S/$3/store --rate ${5:-85} --release v2.74.0 --eck $C > $L/import-$3.log 2>&1; echo "restate: $?"; tail -5 $L/import-$3.log;;
 ours)
   rm -rf $O/$2; mkdir $O/$2; up $2 $3 $4; E=(-e ECK_PERM_LOCAL=1 -e ECK_REFERENCE=http://127.0.0.1:$3 -e ECK_PERM_HOST=127.0.0.1:$3)
-  for part in ${5//,/ }; do observe --ours --key-file /k/w-wp075-$2.txt --out /out/$2 --part $part --run ${6:-twin} | tail -20; done; down;;
+  for part in ${5//,/ }; do observe --ours --key-file /k/w-wp075-$2.txt --out /out/$2 --part $part --run ${6:-twin} | tail -20 || { echo "FAILED: the part $part on ours"; BAD=1; }; done; down; exit $BAD;;
 live)
   case ,$3, in *,standard,*|*,all,*) echo "not the part standard"; exit 2;; esac
   rm -rf $O/$2; mkdir $O/$2; E=(-e ECK_REFERENCE=http://127.0.0.1:3540 -e ECK_PERM_HOST=localhost:3540 -e ECK_PERM_MAX_PER_MINUTE=1500)
-  for part in ${3//,/ }; do observe --key-file /k/ref-api-key.txt --out /out/$2 --part $part --run ${4:-twin} --per-minute 1500 ${5:+--german $5} | tail -20; done;;
+  for part in ${3//,/ }; do observe --key-file /k/ref-api-key.txt --out /out/$2 --part $part --run ${4:-twin} --per-minute 1500 ${5:+--german $5} | tail -20 || { echo "FAILED: the part $part on the reference"; BAD=1; }; done; exit $BAD;;
 compare) NET=none; node_ eck/corpus/tools/navigation-twin.mjs --reference $2 --ours /out/$3 --report /out/$3.report.json;;
 twin)
   P=gestures,probes,who,identifiers,cascade,more
-  bash $0 live twin-reference $P; bash $0 ours twin-ours $2 $3 $P; bash $0 compare /out/twin-reference twin-ours; echo "live twin: $?"
-  bash $0 ours twin-standard $2 $3 standard; bash $0 compare eck/contract/v2.74.0/navigation-writes twin-standard; echo "the part standard: $?";;
+  bash $0 live twin-reference $P || BAD=1; bash $0 ours twin-ours $2 $3 $P || BAD=1; bash $0 compare /out/twin-reference twin-ours || BAD=1
+  bash $0 ours twin-standard $2 $3 standard || BAD=1; bash $0 compare eck/contract/v2.74.0/navigation-writes twin-standard || BAD=1
+  echo "navigation twin: $BAD"; exit $BAD;;
 views)
   E=(-e ECK_PERM_LOCAL=1 -e ECK_PERM_HOST=127.0.0.1:$2 -e ECK_REFERENCE=http://127.0.0.1:$2)
   up rec $2 $3; node_ eck/corpus/tools/view-twin.mjs --key-file /k/w-wp075-rec.txt --out /out/views-rec; echo "view-twin: $?"; down
@@ -53,5 +55,8 @@ viewlive)
 replay)
   ID=off; up replay $2 $3; E=(-e ECK_REFERENCE=http://127.0.0.1:$4 -e ECK_REFERENCE_HOST=localhost:$4 -e ECK_GATEWAY_URL=http://localhost:$4)
   node_ eck/corpus/tools/native-state-replay.mjs --key-file /k/ref-api-key.txt --gateway 127.0.0.1:$2 --reference 127.0.0.1:$4 --per-minute 30 --startup --time --report /out/replay-report.json; echo "replay: $?"; down;;
-*) sed -n 2,14p $0; exit 2;;
+answers)
+  up answers $2 $3; E=(-e ECK_PERM_LOCAL=1 -e ECK_REFERENCE=http://127.0.0.1:$2 -e ECK_PERM_HOST=127.0.0.1:$2)
+  node_ eck/corpus/tools/answer-loop.mjs --key-file /k/w-wp075-answers.txt --out /out/answer-loop.json --minutes ${4:-20} || BAD=1; down; echo "answers: $BAD"; exit $BAD;;
+*) sed -n 2,15p $0; exit 2;;
 esac

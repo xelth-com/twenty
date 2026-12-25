@@ -53,8 +53,10 @@ export const openStream = async (target, token, locale = 'en') => {
   req.on('error', () => { st.closed = true; });
   req.end(payload);
   st.close = () => req.destroy();
-  for (let i = 0; i < 100 && !st.frames.length; i++) await sleep(100);
-  if (st.status !== 200 || !st.frames.length) throw Object.assign(new Error(`a stream did not open: ${st.status}`), { status: st.status, frames: st.frames.map((f) => f.data) });
+  // long enough to tell a slow answer from one that never comes
+  for (let i = 0; i < 1200 && !st.frames.length && !st.closed; i++) await sleep(100);
+  st.openedAfter = Date.now() - st.opened;
+  if (st.status !== 200 || !st.frames.length) throw Object.assign(new Error(`a stream did not open in ${st.openedAfter} ms: status ${st.status}, ${st.closed ? 'closed' : 'no answer'}`), { status: st.status, frames: st.frames.map((f) => f.data) });
   return st;
 };
 /** The frames after `from` that hold a metadata event about navigation items, each as its list of events. */
