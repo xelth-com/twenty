@@ -555,7 +555,8 @@ const compareRuns = (a, b) => {
   // side by side and the worker writes when it can, so neither order is the reference's word
   const plain = (file) => {
     const { names = {}, streams, frames = [], ...told } = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const text = (s) => s.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, (u) => (names[u] ? `<${names[u]}>` : u.startsWith('20202020-') ? u : '<id>')).replace(/\d{4}-\d\d-\d\d[T ][\d:.]+(Z|\+00(:00)?)/g, '<time>').replace(/<redacted:jwt:\d+ characters>/g, '<jwt>');
+    for (const list of [told.received].flat().flatMap((r) => Object.values(r ?? {}))) if (Array.isArray(list)) list.sort(); if (Array.isArray(told.received)) told.received.sort();
+    const text = (s) => s.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, (u) => (names[u] ? `<${names[u]}>` : u.startsWith('20202020-') ? u : '<id>')).replace(/\d{4}-\d\d-\d\d[T ][\d:.]+(Z|\+00(:00)?)/g, '<time>').replace(/<redacted:jwt:\d+ characters>/g, '<jwt>').replace(/^#\d+ - /, '#n - ');
     const cut = (v) => { if (typeof v === 'string') return text(v); if (Array.isArray(v)) return v.map(cut); if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).filter(([k]) => !TIMES.test(k)).map(([k, x]) => [text(k), k === 'position' ? 'n' : cut(x)]).sort(([x], [y]) => (x < y ? -1 : 1))); return v; };
     const by = new Map(frames.map((f) => [f.frame, f])); const sets = {};
     for (const f of frames) {
