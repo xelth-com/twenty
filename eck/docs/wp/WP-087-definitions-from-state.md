@@ -126,7 +126,7 @@ So the record engine has the new model before any browser hears of it. An unknow
 | | Raises: only `change_model` and `change_access` (WP-077) may write it | Does not raise: any state write may |
 |---|---|---|
 | entities, definitions | `Object`, `Field`, `MorphTail`, `Index`, `IndexField`, `SearchField`, `MinimalObjectMetadata`, `Application`, `ApplicationContentItem`, `TimelineActivityType`, `Workspace` | `PageLayout`, `PageLayoutTab`, `PageLayoutWidget`, `CommandMenuItem`, `ViewFieldGroup` |
-| entities, rights | `Role`, `RoleHidden` (**object permissions have no id and lie inside it**, `Role.objectPermissions`), `FieldPermission`, `RolePermissionFlag`, `PermissionFlag`, the three `RowLevelPermission...` | `Webhook` |
+| entities, rights | `Role` (**object permissions have no id and lie inside it**, `Role.objectPermissions`), `FieldPermission`, `RolePermissionFlag`, `PermissionFlag`, the three `RowLevelPermission...` | `RoleHidden` (what is computed is not in it), `Webhook` |
 | view rows | - | all seven kinds, `navigationMenuItem` included (`viewstate.rs:58-66`) |
 | roots | `objects`, `fields`, `minimalMetadata`, `currentWorkspace`, `findManyApplications`, `getRoles`, `getRole`, `getPermissionFlags`, `timelineActivityTypes` | the `getPageLayout...` roots, `commandMenuItems`, `commandMenuItem`, `navigationMenuItems`, the `getViewFieldGroup...` roots |
 | texts of a locale | yes | - |
