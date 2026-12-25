@@ -96,7 +96,11 @@ export const openBrowser = async ({ port = 9340 } = {}) => {
         const headers = params.response.headers ?? {};
         if (entry) { entry.status = params.response.status; entry.type = String(headers['content-type'] ?? headers['Content-Type'] ?? '').split(';')[0]; }
         if (/event-stream/.test(params.response.mimeType ?? '')) inflight.delete(params.requestId);
-      } else if (method === 'Network.loadingFinished' || method === 'Network.loadingFailed') inflight.delete(params.requestId);
+      } else if (method === 'Network.loadingFinished' || method === 'Network.loadingFailed') {
+        inflight.delete(params.requestId);
+        const entry = netIndex.get(params.requestId);
+        if (entry) entry.ended = Date.now();
+      }
     }
   };
   /** Waits until no API request has been in flight for `quiet` ms. */
@@ -120,6 +124,13 @@ export const openBrowser = async ({ port = 9340 } = {}) => {
       await sleep(100);
     }
     return false;
+  };
+  /** What a page that does not show what it should is waiting for: the state of its document and its requests without an end since `since`. */
+  const standstill = async (since = 0) => {
+    track();
+    const page = await b.evaluate(`(() => { const r = performance.getEntriesByType('resource'); return { ready: document.readyState, path: location.pathname, resources: r.length, slowest: r.map((e) => [Math.round(e.duration), e.name.split('/').pop().slice(0, 60)]).sort((x, y) => y[0] - x[0]).slice(0, 5), mounted: document.querySelector('#root')?.childElementCount ?? null, text: document.body.innerText.slice(0, 120) }; })()`).catch((e) => String(e.message));
+    const waiting = netlog.filter((e) => !e.ended && e.t >= since).map((e) => ({ path: e.path.slice(0, 120), op: e.op, status: e.status, age: Date.now() - e.t }));
+    return { page, waiting: waiting.length, first: waiting.slice(0, 12) };
   };
   const mouse = async (type, x, y, extra = {}) => b.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', ...extra });
   const clickAt = async (x, y) => {
@@ -146,7 +157,7 @@ export const openBrowser = async ({ port = 9340 } = {}) => {
     })()`);
   const textEq = (text) => `(e) => e.children.length <= 3 && (e.innerText || '').trim() === ${JSON.stringify(text)}`;
   const api = {
-    ...b, settle, netlog, track, clickAt, find, inflight: () => { track(); return inflight.size; },
+    ...b, settle, standstill, netlog, track, clickAt, find, inflight: () => { track(); return inflight.size; },
     mouse,
     /** Real click on the element whose text equals `text`; throws if there is none. */
     click: async (text, opts = {}) => {

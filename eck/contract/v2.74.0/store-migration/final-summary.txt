@@ -30,7 +30,7 @@ records: 32 types, 8 differ
     changed keys: properties.after.id (only in A) 2, properties.after.title (only in A) 2, properties.after.dueAt (only in A) 1, properties.after.status (only in A) 1, targetNoteId 1, targetTaskId 1
   record:workflowRun: A 715 B 720 | equal 715 changed 0 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 5
 
-roots: 47 types, 12 differ
+roots: 46 types, 11 differ
   commandMenuItem: A 134 B 134 | equal 125 changed 0 | re-identified 9 (uid 0, content 0, mapped id 9; equal but for id 9, changed 0) | only A 0 only B 0
   commandMenuItems: A 1 B 1 | equal 0 changed 1 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
     changed keys: [] (order only) 1
@@ -43,7 +43,6 @@ roots: 47 types, 12 differ
   getPageLayoutWidgets: A 163 B 163 | equal 154 changed 0 | re-identified 9 (uid 0, content 0, mapped id 9; equal but for id 9, changed 0) | only A 0 only B 0
   getViewFieldGroup: A 40 B 40 | equal 36 changed 0 | re-identified 4 (uid 0, content 0, mapped id 4; equal but for id 4, changed 0) | only A 0 only B 0
   getViewFieldGroups: A 95 B 97 | equal 77 changed 0 | re-identified 11 (uid 0, content 0, mapped id 11; equal but for id 11, changed 0) | only A 7 only B 9
-  navigationMenuItem: A 31 B 31 | equal 22 changed 0 | re-identified 9 (uid 0, content 0, mapped id 9; equal but for id 9, changed 0) | only A 0 only B 0
   objects: A 2 B 2 | equal 1 changed 1 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
     changed keys: edges[].cursor 1
 
@@ -69,9 +68,8 @@ state_entities: 32 types, 18 differ
     changed keys: logoUrl 43
   MinimalObjectMetadata: A 48 B 48 | equal 45 changed 0 | re-identified 3 (uid 3, content 0, mapped id 0; equal but for id 3, changed 0) | only A 0 only B 0
     re-identified, changed keys: id 3
-  NavigationMenuItem: A 31 B 31 | equal 6 changed 16 | re-identified 9 (uid 9, content 0, mapped id 0; equal but for id 0, changed 9) | only A 0 only B 0
-    changed keys: updatedAt 16
-    re-identified, changed keys: createdAt 9, id 9, updatedAt 9
+  MorphTail: A 82 B 82 | equal 79 changed 0 | re-identified 3 (uid 3, content 0, mapped id 0; equal but for id 3, changed 0) | only A 0 only B 0
+    re-identified, changed keys: id 3
   Object: A 48 B 48 | equal 36 changed 9 | re-identified 3 (uid 3, content 0, mapped id 0; equal but for id 0, changed 3) | only A 0 only B 0
     changed keys: updatedAt 6, indexMetadatas.edges[] 3, indexMetadatas.pageInfo.endCursor 3
     re-identified, changed keys: createdAt 3, fields.edges[] 3, fields.pageInfo.endCursor 3, fields.pageInfo.startCursor 3, id 3, indexMetadatas.edges[] 3, indexMetadatas.pageInfo.endCursor 3, indexMetadatas.pageInfo.startCursor 3, updatedAt 3
@@ -93,7 +91,10 @@ state_entities: 32 types, 18 differ
   Workspace: A 1 B 1 | equal 0 changed 1 | re-identified 0 (uid 0, content 0, mapped id 0; equal but for id 0, changed 0) | only A 0 only B 0
     changed keys: updatedAt 1, workspaceUrls.subdomainUrl 1
 
-view_rows: 5 types, 5 differ
+view_rows: 6 types, 6 differ
+  navigationMenuItem: A 31 B 31 | equal 0 changed 22 | re-identified 9 (uid 9, content 0, mapped id 0; equal but for id 0, changed 9) | only A 0 only B 0
+    changed keys: $ord 22, updatedAt 16
+    re-identified, changed keys: $ord 9, createdAt 9, id 9, updatedAt 9
   view: A 97 B 97 | equal 51 changed 28 | re-identified 11 (uid 11, content 0, mapped id 0; equal but for id 0, changed 11) | only A 7 only B 7
     the rows both hold are NOT in the same order
     changed keys: $ord 28, updatedAt 5, createdAt 2, universalIdentifier 2, overrides (only in B) 1, universalOverrides (only in B) 1
@@ -120,12 +121,12 @@ marks:
   crm_auth_mark:current: 2 keys differ
   crm_import_mark:current: 6 keys differ
   crm_meta:store: 2 keys differ
-  crm_state_control:current: 2 keys differ
+  crm_state_control:current: 4 keys differ
   crm_state_mark:current: 6 keys differ
 
 tables (rows A / B), those that differ:
   crm_auth_api_key: Some(1) / Some(0)
   crm_event: Some(47322) / Some(47300)
-  crm_state_entity: Some(4092) / Some(4100)
-  crm_state_event: Some(8875) / Some(6116)
-  crm_state_root: Some(1126) / Some(1128)
+  crm_state_entity: Some(4143) / Some(4151)
+  crm_state_event: Some(8992) / Some(6293)
+  crm_state_root: Some(1095) / Some(1097)

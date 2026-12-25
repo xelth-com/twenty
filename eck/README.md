@@ -16,10 +16,15 @@ named in `UPSTREAM_VERSION`. Everything inside it is ours.
   server, to use our warehouse - an application in Twenty's format, and a
   proposal for remote objects upstream.
 
-**State (2026-11-18):** design and work plan written; the Rust workspace
-exists as an empty skeleton (WP-001); the reference stack - stock Twenty to
-compare against - runs (`stack/`). No behaviour yet. The plan (`.c3/ROADMAP.md`, local) has
-the current status of every package.
+**State (2026-12-25):** follows Twenty v2.74.0, not ready for production. The service
+signs users in, answers the frontend's start, reads and writes records (filters,
+order, cursor pages, group-by, relations) with the permissions of the caller's
+role, serves saved views and the navigation menu, searches, and answers reads
+over `/rest`; each of these is compared with the stock server (`stack/`). Of the
+500 operations the stock frontend can send, 78 are served in full or in part, 105
+are refused under a decision and 317 are still to do: changes of the data model,
+settings and identity, uploads, dashboards, workflows, mail and more. The list is
+`docs/notes/surface.md`. What is not served is refused by name, never guessed.
 
 ## Where to start
 

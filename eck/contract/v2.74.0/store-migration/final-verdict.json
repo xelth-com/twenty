@@ -4,7 +4,7 @@
   "classes": [
     {
       "class": "random: new ids of rows the upgrade made (RANDOM: re-identified by universalIdentifier or content key, equal but for the id)",
-      "count": 1412,
+      "count": 1406,
       "where": [
         "definitions/field",
         "definitions/object",
@@ -16,14 +16,13 @@
         "roots/getPageLayoutWidgets",
         "roots/getViewFieldGroup",
         "roots/getViewFieldGroups",
-        "roots/navigationMenuItem",
         "state_entities/ApplicationContentItem",
         "state_entities/CommandMenuItem",
         "state_entities/Field",
         "state_entities/Index",
         "state_entities/IndexField",
         "state_entities/MinimalObjectMetadata",
-        "state_entities/NavigationMenuItem",
+        "state_entities/MorphTail",
         "state_entities/Object",
         "state_entities/PageLayout",
         "state_entities/PageLayoutTab",
@@ -31,6 +30,7 @@
         "state_entities/PermissionFlag",
         "state_entities/SearchField",
         "state_entities/ViewFieldGroup",
+        "view_rows/navigationMenuItem",
         "view_rows/view",
         "view_rows/viewField",
         "view_rows/viewFilter",
@@ -40,8 +40,9 @@
     },
     {
       "class": "random: ORDER: the place of a view row among the rows (`$ord`)",
-      "count": 709,
+      "count": 740,
       "where": [
+        "view_rows/navigationMenuItem",
         "view_rows/view",
         "view_rows/viewField",
         "view_rows/viewFilter",
@@ -80,11 +81,11 @@
         "state_entities/CommandMenuItem",
         "state_entities/Field",
         "state_entities/Index",
-        "state_entities/NavigationMenuItem",
         "state_entities/Object",
         "state_entities/PageLayoutWidget",
         "state_entities/Skill",
-        "state_entities/Workspace"
+        "state_entities/Workspace",
+        "view_rows/navigationMenuItem"
       ]
     },
     {
@@ -95,7 +96,6 @@
         "state_entities/Field",
         "state_entities/Index",
         "state_entities/IndexField",
-        "state_entities/NavigationMenuItem",
         "state_entities/Object",
         "state_entities/PageLayout",
         "state_entities/PageLayoutTab",
@@ -103,6 +103,7 @@
         "state_entities/PermissionFlag",
         "state_entities/SearchField",
         "state_entities/ViewFieldGroup",
+        "view_rows/navigationMenuItem",
         "view_rows/view",
         "view_rows/viewField",
         "view_rows/viewFilter",
@@ -142,7 +143,7 @@
     },
     {
       "class": "carried (the control lists the same key)",
-      "count": 18,
+      "count": 19,
       "where": [
         "marks/crm_auth_mark:current",
         "marks/crm_import_mark:current",
@@ -204,6 +205,13 @@
       "count": 1,
       "where": [
         "roots/objects"
+      ]
+    },
+    {
+      "class": "random: marks: the tokens, `next_ord` and the field group order of the control record (RANDOM tokens: every collection differs)",
+      "count": 1,
+      "where": [
+        "marks/crm_state_control:current"
       ]
     }
   ],

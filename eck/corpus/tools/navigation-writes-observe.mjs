@@ -651,6 +651,7 @@ const main = async () => {
       baseline = { ...baseline, rows: new Map(JSON.parse(fs.readFileSync(path.join(OUT, 'state/baseline.json'), 'utf8')).rows.map((r) => [r.id, r])) };
     }
     for (const who of USERS) streams[who] = await openStream(TARGET, sess[who].token);
+    console.log(`streams open after ${USERS.map((who) => `${who} ${streams[who].openedAfter}`).join(', ')} ms`);
     for (const [name, part] of Object.entries(parts)) if ((PARTS.includes('all') && !['standard', 'locale'].includes(name)) || PARTS.includes(name)) { const n = cases.length; await part(); console.log(`${name}: ${cases.length - n} cases, ${L.stats.requests} requests so far`); }
     for (const who of USERS) if (streams[who].closed) problems.push(`the stream of ${who} ended during the run`);
     await sweep();

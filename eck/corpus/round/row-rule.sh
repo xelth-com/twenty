@@ -17,9 +17,10 @@ c(){ for v in METADATA SHARE_EVERYTHING; do sudo -n docker run --rm --network ho
 i(){ capture/crm-import-rowrule "$@" --from $ECK_REF_DISPOSABLE --key-file $W/private/ref-api-key.txt --to stores/hung/store --rate 85 --release v2.74.0 --eck $ECK_SRC/eck > $L/rowrule-import$1.log 2>&1 || { echo "import $1 failed"; tail -3 $L/rowrule-import$1.log; exit 1; }; }
 i --viewer-scoped $W/capture/viewer-scope.json; i --state-only; i --identity; echo prepared; exit 0
 fi
+[ -f $O/cases.json ] || { echo "no $O/cases.json: run prepare first"; exit 1; }
 rm -f $L/rowrule.exit $O/ours.json; cp $ECK_TARGET/debug/eck-crm $B; sha256sum $B | cut -d" " -f1 > $O/binary.sha256
 BASE=$ECK_RUN/stores/hung $ECK_BIN/gwup.sh rowrule $ECK_PORT_REPLAY $B & for i in $(seq 1 300); do (exec 3<>/dev/tcp/127.0.0.1/$ECK_PORT_REPLAY) 2>/dev/null && break; sleep 1; done
 LOCAL="-e ECK_PERM_LOCAL=1 -e ECK_PERM_HOST=127.0.0.1:$ECK_PORT_REPLAY" t http://127.0.0.1:$ECK_PORT_REPLAY w-rowrule$ECK_TAG.txt --ask --out /out/ours.json
 [ -f $O/reference.json ] || LOCAL="-e ECK_PERM_HOST=$ECK_REF_DISPOSABLE_HOST" t $ECK_REF_DISPOSABLE ref-api-key.txt --ask --out /out/reference.json
 for p in $(eck_pids eck-crm-rowrule); do kill $p; done; wait
-sudo -n docker run --rm --network none -v $ECK_SRC:/w:ro -v $O:/out:ro -w /w --entrypoint node twentycrm/twenty:v2.74.0 eck/corpus/tools/row-rule-twin.mjs --compare /out/ours.json /out/reference.json > $O/report.txt 2>&1; echo $? > $L/rowrule.exit; tail -1 $O/report.txt
+sudo -n docker run --rm --network none -v $ECK_SRC:/w:ro -v $O:/out:ro -w /w --entrypoint node twentycrm/twenty:v2.74.0 eck/corpus/tools/row-rule-twin.mjs --compare /out/ours.json /out/reference.json > $O/report.txt 2>&1; X=$?; echo $X > $L/rowrule.exit; tail -1 $O/report.txt; exit $X
