@@ -1,0 +1,35 @@
+{
+  "case": "field-records",
+  "caller": "admin (Admin)",
+  "title": "the record API after",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmParcels(first: 5) { edges { node { name remark } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "name": "Full",
+                "remark": null
+              }
+            },
+            {
+              "node": {
+                "name": "Kept",
+                "remark": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

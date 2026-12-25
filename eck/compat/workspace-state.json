@@ -528,6 +528,12 @@
     "billingEntitlements"
    ],
    "evidence": "WP-066: the workspace the signed-in caller belongs to (GetCurrentUser.currentWorkspace). Answered to the key and to a session alike in every part (document 11, section 3: 18 parts, equal); the full selection is over the server's limit of 2000 fields, so it is asked in parts - only those the frontend selects (the six view lists are the stored views). Composed by the gateway (startup.rs), not served as a bare state read: its workspaceUrls and workspaceMembersCount depend on the request and on the records"
+  },
+  {
+   "field": "getViewFilterGroup",
+   "import": true,
+   "serve": true,
+   "evidence": "contract/v2.74.0/view-writes/mutations/M.life.getViewFilterGroup-after-delete.json and effects/E.destroy.after.viewFilterGroups.1.json: a row and the answer for an id that is not there; the list getViewFilterGroups is answered to the key and to a session, equal (table.json)"
   }
  ],
  "forms": [
@@ -606,6 +612,12 @@
    "field": "getViewFilter",
    "arg": "id",
    "entity": "ViewFilter",
+   "evidence": "corpus/tools/non-record-state.mjs, table IDS: the ids the recorded runs used, here every entity of the type the list answers hold"
+  },
+  {
+   "field": "getViewFilterGroup",
+   "arg": "id",
+   "entity": "ViewFilterGroup",
    "evidence": "corpus/tools/non-record-state.mjs, table IDS: the ids the recorded runs used, here every entity of the type the list answers hold"
   },
   {

@@ -1,0 +1,28 @@
+{
+  "case": "deactivated-records",
+  "caller": "admin (Admin)",
+  "title": "the record API without it",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmParcels(first: 5) { edges { node { haulierId } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "haulierId": "6e0163a2-b3d3-4d61-8676-fc8dbe8ed7b3"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

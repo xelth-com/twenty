@@ -1,0 +1,489 @@
+{
+  "case": "which",
+  "caller": "admin (Admin)",
+  "title": "the fields of the object and the application of each",
+  "names": {
+    "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f": "company",
+    "fc420c56-55ae-44e4-82de-3a784f08d674": "company.accountOwner",
+    "ed3e4ba2-01af-40f5-b549-a74a007b53f7": "company.timelineActivities",
+    "e57c0ce0-08e3-466e-a056-9b9739d69568": "company.id",
+    "d9d81d89-7b95-470a-961e-753bfc9c7bd4": "company.attachments",
+    "d3fdc671-7e33-4434-b7da-fc7922245831": "company.searchVector",
+    "d21af17c-3ba3-4892-8cc3-3cdcbd36048d": "company.name",
+    "c8fc4395-7bb9-4e1e-affd-6a6d7747379d": "company.address",
+    "c3782ff8-46c9-4447-b0b4-352bda1e4d39": "company.eckprobesmorphcompany",
+    "aeac03e2-a052-47cb-8d5c-5345672a1779": "company.deletedAt",
+    "a12c3c58-a185-4d6b-bf5a-8669fc115a6c": "company.messageThreadTargets",
+    "a0474805-365e-4695-9eb4-1561a89493da": "company.linkedinLink",
+    "89aa178d-3d35-444f-a8e9-3a26d593eafe": "company.updatedAt",
+    "879118a7-fdc9-4e0f-b777-54eebbdb6bf7": "company.people",
+    "80eb2e92-79e3-4e42-837e-af1672078bcc": "company.taskTargets",
+    "7ed4c697-4f7f-4e16-b493-df47235e8280": "company.introVideo",
+    "7d160795-c118-488e-aa94-dcba8bdb54d2": "company.annualRevenue",
+    "6f61ab08-82d5-4af8-8d66-dc302d50b5b0": "company.caredForPets",
+    "6780d04d-f329-40fc-a772-127aafe595e9": "company.previousEmployees",
+    "62685479-f1b6-49c9-90f3-133c23ab0591": "company.tagline",
+    "5a2d554d-720a-4005-9ec9-742781161de3": "company.createdBy",
+    "5558cc5a-6b84-48bf-a51e-c708d58e9b8c": "company.updatedBy",
+    "4d1641b7-0b9e-4f1c-90a9-830ab9dbc517": "company.eckprobes",
+    "4b427515-fdc6-42b6-b141-859c76ef6b03": "company.inboxThreadTargets",
+    "33f82852-677b-4f8d-97e7-76fe4c2c8272": "company.opportunities",
+    "2c0f4c88-bfb3-410f-82ab-22471feae267": "company.position",
+    "1d81961f-a8b1-41bb-b587-7a4b7cb70aa3": "company.domainName",
+    "0d42fe2c-9d0a-49ae-925a-a375263eccb7": "company.workPolicy",
+    "0b8bff54-3fa3-48d2-b5b9-bf768514c2ae": "company.createdAt",
+    "0879a28d-b046-46fa-899a-efcaa49e6d33": "company.visaSponsorship",
+    "0682976b-737a-485c-b3b9-6551638ed6c1": "company.devices",
+    "05721469-2b36-4f63-babc-a4e418d86e57": "company.noteTargets",
+    "01a29e1b-f4e7-71f8-afa1-bb323f64d1c3": "company.callTargets",
+    "007dcb66-e760-4deb-8fd7-40cd18bf4b54": "company.calendarEventTargets"
+  },
+  "request": {
+    "route": "/metadata",
+    "query": "query F($a: UUID!) { fields(paging: { first: 200 }, filter: { objectMetadataId: { eq: $a } }) { edges { node { id name label icon type applicationId universalIdentifier isSystem isActive } } } }",
+    "variables": {
+      "a": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "fields": {
+          "edges": [
+            {
+              "node": {
+                "id": "fc420c56-55ae-44e4-82de-3a784f08d674",
+                "name": "accountOwner",
+                "label": "Account Owner",
+                "icon": "IconUserCircle",
+                "type": "RELATION",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "20202020-95b8-4e10-9881-edb5d4765f9d",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "ed3e4ba2-01af-40f5-b549-a74a007b53f7",
+                "name": "timelineActivities",
+                "label": "Timeline Activities",
+                "icon": "IconTimelineEvent",
+                "type": "RELATION",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "28ec0f8f-ad23-5317-b2d9-1a487bcefee2",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+                "name": "id",
+                "label": "ID",
+                "icon": "Icon123",
+                "type": "UUID",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "ca0547a7-a55a-51f7-b5d7-f3a03e266c39",
+                "isSystem": true,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "d9d81d89-7b95-470a-961e-753bfc9c7bd4",
+                "name": "attachments",
+                "label": "Attachments",
+                "icon": "IconPaperclip",
+                "type": "RELATION",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "a4399ae3-fe89-59fe-a282-aec77d4e63a8",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "d3fdc671-7e33-4434-b7da-fc7922245831",
+                "name": "searchVector",
+                "label": "Search vector",
+                "icon": "IconUser",
+                "type": "TS_VECTOR",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "d043190d-3335-5463-b98d-eecbf7b41c65",
+                "isSystem": true,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+                "name": "name",
+                "label": "Name",
+                "icon": "IconBuildingSkyscraper",
+                "type": "TEXT",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "20202020-4d99-4e2e-a84c-4a27837b1ece",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "c8fc4395-7bb9-4e1e-affd-6a6d7747379d",
+                "name": "address",
+                "label": "Address",
+                "icon": "IconMap",
+                "type": "ADDRESS",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "20202020-c5ce-4adc-b7b6-9c0979fc55e7",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "c3782ff8-46c9-4447-b0b4-352bda1e4d39",
+                "name": "eckprobesmorphcompany",
+                "label": "eckProbesMorphCompany",
+                "icon": "IconFlask",
+                "type": "RELATION",
+                "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                "universalIdentifier": "5a8c5c19-6d2b-4030-848a-accd75addbee",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "aeac03e2-a052-47cb-8d5c-5345672a1779",
+                "name": "deletedAt",
+                "label": "Deleted at",
+                "icon": "IconCalendarMinus",
+                "type": "DATE_TIME",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "790e467a-a3fa-545f-bfd2-8b91c3d84480",
+                "isSystem": true,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "a12c3c58-a185-4d6b-bf5a-8669fc115a6c",
+                "name": "messageThreadTargets",
+                "label": "Emails",
+                "icon": "IconMail",
+                "type": "RELATION",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "8b050eda-2dd8-5dd8-ac51-791b2304b789",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "a0474805-365e-4695-9eb4-1561a89493da",
+                "name": "linkedinLink",
+                "label": "Linkedin",
+                "icon": "IconBrandLinkedin",
+                "type": "LINKS",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "20202020-ebeb-4beb-b9ad-6848036fb451",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "89aa178d-3d35-444f-a8e9-3a26d593eafe",
+                "name": "updatedAt",
+                "label": "Last update",
+                "icon": "IconCalendarClock",
+                "type": "DATE_TIME",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "a1add354-649b-5ab6-9fc4-a5ab112110ac",
+                "isSystem": true,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "879118a7-fdc9-4e0f-b777-54eebbdb6bf7",
+                "name": "people",
+                "label": "People",
+                "icon": "IconUsers",
+                "type": "RELATION",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "20202020-3213-4ddf-9494-6422bcff8d7c",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "80eb2e92-79e3-4e42-837e-af1672078bcc",
+                "name": "taskTargets",
+                "label": "Tasks",
+                "icon": "IconCheckbox",
+                "type": "RELATION",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "9d7b0087-7037-55dc-bb59-456064455694",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "7ed4c697-4f7f-4e16-b493-df47235e8280",
+                "name": "introVideo",
+                "label": "Intro Video",
+                "icon": "IconVideo",
+                "type": "LINKS",
+                "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                "universalIdentifier": "0cd61d34-0444-46df-aead-a433c07e82c2",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "7d160795-c118-488e-aa94-dcba8bdb54d2",
+                "name": "annualRevenue",
+                "label": "Annual Revenue",
+                "icon": "IconMoneybag",
+                "type": "CURRENCY",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "60f533b7-2166-4071-a767-ceb0286822fd",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "6f61ab08-82d5-4af8-8d66-dc302d50b5b0",
+                "name": "caredForPets",
+                "label": "Cared For Pets",
+                "icon": "IconPaw",
+                "type": "RELATION",
+                "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                "universalIdentifier": "299740b4-7d74-4bde-9d22-e9b4da43ce95",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "6780d04d-f329-40fc-a772-127aafe595e9",
+                "name": "previousEmployees",
+                "label": "Previous Employees",
+                "icon": "IconUser",
+                "type": "RELATION",
+                "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                "universalIdentifier": "92c14b3c-285c-481c-9479-350b88199158",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "62685479-f1b6-49c9-90f3-133c23ab0591",
+                "name": "tagline",
+                "label": "Tagline",
+                "icon": "IconAdCircle",
+                "type": "TEXT",
+                "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                "universalIdentifier": "10527fbb-dba9-470a-9934-a40236d3fb63",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "5a2d554d-720a-4005-9ec9-742781161de3",
+                "name": "createdBy",
+                "label": "Created by",
+                "icon": "IconCreativeCommonsSa",
+                "type": "ACTOR",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "6046f5a2-f52b-5c41-95b3-134d95b2cc99",
+                "isSystem": true,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "5558cc5a-6b84-48bf-a51e-c708d58e9b8c",
+                "name": "updatedBy",
+                "label": "Updated by",
+                "icon": "IconUserCircle",
+                "type": "ACTOR",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "17127ec7-3667-5615-85fa-428dc34768c6",
+                "isSystem": true,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "4d1641b7-0b9e-4f1c-90a9-830ab9dbc517",
+                "name": "eckprobes",
+                "label": "eckProbes",
+                "icon": "IconFlask",
+                "type": "RELATION",
+                "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                "universalIdentifier": "ca6a8211-0abd-492f-be30-3ab76ef5079f",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "4b427515-fdc6-42b6-b141-859c76ef6b03",
+                "name": "inboxThreadTargets",
+                "label": "Chats",
+                "icon": "IconMessage",
+                "type": "RELATION",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "cfd6b104-69a2-5048-8e4d-e9fd52a1adc1",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "33f82852-677b-4f8d-97e7-76fe4c2c8272",
+                "name": "opportunities",
+                "label": "Opportunities",
+                "icon": "IconTargetArrow",
+                "type": "RELATION",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "20202020-add3-4658-8e23-d70dccb6d0ec",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "2c0f4c88-bfb3-410f-82ab-22471feae267",
+                "name": "position",
+                "label": "Position",
+                "icon": "IconHierarchy2",
+                "type": "POSITION",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "a6c6ffb5-1a46-5f3d-b0e3-14c071e3a972",
+                "isSystem": true,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "1d81961f-a8b1-41bb-b587-7a4b7cb70aa3",
+                "name": "domainName",
+                "label": "Domain Name",
+                "icon": "IconLink",
+                "type": "LINKS",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "20202020-0c28-43d8-8ba5-3659924d3489",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "0d42fe2c-9d0a-49ae-925a-a375263eccb7",
+                "name": "workPolicy",
+                "label": "Work Policy",
+                "icon": "IconHome",
+                "type": "MULTI_SELECT",
+                "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                "universalIdentifier": "6bc0aa18-5c60-4d64-9de7-f52fb6258433",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "0b8bff54-3fa3-48d2-b5b9-bf768514c2ae",
+                "name": "createdAt",
+                "label": "Creation date",
+                "icon": "IconCalendar",
+                "type": "DATE_TIME",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "d206d586-fd61-56e1-80a8-9993beb7be0b",
+                "isSystem": true,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "0879a28d-b046-46fa-899a-efcaa49e6d33",
+                "name": "visaSponsorship",
+                "label": "Visa Sponsorship",
+                "icon": "IconBrandVisa",
+                "type": "BOOLEAN",
+                "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                "universalIdentifier": "15bd482f-d9d1-4091-a19f-50500cb5b7b8",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "0682976b-737a-485c-b3b9-6551638ed6c1",
+                "name": "devices",
+                "label": "Devices",
+                "icon": "IconDevices",
+                "type": "RELATION",
+                "applicationId": "5402fb40-f5fa-467b-af0e-5e26c82e64cc",
+                "universalIdentifier": "c857f0f9-bd57-49ba-b0fa-564de1fae3af",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "05721469-2b36-4f63-babc-a4e418d86e57",
+                "name": "noteTargets",
+                "label": "Notes",
+                "icon": "IconNotes",
+                "type": "RELATION",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "0b28db77-8099-5ce3-a11f-86a5778d7740",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "01a29e1b-f4e7-71f8-afa1-bb323f64d1c3",
+                "name": "callTargets",
+                "label": "Calls",
+                "icon": "IconPhone",
+                "type": "RELATION",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "0df84152-c20d-50e0-af0c-bc4cf14993e0",
+                "isSystem": false,
+                "isActive": true
+              }
+            },
+            {
+              "node": {
+                "id": "007dcb66-e760-4deb-8fd7-40cd18bf4b54",
+                "name": "calendarEventTargets",
+                "label": "Calendar events",
+                "icon": "IconCalendar",
+                "type": "RELATION",
+                "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+                "universalIdentifier": "f818ef0c-b67b-5dc7-b8e1-427902787503",
+                "isSystem": false,
+                "isActive": true
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "case": "needed-without-default",
+  "caller": "admin (Admin)",
+  "title": "a number that must be there, without a default, on an object with records",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption",
+      "fieldPermission",
+      "objectMetadata",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "rowLevelPermissionPredicate",
+      "searchFieldMetadata",
+      "view",
+      "viewField",
+      "viewFieldGroup",
+      "viewFilter",
+      "viewSort"
+    ],
+    "events": [],
+    "lastEventHashIsTheHash": {}
+  },
+  "names": {
+    "01a2ab32-eff4-718c-b19e-7709fc00a0ba": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 17081,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconNumbers",
+          "label": "Bare number",
+          "name": "bareNumber",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab32-eff4-718c-b19e-7709fc00a0ba",
+          "type": "NUMBER",
+          "settings": {
+            "decimals": 0,
+            "type": "number"
+          },
+          "isUnique": false,
+          "isNullable": false
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'create' for 'fieldMetadata' (universalIdentifier: 6e63878f-21e5-4821-ab9a-077934f5c630) failed: [workspaceSchema] column \"bareNumber\" of relation \"_eckDmParcel\" contains null values (pg code: 23502)",
+          "extensions": {
+            "code": "APPLICATION_INSTALLATION_FAILED",
+            "action": {
+              "type": "create",
+              "metadataName": "fieldMetadata",
+              "flatEntities": [
+                {
+                  "description": null,
+                  "icon": "IconNumbers",
+                  "isActive": true,
+                  "isLabelSyncedWithName": true,
+                  "isNullable": false,
+                  "isSystem": false,
+                  "isSystemSideEffect": false,
+                  "isUnique": false,
+                  "isSearchable": false,
+                  "isAuditLogged": true,
+                  "label": "Bare number",
+                  "name": "bareNumber",
+                  "overrides": null,
+                  "type": "NUMBER",
+                  "universalIdentifier": "6e63878f-21e5-4821-ab9a-077934f5c630",
+                  "options": null,
+                  "defaultValue": null,
+                  "createdAt": "2026-12-25T03:22:27.387Z",
+                  "updatedAt": "2026-12-25T03:22:27.387Z",
+                  "isUIEditable": true,
+                  "disabledFieldPermissionActions": null,
+                  "morphId": null,
+                  "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                  "objectMetadataUniversalIdentifier": "782fc47c-eac9-4aba-a7c6-3d816a369610",
+                  "relationTargetObjectMetadataUniversalIdentifier": null,
+                  "relationTargetFieldMetadataUniversalIdentifier": null,
+                  "universalSettings": {
+                    "decimals": 0,
+                    "type": "number"
+                  },
+                  "formula": null
+                }
+              ],
+              "createdEntityIdByUniversalIdentifier": {
+                "6e63878f-21e5-4821-ab9a-077934f5c630": "01a2ab38-ac9d-716e-ad5b-f1f6d43f96c8"
+              }
+            },
+            "errors": {
+              "workspaceSchema": {
+                "message": "column \"bareNumber\" of relation \"_eckDmParcel\" contains null values",
+                "code": "23502"
+              }
+            },
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

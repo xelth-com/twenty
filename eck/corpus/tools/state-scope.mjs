@@ -57,6 +57,17 @@ for (const c of COMPOSED) {
   roots.push({ field: c.field, import: true, serve: true, composed: true, parts: c.parts, evidence: c.evidence });
 }
 
+// A root the table's runs could not ask (the workspace they read held no such row), with the recording that shows its answer.
+const RECORDED_ELSEWHERE = [{
+  field: 'getViewFilterGroup',
+  evidence: `contract/${CONTRACT_VERSION}/view-writes/mutations/M.life.getViewFilterGroup-after-delete.json and effects/E.destroy.after.viewFilterGroups.1.json: a row and the answer for an id that is not there; the list getViewFilterGroups is answered to the key and to a session, equal (table.json)`,
+}];
+for (const r of RECORDED_ELSEWHERE) {
+  const row = table.rows.find((x) => x.field === r.field);
+  if (row?.answered_to !== 'not run') throw new Error(`${r.field}: the table says ${row?.answered_to}, so its own row decides`);
+  roots.push({ field: r.field, import: true, serve: true, evidence: r.evidence });
+}
+
 const ID = 'corpus/tools/non-record-state.mjs, table IDS: the ids the recorded runs used, here every entity of the type the list answers hold';
 const ids = [
   ['getPageLayout', 'id', 'PageLayout'],
@@ -70,6 +81,7 @@ const ids = [
   ['getViewFieldGroups', 'viewId', 'View'],
   ['getViewFieldGroup', 'id', 'ViewFieldGroup'],
   ['getViewFilter', 'id', 'ViewFilter'],
+  ['getViewFilterGroup', 'id', 'ViewFilterGroup'],
   ['getViewGroup', 'id', 'ViewGroup'],
   ['getViewSort', 'id', 'ViewSort'],
   ['getRole', 'id', 'Role'],

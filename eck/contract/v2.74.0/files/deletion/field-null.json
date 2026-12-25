@@ -1,0 +1,153 @@
+{
+  "case": "deletion/field-null",
+  "title": "null is written",
+  "steps": [
+    {
+      "step": "write",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "UpdateOneEckProbe",
+          "query": "mutation UpdateOneEckProbe($idToUpdate: UUID!, $input: EckProbeUpdateInput!) { updateEckProbe(id: $idToUpdate, data: $input) { id name deletedAt fFiles { fileId label extension url } } }",
+          "variables": {
+            "idToUpdate": "dff43012-0a3a-4335-9c6f-1c79271dcf40",
+            "input": {
+              "fFiles": null
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updateEckProbe": {
+              "id": "dff43012-0a3a-4335-9c6f-1c79271dcf40",
+              "name": "eck-files three files",
+              "deletedAt": null,
+              "fFiles": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "a file",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/cf8d3460-4aff-4adc-b1a5-8db24a4c2a31?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "text/plain",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1111,
+          "sha256": "84bb858acacfdb7c23d73526c2d8148ea0dfad4e85ec8e88b3cb76c473bd81bc"
+        }
+      }
+    },
+    {
+      "step": "read",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOneEckProbe",
+          "query": "query FindOneEckProbe($objectRecordId: UUID!) { eckProbe(filter: {id: {eq: $objectRecordId}}) { id name deletedAt fFiles { fileId label extension url } } }",
+          "variables": {
+            "objectRecordId": "dff43012-0a3a-4335-9c6f-1c79271dcf40"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "eckProbe": {
+              "id": "dff43012-0a3a-4335-9c6f-1c79271dcf40",
+              "name": "eck-files three files",
+              "deletedAt": null,
+              "fFiles": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "eckProbe": {
+        "before": [
+          {
+            "fFiles": [
+              {
+                "label": "a.txt",
+                "fileId": "cf8d3460-4aff-4adc-b1a5-8db24a4c2a31",
+                "extension": ".txt"
+              },
+              {
+                "label": "a.txt",
+                "fileId": "35460b9e-dbf7-479f-b25b-86fb719c41e6",
+                "extension": ".txt"
+              }
+            ],
+            "isDeleted": false
+          }
+        ],
+        "after": [
+          {
+            "fFiles": null,
+            "isDeleted": false
+          }
+        ]
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 14
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "cf8d3460-4aff-4adc-b1a5-8db24a4c2a31",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "cf8d3460-4aff-4adc-b1a5-8db24a4c2a31": "the file f2",
+    "35460b9e-dbf7-479f-b25b-86fb719c41e6": "the file f3",
+    "dff43012-0a3a-4335-9c6f-1c79271dcf40": "the eckProbe \"three files\""
+  }
+}

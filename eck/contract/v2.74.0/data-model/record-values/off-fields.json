@@ -1,0 +1,41 @@
+{
+  "case": "off-fields",
+  "caller": "admin (Admin)",
+  "title": "the paged list of fields with the deactivated one",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {
+    "01a2abe6-f2ec-70c1-bb40-333b207da851": "eckDmPacket",
+    "01a2abe7-af4e-727a-b2df-9b2c06adeed0": "eckDmPacket.notice"
+  },
+  "request": {
+    "route": "/metadata",
+    "query": "query F($a: UUID!) { fields(paging: { first: 200 }, filter: { objectMetadataId: { eq: $a } }) { edges { node { id name type label isActive settings } } } }",
+    "variables": {
+      "a": "01a2abe6-f2ec-70c1-bb40-333b207da851"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "fields": {
+          "edges": [
+            {
+              "node": {
+                "id": "01a2abe7-af4e-727a-b2df-9b2c06adeed0",
+                "name": "notice",
+                "type": "TEXT",
+                "label": "Notice",
+                "isActive": false,
+                "settings": {
+                  "displayedMaxRows": 0
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

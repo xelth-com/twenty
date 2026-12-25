@@ -1,0 +1,31 @@
+{
+  "case": "query-before",
+  "caller": "admin (Admin)",
+  "title": "the records of an object that does not exist yet",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query P { eckDmParcels(first: 10) { edges { node { id name position createdAt updatedAt deletedAt createdBy { source workspaceMemberId name } updatedBy { source workspaceMemberId name } searchVector } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Cannot query field \"eckDmParcels\" on type \"Query\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 11
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ]
+    }
+  }
+}

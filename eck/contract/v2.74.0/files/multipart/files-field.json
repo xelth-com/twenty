@@ -1,0 +1,194 @@
+{
+  "case": "multipart/files-field",
+  "title": "The deprecated mutation for a files field, by an admin and by the API key",
+  "steps": [
+    {
+      "step": "text",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "headers": {
+          "content-type": "multipart/form-data; boundary=eckfilesboundary",
+          "origin": "http://localhost:3700",
+          "accept": "application/json"
+        },
+        "body": {
+          "parts": [
+            "operations",
+            "map",
+            "0; filename=old.txt; text/plain; 52 bytes"
+          ],
+          "operations": {
+            "query": "mutation ($file: Upload!, $fieldMetadataUniversalIdentifier: String!) { uploadFilesFieldFileByUniversalIdentifier(file: $file, fieldMetadataUniversalIdentifier: $fieldMetadataUniversalIdentifier) { id path size createdAt url } }",
+            "variables": {
+              "fieldMetadataUniversalIdentifier": "a52aefd2-a712-4361-9779-1f236c5b5bea",
+              "file": null
+            }
+          },
+          "map": {
+            "0": [
+              "variables.file"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "http://localhost:3700",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "783"
+        },
+        "body": {
+          "data": {
+            "uploadFilesFieldFileByUniversalIdentifier": {
+              "id": "212228d4-ec7e-4eda-9965-92e00eff7207",
+              "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/212228d4-ec7e-4eda-9965-92e00eff7207.txt",
+              "size": 52,
+              "createdAt": "2026-12-25T07:55:54.352Z",
+              "url": "http://localhost:3700/file/files-field/212228d4-ec7e-4eda-9965-92e00eff7207?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "text by the key",
+      "as": "key (the API key)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "headers": {
+          "content-type": "multipart/form-data; boundary=eckfilesboundary",
+          "origin": "http://localhost:3700",
+          "accept": "application/json"
+        },
+        "body": {
+          "parts": [
+            "operations",
+            "map",
+            "0; filename=old key.txt; text/plain; 52 bytes"
+          ],
+          "operations": {
+            "query": "mutation ($file: Upload!, $fieldMetadataUniversalIdentifier: String!) { uploadFilesFieldFileByUniversalIdentifier(file: $file, fieldMetadataUniversalIdentifier: $fieldMetadataUniversalIdentifier) { id path size createdAt url } }",
+            "variables": {
+              "fieldMetadataUniversalIdentifier": "a52aefd2-a712-4361-9779-1f236c5b5bea",
+              "file": null
+            }
+          },
+          "map": {
+            "0": [
+              "variables.file"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "http://localhost:3700",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "783"
+        },
+        "body": {
+          "data": {
+            "uploadFilesFieldFileByUniversalIdentifier": {
+              "id": "1d989897-1f93-496a-8fd3-31a8a8ae6ef9",
+              "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/1d989897-1f93-496a-8fd3-31a8a8ae6ef9.txt",
+              "size": 52,
+              "createdAt": "2026-12-25T07:55:54.694Z",
+              "url": "http://localhost:3700/file/files-field/1d989897-1f93-496a-8fd3-31a8a8ae6ef9?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "212228d4-ec7e-4eda-9965-92e00eff7207",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/212228d4-ec7e-4eda-9965-92e00eff7207.txt",
+          "size": 52,
+          "mimeType": "text/plain",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": "30b42f48f7e793d863f37aab742f8e6bdad580d6cda1449e76238e8cd3dd2dcd",
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "1d989897-1f93-496a-8fd3-31a8a8ae6ef9",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/1d989897-1f93-496a-8fd3-31a8a8ae6ef9.txt",
+          "size": 52,
+          "mimeType": "text/plain",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": "eab602b17f4cc90dc576418b5927d9b954fbde1e4033965b04e69513cace8aaf",
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/212228d4-ec7e-4eda-9965-92e00eff7207.txt (52 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/1d989897-1f93-496a-8fd3-31a8a8ae6ef9.txt (52 bytes)"
+      ],
+      "removed": []
+    }
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "212228d4-ec7e-4eda-9965-92e00eff7207",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "1d989897-1f93-496a-8fd3-31a8a8ae6ef9",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "a52aefd2-a712-4361-9779-1f236c5b5bea": "the universal identifier of the field eckProbe.fFiles",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "212228d4-ec7e-4eda-9965-92e00eff7207": "the file text",
+    "1d989897-1f93-496a-8fd3-31a8a8ae6ef9": "the file text by the key"
+  }
+}

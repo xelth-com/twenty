@@ -1,0 +1,384 @@
+{
+  "case": "attachment/other-kinds",
+  "title": "A text and a PDF-like file the same way",
+  "steps": [
+    {
+      "step": "eck-notes.txt: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "eck-notes.txt",
+            "size": 1031,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "5e631a03-a654-449f-9ee2-6a215db5ed3b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "2beb98f4-efa5-4583-a5c2-518d217ad7ac",
+              "uploadUrl": "http://localhost:3700/file-upload/2beb98f4-efa5-4583-a5c2-518d217ad7ac?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:00:08.295Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "eck-notes.txt: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/2beb98f4-efa5-4583-a5c2-518d217ad7ac?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1031,
+          "sha256": "b98657e662d03903e85c98e1d249eac91e2828d4bd9d99df8b70a2904fa8d8c4"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "eck-notes.txt: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "2beb98f4-efa5-4583-a5c2-518d217ad7ac"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "2beb98f4-efa5-4583-a5c2-518d217ad7ac",
+              "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/2beb98f4-efa5-4583-a5c2-518d217ad7ac.txt",
+              "size": 1031,
+              "createdAt": "2026-12-25T07:45:08.250Z",
+              "url": "http://localhost:3700/file/files-field/2beb98f4-efa5-4583-a5c2-518d217ad7ac?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "attachment eck-notes.txt",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneAttachment",
+          "query": "mutation CreateOneAttachment($input: AttachmentCreateInput!) { createAttachment(data: $input) { id name fileCategory file { fileId label extension url } fullPath deletedAt targetPersonId } }",
+          "variables": {
+            "input": {
+              "name": "eck-files eck-notes.txt",
+              "targetPersonId": "c202014f-5e4b-4641-aecf-d8f58855014b",
+              "file": [
+                {
+                  "fileId": "2beb98f4-efa5-4583-a5c2-518d217ad7ac",
+                  "label": "eck-notes.txt"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createAttachment": {
+              "id": "b0ac4377-81eb-4ef9-8a1e-76f2fa74c35f",
+              "name": "eck-files eck-notes.txt",
+              "fileCategory": "OTHER",
+              "file": [
+                {
+                  "label": "eck-notes.txt",
+                  "fileId": "2beb98f4-efa5-4583-a5c2-518d217ad7ac",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/2beb98f4-efa5-4583-a5c2-518d217ad7ac?token=<redacted:jwt:444 characters>"
+                }
+              ],
+              "fullPath": "",
+              "deletedAt": null,
+              "targetPersonId": "c202014f-5e4b-4641-aecf-d8f58855014b"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "eck-paper.pdf: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "eck-paper.pdf",
+            "size": 156,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "5e631a03-a654-449f-9ee2-6a215db5ed3b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "4da38c72-5b30-46b2-8922-3bb4487cff4a",
+              "uploadUrl": "http://localhost:3700/file-upload/4da38c72-5b30-46b2-8922-3bb4487cff4a?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:00:09.334Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "eck-paper.pdf: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/4da38c72-5b30-46b2-8922-3bb4487cff4a?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 156,
+          "sha256": "9ed965de6c0869517dd69d731a96e860158523375a0ed45c7794d1f3c19ad314",
+          "text": "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\n% generated 1\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "eck-paper.pdf: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "4da38c72-5b30-46b2-8922-3bb4487cff4a"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "4da38c72-5b30-46b2-8922-3bb4487cff4a",
+              "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/4da38c72-5b30-46b2-8922-3bb4487cff4a.pdf",
+              "size": 156,
+              "createdAt": "2026-12-25T07:45:09.289Z",
+              "url": "http://localhost:3700/file/files-field/4da38c72-5b30-46b2-8922-3bb4487cff4a?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "attachment eck-paper.pdf",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneAttachment",
+          "query": "mutation CreateOneAttachment($input: AttachmentCreateInput!) { createAttachment(data: $input) { id name fileCategory file { fileId label extension url } fullPath deletedAt targetPersonId } }",
+          "variables": {
+            "input": {
+              "name": "eck-files eck-paper.pdf",
+              "targetPersonId": "c202014f-5e4b-4641-aecf-d8f58855014b",
+              "file": [
+                {
+                  "fileId": "4da38c72-5b30-46b2-8922-3bb4487cff4a",
+                  "label": "eck-paper.pdf"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createAttachment": {
+              "id": "6d29a88d-dd84-4765-b973-211844331518",
+              "name": "eck-files eck-paper.pdf",
+              "fileCategory": "OTHER",
+              "file": [
+                {
+                  "label": "eck-paper.pdf",
+                  "fileId": "4da38c72-5b30-46b2-8922-3bb4487cff4a",
+                  "extension": ".pdf",
+                  "url": "http://localhost:3700/file/files-field/4da38c72-5b30-46b2-8922-3bb4487cff4a?token=<redacted:jwt:444 characters>"
+                }
+              ],
+              "fullPath": "",
+              "deletedAt": null,
+              "targetPersonId": "c202014f-5e4b-4641-aecf-d8f58855014b"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "4da38c72-5b30-46b2-8922-3bb4487cff4a",
+          "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/4da38c72-5b30-46b2-8922-3bb4487cff4a.pdf",
+          "size": 156,
+          "mimeType": "application/pdf",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": false
+          },
+          "isStaticAsset": false,
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "2beb98f4-efa5-4583-a5c2-518d217ad7ac",
+          "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/2beb98f4-efa5-4583-a5c2-518d217ad7ac.txt",
+          "size": 1031,
+          "mimeType": "text/plain",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": false
+          },
+          "isStaticAsset": false,
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/20202020-15db-460e-8166-c7b5d87ad4be/2beb98f4-efa5-4583-a5c2-518d217ad7ac.txt (1031 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/20202020-15db-460e-8166-c7b5d87ad4be/4da38c72-5b30-46b2-8922-3bb4487cff4a.pdf (156 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/.pending/2beb98f4-efa5-4583-a5c2-518d217ad7ac/20202020-15db-460e-8166-c7b5d87ad4be/ (empty folder)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/.pending/4da38c72-5b30-46b2-8922-3bb4487cff4a/20202020-15db-460e-8166-c7b5d87ad4be/ (empty folder)"
+      ],
+      "removed": []
+    }
+  },
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "2beb98f4-efa5-4583-a5c2-518d217ad7ac",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "2beb98f4-efa5-4583-a5c2-518d217ad7ac",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "4da38c72-5b30-46b2-8922-3bb4487cff4a",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "4da38c72-5b30-46b2-8922-3bb4487cff4a",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "5e631a03-a654-449f-9ee2-6a215db5ed3b": "the field attachment.file",
+    "20202020-15db-460e-8166-c7b5d87ad4be": "the universal identifier of the field attachment.file",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c202014f-5e4b-4641-aecf-d8f58855014b": "the person \"attached to\"",
+    "2beb98f4-efa5-4583-a5c2-518d217ad7ac": "the file eck-notes.txt",
+    "b0ac4377-81eb-4ef9-8a1e-76f2fa74c35f": "the attachment \"attachment eck-notes.txt\"",
+    "4da38c72-5b30-46b2-8922-3bb4487cff4a": "the file eck-paper.pdf",
+    "6d29a88d-dd84-4765-b973-211844331518": "the attachment \"attachment eck-paper.pdf\""
+  }
+}

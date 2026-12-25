@@ -1,0 +1,292 @@
+{
+  "case": "browser/profile-picture",
+  "title": "Settings, Profile: a picture is chosen",
+  "file": {
+    "name": "me.png",
+    "bytes": 1692,
+    "sha256": "29cc17879de02494c28f83d6c01faa3b09cc77196265ffe668e9cf2ede25d0a9"
+  },
+  "order": [
+    "CreateFileUpload",
+    "GetRecordPermissions",
+    "PUT /file-upload/<file id>",
+    "CompleteWorkspaceMemberProfilePictureUpload",
+    "UpdateWorkspaceMemberSettings",
+    "GET /file/core-picture/<file id>",
+    "GetInboxAttention",
+    "GetAgentChatChannelSummaries"
+  ],
+  "steps": [
+    {
+      "request": "POST",
+      "path": "/metadata",
+      "headers": [
+        "Accept-Encoding: gzip, deflate, br, zstd",
+        "Accept-Language: en-US",
+        "Connection: keep-alive",
+        "Content-Length: 455",
+        "Cookie is sent, not kept (analyticsCookie, twenty-session, lastAuthenticateWorkspaceDomain)",
+        "Host: localhost:3700",
+        "Origin: http://localhost:3700",
+        "Referer: http://localhost:3700/settings/profile",
+        "Sec-Fetch-Dest: empty",
+        "Sec-Fetch-Mode: cors",
+        "Sec-Fetch-Site: same-origin",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "accept: application/graphql-response+json,application/json;q=0.9",
+        "content-type: application/json",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0",
+        "sec-ch-ua-platform: \"Linux\"",
+        "x-app-version: v2.74.0",
+        "x-locale: en",
+        "x-twenty-session-cookie: 1"
+      ],
+      "body": {
+        "operationName": "CreateFileUpload",
+        "variables": {
+          "filename": "me.png",
+          "size": 1692,
+          "fileFolder": "CorePicture"
+        },
+        "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload( filename: $filename size: $size fileFolder: $fileFolder fieldMetadataId: $fieldMetadataId ) { fileId uploadUrl contentType expiresAt __typename } }"
+      },
+      "status": 200,
+      "answerHeaders": [
+        "Access-Control-Expose-Headers: WWW-Authenticate",
+        "Connection: keep-alive",
+        "access-control-allow-credentials: true",
+        "access-control-allow-origin: http://localhost:3700",
+        "content-length: 737",
+        "Keep-Alive: timeout=65",
+        "Date: Fri, 25 Dec 2026 08:30:32 GMT",
+        "Content-Type: application/graphql-response+json; charset=utf-8",
+        "X-Powered-By: Express",
+        "vary: Origin"
+      ],
+      "answer": {
+        "data": {
+          "createFileUpload": {
+            "fileId": "055bd2cd-6778-4baf-a5c8-a57bbc8008b0",
+            "uploadUrl": "http://localhost:3700/file-upload/055bd2cd-6778-4baf-a5c8-a57bbc8008b0?token=<redacted:jwt:454 characters>",
+            "contentType": "application/octet-stream",
+            "expiresAt": "2026-12-25T08:45:32.608Z",
+            "__typename": "FileUploadTarget"
+          }
+        }
+      }
+    },
+    {
+      "request": "POST",
+      "path": "/metadata",
+      "operation": "GetRecordPermissions",
+      "status": 200
+    },
+    {
+      "request": "PUT",
+      "path": "/file-upload/055bd2cd-6778-4baf-a5c8-a57bbc8008b0?token=<redacted:jwt:454 characters>",
+      "headers": [
+        "Accept: */*",
+        "Accept-Encoding: gzip, deflate, br, zstd",
+        "Accept-Language: en-US",
+        "Connection: keep-alive",
+        "Content-Length: 1692",
+        "Content-Type: application/octet-stream",
+        "Cookie is sent, not kept (analyticsCookie, twenty-session, lastAuthenticateWorkspaceDomain)",
+        "Host: localhost:3700",
+        "Origin: http://localhost:3700",
+        "Referer: http://localhost:3700/settings/profile",
+        "Sec-Fetch-Dest: empty",
+        "Sec-Fetch-Mode: cors",
+        "Sec-Fetch-Site: same-origin",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0",
+        "sec-ch-ua-platform: \"Linux\""
+      ],
+      "body": "the bytes of the file",
+      "status": 204,
+      "failed": "net::ERR_ABORTED",
+      "answerHeaders": [
+        "Access-Control-Expose-Headers: WWW-Authenticate",
+        "Connection: keep-alive",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Allow-Origin: *",
+        "Keep-Alive: timeout=65",
+        "Date: Fri, 25 Dec 2026 08:30:32 GMT",
+        "X-Powered-By: Express",
+        "Vary: Origin"
+      ]
+    },
+    {
+      "request": "POST",
+      "path": "/metadata",
+      "headers": [
+        "Accept-Encoding: gzip, deflate, br, zstd",
+        "Accept-Language: en-US",
+        "Connection: keep-alive",
+        "Content-Length: 350",
+        "Cookie is sent, not kept (analyticsCookie, twenty-session, lastAuthenticateWorkspaceDomain)",
+        "Host: localhost:3700",
+        "Origin: http://localhost:3700",
+        "Referer: http://localhost:3700/settings/profile",
+        "Sec-Fetch-Dest: empty",
+        "Sec-Fetch-Mode: cors",
+        "Sec-Fetch-Site: same-origin",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "accept: application/graphql-response+json,application/json;q=0.9",
+        "content-type: application/json",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0",
+        "sec-ch-ua-platform: \"Linux\"",
+        "x-app-version: v2.74.0",
+        "x-locale: en",
+        "x-twenty-session-cookie: 1"
+      ],
+      "body": {
+        "operationName": "CompleteWorkspaceMemberProfilePictureUpload",
+        "variables": {
+          "fileId": "055bd2cd-6778-4baf-a5c8-a57bbc8008b0"
+        },
+        "query": "mutation CompleteWorkspaceMemberProfilePictureUpload($fileId: String!) { completeWorkspaceMemberProfilePictureUpload(fileId: $fileId) { id path size createdAt url __typename } }"
+      },
+      "status": 200,
+      "answerHeaders": [
+        "Access-Control-Expose-Headers: WWW-Authenticate",
+        "Connection: keep-alive",
+        "access-control-allow-credentials: true",
+        "access-control-allow-origin: http://localhost:3700",
+        "content-length: 785",
+        "Keep-Alive: timeout=65",
+        "Date: Fri, 25 Dec 2026 08:30:32 GMT",
+        "Content-Type: application/graphql-response+json; charset=utf-8",
+        "X-Powered-By: Express",
+        "vary: Origin"
+      ],
+      "answer": {
+        "data": {
+          "completeWorkspaceMemberProfilePictureUpload": {
+            "id": "055bd2cd-6778-4baf-a5c8-a57bbc8008b0",
+            "path": "core-picture/055bd2cd-6778-4baf-a5c8-a57bbc8008b0.png",
+            "size": 1692,
+            "createdAt": "2026-12-25T08:30:32.582Z",
+            "url": "http://localhost:3700/file/core-picture/055bd2cd-6778-4baf-a5c8-a57bbc8008b0?token=<redacted:jwt:444 characters>",
+            "__typename": "FileWithSignedUrl"
+          }
+        }
+      }
+    },
+    {
+      "request": "POST",
+      "path": "/metadata",
+      "headers": [
+        "Accept-Encoding: gzip, deflate, br, zstd",
+        "Accept-Language: en-US",
+        "Connection: keep-alive",
+        "Content-Length: 381",
+        "Cookie is sent, not kept (analyticsCookie, twenty-session, lastAuthenticateWorkspaceDomain)",
+        "Host: localhost:3700",
+        "Origin: http://localhost:3700",
+        "Referer: http://localhost:3700/settings/profile",
+        "Sec-Fetch-Dest: empty",
+        "Sec-Fetch-Mode: cors",
+        "Sec-Fetch-Site: same-origin",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "accept: application/graphql-response+json,application/json;q=0.9",
+        "content-type: application/json",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0",
+        "sec-ch-ua-platform: \"Linux\"",
+        "x-app-version: v2.74.0",
+        "x-locale: en",
+        "x-twenty-session-cookie: 1"
+      ],
+      "body": {
+        "operationName": "UpdateWorkspaceMemberSettings",
+        "variables": {
+          "input": {
+            "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "update": {
+              "avatarUrl": "http://localhost:3700/file/core-picture/055bd2cd-6778-4baf-a5c8-a57bbc8008b0"
+            }
+          }
+        },
+        "query": "mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) { updateWorkspaceMemberSettings(input: $input) }"
+      },
+      "status": 200,
+      "answerHeaders": [
+        "Access-Control-Expose-Headers: WWW-Authenticate",
+        "Connection: keep-alive",
+        "access-control-allow-credentials: true",
+        "access-control-allow-origin: http://localhost:3700",
+        "content-length: 47",
+        "Keep-Alive: timeout=65",
+        "Date: Fri, 25 Dec 2026 08:30:33 GMT",
+        "Content-Type: application/graphql-response+json; charset=utf-8",
+        "X-Powered-By: Express",
+        "vary: Origin"
+      ],
+      "answer": {
+        "data": {
+          "updateWorkspaceMemberSettings": true
+        }
+      }
+    },
+    {
+      "request": "GET",
+      "path": "/file/core-picture/055bd2cd-6778-4baf-a5c8-a57bbc8008b0?token=<redacted:jwt:444 characters>",
+      "headers": [
+        "Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+        "Accept-Encoding: gzip, deflate, br, zstd",
+        "Accept-Language: en-US",
+        "Connection: keep-alive",
+        "Cookie is sent, not kept (analyticsCookie, twenty-session, lastAuthenticateWorkspaceDomain)",
+        "Host: localhost:3700",
+        "Referer: http://localhost:3700/settings/profile",
+        "Sec-Fetch-Dest: image",
+        "Sec-Fetch-Mode: no-cors",
+        "Sec-Fetch-Site: same-origin",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0",
+        "sec-ch-ua-platform: \"Linux\""
+      ],
+      "status": null,
+      "answerHeaders": []
+    },
+    {
+      "request": "POST",
+      "path": "/metadata",
+      "operation": "GetInboxAttention",
+      "status": null
+    },
+    {
+      "request": "POST",
+      "path": "/metadata",
+      "operation": "GetAgentChatChannelSummaries",
+      "status": null
+    }
+  ],
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "055bd2cd-6778-4baf-a5c8-a57bbc8008b0",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "055bd2cd-6778-4baf-a5c8-a57bbc8008b0",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ]
+}

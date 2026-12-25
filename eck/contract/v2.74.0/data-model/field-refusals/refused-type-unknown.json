@@ -1,0 +1,53 @@
+{
+  "case": "refused-type-unknown",
+  "caller": "admin (Admin)",
+  "title": "a type that does not exist",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab42-e9ef-728e-8cf8-5d9dc990497c": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 39,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconUsers",
+          "label": "Eck Dm Wrong",
+          "name": "eckDmWrong",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab42-e9ef-728e-8cf8-5d9dc990497c",
+          "type": "NOTHING"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Value \"NOTHING\" does not exist in \"FieldMetadataType\" enum. Did you mean the enum value \"RATING\"?",
+          "extensions": {
+            "http": {
+              "status": 400
+            },
+            "code": "BAD_USER_INPUT",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ]
+    }
+  }
+}

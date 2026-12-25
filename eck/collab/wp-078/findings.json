@@ -1,0 +1,2388 @@
+{
+    "task_id":  "wp-078",
+    "findings":  [
+                     {
+                         "id":  "F02-1",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  20
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  30
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  208
+                                           }
+                                       ],
+                         "claim":  "Point 4 (rules 4, 7, 42, 44): stopping serving whenever no record names a file returns 404 for newly completed unattached uploads (including stock browser image paste before UpdateOneNote) and, if triggered on soft-delete, permanently breaks restoreOne/restoreMany after 14 days.",
+                         "trigger":  "(1) User pastes an image into a note: CompleteFileUpload succeeds, browser immediately GETs the returned URL while ref_count is 0 before UpdateOneNote runs -\u003e 404. (2) User soft-deletes an attachment or record, 15 days pass and sweep unlinks the bytes, user calls restoreOne -\u003e restored record points to permanently 404 file.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md:20-21",
+                                              "observation":  "Proposal 4 states that a file no record names any more stops being served at once and is swept after 14 days, without defining an unattached state or soft-delete retention rule."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md:30,52,208-216",
+                                              "observation":  "Rule 4 (attachment/get-before-attaching) and Rule 7 (browser/rich-text) show the browser issues GET immediately after CompleteFileUpload and BEFORE UpdateOneNote attaches the file; browser/profile-picture completes before UpdateWorkspaceMemberSettings; Rule 44 (deletion/attachment-restore) requires soft-deleted records to keep their files across restore."
+                                          }
+                                      ],
+                         "verification":  "Write integration tests covering (a) GET immediately after completeFileUpload before any record write, (b) GET after soft-delete and restore beyond the sweep window, and (c) re-attaching a removed fileId during the 14-day grace window returning \u0027File not found\u0027.",
+                         "remedy":  "Give crm_file an explicit state machine: PENDING -\u003e UPLOADED_UNATTACHED (served, swept after bounded unattached TTL such as 24h for FilesField and 1h-24h for unused CorePicture) -\u003e ATTACHED -\u003e DELETED (entered only when refcount of an ATTACHED file reaches 0: immediate 404, re-attach refused with \u0027File not found\u0027 per rule 45, bytes unlinked after 14 days). Keep crm_file_ref rows intact on soft-delete and decrement only on Destroy or explicit field removal/replacement.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-files-engine-gemini.md",
+                                        "thread":  "7cec9985-5cc1-4d80-8f00-11c9a7e74155",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:51:56+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:26+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 2: states, unattached files served and swept after 24 h, soft delete keeps the owner",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-2",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/lib.rs",
+                                               "line":  59
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  803
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  1079
+                                           },
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  10
+                                           }
+                                       ],
+                         "claim":  "Point 1 \u0026 Question B (rules 35, 37, 41): Store::apply cannot atomically mutate crm_file/crm_file_ref with record writes, and pending/\u003cfile id\u003e.\u003crandom\u003e lacks per-fileId upload serialization and crash-after-rename recovery, enabling dual attachment, bytes/metadata mismatch, and live-file deletion by sweep.",
+                         "trigger":  "(1) Two concurrent record writes attach temporary file F: both check isTemporaryFile before Store::apply and both succeed, violating rule 41. (2) PUT #2 writes to pending/\u003cid\u003e.b while completeFileUpload hashes/renames pending/\u003cid\u003e.a, committing hash/MIME of #1 with bytes of #2 or failing FILE_NOT_UPLOADED. (3) Process crashes after rename(pending -\u003e files/\u003cws\u003e/\u003chh\u003e/\u003cid\u003e) and before DB commit UPLOADED: DB still holds PENDING row while final bytes sit in files/; retry looks in pending/ and returns FILE_NOT_UPLOADED, or sweep sees non-UPLOADED bytes in files/ and deletes a live file mid-completion.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/lib.rs:59-60,159-186",
+                                              "observation":  "Store::apply only accepts Change::Create, Replace, and Remove on crm_r_\u003cobject\u003e record tables under apply_lock; it has no mechanism to update crm_file or crm_file_ref atomically with a record batch."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:803-1020",
+                                              "observation":  "StandaloneStore::apply acquires apply_lock and commits record rows plus crm_event in one SurrealDB transaction, while crm-exec/src/write.rs runs pre-checks outside the transaction before calling Store::apply."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md:10-14",
+                                              "observation":  "Proposal 1 streams PUT to pending/\u003cfile id\u003e.\u003crandom\u003e, renames before setting DB state UPLOADED, and claims a crash leaves at worst bytes without a row; however rule 1 already inserted the PENDING row at createFileUpload, rule 35 permits a second PUT before completion, and rule 37 permits duplicate completion while temporary."
+                                          }
+                                      ],
+                         "verification":  "Run concurrency and crash-injection tests: race two updateOne calls attaching the same temporary fileId, race PUT #2 with completeFileUpload, and inject a fault between rename() and the SurrealDB UPLOADED commit followed by retry and sweep.",
+                         "remedy":  "Extend WriteBatch/Store::apply (and logo state writes) to validate and update crm_file state and crm_file_ref inside the apply_lock transaction with CAS (failing with rule 41 if already ATTACHED or DELETED). Serialize active PUTs per fileId, store winning pending_gen in crm_file on PUT completion, fsync both the temp file and target directory before rename (handling Windows target-exists replacement), make complete* idempotent if final bytes are already in place after a crash, and never let sweep delete final files/ bytes while a PENDING row exists for that id.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-files-engine-gemini.md",
+                                        "thread":  "7cec9985-5cc1-4d80-8f00-11c9a7e74155",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:51:56+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:28+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "sections 2 and 3: owners and state in the record\u0027s batch, one PUT stream, repeatable completion",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-3",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/build.rs",
+                                               "line":  30
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/lib.rs",
+                                               "line":  344
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/checks.rs",
+                                               "line":  208
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/gate.rs",
+                                               "line":  230
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/hop_v2_59_to_v2_74.rs",
+                                               "line":  23
+                                           }
+                                       ],
+                         "claim":  "Points 1, 2, 4, 5 (store upgrade via crm-migrate): placing files/ beside store/ inside the store directory causes crm-migrate::copy_store to duplicate all file bytes three times, native logo/avatar writes trip crm-migrate refusal gates, upgraded/removed tables desync crm_file_ref, and sharing mutable files/ breaks rollback after sweeps.",
+                         "trigger":  "Operator runs crm-migrate on a live store that has uploaded files, a natively changed workspace logo, or a changed member avatar: copy_store copies GBs of files/ into .work, checks.rs/gate.rs refuse migration (native-state-change / native-record-on-upgrade-input), removed tables leave dangling crm_file_ref rows, or rolling back after 14 days hits bytes already swept by the upgraded store.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/build.rs:30-42",
+                                              "observation":  "copy_store recursively copies every subdirectory and file in the store parent directory (skipping only LOCK) for live, seed, and upgraded_seed into out.work/{live,seed,upgraded}."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/checks.rs:208-271",
+                                              "observation":  "check_state_authorship refuses migration with native-state-change if any non-ViewFieldGroup crm_state_entity (including Workspace logo) differs from seed; lib.rs overwrites crm_auth_mark:current (which holds public_workspace.logo) from upgraded.store."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/lib.rs:344-450",
+                                              "observation":  "lib.rs copies live to building, overwrites crm_auth_mark from upgraded, drops removed_tables and rewrites touched tables via build.rs::write_records, and validate() checks only record tables, events_digest, and identity_digest without touching or validating crm_file/crm_file_ref."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/hop_v2_59_to_v2_74.rs:22-24",
+                                              "observation":  "hop_v2_59_to_v2_74 lists workspaceMember in UPGRADE_INPUTS, so gate.rs refuses migration with native-record-on-upgrade-input if UpdateWorkspaceMemberSettings mutated workspaceMember.avatarUrl natively."
+                                          }
+                                      ],
+                         "verification":  "Add a crm-migrate test with a populated files/ directory, a natively updated workspace logo and member avatar, and a removed object table holding a FILES field; assert copy_store skips files/, migration succeeds, crm_file_ref matches post-migration rows, and rollback to the old store retains its bytes.",
+                         "remedy":  "Configure files/ as a separate directory outside the store directory copied by crm-migrate (or explicitly skip files/ in copy_store). Teach crm-migrate to carry crm_file and the signing key ring from live, reconcile crm_file_ref against the migrated record tables and removed_tables, explicitly handle native Workspace logo and workspaceMember.avatarUrl updates without tripping refusal gates or losing public_workspace.logo, and protect rollback by snapshotting/hardlinking files/ or pausing sweeps across the upgrade rollback window.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-files-engine-gemini.md",
+                                        "thread":  "7cec9985-5cc1-4d80-8f00-11c9a7e74155",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:51:56+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:29+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "sections 1 and 6: bytes outside the directory crm-migrate copies; checked in crm-migrate/src/build.rs:32 and lib.rs:299",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:55+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: blocker",
+                                             "evidence":  "copy_store recurses over the whole directory (build.rs:32-45), called on the source at lib.rs:299",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "severity":  "blocker"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "judged":  {
+                                        "severity":  "blocker",
+                                        "evidence":  "copy_store recurses over the whole directory (build.rs:32-45), called on the source at lib.rs:299",
+                                        "when":  "2026-12-25T10:56:55+01:00",
+                                        "by_model":  "claude-opus-5-6",
+                                        "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                        "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097"
+                                    }
+                     },
+                     {
+                         "id":  "F02-4",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  12
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  1165
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/identity.rs",
+                                               "line":  73
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/clientconfig.rs",
+                                               "line":  64
+                                           }
+                                       ],
+                         "claim":  "Points 1, 4 \u0026 C (rules 3, 5, 9-11, 14, 16, 19, 23, 36, 44): crm_file omits columns required by reference responses and validation (extension, folder, declared_size, created_at), crm-exec Destroy lacks parent-to-child cascade (person -\u003e attachment), and required /metadata file/logo/avatar endpoints plus clientconfig.rs preview flag are missing.",
+                         "trigger":  "(1) Client runs CreateOneAttachment with [{fileId, label}] (rule 11/41 forbids client extension) -\u003e server cannot supply extension or completeFileUpload.path. (2) User destroys a Person with attachments -\u003e attachment rows stay in crm_r_\u003cattachment\u003e and files are never unreferenced. (3) Browser opens an attachment preview or removes a logo/avatar -\u003e preview disabled or mutation refused/unhandled.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md:12",
+                                              "observation":  "Proposal 1 defines crm_file only as (id, workspace, field, size, type, sha256, state), omitting extension (needed with case preserved for rule 10, dot-prefixed attachment in rule 11, completeFileUpload.path in rule 3/9, and INVALID_EXTENSION check in rule 36), folder (needed for wrong-folder 404 in rule 23 and core-picture guard in rule 36), declared_size (rule 35), and created_at (rule 3)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:1165-1171",
+                                              "observation":  "Kind::Destroy in crm-exec/src/write.rs only emits Change::Remove for the target record and performs no cascade deletion of dependent Attachment rows when a Person is destroyed."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/identity.rs:73-83",
+                                              "observation":  "IDENTITY_FIELDS handles getPublicWorkspaceDataByDomain but not getPublicWorkspaceDataById (rule 16/20); clientconfig.rs hardcodes isAttachmentPreviewEnabled to false; startup.rs and state.rs have no handlers for createFileUpload, complete*, UpdateWorkspaceMemberSettings, or UpdateWorkspace(logo)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/clientconfig.rs:64",
+                                              "observation":  "clientconfig.rs explicitly sets isAttachmentPreviewEnabled to false because attachment files are not served yet."
+                                          }
+                                      ],
+                         "verification":  "Run contract tests against the gateway mirroring attachment/complete, attachment/create-attachment, deletion/person-destroy, browser/profile-picture-removed, browser/logo-removed, and logo/read (getPublicWorkspaceDataById).",
+                         "remedy":  "Add extension, folder, declared_size, created_at, pending_gen, state, and unreferenced_at to crm_file; track all four owner kinds (record_files, record_embed, member_avatar, workspace_logo) in crm_file_ref; implement transactional cascade destroy for attachment (and any ON DELETE CASCADE file-bearing children) in crm-exec/src/write.rs; add native /metadata handlers for createFileUpload, the three complete* mutations, UpdateWorkspaceMemberSettings, UpdateWorkspace(logo), and unauthenticated getPublicWorkspaceDataById; flip isAttachmentPreviewEnabled to true in clientconfig.rs once serving is active.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-files-engine-gemini.md",
+                                        "thread":  "7cec9985-5cc1-4d80-8f00-11c9a7e74155",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:51:56+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:29+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "sections 1, 2 and 5: columns, five kinds of owner, cascade, preview flag",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-5",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  25
+                                           }
+                                       ],
+                         "claim":  "Point 6 (rules 33, 35, 42): unreserved PENDING rows and concurrent PUT streams on one upload token bypass both workspace quota and free disk space floor, while counting 14-day grace bytes toward logical quota locks users out after deleting files.",
+                         "trigger":  "An authenticated member calls createFileUpload(size: 1 GB) once and opens 50 concurrent PUT streams with that token, writing 50 GB into pending/\u003cid\u003e.\u003crandom\u003e and filling the filesystem (crashing SurrealKV); or opens 500 slowloris PUTs sending 1 byte/minute; or deletes 5 GB to free quota and remains blocked for 14 days.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md:25",
+                                              "observation":  "Proposal 6 binds PUT to declared size and enforces workspace quota and free disk floor, but specifies no quota reservation at createFileUpload, no per-fileId PUT lock, no concurrency/idle timeouts, and no separation between logical workspace quota and 14-day sweep grace bytes."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md:20,164,199-201",
+                                              "observation":  "Rule 2 notes PUT requires only the upload token (no session), rule 35 allows repeated PUTs before completion and chunked transfer without Content-Length, and rule 42 notes abandoned uploads stay PENDING for 24 hours."
+                                          }
+                                      ],
+                         "verification":  "Run stress tests with 10 parallel PUTs sharing one upload token, a chunked PUT exceeding declared_size by 1 byte, a stalled PUT hitting idle timeout, and upload-after-delete verifying freed logical quota while physical disk floor still blocks when disk is low.",
+                         "remedy":  "Reserve declared_size in quota accounting at createFileUpload (summing UPLOADED + active PENDING bytes, with a per-workspace cap on PENDING count/bytes and a 24h pending sweep). Allow at most one active PUT stream per fileId plus a global concurrent-upload cap and per-chunk idle and wall-clock timeouts. Reject Content-Length \u003e declared_size upfront, abort and unlink at byte declared_size + 1 (413 FILE_TOO_LARGE), and re-check free disk space periodically while streaming. Count only live (UPLOADED + PENDING) bytes toward logical workspace quota, enforcing physical capacity for 14-day DELETED grace bytes via the free-disk floor (with named refusal codes on both createFileUpload and PUT).",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-files-engine-gemini.md",
+                                        "thread":  "7cec9985-5cc1-4d80-8f00-11c9a7e74155",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:51:56+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:30+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 3: reservation at the request, cap on pending, disk floor while streaming",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-6",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  18
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/lib.rs",
+                                               "line":  143
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/access.rs",
+                                               "line":  208
+                                           }
+                                       ],
+                         "claim":  "Points 3 \u0026 4 (rules 29-31, 41): copied notes embed /file/files-field/\u003cid\u003e in tiptap without holding it in bodyV2.files (forbidden by rule 41), so destroying the original note breaks the copied note\u0027s images under Proposal 4, while read-time cross-record ACL checks cause N-way fan-out, viewer-scoped/row-rule refusals, and leave pre-existing ?token= parameters intact.",
+                         "trigger":  "User copies Note A (with image F1) into Note B (F1 appears in Note B tiptap only); Note A is later destroyed -\u003e refcount of F1 drops to 0 -\u003e Note B\u0027s image returns 404 immediately and is swept after 14 days. Separately, a 200-note list containing foreign tiptap URLs triggers unbounded cross-object permission checks or fails if the owning record is viewer-scoped.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md:116-120,185-198",
+                                              "observation":  "Rule 41 forbids attaching a file already associated with a permanent files field to another record; rule 30 notes the server stores tokens sent in tiptap/markdown; rule 29 specifies only image.attrs.src and file.attrs.url pointing to /file/files-field/\u003cid\u003e are signed in tiptap."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/lib.rs:143-149,336-352",
+                                              "observation":  "crm-exec refuses any query touching a viewer-scoped object or row-rule-restricted record, and computes Access up front before store reads; dynamic cross-object lookups during note reads cannot reuse the single upfront Access check without per-URL permission and soft-delete evaluation."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md:18-19",
+                                              "observation":  "Proposal 3 signs any tiptap file the caller may read through another record and leaves others unsigned, without tracking tiptap references for retention or stripping stored query tokens."
+                                          }
+                                      ],
+                         "verification":  "Test creating Note A with F1, saving Note B referencing /file/files-field/F1 in tiptap as (a) a writer who can read Note A and (b) a writer who cannot, then destroying Note A and verifying Note B renders for (a) and leaves F1 unsigned (with no ?token=) for (b).",
+                         "remedy":  "Parse TipTap JSON AST on save and read (matching only image.attrs.src and file.attrs.url under /file/files-field/\u003cuuid\u003e), and strip any query ?token= when leaving an address unsigned. Prefer validating writer read permission to an active owner at note-save time and recording distinct embed rows in crm_file_ref (keeping copied images alive when Note A is destroyed, preserving rule 41 owner uniqueness, and keeping reads O(1)). If strict dynamic ACL revocation is chosen instead, index crm_file_ref, enforce full object/field/soft-delete/viewer-scope/row-rule checks on read, and document that destroying Note A breaks Note B.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-files-engine-gemini.md",
+                                        "thread":  "7cec9985-5cc1-4d80-8f00-11c9a7e74155",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:51:56+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:31+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 4: embedded addresses decided at the save and kept as owners",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-7",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  15
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/identity.rs",
+                                               "line":  171
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/identity/ops.rs",
+                                               "line":  146
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  518
+                                           }
+                                       ],
+                         "claim":  "Point 2 (rules 5, 16, 18-20): expiring core-picture tokens after 1 day breaks avatars and logos in SPA tabs open beyond 24 hours, Proposal 2 misclassifies person.avatarFile as non-expiring core-picture, and Identity.public / StateServing::loaded cache workspace data without per-read logo re-signing.",
+                         "trigger":  "A signed-in user leaves the CRM tab open for 25 hours (within a 180-day session) and navigates to another view: GetCurrentUser is not refetched, so workspaceMembers[].avatarUrl and currentWorkspace.logo request /file/core-picture/\u003cid\u003e with a 25-hour-old token and get 403. Or gateway runs \u003e24h and serves stale cached logo from Identity.public.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md:36,63-66,85",
+                                              "observation":  "Proposal 2 groups person pictures with member and logo under rule 18 and proposes 1-day expiry for all pictures; however rules 5, 9, and 18 show person.avatarFile is in files-field (already 1-day expiry in the reference) and only core-picture/email-image skip expiry."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/identity.rs:171,334-340",
+                                              "observation":  "Session cookies last 180 days; Identity caches public_workspace in self.public at startup and returns it directly in public_value(), while StateServing caches currentWorkspace in loaded; neither re-signs logo per read."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/identity/ops.rs:146-158",
+                                              "observation":  "Identity::public_value clones self.public without re-signing logo, and Startup::current_user reads workspace fields from cached StateServing state."
+                                          }
+                                      ],
+                         "verification":  "Advance the gateway clock past 24 hours without refetching GetCurrentUser or restarting Identity, then fetch logo and avatar URLs from getPublicWorkspaceDataByDomain, currentWorkspace, and previously fetched member avatars.",
+                         "remedy":  "Keep 1-day expiry for files-field (including person.avatarFile) and 900s for upload; for core-picture (workspace logo and member avatar), drop expiry (matching rule 18 and relying on crm_file row liveness for instant 404 when removed/replaced) or use a session-scale TTL. Re-sign logo on every getPublicWorkspaceDataByDomain, getPublicWorkspaceDataById, and currentWorkspace read; strip any stored ?token= on workspaceMember.avatarUrl before re-signing (rule 19). Use a domain-separated constant-time MAC with kid rotation (zeroized, never logged).",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-files-engine-gemini.md",
+                                        "thread":  "7cec9985-5cc1-4d80-8f00-11c9a7e74155",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:51:56+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:32+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 4: pictures do not expire, the row\u0027s state is asked on every request",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-8",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/lib.rs",
+                                               "line":  195
+                                           },
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  10
+                                           }
+                                       ],
+                         "claim":  "Points 1 \u0026 4 (backup while uploads run): copying files/ before DB loses uploads completed between copies, copying live SurrealKV tears the database, and immediate or sweep unlinks during a DB-first copy leave dangling DB references in the backup.",
+                         "trigger":  "(1) Backup copies files/ at T0, upload completes at T1, backup copies DB at T2 -\u003e restored backup has UPLOADED row and record referencing missing bytes. (2) Backup snapshots DB at T0, sweep or avatar replacement unlinks file X at T1, backup copies files/ at T2 -\u003e restored backup references deleted file X.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/lib.rs:195-209",
+                                              "observation":  "crm-migrate explicitly refuses to copy a store while is_held() is true because copying a running SurrealKV store can produce a torn database or miss recent writes."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md:10-14,20-21",
+                                              "observation":  "Proposal 1 writes bytes before committing UPLOADED, which makes DB-first then files/ consistent only if no bytes are deleted from files/ between the DB snapshot and files/ copy; rule 44 immediately unlinks replaced/removed logos and avatars and Proposal 4 runs periodic sweeps."
+                                          }
+                                      ],
+                         "verification":  "Run an automated backup test while continuous uploads, avatar replacements, and a forced sweep execute; restore into a fresh directory and verify every ATTACHED/UPLOADED crm_file row has matching bytes and sha256 on disk.",
+                         "remedy":  "Route every file removal (including logo and avatar replacement) through the 14-day delayed sweep so normal traffic never unlinks files/. Define a single backup procedure/command: (1) pause sweep (no unlinks), (2) take a consistent DB snapshot (offline or coordinated quiesce/export), (3) copy files/ excluding pending/, (4) resume sweep. On restore, sweep any post-snapshot orphan bytes in files/.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-files-engine-gemini.md",
+                                        "thread":  "7cec9985-5cc1-4d80-8f00-11c9a7e74155",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:51:56+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:33+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 7: order of the backup, given to WP-096",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-9",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-import/src/selection.rs",
+                                               "line":  34
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-import/src/api.rs",
+                                               "line":  124
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-import/src/identity.rs",
+                                               "line":  28
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-import/src/import.rs",
+                                               "line":  146
+                                           }
+                                       ],
+                         "claim":  "Point 5 (rules 19, 20, 24): crm-import does not select signed URLs, HttpApi buffers bodies in memory with a 120s total timeout and follows redirects by default (causing OOM/timeout on large files and SSRF on external logo/avatarUrl/tiptap URLs), and reference GET responses send no Content-Length to check declared size.",
+                         "trigger":  "Running crm-import against a workspace containing a 400 MB attachment and an external seed workspace.logo or foreign avatarUrl: HttpApi either times out at 120s / OOMs buffering bytes, follows an attacker-controlled redirect (SSRF), or fails import on a valid external URL.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-import/src/selection.rs:34,90-91",
+                                              "observation":  "selection_of omits url from FieldType::Files and FieldType::RichText.files, and identity.rs MEMBERS_QUERY omits avatarUrl."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-import/src/api.rs:124-127,242-246",
+                                              "observation":  "HttpApi::new builds reqwest::Client with a 120s total timeout and default redirect following, and exchange() buffers entire responses via response.text().await."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md:88-90,104-106",
+                                              "observation":  "Rule 24 observes that GET /file/... is chunked with no Content-Length; rules 19 and 20 show member avatarUrl and seed workspace.logo can hold external URLs."
+                                          }
+                                      ],
+                         "verification":  "Test crm-import against a mock Twenty API serving a \u003e10 MB streamed file with no Content-Length, an external workspace.logo, a 302 redirect target, and a 404 missing file (verifying failure without --allow-missing-files and MISSING row with the flag).",
+                         "remedy":  "Select signed URLs during import (stripping them before record storage); fetch files with a dedicated streaming reqwest client (redirect::Policy::none(), connect + idle timeout only, no 120s total timeout) restricted strictly to URLs matching the --from origin and /file/(files-field|core-picture)/\u003cuuid\u003e path (preserving external workspace.logo/avatarUrl untouched without fetching). Measure streamed byte count against size caps, verify MIME from magic bytes (reconciling DOMPurify-cleaned SVGs with Point 7), write crm_file/crm_file_ref rows (and MISSING rows when --allow-missing-files is set), and include a files digest in crm_seed and --verify.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-files-engine-gemini.md",
+                                        "thread":  "7cec9985-5cc1-4d80-8f00-11c9a7e74155",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:51:56+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:34+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 6: own streaming client, origin and path fixed, no redirect",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-10",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  26
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/files.rs",
+                                               "line":  193
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/files.rs",
+                                               "line":  321
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/proxy.rs",
+                                               "line":  485
+                                           }
+                                       ],
+                         "claim":  "Point 7 \u0026 C (rules 23-26, 33, 38, 40): plain CSP: sandbox on SVG still permits external network fetches, non-.svg filenames bypass the 3 MB SVG cap and XML entity/depth bombs cause DoS at completion, and the serving route lacks Referrer-Policy, CORS restriction, streaming I/O, rule 26 Range semantics, duplicate-token rejection, and query-token log redaction.",
+                         "trigger":  "(1) User opens an inline PDF containing an external link -\u003e Referer header leaks ?token= to external host. (2) Attacker uploads a 500 MB SVG named evil.bin or a 3 MB Billion Laughs XML bomb -\u003e OOM/CPU DoS at completeFileUpload. (3) 10 concurrent GETs of a 1 GB file using files.rs::fs::read -\u003e gateway OOM. (4) Request with ?token=valid\u0026token=x or bytes=-0 / bytes=5-1 gets wrong status.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md:26-27",
+                                              "observation":  "Proposal 7 sets Content-Security-Policy: sandbox only on SVG without default-src \u0027none\u0027 (while rule 40 notes DOMPurify keeps external \u003cimage href\u003e); rule 33 enforces the 3 MB SVG limit only on .svg extension at createFileUpload while rule 38 detects MIME from content at completion."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/files.rs:193,321-351",
+                                              "observation":  "crm-gateway/src/files.rs buffers the entire file with tokio::fs::read (unsafe for 1 GB files), and byte_range returns 416 on reversed ranges (bytes=5-1) and 200 on bytes=-0, contradicting rule 26 (bytes=-0 -\u003e 416; reversed/multi/malformed -\u003e 200)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/proxy.rs:483-488",
+                                              "observation":  "proxy.rs passes parts.uri.query() verbatim to Recorder::begin, and rule 24 notes the reference sets Access-Control-Allow-Origin: * on GET /file/... while identity/reply.rs restricts CORS to configured public origins."
+                                          }
+                                      ],
+                         "verification":  "Run HTTP security tests covering Referrer-Policy, CSP headers on SVG/HTML/PDF, 1 GB streamed GET/Range (including bytes=-0, bytes=5-1, multi-range), duplicate ?token=, a \u003e3 MB SVG uploaded as .bin, a DOCTYPE entity-expansion SVG, and verifying no token appears in tracing or Recorder output.",
+                         "remedy":  "On GET/HEAD /file/...: stream from tokio::fs::File with seek (never fs::read), fix byte_range for rule 26 (bytes=-0 -\u003e 416; reversed/multi/malformed -\u003e 200), reject duplicate ?token= parameters with 403 (rule 23), emit Referrer-Policy: no-referrer and X-Content-Type-Options: nosniff on every response, restrict CORS to ECK_CRM_PUBLIC_ORIGINS (never ACAO: *), redact /file/ query strings in logs and Recorder, send Content-Security-Policy: sandbox; default-src \u0027none\u0027 on SVG/HTML/XML/attachments and default-src \u0027none\u0027; frame-ancestors \u0027self\u0027 on inline PDFs. At completion, read only the leading header window for magic-byte detection, enforce the 3 MB cap whenever detected MIME is image/svg+xml regardless of filename, forbid \u003c!DOCTYPE and \u003c!ENTITY, cap XML nesting depth and node count, and permit benign static vector attributes while rejecting scripts, event handlers, foreignObject, and external/active URIs.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-files-engine-gemini.md",
+                                        "thread":  "7cec9985-5cc1-4d80-8f00-11c9a7e74155",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:51:56+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:35+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 5 and SVG in section 3",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-11",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-core/src/leaf.rs",
+                                               "line":  88
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/select.rs",
+                                               "line":  1174
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/proxy.rs",
+                                               "line":  235
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  42
+                                           }
+                                       ],
+                         "claim":  "Question C (rules 15, 16, 21, 27, 36, 37, 43): several reference behaviors in sections 1-8 have no path in the proposal or current engine — FILES filtering/ordering, unauthenticated /public-assets and /files/application-registrations, REST and search imageUrl signing, refusing deprecated multipart /metadata uploads without marking state stale, and logo/completion RBAC.",
+                         "trigger":  "Client filters a FILES field by like or orders by it (rule 21), fetches /public-assets/... (rule 27), sends a deprecated multipart upload to /metadata when an upstream is set (poisoning workspace state with stale mark), or a non-admin member calls completeWorkspaceLogoUpload (rule 36).",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/leaf.rs:88",
+                                              "observation":  "crm-core/src/leaf.rs maps FieldType::Files to LeafKind::Other(\u0027a JSON value\u0027), refusing the text like filter and ordering observed in rule 21; crm-core/src/select.rs refuses every non-null FILES and RichText.files value."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/proxy.rs:235-239",
+                                              "observation":  "crm-gateway/src/proxy.rs treats any non-JSON POST /metadata (such as deprecated multipart uploads in rule 43) by calling serving.note_unreadable, which marks workspace state stale when an upstream is configured."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:42",
+                                              "observation":  "crm-gateway/src/app.rs has no /rest, /public-assets, or /files/application-registrations routes, and native.rs refuses the search root field (rule 16 imageUrl)."
+                                          }
+                                      ],
+                         "verification":  "Test multipart POST /metadata in both no-upstream and bridged modes to verify refusal without setting crm_state_mark.stale, test non-admin completeWorkspaceLogoUpload returning FORBIDDEN, and verify FILES filter/order handling against reads/filters.",
+                         "remedy":  "Wire per-read signing into crm-core/src/select.rs; either implement FILES is:NULL / like / orderBy in crm-core or document their refusal by name; explicitly refuse deprecated multipart mutations by name without calling mark_state_stale; enforce role checks on completeWorkspaceLogoUpload (rule 36) and workspace membership on completeFileUpload; explicitly decide and document scope for /public-assets (rule 27), /rest, search imageUrl, and timeline diffs (rule 15).",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-files-engine-gemini.md",
+                                        "thread":  "7cec9985-5cc1-4d80-8f00-11c9a7e74155",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:51:56+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:35+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "sections 5 and 7: tables ported row by row, the rest refused by name",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-12",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-port/src/rich_text_field.rs",
+                                               "line":  384
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  1441
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  1787
+                                           }
+                                       ],
+                         "claim":  "Point 8 (rules 7, 32, 44): crm-port and crm-exec already preserve bodyV2.files when absent, but ref-diffing must distinguish absent files from files: [] (detach) and unobserved files: null, and write.rs:1441 currently refuses all non-null rich-text files.",
+                         "trigger":  "Browser sends an autosave UpdateOneNote(bodyV2: { tiptap }) without files while an upload runs (rule 7): if ref-diff treats absent files as empty, it detaches the note\u0027s existing files; if a client sends explicit files: null, behavior is unverified against v2.74.0.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-port/src/rich_text_field.rs:384-404",
+                                              "observation":  "transform_rich_text_field_value omits the files key when not present in the input object and passes through files when present (including explicit null); assemble_update merges only present keys into the stored composite map."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:1441-1445,1815-1823",
+                                              "observation":  "crm-exec/src/write.rs refuses any non-null rich-text files value and any non-null FieldType::Files value until file storage is wired."
+                                          }
+                                      ],
+                         "verification":  "Test UpdateOneNote with absent files, files: [], and files: [F1] in sequence, confirming absent files leaves crm_file_ref unchanged and files: [] detaches F1 while storing [].",
+                         "remedy":  "Keep Point 8: lift the refusal in write.rs once file storage is integrated, make the file-reference diff inspect key presence in the processed bodyV2 input (absent = no-op, [] = detach refs and store []), and verify explicit files: null behavior against v2.74.0 before implementing it.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-files-engine-gemini.md",
+                                        "thread":  "7cec9985-5cc1-4d80-8f00-11c9a7e74155",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:51:56+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:36+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 2: absent, empty list and null told apart; null observed first",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-1",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  12
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Point 1\u0027s completion does not pin the bytes it promotes: two writers may PUT the same file before completion (rule 35: the later bytes count; rule 37: another member may complete), and with pending/\u003cfile id\u003e.\u003crandom\u003e two streams leave two pending files; if the completion renames one while the row\u0027s size/sha256 came from the other, the stored bytes diverge from the row.",
+                         "trigger":  "Two concurrent PUTs to one upload URL, then two completions; or one completion racing a late PUT.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rules 35, 36, 37",
+                                              "observation":  "A second PUT before completion is 204 and the later bytes count; completing twice is refused (\u0027not awaiting an upload confirmation\u0027); the row\u0027s size/mimeType are those of the stored bytes (rule 13)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md point 1",
+                                              "observation":  "Upload streams to pending/\u003cfile id\u003e.\u003crandom\u003e with hashing on the way; the proposal does not say the completion verifies the pending file\u0027s hash before rename."
+                                          }
+                                      ],
+                         "verification":  "Against a running engine: create one upload, PUT two different byte streams from two sessions before completing, complete with each pending file\u0027s hash, and compare the served bytes\u0027 sha256 with the row\u0027s.",
+                         "remedy":  "The completion carries the sha256 of the pending file it promotes; rename + row transition to UPLOADED verify that hash (re-hash the pending file or trust a name-bound hash) and refuse on mismatch; refuse any PUT once the row is UPLOADED.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-vibe-files-engine-mistral.md",
+                                        "thread":  "d07e0a18-c4a7-ce36-6d3c-ff9b5568d0b8",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:45:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:37+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-2",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-2"
+                     },
+                     {
+                         "id":  "F03-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  15
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Point 4\u0027s \"a file no record names any more\" must count soft-deleted records as naming; if soft-deleted records stop naming, the 14-day sweep deletes the bytes and a later restore returns a record whose file 404s — the exact \u0027soft-deleted record restored after its file was swept\u0027 case. The reference keeps the address working across soft delete and restore (rule 44).",
+                         "trigger":  "Soft-delete a record with a files field, wait out the sweep, restore the record, read the file.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rule 44 (deletion/attachment-delete, attachment-restore, record-delete)",
+                                              "observation":  "After a soft delete and restore the file stays and its address works."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md point 4",
+                                              "observation":  "Proposal unserves a file no record names and sweeps bytes after 14 days; it does not say whether soft-deleted records count."
+                                          }
+                                      ],
+                         "verification":  "Run the sequence soft-delete → sweep window → restore → GET the signed address on the engine and observe 404 vs 200.",
+                         "remedy":  "Soft-deleted records keep naming their files; only a hard destroy (or explicit unlink) removes the name, in the same Store::apply batch as the record change; the sweep only takes files named by no record at all (live or soft-deleted) for 14 days.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-vibe-files-engine-mistral.md",
+                                        "thread":  "d07e0a18-c4a7-ce36-6d3c-ff9b5568d0b8",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:45:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:38+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-1",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-1"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-1"
+                     },
+                     {
+                         "id":  "F03-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  14
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-import/src/fetch.rs",
+                                               "line":  null
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/state.rs",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Points 3 and 4 depend on \"which records name this file\", and if that is kept as rows, every writer of records must write them in the same transaction — crm-import and crm-migrate included; any writer that forgets silently unserves named files (the file stops being served at once per point 4). If it is searched at ask time, every signed read of a note must scan all files-field JSON and attachments, so serve latency grows with the workspace.",
+                         "trigger":  "Import a workspace with files (point 5), then read a record\u0027s files field: addresses unsigned / file unserved if the import did not populate the index.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-import/src/fetch.rs",
+                                              "observation":  "The importer reads definitions and record pages from the reference; nothing about a files-reference index."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/state.rs",
+                                              "observation":  "crm-migrate builds the new store\u0027s state from seed/live/upgraded inputs; no file-reference rows."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md points 3-5",
+                                              "observation":  "The proposal names both options in question B without binding import/migrate to either."
+                                          }
+                                      ],
+                         "verification":  "Import a workspace, then for each imported file run the engine\u0027s own reference lookup; any miss shows which writer skipped the index.",
+                         "remedy":  "Keep the index as rows written in the record\u0027s transaction (Store::apply already batches), make crm-import and crm-migrate populate it, and add a periodic reconciliation that searches records and repairs missing rows — the search survives as the checker, not the serving path.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-vibe-files-engine-mistral.md",
+                                        "thread":  "d07e0a18-c4a7-ce36-6d3c-ff9b5568d0b8",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:45:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:39+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-3",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-3"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-3"
+                     },
+                     {
+                         "id":  "F03-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  17
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Point 6\u0027s quota and disk floor do not stop pending-fill: createFileUpload needs only a session (rule 33: no session → UNAUTHENTICATED, but any member passes) and the PUT needs no session at all (rule 1/22), so one member can open many PENDING uploads of 1 GB and drip bytes slowly; unless the quota counts pending bytes and the free-disk floor aborts mid-stream, the disk fills. Abandoned PENDING rows also need a TTL sweep (rule 42: removed after a day).",
+                         "trigger":  "One authenticated member issues N createFileUpload calls of 1 GB each and streams each slowly, never completing.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rules 1, 33, 35, 42",
+                                              "observation":  "PUT needs only the upload token; more than declared → 413; PENDING rows older than a day are removed by a job (source)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md point 6",
+                                              "observation":  "Quota and free-disk floor are named but not said to count pending bytes or trip mid-stream; no PENDING TTL."
+                                          }
+                                      ],
+                         "verification":  "On the engine, create 50 pending uploads of 1 GB from one session and stream slowly while watching free disk; the floor must abort each stream and the sweep must remove the leftovers.",
+                         "remedy":  "Count pending bytes against the workspace quota at createFileUpload and during streaming; check the free-disk floor on every chunk and abort+delete the pending file when it trips; sweep PENDING rows (and their bytes) past a TTL of one day; refuse PUT after UPLOADED.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-vibe-files-engine-mistral.md",
+                                        "thread":  "d07e0a18-c4a7-ce36-6d3c-ff9b5568d0b8",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:45:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:40+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-5",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-5"
+                     },
+                     {
+                         "id":  "F03-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  13
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Point 2\u0027s expiring picture tokens break markdown-embedded picture addresses: rule 29 says addresses inside markdown get no new token at read, and rule 18 [source] says core-picture tokens never expire, so a picture address stored in a note\u0027s markdown (rule 30 keeps it verbatim) works forever in the reference and dies after one day here. Separately, the token stays a 24 h bearer in the URL, honored without session and after sign-out (rule 22) with ACAO:* (rule 24), so any leaked URL (history, logs, Referer, markdown text) reads the file and cannot be revoked.",
+                         "trigger":  "Embed a member-picture address in a note\u0027s markdown, read the note 25 hours later; or leak a /file URL via Referer/logs and fetch it signed-out within a day.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rules 18, 22, 24, 29, 30 and section 11",
+                                              "observation":  "Rule 18 is [source] only — an expired token was never observed (section 11); markdown addresses get no new token (rule 29) and stored tokens are kept (rule 30); ACAO:* on 200s (rule 24)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md point 2",
+                                              "observation":  "Proposal expires picture tokens too, arguing every read signs anew — true only outside markdown."
+                                          }
+                                      ],
+                         "verification":  "Store a signed core-picture address in a note\u0027s markdown on the reference, wait past expiry, confirm it still serves (settles rule 18); on the engine confirm the same address 403s after a day.",
+                         "remedy":  "Keep core-picture (and email-image) tokens non-expiring for exact parity, or expire them and write the markdown break down as a deliberate stricter difference; either way add Referrer-Policy: no-referrer on /file and drop ACAO:* (stricter, written down), and shorten the files-field TTL if desired.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-vibe-files-engine-mistral.md",
+                                        "thread":  "d07e0a18-c4a7-ce36-6d3c-ff9b5568d0b8",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:45:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:41+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-10",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-10"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-10"
+                     },
+                     {
+                         "id":  "F03-6",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  17
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Point 6 omits the reference\u0027s per-kind size caps (\u003e1 GB files, \u003e10 MB pictures, \u003e3 MB svg, rule 33) and the 900-second upload-token TTL (rule 17); without them the engine accepts uploads the reference refuses with FILE_TOO_LARGE, which is looser than the reference and violates the house rule (an answer equals the reference\u0027s or is refused by name; a difference must be stricter).",
+                         "trigger":  "Upload a 20 MB file as a workspace logo or a 4 MB svg as a files-field file.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rules 17, 33",
+                                              "observation":  "Picture cap 10485760, svg cap 3145728 with its own message, upload token lives 900 s."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md point 6",
+                                              "observation":  "Only the 1 GB PUT bound, workspace quota and disk floor are named."
+                                          }
+                                      ],
+                         "verification":  "Send a 10485761-byte picture and a 3145729-byte svg to the engine\u0027s createFileUpload and compare the answer with limits/sizes.",
+                         "remedy":  "Add the per-folder caps (1 GB files-field, 10 MB core-picture, 3 MB svg) refused with the reference\u0027s codes, and issue upload tokens with a 900 s expiry.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-vibe-files-engine-mistral.md",
+                                        "thread":  "d07e0a18-c4a7-ce36-6d3c-ff9b5568d0b8",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:45:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:50+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 3: caps and 900 seconds",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-7",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  18
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Point 7\u0027s allow-list is vulnerable to parser differential if it is not a full XML parse with entity resolution: CDATA, entity-encoded tags, namespace confusion and encoding tricks can pass a string- or regex-based check while executing in a browser. Refusing instead of DOMPurify-cleaning (rule 40) is a refusal by name and allowed, but must be written down because the reference answers a cleaned svg where this refuses.",
+                         "trigger":  "Upload an svg whose payload is hidden behind CDATA/entity encoding that the allow-list parser mishandles.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rule 40",
+                                              "observation":  "The reference cleans with DOMPurify in jsdom at completion and stores the cleaned bytes with the new size."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md point 7",
+                                              "observation":  "Proposal accepts only an svg the strict allow-list finds nothing to remove from, stored as sent."
+                                          }
+                                      ],
+                         "verification":  "Fuzz the engine\u0027s svg gate with parser-differential corpora (OWASP XSS svg vectors) and confirm each is either refused by name or served as attachment with CSP sandbox.",
+                         "remedy":  "Run the allow-list on a real XML parser after entity resolution, refuse any parse error or any node outside the allow-list, keep attachment + nosniff + CSP: sandbox on serving, and record the deliberate difference from rule 40.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-vibe-files-engine-mistral.md",
+                                        "thread":  "d07e0a18-c4a7-ce36-6d3c-ff9b5568d0b8",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:45:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:41+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-10",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-10"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-10"
+                     },
+                     {
+                         "id":  "F03-8",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  12
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/state.rs",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Point 1\u0027s crash and backup story is incomplete in both directions: a crash between rename and row=UPLOADED leaves final bytes with a PENDING row (the completion must reconcile by hash), and a backup taken while uploads run is only consistent if the store and the files directory are captured at one instant — a store-only backup restored yields rows without bytes, so the serve route must stat the bytes (404 + reconciliation report on miss) and never trust the row alone.",
+                         "trigger":  "Kill the process between rename and the row update; or restore a backup of the store directory alone taken during an upload.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md point 1",
+                                              "observation":  "Order is bytes first then row UPLOADED; crash leaves at worst bytes without a row; the reverse (row without bytes) is not covered."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/state.rs",
+                                              "observation":  "crm-migrate replaces the store\u0027s directory on upgrade, which is why files live beside it; the same swap makes store-only backups lossy for files."
+                                          }
+                                      ],
+                         "verification":  "Crash the engine at the rename/row boundary, restart, complete the upload, and confirm the row matches the bytes; restore a store-only backup and confirm the serve route 404s rather than erroring.",
+                         "remedy":  "Completion re-hashes final bytes when pending is gone and reconciles the row; serve stats the file before answering; backup procedure snapshots store + files directory atomically; a reconciliation job reports rows without bytes.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-vibe-files-engine-mistral.md",
+                                        "thread":  "d07e0a18-c4a7-ce36-6d3c-ff9b5568d0b8",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:45:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:42+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-2",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-2"
+                     },
+                     {
+                         "id":  "F03-9",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  16
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  null
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-import/src/fetch.rs",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Point 5\u0027s import cannot fetch rule-44 orphans (files of null\u0027d/[] fields and of destroyed persons) because no readable record names them and reads do not return soft-deleted rows by default; and the reference\u0027s contentSha256 is null on normal uploads (rule 13), so only size and type can be verified. The import must also write the naming index (finding #3) or imported files are unserved at once under point 4.",
+                         "trigger":  "Import a workspace whose seed contains a null\u0027d files field or attachments of a destroyed person; the import report lists them missing and the flag is required.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rules 13, 44",
+                                              "observation":  "contentSha256 stays null on the normal upload path; null/[] and destroyed-person files stay readable with no namer."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md point 5",
+                                              "observation":  "Import fetches files named by a record, member or workspace and reports what it could not fetch."
+                                          }
+                                      ],
+                         "verification":  "Diff the import report against core.file rows of the reference for a seed containing rule-44 orphans; then read an imported record\u0027s files on the engine.",
+                         "remedy":  "Read soft-deleted records too (or accept and report the orphans), verify size and detected type only, populate the naming index during import, and require the explicit flag when the report is non-empty.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-vibe-files-engine-mistral.md",
+                                        "thread":  "d07e0a18-c4a7-ce36-6d3c-ff9b5568d0b8",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:45:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:51+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 6",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-10",
+                         "status":  "implemented",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  14
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  null
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Two loose ends from the reference that the design must settle explicitly: rule 41 refuses a file already held by another record\u0027s permanent files field, which makes \"a file named by two records, one destroyed\" unreachable for files fields (decide attachments, else the index of B needs refcounts); and rule 32\u0027s absent-vs-[] distinction for rich-text files must be implemented in the write path, where rich-text `files` is currently refused by name, else the page\u0027s mid-upload empty save detaches the note\u0027s files.",
+                         "trigger":  "Write the same fileId into two records\u0027 files fields; or save a note while its image upload is still running (browser/rich-text).",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rules 32, 41",
+                                              "observation":  "\u0027Already associated with a permanent files field\u0027 refusal; files:[] detaches, absent files keeps."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs (process_data)",
+                                              "observation":  "\u0027files given in a rich text: the reference makes them permanent, which is not done here\u0027 — refused by name today."
+                                          }
+                                      ],
+                         "verification":  "On the engine: update two records with the same fileId (expect the rule-41 refusal) and save a note without `files` during an upload (expect files kept).",
+                         "remedy":  "Keep the rule-41 refusal for files fields and state the attachment case; implement rich-text files with absent ≠ [] in the same Store::apply as the record.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-vibe-files-engine-mistral.md",
+                                        "thread":  "d07e0a18-c4a7-ce36-6d3c-ff9b5568d0b8",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:45:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:52+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 2",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  21
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  208
+                                           }
+                                       ],
+                         "claim":  "P4 immediate-stop plus 14-day sweep breaks restore and shared owners: a soft-deleted record restored after its sweep, or one destroy of a two-owner file, leaves a live record naming bytes that are gone.",
+                         "trigger":  "Soft-delete a record, wait past the sweep, restore it; or destroy one of two records naming one file (person plus attachment case).",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rules 44-45",
+                                              "observation":  "Soft delete keeps the file and its address works; restore is listed; re-adding a removed file is refused as File not found; attachments of a destroyed person stay readable."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md point 4",
+                                              "observation":  "Proposal stops serving at once when no record names the file and sweeps bytes after 14 days, without saying soft-deleted records still name it or how shared ownership is counted."
+                                          }
+                                      ],
+                         "verification":  "Replay deletion/record-delete then restore after forcing the sweep age to zero and read the file address; repeat with two records sharing one file id and destroy one.",
+                         "remedy":  "Soft-deleted rows still name files until destroy; keep owner rows with a refcount written in the record transaction; serve 404s from liveness while bytes wait 14 days.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-muse-files-engine-meta.md",
+                                        "thread":  "01a2ac92-750a-7400-899a-5cb6b01cc723",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:43:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:43+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-1",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-1"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-1"
+                     },
+                     {
+                         "id":  "F04-2",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  12
+                                           }
+                                       ],
+                         "claim":  "P1 bytes-first ordering plus a bytes-without-row sweep is not crash- or backup-safe: a crash between rename and the row commit, or a backup between the two, yields a completed file the sweep deletes or a row without bytes.",
+                         "trigger":  "Crash after final rename before the row turns UPLOADED and retry the completion; or back up the store directory while uploads complete.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md points 1-2",
+                                              "observation":  "Order is bytes in place first, then the row turns UPLOADED; a crash leaves at worst bytes without a row which a sweep takes."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/lib.rs",
+                                              "observation":  "Migration builds a new store directory beside the requested name and renames it when complete, so anything beside the store needs its own atomicity story."
+                                          }
+                                      ],
+                         "verification":  "Kill the process between final rename and row commit, run the sweeper, then retry completion and check for a permanent FILE_NOT_UPLOADED.",
+                         "remedy":  "Same-filesystem pending-to-final rename with file plus directory fsync, row states PENDING/UPLOADED/UNLINKED, sweeps keyed by state and age, and frozen or snapshot backup of store plus files together.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-muse-files-engine-meta.md",
+                                        "thread":  "01a2ac92-750a-7400-899a-5cb6b01cc723",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:43:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:44+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-2",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-2"
+                     },
+                     {
+                         "id":  "F04-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  12
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  154
+                                           }
+                                       ],
+                         "claim":  "P1 pending/\u003cfile\u003e.\u003crandom\u003e plus rename-at-completion races two writers: concurrent or repeated PUTs and double completions disagree on which bytes win.",
+                         "trigger":  "Two PUTs to one file id before completion, or two completions while temporary, possibly from another member.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rules 35,37",
+                                              "observation":  "A second PUT before completion answers 204 and the later bytes count; completing twice while temporary is allowed with a new token and another member may complete."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md point 1",
+                                              "observation":  "Random pending suffixes mean two writers create two objects with no named rule for which one the completion renames."
+                                          }
+                                      ],
+                         "verification":  "Run two overlapping PUTs of different bytes to one upload, complete once, and compare served bytes against the declared last-writer rule across repeats.",
+                         "remedy":  "One pending object per file id replaced by temp-plus-rename per PUT, completion renames under the row lock, second completion is idempotent with a new token.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-muse-files-engine-meta.md",
+                                        "thread":  "01a2ac92-750a-7400-899a-5cb6b01cc723",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:43:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:45+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-2",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-2"
+                     },
+                     {
+                         "id":  "F04-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  16
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  88
+                                           }
+                                       ],
+                         "claim":  "P2 expiring picture tokens break every persisted picture address the reference keeps working, and a store-held signing secret makes rotation or restore revoke all URLs at once.",
+                         "trigger":  "Read a member avatar or logo, keep the signed URL longer than a day, or rotate or restore the store secret, then reuse the old URL.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rules 18,30",
+                                              "observation":  "Picture tokens are never expiry-checked so the address works for ever; a token stored in markdown is kept and read back as sent."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-auth/src/secret.rs",
+                                              "observation":  "Auth secrets are random per-credential hashes, never a store signing key, so the proposal\u0027s store secret has no rotation or versioning story yet."
+                                          }
+                                      ],
+                         "verification":  "Sign a picture URL, advance the clock past expiry or rotate the secret, and GET the old URL; compare against the reference\u0027s forever-valid picture URL.",
+                         "remedy":  "Keep pictures long-lived or add versioned signing keys with overlap; serve checks signature, workspace match and row liveness together.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-muse-files-engine-meta.md",
+                                        "thread":  "01a2ac92-750a-7400-899a-5cb6b01cc723",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:43:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:46+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-7",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-7"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-7"
+                     },
+                     {
+                         "id":  "F04-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  19
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  124
+                                           }
+                                       ],
+                         "claim":  "P3 sign-only-owned-or-readable breaks note copies and empty saves, and the cross-record readability check turns every note read into a permission search.",
+                         "trigger":  "Copy a note with images into a new note, or save the note while an upload runs before files is sent, then read it back.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rules 7,31,32",
+                                              "observation":  "The page saves a note once while the upload still runs without files; the reference signs any file address found; binding follows files not text."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md point 3",
+                                              "observation":  "Leaving other addresses unsigned means the copied or in-flight images 403, and may-read-through-another-record needs a reverse lookup plus permission check per image."
+                                          }
+                                      ],
+                         "verification":  "Copy a note body with an image to a new note without files, read it, and check whether image src carries a working token.",
+                         "remedy":  "Sign only the note\u0027s own files list; preserve the writer\u0027s already-signed set across the empty save; do not search other records at read time.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-muse-files-engine-meta.md",
+                                        "thread":  "01a2ac92-750a-7400-899a-5cb6b01cc723",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:43:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-6",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-6"
+                     },
+                     {
+                         "id":  "F04-6",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  23
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  31
+                                           }
+                                       ],
+                         "claim":  "P5 fetch-everything import misses readable-but-unnamed files, outlives its signed URLs on large workspaces, and races the importer\u0027s single read.",
+                         "trigger":  "Import a workspace with completed-but-unattached files, orphan-readable files, or enough files that fetching exceeds 900 seconds or one day.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rules 4,42,44",
+                                              "observation":  "A file is readable as soon as completed before anything points to it; abandoned PENDING rows keep bytes; nulled lists and destroyed-person attachments stay readable with nothing removing them."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-import/src/import.rs",
+                                              "observation":  "The importer pages each object\u0027s records once, so bytes fetched after the page can disagree with rows read earlier."
+                                          }
+                                      ],
+                         "verification":  "Seed the reference with an unattached completion and a nulled-list orphan, import, and GET their old addresses against the new store.",
+                         "remedy":  "Re-sign addresses per file during import, import unattached completions too, list unfetchable and orphan files in the report, keep the explicit acceptance flag.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-muse-files-engine-meta.md",
+                                        "thread":  "01a2ac92-750a-7400-899a-5cb6b01cc723",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:43:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:48+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-9",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-9"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-9"
+                     },
+                     {
+                         "id":  "F04-7",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  26
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  168
+                                           }
+                                       ],
+                         "claim":  "P7 strict allow-list SVG plus serve-hardening does not reproduce the reference\u0027s clean-and-resize completion or the content-versus-extension and picture-kind matrices.",
+                         "trigger":  "Upload an SVG needing cleaning, a PNG named .txt, text named .png, or a TXT/PDF/BMP as a picture, then complete it.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rules 36,38,39,40",
+                                              "observation":  "SVG is cleaned at completion with script, onclick and javascript: removed and the row resized; detected content wins over extension; pictures allow only picture kinds; mismatches are refused INVALID_EXTENSION."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md point 7",
+                                              "observation":  "An allow-list that refuses anything it would change accepts a different set than DOMPurify in jsdom byte for byte."
+                                          }
+                                      ],
+                         "verification":  "Complete the limits/svg-cleaned, limits/content and limits/picture-kinds cases and diff status, stored size and served bytes against the recordings.",
+                         "remedy":  "Port the detector and picture-kind tables verbatim; refuse by name only inputs past proven DOMPurify parity; keep attachment plus nosniff plus sandbox.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-muse-files-engine-meta.md",
+                                        "thread":  "01a2ac92-750a-7400-899a-5cb6b01cc723",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:43:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:53+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 3: tables ported, svg refused where the reference cleans, written down as stricter",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-8",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  99
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/files.rs",
+                                               "line":  336
+                                           }
+                                       ],
+                         "claim":  "The design cannot yet give the reference\u0027s serve, range, header and PUT answers: the 403-versus-404 matrix, inline list, caching, conditional and range behaviors are unspecified.",
+                         "trigger":  "Request a file with no token, a doubled token, an upload token, wrong folder or case, trailing slash, extra query, other workspace, or a single or multi range; PUT more, fewer or JSON bytes.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rules 23-26,35",
+                                              "observation":  "Each shape has a fixed code: empty or bearer token 403, upload token on own pending file 404, bad folder case 403 versus existing other folder 404, extra query 200, chunked no content-length, ranges with 206/416/200-ignore rules, chunked responses with no etag or length."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/files.rs",
+                                              "observation":  "The gateway already models strict single-decode segments, server paths, and single-range handling to copy for the file route."
+                                          }
+                                      ],
+                         "verification":  "Replay serve/paths, serve/bad-token, serve/ranges, serve/conditional and limits/put cases against the new route and diff status, headers and body.",
+                         "remedy":  "Port the serve, range, header and PUT tables verbatim, including token-twice, case, climbing, other-workspace and deleted-file rows.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-muse-files-engine-meta.md",
+                                        "thread":  "01a2ac92-750a-7400-899a-5cb6b01cc723",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:43:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:54+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 5: a test for every row",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-9",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/collab/wp-078/handoffs/01-claude-files-engine.md",
+                                               "line":  25
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/28-files-observed.md",
+                                               "line":  154
+                                           }
+                                       ],
+                         "claim":  "P6 quota and free-disk checks done before streaming race concurrent uploads, and any body parser ahead of the PUT corrupts the declared-size accounting.",
+                         "trigger":  "Start many large PUTs at once near quota or a full disk; or PUT with text/plain or JSON content types.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/28-files-observed.md rule 35 and section 10",
+                                              "observation":  "Over-declared is 413, short is 400 FILE_SIZE_MISMATCH, chunked without length is 204; text and JSON bodies are eaten by parsers; the raw body must be taken before any parser with the declared size as the streaming limit."
+                                          }
+                                      ],
+                         "verification":  "Run concurrent uploads past quota and PUT text/plain and JSON bodies, checking for 413/400 accounting versus parser errors.",
+                         "remedy":  "Take the raw body before any parser, count while streaming with the declared size as cap including unknown length, reserve or enforce quota in-stream, refuse quota and disk-full by name.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-muse-files-engine-meta.md",
+                                        "thread":  "01a2ac92-750a-7400-899a-5cb6b01cc723",
+                                        "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                        "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T10:43:26+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
+                                             "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:49+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-5",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-5"
+                     }
+                 ],
+    "ratings":  [
+                    {
+                        "n":  1,
+                        "consult_id":  "352fe35d-a70b-4214-a81b-6edcb207e12d",
+                        "lineage":  "gemini :: gemini-4-neon-xhigh [agy]",
+                        "provider":  "gemini",
+                        "model":  "gemini-4-neon-xhigh",
+                        "engine":  "agy",
+                        "purpose":  "decision",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T10:40:59+01:00",
+                        "useful":  "yes",
+                        "note":  "design changed by it",
+                        "when":  "2026-12-25T10:56:55+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1798192615
+                    },
+                    {
+                        "n":  2,
+                        "consult_id":  "7585f573-4130-46d5-879c-ab782e699336",
+                        "lineage":  "mistral :: mistral-large-4 [vibe]",
+                        "provider":  "mistral",
+                        "model":  "mistral-large-4",
+                        "engine":  "vibe",
+                        "purpose":  "decision",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T10:40:59+01:00",
+                        "useful":  "yes",
+                        "note":  "design changed by it",
+                        "when":  "2026-12-25T10:56:55+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1798192615
+                    },
+                    {
+                        "n":  3,
+                        "consult_id":  "58d85c6c-66bf-4707-a510-91e7c536065e",
+                        "lineage":  "meta :: muse-spark-1.3-contributor [muse]",
+                        "provider":  "meta",
+                        "model":  "muse-spark-1.3-contributor",
+                        "engine":  "muse",
+                        "purpose":  "decision",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T10:40:07+01:00",
+                        "useful":  "yes",
+                        "note":  "design changed by it",
+                        "when":  "2026-12-25T10:56:56+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1798192616
+                    }
+                ]
+}

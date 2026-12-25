@@ -1,0 +1,31 @@
+{
+  "case": "renamed-old-name",
+  "caller": "admin (Admin)",
+  "title": "and under the old one",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmParcels(first: 5) { edges { node { name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Cannot query field \"eckDmParcels\" on type \"Query\".",
+          "locations": [
+            {
+              "line": 1,
+              "column": 9
+            }
+          ],
+          "extensions": {
+            "code": "GRAPHQL_VALIDATION_FAILED"
+          }
+        }
+      ]
+    }
+  }
+}

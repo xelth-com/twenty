@@ -1,0 +1,118 @@
+{
+  "case": "field-renamed",
+  "caller": "admin (Admin)",
+  "title": "the field renamed",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.notice",
+        "id": "01a2abe7-af4e-727a-b2df-9b2c06adeed0",
+        "changes": {
+          "name": {
+            "before": "remark",
+            "after": "notice"
+          },
+          "label": {
+            "before": "Remark",
+            "after": "Notice"
+          },
+          "updatedAt": {
+            "before": "2026-12-25T06:33:36.960Z",
+            "after": "2026-12-25T06:33:56.404Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abe7-af4e-727a-b2df-9b2c06adeed0",
+        "updatedFields": [
+          "label",
+          "name"
+        ],
+        "diff": {
+          "label": {
+            "before": "Remark",
+            "after": "Notice"
+          },
+          "name": {
+            "before": "remark",
+            "after": "notice"
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2abe7-af4e-727a-b2df-9b2c06adeed0": "eckDmParcel.notice",
+    "01a2abe6-f2ec-70c1-bb40-333b207da851": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 4856,
+    "lastEventAfterAnswerMs": 2,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abe7-af4e-727a-b2df-9b2c06adeed0",
+      "updatePayload": {
+        "label": "Notice",
+        "name": "notice"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abe7-af4e-727a-b2df-9b2c06adeed0",
+          "type": "TEXT",
+          "name": "notice",
+          "label": "Notice",
+          "description": "",
+          "icon": "IconAbc",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T06:33:36.960Z",
+          "updatedAt": "2026-12-25T06:33:56.404Z",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abe6-f2ec-70c1-bb40-333b207da851",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

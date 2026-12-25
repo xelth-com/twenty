@@ -1,0 +1,147 @@
+{
+  "case": "system-deactivate",
+  "caller": "admin (Admin)",
+  "title": "a system object deactivated",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "commandMenuItem",
+        "name": "commandMenuItem NAVIGATION \"Attachments\" to attachment",
+        "id": "eb150803-80c4-4484-aaef-6d70d9a91c9f",
+        "changes": {
+          "isActive": {
+            "before": true,
+            "after": false
+          },
+          "updatedAt": {
+            "before": "2026-12-25T02:38:53.535Z",
+            "after": "2026-12-25T05:31:41.526Z"
+          }
+        }
+      },
+      {
+        "kind": "object",
+        "name": "attachment",
+        "id": "7a7316ea-474c-4999-a61d-18388ad8df01",
+        "changes": {
+          "isActive": {
+            "before": true,
+            "after": false
+          },
+          "updatedAt": {
+            "before": "2026-12-25T05:31:27.927Z",
+            "after": "2026-12-25T05:31:41.526Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "commandMenuItem",
+      "navigationMenuItem",
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "eb150803-80c4-4484-aaef-6d70d9a91c9f",
+        "updatedFields": [
+          "isActive"
+        ],
+        "diff": {
+          "isActive": {
+            "before": true,
+            "after": false
+          }
+        },
+        "before": 29,
+        "after": 29
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "objectMetadata",
+        "recordId": "7a7316ea-474c-4999-a61d-18388ad8df01",
+        "updatedFields": [
+          "overrides"
+        ],
+        "diff": {
+          "overrides": {
+            "before": {
+              "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+                "icon": "IconTruck"
+              }
+            },
+            "after": {
+              "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+                "icon": "IconTruck",
+                "isActive": false
+              }
+            }
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "commandMenuItem": true,
+      "objectMetadata": true
+    }
+  },
+  "names": {
+    "7a7316ea-474c-4999-a61d-18388ad8df01": "attachment",
+    "60375b67-0c83-4b3f-8826-548bc5babd53": "attachment.name",
+    "eb150803-80c4-4484-aaef-6d70d9a91c9f": "commandMenuItem NAVIGATION \"Attachments\" to attachment"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 9157,
+    "lastEventAfterAnswerMs": 40,
+    "frames": [
+      "objectMetadata: UPDATED",
+      "commandMenuItem: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "7a7316ea-474c-4999-a61d-18388ad8df01",
+      "updatePayload": {
+        "isActive": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneObject": {
+          "id": "7a7316ea-474c-4999-a61d-18388ad8df01",
+          "nameSingular": "attachment",
+          "namePlural": "attachments",
+          "labelSingular": "Attachment",
+          "labelPlural": "Attachments",
+          "description": "An attachment",
+          "icon": "IconTruck",
+          "color": "",
+          "isActive": false,
+          "isSearchable": false,
+          "openRecordIn": "USER_CHOICE",
+          "createdAt": "2026-11-18T17:05:40.716Z",
+          "updatedAt": "2026-12-25T05:31:41.526Z",
+          "labelIdentifierFieldMetadataId": "60375b67-0c83-4b3f-8826-548bc5babd53",
+          "imageIdentifierFieldMetadataId": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "__typename": "Object"
+        }
+      }
+    }
+  }
+}

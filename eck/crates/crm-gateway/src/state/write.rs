@@ -75,16 +75,39 @@ pub trait Callers: Send + Sync {
 /// `upsertViewWidget`)? Either way the document is a view write: served, or refused by name, and never forwarded - the reference is
 /// not to learn of it, and a refusal that nothing changed is no reason to mark the stored state stale.
 pub(super) fn is_view_mutation(name: &str) -> bool {
+    view_mutation(name).is_some()
+}
+
+/// A view mutation of the rule: `Ok` when it is served, `Err` with the rule's words when it is refused by name.
+pub(crate) fn view_mutation(name: &str) -> Option<Result<(), String>> {
     let rules = Rules::embedded();
-    rules
+    if rules
         .str_list("frontend_mutations")
         .iter()
         .any(|m| m == name)
-        || rules
-            .get("unsupported_mutations")
-            .and_then(Value::as_object)
-            .is_some_and(|m| m.contains_key(name))
+    {
+        return Some(Ok(()));
+    }
+    if !rules
+        .get("unsupported_mutations")
+        .and_then(Value::as_object)?
+        .contains_key(name)
+    {
+        return None;
+    }
+    let refused = crm_views::coerce::arguments(rules, name, &json!({}));
+    Some(match refused {
+        Err(crm_views::rules::Stop::Unsupported(u)) => Err(unsupported_words(name, &u)),
+        _ => Ok(()),
+    })
 }
+
+fn unsupported_words(name: &str, why: &crm_views::Unsupported) -> String {
+    format!("{name}: {} ({})", why.detail, why.code)
+}
+
+/// What of the seventeen served view mutations is served.
+pub const VIEW_WRITE_CONDITION: &str = "in the shapes the reference was recorded in, one per document, on a table or board view of the workspace; anything else is refused by name";
 
 /// Ids, the time and hash tokens of a write: uuids and the clock.
 struct Made;
@@ -267,7 +290,7 @@ impl StateServing {
                     };
                 }
                 Written::Unsupported(u) => {
-                    return by_name(format!("{name}: {} ({})", u.detail, u.code));
+                    return by_name(unsupported_words(&name, &u));
                 }
                 Written::Applied { state, effects } => (*state, effects),
             };

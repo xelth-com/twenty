@@ -1,0 +1,49 @@
+{
+  "case": "record-relations",
+  "caller": "admin (Admin)",
+  "title": "the first record with the relations every object gets",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query R { eckDmParcels(first: 1) { edges { node { id attachments(first: 5) { edges { node { id name } } } noteTargets(first: 5) { edges { node { id } } } taskTargets(first: 5) { edges { node { id } } } timelineActivities(first: 5) { edges { node { id name linkedRecordCachedName properties } } } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "id": "39106d7d-9fa9-40bf-aa23-97bb8d57db84",
+                "attachments": {
+                  "edges": []
+                },
+                "noteTargets": {
+                  "edges": []
+                },
+                "taskTargets": {
+                  "edges": []
+                },
+                "timelineActivities": {
+                  "edges": [
+                    {
+                      "node": {
+                        "id": "eeb1f49d-6831-401b-b12a-8e7858de4f87",
+                        "name": null,
+                        "linkedRecordCachedName": "",
+                        "properties": {}
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "case": "id-off",
+  "caller": "admin (Admin)",
+  "title": "the id deactivated",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.id",
+        "id": "01a2abd1-b6ad-75df-b04f-99f5e93b7762",
+        "changes": {
+          "isActive": {
+            "before": true,
+            "after": false
+          },
+          "updatedAt": {
+            "before": "2026-12-25T06:09:36.372Z",
+            "after": "2026-12-25T06:10:30.064Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abd1-b6ad-75df-b04f-99f5e93b7762",
+        "updatedFields": [
+          "isActive"
+        ],
+        "diff": {
+          "isActive": {
+            "before": true,
+            "after": false
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2abd1-b6ad-75df-b04f-99f5e93b7762": "eckDmParcel.id",
+    "01a2abd1-b263-70ef-8ba2-8a0b37e7ce79": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 3947,
+    "lastEventAfterAnswerMs": 4,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abd1-b6ad-75df-b04f-99f5e93b7762",
+      "updatePayload": {
+        "isActive": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abd1-b6ad-75df-b04f-99f5e93b7762",
+          "type": "UUID",
+          "name": "id",
+          "label": "ID",
+          "description": "ID",
+          "icon": "Icon123",
+          "isActive": false,
+          "isUIEditable": false,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": false,
+          "createdAt": "2026-12-25T06:09:36.372Z",
+          "updatedAt": "2026-12-25T06:10:30.064Z",
+          "settings": null,
+          "formula": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abd1-b263-70ef-8ba2-8a0b37e7ce79",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

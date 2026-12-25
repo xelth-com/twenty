@@ -1,0 +1,53 @@
+{
+  "case": "create-gin-text",
+  "caller": "admin (Admin)",
+  "title": "a GIN index of a text",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abdb-e8d1-7368-a618-b751b8565cf4": "eckDmParcel",
+    "01a2abdc-68f7-75db-98f1-61c8f1370a5f": "eckDmParcel.remark"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 20,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneIndexMetadataItem",
+    "document": "documents.json: CreateOneIndexMetadataItem",
+    "variables": {
+      "input": {
+        "index": {
+          "objectMetadataId": "01a2abdb-e8d1-7368-a618-b751b8565cf4",
+          "fields": [
+            {
+              "fieldMetadataId": "01a2abdc-68f7-75db-98f1-61c8f1370a5f"
+            }
+          ],
+          "indexType": "GIN"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "GIN index does not support field remark of type TEXT",
+          "extensions": {
+            "subCode": "INDEX_TYPE_NOT_SUPPORTED_FOR_FIELD_TYPE",
+            "userFriendlyMessage": "GIN indexes work on multi-select, array, JSON, and search-vector columns. \"Remark\" doesn't qualify.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

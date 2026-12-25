@@ -1,0 +1,31 @@
+{
+  "case": "object-off-records",
+  "caller": "admin (Admin)",
+  "title": "the records of the deactivated object with the deactivated field",
+  "note": "The records as answered, with whether updatedAt and the number of timeline rows differ from the case before; asked three seconds after the change.",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query L { eckDmPackets(first: 10, orderBy: [{ name: AscNullsFirst }]) { edges { node { id name updatedAt notice timelineActivities(first: 50) { edges { node { id } } } } } } }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": null,
+    "body": {
+      "records": [
+        {
+          "name": "One",
+          "notice": "x",
+          "updatedAtMoved": false,
+          "newTimelineRows": 0
+        },
+        {
+          "name": "Two",
+          "notice": "x",
+          "updatedAtMoved": false,
+          "newTimelineRows": 0
+        }
+      ]
+    }
+  }
+}

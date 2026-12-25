@@ -1,0 +1,42 @@
+{
+  "case": "delete",
+  "caller": "admin (Admin)",
+  "title": "deleted",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "7d160795-c118-488e-aa94-dcba8bdb54d2": "company.annualRevenue"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 47,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneFieldMetadataItem",
+    "document": "documents.json: DeleteOneFieldMetadataItem",
+    "variables": {
+      "idToDelete": "7d160795-c118-488e-aa94-dcba8bdb54d2"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Cannot delete standard field \"annualRevenue\"",
+          "extensions": {
+            "subCode": "FIELD_MUTATION_NOT_ALLOWED",
+            "userFriendlyMessage": "This field cannot be modified.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}
