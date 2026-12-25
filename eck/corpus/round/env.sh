@@ -7,7 +7,7 @@ ECK_BIN=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 : "${ECK_TARGET:=${WT_TREE:+$WT_TREE/target}}" "${ECK_TARGET:=$ECK_W/sync-target}"
 : "${ECK_RUN:=${WT_TREE:+$WT_TREE/run}}" "${ECK_RUN:=$ECK_W}"
 
-: "${ECK_REF_PINNED:=http://127.0.0.1:3460}" "${ECK_REF_PINNED_HOST:=localhost:${ECK_REF_PINNED##*:}}"
+: "${ECK_REF_PINNED:=http://127.0.0.1:3590}" "${ECK_REF_PINNED_HOST:=localhost:${ECK_REF_PINNED##*:}}"
 : "${ECK_REF_CLONE:=http://127.0.0.1:3480}" "${ECK_REF_CLONE_HOST:=localhost:${ECK_REF_CLONE##*:}}"
 : "${ECK_REF_DISPOSABLE:=http://127.0.0.1:3540}" "${ECK_REF_DISPOSABLE_HOST:=localhost:${ECK_REF_DISPOSABLE##*:}}"
 : "${ECK_REF_DISPOSABLE_PROJECT:=eck-crm-ref2740s}"
