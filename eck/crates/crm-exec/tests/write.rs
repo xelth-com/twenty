@@ -1280,8 +1280,8 @@ fn a_write_fills_the_keys_a_record_lacks_and_drops_a_null_no_field_owns() {
             let variables = json!({"id": id(1), "data": {"name": "b"}});
             rig.run(mutation, variables).await.unwrap();
             rev += 2;
-            let events = rig.events().await.into_iter();
-            let event = events.filter(|e| e.key == key.into()).next_back().unwrap();
+            let mut events = rig.events().await.into_iter();
+            let event = events.rfind(|e| e.key == key.into()).unwrap();
             let keys = |data: &Option<crm_store::Data>| -> HashSet<String> {
                 data.as_ref().unwrap().keys().cloned().collect()
             };

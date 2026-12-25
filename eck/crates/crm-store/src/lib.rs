@@ -30,6 +30,7 @@
 //! debug build overflows its stack (`eck/docs/notes/surrealdb-4-observed.md`).
 
 use async_trait::async_trait;
+use crm_core::model_edit::Rule;
 use uuid::Uuid;
 
 pub mod auth;

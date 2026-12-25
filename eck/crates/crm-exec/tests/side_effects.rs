@@ -274,7 +274,7 @@ fn a_destroy_takes_and_empties_by_the_foreign_keys_and_says_so_in_the_event() {
         let last = events.last().unwrap();
         let of_batch: Vec<_> = events.iter().filter(|e| e.batch == last.batch).collect();
         assert_eq!(last.actor["byForeignKeyFrom"], 1);
-        assert_eq!(of_batch[0].key.id.to_string(), COMPANY);
+        assert_eq!(of_batch[0].key.id.unwrap().to_string(), COMPANY);
         assert!(
             of_batch.len() >= 3,
             "the person's column and the company's activity"
