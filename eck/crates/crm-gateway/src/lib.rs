@@ -11,6 +11,7 @@ pub mod commands;
 pub mod config;
 pub mod files;
 pub mod identity;
+pub mod locale;
 pub mod native;
 pub mod permissions;
 pub mod proxy;

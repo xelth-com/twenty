@@ -26,6 +26,7 @@ use tracing::{info, warn};
 
 use crate::identity::project::project_held;
 use crate::identity::Authenticated;
+use crate::locale::Spoken;
 use crate::native::{refusal, Native, Verdict};
 use crate::release::contract_text;
 use crate::stream::{self, Caps, Streams};
@@ -265,7 +266,13 @@ impl Startup {
     }
 
     /// Decides one body of `POST /metadata` for the authenticated caller.
-    pub async fn handle(&self, native: &Native, auth: &Authenticated, body: &[u8]) -> Handled {
+    pub async fn handle(
+        &self,
+        native: &Native,
+        auth: &Authenticated,
+        spoken: &Spoken,
+        body: &[u8],
+    ) -> Handled {
         let Ok(Value::Object(request)) = serde_json::from_slice::<Value>(body) else {
             return Handled::NotMine;
         };
@@ -332,7 +339,9 @@ impl Startup {
             }
         }
         if op.kind == OpKind::Subscription {
-            return self.subscribe(native, session, &fields, &variables).await;
+            return self
+                .subscribe(native, session, spoken, &fields, &variables)
+                .await;
         }
         let mut data = Map::new();
         for field in &fields {
@@ -350,7 +359,7 @@ impl Startup {
                 Err(r) => return reply(refusal(&r.message), false),
             };
             let value = match self
-                .operation(native, auth, session, &field.name, &args)
+                .operation(native, auth, session, spoken, &field.name, &args)
                 .await
             {
                 Ok(v) => v,
@@ -423,11 +432,15 @@ impl Startup {
         native: &Native,
         auth: &Authenticated,
         session: &StoredSession,
+        spoken: &Spoken,
         name: &str,
         args: &Map<String, Value>,
     ) -> Result<Value, String> {
         match name {
-            "currentUser" => self.current_user(native, auth, session).await,
+            "currentUser" => {
+                self.current_user(native, auth, session, spoken.clone()?)
+                    .await
+            }
             "myConnectedAccounts" | "myMessageChannels" | "myCalendarChannels" | "agentChatChannels" => {
                 if self.config.empty_answers.contains(name) {
                     Ok(json!([]))
@@ -487,6 +500,7 @@ impl Startup {
         &self,
         native: &Native,
         session: &StoredSession,
+        spoken: &Spoken,
         fields: &[crm_state::query::Collected<'_>],
         variables: &Map<String, Value>,
     ) -> Handled {
@@ -518,11 +532,16 @@ impl Startup {
         // the frames of a view write go to every stream of the session's workspace; the reference's frames follow the
         // subscription's selection, so `__typename` is sent where it was asked
         let typename = stream::selects_typename(&field.selections);
+        let locale = match spoken {
+            Ok(locale) => *locale,
+            Err(why) => return reply(refusal(why), false),
+        };
         match self.streams.open_in(
             id,
             session.id.as_str(),
             session.workspace_id.as_str(),
             typename,
+            locale,
         ) {
             Ok(guard) => {
                 info!(
@@ -560,6 +579,7 @@ impl Startup {
         native: &Native,
         auth: &Authenticated,
         session: &StoredSession,
+        locale: &str,
     ) -> Result<Value, String> {
         let identity = native.identity().ok_or("native identity is not on")?;
         let state = native.state().ok_or("native state is not on")?;
@@ -606,7 +626,7 @@ impl Startup {
         let mut workspace = Map::new();
         for (part, query) in &self.parts {
             let data = state
-                .ask(query)
+                .ask_in(query, locale)
                 .await
                 .map_err(|e| format!("currentWorkspace.{part}: {e}"))?;
             let Some(Value::Object(fields)) = data.get("currentWorkspace").cloned() else {

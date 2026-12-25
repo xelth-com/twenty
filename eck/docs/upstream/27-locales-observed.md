@@ -40,7 +40,8 @@ number, no error. 36 of the 83 answers differ in every locale, in 8,200 to 9,400
 | `Skill` | `label`, `description` |
 
 The same fields differ wherever the entity is reached (through `findManyApplications`, `currentWorkspace.installedApplications`, a relation of a field). Roles,
-permission flags, agents, applications, functions and marketplace entries are English everywhere.
+permission flags, agents, applications, functions and marketplace entries are English everywhere, and so are **the labels of a field's options** (`Field.options`:
+130 options of 32 fields asked in five locales, 0 differ, while 636 to 779 field labels do).
 
 - **The translation belongs to the entity, not to the English text.** Two views called "All Campaigns" are translated differently in most locales: one name is
   the message `All Campaigns`, the other `All {objectLabelPlural}` filled with the object's label.

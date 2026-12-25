@@ -63,11 +63,13 @@ fn import() -> StateImport {
             next_ord: 2,
             custom_application_id: Some("app-1".into()),
             field_group_order: vec![("v1".into(), vec!["g1".into(), "g2".into()])],
+            named: vec![],
         },
         reference: "Twenty v2.59.3".into(),
         source: "http://127.0.0.1:3411".into(),
         at: "2026-11-22T10:00:00.000000Z".into(),
         left_out: vec![],
+        locales: vec![],
     }
 }
 
@@ -309,6 +311,7 @@ fn change(generation: &str) -> StateChange {
             next_ord: 4,
             custom_application_id: Some("app-1".into()),
             field_group_order: vec![("v1".into(), vec!["g1".into()])],
+            named: vec![],
         },
         view_rows: 2,
         at: "2026-11-22T11:00:00.000000Z".into(),

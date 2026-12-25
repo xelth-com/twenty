@@ -29,6 +29,8 @@ use serde_json::{json, Map, Value};
 use tokio::sync::mpsc;
 use tokio::time::Instant;
 
+use crate::locale::SOURCE;
+
 /// Open streams per session.
 pub const MAX_STREAMS_PER_SESSION: usize = 8;
 /// Open streams in all.
@@ -97,6 +99,8 @@ struct Entry {
     queries: HashSet<String>,
     /// Whether the subscription selected `__typename` (the reference's frames follow the selection).
     typename: bool,
+    /// The language of the session when it opened the stream: the reference takes it once, at the subscription.
+    locale: String,
     tx: mpsc::Sender<String>,
     /// Set when the stream is closed by the server (its session ended, the workspace's state became unknown): what it has
     /// queued is NOT sent (WP-064 stage 3, part G).
@@ -108,7 +112,7 @@ struct Entry {
 pub struct Published {
     /// Streams of the workspace that were handed every frame.
     pub delivered: usize,
-    /// Streams closed: their channel was full.
+    /// Streams closed: their channel was full, or the frames could not be told in their language.
     pub closed: usize,
 }
 
@@ -148,7 +152,7 @@ impl Streams {
 
     /// Opens a stream of `session` (of no workspace: it receives no published frame).
     pub fn open(self: &Arc<Self>, stream_id: &str, session: &str) -> Result<Guard, Refused> {
-        self.open_in(stream_id, session, "", false)
+        self.open_in(stream_id, session, "", false, SOURCE)
     }
 
     /// Opens a stream of `session`, of `workspace`: the frames published for the workspace are queued on it.
@@ -159,6 +163,7 @@ impl Streams {
         session: &str,
         workspace: &str,
         typename: bool,
+        locale: &str,
     ) -> Result<Guard, Refused> {
         if !plain_id(stream_id) {
             return Err(Refused::BadId);
@@ -190,6 +195,7 @@ impl Streams {
                 workspace: workspace.to_owned(),
                 queries: HashSet::new(),
                 typename,
+                locale: locale.to_owned(),
                 tx,
                 cut: cut.clone(),
             },
@@ -238,6 +244,26 @@ impl Streams {
     /// nothing it had queued is sent; the client, which reconnects, reads the state again by the collection hashes. Nothing
     /// waits: a slow stream never holds a write back.
     pub fn publish(&self, workspace: &str, frames: &[Value]) -> Published {
+        self.publish_in(workspace, frames, &HashMap::new())
+    }
+
+    /// The languages besides English of the streams open for `workspace`.
+    pub fn locales_of(&self, workspace: &str) -> HashSet<String> {
+        self.lock()
+            .streams
+            .values()
+            .filter(|e| e.workspace == workspace && e.locale != SOURCE)
+            .map(|e| e.locale.clone())
+            .collect()
+    }
+
+    /// [`Self::publish`], with the same frames in the other languages; a stream whose language is not among them is closed.
+    pub fn publish_in(
+        &self,
+        workspace: &str,
+        frames: &[Value],
+        spoken: &HashMap<String, Vec<Value>>,
+    ) -> Published {
         let mut inner = self.lock();
         let mut out = Published::default();
         let mut closing: Vec<String> = Vec::new();
@@ -245,8 +271,13 @@ impl Streams {
             if entry.workspace != workspace {
                 continue;
             }
-            let mut whole = true;
-            for events in frames {
+            let own = if entry.locale == SOURCE {
+                Some(frames)
+            } else {
+                spoken.get(&entry.locale).map(Vec::as_slice)
+            };
+            let mut whole = own.is_some();
+            for events in own.unwrap_or_default() {
                 if entry
                     .tx
                     .try_send(frame_text(id, entry.typename, events))
@@ -711,7 +742,9 @@ mod tests {
         id: &str,
         workspace: &str,
     ) -> impl futures_util::Stream<Item = Result<Bytes, axum::Error>> + Unpin {
-        let guard = streams.open_in(id, "alice", workspace, false).unwrap();
+        let guard = streams
+            .open_in(id, "alice", workspace, false, "en")
+            .unwrap();
         let response = response_with(
             guard,
             Duration::from_secs(3600),
@@ -808,7 +841,7 @@ mod tests {
     #[tokio::test]
     async fn the_empty_next_comes_besides_the_comment() {
         let streams = Streams::new(caps());
-        let guard = streams.open_in("s-1", "alice", "w", true).unwrap();
+        let guard = streams.open_in("s-1", "alice", "w", true, "en").unwrap();
         let response = response_with(
             guard,
             Duration::from_millis(40),
@@ -844,7 +877,7 @@ mod tests {
     #[tokio::test]
     async fn a_queued_frame_is_not_sent_after_the_session_ended() {
         let streams = Streams::new(caps());
-        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let guard = streams.open_in("s-1", "alice", "w", false, "en").unwrap();
         let live = Arc::new(std::sync::atomic::AtomicBool::new(true));
         let flag = live.clone();
         let alive: Alive = Arc::new(move || {
@@ -881,7 +914,7 @@ mod tests {
     async fn closing_a_session_ends_its_streams_and_drops_what_they_queued() {
         let streams = Streams::new(caps());
         let mut mine = opened(&streams, "s-1", "w");
-        let guard = streams.open_in("s-2", "bob", "w", false).unwrap();
+        let guard = streams.open_in("s-2", "bob", "w", false, "en").unwrap();
         let mut theirs = Box::pin(
             response_with(
                 guard,
@@ -916,7 +949,7 @@ mod tests {
     #[tokio::test]
     async fn a_stream_ends_when_its_session_expires() {
         let streams = Streams::new(caps());
-        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let guard = streams.open_in("s-1", "alice", "w", false, "en").unwrap();
         let response = response_until(
             guard,
             Duration::from_secs(3600),
@@ -944,7 +977,7 @@ mod tests {
             ..caps()
         });
         let frame = json!([{"type": "UPDATED", "metadataName": "view", "recordId": "v1"}]);
-        let old = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let old = streams.open_in("s-1", "alice", "w", false, "en").unwrap();
         let sent = streams.publish("w", &[frame.clone(), frame.clone()]);
         assert_eq!(
             (sent.delivered, sent.closed),
@@ -992,7 +1025,7 @@ mod tests {
     async fn a_cut_during_the_liveness_check_ends_the_stream_without_the_frame() {
         use futures_util::StreamExt;
         let streams = Streams::new(caps());
-        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let guard = streams.open_in("s-1", "alice", "w", false, "en").unwrap();
         let (alive, asked, release) = paused_alive();
         let response = response_with(
             guard,
@@ -1022,7 +1055,7 @@ mod tests {
     async fn a_deadline_passed_during_the_liveness_check_ends_the_stream_without_the_frame() {
         use futures_util::StreamExt;
         let streams = Streams::new(caps());
-        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let guard = streams.open_in("s-1", "alice", "w", false, "en").unwrap();
         let (alive, asked, release) = paused_alive();
         let response = response_until(
             guard,
@@ -1054,7 +1087,7 @@ mod tests {
     async fn a_cut_during_the_keepalive_check_ends_the_stream_without_the_comment() {
         use futures_util::StreamExt;
         let streams = Streams::new(caps());
-        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let guard = streams.open_in("s-1", "alice", "w", false, "en").unwrap();
         let (alive, asked, release) = paused_alive();
         let response = response_with(
             guard,
@@ -1082,7 +1115,7 @@ mod tests {
     async fn a_deadline_passed_during_the_keepalive_check_ends_the_stream_without_the_comment() {
         use futures_util::StreamExt;
         let streams = Streams::new(caps());
-        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let guard = streams.open_in("s-1", "alice", "w", false, "en").unwrap();
         let (alive, asked, release) = paused_alive();
         let response = response_until(
             guard,
@@ -1137,7 +1170,7 @@ mod tests {
         use futures_util::StreamExt;
         let wait = Duration::from_secs(5);
         let streams = Streams::new(caps());
-        let guard = streams.open_in("s-1", "alice", "w", false).unwrap();
+        let guard = streams.open_in("s-1", "alice", "w", false, "en").unwrap();
         let response = response_until(
             guard,
             Duration::from_secs(3600),
@@ -1150,7 +1183,7 @@ mod tests {
             matches!(tokio::time::timeout(wait, body.next()).await, Ok(None)),
             "no opening comment after the deadline"
         );
-        let guard = streams.open_in("s-2", "alice", "w", false).unwrap();
+        let guard = streams.open_in("s-2", "alice", "w", false, "en").unwrap();
         let response = response_until(
             guard,
             Duration::from_secs(3600),

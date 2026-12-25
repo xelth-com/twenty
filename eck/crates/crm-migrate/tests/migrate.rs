@@ -307,11 +307,13 @@ async fn make(dir: &Path, side: &Side) {
                 next_ord,
                 custom_application_id: Some(side.app.into()),
                 field_group_order: vec![("v1".into(), vec!["g1".into()])],
+                named: vec![],
             },
             reference: format!("Twenty {}", side.release),
             source: "http://127.0.0.1:3431".into(),
             at: AT.into(),
             left_out: vec![],
+            locales: vec![],
         })
         .await
         .unwrap();
@@ -497,6 +499,7 @@ impl World {
                 source: mark.source.clone(),
                 at: "2026-12-05T10:00:00.000000Z".into(),
                 left_out: vec![],
+                locales: vec![],
             })
             .await
             .unwrap();
@@ -1016,6 +1019,7 @@ async fn each_refusal_before_the_gate_is_named() {
         source: mark.source,
         at: AT.into(),
         left_out: vec![],
+        locales: vec![],
     })
     .await
     .unwrap();

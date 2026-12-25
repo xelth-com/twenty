@@ -117,11 +117,13 @@ fn state_import() -> StateImport {
             next_ord: 1,
             custom_application_id: None,
             field_group_order: vec![],
+            named: vec![],
         },
         reference: "Twenty v2.59.3".into(),
         source: "http://127.0.0.1:3431".into(),
         at: AT.into(),
         left_out: vec![],
+        locales: vec![],
     }
 }
 

@@ -22,6 +22,10 @@
 //! ([`StoredState`]). The mark carries the format and the state revision. A store of format 1 (no number, no
 //! view rows) is told by its mark: the layer above stops with the command that imports again.
 //!
+//! **The locales** (WP-083): `crm_state_locale`, one row per locale besides the state's own, holding as JSON text what the reference shows
+//! differently there (`crm_state::locale::LocaleTexts`, with a format number of its own). Written and removed with an import, listed in
+//! the mark, never part of an event. A store without them is still of the current format: it answers in the state's own language only.
+//!
 //! Read back with [`read_state_mark`] and [`read_state_rows`], ordinary [`Store::read`]s.
 
 use crm_state::viewstate::{StoredControl, StoredState, StoredViewRow};
@@ -56,6 +60,8 @@ pub struct StateImport {
     pub at: String,
     /// What was left out of the import (a field, a root), as short sentences.
     pub left_out: Vec<String>,
+    /// (locale, the text of its `LocaleTexts`).
+    pub locales: Vec<(String, String)>,
 }
 
 impl StateImport {
@@ -78,7 +84,13 @@ impl StateImport {
             source,
             at,
             left_out,
+            locales: Vec::new(),
         }
+    }
+
+    pub fn with_locales(mut self, locales: Vec<(String, String)>) -> StateImport {
+        self.locales = locales;
+        self
     }
 }
 
@@ -181,6 +193,8 @@ pub struct StateMark {
     /// The id of the last state change written (WP-064 stage 3, part C); `None`: no change recorded - an import, or a store
     /// written before the id was kept.
     pub change: Option<String>,
+    /// The locales whose texts the store holds besides the state's own language.
+    pub locales: Vec<String>,
 }
 
 impl StateMark {
@@ -199,6 +213,7 @@ impl StateMark {
             "left_out": self.left_out,
             "stale": self.stale.as_ref().map(|s| json!({"at": s.at, "reason": s.reason})),
             "change": self.change,
+            "locales": self.locales,
         }) else {
             unreachable!("a JSON object literal")
         };
@@ -233,18 +248,22 @@ impl StateMark {
                 ))
             }
         };
-        let left_out = match data.get("left_out") {
-            None | Some(Value::Null) => Vec::new(),
-            Some(Value::Array(items)) => items
-                .iter()
-                .map(|i| {
-                    i.as_str()
-                        .map(str::to_owned)
-                        .ok_or_else(|| "the state mark's `left_out` holds a non-text".to_string())
-                })
-                .collect::<Result<Vec<_>, _>>()?,
-            Some(_) => return Err("the state mark's `left_out` is not a list".into()),
+        let texts = |name: &str| -> Result<Vec<String>, String> {
+            match data.get(name) {
+                None | Some(Value::Null) => Ok(Vec::new()),
+                Some(Value::Array(items)) => items
+                    .iter()
+                    .map(|i| {
+                        i.as_str()
+                            .map(str::to_owned)
+                            .ok_or_else(|| format!("the state mark's `{name}` holds a non-text"))
+                    })
+                    .collect(),
+                Some(_) => Err(format!("the state mark's `{name}` is not a list")),
+            }
         };
+        let left_out = texts("left_out")?;
+        let locales = texts("locales")?;
         let stale = match data.get("stale") {
             None | Some(Value::Null) => None,
             Some(Value::Object(s)) => Some(StateStale {
@@ -275,6 +294,7 @@ impl StateMark {
             roots: count("roots")?,
             left_out,
             stale,
+            locales,
         })
     }
 }
@@ -303,6 +323,36 @@ pub async fn read_state_mark(store: &dyn Store) -> Result<Option<StateMark>, Sto
         .read("SELECT data FROM crm_state_mark:current", Bindings::new())
         .await?;
     mark_of(results.first())
+}
+
+/// The stored text of a locale, with the generation of the mark it was read under (one read). `None`: the store does not hold the locale.
+pub async fn read_state_locale(
+    store: &dyn Store,
+    locale: &str,
+) -> Result<Option<(String, String)>, StoreError> {
+    let mut bindings = Bindings::new();
+    bindings.insert("locale".into(), Value::String(locale.to_owned()));
+    let results = store
+        .read(
+            "SELECT data FROM crm_state_mark:current; \
+             SELECT text FROM crm_state_locale WHERE locale = $locale",
+            bindings,
+        )
+        .await?;
+    let Some(mark) = mark_of(results.first())?.filter(|m| m.locales.iter().any(|l| l == locale))
+    else {
+        return Ok(None);
+    };
+    match results
+        .get(1)
+        .and_then(Value::as_array)
+        .and_then(|rows| rows.first())
+    {
+        Some(row) => Ok(Some((mark.generation, row_text(row, "text")?))),
+        None => Err(StoreError::Unavailable(format!(
+            "the state mark lists the locale {locale} and its texts are not stored: the state is damaged; import it again"
+        ))),
+    }
 }
 
 /// The stored state as `crm_state::State::from_stored` takes it: every entity as (type, id, text), every root as
@@ -409,7 +459,7 @@ fn row_text(row: &Value, name: &str) -> Result<String, StoreError> {
 /// The text of `crm_state_control:current`: JSON with the hash tokens (in order) and the control (the revision
 /// is the mark's, not part of the text).
 pub fn control_text(hashes: &[(String, String)], control: &StoredControl) -> String {
-    json!({
+    let mut text = json!({
         "hashes": hashes.iter().map(|(c, t)| json!([c, t])).collect::<Vec<_>>(),
         "next_ord": control.next_ord,
         "custom_application_id": control.custom_application_id,
@@ -418,8 +468,12 @@ pub fn control_text(hashes: &[(String, String)], control: &StoredControl) -> Str
             .iter()
             .map(|(v, ids)| json!([v, ids]))
             .collect::<Vec<_>>(),
-    })
-    .to_string()
+    });
+    // only where there is one, so that the control of an import reads as it did before there were locales
+    if !control.named.is_empty() {
+        text["named"] = json!(control.named);
+    }
+    text.to_string()
 }
 
 type Hashes = Vec<(String, String)>;
@@ -474,6 +528,18 @@ pub fn control_from_text(text: &str) -> Result<(Hashes, StoredControl), String> 
             .collect::<Result<Vec<_>, _>>()?;
         field_group_order.push((view, ids));
     }
+    let named = match map.get("named") {
+        None => Vec::new(),
+        Some(Value::Array(ids)) => ids
+            .iter()
+            .map(|i| {
+                i.as_str()
+                    .map(str::to_owned)
+                    .ok_or_else(|| bad("a named view's id is not text"))
+            })
+            .collect::<Result<Vec<_>, _>>()?,
+        Some(_) => return Err(bad("`named` is not a list")),
+    };
     let control = StoredControl {
         revision: 0,
         next_ord: map
@@ -486,6 +552,7 @@ pub fn control_from_text(text: &str) -> Result<(Hashes, StoredControl), String> 
             Some(_) => return Err(bad("`custom_application_id` is neither null nor text")),
         },
         field_group_order,
+        named,
     };
     Ok((hashes, control))
 }
@@ -508,6 +575,7 @@ mod tests {
             left_out: vec!["Webhook.secret".into()],
             stale: None,
             change: None,
+            locales: vec!["de-DE".into()],
         }
     }
 
@@ -576,6 +644,7 @@ mod tests {
             next_ord: 17,
             custom_application_id: Some("app".into()),
             field_group_order: vec![("v1".into(), vec!["g1".into(), "g2".into()])],
+            named: vec!["v1".into()],
         };
         let (h, c) = control_from_text(&control_text(&hashes, &control)).unwrap();
         assert_eq!((h, c), (hashes, control));
@@ -642,6 +711,7 @@ mod tests {
                 next_ord: 2,
                 custom_application_id: None,
                 field_group_order: vec![],
+                named: vec![],
             },
         );
         let mut results = vec![

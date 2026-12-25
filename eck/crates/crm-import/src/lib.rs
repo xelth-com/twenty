@@ -55,6 +55,8 @@ pub struct Config {
     pub state: bool,
     /// `--state-only`: only the workspace state, no records, no definitions.
     pub state_only: bool,
+    /// `--locales`: the languages besides English in which the state is imported: `all` (the default), `none`, or a list.
+    pub locales: Locales,
     /// `--identity`: only the identity (WP-065b): the users, memberships and roles a key can read, into
     /// the store's identity tables, with no password; with `--verify`, compare them with the reference.
     pub identity: bool,
@@ -70,6 +72,38 @@ pub struct Config {
     /// `--record-seed`: write the seed record of a store imported before there was one, after the fact, if the
     /// store proves that only an import ever wrote to it; calls no API.
     pub record_seed: bool,
+}
+
+/// The languages of a state import besides the one it is stored in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Locales {
+    All,
+    These(Vec<String>),
+}
+
+impl Locales {
+    /// The locales to ask for, of those the reference knows.
+    pub fn of(&self, known: &[String], own: &str) -> Result<Vec<String>> {
+        match self {
+            Locales::All => Ok(known.iter().filter(|l| *l != own).cloned().collect()),
+            Locales::These(list) => {
+                for l in list {
+                    if l == own || !known.contains(l) {
+                        bail!(
+                            "--locales {l}: not one of {}",
+                            known
+                                .iter()
+                                .filter(|k| *k != own)
+                                .cloned()
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        );
+                    }
+                }
+                Ok(list.clone())
+            }
+        }
+    }
 }
 
 impl Config {
@@ -124,6 +158,7 @@ pub const USAGE: &str = "usage: crm-import --from <base url> --key-file <path> -
        crm-import --record-seed --to <store directory> [--release <name>] [--seed-label <text>] [--seed-dump-sha256 <hex>]   (no API call: the seed record of a store imported before there was one, written only if the store proves that nothing but an import wrote to it)
        --seed-label, --seed-dump-sha256: what you say about the dump the import came from, written into the seed record (absent = unknown); every import step updates the record
        --viewer-scoped: the JSON file of the objects whose records depend on who asks (`viewer_scoped`: a list of object ids), written into the mark; `@release` is the file of the release (eck/contract/<release>/viewer-scope.json)
+       --locales: with --state or --state-only, the languages besides English to import the workspace's labels and names in: all (the default), none, or a list like de-DE,fr-FR; a language that is not imported is refused by the gateway
        --release: the release whose schema, full-selection queries and corpus the state import reads (eck/contract/<release>/, eck/corpus/<release>/); default: the one in eck/REFERENCE_VERSION";
 
 pub fn parse_args(args: &[String]) -> Result<Config, String> {
@@ -140,6 +175,7 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
     let mut state = false;
     let mut state_only = false;
     let mut identity = false;
+    let mut locales = Locales::All;
     let mut eck = PathBuf::from("eck");
     let mut release = None;
     let mut seed_label = None;
@@ -185,6 +221,18 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
             "--mark-only" => mark_only = true,
             "--state" => state = true,
             "--state-only" => state_only = true,
+            "--locales" => {
+                locales = match value("--locales")?.as_str() {
+                    "all" => Locales::All,
+                    "none" => Locales::These(Vec::new()),
+                    list => Locales::These(
+                        list.split(',')
+                            .map(|l| l.trim().to_string())
+                            .filter(|l| !l.is_empty())
+                            .collect(),
+                    ),
+                }
+            }
             "--identity" => identity = true,
             "--eck" => eck = PathBuf::from(value("--eck")?),
             "--seed-label" => seed_label = Some(value("--seed-label")?),
@@ -257,6 +305,7 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
         viewer_scoped,
         state,
         state_only,
+        locales,
         identity,
         eck,
         release,

@@ -7,8 +7,10 @@ use std::path::PathBuf;
 use async_trait::async_trait;
 use crm_import::api::{ApiError, Endpoint, TwentyApi};
 use crm_import::state::{fetch_state, import_state, verify_state, StateFiles};
+use crm_import::{parse_args, Locales};
+use crm_state::locale::LocaleTexts;
 use crm_state::query::{collect_fields, parse, pick_operation};
-use crm_store::{read_state_mark, read_state_rows, Options, StandaloneStore};
+use crm_store::{read_state_locale, read_state_mark, read_state_rows, Options, StandaloneStore};
 use serde_json::{json, Value};
 
 fn eck() -> PathBuf {
@@ -153,6 +155,7 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
             &files,
             "http://127.0.0.1:3411/some/path",
             "2026-11-20T10:00:00.000000Z",
+            &[],
             false,
         )
         .await
@@ -265,6 +268,7 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
             &files,
             "http://127.0.0.1:3411",
             "2026-11-20T11:00:00.000000Z",
+            &[],
             false,
         )
         .await
@@ -281,6 +285,132 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
     });
 }
 
+/// The recorded answers, where another locale shows the labels of the timeline activity types with its name before them, and no skill.
+struct Speaking(Recorded);
+
+#[async_trait]
+impl TwentyApi for Speaking {
+    async fn post(
+        &self,
+        endpoint: Endpoint,
+        query: &str,
+        variables: Value,
+    ) -> Result<Value, ApiError> {
+        self.0.post(endpoint, query, variables).await
+    }
+
+    async fn metadata_in(
+        &self,
+        locale: &str,
+        query: &str,
+        variables: Value,
+    ) -> Result<Option<Value>, ApiError> {
+        let mut answer = self.0.post(Endpoint::Metadata, query, variables).await?;
+        if let Some(Value::Array(types)) = answer["data"].get_mut("timelineActivityTypes") {
+            for t in types {
+                t["label"] = json!(format!("{locale} {}", t["label"].as_str().unwrap()));
+            }
+        }
+        if answer["data"].get("skills").is_some() {
+            answer["data"]["skills"] = json!([]);
+        }
+        Ok(Some(answer))
+    }
+}
+
+#[test]
+fn the_other_locales_are_kept_as_what_differs() {
+    run(async {
+        let files = StateFiles::load(&eck(), &release()).unwrap();
+        let api = Speaking(Recorded::new(files.schema.clone()));
+        let store = StandaloneStore::in_memory(Options::default())
+            .await
+            .unwrap();
+        let locales = ["de-DE".to_string(), "fr-FR".to_string()];
+        let import = |locales: Vec<String>| {
+            let (api, store, files) = (&api, &store, &files);
+            async move {
+                import_state(
+                    api,
+                    store,
+                    files,
+                    "http://127.0.0.1:3411",
+                    "2026-11-20T10:00:00.000000Z",
+                    &locales,
+                    false,
+                )
+                .await
+                .unwrap()
+            }
+        };
+        let done = import(locales.to_vec()).await;
+        assert!(done.fetch.failures.is_empty(), "{:?}", done.fetch.failures);
+        let mark = read_state_mark(&store).await.unwrap().unwrap();
+        assert_eq!(mark.locales, locales);
+        let (generation, text) = read_state_locale(&store, "de-DE").await.unwrap().unwrap();
+        assert_eq!(generation, mark.generation);
+        let texts = LocaleTexts::from_text("de-DE", &text).unwrap();
+        let state = &done.fetch.state;
+        let counts = state.entity_counts();
+        let (translated, unseen) = texts.counts();
+        assert_eq!(translated, counts["TimelineActivityType"]);
+        assert!(unseen >= counts["Skill"], "{unseen}");
+        let (id, label) = state
+            .entities
+            .iter()
+            .find(|(k, _)| k.type_name == "TimelineActivityType")
+            .map(|(k, doc)| (k.id.clone(), doc["label"].as_str().unwrap().to_string()))
+            .unwrap();
+        assert_eq!(
+            texts
+                .text("TimelineActivityType", &id, "label", &label)
+                .unwrap(),
+            format!("de-DE {label}")
+        );
+        assert!(read_state_locale(&store, "it-IT").await.unwrap().is_none());
+        let (_, verified) = verify_state(&api, &store, &files, false).await.unwrap();
+        assert!(verified.is_clean(), "{:?}", verified.differences);
+        assert_eq!(verified.locales_compared, 2);
+        // an import without them leaves none behind
+        import(vec![]).await;
+        assert!(read_state_locale(&store, "de-DE").await.unwrap().is_none());
+    });
+}
+
+#[test]
+fn the_locales_of_an_import_are_all_of_them_unless_said() {
+    let files = StateFiles::load(&eck(), &release()).unwrap();
+    let of = |more: &[&str]| {
+        let mut args = vec![
+            "--state-only",
+            "--from",
+            "x",
+            "--key-file",
+            "k",
+            "--to",
+            "t",
+        ];
+        args.extend(more);
+        let args: Vec<String> = args.into_iter().map(String::from).collect();
+        parse_args(&args)
+            .unwrap()
+            .locales
+            .of(&files.config.locales, "en")
+    };
+    assert_eq!(of(&[]).unwrap().len(), 34);
+    assert_eq!(of(&["--locales", "none"]).unwrap(), Vec::<String>::new());
+    assert_eq!(
+        of(&["--locales", "de-DE, fr-FR"]).unwrap(),
+        ["de-DE", "fr-FR"]
+    );
+    assert!(of(&["--locales", "de"]).is_err());
+    assert!(of(&["--locales", "en"]).is_err());
+    assert_eq!(
+        Locales::All.of(&files.config.locales, "en").unwrap().len(),
+        34
+    );
+}
+
 #[test]
 fn a_difference_is_found_by_verify() {
     run(async {
@@ -295,6 +425,7 @@ fn a_difference_is_found_by_verify() {
             &files,
             "http://127.0.0.1:3411",
             "2026-11-20T10:00:00.000000Z",
+            &[],
             false,
         )
         .await

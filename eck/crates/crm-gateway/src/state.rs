@@ -21,6 +21,9 @@
 //! fields, resolved through fragments, include a view mutation goes to the native route (never
 //! forwarded, never a mark); a JSON array (a batch) holding a view mutation in any element is
 //! refused whole by name.
+//!
+//! **The caller's language** (WP-083). The state is stored in English; what the reference shows differently in another locale is stored
+//! beside it and put in as the answer is made. A locale the store does not hold is not served.
 
 mod write;
 
@@ -30,17 +33,20 @@ use std::time::SystemTime;
 
 use anyhow::{bail, Context};
 use crm_state::config::Config as StateConfig;
+use crm_state::locale::{Language, LocaleTexts};
 use crm_state::norm::State;
 use crm_state::query::{collect_fields, parse, pick_operation, OpKind, Operation};
 use crm_state::reader::{Outcome, Reader};
 use crm_state::schema::Schema;
 use crm_state::viewstate::STATE_FORMAT;
-use crm_store::{read_state, read_state_mark, StateStale, Store};
+use crm_state::Refusal;
+use crm_store::{read_state, read_state_locale, read_state_mark, StateStale, Store};
 use serde_json::{json, Map, Value};
 use tokio::sync::{Mutex, RwLock};
 use tracing::{info, warn};
 
 use crate::config::Unserved;
+use crate::locale::{self, Spoken, SOURCE};
 use crate::native::refusal;
 use crate::release::contract_text;
 use crate::stream::Streams;
@@ -89,6 +95,9 @@ struct DueFrames {
     cut: u64,
     workspace: String,
     frames: Vec<Value>,
+    /// The state before and after the write: what the frames say in another language than English.
+    before: Current,
+    after: Current,
 }
 
 /// Tests only (`test-hooks`): where a state read stands when it awaits the hook.
@@ -111,6 +120,7 @@ pub type ReadHook = Arc<
 >;
 
 /// The stored state as `current_marked` gives it.
+#[derive(Clone)]
 pub(crate) struct Current {
     pub state: Arc<State>,
     pub generation: String,
@@ -124,6 +134,8 @@ pub struct StateServing {
     config: StateConfig,
     unserved: Unserved,
     loaded: RwLock<Option<Loaded>>,
+    /// The texts of the locales asked for since the import of this generation.
+    texts: RwLock<(String, HashMap<String, Arc<LocaleTexts>>)>,
     /// The writes of this workspace, one at a time in this process (decision 7): held from the computation of the caller
     /// and the read of the state the rule is applied to until the swap of the new one, its frames queued (owned, so that
     /// the commit's own task holds it to its end).
@@ -154,6 +166,7 @@ impl StateServing {
             config,
             unserved,
             loaded: RwLock::new(None),
+            texts: RwLock::default(),
             writing: Arc::new(Mutex::new(())),
             streams: OnceLock::new(),
             frames: OnceLock::new(),
@@ -193,6 +206,7 @@ impl StateServing {
             roots = state.roots.len(),
             at = %mark.at,
             stale = mark.stale.is_some(),
+            locales = mark.locales.len() + 1,
             "native state is on"
         );
         if let Some(s) = &mark.stale {
@@ -203,16 +217,26 @@ impl StateServing {
 
     /// The answer of a read of the stored state that this gateway makes for itself (to compose an answer from
     /// several state reads, WP-066): the `data` of `query`, or the reason it could not be answered - the state is
-    /// stale, a field was not imported, the query is invalid. The locale is the data file's.
+    /// stale, a field was not imported, the query is invalid. In the language the state is stored in.
     pub async fn ask(&self, query: &str) -> Result<Value, String> {
-        let (state, stale) = self.current().await.map_err(|e| e.to_string())?;
-        if let Some(s) = stale {
+        self.ask_in(query, SOURCE).await
+    }
+
+    /// [`Self::ask`], in the caller's language.
+    pub async fn ask_in(&self, query: &str, locale: &str) -> Result<Value, String> {
+        let current = self.current_marked().await.map_err(|e| e.to_string())?;
+        if let Some(s) = &current.stale {
             return Err(format!(
                 "the stored workspace state is stale since {}: {}",
                 s.at, s.reason
             ));
         }
-        let reader = Reader::new(&self.schema, &self.config, &state);
+        let texts = self
+            .texts_of(&current, locale)
+            .await
+            .map_err(|r| r.to_string())?;
+        let reader = Reader::new(&self.schema, &self.config, &current.state)
+            .in_language(language(texts.as_deref()));
         match reader.read(query, None, &Value::Null) {
             Ok(Outcome::Answered(data)) => Ok(data),
             Ok(Outcome::AnsweredWithErrors { errors, .. }) => Err(format!(
@@ -225,6 +249,48 @@ impl StateServing {
             )),
             Err(refusal) => Err(refusal.to_string()),
         }
+    }
+
+    /// The texts of a locale that belong to the state read: none for the language it is stored in, a refusal for a locale the store does
+    /// not hold (or holds of another import).
+    async fn texts_of(
+        &self,
+        current: &Current,
+        locale: &str,
+    ) -> Result<Option<Arc<LocaleTexts>>, Refusal> {
+        if locale == self.config.locale {
+            return Ok(None);
+        }
+        {
+            let held = self.texts.read().await;
+            if held.0 == current.generation {
+                if let Some(texts) = held.1.get(locale) {
+                    return Ok(Some(texts.clone()));
+                }
+            }
+        }
+        let refused = |why: String| Refusal::new("locale", why);
+        let (generation, text) = read_state_locale(self.store.as_ref(), locale)
+            .await
+            .map_err(|e| refused(format!("the texts of {locale} cannot be read: {e}")))?
+            .ok_or_else(|| {
+                refused(format!(
+                    "the caller's language is {locale}, and the stored workspace state was not imported in it (`crm-import --state-only --locales`)"
+                ))
+            })?;
+        if generation != current.generation {
+            return Err(refused(format!(
+                "the workspace state was imported again while its texts in {locale} were read"
+            )));
+        }
+        let texts =
+            Arc::new(LocaleTexts::from_text(locale, &text).map_err(|e| refused(e.to_string()))?);
+        let mut held = self.texts.write().await;
+        if held.0 != generation {
+            *held = (generation, HashMap::new());
+        }
+        held.1.insert(locale.to_owned(), texts.clone());
+        Ok(Some(texts))
     }
 
     /// The event streams the frames of a committed write are published to (set once; a second call changes nothing).
@@ -398,9 +464,7 @@ impl StateServing {
 
     /// Decides one JSON body of `POST /metadata`.
     ///
-    /// `locale` is the request's `x-locale`: the reference translates the labels and names of the
-    /// workspace by it, and the copy is in one language (the data file's), so a request that asks for
-    /// another is not served from it.
+    /// `locale` is the request's `x-locale`, taken as the caller's language (what it is for an API key).
     ///
     /// `callers` is who asks, made only for a view write (WP-064): with none (native identity or native writes off) a view
     /// write is refused by name.
@@ -410,16 +474,39 @@ impl StateServing {
         locale: Option<&str>,
         callers: Option<&dyn Callers>,
     ) -> StateVerdict {
-        self.route(body, locale, callers, Upstream::Configured)
-            .await
+        self.route(
+            body,
+            &Ok(locale::of_text(locale)),
+            callers,
+            Upstream::Configured,
+        )
+        .await
     }
 
-    /// `handle`, told whether a reference server is configured behind the gateway (`upstream`): with none, nothing is ever
+    /// `handle` for the caller's language ([`crate::locale`]), told whether a reference server is configured behind the gateway (`upstream`): with none, nothing is ever
     /// marked stale - what would be forwarded is refused by name before any write (WP-064 stage 3, part A).
     pub async fn route(
         self: &Arc<Self>,
         body: &[u8],
-        locale: Option<&str>,
+        spoken: &Spoken,
+        callers: Option<&dyn Callers>,
+        upstream: Upstream,
+    ) -> StateVerdict {
+        let locale = spoken.as_ref().copied().unwrap_or(SOURCE);
+        match self.decide(body, spoken, callers, upstream).await {
+            StateVerdict::Answer(body) => StateVerdict::Answer(locale::localise(body, locale)),
+            StateVerdict::Reply { status, body } => StateVerdict::Reply {
+                status,
+                body: locale::localise(body, locale),
+            },
+            other => other,
+        }
+    }
+
+    async fn decide(
+        self: &Arc<Self>,
+        body: &[u8],
+        spoken: &Spoken,
         callers: Option<&dyn Callers>,
         upstream: Upstream,
     ) -> StateVerdict {
@@ -480,6 +567,10 @@ impl StateServing {
                         .items
                         .iter()
                         .any(|i| !matches!(i, graphql_parser::query::Selection::Field(_)));
+                    let spoken = match spoken {
+                        Ok(locale) => *locale,
+                        Err(why) => return StateVerdict::Refused(refusal(why)),
+                    };
                     return self
                         .view_write(
                             query,
@@ -488,6 +579,7 @@ impl StateServing {
                             &top,
                             in_fragment,
                             callers,
+                            spoken,
                         )
                         .await;
                 }
@@ -541,26 +633,23 @@ impl StateServing {
                 if !ours {
                     return StateVerdict::Forward;
                 }
-                if let Some(asked) = locale
-                    .map(str::trim)
-                    .filter(|l| !l.eq_ignore_ascii_case(&self.config.locale))
-                {
-                    return self.unserved_verdict(format!(
-                        "the request asks for the locale {asked:?}; the stored workspace state is in {:?}",
-                        self.config.locale
-                    ));
-                }
+                let locale = match spoken {
+                    Ok(locale) => *locale,
+                    Err(why) => return self.unserved_verdict(why.clone()),
+                };
                 let started = std::time::Instant::now();
                 let mut current = match self.current_marked().await {
                     Ok(c) => c,
                     Err(e) => return self.unreadable(e),
                 };
-                let read = |state: &State| {
-                    Reader::new(&self.schema, &self.config, state).read(
-                        query,
-                        operation_name,
-                        &variables,
-                    )
+                let read = |current: Current| {
+                    let variables = &variables;
+                    async move {
+                        let texts = self.texts_of(&current, locale).await?;
+                        Reader::new(&self.schema, &self.config, &current.state)
+                            .in_language(language(texts.as_deref()))
+                            .read(query, operation_name, variables)
+                    }
                 };
                 // An answer older than a view write committed meanwhile would undo that write's frames in the page
                 // (`FRAME_DELAY`): it is made again, the last time with the view writes held back.
@@ -569,7 +658,7 @@ impl StateServing {
                     if let Some(s) = &current.stale {
                         return self.stale_since(s);
                     }
-                    let outcome = read(&current.state);
+                    let outcome = read(current.clone()).await;
                     #[cfg(feature = "test-hooks")]
                     self.at(ReadStage::Made).await;
                     match self.newer_than(&current).await {
@@ -591,7 +680,7 @@ impl StateServing {
                         if let Some(s) = &current.stale {
                             return self.stale_since(s);
                         }
-                        let outcome = read(&current.state);
+                        let outcome = read(current.clone()).await;
                         #[cfg(feature = "test-hooks")]
                         self.at(ReadStage::HeldBack).await;
                         break outcome;
@@ -630,6 +719,14 @@ impl StateServing {
                 }
             }
         }
+    }
+}
+
+/// The language of an answer: a locale's texts with the reference's catalog.
+fn language(texts: Option<&LocaleTexts>) -> Language<'_> {
+    Language {
+        catalog: locale::catalog(),
+        texts,
     }
 }
 
@@ -836,5 +933,12 @@ mod tests {
         assert!(t.ends_with('Z') && &t[10..11] == "T");
         assert_eq!(civil_from_days(0), (1970, 1, 1));
         assert_eq!(civil_from_days(20_453), (2025, 12, 31));
+    }
+
+    #[test]
+    fn the_importer_and_the_messages_name_the_same_locales() {
+        let config = StateConfig::parse(CONFIG).unwrap();
+        assert_eq!(config.locales, locale::catalog().locales());
+        assert_eq!(config.locale, SOURCE);
     }
 }

@@ -12,6 +12,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::{bail, Context};
+use axum::http::HeaderMap;
+use crm_auth::StoredSession;
 use crm_core::classify::{
     classify, parse, Classification, ClassifyOptions, OperationKind, RefuseReason,
     DEFAULT_MAX_ROOT_FIELDS,
@@ -36,6 +38,7 @@ use crm_store::AuthStore;
 use crate::caller::CallerResolver;
 use crate::config::{NativeConfig, Unserved};
 use crate::identity::{Authenticated, Identity, IdentityConfig};
+use crate::locale::{self, Spoken};
 use crate::permissions::Permissions;
 use crate::state::StateServing;
 
@@ -455,6 +458,52 @@ impl Native {
                 .map(|o| o.object_id.clone())
                 .collect(),
         })
+    }
+
+    /// The locale of an authenticated caller ([`crate::locale`]): a member's own, a key's from the request.
+    pub async fn locale_of(&self, auth: &Authenticated, headers: &HeaderMap) -> Spoken {
+        let asked = locale::of_header(headers);
+        let Authenticated::Session { session, .. } = auth else {
+            return Ok(asked);
+        };
+        let row = match self.member_row(session).await {
+            Ok((_, row)) => row,
+            Err(why) => return locale::unless_asked(asked, &why),
+        };
+        match row.pointer("/data/locale").and_then(Value::as_str) {
+            Some(own) => Ok(locale::of_text(Some(own))),
+            None => locale::unless_asked(asked, "the member's record is not in the store"),
+        }
+    }
+
+    /// The id and the row of the member a session is of; the row is null when the store does not hold it.
+    async fn member_row(&self, session: &StoredSession) -> Result<(String, Value), String> {
+        let identity = self.identity.as_ref().ok_or("native identity is not on")?;
+        let membership = identity
+            .store()
+            .membership_by_id(&session.membership_id)
+            .await
+            .map_err(|e| e.to_string())?
+            .ok_or("the session's membership is gone")?;
+        let object = self
+            .workspace
+            .object_by_name_singular("workspaceMember")
+            .ok_or("the workspace has no workspaceMember object")?;
+        let mut bindings = crm_store::Bindings::new();
+        bindings.insert("t".into(), crm_store::table_of(object.id).into());
+        bindings.insert("id".into(), membership.member_id.clone().into());
+        let answers = self
+            .store
+            .read("SELECT data FROM type::record($t, $id)", bindings)
+            .await
+            .map_err(|e| e.to_string())?;
+        let row = answers
+            .first()
+            .and_then(Value::as_array)
+            .and_then(|rows| rows.first())
+            .cloned()
+            .unwrap_or(Value::Null);
+        Ok((membership.member_id, row))
     }
 
     /// Native identity, when it is on.
@@ -908,38 +957,14 @@ impl Native {
                 Ok(Caller::api_key(&key.name))
             }
             CallerSource::Authenticated(Authenticated::Session { session, .. }) => {
-                let identity = self.identity.as_ref().ok_or("native identity is not on")?;
-                let membership = identity
-                    .store()
-                    .membership_by_id(&session.membership_id)
-                    .await
-                    .map_err(|e| e.to_string())?
-                    .ok_or("the session's membership is gone")?;
-                let object = self
-                    .workspace
-                    .object_by_name_singular("workspaceMember")
-                    .ok_or("the workspace has no workspaceMember object")?;
-                let mut bindings = crm_store::Bindings::new();
-                bindings.insert("t".into(), crm_store::table_of(object.id).into());
-                bindings.insert("id".into(), membership.member_id.clone().into());
-                let answers = self
-                    .store
-                    .read("SELECT data FROM type::record($t, $id)", bindings)
-                    .await
-                    .map_err(|e| e.to_string())?;
+                let (member_id, row) = self.member_row(session).await?;
                 let name = |part: &str| {
-                    answers
-                        .first()
-                        .and_then(Value::as_array)
-                        .and_then(|rows| rows.first())
-                        .and_then(|row| row.pointer(&format!("/data/name/{part}")))
+                    row.pointer(&format!("/data/name/{part}"))
                         .and_then(Value::as_str)
                         .map(str::to_owned)
                 };
                 match (name("firstName"), name("lastName")) {
-                    (Some(first), Some(last)) => {
-                        Ok(Caller::member(&membership.member_id, &first, &last))
-                    }
+                    (Some(first), Some(last)) => Ok(Caller::member(&member_id, &first, &last)),
                     _ => Err("the member's record is not in the store".into()),
                 }
             }

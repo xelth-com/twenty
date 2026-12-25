@@ -66,6 +66,15 @@ impl Reply {
         self
     }
 
+    /// The same reply in the caller's language ([`crate::locale`]).
+    #[must_use]
+    pub fn in_locale(mut self, locale: &str) -> Reply {
+        if locale != crate::locale::SOURCE && self.body.contains("userFriendlyMessage") {
+            self.body = crate::locale::localise(self.json(), locale).to_string();
+        }
+        self
+    }
+
     /// The parsed body (for tests and for the log).
     pub fn json(&self) -> Value {
         serde_json::from_str(&self.body).unwrap_or(Value::Null)

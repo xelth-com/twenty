@@ -393,7 +393,10 @@ async fn run_state(config: &Config, api: &HttpApi, store: &StandaloneStore) -> R
         print!("{}", state_report(&fetch, None, Some(&verified)));
         Ok(state_verify_exit_code(&fetch, &verified))
     } else {
-        let done = import_state(api, store, &files, &config.from, &now(), true).await?;
+        let locales = config
+            .locales
+            .of(&files.config.locales, &files.config.locale)?;
+        let done = import_state(api, store, &files, &config.from, &now(), &locales, true).await?;
         print!("{}", state_report(&done.fetch, done.written.as_ref(), None));
         if done.written.is_some() {
             let digest = state_contract_digest(&config.eck, &release)?;

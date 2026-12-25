@@ -14,6 +14,7 @@ use std::collections::HashMap;
 use serde_json::{Map, Value};
 
 use crate::config::{Config, DerivedOp};
+use crate::locale::Language;
 use crate::norm::State;
 use crate::query::{self, collect_aliased, collect_fields, field_key, resolve_args, OpKind, Sel};
 use crate::schema::{Kind, Schema, TypeRef};
@@ -36,6 +37,8 @@ pub struct Reader<'a> {
     pub schema: &'a Schema,
     pub config: &'a Config,
     pub state: &'a State,
+    /// The language of the answer; `None`: the state as it is stored.
+    pub language: Option<Language<'a>>,
 }
 
 struct Ctx<'d> {
@@ -49,7 +52,14 @@ impl<'a> Reader<'a> {
             schema,
             config,
             state,
+            language: None,
         }
+    }
+
+    /// Answers in this language.
+    pub fn in_language(mut self, language: Language<'a>) -> Self {
+        self.language = Some(language);
+        self
     }
 
     /// The root fields of a request and whether each is a served state read, without answering:
@@ -414,6 +424,13 @@ impl<'a> Reader<'a> {
                     ),
                 ));
             }
+            let translated = match (&self.language, ref_of(stored)) {
+                (Some(language), Some((t, id))) => {
+                    language.shown(self.config, self.state, t, id, &key, value)?
+                }
+                _ => None,
+            };
+            let value = translated.as_ref().unwrap_or(value);
             path.push(key);
             let shown = self.project(ctx, &fdef.ty, &c.selections, value, path);
             path.pop();

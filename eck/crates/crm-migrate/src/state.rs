@@ -80,6 +80,15 @@ pub fn plan_state(
         field_group_order: state.views.field_group_order.clone(),
         custom_application_id: custom,
         next_ord: merged.next_ord,
+        // a name a client gave is still that in the new release: it reads by the catalog of names in every language
+        named: live
+            .state
+            .control
+            .named
+            .iter()
+            .filter(|id| merged.rows.contains_key(&(Kind::View, (*id).clone())))
+            .cloned()
+            .collect(),
     };
     for ((kind, id), (ord, flat)) in &merged.rows {
         let absent: BTreeSet<String> = flat_keys(*kind)

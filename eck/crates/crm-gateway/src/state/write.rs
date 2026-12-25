@@ -21,6 +21,7 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 use async_trait::async_trait;
+use crm_state::locale::Language;
 use crm_state::norm::State;
 use crm_state::query::{collect_fields, parse, pick_operation, Sel};
 use crm_state::schema::{Kind, TypeRef};
@@ -119,6 +120,7 @@ fn by_name(why: impl AsRef<str>) -> StateVerdict {
 impl StateServing {
     /// A request whose root fields include one of the seventeen view mutations (`top` is every root field, resolved through
     /// fragments, in order; `in_fragment`: a fragment stands at the root of the operation).
+    #[allow(clippy::too_many_arguments)]
     pub(super) async fn view_write(
         self: &Arc<Self>,
         query: &str,
@@ -127,6 +129,7 @@ impl StateServing {
         top: &[String],
         in_fragment: bool,
         callers: Option<&dyn Callers>,
+        locale: &str,
     ) -> StateVerdict {
         if top.len() != 1 {
             let all = top.iter().all(|n| is_view_mutation(n));
@@ -154,7 +157,7 @@ impl StateServing {
                 "a view write needs native identity and native writes (ECK_CRM_NATIVE_IDENTITY=on, ECK_CRM_NATIVE_WRITES=on): without them nobody is known to be asking, and view writes are never served unchecked",
             );
         };
-        self.run_view_write(query, operation_name, variables, callers)
+        self.run_view_write(query, operation_name, variables, callers, locale)
             .await
     }
 
@@ -168,6 +171,7 @@ impl StateServing {
         operation_name: Option<&str>,
         variables: &Value,
         callers: &dyn Callers,
+        locale: &str,
     ) -> StateVerdict {
         let Ok(doc) = parse(query) else {
             return by_name("the document does not parse");
@@ -268,12 +272,21 @@ impl StateServing {
                 Written::Applied { state, effects } => (*state, effects),
             };
             // the answer first: a selection the answer cannot satisfy is a refusal, never a write that cannot be answered
-            let answer = match self.project(
-                &op.fragments,
+            let texts = match self.texts_of(&current, locale).await {
+                Ok(t) => t,
+                Err(why) => return by_name(format!("{name}: {why}")),
+            };
+            let mut answer = effects.answer.clone();
+            if let Err(why) = self.speak(
+                &super::language(texts.as_deref()),
+                [&next, &current.state],
                 &field_def.ty,
-                &root_selections,
-                &effects.answer,
+                &mut answer,
             ) {
+                return by_name(format!("{name}: {why}"));
+            }
+            let answer = match self.project(&op.fragments, &field_def.ty, &root_selections, &answer)
+            {
                 Ok(a) => a,
                 Err(why) => return by_name(format!("{name}: {why}")),
             };
@@ -297,15 +310,20 @@ impl StateServing {
                 Err(why) => return by_name(format!("{name}: {why}")),
             };
             let this = self.clone();
-            let generation = current.generation.clone();
+            let after = super::Current {
+                generation: current.generation.clone(),
+                revision: next.revision,
+                state: Arc::new(next),
+                stale: None,
+            };
             let workspace = who.workspace_id.clone();
             let committed = tokio::spawn(async move {
                 let _held = one_at_a_time;
                 let written = this.store.write_state_change(change).await;
                 match &written {
                     Ok(_) => {
-                        this.swap(&generation, next).await;
-                        this.publish(&workspace, &effects);
+                        this.swap(&after).await;
+                        this.publish(&workspace, &effects, current, after);
                     }
                     Err(StateWriteError::Unknown(_)) => {
                         // nobody may keep a view of a state that may be wrong: the state in memory is dropped (the next
@@ -361,23 +379,32 @@ impl StateServing {
 
     /// The in-memory state after a committed write: the new one, unless an import (another generation) or a reload that
     /// already saw this revision has replaced it.
-    async fn swap(&self, generation: &str, next: State) {
+    async fn swap(&self, next: &super::Current) {
         let mut loaded = self.loaded.write().await;
         let newer = loaded
             .as_ref()
-            .is_none_or(|l| l.generation == generation && l.revision < next.revision);
+            .is_none_or(|l| l.generation == next.generation && l.revision < next.revision);
         if newer {
             *loaded = Some(super::Loaded {
-                generation: generation.to_owned(),
+                generation: next.generation.clone(),
                 revision: next.revision,
-                state: Arc::new(next),
+                state: next.state.clone(),
             });
         }
     }
 
     /// The write's frames, in order, to every open stream of the workspace, [`FRAME_DELAY`](super::FRAME_DELAY) after the
     /// commit. One task hands them over: the frames of two writes keep the order of the writes.
-    fn publish(&self, workspace: &str, effects: &Effects) {
+    ///
+    /// A stream receives them in the language it was opened in; one whose language they cannot be told in is closed, so that its client
+    /// reads the state again.
+    fn publish(
+        self: &Arc<Self>,
+        workspace: &str,
+        effects: &Effects,
+        before: super::Current,
+        after: super::Current,
+    ) {
         let Some(streams) = self.streams.get() else {
             return;
         };
@@ -389,13 +416,28 @@ impl StateServing {
         let queue = self.frames.get_or_init(|| {
             let (queue, mut queued) = tokio::sync::mpsc::unbounded_channel::<super::DueFrames>();
             let (streams, cuts) = (streams.clone(), self.cuts.clone());
+            let serving = Arc::downgrade(self);
             tokio::spawn(async move {
                 while let Some(next) = queued.recv().await {
                     tokio::time::sleep_until(next.due).await;
                     if next.cut != cuts.load(Ordering::SeqCst) {
                         continue;
                     }
-                    let sent = streams.publish(&next.workspace, &next.frames);
+                    let mut spoken = HashMap::new();
+                    for locale in streams.locales_of(&next.workspace) {
+                        let Some(serving) = serving.upgrade() else {
+                            return;
+                        };
+                        match serving.frames_in(&next, &locale).await {
+                            Ok(frames) => {
+                                spoken.insert(locale, frames);
+                            }
+                            Err(why) => {
+                                info!(%locale, %why, "frames that cannot be told in this language: its streams are closed")
+                            }
+                        }
+                    }
+                    let sent = streams.publish_in(&next.workspace, &next.frames, &spoken);
                     info!(
                         frames = next.frames.len(),
                         delivered = sent.delivered,
@@ -411,7 +453,96 @@ impl StateServing {
             cut: self.cuts.load(Ordering::SeqCst),
             workspace: workspace.to_owned(),
             frames,
+            before,
+            after,
         });
+    }
+
+    /// The answer of a write in the caller's language: every translated field of an entity in it, by the first of `states` that holds the
+    /// entity (the state after the write; the one before for what the write removed).
+    fn speak(
+        &self,
+        language: &Language<'_>,
+        states: [&State; 2],
+        ty: &TypeRef,
+        value: &mut Value,
+    ) -> Result<(), crm_state::Refusal> {
+        let name = match ty {
+            TypeRef::NonNull(t) => return self.speak(language, states, t, value),
+            TypeRef::List(t) => {
+                for item in value.as_array_mut().into_iter().flatten() {
+                    self.speak(language, states, t, item)?;
+                }
+                return Ok(());
+            }
+            TypeRef::Named(name) => name,
+        };
+        let Some(object) = value.as_object_mut() else {
+            return Ok(());
+        };
+        let id = object.get("id").and_then(Value::as_str).map(str::to_owned);
+        for (field, held) in object.iter_mut() {
+            if !self.config.is_translated(name, field) {
+                if let Some(def) = self.schema.field(name, field) {
+                    self.speak(language, states, &def.ty, held)?;
+                }
+                continue;
+            }
+            let Some(id) = &id else {
+                return Err(crm_state::Refusal::new(
+                    "locale",
+                    format!("the answer holds {name}.{field} and no id to translate it by"),
+                ));
+            };
+            let [after, before] = states;
+            let gone = name == "View" && after.views.get(crm_views::Kind::View, id).is_none();
+            let state = if gone { before } else { after };
+            if let Some(shown) = language.shown(&self.config, state, name, id, field, held)? {
+                *held = shown;
+            }
+        }
+        Ok(())
+    }
+
+    /// The frames of a write in another language than English: the name of a view as the reference's frames show it - translated, its
+    /// placeholders left as written. What no run showed is an `Err`.
+    async fn frames_in(&self, due: &super::DueFrames, locale: &str) -> Result<Vec<Value>, String> {
+        let texts = self
+            .texts_of(&due.after, locale)
+            .await
+            .map_err(|r| r.to_string())?;
+        let language = super::language(texts.as_deref());
+        let mut frames = due.frames.clone();
+        for event in frames
+            .iter_mut()
+            .flat_map(|f| f.as_array_mut().into_iter().flatten())
+        {
+            let kind = event["metadataName"].as_str().unwrap_or("").to_owned();
+            let id = event["recordId"].as_str().unwrap_or("").to_owned();
+            for (side, state) in [("before", &due.before.state), ("after", &due.after.state)] {
+                let Some(name) = event
+                    .pointer_mut(&format!("/properties/{side}/name"))
+                    .filter(|n| n.is_string())
+                else {
+                    continue;
+                };
+                let written = name.as_str().unwrap_or("").to_owned();
+                match kind.as_str() {
+                    "view" => {
+                        *name = Value::String(
+                            language
+                                .frame_name(state, &id, &written)
+                                .map_err(|r| r.to_string())?,
+                        );
+                    }
+                    "viewFieldGroup" => {
+                        return Err("a view field group's name in a frame was not observed".into())
+                    }
+                    _ => {}
+                }
+            }
+        }
+        Ok(frames)
     }
 
     /// The selection of a field of type `ty` (`sels`, its selection sets) as GraphQL validation sees it: a composite type has a
@@ -903,6 +1034,7 @@ fn change_of(
                 .iter()
                 .map(|(v, g)| (v.clone(), g.clone()))
                 .collect(),
+            named: next.views.named.iter().cloned().collect(),
         },
         view_rows: next.views.rows.len() as u64,
         at: super::timestamp(),
