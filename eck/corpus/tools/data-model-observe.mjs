@@ -8,7 +8,7 @@
 //
 // It WRITES to the reference (ECK_REFERENCE), so only to one that may be changed. Everything it makes is an object, field or view named `eckDm*` /
 // "Eck Dm *"; each part removes them before it starts and when it ends, and puts back what it changed on a standard object.
-// One part cannot be undone and is not in `all`: delete-standard-field.
+// Two parts may take a field of the seeded objects away for good and are not in `all`: delete-custom-app-field, standard-app-field.
 import fs from 'node:fs';
 import path from 'node:path';
 import { sleep } from './lib.mjs';
@@ -143,7 +143,7 @@ const write = async (id, title, name, variables, { who = 'admin', query, route =
     if (!moved.length && !effect.created.length && !effect.deleted.length && !effect.updated.length && !events.length) effect = { nothing: true };
   }
   const n = effect.nothing ? ' (nothing changed)' : ` (+${effect.created.length} -${effect.deleted.length} ~${effect.updated.length}, ${effect.events.length} events)`;
-  if (!quiet) save(id, who, title, { route, ...documentOf(name, q), variables }, whole ? r : fold(r), { effect, note, before, timing: { refusedWhileDeferredMs: deferredMs, answeredAfterMs: answered - t0, lastEventAfterAnswerMs: effect.nothing || !effect.events.length ? null : stream.last - answered, frames } });
+  if (!quiet) save(id, who, title, { route, ...documentOf(name, q), variables }, whole ? r : fold(r), { effect, note, before, timing: { refusedWhileDeferredMs: deferredMs, answeredAfterMs: answered - t0, ...(effect.nothing ? {} : { hashesNotListedBefore: Object.keys(state.hashes).filter((k) => !(k in before.hashes)), hashesListed: Object.keys(state.hashes).length }), lastEventAfterAnswerMs: effect.nothing || !effect.events.length ? null : stream.last - answered, frames } });
   say(id, r, n);
   return r;
 };
@@ -833,10 +833,38 @@ PARTS.deletes = async () => {
 };
 
 // company.employees goes for good, and with it what part field-system needs: only by name, on a clone that is thrown away afterwards
-const ONLY_BY_NAME = ['delete-standard-field'];
-PARTS['delete-standard-field'] = async () => {
+const ONLY_BY_NAME = ['delete-custom-app-field', 'standard-app-field'];
+PARTS['delete-custom-app-field'] = async () => {
   await loadState();
-  await write('field', 'a field of a standard object', 'DeleteOneFieldMetadataItem', { idToDelete: fieldOf(standard('company'), 'employees') });
+  await write('field', 'a field of the Custom application on a standard object', 'DeleteOneFieldMetadataItem', { idToDelete: fieldOf(standard('company'), 'employees') });
+};
+
+// a field that Twenty's own application brought, told by its applicationId and not by the object it is on
+const STANDARD_APP = 'd0382887-5f00-4846-8b52-4678fe20d8bf';
+PARTS['standard-app-field'] = async () => {
+  await loadState();
+  const company = standard('company'); const field = fieldOf(company, 'annualRevenue'); const was = state.rows.get(`field:${field}`).row;
+  const which = await query('which', 'the fields of the object and the application of each', 'query F($a: UUID!) { fields(paging: { first: 200 }, filter: { objectMetadataId: { eq: $a } }) { edges { node { id name label icon type applicationId universalIdentifier isSystem isActive } } } }', { a: company }, '/metadata');
+  const row = Object.values(which.body.data)[0].edges.map((e) => e.node).find((n) => n.id === field);
+  if (row?.applicationId !== STANDARD_APP) throw new Error(`annualRevenue is of the application ${row?.applicationId}`);
+  const up = (id, title, payload, opts) => write(id, title, 'UpdateOneFieldMetadataItem', updateField(field, payload), { rows: true, ...opts });
+  const back = { label: was.label, icon: was.icon };
+  undo.push(() => silent('UpdateOneFieldMetadataItem', updateField(field, { ...back, isActive: true })));
+  const values = (id, title) => query(id, title, 'query { companies(first: 3, orderBy: [{ name: AscNullsLast }]) { edges { node { name annualRevenue { amountMicros currencyCode } } } } }');
+  await up('label-icon', 'label and icon', { label: 'Income', icon: 'IconTruck' });
+  await up('label-icon-back', 'and back', back);
+  await up('description', 'the description', { description: 'Changed' });
+  await up('description-back', 'and back', { description: was.description });
+  await up('name', 'the API name', { name: 'income' });
+  await up('name-and-label', 'the API name with the label', { name: 'income', label: 'Income' });
+  await up('sync', 'the name said to follow the label', { isLabelSyncedWithName: true });
+  await up('default', 'the default', { defaultValue: { amountMicros: null, currencyCode: "'EUR'" } });
+  await up('settings', 'the settings', { settings: { format: 'full', decimals: 2 } });
+  await up('off', 'deactivated', { isActive: false });
+  await values('off-records', 'the records meanwhile');
+  await up('on', 'active again', { isActive: true });
+  await write('delete', 'deleted', 'DeleteOneFieldMetadataItem', { idToDelete: field }, { rows: true });
+  await values('delete-records', 'the records after');
 };
 
 // ---- 10. who may ------------------------------------------------------------------------------------------------------------------------
