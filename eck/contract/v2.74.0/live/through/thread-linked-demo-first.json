@@ -1,0 +1,343 @@
+{
+ "case": "through/thread-linked-demo-first",
+ "title": "demo's thread is linked to a company; the streams were opened demo, impersonate, guest, member, admin",
+ "note": "`related`: what the frame holds under the relation, and what a read of the same record as the same caller holds there.",
+ "streams": [
+  {
+   "stream": "demo",
+   "of": "demo (Object-restricted)",
+   "id": "71136e46-0cec-4bed-91b7-afb8ffc6a6c5",
+   "queries": {
+    "calendarEventTarget": {
+     "objectNameSingular": "calendarEventTarget",
+     "variables": {}
+    },
+    "inboxThreadTarget": {
+     "objectNameSingular": "inboxThreadTarget",
+     "variables": {}
+    },
+    "company": {
+     "objectNameSingular": "company",
+     "variables": {}
+    },
+    "calendarEvent": {
+     "objectNameSingular": "calendarEvent",
+     "variables": {}
+    },
+    "inboxThread": {
+     "objectNameSingular": "inboxThread",
+     "variables": {}
+    }
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "impersonate",
+   "of": "impersonate (Impersonate-only)",
+   "id": "74fee740-2d38-4b70-9a3d-ff695fd2cafc",
+   "queries": {
+    "calendarEventTarget": {
+     "objectNameSingular": "calendarEventTarget",
+     "variables": {}
+    },
+    "inboxThreadTarget": {
+     "objectNameSingular": "inboxThreadTarget",
+     "variables": {}
+    },
+    "company": {
+     "objectNameSingular": "company",
+     "variables": {}
+    },
+    "calendarEvent": {
+     "objectNameSingular": "calendarEvent",
+     "variables": {}
+    },
+    "inboxThread": {
+     "objectNameSingular": "inboxThread",
+     "variables": {}
+    }
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "guest",
+   "of": "guest (Guest)",
+   "id": "10244e57-d9f6-483b-b0e4-d784a3f68be6",
+   "queries": {
+    "calendarEventTarget": {
+     "objectNameSingular": "calendarEventTarget",
+     "variables": {}
+    },
+    "inboxThreadTarget": {
+     "objectNameSingular": "inboxThreadTarget",
+     "variables": {}
+    },
+    "company": {
+     "objectNameSingular": "company",
+     "variables": {}
+    },
+    "calendarEvent": {
+     "objectNameSingular": "calendarEvent",
+     "variables": {}
+    },
+    "inboxThread": {
+     "objectNameSingular": "inboxThread",
+     "variables": {}
+    }
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "member",
+   "of": "member (Member)",
+   "id": "e56f7a75-017d-4cdc-a7fd-badf88454219",
+   "queries": {
+    "calendarEventTarget": {
+     "objectNameSingular": "calendarEventTarget",
+     "variables": {}
+    },
+    "inboxThreadTarget": {
+     "objectNameSingular": "inboxThreadTarget",
+     "variables": {}
+    },
+    "company": {
+     "objectNameSingular": "company",
+     "variables": {}
+    },
+    "calendarEvent": {
+     "objectNameSingular": "calendarEvent",
+     "variables": {}
+    },
+    "inboxThread": {
+     "objectNameSingular": "inboxThread",
+     "variables": {}
+    }
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "admin",
+   "of": "admin (Admin)",
+   "id": "bb3ed00d-34b7-480d-a6aa-f4a92628f5f0",
+   "queries": {
+    "calendarEventTarget": {
+     "objectNameSingular": "calendarEventTarget",
+     "variables": {}
+    },
+    "inboxThreadTarget": {
+     "objectNameSingular": "inboxThreadTarget",
+     "variables": {}
+    },
+    "company": {
+     "objectNameSingular": "company",
+     "variables": {}
+    },
+    "calendarEvent": {
+     "objectNameSingular": "calendarEvent",
+     "variables": {}
+    },
+    "inboxThread": {
+     "objectNameSingular": "inboxThread",
+     "variables": {}
+    }
+   },
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "create a inboxThreadTarget",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation CreateOneInboxThreadTarget($input: InboxThreadTargetCreateInput!, $upsert: Boolean) { createInboxThreadTarget(data: $input, upsert: $upsert) { id } }",
+    "variables": {
+     "input": {
+      "id": "80e1d7dc-d7bb-4584-b690-637f9f4266a4",
+      "threadId": "37082e86-6fd5-4616-b2fd-bbd5a41f3d11",
+      "targetCompanyId": "564a58bd-7ed4-4093-afe9-202da646dc76"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T14:36:49.291Z",
+   "answeredAt": "2026-12-25T14:36:49.574Z",
+   "tookMs": 283,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createInboxThreadTarget": {
+       "id": "80e1d7dc-d7bb-4584-b690-637f9f4266a4"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 30
+ },
+ "frames": [
+  {
+   "frame": "demo#1",
+   "at": "2026-12-25T14:36:49.909Z",
+   "afterSentMs": 618,
+   "afterAnswerMs": 335,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "71136e46-0cec-4bed-91b7-afb8ffc6a6c5",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "CREATED",
+         "objectNameSingular": "inboxThreadTarget",
+         "recordId": "80e1d7dc-d7bb-4584-b690-637f9f4266a4",
+         "userId": "20202020-9e3b-46d4-a556-88b9ddc2b034",
+         "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+         "properties": {
+          "updatedFields": null,
+          "before": null,
+          "after": {
+           "id": "80e1d7dc-d7bb-4584-b690-637f9f4266a4",
+           "createdAt": "2026-12-25T14:36:49.327Z",
+           "updatedAt": "2026-12-25T14:36:49.327Z",
+           "deletedAt": null,
+           "threadId": "37082e86-6fd5-4616-b2fd-bbd5a41f3d11",
+           "targetPersonId": null,
+           "targetCompanyId": "564a58bd-7ed4-4093-afe9-202da646dc76",
+           "targetOpportunityId": null,
+           "targetRocketId": null,
+           "targetPetId": null,
+           "targetSurveyResultId": null,
+           "targetEmploymentHistoryId": null,
+           "targetPetCareAgreementId": null,
+           "targetEckProbeId": null,
+           "targetDeviceId": null,
+           "targetEckProbeReqId": null,
+           "targetPerson": null,
+           "targetOpportunity": null,
+           "targetPet": null,
+           "targetSurveyResult": null,
+           "targetEmploymentHistory": null,
+           "targetPetCareAgreement": null,
+           "targetEckProbe": null,
+           "targetDevice": null,
+           "targetEckProbeReq": null,
+           "targetCompany": {
+            "id": "564a58bd-7ed4-4093-afe9-202da646dc76",
+            "name": "eck-live through event demo-first",
+            "domainName": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            }
+           },
+           "thread": {
+            "id": "37082e86-6fd5-4616-b2fd-bbd5a41f3d11",
+            "title": "eck-live private words"
+           }
+          },
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "inboxThreadTarget"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "related": {
+  "demo": {
+   "events": [
+    {
+     "event": "CREATED inboxThreadTarget",
+     "thread": {
+      "id": "37082e86-6fd5-4616-b2fd-bbd5a41f3d11",
+      "title": "eck-live private words"
+     }
+    }
+   ],
+   "read": {
+    "thread": {
+     "id": "37082e86-6fd5-4616-b2fd-bbd5a41f3d11",
+     "title": "eck-live private words",
+     "conversationType": "STANDARD",
+     "directMessageFirstWorkspaceMemberId": null,
+     "directMessageSecondWorkspaceMemberId": null,
+     "isAssistantParticipant": true,
+     "totalInputTokens": 0,
+     "totalOutputTokens": 0,
+     "contextWindowTokens": null,
+     "conversationSize": 0,
+     "totalInputCredits": "0",
+     "totalOutputCredits": "0",
+     "totalCacheReadTokens": "0",
+     "totalCacheCreationTokens": "0",
+     "activeStreamId": "",
+     "pendingQuestionMessageId": null,
+     "deletedAt": null,
+     "archivedAt": null,
+     "lastActivityAt": "2026-12-25T14:34:44.749Z",
+     "lastMessageText": "",
+     "lastMessageSenderWorkspaceMemberId": null,
+     "writerWorkspaceMemberIds": [],
+     "createdAt": "2026-12-25T14:34:44.347Z",
+     "updatedAt": "2026-12-25T14:34:46.087Z",
+     "channelId": null,
+     "channelArchivedAt": null,
+     "channelSnoozedUntil": null,
+     "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+     "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7"
+    }
+   }
+  },
+  "impersonate": {
+   "events": [],
+   "read": {
+    "refused": 403,
+    "code": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"inboxThreadTarget\" are not readable through the API"
+   }
+  },
+  "guest": {
+   "events": [],
+   "read": {
+    "refused": 403,
+    "code": "PERMISSION_DENIED",
+    "message": "Entity performing the request does not have permission: records of \"inboxThreadTarget\" are not readable through the API"
+   }
+  },
+  "member": {
+   "events": [],
+   "read": {
+    "refused": 404,
+    "code": "NotFoundException",
+    "message": "Record not found"
+   }
+  },
+  "admin": {
+   "events": [],
+   "read": {
+    "refused": 404,
+    "code": "NotFoundException",
+    "message": "Record not found"
+   }
+  }
+ },
+ "names": {
+  "20202020-0687-4c41-b707-ed1bfca972a7": "the member of demo",
+  "564a58bd-7ed4-4093-afe9-202da646dc76": "the company",
+  "37082e86-6fd5-4616-b2fd-bbd5a41f3d11": "the thread",
+  "80e1d7dc-d7bb-4584-b690-637f9f4266a4": "the link to the thread (demo-first)"
+ }
+}

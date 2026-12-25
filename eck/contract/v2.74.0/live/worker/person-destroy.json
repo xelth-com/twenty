@@ -1,0 +1,171 @@
+{
+ "case": "worker/person-destroy",
+ "title": "The person is destroyed",
+ "streams": [
+  {
+   "stream": "page",
+   "of": "admin (Admin)",
+   "id": "99509543-6f94-43c8-bd72-45b397dfa277",
+   "queries": {
+    "timeline of the company": {
+     "objectNameSingular": "timelineActivity",
+     "variables": {
+      "filter": {
+       "targetCompanyId": {
+        "eq": "27e46baa-84fb-42d4-845a-4150d0904c7c"
+       }
+      }
+     }
+    },
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "destroy the person",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation DestroyOnePerson($id: UUID!) { destroyPerson(id: $id) { id } }",
+    "variables": {
+     "id": "c1a8e432-e4b0-402f-b2cf-c906e4ab00f0"
+    }
+   },
+   "sentAt": "2026-12-25T13:58:23.851Z",
+   "answeredAt": "2026-12-25T13:58:26.402Z",
+   "tookMs": 2551,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyPerson": {
+       "id": "c1a8e432-e4b0-402f-b2cf-c906e4ab00f0"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 40,
+  "sinceLastWriteSeconds": 43
+ },
+ "frames": [
+  {
+   "frame": "page#1",
+   "at": "2026-12-25T13:58:29.655Z",
+   "afterSentMs": 5804,
+   "afterAnswerMs": 3253,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "99509543-6f94-43c8-bd72-45b397dfa277",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "DESTROYED",
+         "objectNameSingular": "person",
+         "recordId": "c1a8e432-e4b0-402f-b2cf-c906e4ab00f0",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": null,
+          "before": {
+           "id": "c1a8e432-e4b0-402f-b2cf-c906e4ab00f0",
+           "createdAt": "2026-12-25T13:57:38.832Z",
+           "updatedAt": "2026-12-25T13:57:38.832Z",
+           "deletedAt": null,
+           "name": {
+            "firstName": "eck-live mail",
+            "lastName": ""
+           },
+           "emails": {
+            "primaryEmail": "nobody@eck-live.example",
+            "additionalEmails": [],
+            "categories": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "jobTitle": "",
+           "phones": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "",
+            "primaryPhoneCallingCode": "",
+            "primaryPhoneCategory": null,
+            "additionalPhones": []
+           },
+           "avatarUrl": "",
+           "avatarFile": null,
+           "position": 0,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'eck-live.example':6 'live':3 'mail':4 'nobody@eck-live.example':5",
+           "companyId": null,
+           "intro": "",
+           "whatsapp": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "FR",
+            "primaryPhoneCallingCode": "+33",
+            "primaryPhoneCategory": null,
+            "additionalPhones": []
+           },
+           "workPreference": [],
+           "performanceRating": null,
+           "company": null,
+           "calendarEventParticipants": [],
+           "calendarEventTargets": [],
+           "messageParticipants": [],
+           "attachments": [],
+           "pointOfContactForOpportunities": [],
+           "messageThreadTargets": [],
+           "listMemberships": [],
+           "noteTargets": [],
+           "taskTargets": [],
+           "previousCompanies": [],
+           "caredForPets": [],
+           "callParticipants": [],
+           "callTargets": [],
+           "inboxThreadTargets": []
+          },
+          "after": null,
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:person"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "received": [
+  "DESTROYED person (every:person)"
+ ],
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "27e46baa-84fb-42d4-845a-4150d0904c7c": "the company",
+  "c1a8e432-e4b0-402f-b2cf-c906e4ab00f0": "the person"
+ }
+}
