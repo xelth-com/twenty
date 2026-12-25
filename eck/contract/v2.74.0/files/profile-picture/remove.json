@@ -1,0 +1,155 @@
+{
+  "case": "profile-picture/remove",
+  "title": "The picture is taken away",
+  "steps": [
+    {
+      "step": "set null",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "UpdateWorkspaceMemberSettings",
+          "query": "mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) { updateWorkspaceMemberSettings(input: $input) }",
+          "variables": {
+            "input": {
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "update": {
+                "avatarUrl": null
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updateWorkspaceMemberSettings": true
+          }
+        }
+      }
+    },
+    {
+      "step": "the old address",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/core-picture/2414bf6a-ee81-493e-a7d7-71624a226d60?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    },
+    {
+      "step": "me",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "GetCurrentUser",
+          "query": "query GetCurrentUser { currentUser { id workspaceMember { id avatarUrl } currentWorkspace { id logo } } }",
+          "variables": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "currentUser": {
+              "id": "20202020-e6b5-4680-8a32-b8209737156b",
+              "workspaceMember": {
+                "id": "20202020-463f-435b-828c-107e007a2711",
+                "avatarUrl": ""
+              },
+              "currentWorkspace": {
+                "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                "logo": ""
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": [
+        {
+          "id": "2414bf6a-ee81-493e-a7d7-71624a226d60",
+          "path": "core-picture/2414bf6a-ee81-493e-a7d7-71624a226d60.png"
+        }
+      ]
+    },
+    "storage": {
+      "added": [],
+      "removed": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/2414bf6a-ee81-493e-a7d7-71624a226d60.png (1694 bytes)"
+      ]
+    },
+    "stored": {
+      "workspaceMember": {
+        "before": [
+          {
+            "avatarUrl": "http://localhost:3700/file/core-picture/2414bf6a-ee81-493e-a7d7-71624a226d60"
+          }
+        ],
+        "after": [
+          {
+            "avatarUrl": null
+          }
+        ]
+      },
+      "userWorkspace": {
+        "unchanged": [
+          {
+            "defaultAvatarFileId": null
+          }
+        ]
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 8
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "2414bf6a-ee81-493e-a7d7-71624a226d60",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "2414bf6a-ee81-493e-a7d7-71624a226d60": "the file picture b"
+  }
+}

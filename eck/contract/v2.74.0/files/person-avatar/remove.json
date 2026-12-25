@@ -1,0 +1,118 @@
+{
+  "case": "person-avatar/remove",
+  "title": "The frontend empties the list",
+  "steps": [
+    {
+      "step": "write an empty list",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "UpdateOnePerson",
+          "query": "mutation UpdateOnePerson($idToUpdate: UUID!, $input: PersonUpdateInput!) { updatePerson(id: $idToUpdate, data: $input) { id deletedAt avatarFile { fileId label extension url } } }",
+          "variables": {
+            "idToUpdate": "0330174b-9189-4a46-aef0-3da0fd36bb2a",
+            "input": {
+              "avatarFile": []
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updatePerson": {
+              "id": "0330174b-9189-4a46-aef0-3da0fd36bb2a",
+              "deletedAt": null,
+              "avatarFile": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the address afterwards",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/1c397fb4-5ef6-4773-b40e-f4abce64e5eb?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/png",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1691,
+          "sha256": "5e46e0ef2c2dfbeb23735552551f8c76bfcbeec19b9ec06f3a5cf036ec681dac"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "person": {
+        "before": [
+          {
+            "avatarFile": [
+              {
+                "label": "portrait.png",
+                "fileId": "1c397fb4-5ef6-4773-b40e-f4abce64e5eb",
+                "extension": ".png"
+              }
+            ],
+            "isDeleted": false
+          }
+        ],
+        "after": [
+          {
+            "avatarFile": null,
+            "isDeleted": false
+          }
+        ]
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 12
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "1c397fb4-5ef6-4773-b40e-f4abce64e5eb",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "0330174b-9189-4a46-aef0-3da0fd36bb2a": "the person \"with a picture\"",
+    "1c397fb4-5ef6-4773-b40e-f4abce64e5eb": "the file portrait"
+  }
+}

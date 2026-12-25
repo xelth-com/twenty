@@ -1,0 +1,203 @@
+{
+  "case": "files-field/read",
+  "title": "The record read again, by GraphQL and by REST",
+  "steps": [
+    {
+      "step": "graphql",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOneEckProbe",
+          "query": "query FindOneEckProbe($objectRecordId: UUID!) { eckProbe(filter: {id: {eq: $objectRecordId}}) { id name deletedAt fFiles { fileId label extension url } } }",
+          "variables": {
+            "objectRecordId": "abe872a0-7de1-4f1b-a0aa-39c6ed984956"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "eckProbe": {
+              "id": "abe872a0-7de1-4f1b-a0aa-39c6ed984956",
+              "name": "eck-files files field",
+              "deletedAt": null,
+              "fFiles": [
+                {
+                  "label": "renamed.png",
+                  "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+                  "extension": ".png",
+                  "url": "http://localhost:3700/file/files-field/9e0c2b63-69ad-4498-8672-e0b7fd5f7157?token=<redacted:jwt:444 characters>"
+                },
+                {
+                  "label": "renamed without extension",
+                  "fileId": "37e59e71-1013-4e42-961e-9f8dbba79fe5",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/37e59e71-1013-4e42-961e-9f8dbba79fe5?token=<redacted:jwt:444 characters>"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "rest",
+      "as": "key (the API key)",
+      "request": {
+        "method": "GET",
+        "path": "/rest/eckProbes/abe872a0-7de1-4f1b-a0aa-39c6ed984956?depth=0",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "2821",
+          "etag": "W/\"b05-+x86MtrwKx1OS5eIDn751+gurBY\""
+        },
+        "body": {
+          "data": {
+            "eckProbe": {
+              "id": "abe872a0-7de1-4f1b-a0aa-39c6ed984956",
+              "fNumber": null,
+              "deletedAt": null,
+              "position": -318,
+              "updatedAt": "2026-12-25T07:47:48.128Z",
+              "updatedBy": {
+                "source": "MANUAL",
+                "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                "name": "Jane Austen",
+                "context": {}
+              },
+              "searchVector": "'eck':2 'eck-files':1 'field':5 'files':3,4",
+              "fText": "",
+              "fBoolean": null,
+              "fRating": null,
+              "fEmails": {
+                "primaryEmail": "",
+                "additionalEmails": [],
+                "categories": null
+              },
+              "fPhones": {
+                "primaryPhoneNumber": "",
+                "primaryPhoneCountryCode": "",
+                "primaryPhoneCallingCode": "",
+                "primaryPhoneCategory": null,
+                "additionalPhones": []
+              },
+              "fLinks": {
+                "primaryLinkLabel": "",
+                "primaryLinkUrl": "",
+                "secondaryLinks": []
+              },
+              "fArray": [],
+              "fUuid": null,
+              "fActor": {
+                "source": "MANUAL",
+                "workspaceMemberId": null,
+                "name": "System",
+                "context": null
+              },
+              "fDate": null,
+              "fSelect": null,
+              "fMorphRelationCompanyId": null,
+              "name": "eck-files files field",
+              "createdAt": "2026-12-25T07:47:38.609Z",
+              "createdBy": {
+                "source": "MANUAL",
+                "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                "name": "Jane Austen",
+                "context": {}
+              },
+              "fMultiSelect": [],
+              "fCurrency": {
+                "amountMicros": null,
+                "currencyCode": null
+              },
+              "fAddress": {
+                "addressStreet1": "",
+                "addressStreet2": "",
+                "addressCity": "",
+                "addressPostcode": "",
+                "addressState": "",
+                "addressCountry": "",
+                "addressLat": null,
+                "addressLng": null
+              },
+              "fRichText": {
+                "blocknote": null,
+                "markdown": "",
+                "tiptap": null,
+                "files": null
+              },
+              "fFiles": [
+                {
+                  "label": "renamed.png",
+                  "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+                  "extension": ".png",
+                  "url": "http://localhost:3700/file/files-field/9e0c2b63-69ad-4498-8672-e0b7fd5f7157?token=<redacted:jwt:444 characters>"
+                },
+                {
+                  "label": "renamed without extension",
+                  "fileId": "37e59e71-1013-4e42-961e-9f8dbba79fe5",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/37e59e71-1013-4e42-961e-9f8dbba79fe5?token=<redacted:jwt:444 characters>"
+                }
+              ],
+              "fRelationId": null,
+              "fDateTime": null,
+              "fFullName": {
+                "firstName": "",
+                "lastName": ""
+              },
+              "fRawJson": null,
+              "fOrdSelect": null,
+              "fDefText": "dflt",
+              "fDefNumber": 7,
+              "fDefSelect": "TWO",
+              "fReqDefText": "rd",
+              "fReqDefNumber": 7
+            }
+          }
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "37e59e71-1013-4e42-961e-9f8dbba79fe5",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+    "abe872a0-7de1-4f1b-a0aa-39c6ed984956": "the eckProbe \"files field\"",
+    "37e59e71-1013-4e42-961e-9f8dbba79fe5": "the file first",
+    "9e0c2b63-69ad-4498-8672-e0b7fd5f7157": "the file second"
+  }
+}

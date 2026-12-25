@@ -1,0 +1,39 @@
+{
+  "case": "files-field/record",
+  "title": "A record of a custom object with a FILES field",
+  "steps": [
+    {
+      "step": "files field",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneEckProbe",
+          "query": "mutation CreateOneEckProbe($input: EckProbeCreateInput!) { createEckProbe(data: $input) { id name deletedAt fFiles { fileId label extension url } } }",
+          "variables": {
+            "input": {
+              "name": "eck-files files field"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createEckProbe": {
+              "id": "abe872a0-7de1-4f1b-a0aa-39c6ed984956",
+              "name": "eck-files files field",
+              "deletedAt": null,
+              "fFiles": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "names": {
+    "abe872a0-7de1-4f1b-a0aa-39c6ed984956": "the eckProbe \"files field\""
+  }
+}

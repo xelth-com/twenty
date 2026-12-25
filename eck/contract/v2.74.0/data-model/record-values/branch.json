@@ -1,0 +1,42 @@
+{
+  "case": "branch",
+  "caller": "admin (Admin)",
+  "title": "the field of attachment that points at the object",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {
+    "7a7316ea-474c-4999-a61d-18388ad8df01": "attachment"
+  },
+  "request": {
+    "route": "/metadata",
+    "query": "query F($a: UUID!) { fields(paging: { first: 200 }, filter: { objectMetadataId: { eq: $a } }) { edges { node { id name type label isActive settings } } } }",
+    "variables": {
+      "a": "7a7316ea-474c-4999-a61d-18388ad8df01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "fields": {
+          "edges": [
+            {
+              "node": {
+                "id": "01a2abe6-f5e8-737f-9453-230c7d6c4adc",
+                "name": "targetEckDmParcel",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "settings": {
+                  "onDelete": "SET_NULL",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetEckDmParcelId"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "case": "standard-deactivated-relation",
+  "caller": "admin (Admin)",
+  "title": "the relation of another object to it meanwhile",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { people(first: 1) { edges { node { id company { id } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "people": {
+          "edges": [
+            {
+              "node": {
+                "id": "20202020-b000-4485-94de-70c2a98daef2",
+                "company": {
+                  "id": "20202020-aa0b-48a9-85ba-e223975696ea"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

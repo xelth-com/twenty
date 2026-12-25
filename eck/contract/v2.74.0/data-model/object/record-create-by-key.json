@@ -1,0 +1,23 @@
+{
+  "case": "record-create-by-key",
+  "caller": "key (the import API key)",
+  "title": "a new record by this caller",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "mutation C { createEckDmParcel(data: { name: \"By key\" }) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createEckDmParcel": {
+          "id": "d4a9b98e-c8f1-435e-af75-d2eaabbd9459",
+          "name": "By key"
+        }
+      }
+    }
+  }
+}

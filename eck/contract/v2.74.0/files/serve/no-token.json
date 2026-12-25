@@ -1,0 +1,144 @@
+{
+  "case": "serve/no-token",
+  "title": "Without a token",
+  "steps": [
+    {
+      "step": "nobody",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "an admin, by bearer token",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "the API key",
+      "as": "key (the API key)",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "an admin, by session cookie",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "an empty token",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    }
+  ],
+  "names": {
+    "12120cd3-e1ac-4c70-8bed-35c90940fd45": "the file served"
+  }
+}

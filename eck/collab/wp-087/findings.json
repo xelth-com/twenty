@@ -3,7 +3,7 @@
     "findings":  [
                      {
                          "id":  "F03-1",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -90,15 +90,44 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:12:43+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 2.2 and 2.3: the caller of a view write is taken again in every attempt, under the writing lock, from the same Current the rule is applied to.",
+                                             "evidence":  "The 087 worker read crm-gateway/src/state/write.rs: the caller is computed at :205 before the state is read at :211, attempts at :203; as written the design dropped the per-attempt re-ask of WP-064 part E.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:12:43+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: major",
+                                             "evidence":  "The 087 worker read crm-gateway/src/state/write.rs: the caller is computed at :205 before the state is read at :211, attempts at :203; as written the design dropped the per-attempt re-ask of WP-064 part E.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "severity":  "major"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "judged":  {
+                                        "severity":  "major",
+                                        "evidence":  "The 087 worker read crm-gateway/src/state/write.rs: the caller is computed at :205 before the state is read at :211, attempts at :203; as written the design dropped the per-attempt re-ask of WP-064 part E.",
+                                        "when":  "2026-12-25T05:12:43+01:00",
+                                        "by_model":  "claude-fable-5-2",
+                                        "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                        "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a"
+                                    }
                      },
                      {
                          "id":  "F03-2",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -181,15 +210,44 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:25+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 3.5: the native lists live in a row of their own, crm_state_control:model, which only change_model writes.",
+                                             "evidence":  "The 087 worker read crm-gateway/src/state/write.rs:896-906 and crm-store/src/standalone.rs:660-685: every view write builds the control row from its view state alone and writes it whole.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:25+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: major",
+                                             "evidence":  "The 087 worker read crm-gateway/src/state/write.rs:896-906 and crm-store/src/standalone.rs:660-685: every view write builds the control row from its view state alone and writes it whole.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "severity":  "major"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "judged":  {
+                                        "severity":  "major",
+                                        "evidence":  "The 087 worker read crm-gateway/src/state/write.rs:896-906 and crm-store/src/standalone.rs:660-685: every view write builds the control row from its view state alone and writes it whole.",
+                                        "when":  "2026-12-25T05:13:25+01:00",
+                                        "by_model":  "claude-fable-5-2",
+                                        "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                        "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a"
+                                    }
                      },
                      {
                          "id":  "F03-3",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -263,6 +321,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:27+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 2.4: check_state_change decides from the kinds a change touches; two closed lists, a kind on neither is refused by name.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -271,7 +339,7 @@
                      },
                      {
                          "id":  "F03-4",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -349,6 +417,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:29+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 3.5: the importer refuses the records import, --verify, --mark-only, --state-only and --check-definitions on a store whose model was changed natively; replace_state deletes the row.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -357,7 +435,7 @@
                      },
                      {
                          "id":  "F03-5",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -431,6 +509,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:30+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Partly: per-record events are heavy (accepted, Q4 reversed: one event of kind model per change and object, 3.7); a new kind needs no migration, the field is redefined with OVERWRITE at every open as what was (schema.rs:72). The small per-record event it proposed is not taken.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -439,7 +527,7 @@
                      },
                      {
                          "id":  "F03-6",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -508,6 +596,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:31+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 3.5: the row holds the withheld keys as they are now; a Move renames the key, a Drop takes it out, Fill or MapValues on a withheld key is refused.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -516,7 +614,7 @@
                      },
                      {
                          "id":  "F03-7",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -581,6 +679,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:33+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 2.4: a mark without model_revision reads as 0, the key is optional as change and stale are.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -589,7 +697,7 @@
                      },
                      {
                          "id":  "F03-8",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -659,6 +767,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:35+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 3.3: every rule and condition pinned with its edges (present values, unmapped values, lists, Move onto a value, soft-deleted rows, order, unset parts).",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -667,7 +785,7 @@
                      },
                      {
                          "id":  "F03-9",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "note",
                          "locations":  [
                                            {
@@ -714,6 +832,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:36+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 2.2 and 5: the promise is reversed (a request is answered by one model that was current while it ran; it is made again if the mark moved), and the test is worded for that.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -722,7 +850,7 @@
                      },
                      {
                          "id":  "F03-10",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "note",
                          "locations":  [
                                            {
@@ -787,6 +915,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:37+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 4, 6 and step 2: the fill and the format number go in one merge, crm-migrate follows.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -795,7 +933,7 @@
                      },
                      {
                          "id":  "F04-1",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -868,15 +1006,44 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:39+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 3.4 point 1: order.rs:377-399 and the relation term :334-353 order by a column that turns absent into null; proof by rows mixing both in four directions and the read oracles over a store with every second null key removed. Judged major, not blocker: it bites only once a field is added natively (WP-076) and it does not block steps 1 to 5.",
+                                             "evidence":  "Read crm-core/src/order.rs:374-398 (the natural case orders by the stored value only) and docs/notes/surrealdb-4-observed.md:40-48 (ascending puts absent before null); the worker\u0027s audit of every NULL statement found this one place.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:39+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: major",
+                                             "evidence":  "Read crm-core/src/order.rs:374-398 (the natural case orders by the stored value only) and docs/notes/surrealdb-4-observed.md:40-48 (ascending puts absent before null); the worker\u0027s audit of every NULL statement found this one place.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "severity":  "major"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "judged":  {
+                                        "severity":  "major",
+                                        "evidence":  "Read crm-core/src/order.rs:374-398 (the natural case orders by the stored value only) and docs/notes/surrealdb-4-observed.md:40-48 (ascending puts absent before null); the worker\u0027s audit of every NULL statement found this one place.",
+                                        "when":  "2026-12-25T05:13:39+01:00",
+                                        "by_model":  "claude-fable-5-2",
+                                        "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                        "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a"
+                                    }
                      },
                      {
                          "id":  "F04-2",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -936,15 +1103,44 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:40+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 2.4: the stale flag is part of the stamp a write carries, apply compares it. Judged minor: the mark is set only where a gateway forwards to a reference, and the write equals one that arrived a moment earlier.",
+                                             "evidence":  "Read crm-store/src/standalone.rs:1309-1317: mark_state_stale moves no generation or revision; the worker confirmed apply at :853 did not read it.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:40+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: minor",
+                                             "evidence":  "Read crm-store/src/standalone.rs:1309-1317: mark_state_stale moves no generation or revision; the worker confirmed apply at :853 did not read it.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "severity":  "minor"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "judged":  {
+                                        "severity":  "minor",
+                                        "evidence":  "Read crm-store/src/standalone.rs:1309-1317: mark_state_stale moves no generation or revision; the worker confirmed apply at :853 did not read it.",
+                                        "when":  "2026-12-25T05:13:40+01:00",
+                                        "by_model":  "claude-fable-5-2",
+                                        "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                        "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a"
+                                    }
                      },
                      {
                          "id":  "F04-3",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1017,15 +1213,44 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:41+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Partly. Revision 2 (48a994450e) 2.2: a record request that committed nothing reads the mark once more before it answers and is made again if the model moved; reads after a commit are told by name. Reads torn by ordinary record edits stay outside the package.",
+                                             "evidence":  "Read crm-exec/src/write.rs:1134: a many-write over no rows returns Ok(Vec::new()) before apply is called.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:41+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: minor",
+                                             "evidence":  "Read crm-exec/src/write.rs:1134: a many-write over no rows returns Ok(Vec::new()) before apply is called.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "severity":  "minor"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "judged":  {
+                                        "severity":  "minor",
+                                        "evidence":  "Read crm-exec/src/write.rs:1134: a many-write over no rows returns Ok(Vec::new()) before apply is called.",
+                                        "when":  "2026-12-25T05:13:41+01:00",
+                                        "by_model":  "claude-fable-5-2",
+                                        "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                        "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a"
+                                    }
                      },
                      {
                          "id":  "F04-4",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1097,15 +1322,37 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:12:54+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F03-1",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "same_as":  "F03-1"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:42+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Same problem as F03-1; Revision 2 (48a994450e) 2.2: one Current per request for the caller and the start-up answers.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F03-1"
                      },
                      {
                          "id":  "F04-5",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -1173,15 +1420,44 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:43+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 3.6: the form in phases is withdrawn from the contract; above the measured limit a change is refused by name; a later package must answer what the reviewers found.",
+                                             "evidence":  "The 087 worker read crm-exec/src/write.rs:1168-1192 and :1907 and crm-core/src/document.rs:113: an update refuses a key the served model does not know and a soft delete or restore skips finish, so filled shadow keys break updates; publish could fail after the change counted as accepted.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:43+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: major",
+                                             "evidence":  "The 087 worker read crm-exec/src/write.rs:1168-1192 and :1907 and crm-core/src/document.rs:113: an update refuses a key the served model does not know and a soft delete or restore skips finish, so filled shadow keys break updates; publish could fail after the change counted as accepted.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "severity":  "major"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "judged":  {
+                                        "severity":  "major",
+                                        "evidence":  "The 087 worker read crm-exec/src/write.rs:1168-1192 and :1907 and crm-core/src/document.rs:113: an update refuses a key the served model does not know and a soft delete or restore skips finish, so filled shadow keys break updates; publish could fail after the change counted as accepted.",
+                                        "when":  "2026-12-25T05:13:43+01:00",
+                                        "by_model":  "claude-fable-5-2",
+                                        "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                        "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a"
+                                    }
                      },
                      {
                          "id":  "F04-6",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1262,6 +1538,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:44+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 3.2, 3.3, 3.5: lists in MapValues, the dynamic default refused as not a pure rule, composite parts in NoNulls, withheld keys, tables to remove.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1270,7 +1556,7 @@
                      },
                      {
                          "id":  "F04-7",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1342,6 +1628,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:45+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 2.3 and 3.5: change_model holds the writing lock; the swap replaces only the revision it was made from and leaves an emptied place empty; the lists are out of the control row.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1350,7 +1646,7 @@
                      },
                      {
                          "id":  "F04-8",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1414,15 +1710,44 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:46+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 3.7, Q4 reversed: one event of kind model per change and object, carrying the ordered rules; no event per record.",
+                                             "evidence":  "The 087 worker read crm-store/src/standalone.rs:972-991 (apply stores two whole documents per event) and schema.rs:38-42; 40,000 records would be 40,000 pairs of documents that every reader of the log would have to skip by a free-form actor.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:46+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: major",
+                                             "evidence":  "The 087 worker read crm-store/src/standalone.rs:972-991 (apply stores two whole documents per event) and schema.rs:38-42; 40,000 records would be 40,000 pairs of documents that every reader of the log would have to skip by a free-form actor.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "severity":  "major"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "judged":  {
+                                        "severity":  "major",
+                                        "evidence":  "The 087 worker read crm-store/src/standalone.rs:972-991 (apply stores two whole documents per event) and schema.rs:38-42; 40,000 records would be 40,000 pairs of documents that every reader of the log would have to skip by a free-form actor.",
+                                        "when":  "2026-12-25T05:13:46+01:00",
+                                        "by_model":  "claude-fable-5-2",
+                                        "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                        "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a"
+                                    }
                      },
                      {
                          "id":  "F04-9",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1504,6 +1829,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:48+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 4 and 7: the format number with crm-migrate, what a loaded state means, the order of the steps.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1512,7 +1847,7 @@
                      },
                      {
                          "id":  "F04-10",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -1567,6 +1902,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:49+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 2.2 Reload: an older mark of the same generation is no reason to load; a view write never causes a snapshot to be built.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1575,7 +1920,7 @@
                      },
                      {
                          "id":  "F05-1",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -1636,15 +1981,37 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:50+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F04-5",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "same_as":  "F04-5"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:51+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Same problem as F04-5: the form in phases is withdrawn (3.6).",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F04-5"
                      },
                      {
                          "id":  "F05-2",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1705,15 +2072,44 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:53+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 2.4: the gateway makes the request again in handle_from, 4 attempts, each with a new Current; used up: refused as eck_model_moved, nothing written.",
+                                             "evidence":  "Read crm-exec/src/write.rs:1200-1213: the executor\u0027s loop goes on only for RevisionMismatch and Missing, so ModelMoved had no owner.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:53+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: major",
+                                             "evidence":  "Read crm-exec/src/write.rs:1200-1213: the executor\u0027s loop goes on only for RevisionMismatch and Missing, so ModelMoved had no owner.",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "severity":  "major"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "judged":  {
+                                        "severity":  "major",
+                                        "evidence":  "Read crm-exec/src/write.rs:1200-1213: the executor\u0027s loop goes on only for RevisionMismatch and Missing, so ModelMoved had no owner.",
+                                        "when":  "2026-12-25T05:13:53+01:00",
+                                        "by_model":  "claude-fable-5-2",
+                                        "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                        "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a"
+                                    }
                      },
                      {
                          "id":  "F05-3",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1778,15 +2174,37 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:55+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F03-1",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "same_as":  "F03-1"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:57+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Same problem as F03-1 (2.2).",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F03-1"
                      },
                      {
                          "id":  "F05-4",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1846,15 +2264,37 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:13:58+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F03-7",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "same_as":  "F03-7"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:14:00+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Same problem as F03-7 (2.4, 3.5: a store without the row reads as three empty lists).",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F03-7"
                      },
                      {
                          "id":  "F05-5",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1910,15 +2350,37 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:14:01+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F04-8",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "same_as":  "F04-8"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:14:02+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Same problem as F04-8 (3.7).",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F04-8"
                      },
                      {
                          "id":  "F05-6",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1978,15 +2440,37 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:14:03+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F04-1",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "same_as":  "F04-1"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:14:04+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Same problem as F04-1: the audit of every statement that names NULL found one wrong place, order.rs (3.4).",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F04-1"
                      },
                      {
                          "id":  "F05-7",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -2038,15 +2522,37 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:14:05+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F04-5",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2",
+                                             "same_as":  "F04-5"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:14:06+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "The missing cases were those of the phases, which are gone; the unknown outcome of the commit has its row in 3.8.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F04-5"
                      },
                      {
                          "id":  "F05-8",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -2102,6 +2608,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:14:07+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Partly. Revision 2 (48a994450e) 3.3: another type, parts, direction and target are refused by name; a change of settings or of a default\u0027s text needs no rule, records hold neither (document.rs:43-102).",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -2110,7 +2626,7 @@
                      },
                      {
                          "id":  "F05-9",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -2170,6 +2686,16 @@
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
                                              "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:14:09+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Partly. Revision 2 (48a994450e) 3.2, 4, 7: accepted for step 4, step 7 and the second Store; that an import fails when the reference moved under it is intended.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
+                                             "by_model":  "claude-fable-5-2"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -2178,7 +2704,7 @@
                      },
                      {
                          "id":  "F05-10",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "note",
                          "locations":  [
                                            {
@@ -2233,6 +2759,16 @@
                                              "evidence":  "",
                                              "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
                                              "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T05:14:10+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "Revision 2 (48a994450e) 2.2: closed by the second read of the mark, not only written down.",
+                                             "evidence":  "",
+                                             "base_commit":  "30f81610279b5702883106dc5c93d47297abcfc2",
+                                             "tree_sha256":  "96544d55d50ae4be9f0cbac5c638ac5d30c5a010cd979f940e0e8acddfa4c95a",
                                              "by_model":  "claude-fable-5-2"
                                          }
                                      ],

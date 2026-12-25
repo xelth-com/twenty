@@ -31,9 +31,10 @@ const MAX_PATH_BYTES: usize = 4096;
 /// The largest file served (the frontend's biggest is 1.2 MB).
 const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 /// Paths the reference's server handles itself: never the application's page (the first segment).
-const SERVER_PATHS: [&str; 11] = [
+const SERVER_PATHS: [&str; 12] = [
     "graphql",
     "metadata",
+    "admin-panel",
     "rest",
     "healthz",
     "client-config",
@@ -661,6 +662,7 @@ mod tests {
         for p in [
             "/graphql",
             "/metadata",
+            "/admin-panel",
             "/rest/people",
             "/healthz",
             "/client-config",
@@ -669,7 +671,13 @@ mod tests {
         ] {
             assert!(Files::is_server_path(p), "{p}");
         }
-        for p in ["/", "/objects/people", "/assets/x.js", "/settings/restore"] {
+        for p in [
+            "/",
+            "/objects/people",
+            "/assets/x.js",
+            "/settings/restore",
+            "/settings/admin-panel",
+        ] {
             assert!(!Files::is_server_path(p), "{p}");
         }
     }

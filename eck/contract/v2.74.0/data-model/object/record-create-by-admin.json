@@ -1,0 +1,23 @@
+{
+  "case": "record-create-by-admin",
+  "caller": "admin (Admin)",
+  "title": "a new record by this caller",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "mutation C { createEckDmParcel(data: { name: \"By admin\" }) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createEckDmParcel": {
+          "id": "4ac32de2-3774-4594-8249-8c99c454bdd0",
+          "name": "By admin"
+        }
+      }
+    }
+  }
+}

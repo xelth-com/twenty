@@ -1,0 +1,89 @@
+{
+  "case": "refused-morph-twice",
+  "caller": "admin (Admin)",
+  "title": "one target twice",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab9a-b977-742c-a1c7-52fd65717f4e": "eckDmParcel",
+    "2ab92952-e431-4607-ae85-0cee76f46de2": "person"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 18,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconUsers",
+          "label": "Eck Dm Wrong",
+          "name": "eckDmWrong",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab9a-b977-742c-a1c7-52fd65717f4e",
+          "type": "MORPH_RELATION",
+          "morphRelationsCreationPayload": [
+            {
+              "type": "MANY_TO_ONE",
+              "targetObjectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+              "targetFieldLabel": "Wrongs",
+              "targetFieldIcon": "IconListNumbers"
+            },
+            {
+              "type": "MANY_TO_ONE",
+              "targetObjectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+              "targetFieldLabel": "Wrongs",
+              "targetFieldIcon": "IconListNumbers"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating field",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "errors": [
+                    {
+                      "code": "FIELD_METADATA_RELATION_MALFORMED",
+                      "message": "Morph relation creation payloads must have only relation to the same object metadata",
+                      "userFriendlyMessage": "An error occurred."
+                    }
+                  ],
+                  "type": "create",
+                  "metadataName": "fieldMetadata",
+                  "flatEntityMinimalInformation": {
+                    "id": ""
+                  }
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "fieldMetadata": 1
+            },
+            "userFriendlyMessage": "An error occurred.",
+            "message": "Validation failed for 1 fieldMetadata"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

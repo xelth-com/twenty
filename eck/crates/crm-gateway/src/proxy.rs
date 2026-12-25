@@ -63,6 +63,8 @@ pub async fn healthz(State(state): State<AppState>) -> Response {
 
 /// Largest `POST /graphql` body read into memory to be classified.
 const MAX_GRAPHQL_BODY: usize = 8 * 1024 * 1024;
+/// How long a refusal waits for the body whose root fields it explains.
+const EXPLAIN_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
 
 /// `/graphql` with native serving on (WP-036): a POST is read, classified, and
 /// either answered from the store, refused, or forwarded with its body
@@ -384,11 +386,20 @@ fn json_response(body: &serde_json::Value, native: bool) -> Response {
     response
 }
 
-/// The refusal of a request that would be forwarded when no reference server is configured.
-fn no_upstream(method: &axum::http::Method, path: &str) -> Response {
-    let why = "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set)";
-    let body = crate::native::refusal(why).to_string();
-    let graphql = path == "/graphql" || path == "/metadata";
+/// The refusal of a request that would be forwarded when no reference server is configured. Of a GraphQL request it also says what
+/// is decided about its root fields (`surface`).
+async fn no_upstream(method: &axum::http::Method, path: &str, body: Body) -> Response {
+    let general = "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set)";
+    let graphql = crate::surface::ENDPOINTS.contains(&path);
+    let mut why = general.to_owned();
+    if graphql {
+        // a body that was announced and does not come delays the refusal no longer than this
+        let read = axum::body::to_bytes(body, MAX_GRAPHQL_BODY);
+        if let Ok(Ok(bytes)) = tokio::time::timeout(EXPLAIN_WAIT, read).await {
+            why.push_str(&crate::surface::Decisions::embedded().explain_body(path, &bytes));
+        }
+    }
+    let body = crate::native::refusal(&why).to_string();
     tracing::info!(%method, path = %path.chars().take(120).collect::<String>(), "refused: {why}");
     let mut response = Response::new(Body::from(body));
     *response.status_mut() = if graphql {
@@ -412,7 +423,7 @@ pub async fn forward(State(state): State<AppState>, req: Request) -> Response {
 
     // No reference is configured: nothing is forwarded, and the refusal says so by name.
     if state.extras.no_upstream {
-        return no_upstream(&method, &path);
+        return no_upstream(&method, &path, body).await;
     }
 
     // Native identity: the two GraphQL endpoints have one door each (`graphql`, `metadata`). Another spelling

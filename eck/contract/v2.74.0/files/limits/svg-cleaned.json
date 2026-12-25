@@ -1,0 +1,189 @@
+{
+  "case": "limits/svg-cleaned",
+  "title": "An svg with a script, an event and a link",
+  "steps": [
+    {
+      "step": "svg: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.svg",
+            "size": 239,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "d3b9b4dd-3dda-4031-bbe2-52104a05ffd5",
+              "uploadUrl": "http://localhost:3700/file-upload/d3b9b4dd-3dda-4031-bbe2-52104a05ffd5?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:16.102Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "svg: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/d3b9b4dd-3dda-4031-bbe2-52104a05ffd5?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 239,
+          "sha256": "ddd42cffac108532e83a030d50e3e5699e1e052c7371dbe1b949251ef889eef1",
+          "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"8\"><rect width=\"8\" height=\"8\" fill=\"red\"/><script>alert(1)</script><a href=\"javascript:alert(1)\"><text onclick=\"alert(1)\">x</text></a><image href=\"https://example.com/a.png\"/></svg>"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "svg: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "d3b9b4dd-3dda-4031-bbe2-52104a05ffd5"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "d3b9b4dd-3dda-4031-bbe2-52104a05ffd5",
+              "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/d3b9b4dd-3dda-4031-bbe2-52104a05ffd5.svg",
+              "size": 181,
+              "createdAt": "2026-12-25T08:33:16.097Z",
+              "url": "http://localhost:3700/file/files-field/d3b9b4dd-3dda-4031-bbe2-52104a05ffd5?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "read",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/d3b9b4dd-3dda-4031-bbe2-52104a05ffd5?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/svg+xml",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "attachment",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 181,
+          "sha256": "9b2e726674860482ac7bfb8449d3775e40a6e1e1d9d1526fd5853b66c7d7ff62",
+          "isTheUploadedFile": false,
+          "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"8\"><rect width=\"8\" height=\"8\" fill=\"red\"></rect><a><text>x</text></a><image href=\"https://example.com/a.png\"></image></svg>"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "d3b9b4dd-3dda-4031-bbe2-52104a05ffd5",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/d3b9b4dd-3dda-4031-bbe2-52104a05ffd5.svg",
+          "size": 181,
+          "mimeType": "image/svg+xml",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/files-field/.pending/d3b9b4dd-3dda-4031-bbe2-52104a05ffd5/a52aefd2-a712-4361-9779-1f236c5b5bea/ (empty folder)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/d3b9b4dd-3dda-4031-bbe2-52104a05ffd5.svg (181 bytes)"
+      ],
+      "removed": []
+    }
+  },
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "d3b9b4dd-3dda-4031-bbe2-52104a05ffd5",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "d3b9b4dd-3dda-4031-bbe2-52104a05ffd5",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc": "the field eckProbe.fFiles",
+    "a52aefd2-a712-4361-9779-1f236c5b5bea": "the universal identifier of the field eckProbe.fFiles",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "d3b9b4dd-3dda-4031-bbe2-52104a05ffd5": "the file svg"
+  }
+}

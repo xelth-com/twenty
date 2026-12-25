@@ -1,0 +1,70 @@
+{
+  "case": "label-identifier-number",
+  "caller": "admin (Admin)",
+  "title": "a number as the label",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2aba7-8dc2-7658-a09c-2306245fb829": "eckDmParcel",
+    "01a2aba8-1c06-70e9-bb03-499ad577a8bb": "eckDmParcel.count"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 592,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2aba7-8dc2-7658-a09c-2306245fb829",
+      "updatePayload": {
+        "labelIdentifierFieldMetadataId": "01a2aba8-1c06-70e9-bb03-499ad577a8bb"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating object",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "objectMetadata": [
+                {
+                  "errors": [
+                    {
+                      "code": "INVALID_OBJECT_INPUT",
+                      "message": "labelIdentifierFieldMetadataUniversalIdentifier validation failed: field type not compatible",
+                      "userFriendlyMessage": "Field cannot be used as label identifier due to its type: should be of type UUID, text or full name"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "28be3d8f-acd8-43f3-a109-6b882139d0e6",
+                    "namePlural": "eckDmParcels",
+                    "nameSingular": "eckDmParcel"
+                  },
+                  "metadataName": "objectMetadata",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "objectMetadata": 1
+            },
+            "userFriendlyMessage": "Field cannot be used as label identifier due to its type: should be of type UUID, text or full name",
+            "message": "Validation failed for 1 objectMetadata"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

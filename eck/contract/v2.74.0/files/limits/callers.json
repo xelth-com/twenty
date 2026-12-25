@@ -1,0 +1,1350 @@
+{
+  "case": "limits/callers",
+  "title": "Who may upload",
+  "steps": [
+    {
+      "step": "admin: a file: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "5e631a03-a654-449f-9ee2-6a215db5ed3b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "f2c1efef-a2b0-4fed-a68c-3a4484c969ae",
+              "uploadUrl": "http://localhost:3700/file-upload/f2c1efef-a2b0-4fed-a68c-3a4484c969ae?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:37.352Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "admin: a file: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/f2c1efef-a2b0-4fed-a68c-3a4484c969ae?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "9530b074aa70f521de500caceae05fda6ce3fa90ef93f3c9ec0ca05990de5282",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "admin: a file: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "f2c1efef-a2b0-4fed-a68c-3a4484c969ae"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "f2c1efef-a2b0-4fed-a68c-3a4484c969ae",
+              "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/f2c1efef-a2b0-4fed-a68c-3a4484c969ae.txt",
+              "size": 52,
+              "createdAt": "2026-12-25T08:33:37.311Z",
+              "url": "http://localhost:3700/file/files-field/f2c1efef-a2b0-4fed-a68c-3a4484c969ae?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "admin: a picture: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.png",
+            "size": 1694,
+            "fileFolder": "CorePicture"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "327532c0-3906-43bf-a5d8-3823bc9f4e0e",
+              "uploadUrl": "http://localhost:3700/file-upload/327532c0-3906-43bf-a5d8-3823bc9f4e0e?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:37.624Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "admin: a picture: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/327532c0-3906-43bf-a5d8-3823bc9f4e0e?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1694,
+          "sha256": "df05c8f04b00915579cba68ac76722b4f131bd15ebc8fa4d7789edc41fa4ba03"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "admin: a picture: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteWorkspaceMemberProfilePictureUpload",
+          "query": "mutation CompleteWorkspaceMemberProfilePictureUpload($fileId: String!) { completeWorkspaceMemberProfilePictureUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "327532c0-3906-43bf-a5d8-3823bc9f4e0e"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeWorkspaceMemberProfilePictureUpload": {
+              "id": "327532c0-3906-43bf-a5d8-3823bc9f4e0e",
+              "path": "core-picture/327532c0-3906-43bf-a5d8-3823bc9f4e0e.png",
+              "size": 1694,
+              "createdAt": "2026-12-25T08:33:37.578Z",
+              "url": "http://localhost:3700/file/core-picture/327532c0-3906-43bf-a5d8-3823bc9f4e0e?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "member: a file: ask for an upload",
+      "as": "member (Member)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "5e631a03-a654-449f-9ee2-6a215db5ed3b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "84c6170b-7502-445b-9bcf-9e7edac0b043",
+              "uploadUrl": "http://localhost:3700/file-upload/84c6170b-7502-445b-9bcf-9e7edac0b043?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:37.973Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "member: a file: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/84c6170b-7502-445b-9bcf-9e7edac0b043?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "9530b074aa70f521de500caceae05fda6ce3fa90ef93f3c9ec0ca05990de5282",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "member: a file: complete",
+      "as": "member (Member)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "84c6170b-7502-445b-9bcf-9e7edac0b043"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "84c6170b-7502-445b-9bcf-9e7edac0b043",
+              "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/84c6170b-7502-445b-9bcf-9e7edac0b043.txt",
+              "size": 52,
+              "createdAt": "2026-12-25T08:33:37.944Z",
+              "url": "http://localhost:3700/file/files-field/84c6170b-7502-445b-9bcf-9e7edac0b043?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "member: a picture: ask for an upload",
+      "as": "member (Member)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.png",
+            "size": 1694,
+            "fileFolder": "CorePicture"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "2c2972c0-5db3-421b-8725-36921c545880",
+              "uploadUrl": "http://localhost:3700/file-upload/2c2972c0-5db3-421b-8725-36921c545880?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:38.357Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "member: a picture: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/2c2972c0-5db3-421b-8725-36921c545880?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1694,
+          "sha256": "df05c8f04b00915579cba68ac76722b4f131bd15ebc8fa4d7789edc41fa4ba03"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "member: a picture: complete",
+      "as": "member (Member)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteWorkspaceMemberProfilePictureUpload",
+          "query": "mutation CompleteWorkspaceMemberProfilePictureUpload($fileId: String!) { completeWorkspaceMemberProfilePictureUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "2c2972c0-5db3-421b-8725-36921c545880"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeWorkspaceMemberProfilePictureUpload": {
+              "id": "2c2972c0-5db3-421b-8725-36921c545880",
+              "path": "core-picture/2c2972c0-5db3-421b-8725-36921c545880.png",
+              "size": 1694,
+              "createdAt": "2026-12-25T08:33:38.304Z",
+              "url": "http://localhost:3700/file/core-picture/2c2972c0-5db3-421b-8725-36921c545880?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "guest: a file: ask for an upload",
+      "as": "guest (Guest)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "5e631a03-a654-449f-9ee2-6a215db5ed3b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Entity performing the request does not have permission",
+              "extensions": {
+                "userFriendlyMessage": "User does not have permission.",
+                "subCode": "PERMISSION_DENIED",
+                "code": "FORBIDDEN"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "guest: a picture: ask for an upload",
+      "as": "guest (Guest)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.png",
+            "size": 1694,
+            "fileFolder": "CorePicture"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Entity performing the request does not have permission",
+              "extensions": {
+                "userFriendlyMessage": "User does not have permission.",
+                "subCode": "PERMISSION_DENIED",
+                "code": "FORBIDDEN"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "demo: a file: ask for an upload",
+      "as": "demo (Object-restricted)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "5e631a03-a654-449f-9ee2-6a215db5ed3b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "918ec642-393a-479b-aa3e-1d38d787063f",
+              "uploadUrl": "http://localhost:3700/file-upload/918ec642-393a-479b-aa3e-1d38d787063f?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:41.571Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "demo: a file: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/918ec642-393a-479b-aa3e-1d38d787063f?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "9530b074aa70f521de500caceae05fda6ce3fa90ef93f3c9ec0ca05990de5282",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "demo: a file: complete",
+      "as": "demo (Object-restricted)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "918ec642-393a-479b-aa3e-1d38d787063f"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "918ec642-393a-479b-aa3e-1d38d787063f",
+              "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/918ec642-393a-479b-aa3e-1d38d787063f.txt",
+              "size": 52,
+              "createdAt": "2026-12-25T08:33:41.519Z",
+              "url": "http://localhost:3700/file/files-field/918ec642-393a-479b-aa3e-1d38d787063f?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "demo: a picture: ask for an upload",
+      "as": "demo (Object-restricted)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.png",
+            "size": 1694,
+            "fileFolder": "CorePicture"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "69cbdffe-8b6f-4932-9484-753c2ace71fe",
+              "uploadUrl": "http://localhost:3700/file-upload/69cbdffe-8b6f-4932-9484-753c2ace71fe?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:42.308Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "demo: a picture: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/69cbdffe-8b6f-4932-9484-753c2ace71fe?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1694,
+          "sha256": "df05c8f04b00915579cba68ac76722b4f131bd15ebc8fa4d7789edc41fa4ba03"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "demo: a picture: complete",
+      "as": "demo (Object-restricted)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteWorkspaceMemberProfilePictureUpload",
+          "query": "mutation CompleteWorkspaceMemberProfilePictureUpload($fileId: String!) { completeWorkspaceMemberProfilePictureUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "69cbdffe-8b6f-4932-9484-753c2ace71fe"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeWorkspaceMemberProfilePictureUpload": {
+              "id": "69cbdffe-8b6f-4932-9484-753c2ace71fe",
+              "path": "core-picture/69cbdffe-8b6f-4932-9484-753c2ace71fe.png",
+              "size": 1694,
+              "createdAt": "2026-12-25T08:33:42.270Z",
+              "url": "http://localhost:3700/file/core-picture/69cbdffe-8b6f-4932-9484-753c2ace71fe?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "impersonate: a file: ask for an upload",
+      "as": "impersonate (Impersonate-only)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "5e631a03-a654-449f-9ee2-6a215db5ed3b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Entity performing the request does not have permission",
+              "extensions": {
+                "userFriendlyMessage": "User does not have permission.",
+                "subCode": "PERMISSION_DENIED",
+                "code": "FORBIDDEN"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "impersonate: a picture: ask for an upload",
+      "as": "impersonate (Impersonate-only)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.png",
+            "size": 1694,
+            "fileFolder": "CorePicture"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Entity performing the request does not have permission",
+              "extensions": {
+                "userFriendlyMessage": "User does not have permission.",
+                "subCode": "PERMISSION_DENIED",
+                "code": "FORBIDDEN"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "key: a file: ask for an upload",
+      "as": "key (the API key)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "5e631a03-a654-449f-9ee2-6a215db5ed3b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "ce831d3e-2426-4e11-bbaa-e13b0651a694",
+              "uploadUrl": "http://localhost:3700/file-upload/ce831d3e-2426-4e11-bbaa-e13b0651a694?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:42.937Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "key: a file: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/ce831d3e-2426-4e11-bbaa-e13b0651a694?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "9530b074aa70f521de500caceae05fda6ce3fa90ef93f3c9ec0ca05990de5282",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "key: a file: complete",
+      "as": "key (the API key)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "ce831d3e-2426-4e11-bbaa-e13b0651a694"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "ce831d3e-2426-4e11-bbaa-e13b0651a694",
+              "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/ce831d3e-2426-4e11-bbaa-e13b0651a694.txt",
+              "size": 52,
+              "createdAt": "2026-12-25T08:33:42.910Z",
+              "url": "http://localhost:3700/file/files-field/ce831d3e-2426-4e11-bbaa-e13b0651a694?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "key: a picture: ask for an upload",
+      "as": "key (the API key)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.png",
+            "size": 1694,
+            "fileFolder": "CorePicture"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "4eebe78e-9926-4273-9aa9-824095e8f040",
+              "uploadUrl": "http://localhost:3700/file-upload/4eebe78e-9926-4273-9aa9-824095e8f040?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:43.119Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "key: a picture: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/4eebe78e-9926-4273-9aa9-824095e8f040?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1694,
+          "sha256": "df05c8f04b00915579cba68ac76722b4f131bd15ebc8fa4d7789edc41fa4ba03"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "key: a picture: complete",
+      "as": "key (the API key)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteWorkspaceMemberProfilePictureUpload",
+          "query": "mutation CompleteWorkspaceMemberProfilePictureUpload($fileId: String!) { completeWorkspaceMemberProfilePictureUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "4eebe78e-9926-4273-9aa9-824095e8f040"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeWorkspaceMemberProfilePictureUpload": {
+              "id": "4eebe78e-9926-4273-9aa9-824095e8f040",
+              "path": "core-picture/4eebe78e-9926-4273-9aa9-824095e8f040.png",
+              "size": 1694,
+              "createdAt": "2026-12-25T08:33:43.108Z",
+              "url": "http://localhost:3700/file/core-picture/4eebe78e-9926-4273-9aa9-824095e8f040?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "member: the logo: complete",
+      "as": "member (Member)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteWorkspaceLogoUpload",
+          "query": "mutation CompleteWorkspaceLogoUpload($fileId: String!) { completeWorkspaceLogoUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Entity performing the request does not have permission",
+              "extensions": {
+                "userFriendlyMessage": "User does not have permission.",
+                "subCode": "PERMISSION_DENIED",
+                "code": "FORBIDDEN"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "guest: the logo: complete",
+      "as": "guest (Guest)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteWorkspaceLogoUpload",
+          "query": "mutation CompleteWorkspaceLogoUpload($fileId: String!) { completeWorkspaceLogoUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Entity performing the request does not have permission",
+              "extensions": {
+                "userFriendlyMessage": "User does not have permission.",
+                "subCode": "PERMISSION_DENIED",
+                "code": "FORBIDDEN"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "demo: the logo: complete",
+      "as": "demo (Object-restricted)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteWorkspaceLogoUpload",
+          "query": "mutation CompleteWorkspaceLogoUpload($fileId: String!) { completeWorkspaceLogoUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "File not found: 00000000-0000-4000-8000-000000000001",
+              "extensions": {
+                "subCode": "FILE_NOT_FOUND",
+                "userFriendlyMessage": "File not found.",
+                "code": "NOT_FOUND"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "impersonate: the logo: complete",
+      "as": "impersonate (Impersonate-only)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteWorkspaceLogoUpload",
+          "query": "mutation CompleteWorkspaceLogoUpload($fileId: String!) { completeWorkspaceLogoUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Entity performing the request does not have permission",
+              "extensions": {
+                "userFriendlyMessage": "User does not have permission.",
+                "subCode": "PERMISSION_DENIED",
+                "code": "FORBIDDEN"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "nobody: ask for an upload",
+      "as": "nobody",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "5e631a03-a654-449f-9ee2-6a215db5ed3b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Missing authentication token",
+              "extensions": {
+                "subCode": "UNAUTHENTICATED",
+                "userFriendlyMessage": "You must be authenticated to perform this action.",
+                "code": "UNAUTHENTICATED"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "nobody: complete",
+      "as": "nobody",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "Missing authentication token",
+              "extensions": {
+                "subCode": "UNAUTHENTICATED",
+                "userFriendlyMessage": "You must be authenticated to perform this action.",
+                "code": "UNAUTHENTICATED"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "ce831d3e-2426-4e11-bbaa-e13b0651a694",
+          "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/ce831d3e-2426-4e11-bbaa-e13b0651a694.txt",
+          "size": 52,
+          "mimeType": "text/plain",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "4eebe78e-9926-4273-9aa9-824095e8f040",
+          "path": "core-picture/4eebe78e-9926-4273-9aa9-824095e8f040.png",
+          "size": 1694,
+          "mimeType": "image/png",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": false
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "2c2972c0-5db3-421b-8725-36921c545880",
+          "path": "core-picture/2c2972c0-5db3-421b-8725-36921c545880.png",
+          "size": 1694,
+          "mimeType": "image/png",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": false
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "f2c1efef-a2b0-4fed-a68c-3a4484c969ae",
+          "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/f2c1efef-a2b0-4fed-a68c-3a4484c969ae.txt",
+          "size": 52,
+          "mimeType": "text/plain",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "327532c0-3906-43bf-a5d8-3823bc9f4e0e",
+          "path": "core-picture/327532c0-3906-43bf-a5d8-3823bc9f4e0e.png",
+          "size": 1694,
+          "mimeType": "image/png",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": false
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "918ec642-393a-479b-aa3e-1d38d787063f",
+          "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/918ec642-393a-479b-aa3e-1d38d787063f.txt",
+          "size": 52,
+          "mimeType": "text/plain",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "84c6170b-7502-445b-9bcf-9e7edac0b043",
+          "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/84c6170b-7502-445b-9bcf-9e7edac0b043.txt",
+          "size": 52,
+          "mimeType": "text/plain",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "69cbdffe-8b6f-4932-9484-753c2ace71fe",
+          "path": "core-picture/69cbdffe-8b6f-4932-9484-753c2ace71fe.png",
+          "size": 1694,
+          "mimeType": "image/png",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": false
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/327532c0-3906-43bf-a5d8-3823bc9f4e0e.png (1694 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/4eebe78e-9926-4273-9aa9-824095e8f040.png (1694 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/69cbdffe-8b6f-4932-9484-753c2ace71fe.png (1694 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/.pending/69cbdffe-8b6f-4932-9484-753c2ace71fe/ (empty folder)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/.pending/2c2972c0-5db3-421b-8725-36921c545880/ (empty folder)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/.pending/327532c0-3906-43bf-a5d8-3823bc9f4e0e/ (empty folder)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/.pending/4eebe78e-9926-4273-9aa9-824095e8f040/ (empty folder)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/2c2972c0-5db3-421b-8725-36921c545880.png (1694 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/20202020-15db-460e-8166-c7b5d87ad4be/ce831d3e-2426-4e11-bbaa-e13b0651a694.txt (52 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/20202020-15db-460e-8166-c7b5d87ad4be/f2c1efef-a2b0-4fed-a68c-3a4484c969ae.txt (52 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/20202020-15db-460e-8166-c7b5d87ad4be/84c6170b-7502-445b-9bcf-9e7edac0b043.txt (52 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/20202020-15db-460e-8166-c7b5d87ad4be/918ec642-393a-479b-aa3e-1d38d787063f.txt (52 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/.pending/ce831d3e-2426-4e11-bbaa-e13b0651a694/20202020-15db-460e-8166-c7b5d87ad4be/ (empty folder)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/.pending/918ec642-393a-479b-aa3e-1d38d787063f/20202020-15db-460e-8166-c7b5d87ad4be/ (empty folder)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/.pending/f2c1efef-a2b0-4fed-a68c-3a4484c969ae/20202020-15db-460e-8166-c7b5d87ad4be/ (empty folder)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/.pending/84c6170b-7502-445b-9bcf-9e7edac0b043/20202020-15db-460e-8166-c7b5d87ad4be/ (empty folder)"
+      ],
+      "removed": []
+    }
+  },
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "f2c1efef-a2b0-4fed-a68c-3a4484c969ae",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "f2c1efef-a2b0-4fed-a68c-3a4484c969ae",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "327532c0-3906-43bf-a5d8-3823bc9f4e0e",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "327532c0-3906-43bf-a5d8-3823bc9f4e0e",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "84c6170b-7502-445b-9bcf-9e7edac0b043",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "84c6170b-7502-445b-9bcf-9e7edac0b043",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "2c2972c0-5db3-421b-8725-36921c545880",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "2c2972c0-5db3-421b-8725-36921c545880",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "918ec642-393a-479b-aa3e-1d38d787063f",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "918ec642-393a-479b-aa3e-1d38d787063f",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "69cbdffe-8b6f-4932-9484-753c2ace71fe",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "69cbdffe-8b6f-4932-9484-753c2ace71fe",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "5e631a03-a654-449f-9ee2-6a215db5ed3b": "the field attachment.file",
+    "20202020-15db-460e-8166-c7b5d87ad4be": "the universal identifier of the field attachment.file",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "f2c1efef-a2b0-4fed-a68c-3a4484c969ae": "the file admin: a file",
+    "327532c0-3906-43bf-a5d8-3823bc9f4e0e": "the file admin: a picture",
+    "84c6170b-7502-445b-9bcf-9e7edac0b043": "the file member: a file",
+    "2c2972c0-5db3-421b-8725-36921c545880": "the file member: a picture",
+    "918ec642-393a-479b-aa3e-1d38d787063f": "the file demo: a file",
+    "69cbdffe-8b6f-4932-9484-753c2ace71fe": "the file demo: a picture",
+    "ce831d3e-2426-4e11-bbaa-e13b0651a694": "the file key: a file",
+    "4eebe78e-9926-4273-9aa9-824095e8f040": "the file key: a picture"
+  }
+}

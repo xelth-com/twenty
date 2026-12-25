@@ -1,0 +1,117 @@
+{
+  "case": "attachment/create-attachment",
+  "title": "The fourth call: the attachment record that holds the file",
+  "steps": [
+    {
+      "step": "attachment",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneAttachment",
+          "query": "mutation CreateOneAttachment($input: AttachmentCreateInput!) { createAttachment(data: $input) { id name fileCategory file { fileId label extension url } fullPath deletedAt targetPersonId } }",
+          "variables": {
+            "input": {
+              "name": "eck-files picture.png",
+              "targetPersonId": "c202014f-5e4b-4641-aecf-d8f58855014b",
+              "file": [
+                {
+                  "fileId": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+                  "label": "eck picture (1).png"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createAttachment": {
+              "id": "f135bbdc-2a0b-4daf-ba77-c43921e8b709",
+              "name": "eck-files picture.png",
+              "fileCategory": "OTHER",
+              "file": [
+                {
+                  "label": "eck picture (1).png",
+                  "fileId": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+                  "extension": ".png",
+                  "url": "http://localhost:3700/file/files-field/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f?token=<redacted:jwt:444 characters>"
+                }
+              ],
+              "fullPath": "",
+              "deletedAt": null,
+              "targetPersonId": "c202014f-5e4b-4641-aecf-d8f58855014b"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [
+        {
+          "id": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+          "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f.png",
+          "changes": {
+            "settings": {
+              "before": {
+                "toDelete": false,
+                "isTemporaryFile": true
+              },
+              "after": {
+                "toDelete": false,
+                "isTemporaryFile": false
+              }
+            }
+          }
+        }
+      ],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "attachment": {
+        "before": null,
+        "after": [
+          {
+            "file": [
+              {
+                "label": "eck picture (1).png",
+                "fileId": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+                "extension": ".png"
+              }
+            ],
+            "isDeleted": false
+          }
+        ]
+      }
+    }
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-15db-460e-8166-c7b5d87ad4be": "the universal identifier of the field attachment.file",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c202014f-5e4b-4641-aecf-d8f58855014b": "the person \"attached to\"",
+    "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f": "the file one",
+    "f135bbdc-2a0b-4daf-ba77-c43921e8b709": "the attachment \"attachment\""
+  }
+}

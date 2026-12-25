@@ -1,0 +1,127 @@
+{
+  "case": "serve/public-asset",
+  "title": "Files that need no token",
+  "steps": [
+    {
+      "step": "a public asset",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/public-assets/20202020-1c25-4d02-bf25-6aeccf7ea419/5402fb40-f5fa-467b-af0e-5e26c82e64cc/public/logo.svg",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/svg+xml",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "attachment",
+          "cache-control": "public, max-age=3600",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 484,
+          "sha256": "dbfda239fe8c1cf7b735f6d307ae20139b08cd454d7f2fc17fd7ce6f0ce8188a",
+          "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 80 80\" fill=\"none\">\n  <rect width=\"80\" height=\"80\" rx=\"16\" fill=\"#141414\"></rect>\n  <rect x=\"20\" y=\"20\" width=\"16\" height=\"16\" rx=\"4\" fill=\"#FAFAFA\"></rect>\n  <rect x=\"44\" y=\"20\" width=\"16\" height=\"16\" rx=\"4\" fill=\"#FAFAFA\" opacity=\"0.6\"></rect>\n  <rect x=\"20\" y=\"44\" width=\"16\" height=\"16\" rx=\"4\" fill=\"#FAFAFA\" opacity=\"0.6\"></rect>\n  <rect x=\"44\" y=\"44\" width=\"16\" height=\"16\" rx=\"4\" fill=\"#FAFAFA\" opacity=\"0.3\"></rect>\n</svg>\n"
+        }
+      }
+    },
+    {
+      "step": "no such one",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/public-assets/20202020-1c25-4d02-bf25-6aeccf7ea419/5402fb40-f5fa-467b-af0e-5e26c82e64cc/public/none.svg",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    },
+    {
+      "step": "climbing",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/public-assets/20202020-1c25-4d02-bf25-6aeccf7ea419/5402fb40-f5fa-467b-af0e-5e26c82e64cc/public/..%2F..%2Fnone.svg",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    },
+    {
+      "step": "an asset of an application",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/files/application-registrations/ed67f3af-15eb-48f6-a502-6ff8d91d0e6c/public/logo.svg",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/svg+xml",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "attachment",
+          "cache-control": "public, max-age=3600",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 279,
+          "sha256": "068be0b9ae425201d27a2fd63f0263003eb67944bb3d69eed0c75e6e5a6aa290",
+          "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\" rx=\"16\" fill=\"#28364a\"></rect><path d=\"M13 19h38v6H13zm0 10h38v6H13zm0 10h28v6H13z\" fill=\"#fbfeff\"></path><circle cx=\"48\" cy=\"42\" r=\"9\" fill=\"#5bdfb0\"></circle></svg>\n"
+        }
+      }
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple"
+  }
+}

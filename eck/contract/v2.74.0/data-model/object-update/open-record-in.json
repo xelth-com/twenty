@@ -1,0 +1,102 @@
+{
+  "case": "open-record-in",
+  "caller": "admin (Admin)",
+  "title": "where a record opens",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "object",
+        "name": "eckDmParcel",
+        "id": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+        "changes": {
+          "updatedAt": {
+            "before": "2026-12-25T04:38:04.771Z",
+            "after": "2026-12-25T04:38:31.884Z"
+          },
+          "openRecordIn": {
+            "before": "USER_CHOICE",
+            "after": "RECORD_PAGE"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "objectMetadata",
+        "recordId": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+        "updatedFields": [
+          "openRecordIn"
+        ],
+        "diff": {
+          "openRecordIn": {
+            "before": "USER_CHOICE",
+            "after": "RECORD_PAGE"
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "objectMetadata": true
+    }
+  },
+  "names": {
+    "01a2ab7b-80ad-713d-9dac-93512e9a61a8": "eckDmParcel",
+    "01a2ab7b-82de-71ff-bf5f-4834af610367": "eckDmParcel.name"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 14043,
+    "lastEventAfterAnswerMs": 18,
+    "frames": [
+      "objectMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+      "updatePayload": {
+        "openRecordIn": "RECORD_PAGE"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneObject": {
+          "id": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+          "nameSingular": "eckDmParcel",
+          "namePlural": "eckDmParcels",
+          "labelSingular": "Any Label",
+          "labelPlural": "Any Labels",
+          "description": "Changed",
+          "icon": "IconTruck",
+          "color": "blue",
+          "isActive": true,
+          "isSearchable": true,
+          "openRecordIn": "RECORD_PAGE",
+          "createdAt": "2026-12-25T04:35:27.533Z",
+          "updatedAt": "2026-12-25T04:38:31.884Z",
+          "labelIdentifierFieldMetadataId": "01a2ab7b-82de-71ff-bf5f-4834af610367",
+          "imageIdentifierFieldMetadataId": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "__typename": "Object"
+        }
+      }
+    }
+  }
+}

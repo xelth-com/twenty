@@ -1,0 +1,70 @@
+{
+  "case": "sync-on-wrong",
+  "caller": "admin (Admin)",
+  "title": "names said to follow labels they do not follow",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab7b-80ad-713d-9dac-93512e9a61a8": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 298,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+      "updatePayload": {
+        "isLabelSyncedWithName": true
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating object",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "objectMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_OBJECT_INPUT",
+                      "message": "Names are not synced with labels",
+                      "userFriendlyMessage": "Names are not synced with labels"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "9db70e8b-7e34-4b69-b6fb-b0a5cdee1173",
+                    "namePlural": "eckDmParcels",
+                    "nameSingular": "eckDmParcel"
+                  },
+                  "metadataName": "objectMetadata",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "objectMetadata": 1
+            },
+            "userFriendlyMessage": "Names are not synced with labels",
+            "message": "Validation failed for 1 objectMetadata"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

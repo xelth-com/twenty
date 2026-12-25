@@ -352,8 +352,8 @@ impl State {
     }
 
     /// The reference's answer to a read by id of a view row that is not there (`E.destroy.after.*`: HTTP 200,
-    /// `errors[0].extensions.code` `NOT_FOUND`, `data.<root>` null): the message, for the four roots whose recording shows it
-    /// (`getView`, `getViewField`, `getViewFilter`, `getViewGroup`, and `getViewFieldGroup`, which is an entity). `None` everywhere else - the id of a row that is stored, an
+    /// `errors[0].extensions.code` `NOT_FOUND`, `data.<root>` null): the message, for the five roots whose recording shows it
+    /// (`getView`, `getViewField`, `getViewFilter`, `getViewFilterGroup`, `getViewGroup`, and `getViewFieldGroup`, which is an entity). `None` everywhere else - the id of a row that is stored, an
     /// id that is not a uuid (the reference answers a database error there), another root, a state that holds no views at all -
     /// and then the reader refuses by name as before.
     pub fn not_found(&self, field: &str, args: &Map<String, Value>) -> Option<String> {
@@ -362,6 +362,7 @@ impl State {
             "getView" => "View",
             "getViewField" => "View field",
             "getViewFilter" => "View filter",
+            "getViewFilterGroup" => "View filter group",
             "getViewGroup" => "View group",
             // the one message of another form (E.destroy.after.viewFieldGroups.1)
             "getViewFieldGroup" => "",

@@ -1,0 +1,51 @@
+{
+  "case": "validation-rule-create",
+  "caller": "admin (Admin)",
+  "title": "a validation rule",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f": "company"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 15,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateValidationRule",
+    "document": "documents.json: CreateValidationRule",
+    "variables": {
+      "input": {
+        "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+        "errorFieldMetadataId": null,
+        "name": "Eck Dm rule",
+        "description": null,
+        "icon": null,
+        "expression": "isDefined(name)",
+        "message": "A name is needed",
+        "isActive": true
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Validation rules are not included in the workspace plan",
+          "extensions": {
+            "subCode": "VALIDATION_RULES_NOT_ENTITLED",
+            "userFriendlyMessage": "Validation rules require the Organization plan.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

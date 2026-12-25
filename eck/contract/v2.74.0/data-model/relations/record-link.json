@@ -1,0 +1,29 @@
+{
+  "case": "record-link",
+  "caller": "admin (Admin)",
+  "title": "a parcel linked by the id of its carrier",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "mutation C($c: ID!) { createEckDmParcel(data: { name: \"Linked\", carrierId: $c }) { id carrierId carrier { id name } } }",
+    "variables": {
+      "c": "bd0cfb86-7968-433d-b559-21820a4db056"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createEckDmParcel": {
+          "id": "17f3f7b6-b0ec-4d81-8b44-3abb64a58041",
+          "carrierId": "bd0cfb86-7968-433d-b559-21820a4db056",
+          "carrier": {
+            "id": "bd0cfb86-7968-433d-b559-21820a4db056",
+            "name": "Ship"
+          }
+        }
+      }
+    }
+  }
+}

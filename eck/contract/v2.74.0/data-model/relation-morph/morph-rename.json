@@ -1,0 +1,185 @@
+{
+  "case": "morph-rename",
+  "caller": "admin (Admin)",
+  "title": "the morph relation renamed",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "company.paidParcels",
+        "id": "01a2aba0-2e5c-775a-8e9e-fee2decfc4f9",
+        "changes": {
+          "relation": {
+            "before": {
+              "type": "ONE_TO_MANY",
+              "source": "company.paidParcels",
+              "target": "eckDmParcel.payer",
+              "targetFieldId": "01a2aba0-2e5c-775a-8e9e-f419f299236a"
+            },
+            "after": {
+              "type": "ONE_TO_MANY",
+              "source": "company.paidParcels",
+              "target": "eckDmParcel.billedTo",
+              "targetFieldId": "01a2aba0-2e5c-775a-8e9e-f419f299236a"
+            }
+          }
+        }
+      },
+      {
+        "kind": "field",
+        "name": "eckDmCarrier.paidParcels",
+        "id": "01a2aba1-314d-7699-91e9-ac265b786adf",
+        "changes": {
+          "relation": {
+            "before": {
+              "type": "ONE_TO_MANY",
+              "source": "eckDmCarrier.paidParcels",
+              "target": "eckDmParcel.payer",
+              "targetFieldId": "01a2aba0-2e5c-775a-8e9e-f419f299236a"
+            },
+            "after": {
+              "type": "ONE_TO_MANY",
+              "source": "eckDmCarrier.paidParcels",
+              "target": "eckDmParcel.billedTo",
+              "targetFieldId": "01a2aba0-2e5c-775a-8e9e-f419f299236a"
+            }
+          }
+        }
+      },
+      {
+        "kind": "field",
+        "name": "eckDmParcel.billedTo",
+        "id": "01a2aba0-2e5c-775a-8e9e-f419f299236a",
+        "changes": {
+          "name": {
+            "before": "payer",
+            "after": "billedTo"
+          },
+          "label": {
+            "before": "Payer",
+            "after": "Billed to"
+          },
+          "updatedAt": {
+            "before": "2026-12-25T05:15:30.755Z",
+            "after": "2026-12-25T05:17:00.886Z"
+          }
+        }
+      },
+      {
+        "kind": "field",
+        "name": "person.paidParcels",
+        "id": "01a2aba0-2e5c-775a-8e9f-04b71b0cfbb5",
+        "changes": {
+          "relation": {
+            "before": {
+              "type": "ONE_TO_MANY",
+              "source": "person.paidParcels",
+              "target": "eckDmParcel.payer",
+              "targetFieldId": "01a2aba0-2e5c-775a-8e9e-f419f299236a"
+            },
+            "after": {
+              "type": "ONE_TO_MANY",
+              "source": "person.paidParcels",
+              "target": "eckDmParcel.billedTo",
+              "targetFieldId": "01a2aba0-2e5c-775a-8e9e-f419f299236a"
+            }
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2aba0-2e5c-775a-8e9e-f419f299236a",
+        "updatedFields": [
+          "label",
+          "name"
+        ],
+        "diff": {
+          "label": {
+            "before": "Payer",
+            "after": "Billed to"
+          },
+          "name": {
+            "before": "payer",
+            "after": "billedTo"
+          }
+        },
+        "before": 29,
+        "after": 30
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2aba0-2e5c-775a-8e9e-f419f299236a": "eckDmParcel.billedTo",
+    "01a2ab9e-b30a-70ca-805d-7d57b17bd47c": "eckDmParcel",
+    "01a2aba0-2e5c-775a-8e9e-fee2decfc4f9": "company.paidParcels",
+    "01a2aba1-314d-7699-91e9-ac265b786adf": "eckDmCarrier.paidParcels",
+    "01a2aba0-2e5c-775a-8e9f-04b71b0cfbb5": "person.paidParcels"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 13061,
+    "lastEventAfterAnswerMs": 15,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2aba0-2e5c-775a-8e9e-f419f299236a",
+      "updatePayload": {
+        "label": "Billed to",
+        "name": "billedTo"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2aba0-2e5c-775a-8e9e-f419f299236a",
+          "type": "MORPH_RELATION",
+          "name": "billedTo",
+          "label": "Billed to",
+          "description": "EckDmParcels tied to the Company",
+          "icon": "IconUsers",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:15:30.755Z",
+          "updatedAt": "2026-12-25T05:17:00.886Z",
+          "settings": {
+            "onDelete": "SET_NULL",
+            "relationType": "MANY_TO_ONE"
+          },
+          "formula": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2ab9e-b30a-70ca-805d-7d57b17bd47c",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

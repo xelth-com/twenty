@@ -1,0 +1,33 @@
+{
+  "case": "anonymous-read-validation-rules",
+  "caller": "anonymous (no credential)",
+  "title": "the validation rules",
+  "names": {
+    "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f": "company"
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "FindManyValidationRules",
+    "document": "documents.json: FindManyValidationRules",
+    "variables": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "extensions": {
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action.",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "case": "object-attachment",
+  "caller": "admin (Admin)",
+  "title": "the attachment of one of its records after",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { attachments(filter: { name: { eq: \"Eck Dm file\" } }) { edges { node { id name deletedAt } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "attachments": {
+          "edges": [
+            {
+              "node": {
+                "id": "52003a9e-f189-4835-a7e9-16d177f8887d",
+                "name": "Eck Dm file",
+                "deletedAt": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

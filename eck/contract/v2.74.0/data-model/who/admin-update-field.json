@@ -1,0 +1,108 @@
+{
+  "case": "admin-update-field",
+  "caller": "admin (Admin)",
+  "title": "a field’s description",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.remark",
+        "id": "01a2abea-8a47-74f2-a5fa-5b9568ebc2d6",
+        "changes": {
+          "description": {
+            "before": "by key",
+            "after": "by admin"
+          },
+          "updatedAt": {
+            "before": "2026-12-25T06:42:00.598Z",
+            "after": "2026-12-25T06:44:59.936Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abea-8a47-74f2-a5fa-5b9568ebc2d6",
+        "updatedFields": [
+          "description"
+        ],
+        "diff": {
+          "description": {
+            "before": "by key",
+            "after": "by admin"
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2abea-8a47-74f2-a5fa-5b9568ebc2d6": "eckDmParcel.remark",
+    "01a2abea-04a5-7678-abab-0fe9941e3bb9": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 2273,
+    "lastEventAfterAnswerMs": 9,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abea-8a47-74f2-a5fa-5b9568ebc2d6",
+      "updatePayload": {
+        "description": "by admin"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abea-8a47-74f2-a5fa-5b9568ebc2d6",
+          "type": "TEXT",
+          "name": "remark",
+          "label": "Remark",
+          "description": "by admin",
+          "icon": "IconAbc",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T06:36:44.141Z",
+          "updatedAt": "2026-12-25T06:44:59.936Z",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abea-04a5-7678-abab-0fe9941e3bb9",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

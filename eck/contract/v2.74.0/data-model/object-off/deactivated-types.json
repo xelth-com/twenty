@@ -1,0 +1,196 @@
+{
+  "case": "deactivated-types",
+  "caller": "admin (Admin)",
+  "title": "its types meanwhile",
+  "note": "The root fields are cut down to those that name the object.",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query Types($a: String!) { type: __type(name: $a) { name description fields { name description type { kind name ofType { kind name ofType { kind name } } } } } create: __type(name: \"Mutation\") { fields { name } } query: __type(name: \"Query\") { fields { name } } }",
+    "variables": {
+      "a": "EckDmParcel"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "type": {
+          "name": "EckDmParcel",
+          "description": null,
+          "fields": [
+            {
+              "name": "name",
+              "description": "Name",
+              "type": {
+                "kind": "SCALAR",
+                "name": "String",
+                "ofType": null
+              }
+            },
+            {
+              "name": "id",
+              "description": "ID",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "UUID",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createdAt",
+              "description": "Creation date",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "DateTime",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "createdBy",
+              "description": "The creator of the record",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Actor",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "deletedAt",
+              "description": "Deletion date",
+              "type": {
+                "kind": "SCALAR",
+                "name": "DateTime",
+                "ofType": null
+              }
+            },
+            {
+              "name": "position",
+              "description": "Position",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Position",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updatedAt",
+              "description": "Last time the record was changed",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "DateTime",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "updatedBy",
+              "description": "The workspace member who last updated the record",
+              "type": {
+                "kind": "NON_NULL",
+                "name": null,
+                "ofType": {
+                  "kind": "OBJECT",
+                  "name": "Actor",
+                  "ofType": null
+                }
+              }
+            },
+            {
+              "name": "searchVector",
+              "description": "Search vector",
+              "type": {
+                "kind": "SCALAR",
+                "name": "TSVector",
+                "ofType": null
+              }
+            },
+            {
+              "name": "timelineActivities",
+              "description": "EckDmParcels tied to the Timeline Activity",
+              "type": {
+                "kind": "OBJECT",
+                "name": "TimelineActivityConnection",
+                "ofType": null
+              }
+            },
+            {
+              "name": "attachments",
+              "description": "EckDmParcels tied to the Attachment",
+              "type": {
+                "kind": "OBJECT",
+                "name": "AttachmentConnection",
+                "ofType": null
+              }
+            },
+            {
+              "name": "noteTargets",
+              "description": "EckDmParcels tied to the Note Target",
+              "type": {
+                "kind": "OBJECT",
+                "name": "NoteTargetConnection",
+                "ofType": null
+              }
+            },
+            {
+              "name": "taskTargets",
+              "description": "EckDmParcels tied to the Task Target",
+              "type": {
+                "kind": "OBJECT",
+                "name": "TaskTargetConnection",
+                "ofType": null
+              }
+            },
+            {
+              "name": "inboxThreadTargets",
+              "description": "EckDmParcels tied to the Agent chat thread target",
+              "type": {
+                "kind": "OBJECT",
+                "name": "InboxThreadTargetConnection",
+                "ofType": null
+              }
+            }
+          ]
+        },
+        "mutations": [
+          "createEckDmParcels",
+          "createEckDmParcel",
+          "updateEckDmParcel",
+          "deleteEckDmParcel",
+          "updateEckDmParcels",
+          "deleteEckDmParcels",
+          "destroyEckDmParcel",
+          "destroyEckDmParcels",
+          "restoreEckDmParcel",
+          "restoreEckDmParcels",
+          "mergeEckDmParcels"
+        ],
+        "queries": [
+          "eckDmParcels",
+          "eckDmParcel",
+          "eckDmParcelsGroupBy"
+        ]
+      }
+    }
+  }
+}

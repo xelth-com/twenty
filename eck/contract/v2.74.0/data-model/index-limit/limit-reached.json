@@ -1,0 +1,31 @@
+{
+  "case": "limit-reached",
+  "caller": "admin (Admin)",
+  "title": "the index that is one too many (number 11)",
+  "names": {
+    "01a2abdf-0774-743a-8ccf-664b442c5ba6": "eckDmParcel"
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneIndexMetadataItem",
+    "document": "documents.json: CreateOneIndexMetadataItem",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Custom index limit of 10 reached for object 01a2abdf-0774-743a-8ccf-664b442c5ba6",
+          "extensions": {
+            "subCode": "CUSTOM_INDEX_LIMIT_REACHED",
+            "userFriendlyMessage": "You can have at most 10 custom indexes per object. Delete one before creating a new one.",
+            "code": "CONFLICT"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}
