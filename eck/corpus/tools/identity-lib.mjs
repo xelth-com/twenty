@@ -43,8 +43,10 @@ const instantText = (text) => {
   if (!Number.isFinite(t) || t < runStart - 1000) return text; // the seed's own
   const away = t - Date.now();
   if (away < 45000) return '<now>';
-  const [n, unit] = away >= 36 * 3600000 ? [away / 86400000, 'days'] : away >= 90 * 60000 ? [away / 3600000, 'hours'] : [away / 60000, 'minutes'];
-  return `<now + ${Math.round(n)} ${unit}>`;
+  // A length given a few minutes ago: 60 minutes read as 58.7. A far date that is no whole number of days or hours from now is the seed's own.
+  if (away < 90 * 60000) return `<now + ${Math.ceil((away / 60000 - 0.05) / 5) * 5} minutes>`;
+  const [n, unit] = away >= 36 * 3600000 ? [away / 86400000, 'days'] : [away / 3600000, 'hours'];
+  return Math.ceil(n - 0.001) - n > (unit === 'days' ? 0.01 : 0.2) ? text : `<now + ${Math.ceil(n - 0.001)} ${unit}>`;
 };
 
 let caseIds = new Map();

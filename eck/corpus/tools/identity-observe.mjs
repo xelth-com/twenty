@@ -67,16 +67,18 @@ class Run {
   }
   unwatch() { for (const s of Object.values(this.watchers)) s.close(); this.watchers = {}; }
 
-  /** Waits for the frames: the reference tells one stream after the other, seconds apart when a record has many relations. */
-  async framesIn() {
+  /** Waits for the frames: the reference tells one stream after the other, seconds after the write when a record has many relations. */
+  async framesIn(changed) {
     const watchers = Object.values(this.watchers).filter((w) => !w.ended);
     if (!watchers.length) return;
+    const expected = framesOf(changed);
     const from = Date.now();
     for (;;) {
       await sleep(200);
       const now = Date.now();
       if (now - Math.max(from - 1000, ...watchers.map((w) => w.lastAt)) < 2000) continue;
-      if (watchers.every((w) => w.frames.length === watchers[0].frames.length) || now - from > 15000) return;
+      const seen = watchers.map((w) => w.frames.filter(isTold).length);
+      if (seen.every((n) => n === seen[0] && n >= expected) || now - from > 20000) return;
     }
   }
   /** Waits until two readings in a row see no row changed. */
@@ -103,7 +105,7 @@ class Run {
     for (let i = 0; until && !r.body?.errors && i < 600 && !(await until()); i++) await sleep(1000);
     if (rows) await this.settle(settle);
     const changed = rows ? await rowChanges() : undefined;
-    if (rows) await this.framesIn();
+    if (rows) await this.framesIn(changed);
     const sent = mails > 0 ? await mail.wait(mails) : mail.take();
     if (names) await names(r.body?.data ? Object.values(r.body.data)[0] : undefined, changed ?? {}, r);
     const c = { case: id, title, caller: client.label, operation, ...(documentName ? { document: documentName } : {}), variables, answer: { status: r.status, body: r.body } };
@@ -116,7 +118,7 @@ class Run {
       c.reads = Object.fromEntries(reads.map(([label]) => { const d = differences(readBefore[label], readAfter[label]).filter((x) => !/\.loginToken$/.test(x.at)).map(lessen); return [label, d.length > 40 ? { differences: d.length, first: d.slice(0, 10) } : d]; }));
     }
     if (Object.keys(this.watchers).length) {
-      const frames = Object.entries(this.watchers).map(([label, s]) => [label, s.take().filter((f) => !isHiddenAccess(f.metadata?.properties?.after ?? f.metadata?.properties?.before)).sort((a, b) => frameOrder(a).localeCompare(frameOrder(b)))]);
+      const frames = Object.entries(this.watchers).map(([label, s]) => [label, s.take().filter(isTold).sort((a, b) => frameOrder(a).localeCompare(frameOrder(b)))]);
       const texts = frames.map(([, f]) => JSON.stringify(f));
       c.stream = frames.length > 1 && texts.every((t) => t === texts[0]) ? { [frames.map(([l]) => l).join(' and ')]: short(frames[0][1]) } : Object.fromEntries(frames.map(([l, f]) => [l, short(f)]));
     }
@@ -164,6 +166,12 @@ class Run {
   async note(id, title, content) { newCase(); this.push({ case: id, title, ...content }); }
   async pause(ms) { await sleep(ms); }
 }
+const isTold = (f) => !isHiddenAccess(f.metadata?.properties?.after ?? f.metadata?.properties?.before);
+// How many frames a change of rows lets expect: one a row of the roles, one a member that changed in more than its time.
+const framesOf = (changed) => {
+  const count = (entry, filter = () => true) => ['inserted', 'updated', 'deleted'].reduce((n, k) => n + (typeof entry?.[k] === 'number' ? entry[k] : (entry?.[k] ?? []).filter(filter).length), 0);
+  return ACCESS_TABLES.reduce((n, t) => n + count(changed?.[t]), 0) + count(changed?.['workspace.workspaceMember'], (u) => !u.set || Object.keys(u.set).some((k) => k !== 'updatedAt'));
+};
 const frameOrder = (f) => { const x = f.metadata ?? f.record ?? f; return JSON.stringify([x.metadataName ?? x.objectNameSingular ?? 'zz', x.type ?? x.action ?? '', Object.keys(x.properties?.after ?? {}).length]); };
 // Long lists of an answer (a thousand members, every role) are told by their first items and their length.
 const trimmed = (v) => {

@@ -57,6 +57,7 @@ const profile = async (o) => {
   await S('open-record-in-back', 'back', member, own({ openRecordIn: 'SIDE_PANEL' }), { reads: [me(member), me(admin, "an administrator's currentUser")] });
   await S('locale', 'language', member, own({ locale: 'de-DE' }));
   await S('locale-bad', 'a language that does not exist', member, own({ locale: 'xx-XX' }));
+  await S('locale-bad-refused', 'a refusal while the language is one that does not exist', member, own({}));
   await S('locale-back', 'language back', member, own({ locale: 'en' }));
   await S('time-zone', 'time zone', member, own({ timeZone: 'Europe/Paris' }));
   await S('time-zone-bad', 'a time zone that does not exist', member, own({ timeZone: 'Mars/Base' }));
@@ -463,7 +464,6 @@ const keys = async (o) => {
   await o.step('roles', 'the roles a key may have', admin, 'GetApiKeyRoles', {}, { rows: false });
   await o.step('get', 'one key', admin, 'GetApiKey', { input: { id: DEMO_KEY } }, { rows: false });
   await o.step('get-unknown', 'a key that does not exist', admin, 'GetApiKey', { input: { id: NONE } }, { rows: false });
-  // Of the seeded roles only the administrators' may be given to a key: a role of its own shows what a key's role does.
   const keyRole = crypto.randomUUID(); const otherRole = crypto.randomUUID();
   o.name(keyRole, 'role Readers'); o.name(otherRole, 'role Writers');
   const plain = { icon: 'IconKey', canUpdateAllSettings: false, canAccessAllTools: false, canReadAllObjectRecords: true, canUpdateAllObjectRecords: false, canSoftDeleteAllObjectRecords: false, canDestroyAllObjectRecords: false, canBeAssignedToUsers: false, canBeAssignedToAgents: false, canBeAssignedToApiKeys: true };
@@ -474,7 +474,7 @@ const keys = async (o) => {
   await C('create', 'a key, as the screen sends it', { name: 'Observation', expiresAt: inDays(30), roleId: keyRole });
   await C('create-far', 'one that never ends (the screen sends 100 years)', { name: 'For ever', expiresAt: inDays(36500), roleId: ROLE.admin });
   await C('create-no-name', 'an empty name', { name: '', expiresAt: inDays(30), roleId: keyRole });
-  const past = await C('create-past', 'already run out', { name: 'Past', expiresAt: inDays(-1), roleId: keyRole });
+  const past = await C('create-past', 'already run out', { name: 'Past', expiresAt: '2026-01-01T00:00:00.000Z', roleId: keyRole });
   await C('create-bad-date', 'not a date', { name: 'Bad', expiresAt: 'soon', roleId: keyRole });
   await C('create-no-role', 'a role that does not exist', { name: 'No role', expiresAt: inDays(30), roleId: NONE });
   await C('create-role-not-for-keys', 'a role that is not for keys', { name: 'Not for keys', expiresAt: inDays(30), roleId: ROLE.guest });
