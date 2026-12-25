@@ -39,7 +39,7 @@ use crate::identity::Authenticated;
 use crate::locale::SOURCE;
 use crate::native::{Native, Verdict, SERVED_HEADER};
 use crate::permissions::Table;
-use crate::state::{Current, StateServing, Unsettled, Wrote};
+use crate::state::{rights, Current, StateServing, Unsettled, Wrote};
 
 mod metadata;
 
@@ -413,6 +413,13 @@ async fn answer_by(
     segments: &[&str],
     query: &Value,
 ) -> Result<Value, Failure> {
+    if let Some((status, body)) =
+        rights::refused_route(read.native, read.current, read.caller, segments)
+            .await
+            .map_err(unserved)?
+    {
+        return Err(Failure { status, body });
+    }
     if first == "metadata" && segments.len() > 1 {
         if let Some(answered) = metadata::answer(read.current, &segments[1..], query) {
             return answered;

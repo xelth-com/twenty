@@ -5,7 +5,7 @@
 //! In this development mode the gateway does not check who is asking, so it
 //! starts native serving only on a loopback address.
 
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -287,23 +287,41 @@ impl Native {
         if let Some(fixed) = current.snapshot.fixed() {
             return Ok((fixed, kind));
         }
-        let role_id = match auth {
-            Authenticated::ApiKey { key } => key.role_id.as_str().to_owned(),
-            Authenticated::Session { session, .. } => {
-                let identity = self.identity.as_ref().ok_or("native identity is not on")?;
-                identity
-                    .store()
-                    .membership_by_id(&session.membership_id)
-                    .await
-                    .map_err(|e| e.to_string())?
-                    .ok_or("the session's membership is gone")?
-                    .role_id
-                    .ok_or("the caller's membership has no role, so what the caller may do is not known")?
-                    .as_str()
-                    .to_owned()
-            }
-        };
+        let role_id = self.role_id_of(auth).await?;
         Ok((current.snapshot.computed(table, &role_id)?, kind))
+    }
+
+    /// The permission flags of an authenticated caller, from its role alone: a role whose records are refused has them too.
+    pub(crate) async fn flags_of_caller(
+        &self,
+        current: &Current,
+        auth: &Authenticated,
+    ) -> Result<BTreeSet<String>, String> {
+        current.fresh()?;
+        let role_id = self.role_id_of(auth).await?;
+        let snapshot = &current.snapshot;
+        let roles = snapshot.roles.as_ref().map_err(String::clone)?;
+        let table = snapshot.permissions.table(Table::Served);
+        Ok(roles.flags(table, &role_id)?.into_iter().collect())
+    }
+
+    /// The role of a caller, looked up at every request.
+    async fn role_id_of(&self, auth: &Authenticated) -> Result<String, String> {
+        let session = match auth {
+            Authenticated::ApiKey { key } => return Ok(key.role_id.as_str().to_owned()),
+            Authenticated::Session { session, .. } => session,
+        };
+        let identity = self.identity.as_ref().ok_or("native identity is not on")?;
+        let membership = identity
+            .store()
+            .membership_by_id(&session.membership_id)
+            .await
+            .map_err(|e| e.to_string())?
+            .ok_or("the session's membership is gone")?;
+        let role_id = membership
+            .role_id
+            .ok_or("the caller's membership has no role, so what the caller may do is not known")?;
+        Ok(role_id.as_str().to_owned())
     }
 
     /// Whether native writes are on (`ECK_CRM_NATIVE_WRITES=on`): a view write is served only then, and only with native

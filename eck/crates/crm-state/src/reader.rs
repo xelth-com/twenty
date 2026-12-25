@@ -9,7 +9,7 @@
 //! not null; a field that differs by where it is reached, at a path it was not seen at.
 
 use std::borrow::Cow;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use serde_json::{Map, Value};
 
@@ -28,10 +28,21 @@ pub enum Outcome {
     /// The `data` of the answer, the keys in the order of the request.
     Answered(Value),
     /// A read by id of a view row that is not there (WP-064): the reference answers `NOT_FOUND` with `data.<root>` null, the
-    /// other roots as they are. `errors` are the entries of the answer, `data` its `data`.
+    /// other roots as they are. Or a root that is withheld from the caller ([`Withheld`]). `errors` are the entries of the answer,
+    /// `data` its `data`.
     AnsweredWithErrors { errors: Vec<Value>, data: Value },
     /// The request is invalid; this is the reference's error for it.
     Invalid(Invalid),
+}
+
+/// What is kept from the caller of a read (WP-100, `docs/upstream/31-state-rights-observed.md`): the roots that are refused, each with
+/// `error`, and the fields that are shown as null.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Withheld {
+    pub roots: BTreeSet<String>,
+    /// (type, field)
+    pub fields: BTreeSet<(String, String)>,
+    pub error: Value,
 }
 
 pub struct Reader<'a> {
@@ -43,6 +54,7 @@ pub struct Reader<'a> {
     viewer: Viewer,
     /// Per navigation menu item, the identifier of its target record as the viewer is shown it.
     identifiers: BTreeMap<String, Value>,
+    withheld: Withheld,
 }
 
 struct Ctx<'d> {
@@ -59,7 +71,13 @@ impl<'a> Reader<'a> {
             language: None,
             viewer: Viewer::Unknown,
             identifiers: BTreeMap::new(),
+            withheld: Withheld::default(),
         }
+    }
+
+    /// Without what this caller is not shown.
+    pub fn withholding(self, withheld: Withheld) -> Self {
+        Reader { withheld, ..self }
     }
 
     /// For the navigation menu items: who asks, and what is read from the records for that caller.
@@ -140,17 +158,39 @@ impl<'a> Reader<'a> {
                     format!("{} is not a served state read", c.name),
                 ));
             }
+            if c.selections.len() > 1 {
+                return Err(Refusal::new(
+                    "root",
+                    format!(
+                        "{} is asked twice, which the reference does not answer",
+                        c.name
+                    ),
+                ));
+            }
         }
         if let Some(invalid) = validate::check(self.schema, &doc, &op, &ctx.variables)? {
             return Ok(Outcome::Invalid(invalid));
         }
         let mut data = Map::new();
         let mut errors: Vec<Value> = Vec::new();
+        // The reference's order: first what is not there, then the refusals - one for all roots that may not be null, which make
+        // `data` null, and one for each root that may.
+        let mut refusals = 0;
+        let mut whole = false;
         for c in roots {
             let fdef = self
                 .schema
                 .field(&self.schema.query, &c.name)
                 .ok_or_else(|| Refusal::new("root", format!("Query has no field {}", c.name)))?;
+            if self.withheld.roots.contains(&c.name) {
+                if fdef.ty.is_non_null() {
+                    whole = true;
+                } else {
+                    refusals += 1;
+                }
+                data.insert(c.name.clone(), Value::Null);
+                continue;
+            }
             let args = resolve_args(&c.field.arguments, &ctx.variables)?;
             if let Some(message) = self.state.not_found(&c.name, &args) {
                 errors.push(serde_json::json!({
@@ -167,13 +207,17 @@ impl<'a> Reader<'a> {
                 self.project(&ctx, &fdef.ty, &c.selections, &top, &mut path)?,
             );
         }
+        refusals += usize::from(whole);
+        errors.extend(vec![self.withheld.error.clone(); refusals]);
         if errors.is_empty() {
             Ok(Outcome::Answered(Value::Object(data)))
         } else {
-            Ok(Outcome::AnsweredWithErrors {
-                errors,
-                data: Value::Object(data),
-            })
+            let data = if whole {
+                Value::Null
+            } else {
+                Value::Object(data)
+            };
+            Ok(Outcome::AnsweredWithErrors { errors, data })
         }
     }
 
@@ -417,6 +461,11 @@ impl<'a> Reader<'a> {
             let fdef = self.schema.field(&concrete, &c.name).ok_or_else(|| {
                 Refusal::new("validation", format!("{concrete} has no field {}", c.name))
             })?;
+            let withheld = |(of, field): &(String, String)| *of == concrete && *field == c.name;
+            if self.withheld.fields.iter().any(withheld) {
+                out.insert(c.key, Value::Null);
+                continue;
+            }
             let args = resolve_args(&c.field.arguments, &ctx.variables)?;
             let key = field_key(&c.name, &args);
             let identifier = (concrete == navigation::TYPE && key == navigation::IDENTIFIER)

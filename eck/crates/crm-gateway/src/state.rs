@@ -28,6 +28,7 @@
 mod deleted_records;
 mod identifiers;
 pub mod model;
+pub(crate) mod rights;
 mod settled;
 mod write;
 
@@ -762,14 +763,20 @@ impl StateServing {
                     Ok(c) => c,
                     Err(e) => return self.unreadable(e),
                 };
-                let read = |current: Current, (viewer, identifiers): MenuShown| {
-                    let variables = &variables;
+                // who asks, what is kept from them and the answer are of one state. `Err`: why it is not served
+                let read = |current: Current| {
+                    let (variables, menu, roots) = (&variables, &menu, &roots);
                     async move {
-                        let texts = self.texts_of(&current, locale).await?;
+                        let withheld = rights::withheld(&current, query, roots, callers).await?;
+                        let (viewer, identifiers) = menu.shown(&current, callers).await?;
+                        let texts = self.texts_of(&current, locale).await;
+                        let texts = texts.map_err(|r| r.to_string())?;
                         Reader::new(&self.schema, &self.config, &current.state)
                             .in_language(language(texts.as_deref()))
                             .shown_to(viewer, identifiers)
+                            .withholding(withheld)
                             .read(query, operation_name, variables)
+                            .map_err(|r| r.to_string())
                     }
                 };
                 // An answer older than a view write committed meanwhile would undo that write's frames in the page
@@ -779,11 +786,7 @@ impl StateServing {
                     if let Err(why) = current.fresh() {
                         return self.unserved_verdict(why);
                     }
-                    let shown = match menu.shown(&current, callers).await {
-                        Ok(shown) => shown,
-                        Err(why) => return self.unserved_verdict(why),
-                    };
-                    let outcome = read(current.clone(), shown).await;
+                    let outcome = read(current.clone()).await;
                     #[cfg(feature = "test-hooks")]
                     self.at(ReadStage::Made).await;
                     match self.newer_than(&current).await {
@@ -805,11 +808,7 @@ impl StateServing {
                         if let Err(why) = current.fresh() {
                             return self.unserved_verdict(why);
                         }
-                        let shown = match menu.shown(&current, callers).await {
-                            Ok(shown) => shown,
-                            Err(why) => return self.unserved_verdict(why),
-                        };
-                        let outcome = read(current.clone(), shown).await;
+                        let outcome = read(current.clone()).await;
                         #[cfg(feature = "test-hooks")]
                         self.at(ReadStage::HeldBack).await;
                         break outcome;
@@ -844,7 +843,7 @@ impl StateServing {
                         );
                         StateVerdict::Answer(json!({ "errors": [e.to_json()] }))
                     }
-                    Err(refusal) => self.unserved_verdict(refusal.to_string()),
+                    Err(why) => self.unserved_verdict(why),
                 }
             }
         }

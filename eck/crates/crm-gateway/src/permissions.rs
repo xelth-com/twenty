@@ -9,7 +9,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use crm_perm::{compute, Computed, FlagDef, Intrinsics, ObjectDef, RoleDef};
+use crm_perm::{compute, permission_flags, Computed, FlagDef, Intrinsics, ObjectDef, RoleDef};
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -134,5 +134,12 @@ impl RoleInputs {
             &self.feature_flags,
         )
         .map_err(|r| format!("{refused}: {r}"))
+    }
+
+    /// The permission flags of a role alone; the chats' flag is among them, as in the reference.
+    pub(crate) fn flags(&self, table: &Intrinsics, role_id: &str) -> Result<Vec<String>, String> {
+        let role = RoleDef::from_json(self.role(role_id)?).map_err(|r| r.to_string())?;
+        permission_flags(table, &role, &self.catalogue, &self.feature_flags)
+            .map_err(|r| format!("the rights of this caller are not known: {r}"))
     }
 }
