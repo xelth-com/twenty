@@ -438,6 +438,14 @@ export const decodeCursors = (body) => {
   return walk(body, null);
 };
 
+/** The refusal of a route under `/rest` (WP-081, `unserved` in the gateway's `rest.rs`): the shape of a REST error, in full. */
+const refusalOfRest = (b) => {
+  if (!isObject(b) || text(Object.keys(b).sort()) !== text(['code', 'error', 'messages', 'statusCode'])) return null;
+  if (b.statusCode !== 501 || b.error !== 'NotImplementedException' || b.code !== 'eck_unsupported') return null;
+  const [message, ...more] = Array.isArray(b.messages) ? b.messages : [];
+  return more.length || typeof message !== 'string' || !/^not served natively: \S/.test(message) ? null : message;
+};
+
 /**
  * Our engine's refusal by name: the reason, or null. A refusal is a refusal only in its full envelope (the gateway's `refusal`): HTTP
  * 200, exactly one error with the code `eck_unsupported` and a non-empty reason, `data` null, and no other key. Anything else - a 500
@@ -445,6 +453,7 @@ export const decodeCursors = (body) => {
  */
 export const refusalByName = (response, { rest = false } = {}) => {
   const b = response?.body;
+  if (rest && response?.status === 501) return refusalOfRest(b);
   // a GraphQL path answers a refusal with HTTP 200; a REST path (not /graphql, not /metadata) with 404, in the very same body (the
   // gateway's `no_upstream`: `native::refusal`, whose one error holds exactly `message` ("not served natively: <reason>") and `extensions.code`)
   if (response?.status !== (rest ? 404 : 200) || !b || typeof b !== 'object' || Array.isArray(b)) return null;
@@ -587,7 +596,7 @@ const compareGroups = (prefix, eg, ag, how) => {
  *   expected, actual: { status, body }
  *   how: the result of `classify` (the class, the order flags, the ties of the groups and of the records, per root), or just
  *        { groupsOrdered, recordsOrdered } or { class } (B = both ordered, C = groups unordered, D = records unordered)
- * `how.rest` marks a REST request: its refusal by name is HTTP 404 in the gateway's own body (and only that is one).
+ * `how.rest` marks a REST request: its refusal by name is HTTP 501 in the shape of a REST error, or HTTP 404 in the gateway's own body.
  * Every root of `data` is compared, and every key outside `data`. Outcome: `refused` (ours refused by name, in the full envelope: never
  * equal, never different), `equal`, or `different` with the differences listed.
  */

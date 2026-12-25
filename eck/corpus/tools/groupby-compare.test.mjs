@@ -291,6 +291,18 @@ test('item 5: the cursors of a page are the cursors of its first and last edges,
   assert.equal(compare(rec.response, ok('opportunitiesGroupBy', [off]), how).outcome, 'different');
 });
 
+test('a route under /rest refuses with HTTP 501 in the shape of a REST error, and only in that shape', () => {
+  const rest = { status: 400, body: { statusCode: 400, error: 'BadRequestException', messages: ['no'] } };
+  const said = (over = {}, status = 501) => ({ status, body: { statusCode: 501, error: 'NotImplementedException', messages: ['not served natively: x'], code: 'eck_unsupported', ...over } });
+  const outcome = (response, how = { class: 'A', rest: true }) => compare(rest, response, how).outcome;
+  assert.equal(outcome(said()), 'refused');
+  for (const [what, response] of [
+    ['another status', said({}, 500)], ['another code', said({ code: 'X' })], ['a second message', said({ messages: ['not served natively: x', 'y'] })],
+    ['no reason', said({ messages: ['not served natively: '] })], ['another message', said({ messages: ['nope'] })], ['one more key', said({ data: {} })],
+  ]) assert.equal(outcome(response), 'different', what);
+  assert.equal(outcome(said(), { class: 'A' }), 'different', 'a GraphQL path');
+});
+
 test('a REST refusal is HTTP 404 in the gateway body, a GraphQL refusal is HTTP 200: nothing else is a refusal', () => {
   const rest = { status: 400, body: { statusCode: 400, error: 'BadRequestException', messages: ['x'] } };
   const withStatus = (status, over = {}) => ({ ...refusal(over), status });
