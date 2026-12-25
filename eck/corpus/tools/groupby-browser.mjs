@@ -277,13 +277,15 @@ const main = async () => {
       rec.saw.mutations = sent.map((m) => `${m.op} ${m.status} ${m.outcome}`);
       fs.writeFileSync(path.join(OUT, 'mutation-documents.json'), JSON.stringify(sent.map((m) => ({ op: m.op, variables: m.variables, outcome: m.outcome, query: m.query })), null, 1));
       check('the page sent a write and the gateway answered it', sent.length > 0 && sent.every((m) => m.status === 200 && m.outcome === 'ok'), rec.saw.mutations, { needsWrite: true });
-      const fig = await headers(S1, names);
-      rec.saw.figures = { before: figBefore.map((h) => h.figure), after: fig.map((h) => h.figure) };
+      // the page asks for the sums again after the write, without a reload: under load that answer comes later than the cards
+      const asked = Date.now(); let fig = await headers(S1, names);
+      while ([0, 1].some((i) => fig[i]?.figure === figBefore[i]?.figure) && Date.now() - asked < 60000) { await sleep(500); fig = await headers(S1, names); }
+      rec.saw.figures = { before: figBefore.map((h) => h.figure), after: fig.map((h) => h.figure), waited: Date.now() - asked };
       // what the move means: the card's stage changes; the sums are computed from the store as it was, not read back after
       const expectedRows = opps.map((r) => (r.id === moved.id ? { ...r, stage: 'SCREENING' } : r));
       const after = byStage(expectedRows);
       check('the figure of New is its sum without the card', fig[0]?.figure === short(sumOf(after.NEW)), { shown: fig[0]?.figure, expected: short(sumOf(after.NEW)) }, { needsWrite: true });
-      check('the figure of Screening is its sum with the card', fig[1]?.figure === short(sumOf(after.SCREENING)), { shown: fig[1]?.figure, expected: short(sumOf(after.SCREENING)) }, { needsWrite: true });
+      check('the figure of Screening is its sum with the card', fig[1]?.figure === short(sumOf(after.SCREENING)), { shown: fig[1]?.figure, expected: short(sumOf(after.SCREENING)), waited: rec.saw.figures.waited }, { needsWrite: true });
       const row = (await listFirst('opportunities', 'id stage', { filter: `{id: {eq: "${moved.id}"}}`, first: 1 })).rows[0];
       check('the store holds the new stage of the card', row?.stage === 'SCREENING', row, { needsWrite: true });
       moved.after = after;
