@@ -9,7 +9,7 @@
 //! * `MinimalObjectMetadata.color`, null where the object has a text; the `universalIdentifier` of a command menu item in the content,
 //!   null in the item itself.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::fmt;
 
 use base64::engine::general_purpose::STANDARD;
