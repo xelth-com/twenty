@@ -11,8 +11,12 @@ if [ ! -s "$S/baseline.dump" ]; then
   sudo -n docker exec "$C-db-1" pg_dump -U postgres -d default -Fc -n core -n 'workspace_*' < /dev/null > "$S/baseline.part" && mv "$S/baseline.part" "$S/baseline.dump"
   { sudo -n docker exec -i "$C-db-1" pg_restore -a -f - < "$S/baseline.dump" | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'; D -c "select nspname from pg_namespace where nspname like 'workspace%'"; } | sort -u > "$S/known-ids.txt"
 elif [ -z "${IDENTITY_KEEP:-}" ]; then
-  for s in $(D -c "select nspname from pg_namespace where nspname = 'core' or nspname like 'workspace\\_%'"); do D -c "drop schema \"$s\" cascade" > /dev/null 2>&1; done
-  sudo -n docker exec -i "$C-db-1" pg_restore -U postgres -d default < "$S/baseline.dump"
+  # In one transaction: the server is up, and a row it writes between the data and the indexes breaks a restore.
+  for try in 1 2 3; do
+    for s in $(D -c "select nspname from pg_namespace where nspname = 'core' or nspname like 'workspace\\_%'"); do D -c "drop schema \"$s\" cascade" > /dev/null 2>&1; done
+    sudo -n docker exec -i "$C-db-1" pg_restore -U postgres -d default --single-transaction < "$S/baseline.dump" && break
+    [ "$try" -lt 3 ]
+  done
 fi
 wc -l "$S/known-ids.txt"
 sudo -n docker exec "$C-redis-1" sh -c "redis-cli --scan | grep -v '^bull:' | xargs -r redis-cli del" < /dev/null

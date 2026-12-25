@@ -105,7 +105,7 @@ export const setPerMinute = (n) => { perMinute = n; };
 export const stats = { requests: 0, retries: 0, waitedMs: 0, versionsMs: 0 };
 
 const once = (route, method, headers, payload) => new Promise((resolve, reject) => {
-  const req = http.request({ host: REFERENCE.hostname, port: REFERENCE.port, path: route, method, agent: false, timeout: 300000,
+  const req = http.request({ host: REFERENCE.hostname, port: REFERENCE.port, path: route, method, agent: false, timeout: 1800000,
     headers: payload === undefined ? headers : { ...headers, 'content-length': Buffer.byteLength(payload) } }, (res) => {
     const chunks = [];
     res.on('data', (c) => chunks.push(c));
@@ -120,7 +120,8 @@ const once = (route, method, headers, payload) => new Promise((resolve, reject) 
   req.end(payload);
 });
 
-/** One request. A server that is not there (refused, reset, 502 to 504) is waited for, never an observation. */
+/** One request. A server that is not there (refused, reset, 502 to 504) or whose database is too slow is waited for, never an observation. */
+const TOO_SLOW = /^(Query read timeout|timeout exceeded when trying to connect|canceling statement due to statement timeout)/;
 export const send = async ({ route = '/metadata', method = 'POST', headers = {}, body }) => {
   const payload = body === undefined ? undefined : JSON.stringify(body);
   const all = { host: REFERENCE_HOST, accept: 'application/graphql-response+json,application/json;q=0.9', 'x-locale': 'en', ...(payload ? { 'content-type': 'application/json' } : {}), ...headers };
@@ -133,8 +134,8 @@ export const send = async ({ route = '/metadata', method = 'POST', headers = {},
     const sentAt = Date.now();
     try { r = await once(route, method, all, payload); } catch (e) { failure = e; }
     stats.waitedMs += Date.now() - sentAt;
-    if (r && ![502, 503, 504].includes(r.status)) { harvest(r.body); return r; }
-    if (attempt >= 40 || (failure && !/ECONNREFUSED|ECONNRESET|hang up/.test(failure.message))) throw failure ?? new Error(`HTTP ${r.status}`);
+    if (r && ![502, 503, 504].includes(r.status) && !r.body?.errors?.some((e) => TOO_SLOW.test(e.message))) { harvest(r.body); return r; }
+    if (attempt >= 40 || (failure && !/ECONNREFUSED|ECONNRESET|hang up/.test(failure.message))) throw failure ?? new Error(`HTTP ${r.status} ${r.body?.errors?.[0]?.message ?? ''}`);
     stats.retries += 1;
     await sleep(10000);
   }

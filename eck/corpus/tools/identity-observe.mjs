@@ -29,7 +29,7 @@ const mail = new Mail(opt('mail-log'));
 name('20202020-0000-4000-8000-00000000dead', 'an id nobody has');
 
 // Tables the worker's own minute jobs write, whatever is asked: a change there is not the request's.
-const BACKGROUND = /^core\.(applicationRegistration|applicationRegistrationVariable|messageChannel|calendarChannel|connectedAccount|metricSnapshot|deferredWorkspaceOperation)$|\.accessGroup\w*$/;
+const BACKGROUND = /^core\.(applicationRegistration|applicationRegistrationVariable|messageChannel|calendarChannel|connectedAccount|metricSnapshot|deferredWorkspaceOperation)$|\.(accessGroup\w*|timelineActivity)$/;
 const SMALL = ['user', 'userWorkspace', 'workspace', 'appToken', 'apiKey', 'webhook', 'userSession', 'keyValuePair', 'featureFlag', 'approvedAccessDomain', 'twoFactorAuthenticationMethod'].map((t) => `core.${t}`);
 
 const EMAILS = { admin: 'jane.austen@apple.dev', member: 'jony.ive@apple.dev', guest: 'phil.schiler@apple.dev', demo: 'tim@apple.dev', 'impersonate-only': 'scott.forstall@apple.dev' };

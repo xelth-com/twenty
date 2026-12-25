@@ -97,7 +97,8 @@ key, a session or a password, and when somebody signs up. Read from runs of `eck
     (`workspace/password-off`, `password-off-sign-in`, `password-off-session`).
 24. `editableProfileFields` takes any text and binds **only the address**: names stay editable with the list empty (`workspace/editable-profile-odd`,
     `editable-profile-none-name`, `editable-profile-none-email`).
-25. `workspaceDiscoverability: HIDDEN` takes the workspace out of `availableWorkspacesForSignIn` (`workspace/discoverability`); null is an
+25. `workspaceDiscoverability: HIDDEN` takes the workspace out of `availableWorkspacesForSignIn` and out of the count of `CheckUserExists`
+    (`workspace/discoverability`, `discoverability-exists`); null is an
     INTERNAL_SERVER_ERROR with the database's words (`workspace/discoverability-null`).
 26. The role of new members must exist (ROLE_NOT_FOUND) (`workspace/default-role-unknown`). A new hash of the invite link is made by the **screen**
     and stored as sent (`workspace/invite-hash`).
@@ -179,8 +180,9 @@ key, a session or a password, and when somebody signs up. Read from runs of `eck
     lie in the past; a text that is no date is a database error (`keys/create-past`, `create-bad-date`).
 53. The key does what its role may, and a change of the role counts for the same token at once (`keys/use`, `use-write`, `role-use-write`).
 54. `UpdateApiKey` and `RevokeApiKey` answer **null** for an unknown id, not an error (`keys/update-unknown`, `revoke-unknown`). Revoking writes `revokedAt`, the
-    list no longer shows the key, the token is refused at the next request, and a key does not come back (`keys/revoke`, `revoked-use`, `revoked-update`).
-55. The playground token is an access token of the person for 2 hours, not a key (`keys/playground`, `playground-claims`); it can not make keys
+    list no longer shows the key, the token is refused at the next request ("This API Key is revoked", FORBIDDEN), and a key does not
+    come back (`keys/revoke`, `revoked-use`, `revoked-update`).
+55. The playground token is a JWT of the **person** (type PLAYGROUND, 2 hours), not of a key (`keys/playground`, `playground-claims`); it can not make keys
     (`playground-key`).
 56. A webhook is one row of `core.webhook` and a role target. The address must be http or https (INVALID_TARGET_URL inside METADATA_VALIDATION_FAILED); a private address,
     an empty list of operations and an operation that does not exist are taken (`keys/webhook-create`, `webhook-create-bad-url`, `webhook-create-ftp`,
@@ -203,11 +205,14 @@ key, a session or a password, and when somebody signs up. Read from runs of `eck
 61. The mail: "Action Needed to Reset Password", from "Felix from Twenty <noreply@yourdomain.com>" (this installation's setting), link
     `/reset-password/<token>` (`sessions/reset-link`).
 62. Every bad token is "Token is invalid" (`sessions/reset-first`, `reset-invalid`, `reset-run-out`, `reset-again`). A weak password is refused and the token lives
-    on (`reset-weak`). The new password counts at once, the token is spent, a second mail tells of it, and see `reset-session` for the sessions
-    that were open (`sessions/reset`, `reset-sign-in-old`, `reset-sign-in-new`).
-63. `Impersonate` answers a login token of the other user for the one workspace; the exchange makes a second session with `isImpersonating` and parks the
+    on (`reset-weak`). The new password counts at once, the token is spent, **every session of the user is revoked**, and the mail "Your Password Has Been Successfully Changed"
+    tells of it (`sessions/reset`, `reset-session`, `reset-sign-in-old`, `reset-sign-in-new`).
+63. `Impersonate` answers a login token of the other user for the one workspace; the exchange makes a second session (`isImpersonating`, 24 hours)
+    and parks the
     impersonator's own in a second cookie; `StopImpersonation` revokes the one and brings back the other (`sessions/impersonate`,
-    `impersonate-session`, `impersonated-read`, `impersonate-stop`, `impersonate-stopped-read`).
+    `impersonate-session`, `impersonated-read`, `impersonate-stop`, `impersonate-stopped-read`). Meanwhile the settings of the other may be written, but its address, its
+    account, a playground token and a further impersonation are refused, "This endpoint is not available to this caller" (`impersonated-settings`,
+    `impersonated-email`, `impersonated-delete`, `impersonated-playground`, `impersonated-again`).
 64. Refused: itself, a user who is an administrator **of the server** (unless the caller is one), an unknown user (`sessions/impersonate-self`, `impersonate-admin`,
     `impersonate-server-admin`, `impersonate-unknown`). The workspace's `allowImpersonation` does not bind a member with the right IMPERSONATE of the same
     workspace, only the administrators of the server from another one (`impersonate-forbidden`; the second half is source).
@@ -221,15 +226,19 @@ key, a session or a password, and when somebody signs up. Read from runs of `eck
     invitation counts as one (`invitations/ada-exists`, `sign-up/exists-known`, `exists-upper`,
     `exists-unknown`, `exists-malformed`).
 67. The **first user of an empty installation** becomes an administrator of the server (`canImpersonate`, `canAccessFullAdminPanel`) and has a session without
-    a workspace (`new-workspace/first-sign-up`, `first-read`).
+    a workspace, which the session of its workspace replaces, SUPERSEDED (`new-workspace/first-sign-up`, `first-read`, `first-session`).
 68. `SignUpInNewWorkspace` needs a name ("Workspace name is required") and makes the workspace with the status PENDING_CREATION, no schema, no default role, the
     application "Custom" with two files, the membership and the user variables (`new-workspace/first-no-name`, `first-workspace` or
     `first-bad-subdomain`).
-69. `ActivateWorkspace` makes the schema, the metadata, the roles, the views, the demo records and the member, and sets ACTIVE
+69. `ActivateWorkspace` makes the schema, the metadata (40 objects, 699 fields, 71 views), the roles Admin, Member and one of the custom application, the default role
+    Member, the member with the role Admin, 5 companies, 5 people, 6 opportunities, a dashboard and 2 workflows, and sets ACTIVE
     (`new-workspace/activate`, `contents`). On an active workspace it does nothing and answers the workspace (`activate-again`,
     `sign-up/activate-active`).
-70. The steps after it: `onboardingStatus` is worked out from the user variables, in the order mail account, profile, invitations (`new-workspace/step-skip-sync`,
-    `step-profile`, `step-invite`, `step-back`).
+70. The steps after it: `onboardingStatus` is worked out from user variables (`ONBOARDING_CONNECT_ACCOUNT_PENDING`, `_CREATE_PROFILE_PENDING`,
+    `_INVITE_TEAM_PENDING`): SYNC_EMAIL, PROFILE_CREATION, INVITE_TEAM, COMPLETED. A step is done when its variable is deleted: by the skip, by writing the
+    own name, by `SendInvitations` even with **no address** (`new-workspace/activated-read`, `step-skip-sync`, `step-profile`, `step-invite`). Steps done go on a
+    list, and going back puts the last one's variable back; an automatic skip (`isAutoSkipped`) is not on the list. With nothing on it: "No previous
+    onboarding step to go back to ..." (INTERNAL_SERVER_ERROR) (`step-back`, `step-skip-sync-again`, `step-back-end`, `step-back-first`).
 
 ### With verified addresses (`IS_EMAIL_VERIFICATION_REQUIRED`, off by default)
 
@@ -241,7 +250,8 @@ key, a session or a password, and when somebody signs up. Read from runs of `eck
 73. Following it answers a login token, sets `isEmailVerified` and deletes the token; again it is EMAIL_ALREADY_VERIFIED, a wrong one INVALID_TOKEN
     (`sign-up/verify`, `verify-again`, `verify-wrong`). `ResendEmailVerificationToken` tells a stranger whether an address is known: "Email already verified" against an
     INTERNAL_SERVER_ERROR (`verify-resend-verified`, `verify-resend-unknown`).
-74. A change of address writes nothing but a token until the mail to the new address is followed (`sign-up/verify-email-change`, `verify-email-change-done`).
+74. A change of address writes nothing but a token until the mail to the **new** address is followed: "Please confirm your updated email", the same
+    link with the screen's path as `nextPath`; then user and member change (`sign-up/verify-email-change`, `verify-email-change-done`).
 
 ## 8. Not of this package, one call each on the plain build
 

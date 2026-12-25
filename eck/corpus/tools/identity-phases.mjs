@@ -164,8 +164,10 @@ const workspace = async (o) => {
   await W('impersonation', 'impersonation forbidden, as the security screen sends it', { allowImpersonation: false });
   await W('impersonation-back', 'and allowed again', { allowImpersonation: true });
   await W('discoverability', 'who finds the workspace', { workspaceDiscoverability: 'HIDDEN' });
+  await o.step('discoverability-exists', 'the sign-in screen asks for a member of two workspaces, one of them hidden', new Client('a new browser'), 'CheckUserExists', { email: 'jony.ive@apple.dev' }, { rows: false });
   await W('discoverability-bad', 'a value that does not exist', { workspaceDiscoverability: 'SOMEWHERE' });
   await W('discoverability-null', 'null', { workspaceDiscoverability: null });
+  await W('discoverability-back', 'back', { workspaceDiscoverability: 'PUBLIC' });
   await W('editable-profile', 'which fields of the profile members may change', { editableProfileFields: ['firstName', 'lastName'] });
   await o.step('editable-profile-name', 'a member changes the name while the picture and address are closed', member, 'UpdateWorkspaceMemberSettings', { input: { workspaceMemberId: JONY, update: { name: { firstName: 'Jony', lastName: 'Ive' } } } });
   await W('editable-profile-none', 'none of them', { editableProfileFields: [] });
@@ -480,7 +482,7 @@ const keys = async (o) => {
   await C('create-role-not-for-keys', 'a role that is not for keys', { name: 'Not for keys', expiresAt: inDays(30), roleId: ROLE.guest });
   let token;
   await o.step('token', 'its token', admin, 'GenerateApiKeyToken', { apiKeyId: id, expiresAt: inDays(30) }, { reads: [list], names: (d) => { token = d?.token; } });
-  await o.note('token-claims', 'what the token says', { claims: { header: jwtPart(token, 0), payload: jwtPart(token, 1) } });
+  await o.note('token-claims', 'what the token says', claimsOf(token));
   await o.step('token-unknown', 'the token of a key that does not exist', admin, 'GenerateApiKeyToken', { apiKeyId: NONE, expiresAt: inDays(30) });
   await o.step('token-bad-date', 'with a date that is none', admin, 'GenerateApiKeyToken', { apiKeyId: id, expiresAt: 'soon' });
   if (past.data?.id) await o.step('token-past', 'the token of the key that has run out', admin, 'GenerateApiKeyToken', { apiKeyId: past.data.id, expiresAt: inDays(30) });
@@ -503,7 +505,7 @@ const keys = async (o) => {
   await U('revoked-update', 'the revoked key made alive again', { id, revokedAt: null });
   let playground;
   await o.step('playground', 'the token of the playground', admin, 'GeneratePlaygroundToken', {}, { names: (d) => { playground = d?.token; } });
-  await o.note('playground-claims', 'what that token says', { claims: { header: jwtPart(playground, 0), payload: jwtPart(playground, 1) } });
+  await o.note('playground-claims', 'what that token says', claimsOf(playground));
   const playing = new Client('the playground token', { bearer: playground });
   await o.step('playground-read', 'it reads a company', playing, 'Probe', { id: A_COMPANY }, { query: probeRead, route: '/graphql' });
   await o.step('playground-key', 'it makes a key', playing, 'CreateApiKey', { input: { name: 'By the playground', expiresAt: inDays(30), roleId: keyRole } });
@@ -549,6 +551,11 @@ const keys = async (o) => {
   await o.whoMay('who-webhook-delete', 'who may delete a webhook (none such)', 'DeleteWebhook', { id: NONE });
 };
 const jwtPart = (token, i) => { try { return JSON.parse(Buffer.from(token.split('.')[i], 'base64url').toString('utf8')); } catch { return null; } };
+// The times of a token as lengths: the end is counted from the start, to a minute.
+const claimsOf = (token) => {
+  const { iat, exp, ...payload } = jwtPart(token, 1);
+  return { claims: { header: jwtPart(token, 0), payload: { ...payload, iat: '<now>', exp: `<iat + ${Math.round((exp - iat) / 60)} minutes>` } } };
+};
 
 // ---- 6. sessions, passwords, impersonation ----------------------------------------------------------------------------------------------
 
@@ -601,6 +608,7 @@ const sessions = async (o) => {
   await o.step('reset-session', 'a session that was open before', ada.client, 'GetCurrentUser', {}, { rows: false, answer: (b) => (b?.data ? { data: 'given' } : b) });
   await o.step('reset-sign-in-old', 'signing in with the old password', new Client('a new browser'), 'GetLoginTokenFromCredentials', { email: ada.email, password: old, origin: ORIGIN });
   await o.step('reset-sign-in-new', 'signing in with the new one', new Client('a new browser'), 'GetLoginTokenFromCredentials', { email: ada.email, password: ada.password, origin: ORIGIN });
+  ada.client = await browser('ada');
   await o.step('reset-from-profile', 'the profile screen asks for the own link', admin, 'EmailPasswordResetLink', { email: 'jane.austen@apple.dev', workspaceId: APPLE }, { mails: 1 }).then((s) => grab(s.mail[0]));
   await sql('update core."appToken" set "expiresAt" = now() - interval \'1 minute\' where "userId" = $1 and type = \'PASSWORD_RESET_TOKEN\' and "revokedAt" is null', [USER.jane]);
   await o.step('reset-run-out', 'a token that has run out (its time was set back in the database)', nobody, 'ValidatePasswordResetToken', { token }, { rows: false });
@@ -729,19 +737,21 @@ const notHere = async (o) => {
 // ---- 8. the workspaces are deleted, and the first person of an empty installation makes one --------------------------------------------------
 
 const schemaTables = async (schema) => (await sql('select table_name as t from information_schema.tables where table_schema = $1 order by 1', [schema])).map((x) => x.t);
+// The worker goes on filling these after the answer: the hidden roles of the memberships, snapshots, access groups.
+const BY_THE_WORKER = /^core\.(role\w*|objectPermission|fieldPermission|rowLevel\w+|metricSnapshot|deferredWorkspaceOperation)$|\.(accessGroup\w*|timelineActivity)$/;
 const contentsOf = async (workspaceId) => {
   const [w] = await sql('select * from core.workspace where id = $1', [workspaceId]);
   const columns = (await sql(`select c.table_name as t from information_schema.columns c join information_schema.tables x on x.table_schema = c.table_schema and x.table_name = c.table_name and x.table_type = 'BASE TABLE' where c.table_schema = 'core' and c.column_name = 'workspaceId' order by 1`)).map((x) => x.t);
   const core = {};
-  for (const t of columns) { const [{ n }] = await sql(`select count(*)::int as n from core."${t}" where "workspaceId" = $1`, [workspaceId]); if (n) core[t] = n; }
+  for (const t of columns.filter((x) => !BY_THE_WORKER.test(`core.${x}`))) { const [{ n }] = await sql(`select count(*)::int as n from core."${t}" where "workspaceId" = $1`, [workspaceId]); if (n) core[t] = n; }
   const records = {};
-  for (const t of await schemaTables(w.databaseSchema)) { const [{ n }] = await sql(`select count(*)::int as n from "${w.databaseSchema}"."${t}"`); records[t] = n; }
+  for (const t of (await schemaTables(w.databaseSchema)).filter((x) => !BY_THE_WORKER.test(`workspace.${x}`))) { const [{ n }] = await sql(`select count(*)::int as n from "${w.databaseSchema}"."${t}"`); records[t] = n; }
   const q = (text) => sql(text, [workspaceId]);
   return {
     workspace: w, 'rows of core by table': core, 'records by table': records,
-    objects: (await q('select o."nameSingular", o."isSystem", o."isActive", o."isCustom", o."isRemote", o."isSearchable", (select count(*)::int from core."fieldMetadata" f where f."objectMetadataId" = o.id) as fields from core."objectMetadata" o where o."workspaceId" = $1 order by 1')).map((x) => `${x.nameSingular}: ${x.fields} fields${x.isSystem ? ', system' : ''}${x.isActive ? '' : ', inactive'}${x.isCustom ? ', custom' : ''}${x.isSearchable ? ', searchable' : ''}`),
-    views: (await q('select v.name, v.type, v.key, v.visibility, v.position, o."nameSingular", (select count(*)::int from core."viewField" f where f."viewId" = v.id) as fields from core.view v join core."objectMetadata" o on o.id = v."objectMetadataId" where v."workspaceId" = $1 order by o."nameSingular", v.position, v.name')).map((x) => `${x.nameSingular}: ${x.name} (${x.type}, key ${x.key}, ${x.visibility}, position ${x.position}, ${x.fields} fields)`),
-    roles: await q('select label, description, icon, "isEditable", "canUpdateAllSettings", "canAccessAllTools", "canReadAllObjectRecords", "canUpdateAllObjectRecords", "canSoftDeleteAllObjectRecords", "canDestroyAllObjectRecords", "canBeAssignedToUsers", "canBeAssignedToAgents", "canBeAssignedToApiKeys", "isSystemSideEffect" from core.role where "workspaceId" = $1 order by label'),
+    objects: (await q('select o."nameSingular", o."isSystem", o."isActive", o."isRemote", o."isSearchable", (select count(*)::int from core."fieldMetadata" f where f."objectMetadataId" = o.id) as fields from core."objectMetadata" o where o."workspaceId" = $1 order by 1')).map((x) => `${x.nameSingular}: ${x.fields} fields${x.isSystem ? ', system' : ''}${x.isActive ? '' : ', inactive'}${x.isSearchable ? ', searchable' : ''}`),
+    views: (await q('select v.name, v.type, v.key, v."isPrivate", v.position, o."nameSingular", (select count(*)::int from core."viewField" f where f."viewId" = v.id) as fields from core.view v join core."objectMetadata" o on o.id = v."objectMetadataId" where v."workspaceId" = $1 order by o."nameSingular", v.position, v.name')).map((x) => `${x.nameSingular}: ${x.name} (${x.type}, key ${x.key}${x.isPrivate ? ', private' : ''}, position ${x.position}, ${x.fields} fields)`),
+    roles: await q('select label, description, icon, "isEditable", "canUpdateAllSettings", "canAccessAllTools", "canReadAllObjectRecords", "canUpdateAllObjectRecords", "canSoftDeleteAllObjectRecords", "canDestroyAllObjectRecords", "canBeAssignedToUsers", "canBeAssignedToAgents", "canBeAssignedToApiKeys" from core.role where "workspaceId" = $1 and not "isSystemSideEffect" order by label'),
     applications: (await q('select * from core.application where "workspaceId" = $1 order by name')).map((x) => ({ name: x.name, version: x.version, sourceType: x.sourceType, canBeUninstalled: x.canBeUninstalled })),
     flags: await q('select key, value from core."featureFlag" where "workspaceId" = $1 order by key'),
     'navigation menu': (await q('select n.type, n.name, n.position, o."nameSingular", v.name as view from core."navigationMenuItem" n left join core.view v on v.id = n."viewId" left join core."objectMetadata" o on o.id = coalesce(n."targetObjectMetadataId", v."objectMetadataId") where n."workspaceId" = $1 order by n.position, n.name nulls last, o."nameSingular"')),
