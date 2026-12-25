@@ -1,0 +1,33 @@
+{
+  "case": "object-renamed-branch-record",
+  "caller": "admin (Admin)",
+  "title": "the attachment under the new key",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { attachments(filter: { name: { eq: \"Eck Dm file\" } }) { edges { node { id name targetEckDmPacketId targetEckDmPacket { name } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "attachments": {
+          "edges": [
+            {
+              "node": {
+                "id": "b3ef707b-88e8-47e5-85b7-4541ea629d41",
+                "name": "Eck Dm file",
+                "targetEckDmPacketId": "df8de5a3-c333-4d9c-af4e-6e04bed4600a",
+                "targetEckDmPacket": {
+                  "name": "One"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "case": "refused-morph-itself",
+  "caller": "admin (Admin)",
+  "title": "the object itself among the targets",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab9a-b977-742c-a1c7-52fd65717f4e": "eckDmParcel",
+    "2ab92952-e431-4607-ae85-0cee76f46de2": "person"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 456,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconUsers",
+          "label": "Eck Dm Wrong",
+          "name": "eckDmWrong",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab9a-b977-742c-a1c7-52fd65717f4e",
+          "type": "MORPH_RELATION",
+          "morphRelationsCreationPayload": [
+            {
+              "type": "MANY_TO_ONE",
+              "targetObjectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+              "targetFieldLabel": "Wrongs",
+              "targetFieldIcon": "IconListNumbers"
+            },
+            {
+              "type": "MANY_TO_ONE",
+              "targetObjectMetadataId": "01a2ab9a-b977-742c-a1c7-52fd65717f4e",
+              "targetFieldLabel": "Wrongs",
+              "targetFieldIcon": "IconListNumbers"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating fields",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "NAME_NOT_SYNCED_WITH_LABEL",
+                      "message": "Name is not synced with label",
+                      "userFriendlyMessage": "Field name is not synced with field label",
+                      "value": "Eck Dm Wrong"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "bb9fb12f-576e-47ba-af3f-cbafa1080895",
+                    "name": "eckDmWrongPerson",
+                    "objectMetadataUniversalIdentifier": "f5409788-10a9-41e4-bfc0-d42cb8f3e0b5"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "create"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "FIELD_METADATA_NOT_FOUND",
+                      "message": "Relation field target metadata not found in both existing and about to be created field metadatas",
+                      "userFriendlyMessage": "Relation field target metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "faf0217d-c85d-4deb-9cdf-c01a4dc716e6",
+                    "name": "wrongs",
+                    "objectMetadataUniversalIdentifier": "20202020-e674-48e5-a542-72570eee7213"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "create"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "FIELD_METADATA_NOT_FOUND",
+                      "message": "Relation field target metadata not found in both existing and about to be created field metadatas",
+                      "userFriendlyMessage": "Relation field target metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "8c008a6f-4244-49a7-b4ec-8ab71524071c",
+                    "name": "wrongs",
+                    "objectMetadataUniversalIdentifier": "f5409788-10a9-41e4-bfc0-d42cb8f3e0b5"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "create"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "NAME_NOT_SYNCED_WITH_LABEL",
+                      "message": "Name is not synced with label",
+                      "userFriendlyMessage": "Field name is not synced with field label",
+                      "value": "Eck Dm Wrong"
+                    },
+                    {
+                      "code": "INVALID_FIELD_INPUT",
+                      "message": "Source object cannot be the target object",
+                      "userFriendlyMessage": "Source object cannot be the target object"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "2cffaa90-bed1-4c07-9284-bae5210b3174",
+                    "name": "eckDmWrongEckDmParcel",
+                    "objectMetadataUniversalIdentifier": "f5409788-10a9-41e4-bfc0-d42cb8f3e0b5"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "create"
+                }
+              ],
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Field metadata not found",
+                      "userFriendlyMessage": "Field metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "a0df291e-3d56-5abd-a3a1-9174be78778a",
+                    "viewUniversalIdentifier": "0cda0ad4-74da-5ccd-975c-a0e4db43a05a",
+                    "fieldMetadataUniversalIdentifier": "faf0217d-c85d-4deb-9cdf-c01a4dc716e6"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                },
+                {
+                  "theSameErrorsFor": 3,
+                  "names": [
+                    null,
+                    null,
+                    null
+                  ]
+                }
+              ],
+              "index": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INDEX_FIELD_NOT_FOUND",
+                      "message": "Could not find index field related field metadata",
+                      "userFriendlyMessage": "Field referenced in index does not exist"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "58e0ea0b-4a5c-4b97-92ca-4dcc8ecd9fcb",
+                    "name": "IDX_708ae57e66226825ca17b45e761"
+                  },
+                  "metadataName": "index",
+                  "type": "create"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INDEX_FIELD_NOT_FOUND",
+                      "message": "Could not find index field related field metadata",
+                      "userFriendlyMessage": "Field referenced in index does not exist"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "3858625c-b9ec-4aee-b4d2-40a6ac86ec6c",
+                    "name": "IDX_0c7b657499adb70c2ed4f6c1554"
+                  },
+                  "metadataName": "index",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 10,
+              "fieldMetadata": 4,
+              "viewField": 4,
+              "index": 2
+            },
+            "userFriendlyMessage": "Many validation errors",
+            "message": "Validation failed for 4 fieldMetadata, 4 viewFields, 2 indices"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

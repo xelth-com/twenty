@@ -1,0 +1,436 @@
+{
+  "case": "refused-not-synced",
+  "caller": "admin (Admin)",
+  "title": "names said to follow labels they do not follow",
+  "effect": {
+    "nothing": true
+  },
+  "names": {},
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 1335,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneObjectMetadataItem",
+    "document": "documents.json: CreateOneObjectMetadataItem",
+    "variables": {
+      "input": {
+        "object": {
+          "color": "gray",
+          "isLabelSyncedWithName": true,
+          "icon": "IconListNumbers",
+          "labelSingular": "Eck Dm Other",
+          "labelPlural": "Eck Dm Others",
+          "nameSingular": "eckDmDifferent",
+          "namePlural": "eckDmOthers"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating object",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "OBJECT_METADATA_NOT_FOUND",
+                      "message": "Object metadata not found",
+                      "userFriendlyMessage": "Field to create related object not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "d846c5b5-86ef-5857-b4b3-54eb3a31622a",
+                    "name": "name",
+                    "objectMetadataUniversalIdentifier": "1c7ed645-4c7a-4e4f-98fd-5f291d7e6dcc"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "create"
+                },
+                {
+                  "theSameErrorsFor": 13,
+                  "names": [
+                    "id",
+                    "createdAt",
+                    "createdBy",
+                    "deletedAt",
+                    "position",
+                    "updatedAt",
+                    "updatedBy",
+                    "searchVector",
+                    "timelineActivities",
+                    "attachments",
+                    "noteTargets",
+                    "taskTargets",
+                    "inboxThreadTargets"
+                  ]
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "OBJECT_METADATA_NOT_FOUND",
+                      "message": "Relation target object metadata not found",
+                      "userFriendlyMessage": "Object targeted by the relation not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "f8bb034c-20e7-593e-b1e4-aceef0e48eec",
+                    "name": "targetEckDmDifferent",
+                    "objectMetadataUniversalIdentifier": "20202020-6736-4337-b5c4-8b39fae325a5"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "create"
+                },
+                {
+                  "theSameErrorsFor": 4,
+                  "names": [
+                    "targetEckDmDifferent",
+                    "targetEckDmDifferent",
+                    "targetEckDmDifferent",
+                    "targetEckDmDifferent"
+                  ]
+                }
+              ],
+              "objectMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_OBJECT_INPUT",
+                      "message": "Names are not synced with labels",
+                      "userFriendlyMessage": "Names are not synced with labels"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "1c7ed645-4c7a-4e4f-98fd-5f291d7e6dcc",
+                    "namePlural": "eckDmOthers",
+                    "nameSingular": "eckDmDifferent"
+                  },
+                  "metadataName": "objectMetadata",
+                  "type": "create"
+                }
+              ],
+              "view": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Object metadata not found",
+                      "userFriendlyMessage": "Object metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "10a7adcb-be40-5802-830c-faaf447a966c"
+                  },
+                  "metadataName": "view",
+                  "type": "create"
+                },
+                {
+                  "theSameErrorsFor": 2,
+                  "names": [
+                    null,
+                    null
+                  ]
+                }
+              ],
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Field metadata not found",
+                      "userFriendlyMessage": "Field metadata not found"
+                    },
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "View not found",
+                      "userFriendlyMessage": "View not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "e96e5d71-a157-5730-a7ca-84419fe8675e",
+                    "viewUniversalIdentifier": "10a7adcb-be40-5802-830c-faaf447a966c",
+                    "fieldMetadataUniversalIdentifier": "d846c5b5-86ef-5857-b4b3-54eb3a31622a"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                },
+                {
+                  "theSameErrorsFor": 13,
+                  "names": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                }
+              ],
+              "index": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INDEX_FIELD_NOT_FOUND",
+                      "message": "Could not find index field related field metadata",
+                      "userFriendlyMessage": "Field referenced in index does not exist"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "589148dc-f5df-4542-9fa0-0c0c79c7402a",
+                    "name": "IDX_91b8b89ee4db48dfe9e27760c17"
+                  },
+                  "metadataName": "index",
+                  "type": "create"
+                },
+                {
+                  "theSameErrorsFor": 4,
+                  "names": [
+                    "IDX_8519d4fd66ec06daf8312d5ff3c",
+                    "IDX_d24e7e5f801e2bd397a256ddf2e",
+                    "IDX_fd31a1039f7753ff7202330d49d",
+                    "IDX_5dc0a145778fd7b6af55c8cfe0e"
+                  ]
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INDEX_OBJECT_NOT_FOUND",
+                      "message": "Could not find index related object metadata",
+                      "userFriendlyMessage": "Index related object not found"
+                    },
+                    {
+                      "code": "INDEX_FIELD_NOT_FOUND",
+                      "message": "Could not find index field related field metadata",
+                      "userFriendlyMessage": "Field referenced in index does not exist"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "71d6499d-9872-58bb-ad92-987c5ed36414",
+                    "name": "IDX_dc0acab1ef75355edb43951c141"
+                  },
+                  "metadataName": "index",
+                  "type": "create"
+                }
+              ],
+              "pageLayout": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_PAGE_LAYOUT_DATA",
+                      "message": "Object metadata not found",
+                      "userFriendlyMessage": "Object metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "252e9ca8-090b-50ec-8245-8e83d5c7665f",
+                    "name": "Default Eck Dm Other Layout"
+                  },
+                  "metadataName": "pageLayout",
+                  "type": "create"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_PAGE_LAYOUT_DATA",
+                      "message": "Object metadata not found",
+                      "userFriendlyMessage": "Object metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "307e6abf-8a7b-59ab-b6f9-1613b084f1fd",
+                    "name": "Creation Form"
+                  },
+                  "metadataName": "pageLayout",
+                  "type": "create"
+                }
+              ],
+              "pageLayoutWidget": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "PAGE_LAYOUT_TAB_NOT_FOUND",
+                      "message": "Page layout tab not found",
+                      "userFriendlyMessage": "Page layout tab not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "abcca0d3-b5ec-5de7-8167-b4ceaea85bde",
+                    "pageLayoutTabUniversalIdentifier": "7a0daab2-e66d-59e7-99e8-3426391f24da"
+                  },
+                  "metadataName": "pageLayoutWidget",
+                  "type": "create"
+                },
+                {
+                  "theSameErrorsFor": 4,
+                  "names": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "PAGE_LAYOUT_TAB_NOT_FOUND",
+                      "message": "Page layout tab not found",
+                      "userFriendlyMessage": "Page layout tab not found"
+                    },
+                    {
+                      "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+                      "message": "Fields widgets require a record page for the selected object.",
+                      "userFriendlyMessage": "Fields widgets require a record page for the selected object."
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "8fd88998-2077-5b1d-9f12-38186c8911e3",
+                    "pageLayoutTabUniversalIdentifier": "4d2381cc-0bc4-51b7-add0-28472402d728"
+                  },
+                  "metadataName": "pageLayoutWidget",
+                  "type": "create"
+                }
+              ],
+              "pageLayoutTab": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "PAGE_LAYOUT_NOT_FOUND",
+                      "message": "Page layout not found",
+                      "userFriendlyMessage": "Page layout not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "4d2381cc-0bc4-51b7-add0-28472402d728",
+                    "title": "Home"
+                  },
+                  "metadataName": "pageLayoutTab",
+                  "type": "create"
+                },
+                {
+                  "theSameErrorsFor": 5,
+                  "names": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                }
+              ],
+              "commandMenuItem": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_COMMAND_MENU_ITEM_INPUT",
+                      "message": "Navigation target object metadata not found",
+                      "userFriendlyMessage": "Navigation target object not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "b9ad85c8-7818-591f-88b8-46881839eaaf"
+                  },
+                  "metadataName": "commandMenuItem",
+                  "type": "create"
+                }
+              ],
+              "navigationMenuItem": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+                      "message": "Target object metadata not found",
+                      "userFriendlyMessage": "Target object not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "01a2ab2c-63f7-7200-92e6-f8439b3c3fb9",
+                    "name": null,
+                    "type": "OBJECT"
+                  },
+                  "metadataName": "navigationMenuItem",
+                  "type": "create"
+                }
+              ],
+              "searchFieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "FIELD_METADATA_NOT_FOUND",
+                      "message": "Field metadata not found",
+                      "userFriendlyMessage": "Field metadata not found"
+                    },
+                    {
+                      "code": "TS_VECTOR_FIELD_METADATA_NOT_FOUND",
+                      "message": "TS_VECTOR field metadata not found",
+                      "userFriendlyMessage": "Search vector field not found"
+                    },
+                    {
+                      "code": "OBJECT_METADATA_NOT_FOUND",
+                      "message": "Object metadata not found",
+                      "userFriendlyMessage": "Object metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "07b4a171-f471-5724-8547-3cf54dda1f05",
+                    "objectMetadataUniversalIdentifier": "1c7ed645-4c7a-4e4f-98fd-5f291d7e6dcc"
+                  },
+                  "metadataName": "searchFieldMetadata",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 60,
+              "fieldMetadata": 19,
+              "objectMetadata": 1,
+              "view": 3,
+              "viewField": 14,
+              "index": 6,
+              "pageLayout": 2,
+              "pageLayoutWidget": 6,
+              "pageLayoutTab": 6,
+              "commandMenuItem": 1,
+              "navigationMenuItem": 1,
+              "searchFieldMetadata": 1
+            },
+            "userFriendlyMessage": "Many validation errors",
+            "message": "Validation failed for 19 fieldMetadata, 1 objectMetadata, 3 views, 14 viewFields, 6 indices, 2 pageLayouts, 6 pageLayoutWidgets, 6 pageLayoutTabs, 1 commandMenuItem, 1 navigationMenuItem, 1 searchFieldMetadata"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

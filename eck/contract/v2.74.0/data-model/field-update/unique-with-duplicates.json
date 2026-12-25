@@ -1,0 +1,95 @@
+{
+  "case": "unique-with-duplicates",
+  "caller": "admin (Admin)",
+  "title": "unique while records hold one value twice",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "index",
+      "objectMetadata"
+    ],
+    "events": [],
+    "lastEventHashIsTheHash": {}
+  },
+  "names": {
+    "01a2abb0-49fc-7718-996f-c0388bfad74c": "eckDmParcel.notice"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 6957,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb0-49fc-7718-996f-c0388bfad74c",
+      "updatePayload": {
+        "isUnique": true
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'create' for 'index' (universalIdentifier: db954234-e818-50d8-bb79-5484c813faa2) failed: [workspaceSchema] could not create unique index \"IDX_UNIQUE_be5b2d33fe415f9012ba9f0fb72\" (pg code: 23505, detail: Key (notice)=(same) is duplicated.)",
+          "extensions": {
+            "code": "APPLICATION_INSTALLATION_FAILED",
+            "action": {
+              "type": "create",
+              "metadataName": "index",
+              "flatEntities": [
+                {
+                  "createdAt": "2026-12-25T05:35:55.266Z",
+                  "universalFlatIndexFieldMetadatas": [
+                    {
+                      "createdAt": "2026-12-25T05:35:55.266Z",
+                      "fieldMetadataUniversalIdentifier": "2498f592-caee-4da1-b560-cbaab18ba234",
+                      "order": 0,
+                      "subFieldName": null,
+                      "updatedAt": "2026-12-25T05:35:55.266Z",
+                      "indexMetadataUniversalIdentifier": "db954234-e818-50d8-bb79-5484c813faa2"
+                    }
+                  ],
+                  "indexType": "BTREE",
+                  "indexWhereClause": "\"deletedAt\" IS NULL",
+                  "isUnique": true,
+                  "isSystemSideEffect": true,
+                  "objectMetadataUniversalIdentifier": "54c791a0-6c29-4064-8cdb-ed87f868ec42",
+                  "updatedAt": "2026-12-25T05:35:55.266Z",
+                  "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                  "name": "IDX_UNIQUE_be5b2d33fe415f9012ba9f0fb72",
+                  "universalIdentifier": "db954234-e818-50d8-bb79-5484c813faa2"
+                }
+              ],
+              "createdEntityIdByUniversalIdentifier": {
+                "db954234-e818-50d8-bb79-5484c813faa2": "01a2abb2-df26-76d9-a823-8c3aa82b6c89"
+              }
+            },
+            "errors": {
+              "metadata": {
+                "message": "current transaction is aborted, commands ignored until end of transaction block",
+                "code": "25P02"
+              },
+              "workspaceSchema": {
+                "message": "could not create unique index \"IDX_UNIQUE_be5b2d33fe415f9012ba9f0fb72\"",
+                "code": "23505"
+              }
+            },
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

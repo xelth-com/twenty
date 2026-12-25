@@ -1,0 +1,52 @@
+{
+  "case": "refused-field-missing",
+  "caller": "admin (Admin)",
+  "title": "of a field that does not exist",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abdb-e8d1-7368-a618-b751b8565cf4": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 45,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneIndexMetadataItem",
+    "document": "documents.json: CreateOneIndexMetadataItem",
+    "variables": {
+      "input": {
+        "index": {
+          "objectMetadataId": "01a2abdb-e8d1-7368-a618-b751b8565cf4",
+          "fields": [
+            {
+              "fieldMetadataId": "00000000-0000-4000-8000-000000000001"
+            }
+          ],
+          "indexType": "BTREE"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Field 00000000-0000-4000-8000-000000000001 not found on object 01a2abdb-e8d1-7368-a618-b751b8565cf4",
+          "extensions": {
+            "subCode": "INDEX_FIELD_NOT_FOUND_ON_OBJECT",
+            "userFriendlyMessage": "One of the selected fields does not belong to this object.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

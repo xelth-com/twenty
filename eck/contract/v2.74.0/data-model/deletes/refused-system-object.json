@@ -1,0 +1,272 @@
+{
+  "case": "refused-system-object",
+  "caller": "admin (Admin)",
+  "title": "a system object",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "7a7316ea-474c-4999-a61d-18388ad8df01": "attachment"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 468,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneObjectMetadataItem",
+    "document": "documents.json: DeleteOneObjectMetadataItem",
+    "variables": {
+      "idToDelete": "7a7316ea-474c-4999-a61d-18388ad8df01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while deleting object",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "FIELD_MUTATION_NOT_ALLOWED",
+                      "message": "Cannot delete, please update the label identifier field first",
+                      "userFriendlyMessage": "Cannot delete, please update the label identifier field first"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "20202020-87a5-48f8-bbf7-ade388825a57",
+                    "name": "name",
+                    "objectMetadataUniversalIdentifier": "20202020-bd3d-4c60-8dca-571c71d4447a"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "delete"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "FIELD_MUTATION_NOT_ALLOWED",
+                      "message": "System fields cannot be deleted",
+                      "userFriendlyMessage": "System fields cannot be deleted"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "20202020-0d19-453d-8e8d-fbcda8ca3747",
+                    "name": "fullPath",
+                    "objectMetadataUniversalIdentifier": "20202020-bd3d-4c60-8dca-571c71d4447a"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "delete"
+                },
+                {
+                  "theSameErrorsFor": 9,
+                  "names": [
+                    "fileCategory",
+                    "id",
+                    "createdAt",
+                    "updatedAt",
+                    "deletedAt",
+                    "createdBy",
+                    "updatedBy",
+                    "position",
+                    "searchVector"
+                  ]
+                }
+              ],
+              "fieldMetadataOption": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_METADATA_OPTION_INPUT",
+                      "message": "Option \"Archive\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "userFriendlyMessage": "Option \"Archive\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "value": "ARCHIVE"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "20202020-11bb-4a52-b1f2-2159b07eec37"
+                  },
+                  "metadataName": "fieldMetadataOption",
+                  "type": "delete"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_METADATA_OPTION_INPUT",
+                      "message": "Option \"Audio\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "userFriendlyMessage": "Option \"Audio\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "value": "AUDIO"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "20202020-ac54-475d-ab0d-e250c28da774"
+                  },
+                  "metadataName": "fieldMetadataOption",
+                  "type": "delete"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_METADATA_OPTION_INPUT",
+                      "message": "Option \"Image\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "userFriendlyMessage": "Option \"Image\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "value": "IMAGE"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "20202020-66f7-41ba-81ad-f3371312247f"
+                  },
+                  "metadataName": "fieldMetadataOption",
+                  "type": "delete"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_METADATA_OPTION_INPUT",
+                      "message": "Option \"Presentation\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "userFriendlyMessage": "Option \"Presentation\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "value": "PRESENTATION"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "20202020-6113-4e3b-84e3-c617e9f25d0c"
+                  },
+                  "metadataName": "fieldMetadataOption",
+                  "type": "delete"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_METADATA_OPTION_INPUT",
+                      "message": "Option \"Spreadsheet\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "userFriendlyMessage": "Option \"Spreadsheet\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "value": "SPREADSHEET"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "20202020-44c1-47c7-8e66-e63558d7233f"
+                  },
+                  "metadataName": "fieldMetadataOption",
+                  "type": "delete"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_METADATA_OPTION_INPUT",
+                      "message": "Option \"Text Document\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "userFriendlyMessage": "Option \"Text Document\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "value": "TEXT_DOCUMENT"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "20202020-cf07-4843-877e-3804cde801d1"
+                  },
+                  "metadataName": "fieldMetadataOption",
+                  "type": "delete"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_METADATA_OPTION_INPUT",
+                      "message": "Option \"Video\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "userFriendlyMessage": "Option \"Video\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "value": "VIDEO"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "20202020-443b-4159-a434-5fd9fc327639"
+                  },
+                  "metadataName": "fieldMetadataOption",
+                  "type": "delete"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_METADATA_OPTION_INPUT",
+                      "message": "Option \"Other\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "userFriendlyMessage": "Option \"Other\" comes with the field and cannot be removed. Deactivate it instead.",
+                      "value": "OTHER"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "20202020-bbca-4802-9146-fd1503e94e58"
+                  },
+                  "metadataName": "fieldMetadataOption",
+                  "type": "delete"
+                }
+              ],
+              "objectMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_OBJECT_INPUT",
+                      "message": "System objects cannot be deleted",
+                      "userFriendlyMessage": "System objects cannot be deleted"
+                    },
+                    {
+                      "code": "INVALID_OBJECT_INPUT",
+                      "message": "Standard objects cannot be deleted",
+                      "userFriendlyMessage": "Standard objects cannot be deleted"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "20202020-bd3d-4c60-8dca-571c71d4447a",
+                    "namePlural": "attachments",
+                    "nameSingular": "attachment"
+                  },
+                  "metadataName": "objectMetadata",
+                  "type": "delete"
+                }
+              ],
+              "view": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Cannot delete the only view for this object",
+                      "userFriendlyMessage": "Cannot delete the only view for this object"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "c002db33-a973-5565-bf4c-092881c25fa6"
+                  },
+                  "metadataName": "view",
+                  "type": "delete"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 21,
+              "fieldMetadata": 11,
+              "fieldMetadataOption": 8,
+              "objectMetadata": 1,
+              "view": 1
+            },
+            "userFriendlyMessage": "Many validation errors",
+            "message": "Validation failed for 11 fieldMetadata, 8 fieldMetadataOptions, 1 objectMetadata, 1 view"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

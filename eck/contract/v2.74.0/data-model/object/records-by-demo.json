@@ -1,0 +1,41 @@
+{
+  "case": "records-by-demo",
+  "caller": "demo (Object-restricted)",
+  "title": "its records for this caller",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query P { eckDmParcels(first: 10) { edges { node { id name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "id": "39106d7d-9fa9-40bf-aa23-97bb8d57db84",
+                "name": "First"
+              }
+            },
+            {
+              "node": {
+                "id": "4ac32de2-3774-4594-8249-8c99c454bdd0",
+                "name": "By admin"
+              }
+            },
+            {
+              "node": {
+                "id": "da7e9c19-3b5a-438a-b8b5-9e7532bbc6ef",
+                "name": "By member"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

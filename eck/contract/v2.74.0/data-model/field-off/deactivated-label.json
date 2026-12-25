@@ -1,0 +1,119 @@
+{
+  "case": "deactivated-label",
+  "caller": "admin (Admin)",
+  "title": "its label meanwhile",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.mass",
+        "id": "01a2abb8-baa7-70ff-900c-7d5b317a455d",
+        "changes": {
+          "name": {
+            "before": "weight",
+            "after": "mass"
+          },
+          "label": {
+            "before": "Weight",
+            "after": "Mass"
+          },
+          "updatedAt": {
+            "before": "2026-12-25T05:42:47.739Z",
+            "after": "2026-12-25T05:43:00.699Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abb8-baa7-70ff-900c-7d5b317a455d",
+        "updatedFields": [
+          "label",
+          "name"
+        ],
+        "diff": {
+          "label": {
+            "before": "Weight",
+            "after": "Mass"
+          },
+          "name": {
+            "before": "weight",
+            "after": "mass"
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2abb8-baa7-70ff-900c-7d5b317a455d": "eckDmParcel.mass",
+    "01a2abb8-0fe7-751a-8a27-6f8cc7364d18": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 5079,
+    "lastEventAfterAnswerMs": 15,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb8-baa7-70ff-900c-7d5b317a455d",
+      "updatePayload": {
+        "label": "Mass",
+        "name": "mass"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abb8-baa7-70ff-900c-7d5b317a455d",
+          "type": "NUMBER",
+          "name": "mass",
+          "label": "Mass",
+          "description": "",
+          "icon": "IconNumbers",
+          "isActive": false,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:42:19.776Z",
+          "updatedAt": "2026-12-25T05:43:00.699Z",
+          "settings": {
+            "type": "number",
+            "decimals": 0
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abb8-0fe7-751a-8a27-6f8cc7364d18",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

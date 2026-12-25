@@ -1,0 +1,81 @@
+{
+  "case": "unique-text-default",
+  "caller": "admin (Admin)",
+  "title": "a unique text with a default, on an object with several records",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab32-eff4-718c-b19e-7709fc00a0ba": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 653,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconAbc",
+          "label": "Code with default",
+          "name": "codeWithDefault",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab32-eff4-718c-b19e-7709fc00a0ba",
+          "type": "TEXT",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "isUnique": true,
+          "defaultValue": "'same'"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating fields",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "index": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INDEX_FIELD_INVALID_DEFAULT_VALUE",
+                      "message": "Unique index cannot be created for field codeWithDefault of type TEXT",
+                      "userFriendlyMessage": "TEXT fields cannot have a default value."
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "0dfdf38f-cbbb-5941-a7a5-37ce5a6dd87a",
+                    "name": "IDX_UNIQUE_ef008575ac8d51a0bac783508bf"
+                  },
+                  "metadataName": "index",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "index": 1
+            },
+            "userFriendlyMessage": "TEXT fields cannot have a default value.",
+            "message": "Validation failed for 1 index"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

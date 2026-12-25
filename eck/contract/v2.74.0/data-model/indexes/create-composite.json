@@ -1,0 +1,53 @@
+{
+  "case": "create-composite",
+  "caller": "admin (Admin)",
+  "title": "of a composite field without a part",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abdb-e8d1-7368-a618-b751b8565cf4": "eckDmParcel",
+    "01a2abdc-acd7-70d0-9dc3-572d60f7ec81": "eckDmParcel.mail"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 15,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneIndexMetadataItem",
+    "document": "documents.json: CreateOneIndexMetadataItem",
+    "variables": {
+      "input": {
+        "index": {
+          "objectMetadataId": "01a2abdb-e8d1-7368-a618-b751b8565cf4",
+          "fields": [
+            {
+              "fieldMetadataId": "01a2abdc-acd7-70d0-9dc3-572d60f7ec81"
+            }
+          ],
+          "indexType": "BTREE"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Composite field mail requires a sub-field selection",
+          "extensions": {
+            "subCode": "INDEX_NOT_SUPPORTED_FOR_COMPOSITE_FIELD",
+            "userFriendlyMessage": "Pick a specific sub-field of \"Mail\" — composite fields can't be indexed as a whole.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "case": "option-off",
+  "caller": "admin (Admin)",
+  "title": "an option switched off",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.stage",
+        "id": "01a2abb5-0a63-714f-ba18-93900173e795",
+        "changes": {
+          "updatedAt": {
+            "before": "2026-12-25T05:40:08.656Z",
+            "after": "2026-12-25T05:40:16.951Z"
+          },
+          "options": {
+            "before": [
+              {
+                "id": "e5688bb0-267f-44bb-948d-eeb7d3f54cbb",
+                "value": "FIRST_STAGE",
+                "label": "First stage",
+                "position": 0,
+                "color": "green"
+              },
+              {
+                "id": "5b5ce70b-d615-4ca0-af38-1c975a56cfd4",
+                "value": "OPTION_3",
+                "label": "Option 3",
+                "position": 1,
+                "color": "sky"
+              }
+            ],
+            "after": [
+              {
+                "id": "e5688bb0-267f-44bb-948d-eeb7d3f54cbb",
+                "value": "FIRST_STAGE",
+                "label": "First stage",
+                "position": 0,
+                "color": "green"
+              },
+              {
+                "id": "5b5ce70b-d615-4ca0-af38-1c975a56cfd4",
+                "value": "OPTION_3",
+                "label": "Option 3",
+                "position": 1,
+                "color": "sky",
+                "isActive": false
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abb5-0a63-714f-ba18-93900173e795",
+        "updatedFields": [
+          "options"
+        ],
+        "diff": {
+          "options": {
+            "before": [
+              {
+                "id": "e5688bb0-267f-44bb-948d-eeb7d3f54cbb",
+                "color": "green",
+                "label": "First stage",
+                "value": "FIRST_STAGE",
+                "position": 0
+              },
+              {
+                "id": "5b5ce70b-d615-4ca0-af38-1c975a56cfd4",
+                "color": "sky",
+                "label": "Option 3",
+                "value": "OPTION_3",
+                "position": 1
+              }
+            ],
+            "after": [
+              {
+                "color": "green",
+                "id": "e5688bb0-267f-44bb-948d-eeb7d3f54cbb",
+                "label": "First stage",
+                "position": 0,
+                "value": "FIRST_STAGE"
+              },
+              {
+                "color": "sky",
+                "id": "5b5ce70b-d615-4ca0-af38-1c975a56cfd4",
+                "isActive": false,
+                "label": "Option 3",
+                "position": 1,
+                "value": "OPTION_3"
+              }
+            ]
+          }
+        },
+        "before": 29,
+        "after": 29
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadataOption",
+        "recordId": "01a2abb5-0a63-714f-ba18-a112525b083c",
+        "updatedFields": [
+          "isActive"
+        ],
+        "diff": {
+          "isActive": {
+            "before": true,
+            "after": false
+          }
+        },
+        "before": 14,
+        "after": 14
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "fieldMetadataOption": true
+    }
+  },
+  "names": {
+    "01a2abb5-0a63-714f-ba18-93900173e795": "eckDmParcel.stage",
+    "01a2abb4-6fee-712c-be32-4c391d12d4e6": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 2135,
+    "lastEventAfterAnswerMs": 3,
+    "frames": [
+      "fieldMetadata: UPDATED",
+      "fieldMetadataOption: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb5-0a63-714f-ba18-93900173e795",
+      "updatePayload": {
+        "options": [
+          {
+            "id": "e5688bb0-267f-44bb-948d-eeb7d3f54cbb",
+            "value": "FIRST_STAGE",
+            "label": "First stage",
+            "position": 0,
+            "color": "green"
+          },
+          {
+            "id": "5b5ce70b-d615-4ca0-af38-1c975a56cfd4",
+            "value": "OPTION_3",
+            "label": "Option 3",
+            "position": 1,
+            "color": "sky",
+            "isActive": false
+          }
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abb5-0a63-714f-ba18-93900173e795",
+          "type": "SELECT",
+          "name": "stage",
+          "label": "Stage",
+          "description": "",
+          "icon": "IconTag",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:38:17.826Z",
+          "updatedAt": "2026-12-25T05:40:16.951Z",
+          "settings": null,
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abb4-6fee-712c-be32-4c391d12d4e6",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

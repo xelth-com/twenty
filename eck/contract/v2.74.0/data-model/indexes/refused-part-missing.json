@@ -1,0 +1,54 @@
+{
+  "case": "refused-part-missing",
+  "caller": "admin (Admin)",
+  "title": "of a part that does not exist",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abdb-e8d1-7368-a618-b751b8565cf4": "eckDmParcel",
+    "01a2abdc-f317-70bc-aa34-0b10171226f5": "eckDmParcel.place"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 45,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneIndexMetadataItem",
+    "document": "documents.json: CreateOneIndexMetadataItem",
+    "variables": {
+      "input": {
+        "index": {
+          "objectMetadataId": "01a2abdb-e8d1-7368-a618-b751b8565cf4",
+          "fields": [
+            {
+              "fieldMetadataId": "01a2abdc-f317-70bc-aa34-0b10171226f5",
+              "subFieldName": "nothing"
+            }
+          ],
+          "indexType": "BTREE"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Unknown sub-field nothing on composite field place",
+          "extensions": {
+            "subCode": "INDEX_NOT_SUPPORTED_FOR_COMPOSITE_FIELD",
+            "userFriendlyMessage": "\"nothing\" is not a valid sub-field of \"Place\".",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

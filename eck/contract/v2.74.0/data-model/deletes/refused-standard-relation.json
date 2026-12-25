@@ -1,0 +1,42 @@
+{
+  "case": "refused-standard-relation",
+  "caller": "admin (Admin)",
+  "title": "a relation every object gets",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abe2-cc69-713e-bf88-7c19bb86251f": "eckDmParcel.taskTargets"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 27,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneFieldMetadataItem",
+    "document": "documents.json: DeleteOneFieldMetadataItem",
+    "variables": {
+      "idToDelete": "01a2abe2-cc69-713e-bf88-7c19bb86251f"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Cannot delete system-managed field \"taskTargets\"",
+          "extensions": {
+            "subCode": "FIELD_MUTATION_NOT_ALLOWED",
+            "userFriendlyMessage": "This field cannot be modified.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

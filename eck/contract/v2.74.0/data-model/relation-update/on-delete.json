@@ -1,0 +1,130 @@
+{
+  "case": "on-delete",
+  "caller": "admin (Admin)",
+  "title": "another action on delete",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.haulier",
+        "id": "01a2ab68-edf5-70f9-ba10-11230ff447b6",
+        "changes": {
+          "updatedAt": {
+            "before": "2026-12-25T04:15:28.805Z",
+            "after": "2026-12-25T04:15:50.052Z"
+          },
+          "settings": {
+            "before": {
+              "onDelete": "SET_NULL",
+              "relationType": "MANY_TO_ONE",
+              "joinColumnName": "carrierId"
+            },
+            "after": {
+              "onDelete": "CASCADE",
+              "relationType": "MANY_TO_ONE",
+              "joinColumnName": "carrierId"
+            }
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2ab68-edf5-70f9-ba10-11230ff447b6",
+        "updatedFields": [
+          "settings"
+        ],
+        "diff": {
+          "settings": {
+            "before": {
+              "onDelete": "SET_NULL",
+              "relationType": "MANY_TO_ONE",
+              "joinColumnName": "carrierId"
+            },
+            "after": {
+              "joinColumnName": "carrierId",
+              "onDelete": "CASCADE",
+              "relationType": "MANY_TO_ONE"
+            }
+          }
+        },
+        "before": 29,
+        "after": 30
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2ab68-edf5-70f9-ba10-11230ff447b6": "eckDmParcel.haulier",
+    "01a2ab67-c248-718e-bad1-c6d9c5cc3996": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 5941,
+    "lastEventAfterAnswerMs": 246,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2ab68-edf5-70f9-ba10-11230ff447b6",
+      "updatePayload": {
+        "settings": {
+          "relationType": "MANY_TO_ONE",
+          "onDelete": "CASCADE",
+          "joinColumnName": "carrierId"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2ab68-edf5-70f9-ba10-11230ff447b6",
+          "type": "RELATION",
+          "name": "haulier",
+          "label": "Haulier",
+          "description": "EckDmParcels tied to the Eck Dm Carrier",
+          "icon": "IconUsers",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T04:15:08.136Z",
+          "updatedAt": "2026-12-25T04:15:50.052Z",
+          "settings": {
+            "onDelete": "CASCADE",
+            "relationType": "MANY_TO_ONE",
+            "joinColumnName": "carrierId"
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2ab67-c248-718e-bad1-c6d9c5cc3996",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

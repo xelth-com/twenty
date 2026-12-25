@@ -1,0 +1,123 @@
+{
+  "case": "needed-text-without-default",
+  "caller": "admin (Admin)",
+  "title": "a text of the same kind",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption",
+      "fieldPermission",
+      "objectMetadata",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "rowLevelPermissionPredicate",
+      "searchFieldMetadata",
+      "view",
+      "viewField",
+      "viewFieldGroup",
+      "viewFilter",
+      "viewSort"
+    ],
+    "events": [],
+    "lastEventHashIsTheHash": {}
+  },
+  "names": {
+    "01a2ab32-eff4-718c-b19e-7709fc00a0ba": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 15496,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconAbc",
+          "label": "Bare text",
+          "name": "bareText",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab32-eff4-718c-b19e-7709fc00a0ba",
+          "type": "TEXT",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "isUnique": false,
+          "isNullable": false
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'create' for 'fieldMetadata' (universalIdentifier: 2f87eecb-31df-4c26-9948-192d48f7bead) failed: [workspaceSchema] column \"bareText\" of relation \"_eckDmParcel\" contains null values (pg code: 23502)",
+          "extensions": {
+            "code": "APPLICATION_INSTALLATION_FAILED",
+            "action": {
+              "type": "create",
+              "metadataName": "fieldMetadata",
+              "flatEntities": [
+                {
+                  "description": null,
+                  "icon": "IconAbc",
+                  "isActive": true,
+                  "isLabelSyncedWithName": true,
+                  "isNullable": false,
+                  "isSystem": false,
+                  "isSystemSideEffect": false,
+                  "isUnique": false,
+                  "isSearchable": false,
+                  "isAuditLogged": true,
+                  "label": "Bare text",
+                  "name": "bareText",
+                  "overrides": null,
+                  "type": "TEXT",
+                  "universalIdentifier": "2f87eecb-31df-4c26-9948-192d48f7bead",
+                  "options": null,
+                  "defaultValue": null,
+                  "createdAt": "2026-12-25T03:22:57.671Z",
+                  "updatedAt": "2026-12-25T03:22:57.671Z",
+                  "isUIEditable": true,
+                  "disabledFieldPermissionActions": null,
+                  "morphId": null,
+                  "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                  "objectMetadataUniversalIdentifier": "782fc47c-eac9-4aba-a7c6-3d816a369610",
+                  "relationTargetObjectMetadataUniversalIdentifier": null,
+                  "relationTargetFieldMetadataUniversalIdentifier": null,
+                  "universalSettings": {
+                    "displayedMaxRows": 0
+                  },
+                  "formula": null
+                }
+              ],
+              "createdEntityIdByUniversalIdentifier": {
+                "2f87eecb-31df-4c26-9948-192d48f7bead": "01a2ab39-2f3f-74e9-9242-531fac5faddb"
+              }
+            },
+            "errors": {
+              "workspaceSchema": {
+                "message": "column \"bareText\" of relation \"_eckDmParcel\" contains null values",
+                "code": "23502"
+              }
+            },
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

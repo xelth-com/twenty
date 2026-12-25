@@ -1,0 +1,29 @@
+{
+  "case": "unique-second",
+  "caller": "admin (Admin)",
+  "title": "the same value again",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "mutation C { createEckDmParcel(data: { name: \"Unique 2\", code: \"A\" }) { code } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createEckDmParcel": null
+      },
+      "errors": [
+        {
+          "message": "A duplicate entry was detected: unique constraint _eckDmParcel.IDX_UNIQUE_198ec162a418a579f4be04d612d was violated",
+          "extensions": {
+            "userFriendlyMessage": "This record already exists. Please check your data and try again.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ]
+    }
+  }
+}

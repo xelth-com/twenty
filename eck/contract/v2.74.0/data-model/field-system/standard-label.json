@@ -1,0 +1,116 @@
+{
+  "case": "standard-label",
+  "caller": "admin (Admin)",
+  "title": "label and icon of a standard field",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "company.employees",
+        "id": "e1171791-2207-4595-b496-4a4bb19dd8d9",
+        "changes": {
+          "label": {
+            "before": "Employees",
+            "after": "Income"
+          },
+          "icon": {
+            "before": "IconUsers",
+            "after": "IconTruck"
+          },
+          "updatedAt": {
+            "before": "2026-12-25T05:58:40.782Z",
+            "after": "2026-12-25T06:10:53.814Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "e1171791-2207-4595-b496-4a4bb19dd8d9",
+        "updatedFields": [
+          "icon",
+          "label"
+        ],
+        "diff": {
+          "icon": {
+            "before": "IconUsers",
+            "after": "IconTruck"
+          },
+          "label": {
+            "before": "Employees",
+            "after": "Income"
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "e1171791-2207-4595-b496-4a4bb19dd8d9": "company.employees",
+    "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f": "company"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 1937,
+    "lastEventAfterAnswerMs": 12,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "e1171791-2207-4595-b496-4a4bb19dd8d9",
+      "updatePayload": {
+        "label": "Income",
+        "icon": "IconTruck"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "e1171791-2207-4595-b496-4a4bb19dd8d9",
+          "type": "NUMBER",
+          "name": "employees",
+          "label": "Income",
+          "description": "Number of employees in the company",
+          "icon": "IconTruck",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-11-18T17:06:06.695Z",
+          "updatedAt": "2026-12-25T06:10:53.814Z",
+          "settings": null,
+          "formula": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

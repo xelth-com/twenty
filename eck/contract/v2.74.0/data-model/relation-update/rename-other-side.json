@@ -1,0 +1,154 @@
+{
+  "case": "rename-other-side",
+  "caller": "admin (Admin)",
+  "title": "the other side renamed",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmCarrier.loads",
+        "id": "01a2ab68-edf5-70f9-ba10-17c8e10a3e53",
+        "changes": {
+          "name": {
+            "before": "parcelsCarried",
+            "after": "loads"
+          },
+          "label": {
+            "before": "Parcels carried",
+            "after": "Loads"
+          },
+          "updatedAt": {
+            "before": "2026-12-25T04:15:08.137Z",
+            "after": "2026-12-25T04:15:39.939Z"
+          },
+          "relation": {
+            "before": {
+              "type": "ONE_TO_MANY",
+              "source": "eckDmCarrier.parcelsCarried",
+              "target": "eckDmParcel.haulier",
+              "targetFieldId": "01a2ab68-edf5-70f9-ba10-11230ff447b6"
+            },
+            "after": {
+              "type": "ONE_TO_MANY",
+              "source": "eckDmCarrier.loads",
+              "target": "eckDmParcel.haulier",
+              "targetFieldId": "01a2ab68-edf5-70f9-ba10-11230ff447b6"
+            }
+          }
+        }
+      },
+      {
+        "kind": "field",
+        "name": "eckDmParcel.haulier",
+        "id": "01a2ab68-edf5-70f9-ba10-11230ff447b6",
+        "changes": {
+          "relation": {
+            "before": {
+              "type": "MANY_TO_ONE",
+              "source": "eckDmParcel.haulier",
+              "target": "eckDmCarrier.parcelsCarried",
+              "targetFieldId": "01a2ab68-edf5-70f9-ba10-17c8e10a3e53"
+            },
+            "after": {
+              "type": "MANY_TO_ONE",
+              "source": "eckDmParcel.haulier",
+              "target": "eckDmCarrier.loads",
+              "targetFieldId": "01a2ab68-edf5-70f9-ba10-17c8e10a3e53"
+            }
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2ab68-edf5-70f9-ba10-17c8e10a3e53",
+        "updatedFields": [
+          "label",
+          "name"
+        ],
+        "diff": {
+          "label": {
+            "before": "Parcels carried",
+            "after": "Loads"
+          },
+          "name": {
+            "before": "parcelsCarried",
+            "after": "loads"
+          }
+        },
+        "before": 29,
+        "after": 30
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2ab68-edf5-70f9-ba10-17c8e10a3e53": "eckDmCarrier.loads",
+    "01a2ab68-48bb-72ab-ac28-b198f0704d8d": "eckDmCarrier",
+    "01a2ab68-edf5-70f9-ba10-11230ff447b6": "eckDmParcel.haulier"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 5874,
+    "lastEventAfterAnswerMs": 45,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2ab68-edf5-70f9-ba10-17c8e10a3e53",
+      "updatePayload": {
+        "label": "Loads",
+        "name": "loads"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2ab68-edf5-70f9-ba10-17c8e10a3e53",
+          "type": "RELATION",
+          "name": "loads",
+          "label": "Loads",
+          "description": "EckDmCarriers Eck Dm Parcel",
+          "icon": "IconListNumbers",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T04:15:08.137Z",
+          "updatedAt": "2026-12-25T04:15:39.939Z",
+          "settings": {
+            "relationType": "ONE_TO_MANY"
+          },
+          "formula": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2ab68-48bb-72ab-ac28-b198f0704d8d",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

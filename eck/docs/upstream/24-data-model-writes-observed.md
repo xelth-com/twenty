@@ -44,11 +44,11 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
    The label identifier is `name`; without a name field it is `id` (`object-ways/create-without-name`).
 8. **Five branches on other objects**: `attachment`, `noteTarget`, `taskTarget`, `timelineActivity` and `inboxThreadTarget` each get `target<Object>` with the join column `target<Object>Id` and `onDelete: SET_NULL` (`record-values/branch`; the branches of standard objects have `CASCADE`). The `fields` root lists them
    (`object/fields-of-attachment`); `fieldsList` does not, it shows one more entry under the head's `morphRelations`. The heads' events are `UPDATED fieldMetadata` with an empty `updatedFields`.
-9. **Six indexes** (one per branch, `BTREE`; `searchVector`, `GIN`), one search field (`name`), all `isSystemSideEffect`.
+9. **Six indexes** (one per branch, `BTREE`; `searchVector`, `GIN`), one search field (`name`), all `isSystemSideEffect` (`object/create`).
 10. **Three views**: "All <plural>" with key `INDEX`, position 0; a second "All <plural>", key null, position 1, **not** a side effect; "<Singular> Record Page Fields" of type `FIELDS_WIDGET`. The table views show `name`, `createdAt`,
     `createdBy`, `updatedAt`, `updatedBy` in this order, the third all but `name`; every size is 180 (`object/create`). The view name is answered from the plural label at the time of the read (rule 30).
-11. **Two page layouts**: "Creation Form" (`RECORD_FORM`), one tab "Fields" with one `FORM_FIELD` widget; "Default <Singular> Layout" (`RECORD_PAGE`) with the tabs Home, Timeline, Tasks, Notes, Files at positions 10 to 50, one widget each.
-12. **A navigation menu item** of type `OBJECT` for the whole workspace, inside the workspace folder, after the last item; **a command menu item** `NAVIGATION` whose label is the plural and whose condition is `targetObjectReadPermissions.<nameSingular>`.
+11. **Two page layouts**: "Creation Form" (`RECORD_FORM`), one tab "Fields" with one `FORM_FIELD` widget; "Default <Singular> Layout" (`RECORD_PAGE`) with the tabs Home, Timeline, Tasks, Notes, Files at positions 10 to 50, one widget each (`object/create`).
+12. **A navigation menu item** of type `OBJECT` for the whole workspace, inside the workspace folder, after the last item; **a command menu item** `NAVIGATION` whose label is the plural and whose condition is `targetObjectReadPermissions.<nameSingular>` (`object/create`).
 13. **Permissions**: no row is written. Each role reads its defaults: member and admin may do everything, the guest and the impersonate-only user read but neither create nor change (`object/permissions-of-*`, `object/record-create-by-guest`).
     `searchVector` is in everybody's `uneditableFields`. Every caller, the key included, sees the object with all its fields in `objects` (`object/seen-by-*`).
 14. **The record API knows the object as soon as the mutation has answered**: the same query that was refused before answers an empty list right after (`object/query-before`, `object/query-after`, types in `object/types-after`), REST and search too
@@ -137,14 +137,14 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
     | option colour | `Option "Option 1" color "invisible" is not supported. Supported colors: red, ruby, ...` (24 names) |
     | files: number of values | "maxNumberOfValues must be defined in settings and be a number greater than 0 and less than or equal to 60" |
 
-    Several faults are answered together (`refused-several-faults`). **Not** checked and stored as sent: `settings` of a number (`{type: "nothing", decimals: "two"}`), two options with one label, an option without an id (the server makes one) (`field-refusals/accepted-*`).
+    Several faults are answered together (`field-refusals/refused-several-faults`). **Not** checked and stored as sent: `settings` of a number (`{type: "nothing", decimals: "two"}`), two options with one label, an option without an id (the server makes one) (`field-refusals/accepted-*`).
 
 ## 5. A new relation
 
 26. **One mutation makes both sides.** Many-to-one: the field, its inverse on the target, an index on the join column, one form widget (on the side that has the column), two view fields on **each** object (`relations/create-many-to-one`). One-to-many is the mirror image, the column on the target
     (`create-one-to-many`). Stored settings: `{relationType, onDelete: "SET_NULL", joinColumnName: "<name>Id"}` on the many side, `{relationType}` on the other. The inverse is named from its label and `isLabelSyncedWithName` false. Descriptions are made by the server ("EckDmParcels tied to the Eck Dm Carrier" on the many side, "EckDmCarriers Eck Dm Parcel" on the other). `onDelete: CASCADE` is kept as sent (`create-cascade`).
-27. A standard object, a system object (workspace member, timeline activity) and the object itself may be the target (`create-to-company`, `create-to-workspace-member`, `create-to-timeline`, `create-to-itself`). Existing records hold null (`records-after`).
-28. **Morph relations**: one head and one branch per target; `fieldsList` shows only the head; per target one inverse, one index and one form widget. One target is enough (`create-morph-many-to-one`, `create-morph-one-to-many`, `create-morph-one-target`). A target is added with `morphRelationsUpdatePayload` (`relation-morph/morph-add-target`).
+27. A standard object, a system object (workspace member, timeline activity) and the object itself may be the target (`relations/create-to-company`, `create-to-workspace-member`, `create-to-timeline`, `create-to-itself`). Existing records hold null (`records-after`).
+28. **Morph relations**: one head and one branch per target; `fieldsList` shows only the head; per target one inverse, one index and one form widget. One target is enough (`relations/create-morph-many-to-one`, `create-morph-one-to-many`, `create-morph-one-target`). A target is added with `morphRelationsUpdatePayload` (`relation-morph/morph-add-target`).
 29. Refusals (`relation-refusals/refused-*`): "Relation creation payload is required"; "Object metadata relation target not found for relation creation payload"; "Relation creation payload is invalid: type must be one of the following values: MANY_TO_ONE, ONE_TO_MANY"; "... targetFieldIcon must be a string";
     "Name is too short" for an empty target label; the words of a taken name on either side; "Morph relation creation payloads are empty"; "... must have the same relation type"; "... must have only relation to the same object metadata" (one target twice); "Source object cannot be the target object" (a morph to itself).
     A **default** sent with a new relation is dropped without a word; `isUnique` is **accepted** on create and gives a unique index (`accepted-default`, `accepted-unique`), though it is refused on an existing relation (rule 43).
@@ -156,7 +156,7 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 31. **A new API name** keeps the object's id, its fields, views and records, and drops and makes again all six indexes with new ids and names, changes the condition of the command menu item, and sends `UPDATED fieldMetadata` with empty `updatedFields` for the relation fields and heads (`object-update/labels-synced`, `names-unsynced`). The records are
     served under the new name (`renamed-records`, `renamed-types`), the old root field is refused (`renamed-old-name`). **The branches on the five other objects are renamed too**, name and join column (`targetEckDmParcelId` becomes `targetEckDmPacketId`): an attachment keeps its record under the new key and answers null under the old one, and no event names the branch
     (`record-values/object-renamed-branch`, `object-renamed-branch-record`, `object-renamed-old-key`).
-32. While names follow labels, labels alone are refused "Names are not synced with labels" (`labels-only`), as is switching the link on when they do not match (`sync-on-wrong`); the frontend sends both. An empty change, a value that is already there, and a `shortcut` write nothing, send nothing and answer the object (`nothing`, `icon`, `shortcut`).
+32. While names follow labels, labels alone are refused "Names are not synced with labels" (`object-update/labels-only`), as is switching the link on when they do not match (`sync-on-wrong`); the frontend sends both. An empty change, a value that is already there, and a `shortcut` write nothing, send nothing and answer the object (`nothing`, `icon`, `shortcut`).
     A translation goes to `overrides` and does not show in the answer in English (`translations`).
 33. `isSearchable: false` keeps the object out of a search of everything, **but a search that names the object still finds its records** (`object-update/not-searchable-search-all`, `not-searchable-search`).
 34. **The label identifier** may be a text, a full name or the id; anything else is refused "labelIdentifierFieldMetadataUniversalIdentifier validation failed: field type not compatible", a field that is not there `INTERNAL_SERVER_ERROR` / `ENTITY_NOT_FOUND`; null is ignored without a word (`object-identifiers/label-identifier-*`). The change is more than one key
@@ -169,8 +169,8 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 ## 7. A changed field
 
 37. **Rename**: one event, values stay, the old name answers null (`field-update/label-synced`, `renamed-values`, `renamed-old-name`); the label alone is refused "Name is not synced with label." (`FIELD_MUTATION_NOT_ALLOWED`, with a full stop here) while linked (`label-only`). Indexes over the field are made again with new ids (`indexes/field-renamed`).
-38. `isSearchable` on or off makes or removes a search field and sends two `UPDATED fieldMetadata`, the second for `searchVector` with empty `updatedFields` (`searchable`, `searchable-off`). Icon, description, settings, default: one event, one hash. **A new default changes no record** (`default-text`, `default-text-records`, `default-currency`). `isNullable` and `objectMetadataId` are **ignored without a word** (`nullable-off`, `object`); `type` is HTTP 400.
-39. **Unique**: on makes the index of rule 23, off removes it (`unique`, `unique-off`). If records hold a value twice the migration fails: `could not create unique index "IDX_UNIQUE_..." (pg code: 23505, detail: Key (notice)=(same) is duplicated.)`; nothing changes, **but three hashes move** (`unique-with-duplicates`, `-records`). The same for a wrong default (`default-wrong`). So a moved hash does not prove a change.
+38. `isSearchable` on or off makes or removes a search field and sends two `UPDATED fieldMetadata`, the second for `searchVector` with empty `updatedFields` (`field-update/searchable`, `searchable-off`). Icon, description, settings, default: one event, one hash. **A new default changes no record** (`default-text`, `default-text-records`, `default-currency`). `isNullable` and `objectMetadataId` are **ignored without a word** (`nullable-off`, `object`); `type` is HTTP 400 (`type`).
+39. **Unique**: on makes the index of rule 23, off removes it (`field-update/unique`, `unique-off`). If records hold a value twice the migration fails: `could not create unique index "IDX_UNIQUE_..." (pg code: 23505, detail: Key (notice)=(same) is duplicated.)`; nothing changes, **but three hashes move** (`unique-with-duplicates`, `unique-with-duplicates-records`). The same for a wrong default (`default-wrong`). So a moved hash does not prove a change.
 40. **Options are matched by id** (`field-options/*`):
 
     | Change | Records | Events besides `UPDATED fieldMetadata[options]` |
@@ -188,7 +188,7 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 42. **System fields**: label and icon refused, `FORBIDDEN` / `FIELD_MUTATION_NOT_ALLOWED` `Cannot edit system-managed field "createdAt" properties: label`; yet `createdBy` and even `id` can be deactivated (`field-system/system-*`, `id-off`). **Fields of standard objects may be changed like any other, their API name included** (`standard-label`, `standard-name`: `company.employees` becomes `income`),
     unlike the names of the objects themselves (rule 36). The columns of the record API follow (`standard-name-records`).
 43. **Relations**: renaming either side is one event and changes the text of the other; on the many side the index is made again, and the key of the record API follows the **name** (`haulierId`, its value kept) while `settings.joinColumnName` keeps the old one (`relation-update/rename`, `rename-record`, `rename-other-side`). Deactivating or deleting one side does it to both
-    (`deactivate`, `delete-many-to-one`, `relation-deletes/delete-one-to-many`, `relation-morph/*`); records go on being served from both sides (`deactivated-records`, `deactivated-other-side`); activating brings back the form widget, not the columns (`activate`). `isUnique` on an existing one is refused
+    (`deactivate`, `delete-many-to-one`, `relation-deletes/delete-one-to-many`, `relation-morph/*`); records go on being served from both sides (`relation-update/deactivated-records`, `deactivated-other-side`); activating brings back the form widget, not the columns (`activate`). `isUnique` on an existing one is refused
     "Forbidden updated properties for relation field metadata: isUnique" (`unique`). `onDelete` can be changed (`on-delete`).
 44. **Settings of a relation are stored unchecked.** Another `joinColumnName` changes only the text, the relation goes on working (`relation-deletes/join-column`, `join-column-records`). Another `relationType` **breaks it**: the record API then answers `INTERNAL_SERVER_ERROR` "Data validation error." on this side and `Column "secondCarrierId" does not exist on "eckDmParcel"` on the other
     (`turn-round`, `turn-round-records`, `turn-round-other-records`); it can still be deleted (`delete-turned`). The settings screen sends neither.
@@ -203,7 +203,7 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
     | view filters | removed | removed |
     | view sorts | **stay** | removed |
     | a board that sums it | stays, the sum is taken away | **the whole board is removed** |
-    | a board grouped by it | removed with its groups | not seen (the board had gone with the number) |
+    | a board grouped by it | removed with its groups | removed with its groups (`uses-board/delete-select`) |
     | a calendar on it | removed | removed |
     | charts of a dashboard | stay as they are | **stay, and name a field that is gone** |
     | field permission of a role | stays | removed |
@@ -216,7 +216,8 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 
 ## 9. Deleting
 
-46. **A field**: its rows, its inverse, form widget, view fields, one-column indexes go in the same mutation (`deletes/field`, `field-composite`, `relation-update/delete-many-to-one`, `relation-deletes/*`, `indexes/field-deleted`); of an index over two fields one part goes and **the index stays** with the other. The values are gone for good: a new field of the same name starts empty (`deletes/field-again`,
+46. **A field**: its rows, its inverse, form widget, view fields, one-column indexes go in the same mutation (`deletes/field`, `field-composite`, `relation-update/delete-many-to-one`, `relation-deletes/*`, `index-parts/field-of-both`). **An index over two fields stays** with the part that is left; if nothing else moves the hash of `index`,
+    the list goes on showing the part of the deleted field until any index of the object changes (`index-parts/field-of-two`, `another`, `indexes/field-deleted`). The values are gone for good: a new field of the same name starts empty (`deletes/field-again`,
     `field-again-records`). An active field can be deleted, it need not be deactivated first; a deactivated one leaves one event (`field-off-deleted`).
 47. **A field of a standard object can be deleted** like one's own (`delete-standard-field/field`: `company.employees`), and is then gone. Refused: "Cannot delete, please update the label identifier field first"; `Cannot delete standard field "createdAt"`; `Cannot delete system-managed field "taskTargets"`; a field that is gone `NOT_FOUND` "Field to delete not found" (`deletes/refused-*`, `field-gone`).
 48. **An object** goes with everything of section 2, with every relation field that pointed at it and their widgets and columns on other objects (`relation-deletes/delete-target-object`), without a check for records (`deletes/object`: 47 events; an active object can be deleted, it need not be deactivated first). GraphQL refuses the root field, REST answers 400 `object 'eckDmParcels' not found. eg: companies` (`object-records`, `object-rest`).
@@ -227,7 +228,7 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 
 49. `createOneIndex` / `deleteOneIndex`: one event, hashes of `index`, `fieldMetadata`, `objectMetadata` (`indexes/create`, `delete`). A composite field needs a part ("Composite field mail requires a sub-field selection"), `GIN` a JSON, array or multi-select field ("GIN index does not support field remark of type TEXT"). The order of the fields counts: the same two turned round are another index
     (`create-two-turned`). The same index again: "Index with same name already exists" (`refused-again`).
-50. **At most ten custom indexes an object**: `CONFLICT` / `CUSTOM_INDEX_LIMIT_REACHED` "Custom index limit of 10 reached for object <id>" (`index-limit/limit-reached`). Those the server made cannot be deleted: `CANNOT_DELETE_SYSTEM_INDEX` (`delete-search`, `delete-unique`).
+50. **At most ten custom indexes an object**: `CONFLICT` / `CUSTOM_INDEX_LIMIT_REACHED` "Custom index limit of 10 reached for object <id>" (`index-limit/limit-reached`). Those the server made cannot be deleted: `CANNOT_DELETE_SYSTEM_INDEX` (`indexes/delete-search`, `indexes/delete-unique`).
 
 ## 11. Who may, events, hashes, time
 
@@ -235,14 +236,22 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
     "Missing authentication token". `objects` and the validation rules are readable by all. The key alone is refused the related paths, "This endpoint is not available to this caller" (`who/*`).
 52. **Events** arrive within a second of the answer, one frame per collection, in no fixed order (`timing.frames` differs between runs). A row that only changes in a relation's text is announced with empty `updatedFields`. The last `updatedCollectionHash` of a collection equals its hash read afterwards.
 53. **More hashes move than events are sent**: creating an object moves 26 collections and announces 11; a field 13 against 3. Every create or delete of a field moves `objectMetadata`.
-54. **Time**: PENDING (`timing/steps`).
+54. **Time.** The change is there when the mutation answers: the first record query afterwards already showed each of the eight changes that show (it took 0.3 to 3.4 s itself); deactivating a field or an object never shows, 141 and 150 queries saw no difference (`timing/steps`). The last event came 7 to 54 ms after the answer (`object/create`, `fields/create-text`, `field-update/default-text`).
+    The answers took 1.2 to 27 s, and after a new object the next change was refused for about 25 s with "10 deferred schema operation(s) are still running". These are times of a crowded machine, not of Twenty: an order of magnitude at most.
 
 55. **A change of definitions is not a change of records.** Filling a default, renaming a field, mapping or removing an option and renaming the object leave `updatedAt` as it was and write no timeline row (`record-values/new-field-records`, `field-renamed-records`, `option-value-records`, `option-removed-records`,
     `object-renamed-records`: its one new row comes from the attachment made in between).
 
 ## 12. Open
 
-PENDING
+- **One run only.** Every rule was seen once in this run, some twice (section 14).
+- **Formula fields**: which functions and types an expression may hold was not explored; only a product and an unfinished one were sent.
+- **Validation rules and related record paths**: Enterprise, only their refusals were seen (rules 2 and 51).
+- **Large objects**: every object here held a handful of records. Whether a default or an option is mapped in the background on a large table was not seen.
+- **Two changes at the same time** from two sessions were not sent. One after the other, the second is refused while deferred operations run (rule 15).
+- **Records of a deleted standard field, and whether it can be made again** with the values it had: not tried. The field deleted here was empty.
+- **After a change that timed out** the trial run saw `deleteOneIndex` answer "not found" for an index the list still showed. One sighting under load, not pursued.
+- **Applications**: a change by an application, or to an object that an application brought, is out of scope.
 
 ## 13. Proposal: how the engine stores and applies a definition change
 
@@ -280,4 +289,20 @@ For the supervisor, to frame stage 2. It uses the names of `docs/wp/WP-087-defin
 
 ## 14. The tool, the runs, what was left
 
-PENDING
+**The tool**: `corpus/tools/data-model-observe.mjs` with `data-model-lib.mjs` (state reads, comparison, names) and `data-model-docs.mjs` (takes the frontend's documents out of its source); on the server `corpus/round/data-model.sh <part,part|all> <out>`. It goes on where it was cut short, begins a part again when the reference's database times out, and undoes what it did.
+**It changes the server it talks to**, so only a clone. `delete-standard-field` cannot be undone and runs only by name.
+
+**The run**: 2026-12-25, 03:02 to 07:05 UTC, on a crowded machine. Thirty parts, 548 recordings, credential scan without a hit. Not one uninterrupted run, and the server was restarted in between (out of memory, then more memory): parts that failed for a mistake of the tool or a timeout were done again whole.
+`delete-standard-field/field` was recorded as the last refusal expected of `deletes` (`refused-standard`); the reference accepted it. It was then moved to a part of its own, and only its file and case name were changed.
+
+**Repeatability: not proved by a second run.** By decision of the supervisor the second full run was not made; the engine stage replays the same sequences. What is known comes from parts that were run twice while the tool was built:
+
+- A trial run against this one: **325 cases in both, 293 equal, 32 different**. Of the 32, 23 come from the tool, which changed in between (14 a rewritten
+  query, 7 a step added before them, 2 one more key kept of an event); 6 from a timeout of the reference in the trial (`Query read timeout` in `field-update/searchable` and `indexes/create-two`, and what followed from it). Three are the reference: the order of events (`object-update/labels-synced`), of records when none is asked for (`deletes/field-records`) and of
+  the fields of a GraphQL type (`fields/types`).
+- `relation-deletes` against its own repetition: 8 of 9 equal, the ninth by a rewritten query.
+- **Differs between two runs**: ids, instants, the order of event frames and of events in a frame, the order of `fieldsList`, of fields in a GraphQL type and of records in a list without `orderBy`, the number of deferred operations in rule 15, all times. **Does not differ**: index names, which follow from the names of object and fields.
+- `relations`: 15 cases in an earlier trial, 4 equal; the other 11 were recorded in an older form and compared by eye only.
+- **Without any second execution to compare**: all cases of `object`, `object-ways`, `object-refusals`, `object-identifiers`, `relation-refusals`, `relation-update`, `relation-morph`, `uses`, `uses-deleted`, `uses-board`, `index-parts`, `record-values` and `reads`, and about half of `deletes` and a quarter of `field-refusals`.
+
+**Left on 3560**: nothing named `eckDm*`. `company.employees` is deleted for good. `overrides` on the objects `company` and `attachment` may remain with their old values. `eckProbe` was there before.

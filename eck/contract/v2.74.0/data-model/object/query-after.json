@@ -1,0 +1,22 @@
+{
+  "case": "query-after",
+  "caller": "admin (Admin)",
+  "title": "the same record query right after",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query P { eckDmParcels(first: 10) { edges { node { id name position createdAt updatedAt deletedAt createdBy { source workspaceMemberId name } updatedBy { source workspaceMemberId name } searchVector } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": []
+        }
+      }
+    }
+  }
+}

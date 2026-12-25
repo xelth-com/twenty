@@ -1,0 +1,46 @@
+{
+  "case": "type",
+  "caller": "admin (Admin)",
+  "title": "another type",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abb0-49fc-7718-996f-c0388bfad74c": "eckDmParcel.notice"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 24,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb0-49fc-7718-996f-c0388bfad74c",
+      "updatePayload": {
+        "type": "NUMBER"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Field \"type\" is not defined by type \"UpdateFieldInput\".",
+          "extensions": {
+            "http": {
+              "status": 400
+            },
+            "code": "BAD_USER_INPUT",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "case": "refused-name-form",
+  "caller": "admin (Admin)",
+  "title": "a name with a space",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abb8-baa7-70ff-900c-7d5b317a455d": "eckDmParcel.mass"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 551,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb8-baa7-70ff-900c-7d5b317a455d",
+      "updatePayload": {
+        "name": "a name",
+        "isLabelSyncedWithName": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating field",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_INPUT",
+                      "message": "Name is not valid: it must start with lowercase letter and contain only alphanumeric letters",
+                      "userFriendlyMessage": "Name is not valid: it must start with lowercase letter and contain only alphanumeric letters",
+                      "value": "a name"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "10d4ae5a-8e86-4d93-ac3a-80e2ad516719",
+                    "name": "a name",
+                    "objectMetadataUniversalIdentifier": "316a3544-009a-4ac9-b621-b03948e5f1d9"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "fieldMetadata": 1
+            },
+            "userFriendlyMessage": "Name is not valid: it must start with lowercase letter and contain only alphanumeric letters",
+            "message": "Validation failed for 1 fieldMetadata"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}
