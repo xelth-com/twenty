@@ -519,9 +519,9 @@ PARTS.order = async () => {
   });
   await k('one-request-60-records', '60 companies created, updated and destroyed by one request each', async (c) => {
     const list = Array.from({ length: 60 }, () => uuid()); const session = await as('admin'); const seen = {};
-    const one = async (label, query, variables) => { const from = c.frames(s).length; const r = await gql(session, query, variables); if (r.json.errors) throw new Error(`${label}: ${r.json.errors[0].message}`); await c.silence(20); const f = c.frames(s).slice(from).filter((x) => x.kind === 'frame'); seen[label] = { tookMs: r.answeredAt - r.sentAt, frames: f.length, events: f.map((x) => x.data.data.onEventSubscription.objectRecordEventsWithQueryIds.length), bytes: f.map((x) => x.size), afterAnswerMs: f.map((x) => x.at - r.answeredAt), inTheOrderOfTheRequest: f.length === 1 && f[0].data.data.onEventSubscription.objectRecordEventsWithQueryIds.every((e, i) => e.objectRecordEvent.recordId === list[i]) }; };
+    const one = async (label, query, variables) => { const from = c.frames(s).length; const r = await gql(session, query, variables); if (r.json.errors) throw new Error(`${label}: ${r.json.errors[0].message}`); await c.silence(20); const f = c.frames(s).slice(from).filter((x) => x.kind === 'frame'); seen[label] = { tookMs: r.answeredAt - r.sentAt, frames: f.length, events: f.map((x) => x.data.data.onEventSubscription.objectRecordEventsWithQueryIds.length), bytes: f.map((x) => x.size), afterAnswerMs: f.map((x) => x.at - r.answeredAt), placesInTheRequest: f.map((x) => x.data.data.onEventSubscription.objectRecordEventsWithQueryIds.map((e) => list.indexOf(e.objectRecordEvent.recordId))) }; };
     await one('create', createManyDoc('company'), { data: list.map((i, n) => ({ id: i, name: `${PREFIX} sixty ${n}` })) }); await one('update', updateManyDoc('company'), { filter: ids(list), data: { employees: 5 } }); await one('destroy', manyDoc('destroy', 'company'), { filter: ids(list) });
-    c.say('frames', seen); trim(s); trim(other);
+    c.say('framesOfEachRequest', seen); trim(s); trim(other);
   });
 };
 /** Frames that were summed up are not kept a second time. */

@@ -47,4 +47,7 @@ on their own only after `cp $ECK_TARGET/debug/eck-crm $ECK_RUN/capture/writes/ec
 
 - `files.sh`, `files-browser.sh`: not part of the round. What stock Twenty does with files, observed on the clone on 3700, which they write to (`docs/upstream/28-files-observed.md`, section 12).
 
+- `live.sh`, `live-browser.sh`: not part of the round. What stock Twenty sends on its event stream when records are written, observed on the clone on 3740, which they write to
+  (`docs/upstream/29-live-updates-observed.md`, section 15).
+
 `sources_sha256` in `round.json` ties the build to the commit; `round-manifest.mjs` says how to make it from a checkout.
