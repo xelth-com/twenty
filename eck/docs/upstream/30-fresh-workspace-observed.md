@@ -220,6 +220,8 @@ offline `fresh-compare.mjs births`, `installation` and `demo`. Every part of `fr
     `GenerateSdkClientJob` runs for both applications and writes three archives, `sdkClientCoreChecksum` and `isSdkLayerStale`; `InstallPreInstalledAppsJob` finds nothing
     (`birth-1/calls.json` 17, `later.json`, `jobs.json`).
 36. **Nothing moved between the 67th and the 600th second** after the onboarding. The jobs of the minute (12 of them) ran and wrote no row (`later.json` `watched`, `jobs.json` `cron`).
+    In birth 2 the reference logged a race of its own caches during the activation ("View with id ... not found for viewField ...", server log, not kept); the call
+    succeeded and the rows match those of births 1 and 3.
 
 ## 8. Refusals
 
