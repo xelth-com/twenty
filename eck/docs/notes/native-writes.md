@@ -9,7 +9,7 @@ binary of the final runs was the one built last, `gw037.exe`, copied from `targe
 How to repeat it (the store is copied first; a verified import is never opened):
 
 ```
-ECK_CRM_NATIVE_WRITES=on ECK_CRM_NATIVE_STORE=<copy>/store ECK_CRM_NATIVE_DEFINITIONS=<copy>/definitions.json \
+ECK_CRM_NATIVE_WRITES=on ECK_CRM_NATIVE_STORE=<copy>/store \
   ECK_CRM_UPSTREAM=http://127.0.0.1:3411 ECK_CRM_LISTEN=127.0.0.1:3430 eck-crm
 node eck/corpus/tools/twin-write.mjs --key-file <api key file> --definitions <copy>/definitions.json \
   --a http://127.0.0.1:3411 --b http://127.0.0.1:3430 --sets recorded,many,seeded --objects person,company,task,note

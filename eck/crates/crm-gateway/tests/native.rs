@@ -363,7 +363,7 @@ fn what_is_not_a_record_request_is_forwarded_whatever_the_mode() {
 
 const PET: u128 = 0x3000;
 
-/// `definitions.json` in the metadata API's form: three objects with the least fields a read needs.
+/// Definitions in the metadata API's form: three objects with the least fields a read needs.
 fn definitions_json(workspace: u128) -> Value {
     let object = |id: u128, singular: &str, plural: &str| {
         let id = Uuid::from_u128(id).to_string();
@@ -423,7 +423,7 @@ fn mark_of(workspace: u128, objects: Vec<crm_store::MarkedObject>) -> crm_store:
     }
 }
 
-/// A directory holding `definitions.json` and, when `store` is given, `store/` made by the real store: with a mark and the
+/// A directory holding, when `store` is given, `store/` made by the real store: with a mark and the
 /// workspace state of those definitions, or empty.
 async fn imported(
     definitions_workspace: u128,
@@ -431,11 +431,6 @@ async fn imported(
 ) -> (tempfile::TempDir, NativeConfig) {
     let dir = tempfile::tempdir().unwrap();
     let state = common::state_of(&definitions_json(definitions_workspace));
-    std::fs::write(
-        dir.path().join("definitions.json"),
-        state.definitions_document().unwrap().to_string(),
-    )
-    .unwrap();
     if let Some(mark) = store {
         let s = StandaloneStore::open(&dir.path().join("store"), StoreOptions::default())
             .await
@@ -450,7 +445,6 @@ async fn imported(
         .unwrap();
     let config = NativeConfig {
         store: dir.path().join("store"),
-        definitions: dir.path().join("definitions.json"),
         objects: None,
         unserved: Unserved::Refuse,
         text_order: TextOrder::Refuse,
@@ -499,19 +493,6 @@ fn native_serving_will_not_start_on_a_non_loopback_address() {
                 .unwrap();
             assert!(format!("{err:#}").contains("loopback"), "{bad}: {err:#}");
         }
-    });
-}
-
-#[test]
-fn start_up_needs_the_definitions_file() {
-    run(async {
-        let (dir, config) = imported(WORKSPACE, None).await;
-        std::fs::remove_file(dir.path().join("definitions.json")).unwrap();
-        let err = Native::open(&config, LOOPBACK.parse().unwrap())
-            .await
-            .err()
-            .unwrap();
-        assert!(format!("{err:#}").contains("definitions.json"), "{err:#}");
     });
 }
 
@@ -726,30 +707,6 @@ fn start_up_on_a_store_without_a_workspace_state_is_refused_and_names_the_comman
         assert!(
             text.contains("no imported workspace state")
                 && text.contains("crm-import --state-only --from"),
-            "{text}"
-        );
-    });
-}
-
-#[test]
-fn start_up_with_a_file_that_is_not_what_the_state_holds_is_refused_with_the_difference() {
-    run(async {
-        let (_dir, config) = imported(
-            WORKSPACE,
-            Some(Some(mark_of(WORKSPACE, vec![marked(PERSON, "person", 3)]))),
-        )
-        .await;
-        let text = std::fs::read_to_string(&config.definitions).unwrap();
-        std::fs::write(&config.definitions, text.replace("companies", "firms")).unwrap();
-        let err = Native::open(&config, LOOPBACK.parse().unwrap())
-            .await
-            .err()
-            .unwrap();
-        let text = format!("{err:#}");
-        assert!(
-            text.contains("definitions.json")
-                && text.contains(".namePlural: file \"firms\", state \"companies\"")
-                && text.contains("--check-definitions"),
             "{text}"
         );
     });

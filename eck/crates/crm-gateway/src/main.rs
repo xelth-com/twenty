@@ -70,6 +70,12 @@ async fn run() -> anyhow::Result<()> {
 
     let native = match &native_config {
         Some(native_config) => {
+            if std::env::var_os(config::ENV_NATIVE_DEFINITIONS).is_some() {
+                tracing::warn!(
+                    "{} is ignored: the definitions are those of the stored workspace state",
+                    config::ENV_NATIVE_DEFINITIONS
+                );
+            }
             let mut native = Native::open(native_config, config.listen).await?;
             if identity_config.is_none() {
                 tracing::warn!(
@@ -97,13 +103,13 @@ async fn run() -> anyhow::Result<()> {
         None => {
             if identity_config.is_some() {
                 anyhow::bail!(
-                    "{}=on needs a store: set ECK_CRM_NATIVE_STORE and ECK_CRM_NATIVE_DEFINITIONS",
+                    "{}=on needs a store: set ECK_CRM_NATIVE_STORE",
                     crm_gateway::identity::ENV_NATIVE_IDENTITY
                 );
             }
             if config::native_state_from_env()? {
                 anyhow::bail!(
-                    "{}=on needs a store: set ECK_CRM_NATIVE_STORE and ECK_CRM_NATIVE_DEFINITIONS",
+                    "{}=on needs a store: set ECK_CRM_NATIVE_STORE",
                     config::ENV_NATIVE_STATE
                 );
             }

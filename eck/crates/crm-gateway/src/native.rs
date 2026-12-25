@@ -17,7 +17,6 @@ use crm_core::classify::{
     classify, parse, Classification, ClassifyOptions, Document, OperationKind, RecordRequest,
     RefuseReason, StaticRequest, DEFAULT_MAX_ROOT_FIELDS,
 };
-use crm_core::metadata::compare::{check_report, compare_definitions};
 use crm_core::metadata::{OperationLookup, ResolverMethod, WorkspaceMetadata};
 use crm_core::order::TextOrder;
 use crm_exec::{ExecError, Executor};
@@ -104,14 +103,9 @@ impl Native {
     /// loopback address, the store is there (nothing is ever created: a
     /// directory that holds no store is an error naming it), the store
     /// carries an import mark (WP-050) and a workspace state of one
-    /// workspace, the configured definitions file is what that state holds,
-    /// and every object asked for is in the mark.
+    /// workspace, and every object asked for is in the mark.
     pub async fn open(config: &NativeConfig, listen: SocketAddr) -> anyhow::Result<Native> {
         check_loopback(listen)?;
-        let text = std::fs::read(&config.definitions)
-            .with_context(|| format!("reading {}", config.definitions.display()))?;
-        let file: Value = serde_json::from_slice(&text)
-            .with_context(|| format!("{} is not JSON", config.definitions.display()))?;
         let store = StandaloneStore::open_existing(
             &config.store,
             StoreOptions {
@@ -158,7 +152,6 @@ impl Native {
         let state = StateServing::of(store.clone(), config.unserved, models, stored)
             .with_context(|| format!("the store at {}", config.store.display()))?;
         let current = state.current().await?;
-        same_definitions(&file, &current.state.definitions_document()?, config)?;
         let auth_handle: Arc<dyn AuthStore> = store.clone();
         let mut native = Native::from_state(store, state, config.unserved);
         native.auth_handle = Some(auth_handle);
@@ -1003,24 +996,6 @@ fn duplicate_group_by_root(workspace: &WorkspaceMetadata, name: &str) -> Option<
     };
     let entry = crm_core::group_by::refusal_entry("duplicate_root", &[("root", name)]).ok()?;
     Some(json!({"data": {}, "errors": [entry]}))
-}
-
-/// Refuses a definitions file that is not what the stored state holds: records and state would be of two models.
-fn same_definitions(file: &Value, stored: &Value, config: &NativeConfig) -> anyhow::Result<()> {
-    let check = compare_definitions(file, stored).map_err(anyhow::Error::msg)?;
-    if check.differences.is_empty() {
-        return Ok(());
-    }
-    bail!(
-        "native serving: {} is not what the workspace state of the store at {} holds, and the gateway serves by the state.\n\
-         {}Point ECK_CRM_NATIVE_DEFINITIONS at the definitions.json written beside this store. If it is that file, the \
-         reference moved between the imports of the records and of the state, or a later `crm-import --verify` wrote the \
-         file again: import both into a new directory (`crm-import --state ...`). `crm-import --check-definitions --to \
-         <store directory>` makes the same comparison",
-        config.definitions.display(),
-        config.store.display(),
-        check_report(&check)
-    )
 }
 
 fn store_failed(error: &StoreError) -> Verdict {

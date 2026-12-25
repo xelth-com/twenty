@@ -26,7 +26,7 @@ pub const ENV_RECORD_PRINCIPAL: &str = "ECK_CRM_RECORD_PRINCIPAL";
 /// Directory of the store that native serving reads; setting it turns native
 /// serving on (WP-036).
 pub const ENV_NATIVE_STORE: &str = "ECK_CRM_NATIVE_STORE";
-/// The `definitions.json` that sits beside that store.
+/// Read no more: the definitions come from the stored state. Set, it is ignored with a warning.
 pub const ENV_NATIVE_DEFINITIONS: &str = "ECK_CRM_NATIVE_DEFINITIONS";
 /// Comma-separated names of the objects served natively; unset: every object
 /// in the store's import mark. A name that is not in the mark is a start-up
@@ -227,8 +227,6 @@ pub enum Unserved {
 pub struct NativeConfig {
     /// The store directory.
     pub store: PathBuf,
-    /// The definitions file that belongs to it.
-    pub definitions: PathBuf,
     /// Objects served natively, by singular or plural name; `None`: every
     /// object in the store's import mark.
     pub objects: Option<Vec<String>>,
@@ -258,8 +256,7 @@ impl NativeConfig {
     }
 
     /// Builds it from an arbitrary variable lookup. An unset, empty or
-    /// whitespace-only `ECK_CRM_NATIVE_STORE` means native serving is off;
-    /// when it is on, the definitions file is required.
+    /// whitespace-only `ECK_CRM_NATIVE_STORE` means native serving is off.
     pub fn from_lookup(
         mut lookup: impl FnMut(&str) -> Option<String>,
     ) -> anyhow::Result<Option<Self>> {
@@ -270,9 +267,6 @@ impl NativeConfig {
         };
         let Some(store) = non_empty(lookup(ENV_NATIVE_STORE)) else {
             return Ok(None);
-        };
-        let Some(definitions) = non_empty(lookup(ENV_NATIVE_DEFINITIONS)) else {
-            bail!("{ENV_NATIVE_DEFINITIONS}: required when {ENV_NATIVE_STORE} is set");
         };
         let objects = match lookup(ENV_NATIVE_OBJECTS) {
             None => None,
@@ -311,7 +305,6 @@ impl NativeConfig {
         };
         Ok(Some(Self {
             store: PathBuf::from(store),
-            definitions: PathBuf::from(definitions),
             objects,
             unserved,
             text_order,
@@ -438,25 +431,15 @@ mod tests {
 
     #[test]
     fn native_defaults_refuse_unserved_requests_and_serve_every_marked_object() {
-        let config = native(&[
-            (ENV_NATIVE_STORE, "/s"),
-            (ENV_NATIVE_DEFINITIONS, "/d.json"),
-        ])
-        .unwrap()
-        .unwrap();
+        let config = native(&[(ENV_NATIVE_STORE, "/s")]).unwrap().unwrap();
         assert_eq!(config.unserved, Unserved::Refuse);
         assert_eq!(config.text_order, TextOrder::Collate);
         assert_eq!(config.objects, None);
         assert_eq!(config.store, PathBuf::from("/s"));
-        assert_eq!(config.definitions, PathBuf::from("/d.json"));
         // an empty value of the switch is the default too
-        let config = native(&[
-            (ENV_NATIVE_STORE, "/s"),
-            (ENV_NATIVE_DEFINITIONS, "/d.json"),
-            (ENV_UNSERVED, " "),
-        ])
-        .unwrap()
-        .unwrap();
+        let config = native(&[(ENV_NATIVE_STORE, "/s"), (ENV_UNSERVED, " ")])
+            .unwrap()
+            .unwrap();
         assert_eq!(config.unserved, Unserved::Refuse);
     }
 
@@ -464,7 +447,6 @@ mod tests {
     fn native_explicit_values_and_errors() {
         let config = native(&[
             (ENV_NATIVE_STORE, "/s"),
-            (ENV_NATIVE_DEFINITIONS, "/d.json"),
             (ENV_NATIVE_OBJECTS, "person, companies ,"),
             (ENV_UNSERVED, "forward"),
             (ENV_TEXT_ORDER, "code-point"),
@@ -477,13 +459,9 @@ mod tests {
             ("collate", TextOrder::Collate),
             ("refuse", TextOrder::Refuse),
         ] {
-            let config = native(&[
-                (ENV_NATIVE_STORE, "/s"),
-                (ENV_NATIVE_DEFINITIONS, "/d.json"),
-                (ENV_TEXT_ORDER, value),
-            ])
-            .unwrap()
-            .unwrap();
+            let config = native(&[(ENV_NATIVE_STORE, "/s"), (ENV_TEXT_ORDER, value)])
+                .unwrap()
+                .unwrap();
             assert_eq!(config.text_order, expected);
         }
         assert_eq!(
@@ -491,29 +469,16 @@ mod tests {
             Some(vec!["person".to_owned(), "companies".to_owned()])
         );
         for (vars, name) in [
-            (vec![(ENV_NATIVE_STORE, "/s")], ENV_NATIVE_DEFINITIONS),
             (
-                vec![
-                    (ENV_NATIVE_STORE, "/s"),
-                    (ENV_NATIVE_DEFINITIONS, "/d"),
-                    (ENV_UNSERVED, "maybe"),
-                ],
+                vec![(ENV_NATIVE_STORE, "/s"), (ENV_UNSERVED, "maybe")],
                 ENV_UNSERVED,
             ),
             (
-                vec![
-                    (ENV_NATIVE_STORE, "/s"),
-                    (ENV_NATIVE_DEFINITIONS, "/d"),
-                    (ENV_NATIVE_OBJECTS, " , "),
-                ],
+                vec![(ENV_NATIVE_STORE, "/s"), (ENV_NATIVE_OBJECTS, " , ")],
                 ENV_NATIVE_OBJECTS,
             ),
             (
-                vec![
-                    (ENV_NATIVE_STORE, "/s"),
-                    (ENV_NATIVE_DEFINITIONS, "/d"),
-                    (ENV_TEXT_ORDER, "locale"),
-                ],
+                vec![(ENV_NATIVE_STORE, "/s"), (ENV_TEXT_ORDER, "locale")],
                 ENV_TEXT_ORDER,
             ),
         ] {
@@ -524,10 +489,7 @@ mod tests {
 
     #[test]
     fn native_writes_are_off_unless_asked_for() {
-        let base = [
-            (ENV_NATIVE_STORE, "/s"),
-            (ENV_NATIVE_DEFINITIONS, "/d.json"),
-        ];
+        let base = [(ENV_NATIVE_STORE, "/s")];
         assert!(!native(&base).unwrap().unwrap().writes);
         for (value, expected) in [("off", false), ("on", true), (" on ", true), ("", false)] {
             let mut vars = base.to_vec();
