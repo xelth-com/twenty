@@ -46,17 +46,21 @@ answered as before, another language refused.
 | what | run | result |
 |---|---|---|
 | import of the state in 35 locales over a copy of the pinned import | `corpus/round/locales-twin.sh import` | 2,396 requests in 582 s, 272 of them for the 34 other locales (8 each); 2,214 to 2,478 texts a locale, 0 not seen |
-| the import asked again and compared | `... verify` | 4,093 entities, 1,126 roots, 866 view rows and 34 locales: 0 differences |
+| the import asked again and compared | `... verify` | 4,093 entities, 1,126 roots, 866 view rows and 34 locales: 0 differences; eight hours later only the tokens of `collectionHashes`, which the reference makes anew with its cache |
 | every state read in every locale | `... replay` | 35 locales x 90 reads (every distinct recorded read, and the full selection of every root): 73 equal, 17 refused, **0 different** in each; the 17 are the same in English (a part of the full selection that is never imported) |
 | the recorded reads as they were, English | `... replay corpus` | 92 of 92 equal |
 | refused reads and sign-ins, a key, two sessions, nobody | `... refusals` | below |
+| a store `crm-migrate` made of an unedited v2.65.1 store with this import as the upgraded seed | `... migrated` | 34 locales held; `en`, `de-DE`, `fr-FR` x 90 reads: 73 equal, 17 refused, **0 different** in each |
+| the names of the 97 views of a store made of the edited v2.65.1 store | the same run | 3 named by the workspace; `en`, `de-DE`, `fr-FR`: every name as expected |
 | a store imported before this change | `... old` | English: 70 equal, 17 refused, 3 different (its own address, 3460 against 3590); `de-DE`: 90 of 90 refused by name |
 
 Stored: 139 to 168 KB of text a locale, 5.1 MB for the 34. They are read when a locale is first asked for.
 
-The refusals twin asks 39 things in each locale. In English 21 are equal, 12 refused by name (cursors, a depth, forms the engine never served) and 6 differ; the six are
-no matter of the language and are left out of the other locales, where the 21 stay equal and nothing differs. The two
-refused sign-ins are compared in 9 and 10 locales only: then the engine's own limit of attempts (`eck_throttled`, no text of the reference, English) ends them. For a session the header changes nothing in
+The refusals twin asks 44 things in each locale. In English 26 are equal, 12 refused by name (cursors, a depth, forms the engine never served) and 6 differ; the six are
+no matter of the language and are left out of the other locales, where the 26 stay equal and nothing differs. Among the 26 are a wrong password and a bad login token
+sent by nobody, by a key and with a member's session. The twin raises the engine's own limit of attempts, which ended those comparisons before. An event stream of a
+member opens the same as the reference's under `en` and `de-DE`, and for a member whose own language is
+French; over a store without French that last one is refused at the opening, by name. For a session the header changes nothing in
 `getViews`, `objects` and `currentUser` on either side. The six, found here and not mended here
 (the first belongs to the hardening package):
 

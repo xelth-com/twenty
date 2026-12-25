@@ -152,7 +152,9 @@ pub async fn rest(State(state): State<AppState>, req: Request) -> Response {
     let method = req.method().as_str();
     let path = req.uri().path();
     let mut response = if matches!(path, "/rest" | "/rest/") {
-        crate::rest::root_not_found(method, path)
+        // the sentence shows the request's target as it came, query included
+        let target = req.uri().path_and_query().map_or(path, |p| p.as_str());
+        crate::rest::root_not_found(method, target)
     } else {
         let ctx = RequestCtx {
             method,

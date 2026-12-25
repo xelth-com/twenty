@@ -89,6 +89,7 @@ fn workspace() -> WorkspaceMetadata {
             ),
         ],
     )
+    .with_system_fields(|_| Some(false))
 }
 
 /// Runs on a worker thread of a runtime with 10 MiB stacks (the embedded

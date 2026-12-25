@@ -52,6 +52,7 @@ const refusals = [];
 const counts = {};
 const reasons = {};
 let keyOrder = 0;
+let timeouts = 0;
 // an access token lives 30 minutes, a run on a loaded machine longer: a caller signs in at its turn and again after 15 minutes
 const signedIn = [];
 const signInBoth = async (caller) => {
@@ -82,7 +83,10 @@ try {
       } else {
         let ref = kept.get(c.id);
         if (!ref) {
-          const a = await reference.ask({ method: c.method, route: c.path, token: theirs.token, body: c.body });
+          const asked = () => reference.ask({ method: c.method, route: c.path, token: theirs.token, body: c.body });
+          let a = await asked();
+          // its database client gives up on a loaded machine; that is no answer to compare, and counts as a difference if it stays
+          for (let again = 0; again < 3 && a.text.includes('"Query read timeout"'); again += 1) { timeouts += 1; await new Promise((r) => setTimeout(r, 10000)); a = await asked(); }
           ref = { status: a.status, contentType: a.headers['content-type'] ?? null, body: parsed(scrub(a.text)) };
         }
         if (ref.sha256) our.body = digest(ourText);
@@ -109,9 +113,9 @@ try {
 const total = { equal: 0, cursor: 0, unordered: 0, refused: 0, different: 0 };
 for (const g of Object.values(counts)) for (const c of Object.values(g)) for (const k of Object.keys(total)) total[k] += c[k];
 const top = Object.fromEntries(Object.entries(reasons).sort((a, b) => b[1] - a[1]));
-fs.writeFileSync(path.join(OUT, 'twin.json'), `${JSON.stringify({ total, equalButForTheOrderOfKeys: keyOrder, counts, refusals: top }, null, 1)}\n`);
+fs.writeFileSync(path.join(OUT, 'twin.json'), `${JSON.stringify({ total, equalButForTheOrderOfKeys: keyOrder, askedAgainAfterATimeout: timeouts, counts, refusals: top }, null, 1)}\n`);
 fs.writeFileSync(path.join(OUT, 'differences.jsonl'), differences.map((d) => `${JSON.stringify(d)}\n`).join(''));
 fs.writeFileSync(path.join(OUT, 'refusals.jsonl'), refusals.map((d) => `${JSON.stringify(d)}\n`).join(''));
-console.log(JSON.stringify({ total, keyOrder }));
+console.log(JSON.stringify({ total, keyOrder, timeouts }));
 for (const d of differences.slice(0, 40)) console.log(d.caller, d.id, String(d.detail).slice(0, 260));
 if (total.different > 0) process.exitCode = 1;

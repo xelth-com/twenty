@@ -6,6 +6,7 @@ export RUST_MIN_STACK=16777216
 W=$HOME/eck-build; T=$WT_TREE; R=$T/stores/records; P=3621; REF=${REF_PORT:-3590}; O=$T/out; mkdir -p $T/stores $T/logs $O
 B=$O/eck-crm-records; cp $T/target/${BUILD:-debug}/eck-crm $B || exit 1
 rm -rf $R; cp -r $W/stores/wp071-2740 $R || exit 1
+"$WT_TREE/target/debug/crm-import" --fill-definitions --to "$R/store" > "$R/fill.log" 2>&1 || { tail -5 "$R/fill.log"; exit 1; }
 for u in jane.austen jony.ive phil.schiler tim scott.forstall; do printf "%s\n" "$(cat $W/private/demo-pw.txt)" | $B user set-password --store $R/store --email $u@apple.dev 2>&1 | grep -q "^password set" || { echo "no password for $u"; exit 1; }; done
 env -u ECK_CRM_UPSTREAM ECK_CRM_LISTEN=127.0.0.1:$P ECK_CRM_UNSERVED=refuse ECK_CRM_NATIVE_STATE=on ECK_CRM_NATIVE_IDENTITY=on ECK_CRM_STARTUP=on ECK_CRM_NATIVE_WRITES=on ECK_CRM_PUBLIC_ORIGINS=http://127.0.0.1:$P ECK_CRM_NATIVE_STORE=$R/store ECK_CRM_NATIVE_DEFINITIONS=$R/definitions.json $B > $T/logs/records-gateway.log 2>&1 &
 G=$!; trap 'kill $G 2>/dev/null; rm -f $B' EXIT

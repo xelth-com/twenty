@@ -3,8 +3,8 @@
 . "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 W=$ECK_W; L=$ECK_RUN/logs; E=$ECK_RUN/stores/edit; P=$ECK_RUN/stores/proof; EI=$W/stores/edit; PI=$W/stores/proof; D=$W/tools-edit; O=$L/refusals.txt; cd $ECK_RUN; : > $O
 export PATH=$HOME/.cargo/bin:$PATH RUSTUP_TOOLCHAIN=1.97.0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=3 CARGO_PROFILE_DEV_DEBUG=line-tables-only CARGO_TARGET_DIR=$ECK_TARGET
-(cd $ECK_SRC/eck && nice cargo build -p crm-migrate --example store_edit) > $L/refusals-build.log 2>&1 || { echo "build failed"; exit 1; }
-(cd $ECK_SRC/eck && nice cargo build -p crm-import) >> $L/refusals-build.log 2>&1 || { echo "build failed"; exit 1; }
+(cd $ECK_SRC/eck && nice cargo build --workspace --example store_edit) > $L/refusals-build.log 2>&1 || { echo "build failed"; exit 1; }
+(cd $ECK_SRC/eck && nice cargo build --workspace --bins) >> $L/refusals-build.log 2>&1 || { echo "build failed"; exit 1; }
 rm -rf $E/r-upgraded; cp -r $EI/upgraded $E/r-upgraded; eck_fill $E/r-upgraded || exit 1
 X=$ECK_TARGET/debug/examples/store_edit; G0=$W/eck-target/debug/eck-crm
 probe(){ # <store> <case>: a native view write through the v2.59.3 gateway
