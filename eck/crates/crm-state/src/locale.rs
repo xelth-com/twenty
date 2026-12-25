@@ -440,7 +440,7 @@ impl<'a> Language<'a> {
 
     /// The name of a navigation menu item: by the catalog whoever gave it, since the reference lets nothing override it. An imported name
     /// that the import showed otherwise is refused.
-    fn menu_name(&self, id: &str, name: &str) -> Result<String, Refusal> {
+    pub fn menu_name(&self, id: &str, name: &str) -> Result<String, Refusal> {
         let shown = self.catalog.menu_name(self.locale(), name);
         let imported = self
             .texts

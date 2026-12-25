@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 
+use crm_state::locale::Catalog;
 use crm_state::navigation::Viewer;
 use crm_state::norm::State;
 use crm_state::viewstate::{Held, Written};
@@ -182,4 +183,68 @@ fn a_destroyed_view_takes_the_items_of_the_workspace_with_it() {
     let told: usize = effects.frames.iter().map(Vec::len).sum();
     assert_eq!(told, 1, "only the view is announced");
     assert!(matches!(destroyed(true), Written::Unsupported(_)));
+}
+
+const LOCALIZED: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../contract/v2.74.0/navigation-writes/locale/cases"
+);
+
+/// The recorded names of menu items in three languages: every read, and `before` and `after` of every frame, is the catalog's word for the
+/// name as it was written; `diff` is the name as it was written. The only stream of the run in German is the Guest's, by the profile.
+#[test]
+fn recorded_names_are_those_of_the_catalog() {
+    let catalog = Catalog::parse(include_str!(
+        "../../../contract/v2.74.0/locales/messages.json"
+    ))
+    .unwrap();
+    let (mut reads, mut sides, mut translated) = (0, 0, 0);
+    for entry in std::fs::read_dir(LOCALIZED).unwrap() {
+        let path = entry.unwrap().path();
+        let case: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        let at = path.display();
+        let written = case["reads"]["key en"].as_object().unwrap();
+        for locale in ["de-DE", "fr-FR"] {
+            for (id, name) in case["reads"][format!("key {locale}")].as_object().unwrap() {
+                let name = name.as_str().unwrap();
+                let expected = catalog.menu_name(locale, written[id].as_str().unwrap());
+                assert_eq!(name, expected, "{at}: {id} in {locale}");
+                reads += 1;
+            }
+        }
+        let frames = case["frames"].as_object().unwrap();
+        for (stream, frames) in frames {
+            let locale = if stream == "guest en" { "de-DE" } else { "en" };
+            for event in frames
+                .as_array()
+                .unwrap()
+                .iter()
+                .flat_map(|f| f.as_array().unwrap())
+            {
+                let properties = &event["properties"];
+                for side in ["before", "after"] {
+                    let Some(name) = properties[side]["name"].as_str() else {
+                        continue;
+                    };
+                    let plain = match properties["diff"]["name"][side].as_str() {
+                        Some(plain) => plain,
+                        None => match name {
+                            "Startseite" => "Home",
+                            "Automatisierungen" => "Automations",
+                            other => other,
+                        },
+                    };
+                    assert_eq!(
+                        name,
+                        catalog.menu_name(locale, plain),
+                        "{at}: {stream} {side}"
+                    );
+                    sides += 1;
+                    translated += usize::from(name != plain);
+                }
+            }
+        }
+    }
+    assert!(reads > 0 && sides > 0 && translated > 0);
+    println!("{reads} reads, {sides} names in frames, {translated} of them translated");
 }

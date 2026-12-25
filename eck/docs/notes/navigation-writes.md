@@ -80,6 +80,7 @@ v2.74.0, 2026-12-25; our gateway over imports of the reference it is compared wi
 - Deleting an item twice answers a new `updatedAt` on the reference and stores nothing; ours does the same.
 - **Names by language**: the reference translates the names in answers, reads and frames, but not in the `diff` of a frame; a user's language is
   that of the profile, and a stream keeps the one it was opened with (`23-navigation-writes-observed.md`, section 9; recordings in
-  `contract/v2.74.0/navigation-writes/locale/`). Observed only: the twins of this note run in English, and no test reads these recordings yet.
+  `contract/v2.74.0/navigation-writes/locale/`). The names of these recordings, reads and frames, are checked
+  against the catalog by `crm-state/tests/navigation_state.rs`; the twins of this note run in English.
 - Merging two records: what becomes of the items was not observed.
 - The icons of companies are served as if the reference had `ALLOW_REQUESTS_TO_TWENTY_ICONS` on, its default.
