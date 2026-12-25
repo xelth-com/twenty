@@ -273,9 +273,9 @@ const main = async () => {
       rec.saw.cardNow = where ? { column: names[where.col], index: where.idx } : null;
       check(`the card "${moved.name}" is in Screening on the board`, where?.col === 1, rec.saw.cardNow, { needsWrite: true });
       check('it is no longer in New', !now.some((c) => c.col === 0 && c.id === moved.id), undefined, { needsWrite: true });
-      // the board shows the move before the write is answered
+      // the board shows the move before the write is answered, and only settle() takes in the browser's events
       const written = Date.now();
-      while (S1.mutations.slice(mutationsBefore).some((m) => !m.outcome) && Date.now() - written < 60000) await sleep(250);
+      while (S1.mutations.slice(mutationsBefore).some((m) => !m.outcome) && Date.now() - written < 60000) await S1.b.settle({ quiet: 500, timeout: 5000 });
       rec.saw.answerWaited = Date.now() - written;
       const sent = S1.mutations.slice(mutationsBefore);
       rec.saw.mutations = sent.map((m) => `${m.op} ${m.status} ${m.outcome}`);
