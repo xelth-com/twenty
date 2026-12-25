@@ -424,10 +424,10 @@ PARTS.relations = async () => {
 };
 /** Two objects with a relation between them, a linked record on the many side, and a morph relation to company and person when `morph` is set. */
 const relatedObjects = async ({ morph = false } = {}) => {
-  const p = await makeObject(...PARCEL); const c = await makeObject(...CARRIER); await loadState();
+  const p = await makeObject(...PARCEL); const c = await makeObject(...CARRIER); await loadState(); const [company, person] = [standard('company'), standard('person')];
   const make = (type, label, more) => makeField(type, label, p.id, more);
   const m2o = await make('RELATION', 'Carrier', { relationCreationPayload: relation('MANY_TO_ONE', c.id, 'Parcels carried') });
-  const mm = morph && await make('MORPH_RELATION', 'Payer', { isLabelSyncedWithName: false, morphRelationsCreationPayload: [relation('MANY_TO_ONE', standard('company'), 'Paid parcels'), relation('MANY_TO_ONE', standard('person'), 'Paid parcels')] });
+  const mm = morph && await make('MORPH_RELATION', 'Payer', { isLabelSyncedWithName: false, morphRelationsCreationPayload: [relation('MANY_TO_ONE', company, 'Paid parcels'), relation('MANY_TO_ONE', person, 'Paid parcels')] });
   const ship = must(await records('mutation C { createEckDmCarrier(data: { name: "Ship" }) { id } }'), 'carrier').id;
   must(await records('mutation C($c: ID!) { createEckDmParcel(data: { name: "Linked", carrierId: $c }) { id } }', { c: ship }), 'parcel');
   await loadState();
