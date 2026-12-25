@@ -31,13 +31,14 @@ pub const USAGE: &str = "usage: eck-crm user set-password --store <dir> --email 
        eck-crm key revoke --store <dir> --id <key id>
        eck-crm key list --store <dir>
        eck-crm session revoke-all --store <dir> --email <email>
- Each works on a store directory that already exists and is not open in a running gateway.";
+       eck-crm surface     (prints what the gateway answers, field by field, as JSON; needs no store)
+ Each of the others works on a store directory that already exists and is not open in a running gateway.";
 
 /// Whether `args` (the arguments after the program name) name a local command.
 pub fn is_command(args: &[String]) -> bool {
     matches!(
         args.first().map(String::as_str),
-        Some("user" | "key" | "session")
+        Some("user" | "key" | "session" | "surface")
     )
 }
 
@@ -155,6 +156,14 @@ pub async fn run_with(
     terminal: bool,
     out: &mut (dyn Write + Send),
 ) -> Result<()> {
+    if args.first().is_some_and(|a| a == "surface") {
+        if args.len() > 1 {
+            bail!("{USAGE}");
+        }
+        let text = serde_json::to_string_pretty(&crate::surface::listing()?)?;
+        writeln!(out, "{text}")?;
+        return Ok(());
+    }
     let (Some(group), Some(verb)) = (args.first(), args.get(1)) else {
         bail!("{USAGE}");
     };

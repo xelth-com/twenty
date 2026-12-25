@@ -125,13 +125,15 @@ impl Identity {
             "getLoginTokenFromCredentials" => self.login(ctx, &args, now, accepts).await,
             "getAuthTokensFromLoginToken" => self.exchange(ctx, &args, now, accepts).await,
             "signOut" => self.sign_out(ctx, auth.as_ref()).await,
-            "currentUserSessions" => self.current_sessions(auth.as_ref(), now, ctx, accepts).await,
+            "currentUserSessions" => {
+                self.current_sessions(auth.as_ref(), now, ctx, accepts)
+                    .await
+            }
             "trackAnalytics" => self.track_analytics(ctx, now, accepts),
-            "renewToken" => Err(refuse_by_name(
-                "renewToken is not served: the stock frontend never calls it, and the reference's behaviour \
-                 (a new session on every call, a refresh token that still works after sign-out) is not reproduced",
-            )),
-            other => Err(refuse_by_name(&format!("the identity operation {other}"))),
+            other => Err(match super::not_served(other) {
+                Some(why) => refuse_by_name(why),
+                None => refuse_by_name(&format!("the identity operation {other}")),
+            }),
         };
         let (value, cookies) = match served {
             Ok(v) => v,
