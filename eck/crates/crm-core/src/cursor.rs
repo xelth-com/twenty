@@ -6,8 +6,9 @@
 //! where `orderByLeafValues` holds, for each order-by leaf in order, the
 //! record's value for that leaf, nested by the leaf's path. Values are
 //! embedded verbatim: a timestamp, for example, must arrive as the string
-//! Postgres printed it. Choosing the values and building the keyset filter
-//! from a decoded cursor is WP-023's job.
+//! Postgres printed it. Which values a cursor carries, and what "after a
+//! cursor" selects, is [`crate::page`]'s (which also decodes the cursors
+//! clients send, as leniently as Node does).
 //!
 //! The decoder is deliberately stricter than upstream's Node one (which skips
 //! non-base64 characters and accepts any parsed JSON): here an empty cursor is
@@ -215,6 +216,15 @@ const STANDARD_LENIENT: GeneralPurpose = GeneralPurpose::new(
 const URL_SAFE_LENIENT: GeneralPurpose = GeneralPurpose::new(
     &alphabet::URL_SAFE,
     GeneralPurposeConfig::new().with_decode_padding_mode(DecodePaddingMode::Indifferent),
+);
+
+/// As Node decodes once the letters are filtered: padding and the bits left
+/// over at the end do not matter.
+pub(crate) const NODE_LENIENT: GeneralPurpose = GeneralPurpose::new(
+    &alphabet::STANDARD,
+    GeneralPurposeConfig::new()
+        .with_decode_padding_mode(DecodePaddingMode::Indifferent)
+        .with_decode_allow_trailing_bits(true),
 );
 
 #[cfg(test)]

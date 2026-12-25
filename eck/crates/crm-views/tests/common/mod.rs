@@ -329,6 +329,7 @@ pub fn stored(world: &Value) -> Stored {
             Row::ViewFilterGroup(x) => s.view_filter_groups.push(x),
             Row::ViewSort(x) => s.view_sorts.push(x),
             Row::ViewGroup(x) => s.view_groups.push(x),
+            Row::NavigationMenuItem(_) => {}
         }
     }
     s

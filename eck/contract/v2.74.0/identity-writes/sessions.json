@@ -1,0 +1,2580 @@
+{
+ "phase": "sessions",
+ "about": "Sessions, the reset of a password, impersonation.",
+ "cases": [
+  {
+   "case": "list",
+   "title": "the sessions of the user",
+   "caller": "ada, first browser",
+   "operation": "CurrentUserSessions",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "currentUserSessions": [
+       {
+        "id": "<other session 1>",
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "authProvider": "password",
+        "isImpersonating": false,
+        "userAgent": null,
+        "ipAddress": "<address>",
+        "country": null,
+        "region": null,
+        "city": null,
+        "createdAt": "<now>",
+        "lastActiveAt": "<now>",
+        "expiresAt": "<now + 180 days>",
+        "isCurrent": false,
+        "__typename": "UserSession"
+       },
+       {
+        "id": "<other session 2>",
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "authProvider": "password",
+        "isImpersonating": false,
+        "userAgent": null,
+        "ipAddress": "<address>",
+        "country": null,
+        "region": null,
+        "city": null,
+        "createdAt": "<now>",
+        "lastActiveAt": "<now>",
+        "expiresAt": "<now + 180 days>",
+        "isCurrent": false,
+        "__typename": "UserSession"
+       },
+       {
+        "id": "<other session 3>",
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "authProvider": "password",
+        "isImpersonating": false,
+        "userAgent": null,
+        "ipAddress": "<address>",
+        "country": null,
+        "region": null,
+        "city": null,
+        "createdAt": "<now>",
+        "lastActiveAt": "<now>",
+        "expiresAt": "<now + 180 days>",
+        "isCurrent": true,
+        "__typename": "UserSession"
+       },
+       {
+        "id": "<other session 4>",
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "authProvider": "password",
+        "isImpersonating": false,
+        "userAgent": null,
+        "ipAddress": "<address>",
+        "country": null,
+        "region": null,
+        "city": null,
+        "createdAt": "<now>",
+        "lastActiveAt": "<now>",
+        "expiresAt": "<now + 180 days>",
+        "isCurrent": false,
+        "__typename": "UserSession"
+       }
+      ]
+     }
+    }
+   },
+   "stream": {
+    "the second browser and the third browser": []
+   }
+  },
+  {
+   "case": "revoke",
+   "title": "the third browser is signed out",
+   "caller": "ada, first browser",
+   "operation": "RevokeUserSession",
+   "variables": {
+    "userSessionId": "<other session 1>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "revokeUserSession": true
+     }
+    }
+   },
+   "rows": {
+    "core.userSession": {
+     "updated": [
+      {
+       "id": "<other session 1>",
+       "set": {
+        "revokedAt": {
+         "from": null,
+         "to": "<now>"
+        },
+        "revokedReason": {
+         "from": null,
+         "to": "USER_REVOKED"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "currentUserSessions": [
+     {
+      "at": "data.currentUserSessions[<other session 1>]",
+      "gone": {
+       "id": "<other session 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "authProvider": "password",
+       "isImpersonating": false,
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "country": null,
+       "region": null,
+       "city": null,
+       "createdAt": "<now>",
+       "lastActiveAt": "<now>",
+       "expiresAt": "<now + 180 days>",
+       "isCurrent": false,
+       "__typename": "UserSession"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the second browser and the third browser": []
+   }
+  },
+  {
+   "case": "revoke-again",
+   "title": "a second time",
+   "caller": "ada, first browser",
+   "operation": "RevokeUserSession",
+   "variables": {
+    "userSessionId": "<other session 1>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "revokeUserSession": false
+     }
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the second browser and the third browser": []
+   }
+  },
+  {
+   "case": "revoke-unknown",
+   "title": "one that does not exist",
+   "caller": "ada, first browser",
+   "operation": "RevokeUserSession",
+   "variables": {
+    "userSessionId": "<an id nobody has>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Session not found",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "You do not have permission to perform this action.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the second browser and the third browser": []
+   }
+  },
+  {
+   "case": "revoke-foreign",
+   "title": "another user's",
+   "caller": "admin",
+   "operation": "RevokeUserSession",
+   "variables": {
+    "userSessionId": "<other session 1>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Session not found",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "You do not have permission to perform this action.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the second browser and the third browser": []
+   }
+  },
+  {
+   "case": "revoked-read",
+   "title": "the revoked browser reads",
+   "caller": "ada, third browser",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Session is invalid or has expired.",
+       "extensions": {
+        "userFriendlyMessage": {
+         "id": "z+7x/s",
+         "message": "You must be authenticated to perform this action."
+        },
+        "subCode": "UNAUTHENTICATED",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ]
+    },
+    "cookies": [
+     {
+      "name": "__Host-twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     },
+     {
+      "name": "twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "rows": {},
+   "stream": {
+    "the second browser and the third browser": []
+   }
+  },
+  {
+   "case": "revoked-records",
+   "title": "the revoked browser reads a company",
+   "caller": "ada, third browser",
+   "operation": "Probe",
+   "variables": {
+    "id": "20202020-a000-4485-94de-70c2a98daef2"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Authentication required",
+       "extensions": {
+        "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": {
+         "id": "z+7x/s",
+         "message": "You must be authenticated to perform this action."
+        },
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ]
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the second browser and the third browser": []
+   }
+  },
+  {
+   "case": "revoke-others",
+   "title": "every other browser is signed out",
+   "caller": "ada, first browser",
+   "operation": "RevokeAllOtherUserSessions",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "revokeAllOtherUserSessions": 2
+     }
+    }
+   },
+   "rows": {
+    "core.userSession": {
+     "updated": [
+      {
+       "id": "<other session 2>",
+       "set": {
+        "revokedAt": {
+         "from": null,
+         "to": "<now>"
+        },
+        "revokedReason": {
+         "from": null,
+         "to": "USER_REVOKED"
+        }
+       }
+      },
+      {
+       "id": "<other session 4>",
+       "set": {
+        "revokedAt": {
+         "from": null,
+         "to": "<now>"
+        },
+        "revokedReason": {
+         "from": null,
+         "to": "USER_REVOKED"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "currentUserSessions": [
+     {
+      "at": "data.currentUserSessions[<other session 2>]",
+      "gone": {
+       "id": "<other session 2>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "authProvider": "password",
+       "isImpersonating": false,
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "country": null,
+       "region": null,
+       "city": null,
+       "createdAt": "<now>",
+       "lastActiveAt": "<now>",
+       "expiresAt": "<now + 180 days>",
+       "isCurrent": false,
+       "__typename": "UserSession"
+      }
+     },
+     {
+      "at": "data.currentUserSessions[<other session 4>]",
+      "gone": {
+       "id": "<other session 4>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "authProvider": "password",
+       "isImpersonating": false,
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "country": null,
+       "region": null,
+       "city": null,
+       "createdAt": "<now>",
+       "lastActiveAt": "<now>",
+       "expiresAt": "<now + 180 days>",
+       "isCurrent": false,
+       "__typename": "UserSession"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the second browser and the third browser": []
+   }
+  },
+  {
+   "case": "revoke-others-none",
+   "title": "when there is no other",
+   "caller": "ada, first browser",
+   "operation": "RevokeAllOtherUserSessions",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "revokeAllOtherUserSessions": 0
+     }
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the second browser and the third browser": []
+   }
+  },
+  {
+   "case": "revoked-second",
+   "title": "the second browser reads",
+   "caller": "ada, second browser",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Session is invalid or has expired.",
+       "extensions": {
+        "userFriendlyMessage": {
+         "id": "z+7x/s",
+         "message": "You must be authenticated to perform this action."
+        },
+        "subCode": "UNAUTHENTICATED",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ]
+    },
+    "cookies": [
+     {
+      "name": "__Host-twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     },
+     {
+      "name": "twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "rows": {},
+   "stream": {
+    "the second browser and the third browser": []
+   }
+  },
+  {
+   "case": "revoke-own",
+   "title": "its own session",
+   "caller": "ada, first browser",
+   "operation": "RevokeUserSession",
+   "variables": {
+    "userSessionId": "<other session 3>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "revokeUserSession": true
+     }
+    },
+    "cookies": [
+     {
+      "name": "__Host-twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     },
+     {
+      "name": "twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "rows": {
+    "core.userSession": {
+     "updated": [
+      {
+       "id": "<other session 3>",
+       "set": {
+        "revokedAt": {
+         "from": null,
+         "to": "<now>"
+        },
+        "revokedReason": {
+         "from": null,
+         "to": "USER_REVOKED"
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "revoke-own-read",
+   "title": "and the read after it",
+   "caller": "ada, first browser",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Missing authentication token",
+       "extensions": {
+        "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": "You must be authenticated to perform this action.",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "reset-link",
+   "title": "the sign-in screen asks for a reset link",
+   "caller": "nobody",
+   "operation": "EmailPasswordResetLink",
+   "variables": {
+    "email": "ada@example.com",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "emailPasswordResetLink": {
+       "success": true,
+       "__typename": "EmailPasswordResetLink"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of ada>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "PASSWORD_RESET_TOKEN",
+       "value": "<value: 64 characters>",
+       "expiresAt": "<now + 5 minutes>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": null
+      }
+     ]
+    }
+   },
+   "mail": [
+    {
+     "to": "ada@example.com",
+     "from": "Felix from Twenty <noreply@yourdomain.com>",
+     "subject": "Action Needed to Reset Password",
+     "text": "Twenty email\n\n\nRESET YOUR PASSWORD 🗝\n\nThis link is only valid for the next 5 minutes. If the link does not work, you can use the login verification link directly:\nhttp://localhost:3570/reset-password/<token of the mail: 64 hex>\n\n\nReset http://localhost:3570/reset-password/<token of the mail: 64 hex>\n\n\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n<html dir=\"ltr\" lang=\"en\">\n  <head>\n    <meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\" />\n    <meta name=\"x-apple-disable-message-reformatting\" />\n    <title>Twenty email</title>\n    <style>\n      @font-face {\n        font-family: 'Trebuchet MS';\n        font-style: normal;\n        font-weight: 400;\n        mso-font-alt: 'sans-serif';\n\n      }\n\n      * {\n        font-family: 'Trebuchet MS', sans-serif;\n      }\n    </style></head\n  ><!--$--><!--html--><!--head-->\n  <table\n    align=\"center\"\n    width=\"290\"\n    border=\"0\"\n    cellpadding=\"0\"\n    cellspacing=\"0\"\n    role=\"presentation\"\n    style=\"max-width:37.5em\">\n    <tbody>\n      <tr style=\"width:100%\">\n        <td>\n          <img\n            alt=\"Twenty logo\"\n            height=\"40\"\n            src=\"https://app.twenty.com/images/icons/windows11/Square150x150Logo.scale-100.png\"\n            style=\"display:block;outline:none;border:none;text-decoration:none;margin-bottom:40px\"\n            width=\"40\" />\n          <h1\n            style=\"font-family:Trebuchet MS;font-size:24px;font-weight:600;color:#333333\">\n            Reset your password 🗝\n          </h1>\n          <p\n            style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">\n            This link is only valid for the next 5 minutes. If the link does not\n            work, you can use the login verification link directly:<br /><a\n              href=\"http://localhost:3570/reset-password/<token of the mail: 64 hex>\"\n              style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\"\n              target=\"_blank\"\n              >http://localhost:3570/reset-password/<token of the mail: 64 hex></a\n            >\n          </p>\n          <br /><a\n            href=\"http://localhost:3570/reset-password/<token of the mail: 64 hex>\"\n            style=\"line-height:100%;text-decoration:none;display:inline-flex;max-width:100%;mso-padding-alt:0px;padding:8px 32px;border-radius:8px;border:1px solid rgba(0, 0, 0, 0.04);background:#333333;box-shadow:0px 2px 4px 0px rgba(0, 0, 0, 0.04), 0px 0px 4px 0px rgba(0, 0, 0, 0.08);color:#ffffff;font-size:13px;font-weight:600;width:auto;padding-top:8px;padding-right:32px;padding-bottom:8px;padding-left:32px\"\n            target=\"_blank\"\n            ><span\n              ><!--[if mso]><i style=\"mso-font-width:400%;mso-text-raise:12px\" hidden>&#8202;&#8202;&#8202;&#8202;</i><![endif]--></span\n            ><span\n              style=\"max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:6px\"\n              >Reset</span\n            ><span\n              ><!--[if mso]><i style=\"mso-font-width:400%\" hidden>&#8202;&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span\n            ></a\n          ><br /><br />\n          <table\n            align=\"center\"\n            width=\"100%\"\n            border=\"0\"\n            cellpadding=\"0\"\n            cellspacing=\"0\"\n            role=\"presentation\"\n            style=\"max-width:37.5em;margin-top:12px\">\n            <tbody>\n              <tr style=\"width:100%\">\n                <td>\n                  <table\n                    align=\"center\"\n                    width=\"100%\"\n                    border=\"0\"\n                    cellpadding=\"0\"\n                    cellspacing=\"0\"\n                    role=\"presentation\">\n                    <tbody style=\"width:100%\">\n                      <tr style=\"width:100%\">\n                        <td data-id=\"__react-email-column\">\n                          <p\n                            style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">\n                            <a\n                              href=\"https://twenty.com/\"\n                              style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\"\n                              target=\"_blank\"\n                              >Website</a\n                            >\n                          </p>\n                        </td>\n                        <td data-id=\"__react-email-column\">\n                          <p\n                            style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">\n                            <a\n                              href=\"https://github.com/twentyhq/twenty\"\n                              style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\"\n                              target=\"_blank\"\n                              >Github</a\n                            >\n                          </p>\n                        </td>\n                        <td data-id=\"__react-email-column\">\n                          <p\n                            style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">\n                            <a\n                              href=\"https://docs.twenty.com/getting-started/introduction\"\n                              style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\"\n                              target=\"_blank\"\n                              >User guide</a\n                            >\n                          </p>\n                        </td>\n                        <td data-id=\"__react-email-column\">\n                          <p\n                            style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">\n                            <a\n                              href=\"https://docs.twenty.com/\"\n                              style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\"\n                              target=\"_blank\"\n                              >Developers</a\n                            >\n                          </p>\n                        </td>\n                      </tr>\n                    </tbody>\n                  </table>\n                  <p\n                    style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">\n                    Twenty.com, Public Benefit Corporation<br />San Francisco /\n                    Paris\n                  </p>\n                </td>\n              </tr>\n            </tbody>\n          </table>\n        </td>\n      </tr>\n    </tbody>\n  </table>\n  <!--/$-->\n</html>"
+    }
+   ]
+  },
+  {
+   "case": "reset-link-unknown",
+   "title": "for an address nobody has",
+   "caller": "nobody",
+   "operation": "EmailPasswordResetLink",
+   "variables": {
+    "email": "nobody.at.all@example.com",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "emailPasswordResetLink": {
+       "success": true,
+       "__typename": "EmailPasswordResetLink"
+      }
+     }
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "reset-link-no-workspace",
+   "title": "without a workspace",
+   "caller": "nobody",
+   "operation": "EmailPasswordResetLink",
+   "variables": {
+    "email": "ada@example.com"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "emailPasswordResetLink": {
+       "success": true,
+       "__typename": "EmailPasswordResetLink"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of ada>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "PASSWORD_RESET_TOKEN",
+       "value": "<value: 64 characters>",
+       "expiresAt": "<now + 5 minutes>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": null
+      }
+     ],
+     "updated": [
+      {
+       "id": "<new id 2>",
+       "set": {
+        "revokedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "mail": [
+    {
+     "to": "ada@example.com",
+     "from": "Felix from Twenty <noreply@yourdomain.com>",
+     "subject": "Action Needed to Reset Password",
+     "text": "Twenty email\n\n\nRESET YOUR PASSWORD 🗝\n\nThis link is only valid for the next 5 minutes. If the link does not work, you can use the login verification link directly:\nhttp://localhost:3570/reset-password/<token of the mail: 64 hex>\n\n\nReset http://localhost:3570/reset-password/<token of the mail: 64 hex>\n\n\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<the same as in reset-link>"
+    }
+   ]
+  },
+  {
+   "case": "reset-link-other-workspace",
+   "title": "for a workspace that does not exist",
+   "caller": "nobody",
+   "operation": "EmailPasswordResetLink",
+   "variables": {
+    "email": "ada@example.com",
+    "workspaceId": "<an id nobody has>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "emailPasswordResetLink": {
+       "success": true,
+       "__typename": "EmailPasswordResetLink"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of ada>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "PASSWORD_RESET_TOKEN",
+       "value": "<value: 64 characters>",
+       "expiresAt": "<now + 5 minutes>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": null
+      }
+     ],
+     "updated": [
+      {
+       "id": "<new id 2>",
+       "set": {
+        "revokedAt": {
+         "from": "<now>",
+         "to": "<now>"
+        }
+       }
+      },
+      {
+       "id": "<new id 3>",
+       "set": {
+        "revokedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "mail": [
+    {
+     "to": "ada@example.com",
+     "from": "Felix from Twenty <noreply@yourdomain.com>",
+     "subject": "Action Needed to Reset Password",
+     "text": "Twenty email\n\n\nRESET YOUR PASSWORD 🗝\n\nThis link is only valid for the next 5 minutes. If the link does not work, you can use the login verification link directly:\nhttp://localhost:3570/reset-password/<token of the mail: 64 hex>\n\n\nReset http://localhost:3570/reset-password/<token of the mail: 64 hex>\n\n\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<the same as in reset-link>"
+    }
+   ]
+  },
+  {
+   "case": "reset-link-bad",
+   "title": "for something that is not an address",
+   "caller": "nobody",
+   "operation": "EmailPasswordResetLink",
+   "variables": {
+    "email": "not-an-address",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "email must be an email",
+       "extensions": {
+        "code": "BAD_USER_INPUT",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "reset-first",
+   "title": "the first token, after a second was sent",
+   "caller": "nobody",
+   "operation": "ValidatePasswordResetToken",
+   "variables": {
+    "token": "<token of the mail: 64 hex>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Token is invalid",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "You do not have permission to perform this action.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  },
+  {
+   "case": "reset-valid",
+   "title": "the last token",
+   "caller": "nobody",
+   "operation": "ValidatePasswordResetToken",
+   "variables": {
+    "token": "<token of the mail: 64 hex>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "validatePasswordResetToken": {
+       "id": "<user of ada>",
+       "email": "ada@example.com",
+       "hasPassword": true,
+       "__typename": "ValidatePasswordResetToken"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "reset-invalid",
+   "title": "a token that does not exist",
+   "caller": "nobody",
+   "operation": "ValidatePasswordResetToken",
+   "variables": {
+    "token": "<token: 64 characters>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Token is invalid",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "You do not have permission to perform this action.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  },
+  {
+   "case": "reset-weak",
+   "title": "a password of five characters",
+   "caller": "nobody",
+   "operation": "UpdatePasswordViaResetToken",
+   "variables": {
+    "token": "<token of the mail: 64 hex>",
+    "newPassword": "<password: 5 characters>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Password is too weak",
+       "extensions": {
+        "subCode": "INVALID_INPUT",
+        "userFriendlyMessage": "Password is too weak.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "reset",
+   "title": "the new password",
+   "caller": "nobody",
+   "operation": "UpdatePasswordViaResetToken",
+   "variables": {
+    "token": "<token of the mail: 64 hex>",
+    "newPassword": "<password: 39 characters>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePasswordViaResetToken": {
+       "success": true,
+       "__typename": "InvalidatePassword"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "updated": [
+      {
+       "id": "<new id 1>",
+       "set": {
+        "revokedAt": {
+         "from": "<now>",
+         "to": "<now>"
+        }
+       }
+      },
+      {
+       "id": "<new id 2>",
+       "set": {
+        "revokedAt": {
+         "from": "<now>",
+         "to": "<now>"
+        }
+       }
+      },
+      {
+       "id": "<new id 3>",
+       "set": {
+        "revokedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      }
+     ]
+    },
+    "core.user": {
+     "updated": [
+      {
+       "id": "<user of ada>",
+       "set": {
+        "passwordHash": {
+         "from": "<bcrypt $2b$10$>",
+         "to": "<bcrypt $2b$10$>"
+        }
+       }
+      }
+     ]
+    },
+    "core.userSession": {
+     "updated": [
+      {
+       "id": "<new id 4>",
+       "set": {
+        "revokedAt": {
+         "from": null,
+         "to": "<now>"
+        },
+        "revokedReason": {
+         "from": null,
+         "to": "PASSWORD_CHANGED"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "mail": [
+    {
+     "to": "ada@example.com",
+     "from": "Felix from Twenty <noreply@yourdomain.com>",
+     "subject": "Your Password Has Been Successfully Changed",
+     "text": "Twenty email\n\n\nPASSWORD UPDATED\n\nHello,\n\nThis is a confirmation that password for your account (ada@example.com) was successfully changed on Dec 25, 2026.\n\nIf you did not initiate this change, please contact your workspace owner immediately.\n\n\n\nConnect to Twenty http://localhost:3570/\n\n\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n<html dir=\"ltr\" lang=\"en\">\n  <head>\n    <meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\" />\n    <meta name=\"x-apple-disable-message-reformatting\" />\n    <title>Twenty email</title>\n    <style>\n      @font-face {\n        font-family: 'Trebuchet MS';\n        font-style: normal;\n        font-weight: 400;\n        mso-font-alt: 'sans-serif';\n\n      }\n\n      * {\n        font-family: 'Trebuchet MS', sans-serif;\n      }\n    </style></head\n  ><!--$--><!--html--><!--head-->\n  <table\n    align=\"center\"\n    width=\"290\"\n    border=\"0\"\n    cellpadding=\"0\"\n    cellspacing=\"0\"\n    role=\"presentation\"\n    style=\"max-width:37.5em\">\n    <tbody>\n      <tr style=\"width:100%\">\n        <td>\n          <img\n            alt=\"Twenty logo\"\n            height=\"40\"\n            src=\"https://app.twenty.com/images/icons/windows11/Square150x150Logo.scale-100.png\"\n            style=\"display:block;outline:none;border:none;text-decoration:none;margin-bottom:40px\"\n            width=\"40\" />\n          <h1\n            style=\"font-family:Trebuchet MS;font-size:24px;font-weight:600;color:#333333\">\n            Password updated\n          </h1>\n          <p\n            style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">\n            Hello,<br /><br />This is a confirmation that password for your\n            account (ada@example.com) was successfully changed on Dec 25,\n            2026.<br /><br />If you did not initiate this change, please contact\n            your workspace owner immediately.<br />\n          </p>\n          <br /><a\n            href=\"http://localhost:3570/\"\n            style=\"line-height:100%;text-decoration:none;display:inline-flex;max-width:100%;mso-padding-alt:0px;padding:8px 32px;border-radius:8px;border:1px solid rgba(0, 0, 0, 0.04);background:#333333;box-shadow:0px 2px 4px 0px rgba(0, 0, 0, 0.04), 0px 0px 4px 0px rgba(0, 0, 0, 0.08);color:#ffffff;font-size:13px;font-weight:600;width:auto;padding-top:8px;padding-right:32px;padding-bottom:8px;padding-left:32px\"\n            target=\"_blank\"\n            ><span\n              ><!--[if mso]><i style=\"mso-font-width:400%;mso-text-raise:12px\" hidden>&#8202;&#8202;&#8202;&#8202;</i><![endif]--></span\n            ><span\n              style=\"max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:6px\"\n              >Connect to Twenty</span\n            ><span\n              ><!--[if mso]><i style=\"mso-font-width:400%\" hidden>&#8202;&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span\n            ></a\n          ><br /><br />\n          <table\n            align=\"center\"\n            width=\"100%\"\n            border=\"0\"\n            cellpadding=\"0\"\n            cellspacing=\"0\"\n            role=\"presentation\"\n            style=\"max-width:37.5em;margin-top:12px\">\n            <tbody>\n              <tr style=\"width:100%\">\n                <td>\n                  <table\n                    align=\"center\"\n                    width=\"100%\"\n                    border=\"0\"\n                    cellpadding=\"0\"\n                    cellspacing=\"0\"\n                    role=\"presentation\">\n                    <tbody style=\"width:100%\">\n                      <tr style=\"width:100%\">\n                        <td data-id=\"__react-email-column\">\n                          <p\n                            style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">\n                            <a\n                              href=\"https://twenty.com/\"\n                              style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\"\n                              target=\"_blank\"\n                              >Website</a\n                            >\n                          </p>\n                        </td>\n                        <td data-id=\"__react-email-column\">\n                          <p\n                            style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">\n                            <a\n                              href=\"https://github.com/twentyhq/twenty\"\n                              style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\"\n                              target=\"_blank\"\n                              >Github</a\n                            >\n                          </p>\n                        </td>\n                        <td data-id=\"__react-email-column\">\n                          <p\n                            style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">\n                            <a\n                              href=\"https://docs.twenty.com/getting-started/introduction\"\n                              style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\"\n                              target=\"_blank\"\n                              >User guide</a\n                            >\n                          </p>\n                        </td>\n                        <td data-id=\"__react-email-column\">\n                          <p\n                            style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">\n                            <a\n                              href=\"https://docs.twenty.com/\"\n                              style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\"\n                              target=\"_blank\"\n                              >Developers</a\n                            >\n                          </p>\n                        </td>\n                      </tr>\n                    </tbody>\n                  </table>\n                  <p\n                    style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">\n                    Twenty.com, Public Benefit Corporation<br />San Francisco /\n                    Paris\n                  </p>\n                </td>\n              </tr>\n            </tbody>\n          </table>\n        </td>\n      </tr>\n    </tbody>\n  </table>\n  <!--/$-->\n</html>"
+    }
+   ]
+  },
+  {
+   "case": "reset-again",
+   "title": "the token a second time",
+   "caller": "nobody",
+   "operation": "UpdatePasswordViaResetToken",
+   "variables": {
+    "token": "<token of the mail: 64 hex>",
+    "newPassword": "<password: 39 characters>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Token is invalid",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "You do not have permission to perform this action.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "reset-session",
+   "title": "a session that was open before",
+   "caller": "ada, first browser",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Session is invalid or has expired.",
+       "extensions": {
+        "userFriendlyMessage": {
+         "id": "z+7x/s",
+         "message": "You must be authenticated to perform this action."
+        },
+        "subCode": "UNAUTHENTICATED",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ]
+    },
+    "cookies": [
+     {
+      "name": "__Host-twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     },
+     {
+      "name": "twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case": "reset-sign-in-old",
+   "title": "signing in with the old password",
+   "caller": "a new browser",
+   "operation": "GetLoginTokenFromCredentials",
+   "variables": {
+    "email": "ada@example.com",
+    "password": "<password: 39 characters>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Wrong password",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "Wrong password.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "reset-sign-in-new",
+   "title": "signing in with the new one",
+   "caller": "a new browser",
+   "operation": "GetLoginTokenFromCredentials",
+   "variables": {
+    "email": "ada@example.com",
+    "password": "<password: 39 characters>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getLoginTokenFromCredentials": {
+       "loginToken": {
+        "token": "<token: jwt>",
+        "expiresAt": "<now + 15 minutes>",
+        "__typename": "AuthToken"
+       },
+       "__typename": "LoginToken"
+      }
+     }
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "reset-from-profile",
+   "title": "the profile screen asks for the own link",
+   "caller": "admin",
+   "operation": "EmailPasswordResetLink",
+   "variables": {
+    "email": "jane.austen@apple.dev",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "emailPasswordResetLink": {
+       "success": true,
+       "__typename": "EmailPasswordResetLink"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "PASSWORD_RESET_TOKEN",
+       "value": "<value: 64 characters>",
+       "expiresAt": "<now + 5 minutes>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": null
+      }
+     ]
+    }
+   },
+   "mail": [
+    {
+     "to": "jane.austen@apple.dev",
+     "from": "Felix from Twenty <noreply@yourdomain.com>",
+     "subject": "Action Needed to Reset Password",
+     "text": "Twenty email\n\n\nRESET YOUR PASSWORD 🗝\n\nThis link is only valid for the next 5 minutes. If the link does not work, you can use the login verification link directly:\nhttp://localhost:3570/reset-password/<token of the mail: 64 hex>\n\n\nReset http://localhost:3570/reset-password/<token of the mail: 64 hex>\n\n\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<the same as in reset-link>"
+    }
+   ]
+  },
+  {
+   "case": "reset-run-out",
+   "title": "a token that has run out (its time was set back in the database)",
+   "caller": "nobody",
+   "operation": "ValidatePasswordResetToken",
+   "variables": {
+    "token": "<token of the mail: 64 hex>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Token is invalid",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "You do not have permission to perform this action.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  },
+  {
+   "case": "impersonate-admin",
+   "title": "a member with that right only asks to be the administrator",
+   "caller": "impersonate-only",
+   "operation": "Impersonate",
+   "variables": {
+    "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Cannot impersonate a user with admin privileges. Only administrators can impersonate other administrators.",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "Only administrators can impersonate users with admin privileges.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "impersonate-self",
+   "title": "to be itself",
+   "caller": "impersonate-only",
+   "operation": "Impersonate",
+   "variables": {
+    "userId": "20202020-1111-4a01-8001-000000000001",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "User cannot impersonate themselves",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "You do not have permission to perform this action.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "impersonate-unknown",
+   "title": "to be a user that does not exist",
+   "caller": "impersonate-only",
+   "operation": "Impersonate",
+   "variables": {
+    "userId": "<an id nobody has>",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "User not found in workspace or impersonation not enabled",
+       "extensions": {
+        "subCode": "USER_WORKSPACE_NOT_FOUND",
+        "userFriendlyMessage": "User workspace not found.",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "impersonate-server-admin",
+   "title": "to be a member who is an administrator of the server",
+   "caller": "impersonate-only",
+   "operation": "Impersonate",
+   "variables": {
+    "userId": "20202020-3957-4908-9c36-2929a23f8357",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Cannot impersonate a user with admin privileges. Only administrators can impersonate other administrators.",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "Only administrators can impersonate users with admin privileges.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "impersonate",
+   "title": "to be a member",
+   "caller": "impersonate-only",
+   "operation": "Impersonate",
+   "variables": {
+    "userId": "30303030-0076-4000-8000-000000000000",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "impersonate": {
+       "workspace": {
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "__typename": "WorkspaceUrlsAndId"
+       },
+       "loginToken": {
+        "token": "<token: jwt>",
+        "expiresAt": "<now + 15 minutes>",
+        "__typename": "AuthToken"
+       },
+       "__typename": "Impersonate"
+      }
+     }
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "impersonate-session",
+   "title": "the login token becomes the session of the same browser",
+   "caller": "impersonate-only",
+   "operation": "getAuthTokensFromLoginToken",
+   "variables": {
+    "loginToken": "<token: jwt>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getAuthTokensFromLoginToken": {
+       "__typename": "AuthTokens"
+      }
+     }
+    },
+    "cookies": [
+     {
+      "name": "twenty-session",
+      "value": "<session cookie: 48 base64url>",
+      "attributes": [
+       "Path=/",
+       "Expires=<now + 24 hours>",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     },
+     {
+      "name": "twenty-impersonator-session",
+      "value": "<session cookie: 48 base64url>",
+      "attributes": [
+       "Path=/",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "rows": {
+    "core.userSession": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "tokenHash": "<tokenHash: 64 characters>",
+       "userId": "30303030-0076-4000-8000-000000000000",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "userWorkspaceId": "31313131-0076-4000-8000-000000000000",
+       "authProvider": "impersonation",
+       "isImpersonating": true,
+       "impersonatorUserWorkspaceId": "20202020-1111-4a01-8001-000000000002",
+       "impersonatedUserWorkspaceId": "31313131-0076-4000-8000-000000000000",
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "expiresAt": "<now + 24 hours>",
+       "lastActiveAt": "<now>",
+       "revokedAt": null,
+       "revokedReason": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "country": null,
+       "region": null,
+       "city": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "impersonated-read",
+   "title": "who it is now",
+   "caller": "impersonate-only",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "currentUser": {
+       "id": "30303030-0076-4000-8000-000000000000",
+       "firstName": "Heather",
+       "lastName": "Diaz",
+       "email": "heather.diaz76@apple.dev",
+       "hasPassword": true,
+       "canAccessFullAdminPanel": false,
+       "canImpersonate": false,
+       "canDeleteUser": true,
+       "supportUserHash": null,
+       "onboardingStatus": "COMPLETED",
+       "previousOnboardingStatus": null,
+       "isWorkspaceCreator": false,
+       "workspaceMember": {
+        "id": "32323232-0076-4000-8000-000000000000",
+        "name": {
+         "firstName": "Heather",
+         "lastName": "Diaz",
+         "__typename": "FullName"
+        },
+        "colorScheme": "Dark",
+        "uiScale": "Default",
+        "openRecordIn": "SIDE_PANEL",
+        "avatarUrl": "",
+        "locale": "en",
+        "userEmail": "heather.diaz76@apple.dev",
+        "userId": "30303030-0076-4000-8000-000000000000",
+        "userWorkspaceId": "31313131-0076-4000-8000-000000000000",
+        "timeZone": "system",
+        "dateFormat": "SYSTEM",
+        "timeFormat": "SYSTEM",
+        "calendarStartDay": 7,
+        "numberFormat": "SYSTEM",
+        "__typename": "WorkspaceMember",
+        "roles": [
+         {
+          "id": "a2f71f07-557f-4543-94e5-eb9832094e47",
+          "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+          "__typename": "Role"
+         }
+        ]
+       },
+       "workspaceMembers": [
+        {
+         "id": "32323232-0001-4000-8000-000000000000",
+         "name": {
+          "firstName": "Sara",
+          "lastName": "Richardson",
+          "__typename": "FullName"
+         },
+         "avatarUrl": "",
+         "userEmail": "sara.richardson1@apple.dev",
+         "userId": "30303030-0001-4000-8000-000000000000",
+         "userWorkspaceId": "31313131-0001-4000-8000-000000000000",
+         "__typename": "WorkspaceMember"
+        },
+        {
+         "id": "32323232-0002-4000-8000-000000000000",
+         "name": {
+          "firstName": "Deborah",
+          "lastName": "Ryan",
+          "__typename": "FullName"
+         },
+         "avatarUrl": "",
+         "userEmail": "deborah.ryan2@apple.dev",
+         "userId": "30303030-0002-4000-8000-000000000000",
+         "userWorkspaceId": "31313131-0002-4000-8000-000000000000",
+         "__typename": "WorkspaceMember"
+        },
+        "<1005 more>"
+       ],
+       "deletedWorkspaceMembers": [],
+       "currentUserWorkspace": {
+        "id": "31313131-0076-4000-8000-000000000000",
+        "permissionFlags": [
+         "AI",
+         "VIEWS",
+         "UPLOAD_FILE",
+         "DOWNLOAD_FILE",
+         "SEND_EMAIL_TOOL",
+         "CREATE_CALENDAR_EVENT_TOOL",
+         "HTTP_REQUEST_TOOL",
+         "CODE_INTERPRETER_TOOL",
+         "IMPORT_CSV",
+         "EXPORT_CSV",
+         "CONNECTED_ACCOUNTS",
+         "PROFILE_INFORMATION"
+        ],
+        "isImpersonating": true,
+        "isInboxNotificationPreviewEnabled": true,
+        "inboxAttentionPreferences": {
+         "member": [],
+         "__typename": "InboxAttentionPreferences"
+        },
+        "objectRecordsPermissions": [
+         {
+          "objectMetadataId": "19994281-cdfe-412d-a108-cf992597c047",
+          "canCreateAllRecords": false,
+          "canReadAllRecords": false,
+          "canUpdateAllRecords": false,
+          "canSoftDeleteAllRecords": false,
+          "canDestroyAllRecords": false,
+          "unreadableFields": [],
+          "uneditableFields": [
+           "f1970371-36fb-4ac1-8e7e-bc5e722f9fd3",
+           "3f0d30db-4cf4-45bf-b4c4-aa105753821e",
+           "682972b5-15ae-45a7-b056-b113e697939e",
+           "69dc3a9b-ffa0-4133-8b64-782b3a041171",
+           "71c6cc97-9d45-4ae8-bdfa-de77b40c61ce",
+           "4312b004-ef21-4bfc-bc96-2b5482176b8f",
+           "ee092ac2-d157-4b6a-bcb8-ca19e78d205e",
+           "97a388be-649c-4113-9ce3-8ac921b7f116",
+           "40bc6f95-ab75-4304-bcb7-3338bfd1fb08",
+           "0a019371-a88c-44c5-bc80-671b40318dc4",
+           "b535629b-a705-4540-82ad-945bc1b9721b",
+           "30c2284e-b55b-4be6-aaf6-15ac6b89880b",
+           "ae9e1a93-d1bf-45a1-98ae-34c561a40aa2",
+           "680e1160-4b0a-4d0e-95fc-75cafcaf6c77",
+           "b2847b76-218a-4585-8ed2-42bc40a6f0a4",
+           "e4f4c929-c131-4388-b128-a797b0f49307",
+           "a6936ff0-78fb-4e0e-a0ef-3fbd61b29859",
+           "2cbcd5ae-b1da-4d09-a968-39807cdad18e",
+           "df99e914-1f96-4c90-ad39-4a551c6e721b"
+          ],
+          "canReadSomeRecords": false,
+          "rowLevelRecordsPermissions": null,
+          "__typename": "ObjectRecordsPermissions"
+         },
+         {
+          "objectMetadataId": "e822f384-46ba-4124-8f94-e8848553874b",
+          "canCreateAllRecords": false,
+          "canReadAllRecords": false,
+          "canUpdateAllRecords": false,
+          "canSoftDeleteAllRecords": false,
+          "canDestroyAllRecords": false,
+          "unreadableFields": [],
+          "uneditableFields": [
+           "2c7f5dcd-c92a-4b12-8ba9-e29e4352f16c",
+           "153291af-ab70-426b-b25a-29c039079cc5",
+           "075a3161-0620-40e7-b388-8266d03970ff",
+           "811ff51b-b182-487a-87c2-daf62b383cb4",
+           "40f36fae-d121-40f0-aa35-247a3747b7ec",
+           "954e6a7a-884d-4cf8-ae1d-49d778b8d8e6",
+           "c032fe34-70a2-45b3-b84c-c604ab5e71fa",
+           "3049036b-d4ea-45d4-a71a-61aaeffc255d",
+           "e1965c42-2f3c-4aa5-832a-41e7fb49edfd",
+           "929ded9a-30ef-4ebc-8b2a-7de8d36ea83c",
+           "805a1076-2969-448d-824e-f2e0f6cf8fa3",
+           "e15d3ce8-d4c2-4a86-94b0-452fb750da84",
+           "10ad1351-f402-4550-8c7f-db90dc5d84fc",
+           "785eb38e-678d-4369-bcf0-1e2116eaae3c",
+           "0ec33987-4230-4136-98a5-d19c85778a60",
+           "465b7e2e-97ce-407e-b0be-3014dbf96323",
+           "38de57d8-a44b-48b3-98f1-a383bdc37e39",
+           "f2dba5ea-13ed-4c67-9d2b-233374985a01",
+           "b1744aa1-b14b-43c9-a24e-1dddbde9bc11"
+          ],
+          "canReadSomeRecords": false,
+          "rowLevelRecordsPermissions": null,
+          "__typename": "ObjectRecordsPermissions"
+         },
+         "<46 more>"
+        ],
+        "twoFactorAuthenticationMethodSummary": [],
+        "__typename": "UserWorkspace"
+       },
+       "currentWorkspace": {
+        "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "displayName": "Apple",
+        "logo": "",
+        "accentColor": "blue",
+        "uiScale": "Normal",
+        "inviteHash": null,
+        "allowImpersonation": true,
+        "activationStatus": "ACTIVE",
+        "isPublicInviteLinkEnabled": true,
+        "isCampaignClickTrackingEnabled": false,
+        "isCampaignOpenTrackingEnabled": false,
+        "workspaceDiscoverability": "PUBLIC",
+        "isGoogleAuthEnabled": false,
+        "isMicrosoftAuthEnabled": false,
+        "isPasswordAuthEnabled": true,
+        "isGoogleAuthBypassEnabled": false,
+        "isMicrosoftAuthBypassEnabled": false,
+        "isPasswordAuthBypassEnabled": false,
+        "subdomain": "apple",
+        "customDomain": null,
+        "hasValidSignedEnterpriseKey": false,
+        "hasValidEnterpriseValidityToken": false,
+        "workspaceCustomApplication": {
+         "id": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "__typename": "Application"
+        },
+        "installedApplications": [
+         {
+          "runHealthCheckOnUserPreferences": false,
+          "id": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "name": "Custom",
+          "description": null,
+          "universalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "logoUrl": null,
+          "createdAt": "2026-11-18T17:05:39.843Z",
+          "__typename": "Application"
+         },
+         {
+          "runHealthCheckOnUserPreferences": false,
+          "id": "5402fb40-f5fa-467b-af0e-5e26c82e64cc",
+          "name": "Warehouse",
+          "description": "Warehouse devices, repairs and spare parts of a company, read live from an outside service.",
+          "universalIdentifier": "af279e37-1a9f-45f6-96c9-bd6a8d5b5386",
+          "logoUrl": null,
+          "createdAt": "2026-11-18T22:16:35.567Z",
+          "__typename": "Application"
+         },
+         {
+          "runHealthCheckOnUserPreferences": false,
+          "id": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "name": "Standard",
+          "description": null,
+          "universalIdentifier": "20202020-64aa-4b6f-b003-9c74b97cee20",
+          "logoUrl": null,
+          "createdAt": "2026-11-18T17:05:39.843Z",
+          "__typename": "Application"
+         }
+        ],
+        "isCustomDomainEnabled": false,
+        "iframeMediaPermissions": [],
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "featureFlags": [
+         {
+          "key": "IS_RECORD_LEVEL_SHARING_ENABLED",
+          "value": false,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_AI_CHAT_INBOX_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_AI_DATA_POLICY_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_PRIVATE_RECORDS_ENABLED",
+          "value": false,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_RECORD_GROUP_TABS_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_INTERNAL_IMPORT_COLUMN_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_MCP_SERVERS_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         }
+        ],
+        "currentBillingSubscription": null,
+        "billingCustomer": null,
+        "billingSubscriptions": [],
+        "billingEntitlements": [
+         {
+          "key": "SSO",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "CUSTOM_DOMAIN",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "RLS",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "RECORD_SHARING",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "AUDIT_LOGS",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "USAGE_LIMIT",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "VALIDATION_RULES",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "CUSTOM_ROLES",
+          "value": true,
+          "__typename": "BillingEntitlement"
+         }
+        ],
+        "isTrialAvailable": false,
+        "workspaceMembersCount": 1007,
+        "defaultRole": {
+         "id": "a2f71f07-557f-4543-94e5-eb9832094e47",
+         "label": "Member",
+         "description": "Member role",
+         "icon": "IconUser",
+         "canUpdateAllSettings": false,
+         "canAccessAllTools": true,
+         "canAccessAllInboxChannels": true,
+         "isEditable": true,
+         "areRecordPermissionsEditable": true,
+         "canReadAllObjectRecords": true,
+         "canUpdateAllObjectRecords": true,
+         "canSoftDeleteAllObjectRecords": true,
+         "canDestroyAllObjectRecords": true,
+         "canBeAssignedToUsers": true,
+         "canBeAssignedToAgents": false,
+         "canBeAssignedToApiKeys": false,
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+         "__typename": "Role"
+        },
+        "aiChatModelTier": "fast",
+        "aiChatAssistantProfile": {
+         "displayName": "Eve",
+         "avatarShape": "circle",
+         "avatarColor": "blue",
+         "avatarFace": "default",
+         "isAvatarAnimated": true,
+         "__typename": "AiChatAssistantProfile"
+        },
+        "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+        "aiChatInboxAssistantMode": "MENTION_ONLY",
+        "aiAgentModelTier": "fast",
+        "isAutoModelSelectionEnabled": true,
+        "aiModelIdByTier": {},
+        "aiAdditionalInstructions": "Answer briefly.",
+        "aiDataPolicy": {
+         "requiredDataResidencyRegion": null,
+         "isZeroDataRetentionRequired": false,
+         "isProductImprovementDataSharingEnabled": false,
+         "__typename": "AiDataPolicy"
+        },
+        "isTwoFactorAuthenticationEnforced": false,
+        "trashRetentionDays": 14,
+        "eventLogRetentionDays": 3,
+        "editableProfileFields": [
+         "email",
+         "profilePicture",
+         "firstName",
+         "lastName"
+        ],
+        "isInternalImportEnabled": false,
+        "__typename": "Workspace"
+       },
+       "availableWorkspaces": {
+        "availableWorkspacesForSignIn": [
+         {
+          "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "displayName": "Apple",
+          "loginToken": null,
+          "personalInviteToken": null,
+          "workspaceUrls": {
+           "subdomainUrl": "http://localhost:3570/",
+           "customUrl": null,
+           "__typename": "WorkspaceUrls"
+          },
+          "logo": "",
+          "sso": [],
+          "__typename": "AvailableWorkspace"
+         }
+        ],
+        "availableWorkspacesForSignUp": [],
+        "__typename": "AvailableWorkspaces"
+       },
+       "userVars": {},
+       "__typename": "User"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "impersonated-sessions",
+   "title": "the sessions it sees",
+   "caller": "impersonate-only",
+   "operation": "CurrentUserSessions",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "currentUserSessions": [
+       {
+        "id": "<new id 1>",
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "authProvider": "impersonation",
+        "isImpersonating": true,
+        "userAgent": null,
+        "ipAddress": "<address>",
+        "country": null,
+        "region": null,
+        "city": null,
+        "createdAt": "<now>",
+        "lastActiveAt": "<now>",
+        "expiresAt": "<now + 24 hours>",
+        "isCurrent": true,
+        "__typename": "UserSession"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "case": "impersonated-settings",
+   "title": "a setting of the member",
+   "caller": "impersonate-only",
+   "operation": "UpdateWorkspaceMemberSettings",
+   "variables": {
+    "input": {
+     "workspaceMemberId": "32323232-0076-4000-8000-000000000000",
+     "update": {
+      "jobTitle": "Impersonated"
+     }
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWorkspaceMemberSettings": true
+     }
+    }
+   },
+   "rows": {
+    "workspace.workspaceMember": {
+     "updated": [
+      {
+       "id": "32323232-0076-4000-8000-000000000000",
+       "set": {
+        "jobTitle": {
+         "from": null,
+         "to": "Impersonated"
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "impersonated-email",
+   "title": "the address of the member",
+   "caller": "impersonate-only",
+   "operation": "UpdateUserEmail",
+   "variables": {
+    "newEmail": "x@example.com"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "This endpoint is not available to this caller",
+       "extensions": {
+        "code": "FORBIDDEN",
+        "userFriendlyMessage": "You do not have permission to perform this action."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "impersonated-delete",
+   "title": "the account of the member",
+   "caller": "impersonate-only",
+   "operation": "DeleteUserAccount",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "This endpoint is not available to this caller",
+       "extensions": {
+        "code": "FORBIDDEN",
+        "userFriendlyMessage": "You do not have permission to perform this action."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "impersonated-playground",
+   "title": "a playground token",
+   "caller": "impersonate-only",
+   "operation": "GeneratePlaygroundToken",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "This endpoint is not available to this caller",
+       "extensions": {
+        "code": "FORBIDDEN",
+        "userFriendlyMessage": "You do not have permission to perform this action."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "impersonated-again",
+   "title": "a further impersonation",
+   "caller": "impersonate-only",
+   "operation": "Impersonate",
+   "variables": {
+    "userId": "20202020-7169-42cf-bc47-1cfef15264b8",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "This endpoint is not available to this caller",
+       "extensions": {
+        "code": "FORBIDDEN",
+        "userFriendlyMessage": "You do not have permission to perform this action."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "impersonate-stop",
+   "title": "and back",
+   "caller": "impersonate-only",
+   "operation": "StopImpersonation",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "stopImpersonation": {
+       "canRestoreImpersonatorSession": true,
+       "__typename": "StopImpersonation"
+      }
+     }
+    },
+    "cookies": [
+     {
+      "name": "twenty-session",
+      "value": "<session cookie: 48 base64url>",
+      "attributes": [
+       "Path=/",
+       "Expires=<now + 180 days>",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     },
+     {
+      "name": "__Host-twenty-impersonator-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     },
+     {
+      "name": "twenty-impersonator-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "rows": {
+    "core.userSession": {
+     "updated": [
+      {
+       "id": "<new id 1>",
+       "set": {
+        "revokedAt": {
+         "from": null,
+         "to": "<now>"
+        },
+        "revokedReason": {
+         "from": null,
+         "to": "IMPERSONATION_ENDED"
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "impersonate-stopped-read",
+   "title": "who it is then",
+   "caller": "impersonate-only",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "email": "scott.forstall@apple.dev"
+    }
+   }
+  },
+  {
+   "case": "impersonate-stop-none",
+   "title": "back when there is none",
+   "caller": "impersonate-only",
+   "operation": "StopImpersonation",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Not currently impersonating",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "You do not have permission to perform this action.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "impersonate-by-admin",
+   "title": "the administrator asks to be a member",
+   "caller": "admin",
+   "operation": "Impersonate",
+   "variables": {
+    "userId": "20202020-3957-4908-9c36-2929a23f8357",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "impersonate": {
+       "workspace": {
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "__typename": "WorkspaceUrlsAndId"
+       },
+       "loginToken": {
+        "token": "<token: jwt>",
+        "expiresAt": "<now + 15 minutes>",
+        "__typename": "AuthToken"
+       },
+       "__typename": "Impersonate"
+      }
+     }
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "impersonate-forbid",
+   "title": "the workspace forbids it",
+   "caller": "admin",
+   "operation": "UpdateWorkspace",
+   "variables": {
+    "input": {
+     "allowImpersonation": false
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWorkspace": {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "aiChatAssistantProfile": {
+        "displayName": "Eve",
+        "avatarShape": "circle",
+        "avatarColor": "blue",
+        "avatarFace": "default",
+        "isAvatarAnimated": true,
+        "__typename": "AiChatAssistantProfile"
+       },
+       "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+       "aiChatInboxAssistantMode": "MENTION_ONLY",
+       "customDomain": null,
+       "subdomain": "apple",
+       "displayName": "Apple",
+       "logo": "",
+       "accentColor": "blue",
+       "uiScale": "Normal",
+       "allowImpersonation": false,
+       "isPublicInviteLinkEnabled": true,
+       "isCampaignClickTrackingEnabled": false,
+       "isCampaignOpenTrackingEnabled": false,
+       "workspaceDiscoverability": "PUBLIC",
+       "isGoogleAuthEnabled": false,
+       "isMicrosoftAuthEnabled": false,
+       "isPasswordAuthEnabled": true,
+       "isTwoFactorAuthenticationEnforced": false,
+       "isInternalImportEnabled": false,
+       "defaultRole": {
+        "id": "a2f71f07-557f-4543-94e5-eb9832094e47",
+        "label": "Member",
+        "description": "Member role",
+        "icon": "IconUser",
+        "canUpdateAllSettings": false,
+        "canAccessAllTools": true,
+        "canAccessAllInboxChannels": true,
+        "isEditable": true,
+        "areRecordPermissionsEditable": true,
+        "canReadAllObjectRecords": true,
+        "canUpdateAllObjectRecords": true,
+        "canSoftDeleteAllObjectRecords": true,
+        "canDestroyAllObjectRecords": true,
+        "canBeAssignedToUsers": true,
+        "canBeAssignedToAgents": false,
+        "canBeAssignedToApiKeys": false,
+        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+        "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+        "__typename": "Role"
+       },
+       "__typename": "Workspace"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.workspace": {
+     "updated": [
+      {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "set": {
+        "allowImpersonation": {
+         "from": true,
+         "to": false
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "impersonate-forbidden",
+   "title": "and it is asked again",
+   "caller": "impersonate-only",
+   "operation": "Impersonate",
+   "variables": {
+    "userId": "30303030-0076-4000-8000-000000000000",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "impersonate": {
+       "workspace": {
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "__typename": "WorkspaceUrlsAndId"
+       },
+       "loginToken": {
+        "token": "<token: jwt>",
+        "expiresAt": "<now + 15 minutes>",
+        "__typename": "AuthToken"
+       },
+       "__typename": "Impersonate"
+      }
+     }
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "impersonate-allow",
+   "title": "allowed again",
+   "caller": "admin",
+   "operation": "UpdateWorkspace",
+   "variables": {
+    "input": {
+     "allowImpersonation": true
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWorkspace": {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "aiChatAssistantProfile": {
+        "displayName": "Eve",
+        "avatarShape": "circle",
+        "avatarColor": "blue",
+        "avatarFace": "default",
+        "isAvatarAnimated": true,
+        "__typename": "AiChatAssistantProfile"
+       },
+       "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+       "aiChatInboxAssistantMode": "MENTION_ONLY",
+       "customDomain": null,
+       "subdomain": "apple",
+       "displayName": "Apple",
+       "logo": "",
+       "accentColor": "blue",
+       "uiScale": "Normal",
+       "allowImpersonation": true,
+       "isPublicInviteLinkEnabled": true,
+       "isCampaignClickTrackingEnabled": false,
+       "isCampaignOpenTrackingEnabled": false,
+       "workspaceDiscoverability": "PUBLIC",
+       "isGoogleAuthEnabled": false,
+       "isMicrosoftAuthEnabled": false,
+       "isPasswordAuthEnabled": true,
+       "isTwoFactorAuthenticationEnforced": false,
+       "isInternalImportEnabled": false,
+       "defaultRole": {
+        "id": "a2f71f07-557f-4543-94e5-eb9832094e47",
+        "label": "Member",
+        "description": "Member role",
+        "icon": "IconUser",
+        "canUpdateAllSettings": false,
+        "canAccessAllTools": true,
+        "canAccessAllInboxChannels": true,
+        "isEditable": true,
+        "areRecordPermissionsEditable": true,
+        "canReadAllObjectRecords": true,
+        "canUpdateAllObjectRecords": true,
+        "canSoftDeleteAllObjectRecords": true,
+        "canDestroyAllObjectRecords": true,
+        "canBeAssignedToUsers": true,
+        "canBeAssignedToAgents": false,
+        "canBeAssignedToApiKeys": false,
+        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+        "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+        "__typename": "Role"
+       },
+       "__typename": "Workspace"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.workspace": {
+     "updated": [
+      {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "set": {
+        "allowImpersonation": {
+         "from": false,
+         "to": true
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "who-impersonate",
+   "title": "who may (a user that does not exist)",
+   "operation": "Impersonate",
+   "variables": {
+    "userId": "<an id nobody has>",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "message": "User not found in workspace or impersonation not enabled",
+     "code": "UNAUTHENTICATED",
+     "subCode": "USER_WORKSPACE_NOT_FOUND",
+     "userFriendlyMessage": "User workspace not found."
+    },
+    "member": {
+     "status": 200,
+     "message": "User not found in workspace or impersonation not enabled",
+     "code": "UNAUTHENTICATED",
+     "subCode": "USER_WORKSPACE_NOT_FOUND",
+     "userFriendlyMessage": "User workspace not found."
+    },
+    "guest": {
+     "status": 200,
+     "message": "User not found in workspace or impersonation not enabled",
+     "code": "UNAUTHENTICATED",
+     "subCode": "USER_WORKSPACE_NOT_FOUND",
+     "userFriendlyMessage": "User workspace not found."
+    },
+    "demo": {
+     "status": 200,
+     "message": "User not found in workspace or impersonation not enabled",
+     "code": "UNAUTHENTICATED",
+     "subCode": "USER_WORKSPACE_NOT_FOUND",
+     "userFriendlyMessage": "User workspace not found."
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "User not found in workspace or impersonation not enabled",
+     "code": "UNAUTHENTICATED",
+     "subCode": "USER_WORKSPACE_NOT_FOUND",
+     "userFriendlyMessage": "User workspace not found."
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-sessions",
+   "title": "who may read its sessions",
+   "operation": "CurrentUserSessions",
+   "variables": {},
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "accepted": true
+    },
+    "guest": {
+     "status": 200,
+     "accepted": true
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "accepted": true
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-revoke",
+   "title": "who may sign a session out (none such)",
+   "operation": "RevokeUserSession",
+   "variables": {
+    "userSessionId": "<an id nobody has>"
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "message": "Session not found",
+     "code": "FORBIDDEN",
+     "subCode": "FORBIDDEN_EXCEPTION",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "member": {
+     "status": 200,
+     "message": "Session not found",
+     "code": "FORBIDDEN",
+     "subCode": "FORBIDDEN_EXCEPTION",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Session not found",
+     "code": "FORBIDDEN",
+     "subCode": "FORBIDDEN_EXCEPTION",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "demo": {
+     "status": 200,
+     "message": "Session not found",
+     "code": "FORBIDDEN",
+     "subCode": "FORBIDDEN_EXCEPTION",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Session not found",
+     "code": "FORBIDDEN",
+     "subCode": "FORBIDDEN_EXCEPTION",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-revoke-others",
+   "title": "who may sign the others out",
+   "operation": "RevokeAllOtherUserSessions",
+   "variables": {},
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true,
+     "wrote": [
+      "core.userSession"
+     ]
+    },
+    "member": {
+     "status": 200,
+     "accepted": true,
+     "wrote": [
+      "core.userSession"
+     ]
+    },
+    "guest": {
+     "status": 200,
+     "accepted": true,
+     "wrote": [
+      "core.userSession"
+     ]
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true,
+     "wrote": [
+      "core.userSession"
+     ]
+    },
+    "impersonate-only": {
+     "status": 200,
+     "accepted": true,
+     "wrote": [
+      "core.userSession"
+     ]
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-stop",
+   "title": "who may stop an impersonation (there is none)",
+   "operation": "StopImpersonation",
+   "variables": {},
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "message": "Not currently impersonating",
+     "code": "FORBIDDEN",
+     "subCode": "FORBIDDEN_EXCEPTION",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "member": {
+     "status": 200,
+     "message": "Not currently impersonating",
+     "code": "FORBIDDEN",
+     "subCode": "FORBIDDEN_EXCEPTION",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Not currently impersonating",
+     "code": "FORBIDDEN",
+     "subCode": "FORBIDDEN_EXCEPTION",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "demo": {
+     "status": 200,
+     "message": "Not currently impersonating",
+     "code": "FORBIDDEN",
+     "subCode": "FORBIDDEN_EXCEPTION",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Not currently impersonating",
+     "code": "FORBIDDEN",
+     "subCode": "FORBIDDEN_EXCEPTION",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  }
+ ]
+}

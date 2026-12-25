@@ -26,12 +26,13 @@ use tracing::{info, warn};
 
 use crate::identity::project::project_held;
 use crate::identity::Authenticated;
+use crate::locale::{Spoken, SOURCE};
 use crate::native::{refusal, Native, Verdict};
 use crate::release::contract_text;
 use crate::stream::{self, Caps, Streams};
 
 /// The root fields this layer decides: a request with one of them is never forwarded and never reaches the state's reader.
-pub const OWNED: [&str; 19] = [
+pub const OWNED: [&str; 18] = [
     "currentUser",
     "myConnectedAccounts",
     "myMessageChannels",
@@ -47,7 +48,6 @@ pub const OWNED: [&str; 19] = [
     "currentUserApplicationAuthorizations",
     "onlineWorkspaceMemberIds",
     "updateTabPresence",
-    "trackAnalytics",
     "addQueryToEventStream",
     "removeQueryFromEventStream",
     "onEventSubscription",
@@ -62,6 +62,55 @@ pub const EMPTY_ANSWER_CAPABLE: [&str; 4] = [
     "myCalendarChannels",
     "agentChatChannels",
 ];
+
+/// The reason one of [`OWNED`] is refused by name, whoever asks; `empty_answers` are the operations whose empty answer is
+/// switched on.
+pub fn not_served(name: &str, empty_answers: &BTreeSet<String>) -> Option<String> {
+    let why = match name {
+        "myConnectedAccounts" | "myMessageChannels" | "myCalendarChannels" | "agentChatChannels" => {
+            if empty_answers.contains(name) {
+                return None;
+            }
+            not_built(name)
+        }
+        "agentChatChannelSummaries" | "agentChatChannelThreadIds" | "inboxAttention" => format!(
+            "{name} is not served: it is computed from agent chat threads, which depend on who asks (viewer-scoped, \
+             refused by name since WP-052); the reference answers with the caller's own threads, so an empty answer would be a \
+             different one"
+        ),
+        "recordPermissions" => {
+            "recordPermissions is not served: it is the caller's permission on each record asked about, which depends on the \
+             record (its owner) and not only on the role; enforcement and record-level permission are WP-067"
+                .into()
+        }
+        "frontComponent" => {
+            "frontComponent(id) is not served: the stored list of front components does not hold `applicationVariables` (the \
+             single form answers it, to a session only; the list has null), so the item of the list would differ in a field the \
+             frontend asks"
+                .into()
+        }
+        "onlineWorkspaceMemberIds" | "updateTabPresence" => format!(
+            "{name} is not served: this server keeps no presence, and the reference's answer depends on the caller (an Admin is \
+             answered, a Guest is told \"Entity performing the request does not have permission\")"
+        ),
+        _ => return None,
+    };
+    Some(why)
+}
+
+/// What one of [`OWNED`] that is served leaves out.
+pub fn served_in_part(name: &str) -> Option<&'static str> {
+    match name {
+        "currentUser" => Some(
+            "to a session only; not with `userWorkspaces`, `workspaces` or the view lists of `currentWorkspace` selected; not for a \
+             role whose permissions cannot be computed",
+        ),
+        "onEventSubscription" => Some(
+            "the stream carries what writes of views and of the navigation menu change; no record event and no queue job is ever sent (WP-079)",
+        ),
+        _ => None,
+    }
+}
 
 pub const ENV_EMPTY_ANSWERS: &str = "ECK_CRM_EMPTY_ANSWERS";
 pub const ENV_STREAMS_PER_SESSION: &str = "ECK_CRM_STREAMS_PER_SESSION";
@@ -265,7 +314,13 @@ impl Startup {
     }
 
     /// Decides one body of `POST /metadata` for the authenticated caller.
-    pub async fn handle(&self, native: &Native, auth: &Authenticated, body: &[u8]) -> Handled {
+    pub async fn handle(
+        &self,
+        native: &Native,
+        auth: &Authenticated,
+        spoken: &Spoken,
+        body: &[u8],
+    ) -> Handled {
         let Ok(Value::Object(request)) = serde_json::from_slice::<Value>(body) else {
             return Handled::NotMine;
         };
@@ -332,7 +387,9 @@ impl Startup {
             }
         }
         if op.kind == OpKind::Subscription {
-            return self.subscribe(native, session, &fields, &variables).await;
+            return self
+                .subscribe(native, session, spoken, &fields, &variables)
+                .await;
         }
         let mut data = Map::new();
         for field in &fields {
@@ -350,7 +407,7 @@ impl Startup {
                 Err(r) => return reply(refusal(&r.message), false),
             };
             let value = match self
-                .operation(native, auth, session, &field.name, &args)
+                .operation(native, auth, session, spoken, &field.name, &args)
                 .await
             {
                 Ok(v) => v,
@@ -423,48 +480,28 @@ impl Startup {
         native: &Native,
         auth: &Authenticated,
         session: &StoredSession,
+        spoken: &Spoken,
         name: &str,
         args: &Map<String, Value>,
     ) -> Result<Value, String> {
+        if let Some(why) = not_served(name, &self.config.empty_answers) {
+            return Err(why);
+        }
         match name {
-            "currentUser" => self.current_user(native, auth, session).await,
-            "myConnectedAccounts" | "myMessageChannels" | "myCalendarChannels" | "agentChatChannels" => {
-                if self.config.empty_answers.contains(name) {
-                    Ok(json!([]))
-                } else {
-                    Err(not_built(name))
-                }
+            "currentUser" => {
+                self.current_user(native, auth, session, spoken.clone()?)
+                    .await
             }
-            "agentChatChannelSummaries" | "agentChatChannelThreadIds" | "inboxAttention" => Err(format!(
-                "{name} is not served: it is computed from agent chat threads, which depend on who asks (viewer-scoped, \
-                 refused by name since WP-052); the reference answers with the caller's own threads, so an empty answer would be a \
-                 different one"
-            )),
-            "recordPermissions" => Err(
-                "recordPermissions is not served: it is the caller's permission on each record asked about, which depends on the \
-                 record (its owner) and not only on the role; enforcement and record-level permission are WP-067"
-                    .into(),
-            ),
-            "frontComponent" => Err(
-                "frontComponent(id) is not served: the stored list of front components does not hold `applicationVariables` (the \
-                 single form answers it, to a session only; the list has null), so the item of the list would differ in a field the \
-                 frontend asks"
-                    .into(),
-            ),
+            // switched on (`not_served`): a feature this server does not have
+            "myConnectedAccounts"
+            | "myMessageChannels"
+            | "myCalendarChannels"
+            | "agentChatChannels" => Ok(json!([])),
             // both are `null` for the two callers that asked (the key is refused: "requires a token bound to a user workspace");
             // this server has no AI chat and so no usage and no credits to show
             "aiChatUsage" | "aiChatUserCreditsUsage" => Ok(Value::Null),
             // nothing here can authorise an application, so a member has authorised none; the reference says the same to its callers
             "currentUserApplicationAuthorizations" => Ok(json!([])),
-            "onlineWorkspaceMemberIds" | "updateTabPresence" => Err(format!(
-                "{name} is not served: this server keeps no presence, and the reference's answer depends on the caller (an Admin is \
-                 answered, a Guest is told \"Entity performing the request does not have permission\")"
-            )),
-            "trackAnalytics" => {
-                // answered as the reference answers, nothing kept; the schema's own validation has checked the arguments
-                let _ = args;
-                Ok(json!({ "success": true }))
-            }
             "addQueryToEventStream" => {
                 let input = event_input(args)?;
                 let (stream, query) = (text(input, "eventStreamId")?, text(input, "queryId")?);
@@ -476,7 +513,11 @@ impl Startup {
             "removeQueryFromEventStream" => {
                 let input = event_input(args)?;
                 let (stream, query) = (text(input, "eventStreamId")?, text(input, "queryId")?);
-                Ok(Value::Bool(self.streams.remove_query(stream, session.id.as_str(), query)))
+                Ok(Value::Bool(self.streams.remove_query(
+                    stream,
+                    session.id.as_str(),
+                    query,
+                )))
             }
             other => Err(format!("the start-up operation {other} is not served")),
         }
@@ -487,6 +528,7 @@ impl Startup {
         &self,
         native: &Native,
         session: &StoredSession,
+        spoken: &Spoken,
         fields: &[crm_state::query::Collected<'_>],
         variables: &Map<String, Value>,
     ) -> Handled {
@@ -518,11 +560,27 @@ impl Startup {
         // the frames of a view write go to every stream of the session's workspace; the reference's frames follow the
         // subscription's selection, so `__typename` is sent where it was asked
         let typename = stream::selects_typename(&field.selections);
-        match self.streams.open_in(
+        let locale = match spoken {
+            Ok(locale) => *locale,
+            Err(why) => return reply(refusal(why), false),
+        };
+        // its first frame of a view write could not be told, and would close it
+        if locale != SOURCE {
+            let held = match native.state() {
+                Some(state) => state.speaks(locale).await,
+                None => Err("native state is not on".into()),
+            };
+            if let Err(why) = held {
+                return reply(refusal(&format!("the event stream: {why}")), false);
+            }
+        }
+        match self.streams.open_as(
             id,
             session.id.as_str(),
             session.workspace_id.as_str(),
+            session.membership_id.as_str(),
             typename,
+            locale,
         ) {
             Ok(guard) => {
                 info!(
@@ -560,6 +618,7 @@ impl Startup {
         native: &Native,
         auth: &Authenticated,
         session: &StoredSession,
+        locale: &str,
     ) -> Result<Value, String> {
         let identity = native.identity().ok_or("native identity is not on")?;
         let state = native.state().ok_or("native state is not on")?;
@@ -606,7 +665,7 @@ impl Startup {
         let mut workspace = Map::new();
         for (part, query) in &self.parts {
             let data = state
-                .ask(query)
+                .ask_in(query, locale)
                 .await
                 .map_err(|e| format!("currentWorkspace.{part}: {e}"))?;
             let Some(Value::Object(fields)) = data.get("currentWorkspace").cloned() else {
@@ -1023,7 +1082,6 @@ mod tests {
         .unwrap();
         for name in OWNED {
             let root = if [
-                "trackAnalytics",
                 "updateTabPresence",
                 "addQueryToEventStream",
                 "removeQueryFromEventStream",

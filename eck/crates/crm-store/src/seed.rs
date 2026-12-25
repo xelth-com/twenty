@@ -344,13 +344,14 @@ pub async fn scan_records(
     Ok(out)
 }
 
-/// The state entities and roots as one part, and the view rows as another.
+/// The state entities and roots (and the texts of other locales, where there are any) as one part, and the view rows as another.
 pub async fn scan_state(store: &dyn Store) -> Result<(PartDigest, PartDigest), StoreError> {
     let answers = store
         .read(
             "SELECT type_name, entity_id, doc FROM crm_state_entity; \
              SELECT field, args, top FROM crm_state_root; \
-             SELECT kind, row_id, ord, text FROM crm_state_view_row",
+             SELECT kind, row_id, ord, text FROM crm_state_view_row; \
+             SELECT locale, text FROM crm_state_locale",
             Bindings::new(),
         )
         .await?;
@@ -370,6 +371,9 @@ pub async fn scan_state(store: &dyn Store) -> Result<(PartDigest, PartDigest), S
             format!("root/{}({})", text(row, "field"), text(row, "args")),
             text(row, "top"),
         );
+    }
+    for row in rows_of(answers.get(3)) {
+        state.push(format!("locale/{}", text(row, "locale")), text(row, "text"));
     }
     let mut view_rows = Digester::default();
     for row in rows_of(answers.get(2)) {

@@ -1,0 +1,5035 @@
+{
+ "phase": "invitations",
+ "about": "Invitations, the way of an invited person into the workspace, the role of a member, taking a member away.",
+ "cases": [
+  {
+   "case": "list-empty",
+   "title": "the list before any",
+   "caller": "admin",
+   "operation": "GetWorkspaceInvitations",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "findWorkspaceInvitations": []
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "suggestions",
+   "title": "whom the first-steps screen suggests",
+   "caller": "admin",
+   "operation": "GetInviteSuggestions",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getInviteSuggestions": []
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "one",
+   "title": "one address, as the members screen sends it",
+   "caller": "admin",
+   "operation": "SendInvitations",
+   "variables": {
+    "emails": [
+     "ada@example.com"
+    ]
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "sendInvitations": {
+       "success": true,
+       "errors": [],
+       "result": [
+        {
+         "id": "<invitation of ada>",
+         "email": "ada@example.com",
+         "roleId": null,
+         "expiresAt": "<now + 30 days>",
+         "__typename": "WorkspaceInvitation"
+        }
+       ],
+       "__typename": "SendInvitations"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "inserted": [
+      {
+       "id": "<invitation of ada>",
+       "userId": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "INVITATION_TOKEN",
+       "value": "<token of the mail: 64 hex>",
+       "expiresAt": "<now + 30 days>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "ada@example.com"
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "findWorkspaceInvitations": [
+     {
+      "at": "data.findWorkspaceInvitations[<invitation of ada>]",
+      "place": 0,
+      "new": {
+       "id": "<invitation of ada>",
+       "email": "ada@example.com",
+       "roleId": null,
+       "expiresAt": "<now + 30 days>",
+       "__typename": "WorkspaceInvitation"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   },
+   "mail": [
+    {
+     "to": "ada@example.com",
+     "from": "[object Object]",
+     "subject": "Join your team on Twenty",
+     "text": "Twenty email\n\n\nJOIN YOUR TEAM ON TWENTY\n\nJane (jane.austen@apple.dev) has invited you to join a workspace called Apple.\n\n\nApple\n\nAccept invite http://localhost:3570/welcome?inviteToken=<token of the mail: 64 hex>&email=ada%40example.com\n\n\nWHAT IS TWENTY?\n\nIt's a CRM, a software to help businesses manage their customer data and relationships efficiently.\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"><html dir=\"ltr\" lang=\"en\"><head><meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\"/><meta name=\"x-apple-disable-message-reformatting\"/><title>Twenty email</title><style>\n    @font-face {\n      font-family: 'Trebuchet MS';\n      font-style: normal;\n      font-weight: 400;\n      mso-font-alt: 'sans-serif';\n      \n    }\n\n    * {\n      font-family: 'Trebuchet MS', sans-serif;\n    }\n  </style></head><!--$--><!--html--><!--head--><table align=\"center\" width=\"333\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em\"><tbody><tr style=\"width:100%\"><td><img alt=\"Twenty logo\" height=\"40\" src=\"https://app.twenty.com/images/icons/windows11/Square150x150Logo.scale-100.png\" style=\"display:block;outline:none;border:none;text-decoration:none;margin-bottom:40px\" width=\"40\"/><h1 style=\"font-family:Trebuchet MS;font-size:24px;font-weight:600;color:#333333\">Join your team on Twenty</h1><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">Jane (<a href=\"mailto:jane.austen@apple.dev\" style=\"color:#5e90f2;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">jane.austen@apple.dev</a>) has invited you to join a workspace called <b>Apple</b>.<br/></p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;background:#f1f1f1;border:1px solid #ebebeb;border-radius:8px\"><tbody><tr style=\"width:100%\"><td style=\"padding:24px 48px\"><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"></td></tr></tbody></table><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"><p style=\"font-size:16px;line-height:24px;border-radius:4px;background:#f1f1f1;padding:4px 8px;font-weight:600;color:#333333;margin-top:16px;margin-bottom:16px\">Apple</p></td></tr></tbody></table><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"><a href=\"http://localhost:3570/welcome?inviteToken=<token of the mail: 64 hex>&amp;email=ada%40example.com\" style=\"line-height:100%;text-decoration:none;display:inline-flex;max-width:100%;mso-padding-alt:0px;padding:8px 32px;border-radius:8px;border:1px solid rgba(0, 0, 0, 0.04);background:#333333;box-shadow:0px 2px 4px 0px rgba(0, 0, 0, 0.04), 0px 0px 4px 0px rgba(0, 0, 0, 0.08);color:#ffffff;font-size:13px;font-weight:600;width:auto;padding-top:8px;padding-right:32px;padding-bottom:8px;padding-left:32px\" target=\"_blank\"><span><!--[if mso]><i style=\"mso-font-width:400%;mso-text-raise:12px\" hidden>&#8202;&#8202;&#8202;&#8202;</i><![endif]--></span><span style=\"max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:6px\">Accept invite</span><span><!--[if mso]><i style=\"mso-font-width:400%\" hidden>&#8202;&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><h3 style=\"font-family:Trebuchet MS;font-size:16px;font-weight:600;color:#333333\">What is Twenty?</h3><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">It&#x27;s a CRM, a software to help businesses manage their customer data and relationships efficiently.</p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;margin-top:12px\"><tbody><tr style=\"width:100%\"><td><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Website</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://github.com/twentyhq/twenty\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Github</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/getting-started/introduction\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">User guide</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Developers</a></p></td></tr></tbody></table><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">Twenty.com, Public Benefit Corporation<br/>San Francisco / Paris</p></td></tr></tbody></table></td></tr></tbody></table><!--/$--></html>"
+    }
+   ]
+  },
+  {
+   "case": "one-again",
+   "title": "the same address again",
+   "caller": "admin",
+   "operation": "SendInvitations",
+   "variables": {
+    "emails": [
+     "ada@example.com"
+    ]
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "sendInvitations": {
+       "success": false,
+       "errors": [
+        "An invitation has already been sent to this email."
+       ],
+       "result": [],
+       "__typename": "SendInvitations"
+      }
+     }
+    }
+   },
+   "rows": {},
+   "reads": {
+    "findWorkspaceInvitations": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "duplicate",
+   "title": "one address twice in the list",
+   "caller": "admin",
+   "operation": "SendInvitations",
+   "variables": {
+    "emails": [
+     "ben@example.com",
+     "ben@example.com"
+    ]
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "All emails's elements must be unique",
+       "extensions": {
+        "code": "BAD_USER_INPUT",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "findWorkspaceInvitations": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "several",
+   "title": "a new one, one with upper case, a member, one invited already",
+   "caller": "admin",
+   "operation": "SendInvitations",
+   "variables": {
+    "emails": [
+     "ben@example.com",
+     "Cora@Example.com",
+     "jony.ive@apple.dev",
+     "ada@example.com"
+    ]
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "sendInvitations": {
+       "success": false,
+       "errors": [
+        "This user is already a member of the workspace.",
+        "An invitation has already been sent to this email."
+       ],
+       "result": [
+        {
+         "id": "<invitation of ben>",
+         "email": "ben@example.com",
+         "roleId": null,
+         "expiresAt": "<now + 30 days>",
+         "__typename": "WorkspaceInvitation"
+        },
+        {
+         "id": "<invitation of cora>",
+         "email": "cora@example.com",
+         "roleId": null,
+         "expiresAt": "<now + 30 days>",
+         "__typename": "WorkspaceInvitation"
+        }
+       ],
+       "__typename": "SendInvitations"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "inserted": [
+      {
+       "id": "<invitation of ben>",
+       "userId": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "INVITATION_TOKEN",
+       "value": "<token of the mail: 64 hex>",
+       "expiresAt": "<now + 30 days>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "ben@example.com"
+       }
+      },
+      {
+       "id": "<invitation of cora>",
+       "userId": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "INVITATION_TOKEN",
+       "value": "<token of the mail: 64 hex>",
+       "expiresAt": "<now + 30 days>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "cora@example.com"
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "findWorkspaceInvitations": [
+     {
+      "at": "data.findWorkspaceInvitations[<invitation of ben>]",
+      "place": 1,
+      "new": {
+       "id": "<invitation of ben>",
+       "email": "ben@example.com",
+       "roleId": null,
+       "expiresAt": "<now + 30 days>",
+       "__typename": "WorkspaceInvitation"
+      }
+     },
+     {
+      "at": "data.findWorkspaceInvitations[<invitation of cora>]",
+      "place": 2,
+      "new": {
+       "id": "<invitation of cora>",
+       "email": "cora@example.com",
+       "roleId": null,
+       "expiresAt": "<now + 30 days>",
+       "__typename": "WorkspaceInvitation"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   },
+   "mail": [
+    {
+     "to": "ben@example.com",
+     "from": "[object Object]",
+     "subject": "Join your team on Twenty",
+     "text": "Twenty email\n\n\nJOIN YOUR TEAM ON TWENTY\n\nJane (jane.austen@apple.dev) has invited you to join a workspace called Apple.\n\n\nApple\n\nAccept invite http://localhost:3570/welcome?inviteToken=<token of the mail: 64 hex>&email=ben%40example.com\n\n\nWHAT IS TWENTY?\n\nIt's a CRM, a software to help businesses manage their customer data and relationships efficiently.\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"><html dir=\"ltr\" lang=\"en\"><head><meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\"/><meta name=\"x-apple-disable-message-reformatting\"/><title>Twenty email</title><style>\n    @font-face {\n      font-family: 'Trebuchet MS';\n      font-style: normal;\n      font-weight: 400;\n      mso-font-alt: 'sans-serif';\n      \n    }\n\n    * {\n      font-family: 'Trebuchet MS', sans-serif;\n    }\n  </style></head><!--$--><!--html--><!--head--><table align=\"center\" width=\"333\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em\"><tbody><tr style=\"width:100%\"><td><img alt=\"Twenty logo\" height=\"40\" src=\"https://app.twenty.com/images/icons/windows11/Square150x150Logo.scale-100.png\" style=\"display:block;outline:none;border:none;text-decoration:none;margin-bottom:40px\" width=\"40\"/><h1 style=\"font-family:Trebuchet MS;font-size:24px;font-weight:600;color:#333333\">Join your team on Twenty</h1><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">Jane (<a href=\"mailto:jane.austen@apple.dev\" style=\"color:#5e90f2;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">jane.austen@apple.dev</a>) has invited you to join a workspace called <b>Apple</b>.<br/></p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;background:#f1f1f1;border:1px solid #ebebeb;border-radius:8px\"><tbody><tr style=\"width:100%\"><td style=\"padding:24px 48px\"><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"></td></tr></tbody></table><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"><p style=\"font-size:16px;line-height:24px;border-radius:4px;background:#f1f1f1;padding:4px 8px;font-weight:600;color:#333333;margin-top:16px;margin-bottom:16px\">Apple</p></td></tr></tbody></table><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"><a href=\"http://localhost:3570/welcome?inviteToken=<token of the mail: 64 hex>&amp;email=ben%40example.com\" style=\"line-height:100%;text-decoration:none;display:inline-flex;max-width:100%;mso-padding-alt:0px;padding:8px 32px;border-radius:8px;border:1px solid rgba(0, 0, 0, 0.04);background:#333333;box-shadow:0px 2px 4px 0px rgba(0, 0, 0, 0.04), 0px 0px 4px 0px rgba(0, 0, 0, 0.08);color:#ffffff;font-size:13px;font-weight:600;width:auto;padding-top:8px;padding-right:32px;padding-bottom:8px;padding-left:32px\" target=\"_blank\"><span><!--[if mso]><i style=\"mso-font-width:400%;mso-text-raise:12px\" hidden>&#8202;&#8202;&#8202;&#8202;</i><![endif]--></span><span style=\"max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:6px\">Accept invite</span><span><!--[if mso]><i style=\"mso-font-width:400%\" hidden>&#8202;&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><h3 style=\"font-family:Trebuchet MS;font-size:16px;font-weight:600;color:#333333\">What is Twenty?</h3><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">It&#x27;s a CRM, a software to help businesses manage their customer data and relationships efficiently.</p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;margin-top:12px\"><tbody><tr style=\"width:100%\"><td><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Website</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://github.com/twentyhq/twenty\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Github</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/getting-started/introduction\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">User guide</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Developers</a></p></td></tr></tbody></table><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">Twenty.com, Public Benefit Corporation<br/>San Francisco / Paris</p></td></tr></tbody></table></td></tr></tbody></table><!--/$--></html>"
+    },
+    {
+     "to": "cora@example.com",
+     "from": "[object Object]",
+     "subject": "Join your team on Twenty",
+     "text": "Twenty email\n\n\nJOIN YOUR TEAM ON TWENTY\n\nJane (jane.austen@apple.dev) has invited you to join a workspace called Apple.\n\n\nApple\n\nAccept invite http://localhost:3570/welcome?inviteToken=<token of the mail: 64 hex>&email=cora%40example.com\n\n\nWHAT IS TWENTY?\n\nIt's a CRM, a software to help businesses manage their customer data and relationships efficiently.\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"><html dir=\"ltr\" lang=\"en\"><head><meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\"/><meta name=\"x-apple-disable-message-reformatting\"/><title>Twenty email</title><style>\n    @font-face {\n      font-family: 'Trebuchet MS';\n      font-style: normal;\n      font-weight: 400;\n      mso-font-alt: 'sans-serif';\n      \n    }\n\n    * {\n      font-family: 'Trebuchet MS', sans-serif;\n    }\n  </style></head><!--$--><!--html--><!--head--><table align=\"center\" width=\"333\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em\"><tbody><tr style=\"width:100%\"><td><img alt=\"Twenty logo\" height=\"40\" src=\"https://app.twenty.com/images/icons/windows11/Square150x150Logo.scale-100.png\" style=\"display:block;outline:none;border:none;text-decoration:none;margin-bottom:40px\" width=\"40\"/><h1 style=\"font-family:Trebuchet MS;font-size:24px;font-weight:600;color:#333333\">Join your team on Twenty</h1><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">Jane (<a href=\"mailto:jane.austen@apple.dev\" style=\"color:#5e90f2;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">jane.austen@apple.dev</a>) has invited you to join a workspace called <b>Apple</b>.<br/></p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;background:#f1f1f1;border:1px solid #ebebeb;border-radius:8px\"><tbody><tr style=\"width:100%\"><td style=\"padding:24px 48px\"><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"></td></tr></tbody></table><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"><p style=\"font-size:16px;line-height:24px;border-radius:4px;background:#f1f1f1;padding:4px 8px;font-weight:600;color:#333333;margin-top:16px;margin-bottom:16px\">Apple</p></td></tr></tbody></table><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"><a href=\"http://localhost:3570/welcome?inviteToken=<token of the mail: 64 hex>&amp;email=cora%40example.com\" style=\"line-height:100%;text-decoration:none;display:inline-flex;max-width:100%;mso-padding-alt:0px;padding:8px 32px;border-radius:8px;border:1px solid rgba(0, 0, 0, 0.04);background:#333333;box-shadow:0px 2px 4px 0px rgba(0, 0, 0, 0.04), 0px 0px 4px 0px rgba(0, 0, 0, 0.08);color:#ffffff;font-size:13px;font-weight:600;width:auto;padding-top:8px;padding-right:32px;padding-bottom:8px;padding-left:32px\" target=\"_blank\"><span><!--[if mso]><i style=\"mso-font-width:400%;mso-text-raise:12px\" hidden>&#8202;&#8202;&#8202;&#8202;</i><![endif]--></span><span style=\"max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:6px\">Accept invite</span><span><!--[if mso]><i style=\"mso-font-width:400%\" hidden>&#8202;&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><h3 style=\"font-family:Trebuchet MS;font-size:16px;font-weight:600;color:#333333\">What is Twenty?</h3><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">It&#x27;s a CRM, a software to help businesses manage their customer data and relationships efficiently.</p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;margin-top:12px\"><tbody><tr style=\"width:100%\"><td><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Website</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://github.com/twentyhq/twenty\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Github</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/getting-started/introduction\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">User guide</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Developers</a></p></td></tr></tbody></table><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">Twenty.com, Public Benefit Corporation<br/>San Francisco / Paris</p></td></tr></tbody></table></td></tr></tbody></table><!--/$--></html>"
+    }
+   ]
+  },
+  {
+   "case": "malformed",
+   "title": "one that is not an address among good ones",
+   "caller": "admin",
+   "operation": "SendInvitations",
+   "variables": {
+    "emails": [
+     "dora@example.com",
+     "not-an-address"
+    ]
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "each value in emails must be an email",
+       "extensions": {
+        "code": "BAD_USER_INPUT",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "findWorkspaceInvitations": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "none",
+   "title": "an empty list",
+   "caller": "admin",
+   "operation": "SendInvitations",
+   "variables": {
+    "emails": []
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "sendInvitations": {
+       "success": true,
+       "errors": [],
+       "result": [],
+       "__typename": "SendInvitations"
+      }
+     }
+    }
+   },
+   "rows": {},
+   "reads": {
+    "findWorkspaceInvitations": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "with-role",
+   "title": "with a role chosen",
+   "caller": "admin",
+   "operation": "SendInvitations",
+   "variables": {
+    "emails": [
+     "dora@example.com"
+    ],
+    "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "sendInvitations": {
+       "success": true,
+       "errors": [],
+       "result": [
+        {
+         "id": "<invitation of dora>",
+         "email": "dora@example.com",
+         "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+         "expiresAt": "<now + 30 days>",
+         "__typename": "WorkspaceInvitation"
+        }
+       ],
+       "__typename": "SendInvitations"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "inserted": [
+      {
+       "id": "<invitation of dora>",
+       "userId": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "INVITATION_TOKEN",
+       "value": "<token of the mail: 64 hex>",
+       "expiresAt": "<now + 30 days>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "dora@example.com",
+        "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7"
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "findWorkspaceInvitations": [
+     {
+      "at": "data.findWorkspaceInvitations[<invitation of dora>]",
+      "place": 3,
+      "new": {
+       "id": "<invitation of dora>",
+       "email": "dora@example.com",
+       "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+       "expiresAt": "<now + 30 days>",
+       "__typename": "WorkspaceInvitation"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   },
+   "mail": [
+    {
+     "to": "dora@example.com",
+     "from": "[object Object]",
+     "subject": "Join your team on Twenty",
+     "text": "Twenty email\n\n\nJOIN YOUR TEAM ON TWENTY\n\nJane (jane.austen@apple.dev) has invited you to join a workspace called Apple.\n\n\nApple\n\nAccept invite http://localhost:3570/welcome?inviteToken=<token of the mail: 64 hex>&email=dora%40example.com\n\n\nWHAT IS TWENTY?\n\nIt's a CRM, a software to help businesses manage their customer data and relationships efficiently.\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"><html dir=\"ltr\" lang=\"en\"><head><meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\"/><meta name=\"x-apple-disable-message-reformatting\"/><title>Twenty email</title><style>\n    @font-face {\n      font-family: 'Trebuchet MS';\n      font-style: normal;\n      font-weight: 400;\n      mso-font-alt: 'sans-serif';\n      \n    }\n\n    * {\n      font-family: 'Trebuchet MS', sans-serif;\n    }\n  </style></head><!--$--><!--html--><!--head--><table align=\"center\" width=\"333\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em\"><tbody><tr style=\"width:100%\"><td><img alt=\"Twenty logo\" height=\"40\" src=\"https://app.twenty.com/images/icons/windows11/Square150x150Logo.scale-100.png\" style=\"display:block;outline:none;border:none;text-decoration:none;margin-bottom:40px\" width=\"40\"/><h1 style=\"font-family:Trebuchet MS;font-size:24px;font-weight:600;color:#333333\">Join your team on Twenty</h1><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">Jane (<a href=\"mailto:jane.austen@apple.dev\" style=\"color:#5e90f2;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">jane.austen@apple.dev</a>) has invited you to join a workspace called <b>Apple</b>.<br/></p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;background:#f1f1f1;border:1px solid #ebebeb;border-radius:8px\"><tbody><tr style=\"width:100%\"><td style=\"padding:24px 48px\"><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"></td></tr></tbody></table><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"><p style=\"font-size:16px;line-height:24px;border-radius:4px;background:#f1f1f1;padding:4px 8px;font-weight:600;color:#333333;margin-top:16px;margin-bottom:16px\">Apple</p></td></tr></tbody></table><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"><a href=\"http://localhost:3570/welcome?inviteToken=<token of the mail: 64 hex>&amp;email=dora%40example.com\" style=\"line-height:100%;text-decoration:none;display:inline-flex;max-width:100%;mso-padding-alt:0px;padding:8px 32px;border-radius:8px;border:1px solid rgba(0, 0, 0, 0.04);background:#333333;box-shadow:0px 2px 4px 0px rgba(0, 0, 0, 0.04), 0px 0px 4px 0px rgba(0, 0, 0, 0.08);color:#ffffff;font-size:13px;font-weight:600;width:auto;padding-top:8px;padding-right:32px;padding-bottom:8px;padding-left:32px\" target=\"_blank\"><span><!--[if mso]><i style=\"mso-font-width:400%;mso-text-raise:12px\" hidden>&#8202;&#8202;&#8202;&#8202;</i><![endif]--></span><span style=\"max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:6px\">Accept invite</span><span><!--[if mso]><i style=\"mso-font-width:400%\" hidden>&#8202;&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><h3 style=\"font-family:Trebuchet MS;font-size:16px;font-weight:600;color:#333333\">What is Twenty?</h3><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">It&#x27;s a CRM, a software to help businesses manage their customer data and relationships efficiently.</p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;margin-top:12px\"><tbody><tr style=\"width:100%\"><td><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Website</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://github.com/twentyhq/twenty\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Github</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/getting-started/introduction\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">User guide</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Developers</a></p></td></tr></tbody></table><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">Twenty.com, Public Benefit Corporation<br/>San Francisco / Paris</p></td></tr></tbody></table></td></tr></tbody></table><!--/$--></html>"
+    }
+   ]
+  },
+  {
+   "case": "with-role-admin",
+   "title": "with the role of administrators",
+   "caller": "admin",
+   "operation": "SendInvitations",
+   "variables": {
+    "emails": [
+     "emil@example.com"
+    ],
+    "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "sendInvitations": {
+       "success": true,
+       "errors": [],
+       "result": [
+        {
+         "id": "<invitation of emil>",
+         "email": "emil@example.com",
+         "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+         "expiresAt": "<now + 30 days>",
+         "__typename": "WorkspaceInvitation"
+        }
+       ],
+       "__typename": "SendInvitations"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "inserted": [
+      {
+       "id": "<invitation of emil>",
+       "userId": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "INVITATION_TOKEN",
+       "value": "<token of the mail: 64 hex>",
+       "expiresAt": "<now + 30 days>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "emil@example.com",
+        "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "findWorkspaceInvitations": [
+     {
+      "at": "data.findWorkspaceInvitations[<invitation of emil>]",
+      "place": 4,
+      "new": {
+       "id": "<invitation of emil>",
+       "email": "emil@example.com",
+       "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+       "expiresAt": "<now + 30 days>",
+       "__typename": "WorkspaceInvitation"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   },
+   "mail": [
+    {
+     "to": "emil@example.com",
+     "from": "[object Object]",
+     "subject": "Join your team on Twenty",
+     "text": "Twenty email\n\n\nJOIN YOUR TEAM ON TWENTY\n\nJane (jane.austen@apple.dev) has invited you to join a workspace called Apple.\n\n\nApple\n\nAccept invite http://localhost:3570/welcome?inviteToken=<token of the mail: 64 hex>&email=emil%40example.com\n\n\nWHAT IS TWENTY?\n\nIt's a CRM, a software to help businesses manage their customer data and relationships efficiently.\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"><html dir=\"ltr\" lang=\"en\"><head><meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\"/><meta name=\"x-apple-disable-message-reformatting\"/><title>Twenty email</title><style>\n    @font-face {\n      font-family: 'Trebuchet MS';\n      font-style: normal;\n      font-weight: 400;\n      mso-font-alt: 'sans-serif';\n      \n    }\n\n    * {\n      font-family: 'Trebuchet MS', sans-serif;\n    }\n  </style></head><!--$--><!--html--><!--head--><table align=\"center\" width=\"333\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em\"><tbody><tr style=\"width:100%\"><td><img alt=\"Twenty logo\" height=\"40\" src=\"https://app.twenty.com/images/icons/windows11/Square150x150Logo.scale-100.png\" style=\"display:block;outline:none;border:none;text-decoration:none;margin-bottom:40px\" width=\"40\"/><h1 style=\"font-family:Trebuchet MS;font-size:24px;font-weight:600;color:#333333\">Join your team on Twenty</h1><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">Jane (<a href=\"mailto:jane.austen@apple.dev\" style=\"color:#5e90f2;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">jane.austen@apple.dev</a>) has invited you to join a workspace called <b>Apple</b>.<br/></p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;background:#f1f1f1;border:1px solid #ebebeb;border-radius:8px\"><tbody><tr style=\"width:100%\"><td style=\"padding:24px 48px\"><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"></td></tr></tbody></table><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"><p style=\"font-size:16px;line-height:24px;border-radius:4px;background:#f1f1f1;padding:4px 8px;font-weight:600;color:#333333;margin-top:16px;margin-bottom:16px\">Apple</p></td></tr></tbody></table><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"><a href=\"http://localhost:3570/welcome?inviteToken=<token of the mail: 64 hex>&amp;email=emil%40example.com\" style=\"line-height:100%;text-decoration:none;display:inline-flex;max-width:100%;mso-padding-alt:0px;padding:8px 32px;border-radius:8px;border:1px solid rgba(0, 0, 0, 0.04);background:#333333;box-shadow:0px 2px 4px 0px rgba(0, 0, 0, 0.04), 0px 0px 4px 0px rgba(0, 0, 0, 0.08);color:#ffffff;font-size:13px;font-weight:600;width:auto;padding-top:8px;padding-right:32px;padding-bottom:8px;padding-left:32px\" target=\"_blank\"><span><!--[if mso]><i style=\"mso-font-width:400%;mso-text-raise:12px\" hidden>&#8202;&#8202;&#8202;&#8202;</i><![endif]--></span><span style=\"max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:6px\">Accept invite</span><span><!--[if mso]><i style=\"mso-font-width:400%\" hidden>&#8202;&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><h3 style=\"font-family:Trebuchet MS;font-size:16px;font-weight:600;color:#333333\">What is Twenty?</h3><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">It&#x27;s a CRM, a software to help businesses manage their customer data and relationships efficiently.</p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;margin-top:12px\"><tbody><tr style=\"width:100%\"><td><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Website</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://github.com/twentyhq/twenty\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Github</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/getting-started/introduction\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">User guide</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Developers</a></p></td></tr></tbody></table><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">Twenty.com, Public Benefit Corporation<br/>San Francisco / Paris</p></td></tr></tbody></table></td></tr></tbody></table><!--/$--></html>"
+    }
+   ]
+  },
+  {
+   "case": "with-role-unknown",
+   "title": "with a role that does not exist",
+   "caller": "admin",
+   "operation": "SendInvitations",
+   "variables": {
+    "emails": [
+     "fred@example.com"
+    ],
+    "roleId": "<an id nobody has>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Role not found",
+       "extensions": {
+        "subCode": "ROLE_NOT_FOUND",
+        "userFriendlyMessage": "Role not found.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "findWorkspaceInvitations": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "resend",
+   "title": "sent again",
+   "caller": "admin",
+   "operation": "ResendWorkspaceInvitation",
+   "variables": {
+    "appTokenId": "<invitation of ada>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "resendWorkspaceInvitation": {
+       "success": true,
+       "errors": [],
+       "result": [
+        {
+         "id": "<second invitation of ada>",
+         "email": "ada@example.com",
+         "roleId": null,
+         "expiresAt": "<now + 30 days>",
+         "__typename": "WorkspaceInvitation"
+        }
+       ],
+       "__typename": "SendInvitations"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "inserted": [
+      {
+       "id": "<second invitation of ada>",
+       "userId": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "INVITATION_TOKEN",
+       "value": "<token of the mail: 64 hex>",
+       "expiresAt": "<now + 30 days>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "ada@example.com"
+       }
+      }
+     ],
+     "deleted": [
+      {
+       "id": "<invitation of ada>",
+       "userId": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "INVITATION_TOKEN",
+       "value": "<token of the mail: 64 hex>",
+       "expiresAt": "<now + 30 days>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "ada@example.com"
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "findWorkspaceInvitations": [
+     {
+      "at": "data.findWorkspaceInvitations[<invitation of ada>]",
+      "gone": {
+       "id": "<invitation of ada>",
+       "email": "ada@example.com",
+       "roleId": null,
+       "expiresAt": "<now + 30 days>",
+       "__typename": "WorkspaceInvitation"
+      }
+     },
+     {
+      "at": "data.findWorkspaceInvitations[<second invitation of ada>]",
+      "place": 4,
+      "new": {
+       "id": "<second invitation of ada>",
+       "email": "ada@example.com",
+       "roleId": null,
+       "expiresAt": "<now + 30 days>",
+       "__typename": "WorkspaceInvitation"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   },
+   "mail": [
+    {
+     "to": "ada@example.com",
+     "from": "[object Object]",
+     "subject": "Join your team on Twenty",
+     "text": "Twenty email\n\n\nJOIN YOUR TEAM ON TWENTY\n\nJane (jane.austen@apple.dev) has invited you to join a workspace called Apple.\n\n\nApple\n\nAccept invite http://localhost:3570/welcome?inviteToken=<token of the mail: 64 hex>&email=ada%40example.com\n\n\nWHAT IS TWENTY?\n\nIt's a CRM, a software to help businesses manage their customer data and relationships efficiently.\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"><html dir=\"ltr\" lang=\"en\"><head><meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\"/><meta name=\"x-apple-disable-message-reformatting\"/><title>Twenty email</title><style>\n    @font-face {\n      font-family: 'Trebuchet MS';\n      font-style: normal;\n      font-weight: 400;\n      mso-font-alt: 'sans-serif';\n      \n    }\n\n    * {\n      font-family: 'Trebuchet MS', sans-serif;\n    }\n  </style></head><!--$--><!--html--><!--head--><table align=\"center\" width=\"333\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em\"><tbody><tr style=\"width:100%\"><td><img alt=\"Twenty logo\" height=\"40\" src=\"https://app.twenty.com/images/icons/windows11/Square150x150Logo.scale-100.png\" style=\"display:block;outline:none;border:none;text-decoration:none;margin-bottom:40px\" width=\"40\"/><h1 style=\"font-family:Trebuchet MS;font-size:24px;font-weight:600;color:#333333\">Join your team on Twenty</h1><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">Jane (<a href=\"mailto:jane.austen@apple.dev\" style=\"color:#5e90f2;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">jane.austen@apple.dev</a>) has invited you to join a workspace called <b>Apple</b>.<br/></p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;background:#f1f1f1;border:1px solid #ebebeb;border-radius:8px\"><tbody><tr style=\"width:100%\"><td style=\"padding:24px 48px\"><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"></td></tr></tbody></table><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"><p style=\"font-size:16px;line-height:24px;border-radius:4px;background:#f1f1f1;padding:4px 8px;font-weight:600;color:#333333;margin-top:16px;margin-bottom:16px\">Apple</p></td></tr></tbody></table><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td align=\"center\" data-id=\"__react-email-column\"><a href=\"http://localhost:3570/welcome?inviteToken=<token of the mail: 64 hex>&amp;email=ada%40example.com\" style=\"line-height:100%;text-decoration:none;display:inline-flex;max-width:100%;mso-padding-alt:0px;padding:8px 32px;border-radius:8px;border:1px solid rgba(0, 0, 0, 0.04);background:#333333;box-shadow:0px 2px 4px 0px rgba(0, 0, 0, 0.04), 0px 0px 4px 0px rgba(0, 0, 0, 0.08);color:#ffffff;font-size:13px;font-weight:600;width:auto;padding-top:8px;padding-right:32px;padding-bottom:8px;padding-left:32px\" target=\"_blank\"><span><!--[if mso]><i style=\"mso-font-width:400%;mso-text-raise:12px\" hidden>&#8202;&#8202;&#8202;&#8202;</i><![endif]--></span><span style=\"max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:6px\">Accept invite</span><span><!--[if mso]><i style=\"mso-font-width:400%\" hidden>&#8202;&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></tr></tbody></table><h3 style=\"font-family:Trebuchet MS;font-size:16px;font-weight:600;color:#333333\">What is Twenty?</h3><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">It&#x27;s a CRM, a software to help businesses manage their customer data and relationships efficiently.</p><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;margin-top:12px\"><tbody><tr style=\"width:100%\"><td><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Website</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://github.com/twentyhq/twenty\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Github</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/getting-started/introduction\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">User guide</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Developers</a></p></td></tr></tbody></table><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">Twenty.com, Public Benefit Corporation<br/>San Francisco / Paris</p></td></tr></tbody></table></td></tr></tbody></table><!--/$--></html>"
+    }
+   ]
+  },
+  {
+   "case": "resend-unknown",
+   "title": "one that does not exist",
+   "caller": "admin",
+   "operation": "ResendWorkspaceInvitation",
+   "variables": {
+    "appTokenId": "<an id nobody has>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Invalid appToken",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "There is an issue with your invitation. Please try again."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "resend-malformed",
+   "title": "an id that is none",
+   "caller": "admin",
+   "operation": "ResendWorkspaceInvitation",
+   "variables": {
+    "appTokenId": "x"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "invalid input syntax for type uuid: \"x\"",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "delete",
+   "title": "taken back",
+   "caller": "admin",
+   "operation": "DeleteWorkspaceInvitation",
+   "variables": {
+    "appTokenId": "<invitation of emil>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "deleteWorkspaceInvitation": "success"
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "deleted": [
+      {
+       "id": "<invitation of emil>",
+       "userId": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "INVITATION_TOKEN",
+       "value": "<token of the mail: 64 hex>",
+       "expiresAt": "<now + 30 days>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "emil@example.com",
+        "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "findWorkspaceInvitations": [
+     {
+      "at": "data.findWorkspaceInvitations[<invitation of emil>]",
+      "gone": {
+       "id": "<invitation of emil>",
+       "email": "emil@example.com",
+       "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+       "expiresAt": "<now + 30 days>",
+       "__typename": "WorkspaceInvitation"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "delete-again",
+   "title": "taken back twice",
+   "caller": "admin",
+   "operation": "DeleteWorkspaceInvitation",
+   "variables": {
+    "appTokenId": "<invitation of emil>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "deleteWorkspaceInvitation": "error"
+     }
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "link",
+   "title": "the workspace of the public link",
+   "caller": "nobody",
+   "operation": "GetWorkspaceFromInviteHash",
+   "variables": {
+    "inviteHash": "<inviteHash: 25 base64url>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "findWorkspaceFromInviteHash": {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "displayName": "Apple",
+       "logo": "",
+       "allowImpersonation": true,
+       "__typename": "WorkspaceFromInviteHash"
+      }
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "link-wrong",
+   "title": "a link that does not exist",
+   "caller": "nobody",
+   "operation": "GetWorkspaceFromInviteHash",
+   "variables": {
+    "inviteHash": "<inviteHash: 22 characters>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Workspace does not exist",
+       "extensions": {
+        "subCode": "INVALID_INPUT",
+        "userFriendlyMessage": "Workspace does not exist.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "link-short",
+   "title": "one of three letters",
+   "caller": "nobody",
+   "operation": "GetWorkspaceFromInviteHash",
+   "variables": {
+    "inviteHash": "abc"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "inviteHash must be longer than or equal to 10 characters",
+       "extensions": {
+        "code": "BAD_USER_INPUT",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "public-by-id",
+   "title": "the public data of a workspace by its id",
+   "caller": "nobody",
+   "operation": "GetPublicWorkspaceDataById",
+   "variables": {
+    "id": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getPublicWorkspaceDataById": {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "displayName": "Apple",
+       "logo": "",
+       "__typename": "PublicWorkspaceDataSummary"
+      }
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ada-exists",
+   "title": "the sign-in screen asks whether the address is known",
+   "caller": "ada",
+   "operation": "CheckUserExists",
+   "variables": {
+    "email": "ada@example.com"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "checkUserExists": {
+       "exists": false,
+       "availableWorkspacesCount": 1,
+       "isEmailVerified": false,
+       "__typename": "CheckUserExist"
+      }
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ada-no-token",
+   "title": "sign-up into the workspace without an invitation",
+   "caller": "ada",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "ada@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "User does not have access to this workspace",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "User does not have access to this workspace",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ada-wrong-token",
+   "title": "with a token that does not exist",
+   "caller": "ada",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "ada@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+    "workspacePersonalInviteToken": "<workspacePersonalInviteToken: 64 characters>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "User does not have access to this workspace",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "User does not have access to this workspace",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ada-old-token",
+   "title": "with the token of the first mail, replaced since",
+   "caller": "ada",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "ada@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+    "workspacePersonalInviteToken": "<token of the mail: 64 hex>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "User does not have access to this workspace",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "User does not have access to this workspace",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ada-other-token",
+   "title": "with another person's token",
+   "caller": "ada",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "ada@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+    "workspacePersonalInviteToken": "<token of the mail: 64 hex>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Email does not match the invitation",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "You do not have permission to perform this action.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ada-weak",
+   "title": "with a password of five characters",
+   "caller": "ada",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "ada@example.com",
+    "password": "<password: 5 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+    "workspacePersonalInviteToken": "<token of the mail: 64 hex>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Password too weak",
+       "extensions": {
+        "subCode": "INVALID_INPUT",
+        "userFriendlyMessage": "Password too weak",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ada-token-and-hash",
+   "title": "with the hash of another link beside no token",
+   "caller": "ada",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "ada@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+    "workspaceInviteHash": "<workspaceInviteHash: 22 characters>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "New workspace setup is disabled",
+       "extensions": {
+        "subCode": "SIGNUP_DISABLED",
+        "userFriendlyMessage": "New workspace setup is disabled",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ada-join",
+   "title": "with the token of the mail",
+   "caller": "ada",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "ada@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+    "workspacePersonalInviteToken": "<token of the mail: 64 hex>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "signUpInWorkspace": {
+       "loginToken": {
+        "token": "<token: jwt>",
+        "expiresAt": "<now + 15 minutes>",
+        "__typename": "AuthToken"
+       },
+       "isEmailVerified": true,
+       "workspace": {
+        "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "__typename": "WorkspaceUrlsAndId"
+       },
+       "__typename": "SignUp"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "deleted": [
+      {
+       "id": "<second invitation of ada>",
+       "userId": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "INVITATION_TOKEN",
+       "value": "<token of the mail: 64 hex>",
+       "expiresAt": "<now + 30 days>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "ada@example.com"
+       }
+      }
+     ]
+    },
+    "core.keyValuePair": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of ada>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "key": "ONBOARDING_CONNECT_ACCOUNT_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      },
+      {
+       "id": "<new id 2>",
+       "userId": "<user of ada>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "key": "ONBOARDING_CREATE_PROFILE_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      }
+     ]
+    },
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 3>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47",
+       "userWorkspaceId": "<membership of ada>",
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 4>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.user": {
+     "inserted": [
+      {
+       "id": "<user of ada>",
+       "firstName": "",
+       "lastName": "",
+       "email": "ada@example.com",
+       "isEmailVerified": true,
+       "disabled": false,
+       "passwordHash": "<passwordHash: bcrypt $2b$10$>",
+       "canImpersonate": false,
+       "canAccessFullAdminPanel": false,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "locale": "en"
+      }
+     ]
+    },
+    "core.userWorkspace": {
+     "inserted": [
+      {
+       "id": "<membership of ada>",
+       "userId": "<user of ada>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "defaultAvatarUrl": null,
+       "locale": "en",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "inboxNotificationLevel": "ALL_FOLLOWED",
+       "isInboxNotificationPreviewEnabled": true,
+       "defaultAvatarFileId": null,
+       "inboxAttentionPreferences": {}
+      }
+     ]
+    },
+    "workspace.workspaceMember": {
+     "inserted": [
+      {
+       "id": "<member of ada>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "position": 0,
+       "nameFirstName": "",
+       "nameLastName": "",
+       "colorScheme": "System",
+       "uiScale": "Default",
+       "openRecordIn": "SIDE_PANEL",
+       "locale": "en",
+       "avatarUrl": null,
+       "userEmail": "ada@example.com",
+       "jobTitle": null,
+       "calendarStartDay": 7,
+       "userId": "<user of ada>",
+       "timeZone": "system",
+       "dateFormat": "SYSTEM",
+       "timeFormat": "SYSTEM",
+       "numberFormat": "SYSTEM",
+       "searchVector": "'ada@example.com':1",
+       "createdBySource": "MANUAL",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "MANUAL",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "_accessGroupIds": null,
+       "_isPrivate": false
+      }
+     ]
+    }
+   },
+   "reads": {
+    "findWorkspaceInvitations": [
+     {
+      "at": "data.findWorkspaceInvitations[<second invitation of ada>]",
+      "gone": {
+       "id": "<second invitation of ada>",
+       "email": "ada@example.com",
+       "roleId": null,
+       "expiresAt": "<now + 30 days>",
+       "__typename": "WorkspaceInvitation"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 3>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": "<membership of ada>",
+         "apiKeyId": null,
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 3>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 4>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     },
+     {
+      "record": {
+       "action": "CREATED",
+       "objectNameSingular": "workspaceMember",
+       "recordId": "<member of ada>",
+       "userId": null,
+       "workspaceMemberId": null,
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "id": "<member of ada>",
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "deletedAt": null,
+         "position": 0,
+         "name": {
+          "firstName": "",
+          "lastName": ""
+         },
+         "colorScheme": "System",
+         "uiScale": "Default",
+         "openRecordIn": "SIDE_PANEL",
+         "locale": "en",
+         "avatarUrl": "",
+         "userEmail": "ada@example.com",
+         "jobTitle": "",
+         "calendarStartDay": 7,
+         "userId": "<user of ada>",
+         "timeZone": "system",
+         "dateFormat": "SYSTEM",
+         "timeFormat": "SYSTEM",
+         "numberFormat": "SYSTEM",
+         "searchVector": "'ada@example.com':1",
+         "createdBy": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+         },
+         "updatedBy": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+         },
+         "blocklist": [],
+         "accountOwnerForCompanies": [],
+         "ownedOpportunities": [],
+         "calendarEventParticipants": [],
+         "assignedTasks": [],
+         "messageParticipants": [],
+         "accountOwnerForCalendarChannelEventAssociations": [],
+         "accountOwnerForMessageChannelMessageAssociations": [],
+         "inboxThreads": [],
+         "assignedInboxThreads": [],
+         "callParticipants": [],
+         "inboxThreadParticipants": []
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "ObjectRecordEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "ada-session",
+   "title": "ada: the login token becomes a session",
+   "caller": "ada",
+   "operation": "getAuthTokensFromLoginToken",
+   "variables": {
+    "loginToken": "<token: jwt>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getAuthTokensFromLoginToken": {
+       "__typename": "AuthTokens"
+      }
+     }
+    },
+    "cookies": [
+     {
+      "name": "twenty-session",
+      "value": "<session cookie: 48 base64url>",
+      "attributes": [
+       "Path=/",
+       "Expires=<now + 180 days>",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "rows": {
+    "core.userSession": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "tokenHash": "<tokenHash: 64 characters>",
+       "userId": "<user of ada>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "userWorkspaceId": "<membership of ada>",
+       "authProvider": "password",
+       "isImpersonating": false,
+       "impersonatorUserWorkspaceId": null,
+       "impersonatedUserWorkspaceId": null,
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "expiresAt": "<now + 180 days>",
+       "lastActiveAt": "<now>",
+       "revokedAt": null,
+       "revokedReason": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "country": null,
+       "region": null,
+       "city": null
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ada-first-read",
+   "title": "the first read of the new member",
+   "caller": "ada",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "currentUser": {
+       "id": "<user of ada>",
+       "firstName": "",
+       "lastName": "",
+       "email": "ada@example.com",
+       "hasPassword": true,
+       "canAccessFullAdminPanel": false,
+       "canImpersonate": false,
+       "canDeleteUser": true,
+       "supportUserHash": null,
+       "onboardingStatus": "SYNC_EMAIL",
+       "previousOnboardingStatus": null,
+       "isWorkspaceCreator": false,
+       "workspaceMember": {
+        "id": "<member of ada>",
+        "name": {
+         "firstName": "",
+         "lastName": "",
+         "__typename": "FullName"
+        },
+        "colorScheme": "System",
+        "uiScale": "Default",
+        "openRecordIn": "SIDE_PANEL",
+        "avatarUrl": "",
+        "locale": "en",
+        "userEmail": "ada@example.com",
+        "userId": "<user of ada>",
+        "userWorkspaceId": "<membership of ada>",
+        "timeZone": "system",
+        "dateFormat": "SYSTEM",
+        "timeFormat": "SYSTEM",
+        "calendarStartDay": 7,
+        "numberFormat": "SYSTEM",
+        "__typename": "WorkspaceMember",
+        "roles": [
+         {
+          "id": "a2f71f07-557f-4543-94e5-eb9832094e47",
+          "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+          "__typename": "Role"
+         }
+        ]
+       },
+       "workspaceMembers": [
+        {
+         "id": "32323232-0001-4000-8000-000000000000",
+         "name": {
+          "firstName": "Sara",
+          "lastName": "Richardson",
+          "__typename": "FullName"
+         },
+         "avatarUrl": "",
+         "userEmail": "sara.richardson1@apple.dev",
+         "userId": "30303030-0001-4000-8000-000000000000",
+         "userWorkspaceId": "31313131-0001-4000-8000-000000000000",
+         "__typename": "WorkspaceMember"
+        },
+        {
+         "id": "32323232-0002-4000-8000-000000000000",
+         "name": {
+          "firstName": "Deborah",
+          "lastName": "Ryan",
+          "__typename": "FullName"
+         },
+         "avatarUrl": "",
+         "userEmail": "deborah.ryan2@apple.dev",
+         "userId": "30303030-0002-4000-8000-000000000000",
+         "userWorkspaceId": "31313131-0002-4000-8000-000000000000",
+         "__typename": "WorkspaceMember"
+        },
+        "<1004 more>"
+       ],
+       "deletedWorkspaceMembers": [],
+       "currentUserWorkspace": {
+        "id": "<membership of ada>",
+        "permissionFlags": [
+         "AI",
+         "VIEWS",
+         "UPLOAD_FILE",
+         "DOWNLOAD_FILE",
+         "SEND_EMAIL_TOOL",
+         "CREATE_CALENDAR_EVENT_TOOL",
+         "HTTP_REQUEST_TOOL",
+         "CODE_INTERPRETER_TOOL",
+         "IMPORT_CSV",
+         "EXPORT_CSV",
+         "CONNECTED_ACCOUNTS",
+         "PROFILE_INFORMATION"
+        ],
+        "isImpersonating": false,
+        "isInboxNotificationPreviewEnabled": true,
+        "inboxAttentionPreferences": {
+         "member": [],
+         "__typename": "InboxAttentionPreferences"
+        },
+        "objectRecordsPermissions": [
+         {
+          "objectMetadataId": "19994281-cdfe-412d-a108-cf992597c047",
+          "canCreateAllRecords": false,
+          "canReadAllRecords": false,
+          "canUpdateAllRecords": false,
+          "canSoftDeleteAllRecords": false,
+          "canDestroyAllRecords": false,
+          "unreadableFields": [],
+          "uneditableFields": [
+           "f1970371-36fb-4ac1-8e7e-bc5e722f9fd3",
+           "3f0d30db-4cf4-45bf-b4c4-aa105753821e",
+           "682972b5-15ae-45a7-b056-b113e697939e",
+           "69dc3a9b-ffa0-4133-8b64-782b3a041171",
+           "71c6cc97-9d45-4ae8-bdfa-de77b40c61ce",
+           "4312b004-ef21-4bfc-bc96-2b5482176b8f",
+           "ee092ac2-d157-4b6a-bcb8-ca19e78d205e",
+           "97a388be-649c-4113-9ce3-8ac921b7f116",
+           "40bc6f95-ab75-4304-bcb7-3338bfd1fb08",
+           "0a019371-a88c-44c5-bc80-671b40318dc4",
+           "b535629b-a705-4540-82ad-945bc1b9721b",
+           "30c2284e-b55b-4be6-aaf6-15ac6b89880b",
+           "ae9e1a93-d1bf-45a1-98ae-34c561a40aa2",
+           "680e1160-4b0a-4d0e-95fc-75cafcaf6c77",
+           "b2847b76-218a-4585-8ed2-42bc40a6f0a4",
+           "e4f4c929-c131-4388-b128-a797b0f49307",
+           "a6936ff0-78fb-4e0e-a0ef-3fbd61b29859",
+           "2cbcd5ae-b1da-4d09-a968-39807cdad18e",
+           "df99e914-1f96-4c90-ad39-4a551c6e721b"
+          ],
+          "canReadSomeRecords": false,
+          "rowLevelRecordsPermissions": null,
+          "__typename": "ObjectRecordsPermissions"
+         },
+         {
+          "objectMetadataId": "e822f384-46ba-4124-8f94-e8848553874b",
+          "canCreateAllRecords": false,
+          "canReadAllRecords": false,
+          "canUpdateAllRecords": false,
+          "canSoftDeleteAllRecords": false,
+          "canDestroyAllRecords": false,
+          "unreadableFields": [],
+          "uneditableFields": [
+           "2c7f5dcd-c92a-4b12-8ba9-e29e4352f16c",
+           "153291af-ab70-426b-b25a-29c039079cc5",
+           "075a3161-0620-40e7-b388-8266d03970ff",
+           "811ff51b-b182-487a-87c2-daf62b383cb4",
+           "40f36fae-d121-40f0-aa35-247a3747b7ec",
+           "954e6a7a-884d-4cf8-ae1d-49d778b8d8e6",
+           "c032fe34-70a2-45b3-b84c-c604ab5e71fa",
+           "3049036b-d4ea-45d4-a71a-61aaeffc255d",
+           "e1965c42-2f3c-4aa5-832a-41e7fb49edfd",
+           "929ded9a-30ef-4ebc-8b2a-7de8d36ea83c",
+           "805a1076-2969-448d-824e-f2e0f6cf8fa3",
+           "e15d3ce8-d4c2-4a86-94b0-452fb750da84",
+           "10ad1351-f402-4550-8c7f-db90dc5d84fc",
+           "785eb38e-678d-4369-bcf0-1e2116eaae3c",
+           "0ec33987-4230-4136-98a5-d19c85778a60",
+           "465b7e2e-97ce-407e-b0be-3014dbf96323",
+           "38de57d8-a44b-48b3-98f1-a383bdc37e39",
+           "f2dba5ea-13ed-4c67-9d2b-233374985a01",
+           "b1744aa1-b14b-43c9-a24e-1dddbde9bc11"
+          ],
+          "canReadSomeRecords": false,
+          "rowLevelRecordsPermissions": null,
+          "__typename": "ObjectRecordsPermissions"
+         },
+         "<46 more>"
+        ],
+        "twoFactorAuthenticationMethodSummary": [],
+        "__typename": "UserWorkspace"
+       },
+       "currentWorkspace": {
+        "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "displayName": "Apple",
+        "logo": "",
+        "accentColor": "blue",
+        "uiScale": "Normal",
+        "inviteHash": null,
+        "allowImpersonation": true,
+        "activationStatus": "ACTIVE",
+        "isPublicInviteLinkEnabled": true,
+        "isCampaignClickTrackingEnabled": false,
+        "isCampaignOpenTrackingEnabled": false,
+        "workspaceDiscoverability": "PUBLIC",
+        "isGoogleAuthEnabled": false,
+        "isMicrosoftAuthEnabled": false,
+        "isPasswordAuthEnabled": true,
+        "isGoogleAuthBypassEnabled": false,
+        "isMicrosoftAuthBypassEnabled": false,
+        "isPasswordAuthBypassEnabled": false,
+        "subdomain": "apple",
+        "customDomain": null,
+        "hasValidSignedEnterpriseKey": false,
+        "hasValidEnterpriseValidityToken": false,
+        "workspaceCustomApplication": {
+         "id": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "__typename": "Application"
+        },
+        "installedApplications": [
+         {
+          "runHealthCheckOnUserPreferences": false,
+          "id": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "name": "Custom",
+          "description": null,
+          "universalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "logoUrl": null,
+          "createdAt": "2026-11-18T17:05:39.843Z",
+          "__typename": "Application"
+         },
+         {
+          "runHealthCheckOnUserPreferences": false,
+          "id": "5402fb40-f5fa-467b-af0e-5e26c82e64cc",
+          "name": "Warehouse",
+          "description": "Warehouse devices, repairs and spare parts of a company, read live from an outside service.",
+          "universalIdentifier": "af279e37-1a9f-45f6-96c9-bd6a8d5b5386",
+          "logoUrl": null,
+          "createdAt": "2026-11-18T22:16:35.567Z",
+          "__typename": "Application"
+         },
+         {
+          "runHealthCheckOnUserPreferences": false,
+          "id": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "name": "Standard",
+          "description": null,
+          "universalIdentifier": "20202020-64aa-4b6f-b003-9c74b97cee20",
+          "logoUrl": null,
+          "createdAt": "2026-11-18T17:05:39.843Z",
+          "__typename": "Application"
+         }
+        ],
+        "isCustomDomainEnabled": false,
+        "iframeMediaPermissions": [],
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "featureFlags": [
+         {
+          "key": "IS_RECORD_LEVEL_SHARING_ENABLED",
+          "value": false,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_AI_CHAT_INBOX_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_AI_DATA_POLICY_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_PRIVATE_RECORDS_ENABLED",
+          "value": false,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_RECORD_GROUP_TABS_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_INTERNAL_IMPORT_COLUMN_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_MCP_SERVERS_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         }
+        ],
+        "currentBillingSubscription": null,
+        "billingCustomer": null,
+        "billingSubscriptions": [],
+        "billingEntitlements": [
+         {
+          "key": "SSO",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "CUSTOM_DOMAIN",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "RLS",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "RECORD_SHARING",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "AUDIT_LOGS",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "USAGE_LIMIT",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "VALIDATION_RULES",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "CUSTOM_ROLES",
+          "value": true,
+          "__typename": "BillingEntitlement"
+         }
+        ],
+        "isTrialAvailable": false,
+        "workspaceMembersCount": 1006,
+        "defaultRole": {
+         "id": "a2f71f07-557f-4543-94e5-eb9832094e47",
+         "label": "Member",
+         "description": "Member role",
+         "icon": "IconUser",
+         "canUpdateAllSettings": false,
+         "canAccessAllTools": true,
+         "canAccessAllInboxChannels": true,
+         "isEditable": true,
+         "areRecordPermissionsEditable": true,
+         "canReadAllObjectRecords": true,
+         "canUpdateAllObjectRecords": true,
+         "canSoftDeleteAllObjectRecords": true,
+         "canDestroyAllObjectRecords": true,
+         "canBeAssignedToUsers": true,
+         "canBeAssignedToAgents": false,
+         "canBeAssignedToApiKeys": false,
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+         "__typename": "Role"
+        },
+        "aiChatModelTier": "fast",
+        "aiChatAssistantProfile": {
+         "displayName": "Eve",
+         "avatarShape": "circle",
+         "avatarColor": "blue",
+         "avatarFace": "default",
+         "isAvatarAnimated": true,
+         "__typename": "AiChatAssistantProfile"
+        },
+        "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+        "aiChatInboxAssistantMode": "MENTION_ONLY",
+        "aiAgentModelTier": "fast",
+        "isAutoModelSelectionEnabled": true,
+        "aiModelIdByTier": {},
+        "aiAdditionalInstructions": "Answer briefly.",
+        "aiDataPolicy": {
+         "requiredDataResidencyRegion": null,
+         "isZeroDataRetentionRequired": false,
+         "isProductImprovementDataSharingEnabled": false,
+         "__typename": "AiDataPolicy"
+        },
+        "isTwoFactorAuthenticationEnforced": false,
+        "trashRetentionDays": 14,
+        "eventLogRetentionDays": 3,
+        "editableProfileFields": [
+         "email",
+         "profilePicture",
+         "firstName",
+         "lastName"
+        ],
+        "isInternalImportEnabled": false,
+        "__typename": "Workspace"
+       },
+       "availableWorkspaces": {
+        "availableWorkspacesForSignIn": [
+         {
+          "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "displayName": "Apple",
+          "loginToken": "<loginToken: jwt>",
+          "personalInviteToken": null,
+          "workspaceUrls": {
+           "subdomainUrl": "http://localhost:3570/",
+           "customUrl": null,
+           "__typename": "WorkspaceUrls"
+          },
+          "logo": "",
+          "sso": [],
+          "__typename": "AvailableWorkspace"
+         }
+        ],
+        "availableWorkspacesForSignUp": [],
+        "__typename": "AvailableWorkspaces"
+       },
+       "userVars": {
+        "ONBOARDING_CONNECT_ACCOUNT_PENDING": true
+       },
+       "__typename": "User"
+      }
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ada-spent-token",
+   "title": "the token a second time, by another person",
+   "caller": "lena",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "lena@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+    "workspacePersonalInviteToken": "<token of the mail: 64 hex>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "User does not have access to this workspace",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "User does not have access to this workspace",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ada-known-right",
+   "title": "sign-up of a known member with the right password and no token",
+   "caller": "ada, a new browser",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "ada@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "signUpInWorkspace": {
+       "loginToken": {
+        "token": "<token: jwt>",
+        "expiresAt": "<now + 15 minutes>",
+        "__typename": "AuthToken"
+       },
+       "isEmailVerified": true,
+       "workspace": {
+        "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "__typename": "WorkspaceUrlsAndId"
+       },
+       "__typename": "SignUp"
+      }
+     }
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ada-known-wrong",
+   "title": "the same with a wrong password",
+   "caller": "ada, a new browser",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "ada@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Wrong password",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "Wrong password.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ada-exists-now",
+   "title": "is the address known now",
+   "caller": "nobody",
+   "operation": "CheckUserExists",
+   "variables": {
+    "email": "ada@example.com"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "checkUserExists": {
+       "exists": true,
+       "availableWorkspacesCount": 1,
+       "isEmailVerified": true,
+       "__typename": "CheckUserExist"
+      }
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "dora-join",
+   "title": "a person invited with a role",
+   "caller": "dora",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "dora@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+    "workspacePersonalInviteToken": "<token of the mail: 64 hex>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "signUpInWorkspace": {
+       "loginToken": {
+        "token": "<token: jwt>",
+        "expiresAt": "<now + 15 minutes>",
+        "__typename": "AuthToken"
+       },
+       "isEmailVerified": true,
+       "workspace": {
+        "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "__typename": "WorkspaceUrlsAndId"
+       },
+       "__typename": "SignUp"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "deleted": [
+      {
+       "id": "<invitation of dora>",
+       "userId": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "type": "INVITATION_TOKEN",
+       "value": "<token of the mail: 64 hex>",
+       "expiresAt": "<now + 30 days>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "dora@example.com",
+        "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7"
+       }
+      }
+     ]
+    },
+    "core.keyValuePair": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of dora>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "key": "ONBOARDING_CONNECT_ACCOUNT_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      },
+      {
+       "id": "<new id 2>",
+       "userId": "<user of dora>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "key": "ONBOARDING_CREATE_PROFILE_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      }
+     ]
+    },
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 3>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+       "userWorkspaceId": "<membership of dora>",
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 4>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.user": {
+     "inserted": [
+      {
+       "id": "<user of dora>",
+       "firstName": "",
+       "lastName": "",
+       "email": "dora@example.com",
+       "isEmailVerified": true,
+       "disabled": false,
+       "passwordHash": "<passwordHash: bcrypt $2b$10$>",
+       "canImpersonate": false,
+       "canAccessFullAdminPanel": false,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "locale": "en"
+      }
+     ]
+    },
+    "core.userWorkspace": {
+     "inserted": [
+      {
+       "id": "<membership of dora>",
+       "userId": "<user of dora>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "defaultAvatarUrl": null,
+       "locale": "en",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "inboxNotificationLevel": "ALL_FOLLOWED",
+       "isInboxNotificationPreviewEnabled": true,
+       "defaultAvatarFileId": null,
+       "inboxAttentionPreferences": {}
+      }
+     ]
+    },
+    "workspace.workspaceMember": {
+     "inserted": [
+      {
+       "id": "<member of dora>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "position": 0,
+       "nameFirstName": "",
+       "nameLastName": "",
+       "colorScheme": "System",
+       "uiScale": "Default",
+       "openRecordIn": "SIDE_PANEL",
+       "locale": "en",
+       "avatarUrl": null,
+       "userEmail": "dora@example.com",
+       "jobTitle": null,
+       "calendarStartDay": 7,
+       "userId": "<user of dora>",
+       "timeZone": "system",
+       "dateFormat": "SYSTEM",
+       "timeFormat": "SYSTEM",
+       "numberFormat": "SYSTEM",
+       "searchVector": "'dora@example.com':1",
+       "createdBySource": "MANUAL",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "MANUAL",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "_accessGroupIds": null,
+       "_isPrivate": false
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 3>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": "<membership of dora>",
+         "apiKeyId": null,
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 3>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 4>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     },
+     {
+      "record": {
+       "action": "CREATED",
+       "objectNameSingular": "workspaceMember",
+       "recordId": "<member of dora>",
+       "userId": null,
+       "workspaceMemberId": null,
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "id": "<member of dora>",
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "deletedAt": null,
+         "position": 0,
+         "name": {
+          "firstName": "",
+          "lastName": ""
+         },
+         "colorScheme": "System",
+         "uiScale": "Default",
+         "openRecordIn": "SIDE_PANEL",
+         "locale": "en",
+         "avatarUrl": "",
+         "userEmail": "dora@example.com",
+         "jobTitle": "",
+         "calendarStartDay": 7,
+         "userId": "<user of dora>",
+         "timeZone": "system",
+         "dateFormat": "SYSTEM",
+         "timeFormat": "SYSTEM",
+         "numberFormat": "SYSTEM",
+         "searchVector": "'dora@example.com':1",
+         "createdBy": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+         },
+         "updatedBy": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+         },
+         "accountOwnerForCompanies": [],
+         "blocklist": [],
+         "ownedOpportunities": [],
+         "assignedTasks": [],
+         "calendarEventParticipants": [],
+         "messageParticipants": [],
+         "accountOwnerForCalendarChannelEventAssociations": [],
+         "accountOwnerForMessageChannelMessageAssociations": [],
+         "callParticipants": [],
+         "inboxThreads": [],
+         "inboxThreadParticipants": [],
+         "assignedInboxThreads": []
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "ObjectRecordEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "dora-session",
+   "title": "dora: the login token becomes a session",
+   "caller": "dora",
+   "operation": "getAuthTokensFromLoginToken",
+   "variables": {
+    "loginToken": "<token: jwt>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getAuthTokensFromLoginToken": {
+       "__typename": "AuthTokens"
+      }
+     }
+    },
+    "cookies": [
+     {
+      "name": "twenty-session",
+      "value": "<session cookie: 48 base64url>",
+      "attributes": [
+       "Path=/",
+       "Expires=<now + 180 days>",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "rows": {
+    "core.userSession": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "tokenHash": "<tokenHash: 64 characters>",
+       "userId": "<user of dora>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "userWorkspaceId": "<membership of dora>",
+       "authProvider": "password",
+       "isImpersonating": false,
+       "impersonatorUserWorkspaceId": null,
+       "impersonatedUserWorkspaceId": null,
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "expiresAt": "<now + 180 days>",
+       "lastActiveAt": "<now>",
+       "revokedAt": null,
+       "revokedReason": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "country": null,
+       "region": null,
+       "city": null
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ben-run-out",
+   "title": "with an invitation that has run out (its time was set back in the database)",
+   "caller": "ben",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "ben@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+    "workspacePersonalInviteToken": "<token of the mail: 64 hex>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "User does not have access to this workspace",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "User does not have access to this workspace",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "list-run-out",
+   "title": "the list with one that has run out",
+   "caller": "admin",
+   "operation": "GetWorkspaceInvitations",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "findWorkspaceInvitations": [
+       {
+        "id": "<invitation of ben>",
+        "email": "ben@example.com",
+        "roleId": null,
+        "expiresAt": "<now>",
+        "__typename": "WorkspaceInvitation"
+       },
+       {
+        "id": "<invitation of cora>",
+        "email": "cora@example.com",
+        "roleId": null,
+        "expiresAt": "<now + 30 days>",
+        "__typename": "WorkspaceInvitation"
+       }
+      ]
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "ben-link",
+   "title": "by the public link",
+   "caller": "ben",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "ben@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+    "workspaceInviteHash": "<inviteHash: 25 base64url>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "signUpInWorkspace": {
+       "loginToken": {
+        "token": "<token: jwt>",
+        "expiresAt": "<now + 15 minutes>",
+        "__typename": "AuthToken"
+       },
+       "isEmailVerified": false,
+       "workspace": {
+        "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "__typename": "WorkspaceUrlsAndId"
+       },
+       "__typename": "SignUp"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.keyValuePair": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of ben>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "key": "ONBOARDING_CONNECT_ACCOUNT_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      },
+      {
+       "id": "<new id 2>",
+       "userId": "<user of ben>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "key": "ONBOARDING_CREATE_PROFILE_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      }
+     ]
+    },
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 3>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47",
+       "userWorkspaceId": "<membership of ben>",
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 4>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.user": {
+     "inserted": [
+      {
+       "id": "<user of ben>",
+       "firstName": "",
+       "lastName": "",
+       "email": "ben@example.com",
+       "isEmailVerified": false,
+       "disabled": false,
+       "passwordHash": "<passwordHash: bcrypt $2b$10$>",
+       "canImpersonate": false,
+       "canAccessFullAdminPanel": false,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "locale": "en"
+      }
+     ]
+    },
+    "core.userWorkspace": {
+     "inserted": [
+      {
+       "id": "<membership of ben>",
+       "userId": "<user of ben>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "defaultAvatarUrl": null,
+       "locale": "en",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "inboxNotificationLevel": "ALL_FOLLOWED",
+       "isInboxNotificationPreviewEnabled": true,
+       "defaultAvatarFileId": null,
+       "inboxAttentionPreferences": {}
+      }
+     ]
+    },
+    "workspace.workspaceMember": {
+     "inserted": [
+      {
+       "id": "<member of ben>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "position": 0,
+       "nameFirstName": "",
+       "nameLastName": "",
+       "colorScheme": "System",
+       "uiScale": "Default",
+       "openRecordIn": "SIDE_PANEL",
+       "locale": "en",
+       "avatarUrl": null,
+       "userEmail": "ben@example.com",
+       "jobTitle": null,
+       "calendarStartDay": 7,
+       "userId": "<user of ben>",
+       "timeZone": "system",
+       "dateFormat": "SYSTEM",
+       "timeFormat": "SYSTEM",
+       "numberFormat": "SYSTEM",
+       "searchVector": "'ben@example.com':1",
+       "createdBySource": "MANUAL",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "MANUAL",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "_accessGroupIds": null,
+       "_isPrivate": false
+      }
+     ]
+    }
+   },
+   "reads": {
+    "findWorkspaceInvitations": []
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 3>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": "<membership of ben>",
+         "apiKeyId": null,
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 3>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 4>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     },
+     {
+      "record": {
+       "action": "CREATED",
+       "objectNameSingular": "workspaceMember",
+       "recordId": "<member of ben>",
+       "userId": null,
+       "workspaceMemberId": null,
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "id": "<member of ben>",
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "deletedAt": null,
+         "position": 0,
+         "name": {
+          "firstName": "",
+          "lastName": ""
+         },
+         "colorScheme": "System",
+         "uiScale": "Default",
+         "openRecordIn": "SIDE_PANEL",
+         "locale": "en",
+         "avatarUrl": "",
+         "userEmail": "ben@example.com",
+         "jobTitle": "",
+         "calendarStartDay": 7,
+         "userId": "<user of ben>",
+         "timeZone": "system",
+         "dateFormat": "SYSTEM",
+         "timeFormat": "SYSTEM",
+         "numberFormat": "SYSTEM",
+         "searchVector": "'ben@example.com':1",
+         "createdBy": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+         },
+         "updatedBy": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+         },
+         "blocklist": [],
+         "accountOwnerForCompanies": [],
+         "ownedOpportunities": [],
+         "assignedTasks": [],
+         "messageParticipants": [],
+         "calendarEventParticipants": [],
+         "accountOwnerForCalendarChannelEventAssociations": [],
+         "accountOwnerForMessageChannelMessageAssociations": [],
+         "callParticipants": [],
+         "assignedInboxThreads": [],
+         "inboxThreads": [],
+         "inboxThreadParticipants": []
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "ObjectRecordEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "ben-session",
+   "title": "ben: the login token becomes a session",
+   "caller": "ben",
+   "operation": "getAuthTokensFromLoginToken",
+   "variables": {
+    "loginToken": "<token: jwt>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getAuthTokensFromLoginToken": {
+       "__typename": "AuthTokens"
+      }
+     }
+    },
+    "cookies": [
+     {
+      "name": "twenty-session",
+      "value": "<session cookie: 48 base64url>",
+      "attributes": [
+       "Path=/",
+       "Expires=<now + 180 days>",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "rows": {
+    "core.userSession": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "tokenHash": "<tokenHash: 64 characters>",
+       "userId": "<user of ben>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "userWorkspaceId": "<membership of ben>",
+       "authProvider": "password",
+       "isImpersonating": false,
+       "impersonatorUserWorkspaceId": null,
+       "impersonatedUserWorkspaceId": null,
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "expiresAt": "<now + 180 days>",
+       "lastActiveAt": "<now>",
+       "revokedAt": null,
+       "revokedReason": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "country": null,
+       "region": null,
+       "city": null
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "link-close",
+   "title": "the public link is closed",
+   "caller": "admin",
+   "operation": "UpdateWorkspace",
+   "variables": {
+    "input": {
+     "isPublicInviteLinkEnabled": false
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWorkspace": {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "aiChatAssistantProfile": {
+        "displayName": "Eve",
+        "avatarShape": "circle",
+        "avatarColor": "blue",
+        "avatarFace": "default",
+        "isAvatarAnimated": true,
+        "__typename": "AiChatAssistantProfile"
+       },
+       "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+       "aiChatInboxAssistantMode": "MENTION_ONLY",
+       "customDomain": null,
+       "subdomain": "apple",
+       "displayName": "Apple",
+       "logo": "",
+       "accentColor": "blue",
+       "uiScale": "Normal",
+       "allowImpersonation": true,
+       "isPublicInviteLinkEnabled": false,
+       "isCampaignClickTrackingEnabled": false,
+       "isCampaignOpenTrackingEnabled": false,
+       "workspaceDiscoverability": "PUBLIC",
+       "isGoogleAuthEnabled": false,
+       "isMicrosoftAuthEnabled": false,
+       "isPasswordAuthEnabled": true,
+       "isTwoFactorAuthenticationEnforced": false,
+       "isInternalImportEnabled": false,
+       "defaultRole": {
+        "id": "a2f71f07-557f-4543-94e5-eb9832094e47",
+        "label": "Member",
+        "description": "Member role",
+        "icon": "IconUser",
+        "canUpdateAllSettings": false,
+        "canAccessAllTools": true,
+        "canAccessAllInboxChannels": true,
+        "isEditable": true,
+        "areRecordPermissionsEditable": true,
+        "canReadAllObjectRecords": true,
+        "canUpdateAllObjectRecords": true,
+        "canSoftDeleteAllObjectRecords": true,
+        "canDestroyAllObjectRecords": true,
+        "canBeAssignedToUsers": true,
+        "canBeAssignedToAgents": false,
+        "canBeAssignedToApiKeys": false,
+        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+        "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+        "__typename": "Role"
+       },
+       "__typename": "Workspace"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.workspace": {
+     "updated": [
+      {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "set": {
+        "isPublicInviteLinkEnabled": {
+         "from": true,
+         "to": false
+        }
+       }
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "link-closed-read",
+   "title": "the workspace of a closed link",
+   "caller": "nobody",
+   "operation": "GetWorkspaceFromInviteHash",
+   "variables": {
+    "inviteHash": "<inviteHash: 25 base64url>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "findWorkspaceFromInviteHash": {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "displayName": "Apple",
+       "logo": "",
+       "allowImpersonation": true,
+       "__typename": "WorkspaceFromInviteHash"
+      }
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "gina-closed-link",
+   "title": "sign-up by a closed link",
+   "caller": "gina",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "gina@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+    "workspaceInviteHash": "<inviteHash: 25 base64url>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Public invite link is disabled for this workspace",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": "Public invite link is disabled for this workspace",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "link-open",
+   "title": "and opened again",
+   "caller": "admin",
+   "operation": "UpdateWorkspace",
+   "variables": {
+    "input": {
+     "isPublicInviteLinkEnabled": true
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWorkspace": {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "aiChatAssistantProfile": {
+        "displayName": "Eve",
+        "avatarShape": "circle",
+        "avatarColor": "blue",
+        "avatarFace": "default",
+        "isAvatarAnimated": true,
+        "__typename": "AiChatAssistantProfile"
+       },
+       "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+       "aiChatInboxAssistantMode": "MENTION_ONLY",
+       "customDomain": null,
+       "subdomain": "apple",
+       "displayName": "Apple",
+       "logo": "",
+       "accentColor": "blue",
+       "uiScale": "Normal",
+       "allowImpersonation": true,
+       "isPublicInviteLinkEnabled": true,
+       "isCampaignClickTrackingEnabled": false,
+       "isCampaignOpenTrackingEnabled": false,
+       "workspaceDiscoverability": "PUBLIC",
+       "isGoogleAuthEnabled": false,
+       "isMicrosoftAuthEnabled": false,
+       "isPasswordAuthEnabled": true,
+       "isTwoFactorAuthenticationEnforced": false,
+       "isInternalImportEnabled": false,
+       "defaultRole": {
+        "id": "a2f71f07-557f-4543-94e5-eb9832094e47",
+        "label": "Member",
+        "description": "Member role",
+        "icon": "IconUser",
+        "canUpdateAllSettings": false,
+        "canAccessAllTools": true,
+        "canAccessAllInboxChannels": true,
+        "isEditable": true,
+        "areRecordPermissionsEditable": true,
+        "canReadAllObjectRecords": true,
+        "canUpdateAllObjectRecords": true,
+        "canSoftDeleteAllObjectRecords": true,
+        "canDestroyAllObjectRecords": true,
+        "canBeAssignedToUsers": true,
+        "canBeAssignedToAgents": false,
+        "canBeAssignedToApiKeys": false,
+        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+        "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+        "__typename": "Role"
+       },
+       "__typename": "Workspace"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.workspace": {
+     "updated": [
+      {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "set": {
+        "isPublicInviteLinkEnabled": {
+         "from": false,
+         "to": true
+        }
+       }
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "role",
+   "title": "the role of a member changed",
+   "caller": "admin",
+   "operation": "UpdateWorkspaceMemberRole",
+   "variables": {
+    "workspaceMemberId": "<member of ada>",
+    "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWorkspaceMemberRole": {
+       "id": "<member of ada>",
+       "name": {
+        "firstName": "",
+        "lastName": "",
+        "__typename": "FullName"
+       },
+       "colorScheme": "System",
+       "uiScale": "Default",
+       "openRecordIn": "SIDE_PANEL",
+       "avatarUrl": "",
+       "locale": "en",
+       "userEmail": "ada@example.com",
+       "userId": "<user of ada>",
+       "userWorkspaceId": "<membership of ada>",
+       "timeZone": "system",
+       "dateFormat": "SYSTEM",
+       "timeFormat": "SYSTEM",
+       "calendarStartDay": 7,
+       "numberFormat": "SYSTEM",
+       "__typename": "WorkspaceMember",
+       "roles": [
+        {
+         "id": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+         "label": "Guest",
+         "description": "Guest role",
+         "icon": "IconUser",
+         "canUpdateAllSettings": false,
+         "canAccessAllTools": false,
+         "canAccessAllInboxChannels": false,
+         "isEditable": true,
+         "areRecordPermissionsEditable": true,
+         "canReadAllObjectRecords": true,
+         "canUpdateAllObjectRecords": false,
+         "canSoftDeleteAllObjectRecords": false,
+         "canDestroyAllObjectRecords": false,
+         "canBeAssignedToUsers": true,
+         "canBeAssignedToAgents": false,
+         "canBeAssignedToApiKeys": false,
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "a8bd68f4-4c29-42da-b6f6-1ded5d2939fb",
+         "__typename": "Role"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+       "userWorkspaceId": "<membership of ada>",
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ],
+     "deleted": [
+      {
+       "id": "<new id 3>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47",
+       "userWorkspaceId": "<membership of ada>",
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 4>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    }
+   },
+   "reads": {
+    "ada's currentUser": {
+     "differences": 135,
+     "first": [
+      {
+       "at": "data.currentUser.currentUserWorkspace.permissionFlags",
+       "from": [
+        "AI",
+        "VIEWS",
+        "UPLOAD_FILE",
+        "DOWNLOAD_FILE",
+        "SEND_EMAIL_TOOL",
+        "CREATE_CALENDAR_EVENT_TOOL",
+        "HTTP_REQUEST_TOOL",
+        "CODE_INTERPRETER_TOOL",
+        "IMPORT_CSV",
+        "EXPORT_CSV",
+        "CONNECTED_ACCOUNTS",
+        "PROFILE_INFORMATION"
+       ],
+       "to": []
+      },
+      {
+       "at": "data.currentUser.workspaceMember.roles[47a7270a-fda0-46ee-9f6c-556b771a39e7]",
+       "place": 0,
+       "new": {
+        "id": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+        "universalIdentifier": "a8bd68f4-4c29-42da-b6f6-1ded5d2939fb",
+        "__typename": "Role"
+       }
+      },
+      {
+       "at": "data.currentUser.workspaceMember.roles[a2f71f07-557f-4543-94e5-eb9832094e47]",
+       "gone": {
+        "id": "a2f71f07-557f-4543-94e5-eb9832094e47",
+        "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+        "__typename": "Role"
+       }
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[0138ed30-7278-4e44-8e23-3c63f7bdddac].canCreateAllRecords",
+       "from": true,
+       "to": false
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[0138ed30-7278-4e44-8e23-3c63f7bdddac].canDestroyAllRecords",
+       "from": true,
+       "to": false
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[0138ed30-7278-4e44-8e23-3c63f7bdddac].canSoftDeleteAllRecords",
+       "from": true,
+       "to": false
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[0138ed30-7278-4e44-8e23-3c63f7bdddac].canUpdateAllRecords",
+       "from": true,
+       "to": false
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[01a29e1b-f4e7-71f8-afa0-04aa108b2194].canCreateAllRecords",
+       "from": true,
+       "to": false
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[01a29e1b-f4e7-71f8-afa0-04aa108b2194].canDestroyAllRecords",
+       "from": true,
+       "to": false
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[01a29e1b-f4e7-71f8-afa0-04aa108b2194].canSoftDeleteAllRecords",
+       "from": true,
+       "to": false
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": "<membership of ada>",
+         "apiKeyId": null,
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     },
+     {
+      "metadata": {
+       "type": "DELETED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 3>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": {
+         "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": "<membership of ada>",
+         "apiKeyId": null,
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 3>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 4>"
+        },
+        "after": null,
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "role-same",
+   "title": "to the one it has",
+   "caller": "admin",
+   "operation": "UpdateWorkspaceMemberRole",
+   "variables": {
+    "workspaceMemberId": "<member of ada>",
+    "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWorkspaceMemberRole": {
+       "id": "<member of ada>",
+       "name": {
+        "firstName": "",
+        "lastName": "",
+        "__typename": "FullName"
+       },
+       "colorScheme": "System",
+       "uiScale": "Default",
+       "openRecordIn": "SIDE_PANEL",
+       "avatarUrl": "",
+       "locale": "en",
+       "userEmail": "ada@example.com",
+       "userId": "<user of ada>",
+       "userWorkspaceId": "<membership of ada>",
+       "timeZone": "system",
+       "dateFormat": "SYSTEM",
+       "timeFormat": "SYSTEM",
+       "calendarStartDay": 7,
+       "numberFormat": "SYSTEM",
+       "__typename": "WorkspaceMember",
+       "roles": [
+        {
+         "id": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+         "label": "Guest",
+         "description": "Guest role",
+         "icon": "IconUser",
+         "canUpdateAllSettings": false,
+         "canAccessAllTools": false,
+         "canAccessAllInboxChannels": false,
+         "isEditable": true,
+         "areRecordPermissionsEditable": true,
+         "canReadAllObjectRecords": true,
+         "canUpdateAllObjectRecords": false,
+         "canSoftDeleteAllObjectRecords": false,
+         "canDestroyAllObjectRecords": false,
+         "canBeAssignedToUsers": true,
+         "canBeAssignedToAgents": false,
+         "canBeAssignedToApiKeys": false,
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "a8bd68f4-4c29-42da-b6f6-1ded5d2939fb",
+         "__typename": "Role"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "rows": {},
+   "reads": {
+    "ada's currentUser": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "role-back",
+   "title": "and back",
+   "caller": "admin",
+   "operation": "UpdateWorkspaceMemberRole",
+   "variables": {
+    "workspaceMemberId": "<member of ada>",
+    "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWorkspaceMemberRole": {
+       "id": "<member of ada>",
+       "name": {
+        "firstName": "",
+        "lastName": "",
+        "__typename": "FullName"
+       },
+       "colorScheme": "System",
+       "uiScale": "Default",
+       "openRecordIn": "SIDE_PANEL",
+       "avatarUrl": "",
+       "locale": "en",
+       "userEmail": "ada@example.com",
+       "userId": "<user of ada>",
+       "userWorkspaceId": "<membership of ada>",
+       "timeZone": "system",
+       "dateFormat": "SYSTEM",
+       "timeFormat": "SYSTEM",
+       "calendarStartDay": 7,
+       "numberFormat": "SYSTEM",
+       "__typename": "WorkspaceMember",
+       "roles": [
+        {
+         "id": "a2f71f07-557f-4543-94e5-eb9832094e47",
+         "label": "Member",
+         "description": "Member role",
+         "icon": "IconUser",
+         "canUpdateAllSettings": false,
+         "canAccessAllTools": true,
+         "canAccessAllInboxChannels": true,
+         "isEditable": true,
+         "areRecordPermissionsEditable": true,
+         "canReadAllObjectRecords": true,
+         "canUpdateAllObjectRecords": true,
+         "canSoftDeleteAllObjectRecords": true,
+         "canDestroyAllObjectRecords": true,
+         "canBeAssignedToUsers": true,
+         "canBeAssignedToAgents": false,
+         "canBeAssignedToApiKeys": false,
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+         "__typename": "Role"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47",
+       "userWorkspaceId": "<membership of ada>",
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ],
+     "deleted": [
+      {
+       "id": "<new id 3>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+       "userWorkspaceId": "<membership of ada>",
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 4>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    }
+   },
+   "reads": {
+    "ada's currentUser": {
+     "differences": 135,
+     "first": [
+      {
+       "at": "data.currentUser.currentUserWorkspace.permissionFlags",
+       "from": [],
+       "to": [
+        "AI",
+        "VIEWS",
+        "UPLOAD_FILE",
+        "DOWNLOAD_FILE",
+        "SEND_EMAIL_TOOL",
+        "CREATE_CALENDAR_EVENT_TOOL",
+        "HTTP_REQUEST_TOOL",
+        "CODE_INTERPRETER_TOOL",
+        "IMPORT_CSV",
+        "EXPORT_CSV",
+        "CONNECTED_ACCOUNTS",
+        "PROFILE_INFORMATION"
+       ]
+      },
+      {
+       "at": "data.currentUser.workspaceMember.roles[47a7270a-fda0-46ee-9f6c-556b771a39e7]",
+       "gone": {
+        "id": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+        "universalIdentifier": "a8bd68f4-4c29-42da-b6f6-1ded5d2939fb",
+        "__typename": "Role"
+       }
+      },
+      {
+       "at": "data.currentUser.workspaceMember.roles[a2f71f07-557f-4543-94e5-eb9832094e47]",
+       "place": 0,
+       "new": {
+        "id": "a2f71f07-557f-4543-94e5-eb9832094e47",
+        "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+        "__typename": "Role"
+       }
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[0138ed30-7278-4e44-8e23-3c63f7bdddac].canCreateAllRecords",
+       "from": false,
+       "to": true
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[0138ed30-7278-4e44-8e23-3c63f7bdddac].canDestroyAllRecords",
+       "from": false,
+       "to": true
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[0138ed30-7278-4e44-8e23-3c63f7bdddac].canSoftDeleteAllRecords",
+       "from": false,
+       "to": true
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[0138ed30-7278-4e44-8e23-3c63f7bdddac].canUpdateAllRecords",
+       "from": false,
+       "to": true
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[01a29e1b-f4e7-71f8-afa0-04aa108b2194].canCreateAllRecords",
+       "from": false,
+       "to": true
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[01a29e1b-f4e7-71f8-afa0-04aa108b2194].canDestroyAllRecords",
+       "from": false,
+       "to": true
+      },
+      {
+       "at": "data.currentUser.currentUserWorkspace.objectRecordsPermissions[01a29e1b-f4e7-71f8-afa0-04aa108b2194].canSoftDeleteAllRecords",
+       "from": false,
+       "to": true
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": "<membership of ada>",
+         "apiKeyId": null,
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     },
+     {
+      "metadata": {
+       "type": "DELETED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 3>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": {
+         "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": "<membership of ada>",
+         "apiKeyId": null,
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 3>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 4>"
+        },
+        "after": null,
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "role-own",
+   "title": "its own",
+   "caller": "admin",
+   "operation": "UpdateWorkspaceMemberRole",
+   "variables": {
+    "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+    "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Cannot update self role",
+       "extensions": {
+        "subCode": "CANNOT_UPDATE_SELF_ROLE",
+        "userFriendlyMessage": "You cannot change your own role. Please ask another administrator to update your role.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "ada's currentUser": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "role-unknown",
+   "title": "a role that does not exist",
+   "caller": "admin",
+   "operation": "UpdateWorkspaceMemberRole",
+   "variables": {
+    "workspaceMemberId": "<member of ada>",
+    "roleId": "<an id nobody has>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Role not found",
+       "extensions": {
+        "subCode": "ROLE_NOT_FOUND",
+        "userFriendlyMessage": "Role not found.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "ada's currentUser": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "role-unknown-member",
+   "title": "a member that does not exist",
+   "caller": "admin",
+   "operation": "UpdateWorkspaceMemberRole",
+   "variables": {
+    "workspaceMemberId": "<an id nobody has>",
+    "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Workspace member not found",
+       "extensions": {
+        "subCode": "WORKSPACE_MEMBER_NOT_FOUND",
+        "userFriendlyMessage": "Workspace member not found.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "ada's currentUser": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "role-by-member",
+   "title": "by a member",
+   "caller": "member",
+   "operation": "UpdateWorkspaceMemberRole",
+   "variables": {
+    "workspaceMemberId": "<member of ada>",
+    "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Entity performing the request does not have permission",
+       "extensions": {
+        "userFriendlyMessage": "User does not have permission.",
+        "subCode": "PERMISSION_DENIED",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "ada's currentUser": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "remove-by-member",
+   "title": "a member takes another away",
+   "caller": "member",
+   "operation": "DeleteUserWorkspace",
+   "variables": {
+    "workspaceMemberIdToDelete": "<member of ben>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Entity performing the request does not have permission",
+       "extensions": {
+        "userFriendlyMessage": "User does not have permission.",
+        "subCode": "PERMISSION_DENIED",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "remove-unknown",
+   "title": "a member that does not exist",
+   "caller": "admin",
+   "operation": "DeleteUserWorkspace",
+   "variables": {
+    "workspaceMemberIdToDelete": "<an id nobody has>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Workspace member to delete not found in workspace",
+       "extensions": {
+        "code": "GRAPHQL_VALIDATION_FAILED",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "remove-last-admin",
+   "title": "the only administrator takes itself away",
+   "caller": "admin",
+   "operation": "DeleteUserWorkspace",
+   "variables": {
+    "workspaceMemberIdToDelete": "20202020-463f-435b-828c-107e007a2711"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Cannot delete account: user is the unique admin of a workspace",
+       "extensions": {
+        "subCode": "CANNOT_DELETE_LAST_ADMIN_USER",
+        "userFriendlyMessage": "Cannot delete account: you are the only admin. Assign another admin or delete the workspace(s) first.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "remove",
+   "title": "a member is taken away",
+   "caller": "admin",
+   "operation": "DeleteUserWorkspace",
+   "variables": {
+    "workspaceMemberIdToDelete": "<member of ben>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "deleteUserFromWorkspace": {
+       "id": "<membership of ben>",
+       "__typename": "UserWorkspace"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.roleTarget": {
+     "deleted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47",
+       "userWorkspaceId": "<membership of ben>",
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.user": {
+     "updated": [
+      {
+       "id": "<user of ben>",
+       "set": {
+        "deletedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      }
+     ]
+    },
+    "core.userSession": {
+     "deleted": [
+      {
+       "id": "<new id 3>",
+       "tokenHash": "<tokenHash: 64 characters>",
+       "userId": "<user of ben>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "userWorkspaceId": "<membership of ben>",
+       "authProvider": "password",
+       "isImpersonating": false,
+       "impersonatorUserWorkspaceId": null,
+       "impersonatedUserWorkspaceId": null,
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "expiresAt": "<now + 180 days>",
+       "lastActiveAt": "<now>",
+       "revokedAt": null,
+       "revokedReason": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "country": null,
+       "region": null,
+       "city": null
+      }
+     ]
+    },
+    "core.userWorkspace": {
+     "deleted": [
+      {
+       "id": "<membership of ben>",
+       "userId": "<user of ben>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "defaultAvatarUrl": null,
+       "locale": "en",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "inboxNotificationLevel": "ALL_FOLLOWED",
+       "isInboxNotificationPreviewEnabled": true,
+       "defaultAvatarFileId": null,
+       "inboxAttentionPreferences": {}
+      }
+     ]
+    },
+    "workspace.workspaceMember": {
+     "deleted": [
+      {
+       "id": "<member of ben>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "position": 0,
+       "nameFirstName": "",
+       "nameLastName": "",
+       "colorScheme": "System",
+       "uiScale": "Default",
+       "openRecordIn": "SIDE_PANEL",
+       "locale": "en",
+       "avatarUrl": null,
+       "userEmail": "ben@example.com",
+       "jobTitle": null,
+       "calendarStartDay": 7,
+       "userId": "<user of ben>",
+       "timeZone": "system",
+       "dateFormat": "SYSTEM",
+       "timeFormat": "SYSTEM",
+       "numberFormat": "SYSTEM",
+       "searchVector": "'ben@example.com':1",
+       "createdBySource": "MANUAL",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "MANUAL",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "_accessGroupIds": null,
+       "_isPrivate": false
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "record": {
+       "action": "DESTROYED",
+       "objectNameSingular": "workspaceMember",
+       "recordId": "<member of ben>",
+       "userId": null,
+       "workspaceMemberId": null,
+       "properties": {
+        "updatedFields": null,
+        "before": {
+         "id": "<member of ben>",
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "deletedAt": null,
+         "position": 0,
+         "name": {
+          "firstName": "",
+          "lastName": ""
+         },
+         "colorScheme": "System",
+         "uiScale": "Default",
+         "openRecordIn": "SIDE_PANEL",
+         "locale": "en",
+         "avatarUrl": "",
+         "userEmail": "ben@example.com",
+         "jobTitle": "",
+         "calendarStartDay": 7,
+         "userId": "<user of ben>",
+         "timeZone": "system",
+         "dateFormat": "SYSTEM",
+         "timeFormat": "SYSTEM",
+         "numberFormat": "SYSTEM",
+         "searchVector": "'ben@example.com':1",
+         "createdBy": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+         },
+         "updatedBy": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+         },
+         "blocklist": [],
+         "accountOwnerForCompanies": [],
+         "ownedOpportunities": [],
+         "calendarEventParticipants": [],
+         "messageParticipants": [],
+         "assignedTasks": [],
+         "accountOwnerForCalendarChannelEventAssociations": [],
+         "accountOwnerForMessageChannelMessageAssociations": [],
+         "callParticipants": [],
+         "assignedInboxThreads": [],
+         "inboxThreadParticipants": [],
+         "inboxThreads": []
+        },
+        "after": null,
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "ObjectRecordEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "removed-read",
+   "title": "the open browser of the one taken away, a minute later",
+   "caller": "ben",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Session is invalid or has expired.",
+       "extensions": {
+        "userFriendlyMessage": {
+         "id": "z+7x/s",
+         "message": "You must be authenticated to perform this action."
+        },
+        "subCode": "UNAUTHENTICATED",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ]
+    },
+    "cookies": [
+     {
+      "name": "__Host-twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     },
+     {
+      "name": "twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "removed-exists",
+   "title": "is the address known afterwards",
+   "caller": "nobody",
+   "operation": "CheckUserExists",
+   "variables": {
+    "email": "ben@example.com"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "checkUserExists": {
+       "exists": false,
+       "availableWorkspacesCount": 0,
+       "isEmailVerified": false,
+       "__typename": "CheckUserExist"
+      }
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "removed-sign-in",
+   "title": "the person signs in again",
+   "caller": "ben, a new browser",
+   "operation": "GetLoginTokenFromCredentials",
+   "variables": {
+    "email": "ben@example.com",
+    "password": "<password: 39 characters>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "User not found",
+       "extensions": {
+        "subCode": "USER_NOT_FOUND",
+        "userFriendlyMessage": "User not found.",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "removed-returns",
+   "title": "the person comes back by the public link with the old password",
+   "caller": "ben",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "ben@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+    "workspaceInviteHash": "<inviteHash: 25 base64url>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "signUpInWorkspace": {
+       "loginToken": {
+        "token": "<token: jwt>",
+        "expiresAt": "<now + 15 minutes>",
+        "__typename": "AuthToken"
+       },
+       "isEmailVerified": false,
+       "workspace": {
+        "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "__typename": "WorkspaceUrlsAndId"
+       },
+       "__typename": "SignUp"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.keyValuePair": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of ben>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "key": "ONBOARDING_CONNECT_ACCOUNT_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      },
+      {
+       "id": "<new id 2>",
+       "userId": "<user of ben>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "key": "ONBOARDING_CREATE_PROFILE_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      }
+     ]
+    },
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 3>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47",
+       "userWorkspaceId": "<membership of ben>",
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 4>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.user": {
+     "inserted": [
+      {
+       "id": "<user of ben>",
+       "firstName": "",
+       "lastName": "",
+       "email": "ben@example.com",
+       "isEmailVerified": false,
+       "disabled": false,
+       "passwordHash": "<passwordHash: bcrypt $2b$10$>",
+       "canImpersonate": false,
+       "canAccessFullAdminPanel": false,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "locale": "en"
+      }
+     ]
+    },
+    "core.userWorkspace": {
+     "inserted": [
+      {
+       "id": "<membership of ben>",
+       "userId": "<user of ben>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "defaultAvatarUrl": null,
+       "locale": "en",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "inboxNotificationLevel": "ALL_FOLLOWED",
+       "isInboxNotificationPreviewEnabled": true,
+       "defaultAvatarFileId": null,
+       "inboxAttentionPreferences": {}
+      }
+     ]
+    },
+    "workspace.workspaceMember": {
+     "inserted": [
+      {
+       "id": "<member of ben>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "position": 0,
+       "nameFirstName": "",
+       "nameLastName": "",
+       "colorScheme": "System",
+       "uiScale": "Default",
+       "openRecordIn": "SIDE_PANEL",
+       "locale": "en",
+       "avatarUrl": null,
+       "userEmail": "ben@example.com",
+       "jobTitle": null,
+       "calendarStartDay": 7,
+       "userId": "<user of ben>",
+       "timeZone": "system",
+       "dateFormat": "SYSTEM",
+       "timeFormat": "SYSTEM",
+       "numberFormat": "SYSTEM",
+       "searchVector": "'ben@example.com':1",
+       "createdBySource": "MANUAL",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "MANUAL",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "_accessGroupIds": null,
+       "_isPrivate": false
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 3>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": "<membership of ben>",
+         "apiKeyId": null,
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 3>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 4>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     },
+     {
+      "record": {
+       "action": "CREATED",
+       "objectNameSingular": "workspaceMember",
+       "recordId": "<member of ben>",
+       "userId": null,
+       "workspaceMemberId": null,
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "id": "<member of ben>",
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "deletedAt": null,
+         "position": 0,
+         "name": {
+          "firstName": "",
+          "lastName": ""
+         },
+         "colorScheme": "System",
+         "uiScale": "Default",
+         "openRecordIn": "SIDE_PANEL",
+         "locale": "en",
+         "avatarUrl": "",
+         "userEmail": "ben@example.com",
+         "jobTitle": "",
+         "calendarStartDay": 7,
+         "userId": "<user of ben>",
+         "timeZone": "system",
+         "dateFormat": "SYSTEM",
+         "timeFormat": "SYSTEM",
+         "numberFormat": "SYSTEM",
+         "searchVector": "'ben@example.com':1",
+         "createdBy": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+         },
+         "updatedBy": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+         },
+         "blocklist": [],
+         "accountOwnerForCompanies": [],
+         "calendarEventParticipants": [],
+         "ownedOpportunities": [],
+         "assignedTasks": [],
+         "messageParticipants": [],
+         "accountOwnerForCalendarChannelEventAssociations": [],
+         "accountOwnerForMessageChannelMessageAssociations": [],
+         "inboxThreads": [],
+         "callParticipants": [],
+         "inboxThreadParticipants": [],
+         "assignedInboxThreads": []
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "ObjectRecordEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "removed-returns-session",
+   "title": "ben: the login token becomes a session",
+   "caller": "ben",
+   "operation": "getAuthTokensFromLoginToken",
+   "variables": {
+    "loginToken": "<token: jwt>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getAuthTokensFromLoginToken": {
+       "__typename": "AuthTokens"
+      }
+     }
+    },
+    "cookies": [
+     {
+      "name": "twenty-session",
+      "value": "<session cookie: 48 base64url>",
+      "attributes": [
+       "Path=/",
+       "Expires=<now + 180 days>",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "rows": {
+    "core.userSession": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "tokenHash": "<tokenHash: 64 characters>",
+       "userId": "<user of ben>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "userWorkspaceId": "<membership of ben>",
+       "authProvider": "password",
+       "isImpersonating": false,
+       "impersonatorUserWorkspaceId": null,
+       "impersonatedUserWorkspaceId": null,
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "expiresAt": "<now + 180 days>",
+       "lastActiveAt": "<now>",
+       "revokedAt": null,
+       "revokedReason": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "country": null,
+       "region": null,
+       "city": null
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "remove-self",
+   "title": "a member takes itself away",
+   "caller": "dora",
+   "operation": "DeleteUserWorkspace",
+   "variables": {
+    "workspaceMemberIdToDelete": "<member of dora>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "deleteUserFromWorkspace": {
+       "id": "<membership of dora>",
+       "__typename": "UserWorkspace"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.roleTarget": {
+     "deleted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7",
+       "userWorkspaceId": "<membership of dora>",
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.user": {
+     "updated": [
+      {
+       "id": "<user of dora>",
+       "set": {
+        "deletedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      }
+     ]
+    },
+    "core.userSession": {
+     "deleted": [
+      {
+       "id": "<new id 3>",
+       "tokenHash": "<tokenHash: 64 characters>",
+       "userId": "<user of dora>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "userWorkspaceId": "<membership of dora>",
+       "authProvider": "password",
+       "isImpersonating": false,
+       "impersonatorUserWorkspaceId": null,
+       "impersonatedUserWorkspaceId": null,
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "expiresAt": "<now + 180 days>",
+       "lastActiveAt": "<now>",
+       "revokedAt": null,
+       "revokedReason": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "country": null,
+       "region": null,
+       "city": null
+      }
+     ]
+    },
+    "core.userWorkspace": {
+     "deleted": [
+      {
+       "id": "<membership of dora>",
+       "userId": "<user of dora>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "defaultAvatarUrl": null,
+       "locale": "en",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "inboxNotificationLevel": "ALL_FOLLOWED",
+       "isInboxNotificationPreviewEnabled": true,
+       "defaultAvatarFileId": null,
+       "inboxAttentionPreferences": {}
+      }
+     ]
+    },
+    "workspace.workspaceMember": {
+     "deleted": [
+      {
+       "id": "<member of dora>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "position": 0,
+       "nameFirstName": "",
+       "nameLastName": "",
+       "colorScheme": "System",
+       "uiScale": "Default",
+       "openRecordIn": "SIDE_PANEL",
+       "locale": "en",
+       "avatarUrl": null,
+       "userEmail": "dora@example.com",
+       "jobTitle": null,
+       "calendarStartDay": 7,
+       "userId": "<user of dora>",
+       "timeZone": "system",
+       "dateFormat": "SYSTEM",
+       "timeFormat": "SYSTEM",
+       "numberFormat": "SYSTEM",
+       "searchVector": "'dora@example.com':1",
+       "createdBySource": "MANUAL",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "MANUAL",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "_accessGroupIds": null,
+       "_isPrivate": false
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "record": {
+       "action": "DESTROYED",
+       "objectNameSingular": "workspaceMember",
+       "recordId": "<member of dora>",
+       "userId": null,
+       "workspaceMemberId": null,
+       "properties": {
+        "updatedFields": null,
+        "before": {
+         "id": "<member of dora>",
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "deletedAt": null,
+         "position": 0,
+         "name": {
+          "firstName": "",
+          "lastName": ""
+         },
+         "colorScheme": "System",
+         "uiScale": "Default",
+         "openRecordIn": "SIDE_PANEL",
+         "locale": "en",
+         "avatarUrl": "",
+         "userEmail": "dora@example.com",
+         "jobTitle": "",
+         "calendarStartDay": 7,
+         "userId": "<user of dora>",
+         "timeZone": "system",
+         "dateFormat": "SYSTEM",
+         "timeFormat": "SYSTEM",
+         "numberFormat": "SYSTEM",
+         "searchVector": "'dora@example.com':1",
+         "createdBy": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+         },
+         "updatedBy": {
+          "source": "MANUAL",
+          "workspaceMemberId": null,
+          "name": "System",
+          "context": null
+         },
+         "blocklist": [],
+         "accountOwnerForCompanies": [],
+         "ownedOpportunities": [],
+         "assignedTasks": [],
+         "accountOwnerForCalendarChannelEventAssociations": [],
+         "messageParticipants": [],
+         "calendarEventParticipants": [],
+         "accountOwnerForMessageChannelMessageAssociations": [],
+         "callParticipants": [],
+         "assignedInboxThreads": [],
+         "inboxThreadParticipants": [],
+         "inboxThreads": []
+        },
+        "after": null,
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "ObjectRecordEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "who-list",
+   "title": "who may read the invitations",
+   "operation": "GetWorkspaceInvitations",
+   "variables": {},
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "accepted": true
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-send",
+   "title": "who may invite (an empty list, so nothing is sent)",
+   "operation": "SendInvitations",
+   "variables": {
+    "emails": []
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-send-role",
+   "title": "who may invite with a role (an empty list)",
+   "operation": "SendInvitations",
+   "variables": {
+    "emails": [],
+    "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47"
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-resend",
+   "title": "who may send again (one that does not exist)",
+   "operation": "ResendWorkspaceInvitation",
+   "variables": {
+    "appTokenId": "<an id nobody has>"
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "message": "Invalid appToken",
+     "code": "INTERNAL_SERVER_ERROR",
+     "userFriendlyMessage": "There is an issue with your invitation. Please try again."
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "message": "Invalid appToken",
+     "code": "INTERNAL_SERVER_ERROR",
+     "userFriendlyMessage": "There is an issue with your invitation. Please try again."
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-delete",
+   "title": "who may take back (one that does not exist)",
+   "operation": "DeleteWorkspaceInvitation",
+   "variables": {
+    "appTokenId": "<an id nobody has>"
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "accepted": true
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-suggestions",
+   "title": "who gets suggestions",
+   "operation": "GetInviteSuggestions",
+   "variables": {},
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "accepted": true
+    },
+    "guest": {
+     "status": 200,
+     "accepted": true
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "accepted": true
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-role",
+   "title": "who may change the role of a member (to the one it has)",
+   "operation": "UpdateWorkspaceMemberRole",
+   "variables": {
+    "workspaceMemberId": "<member of ada>",
+    "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47"
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-remove",
+   "title": "who may take a member away (one that does not exist)",
+   "operation": "DeleteUserWorkspace",
+   "variables": {
+    "workspaceMemberIdToDelete": "<an id nobody has>"
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "message": "Workspace member to delete not found in workspace",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "userFriendlyMessage": "An error occurred."
+    },
+    "member": {
+     "status": 200,
+     "message": "Workspace member to delete not found in workspace",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "userFriendlyMessage": "An error occurred."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Workspace member to delete not found in workspace",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "userFriendlyMessage": "An error occurred."
+    },
+    "demo": {
+     "status": 200,
+     "message": "Workspace member to delete not found in workspace",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "userFriendlyMessage": "An error occurred."
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Workspace member to delete not found in workspace",
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "userFriendlyMessage": "An error occurred."
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  }
+ ]
+}

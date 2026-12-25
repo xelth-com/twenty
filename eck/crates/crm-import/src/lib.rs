@@ -8,8 +8,10 @@
 //! shows).
 
 pub mod api;
+pub mod check;
 pub mod empty_text;
 pub mod fetch;
+pub mod fill;
 pub mod hidden;
 pub mod identity;
 pub mod import;
@@ -55,6 +57,8 @@ pub struct Config {
     pub state: bool,
     /// `--state-only`: only the workspace state, no records, no definitions.
     pub state_only: bool,
+    /// `--locales`: the languages besides English in which the state is imported: `all` (the default), `none`, or a list.
+    pub locales: Locales,
     /// `--identity`: only the identity (WP-065b): the users, memberships and roles a key can read, into
     /// the store's identity tables, with no password; with `--verify`, compare them with the reference.
     pub identity: bool,
@@ -70,6 +74,43 @@ pub struct Config {
     /// `--record-seed`: write the seed record of a store imported before there was one, after the fact, if the
     /// store proves that only an import ever wrote to it; calls no API.
     pub record_seed: bool,
+    /// `--check-definitions`: compare the `definitions.json` beside the store with the definitions its state holds
+    /// (WP-087); calls no API.
+    pub check_definitions: bool,
+    /// `--fill-definitions`: a state of format 4 or 5 filled from the `definitions.json` beside the store.
+    pub fill_definitions: bool,
+}
+
+/// The languages of a state import besides the one it is stored in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Locales {
+    All,
+    These(Vec<String>),
+}
+
+impl Locales {
+    /// The locales to ask for, of those the reference knows.
+    pub fn of(&self, known: &[String], own: &str) -> Result<Vec<String>> {
+        match self {
+            Locales::All => Ok(known.iter().filter(|l| *l != own).cloned().collect()),
+            Locales::These(list) => {
+                for l in list {
+                    if l == own || !known.contains(l) {
+                        bail!(
+                            "--locales {l}: not one of {}",
+                            known
+                                .iter()
+                                .filter(|k| *k != own)
+                                .cloned()
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        );
+                    }
+                }
+                Ok(list.clone())
+            }
+        }
+    }
 }
 
 impl Config {
@@ -122,8 +163,11 @@ pub const USAGE: &str = "usage: crm-import --from <base url> --key-file <path> -
        crm-import --state-only --from <base url> --key-file <path> --to <store directory> [--rate 60] [--eck eck] [--verify]   (the workspace state only: definitions with labels, views, page layouts, navigation, applications; --state does it after the records)
        crm-import --identity --from <base url> --key-file <path> --to <store directory> [--rate 60] [--eck eck] [--verify [--limit 50]]   (the identity only: users, memberships and roles, never a password)
        crm-import --record-seed --to <store directory> [--release <name>] [--seed-label <text>] [--seed-dump-sha256 <hex>]   (no API call: the seed record of a store imported before there was one, written only if the store proves that nothing but an import wrote to it)
+       crm-import --check-definitions --to <store directory>   (no API call: the definitions.json beside the store against the definitions the stored state holds; opening a store writes to it, so give it a copy of one that must stay as it is)
+       crm-import --fill-definitions --to <store directory>   (no API call: a state of format 4 or 5 gets the branch fields of the morph relations from the definitions.json beside the store and becomes format 5; written only if file and state agree on everything else; a state of format 5 is only compared)
        --seed-label, --seed-dump-sha256: what you say about the dump the import came from, written into the seed record (absent = unknown); every import step updates the record
        --viewer-scoped: the JSON file of the objects whose records depend on who asks (`viewer_scoped`: a list of object ids), written into the mark; `@release` is the file of the release (eck/contract/<release>/viewer-scope.json)
+       --locales: with --state or --state-only, the languages besides English to import the workspace's labels and names in: all (the default), none, or a list like de-DE,fr-FR; a language that is not imported is refused by the gateway
        --release: the release whose schema, full-selection queries and corpus the state import reads (eck/contract/<release>/, eck/corpus/<release>/); default: the one in eck/REFERENCE_VERSION";
 
 pub fn parse_args(args: &[String]) -> Result<Config, String> {
@@ -140,11 +184,14 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
     let mut state = false;
     let mut state_only = false;
     let mut identity = false;
+    let mut locales = Locales::All;
     let mut eck = PathBuf::from("eck");
     let mut release = None;
     let mut seed_label = None;
     let mut seed_dump_sha256 = None;
     let mut record_seed = false;
+    let mut check_definitions = false;
+    let mut fill_definitions = false;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
         let mut value = |name: &str| {
@@ -185,11 +232,25 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
             "--mark-only" => mark_only = true,
             "--state" => state = true,
             "--state-only" => state_only = true,
+            "--locales" => {
+                locales = match value("--locales")?.as_str() {
+                    "all" => Locales::All,
+                    "none" => Locales::These(Vec::new()),
+                    list => Locales::These(
+                        list.split(',')
+                            .map(|l| l.trim().to_string())
+                            .filter(|l| !l.is_empty())
+                            .collect(),
+                    ),
+                }
+            }
             "--identity" => identity = true,
             "--eck" => eck = PathBuf::from(value("--eck")?),
             "--seed-label" => seed_label = Some(value("--seed-label")?),
             "--seed-dump-sha256" => seed_dump_sha256 = Some(value("--seed-dump-sha256")?),
             "--record-seed" => record_seed = true,
+            "--check-definitions" => check_definitions = true,
+            "--fill-definitions" => fill_definitions = true,
             "--release" => {
                 let name = value("--release")?;
                 if !is_release_name(&name) {
@@ -221,6 +282,22 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
                 .into(),
         );
     }
+    if (check_definitions || fill_definitions)
+        && (mark_only
+            || state
+            || state_only
+            || identity
+            || verify
+            || record_seed
+            || (check_definitions && fill_definitions)
+            || objects.is_some())
+    {
+        return Err(
+            "--check-definitions and --fill-definitions are runs of their own: they take none of --mark-only, --state, --state-only, --identity, --verify, --record-seed, --objects"
+                .into(),
+        );
+    }
+    let offline = record_seed || check_definitions || fill_definitions;
     let seed = crate::seed::SeedOptions::checked(seed_label, seed_dump_sha256)?;
     if mark_only && state {
         return Err("--mark-only and --state are two different runs".into());
@@ -237,11 +314,11 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
                     .into(),
             );
         }
-    } else if key_file.is_none() && !record_seed {
+    } else if key_file.is_none() && !offline {
         return Err("--key-file is required".into());
     }
     Ok(Config {
-        from: match (from, record_seed) {
+        from: match (from, offline) {
             (Some(from), _) => from,
             (None, true) => String::new(),
             (None, false) => return Err("--from is required".into()),
@@ -257,11 +334,14 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
         viewer_scoped,
         state,
         state_only,
+        locales,
         identity,
         eck,
         release,
         seed,
         record_seed,
+        check_definitions,
+        fill_definitions,
     })
 }
 
@@ -773,5 +853,25 @@ mod seed_args_tests {
             parse_args(&args(&["--to", "s", "--key-file", "k"])).is_err(),
             "--from is required"
         );
+    }
+
+    #[test]
+    fn checking_the_definitions_needs_no_key_and_no_url_and_takes_no_other_run() {
+        let check = parse_args(&args(&["--check-definitions", "--to", "s"])).expect("parses");
+        assert!(check.check_definitions && check.key_file.is_none());
+        for other in ["--verify", "--state", "--identity", "--record-seed"] {
+            assert!(
+                parse_args(&args(&["--check-definitions", "--to", "s", other])).is_err(),
+                "{other}"
+            );
+        }
+        let fill = parse_args(&args(&["--fill-definitions", "--to", "s"])).expect("parses");
+        assert!(fill.fill_definitions && !fill.check_definitions);
+        for other in ["--verify", "--state-only", "--check-definitions"] {
+            assert!(
+                parse_args(&args(&["--fill-definitions", "--to", "s", other])).is_err(),
+                "{other}"
+            );
+        }
     }
 }

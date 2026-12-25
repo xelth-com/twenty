@@ -6,10 +6,13 @@ use std::path::{Path, PathBuf};
 use crm_auth::{MembershipId, StoredMembership, Timestamp, UserId, WorkspaceId};
 use crm_import::seed::{record_posthoc, SeedOptions};
 use crm_migrate::{migrate, Inputs, MigrateError, Options, Stop, StopPoint, NAMES};
+use crm_state::config::Config;
+use crm_state::locale::{Catalog, Language, LocaleTexts, SeenTexts};
+use crm_state::norm::State;
 use crm_state::viewstate::{StoredControl, StoredViewRow, STATE_FORMAT};
 use crm_store::{
-    read_import_mark, read_seed_record, read_state, read_state_mark, AuthStore, Bindings, Change,
-    IdentityImport, ImportMark, ImportedUser, MarkedObject, MembershipRecord,
+    read_import_mark, read_seed_record, read_state, read_state_locales, read_state_mark, AuthStore,
+    Bindings, Change, IdentityImport, ImportMark, ImportedUser, MarkedObject, MembershipRecord,
     Options as StoreOptions, RecordKey, ReplaceKind, StandaloneStore, StateImport, Store,
     WriteBatch, IMPORT_FORMAT,
 };
@@ -96,6 +99,8 @@ struct Side {
     /// Object, field: withheld from the importing key.
     withheld: Vec<(&'static str, &'static str)>,
     viewer_scoped: Vec<&'static str>,
+    /// (locale, its texts) of the import.
+    locales: Vec<(&'static str, String)>,
 }
 
 fn view2(id: &str, object: u128) -> Value {
@@ -162,6 +167,7 @@ fn seed_side() -> Side {
         app: APP,
         withheld: vec![],
         viewer_scoped: vec![],
+        locales: vec![],
     }
 }
 
@@ -196,6 +202,7 @@ fn upgraded_side() -> Side {
         app: APP,
         withheld: vec![],
         viewer_scoped: vec![],
+        locales: vec![],
     }
 }
 
@@ -307,11 +314,17 @@ async fn make(dir: &Path, side: &Side) {
                 next_ord,
                 custom_application_id: Some(side.app.into()),
                 field_group_order: vec![("v1".into(), vec!["g1".into()])],
+                named: vec![],
             },
             reference: format!("Twenty {}", side.release),
             source: "http://127.0.0.1:3431".into(),
             at: AT.into(),
             left_out: vec![],
+            locales: side
+                .locales
+                .iter()
+                .map(|(l, text)| ((*l).into(), text.clone()))
+                .collect(),
         })
         .await
         .unwrap();
@@ -467,6 +480,7 @@ impl World {
                 .await
                 .unwrap();
         let (mark, stored) = read_state(&store).await.unwrap();
+        let locales = read_state_locales(&store).await.unwrap();
         let mut view_rows = stored.view_rows.clone();
         view_rows.retain(|r| !remove.iter().any(|(k, i)| r.kind == *k && r.id == *i));
         for (kind, id, ord, text) in rows {
@@ -497,6 +511,7 @@ impl World {
                 source: mark.source.clone(),
                 at: "2026-12-05T10:00:00.000000Z".into(),
                 left_out: vec![],
+                locales,
             })
             .await
             .unwrap();
@@ -878,6 +893,142 @@ async fn the_view_rows_of_the_workspace_and_of_the_upgrade_are_merged_by_key_and
     );
 }
 
+/// What the pass in `locale` showed for the entities of the upgraded side.
+fn texts_in(locale: &str, people: &str, all: &str) -> String {
+    let seen = |people: &str, all: &str| -> SeenTexts {
+        [
+            ("Object", object_id(PERSON), "labelPlural", people),
+            ("View", "v1".to_owned(), "name", all),
+            ("View", "vn".to_owned(), "name", all),
+        ]
+        .into_iter()
+        .map(|(kind, id, field, text)| {
+            (
+                (kind.to_owned(), id),
+                [(field.to_owned(), Some(text.to_owned()))].into(),
+            )
+        })
+        .collect()
+    };
+    LocaleTexts::from_passes(locale, &seen("People", "All"), &seen(people, all)).to_text()
+}
+
+async fn the_languages_of_the_upgraded_seed_are_carried_and_the_names_the_workspace_gave_read_in_each(
+) {
+    let german = texts_in("de-DE", "personen", "Alle");
+    let french = texts_in("fr-FR", "personnes", "Tous");
+    let mut upgraded = upgraded_side();
+    upgraded.entities[0] = (
+        "Object",
+        "00000000-0000-0000-0000-000000000010",
+        json!({"id": object_id(PERSON), "labelPlural": "People"}),
+    );
+    upgraded.locales = vec![("fr-FR", french.clone()), ("de-DE", german.clone())];
+    let mut seed = seed_side();
+    seed.entities[0] = (
+        "Object",
+        "00000000-0000-0000-0000-000000000010",
+        json!({"id": object_id(PERSON)}),
+    );
+    let w = world_with(seed, upgraded).await;
+    // a store of the old format says nowhere which names a client gave
+    let named = |mut row: Value, name: &str| {
+        row["name"] = json!(name);
+        row
+    };
+    w.put_view_rows(
+        vec![
+            ("view", "v1", 0, named(view2("v1", PERSON), "Open")),
+            ("view", "vmine", 4, named(view2("vmine", PERSON), "Mine")),
+            (
+                "view",
+                "vall",
+                5,
+                named(view2("vall", PERSON), "All {objectLabelPlural}"),
+            ),
+        ],
+        vec![],
+    )
+    .await;
+    let done = w.migrate().await.unwrap();
+    assert_eq!(done.locales, ["de-DE", "fr-FR"]);
+    settle(&w.out).await;
+    let store = open_result(&w).await;
+    let (mark, stored) = read_state(&store).await.unwrap();
+    assert_eq!(mark.locales, ["de-DE", "fr-FR"]);
+    assert_eq!(
+        read_state_locales(&store).await.unwrap(),
+        [
+            ("de-DE".to_owned(), german.clone()),
+            ("fr-FR".to_owned(), french.clone())
+        ]
+    );
+    assert_eq!(stored.control.named, ["v1", "vall", "vmine"]);
+
+    let config = Config::parse(include_str!("../../../compat/workspace-state.json")).unwrap();
+    let catalog = Catalog::parse(include_str!(
+        "../../../contract/v2.74.0/locales/messages.json"
+    ))
+    .unwrap();
+    let state = State::from_stored(stored).unwrap();
+    for (locale, text, shown) in [
+        (
+            "de-DE",
+            &german,
+            ["Öffnen", "Mine", "Alle Personen", "Alle"],
+        ),
+        (
+            "fr-FR",
+            &french,
+            ["Ouvert", "Mine", "Tous Personnes", "Tous"],
+        ),
+    ] {
+        let texts = LocaleTexts::from_text(locale, text).unwrap();
+        let language = Language {
+            catalog: &catalog,
+            texts: Some(&texts),
+        };
+        for (id, shown) in ["v1", "vmine", "vall", "vn"].into_iter().zip(shown) {
+            let written = state.doc("View", id).unwrap()["name"].clone();
+            let name = language
+                .shown(&config, &state, "View", id, "name", &written)
+                .unwrap()
+                .unwrap_or(written);
+            assert_eq!(name, json!(shown), "{id} in {locale}");
+        }
+    }
+}
+
+async fn a_language_the_live_store_answers_in_and_the_upgraded_seed_lacks_refuses_the_store() {
+    let both = || {
+        vec![
+            ("de-DE", texts_in("de-DE", "personen", "Alle")),
+            ("fr-FR", texts_in("fr-FR", "personnes", "Tous")),
+        ]
+    };
+    let mut seed = seed_side();
+    seed.locales = both();
+    let mut upgraded = upgraded_side();
+    upgraded.locales = both()[..1].to_vec();
+    let w = world_with(seed, upgraded).await;
+    let message = refusal(w.migrate().await);
+    assert!(
+        message.starts_with("locale-lost")
+            && message.contains("fr-FR")
+            && !message.contains("de-DE")
+            && message.contains("--locales"),
+        "{message}"
+    );
+    assert!(!w.out.exists());
+
+    let mut seed = seed_side();
+    seed.locales = both();
+    let mut upgraded = upgraded_side();
+    upgraded.locales = both();
+    let w = world_with(seed, upgraded).await;
+    assert_eq!(w.migrate().await.unwrap().locales, ["de-DE", "fr-FR"]);
+}
+
 async fn a_view_row_destroyed_natively_stays_gone_and_one_on_a_removed_object_refuses() {
     let w = world().await;
     w.put_view_rows(vec![], vec![("viewField", "f1")]).await;
@@ -1016,6 +1167,7 @@ async fn each_refusal_before_the_gate_is_named() {
         source: mark.source,
         at: AT.into(),
         left_out: vec![],
+        locales: vec![],
     })
     .await
     .unwrap();
@@ -1541,6 +1693,8 @@ tests!(
     a_type_that_only_gains_composite_parts_is_filled_native_rows_included,
     a_native_change_on_a_touched_or_a_removed_type_refuses_the_store_naming_the_type,
     the_view_rows_of_the_workspace_and_of_the_upgrade_are_merged_by_key_and_a_conflict_is_refused,
+    the_languages_of_the_upgraded_seed_are_carried_and_the_names_the_workspace_gave_read_in_each,
+    a_language_the_live_store_answers_in_and_the_upgraded_seed_lacks_refuses_the_store,
     a_view_row_destroyed_natively_stays_gone_and_one_on_a_removed_object_refuses,
     each_refusal_before_the_gate_is_named,
     the_seeds_identity_must_be_the_upgraded_seeds_and_the_live_store_may_hold_no_member_the_seed_lacks,

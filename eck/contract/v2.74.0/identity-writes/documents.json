@@ -1,0 +1,406 @@
+{
+ "GetCurrentUser": {
+  "kind": "query",
+  "query": "query GetCurrentUser {\n  currentUser {\n    ...UserQueryFragment\n    __typename\n  }\n}\n\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\n  id\n  name {\n    firstName\n    lastName\n    __typename\n  }\n  colorScheme\n  uiScale\n  openRecordIn\n  avatarUrl\n  locale\n  userEmail\n  userId\n  userWorkspaceId\n  timeZone\n  dateFormat\n  timeFormat\n  calendarStartDay\n  numberFormat\n  __typename\n}\n\nfragment PartialWorkspaceMemberQueryFragment on WorkspaceMember {\n  id\n  name {\n    firstName\n    lastName\n    __typename\n  }\n  avatarUrl\n  userEmail\n  userId\n  userWorkspaceId\n  __typename\n}\n\nfragment DeletedWorkspaceMemberQueryFragment on DeletedWorkspaceMember {\n  id\n  name {\n    firstName\n    lastName\n    __typename\n  }\n  avatarUrl\n  userEmail\n  __typename\n}\n\nfragment InboxAttentionPreferencesFragment on InboxAttentionPreferences {\n  member {\n    key\n    badge\n    push\n    __typename\n  }\n  __typename\n}\n\nfragment RowLevelPermissionPredicateFragment on RowLevelPermissionPredicate {\n  id\n  fieldMetadataId\n  relationFieldMetadataId\n  objectMetadataId\n  operand\n  subFieldName\n  workspaceMemberFieldMetadataId\n  workspaceMemberSubFieldName\n  workspaceMemberRelationFieldMetadataId\n  workspaceMemberRelationFilterFieldMetadataId\n  workspaceMemberRelationFilterValues\n  rowLevelPermissionPredicateGroupId\n  positionInRowLevelPermissionPredicateGroup\n  rowLevelPermissionRuleId\n  roleId\n  value\n  __typename\n}\n\nfragment RowLevelPermissionPredicateGroupFragment on RowLevelPermissionPredicateGroup {\n  id\n  parentRowLevelPermissionPredicateGroupId\n  logicalOperator\n  positionInRowLevelPermissionPredicateGroup\n  rowLevelPermissionRuleId\n  canReadRecords\n  canUpdateRecords\n  canSoftDeleteRecords\n  canDestroyRecords\n  roleId\n  objectMetadataId\n  __typename\n}\n\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\n  subdomainUrl\n  customUrl\n  __typename\n}\n\nfragment BillingSubscriptionSchedulePhaseItemFragment on BillingSubscriptionSchedulePhaseItem {\n  price\n  quantity\n  __typename\n}\n\nfragment BillingSubscriptionSchedulePhaseFragment on BillingSubscriptionSchedulePhase {\n  start_date\n  end_date\n  items {\n    ...BillingSubscriptionSchedulePhaseItemFragment\n    __typename\n  }\n  __typename\n}\n\nfragment CurrentBillingSubscriptionFragment on BillingSubscription {\n  id\n  status\n  interval\n  metadata\n  currentPeriodEnd\n  cancelAt\n  cancelAtPeriodEnd\n  collectionMethod\n  currency\n  hasUserCredits\n  phases {\n    ...BillingSubscriptionSchedulePhaseFragment\n    __typename\n  }\n  billingSubscriptionItems {\n    id\n    hasReachedCurrentPeriodCap\n    quantity\n    stripePriceId\n    unitAmount\n    creditAmount\n    applicationName\n    applicationLogoUrl\n    applicationPricePer\n    billingProduct {\n      name\n      description\n      images\n      metadata {\n        productKey\n        planKey\n        isLegacy\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n  __typename\n}\n\nfragment BillingSubscriptionFragment on BillingSubscription {\n  id\n  status\n  metadata\n  cancelAt\n  phases {\n    ...BillingSubscriptionSchedulePhaseFragment\n    __typename\n  }\n  __typename\n}\n\nfragment RoleFragment on Role {\n  id\n  label\n  description\n  icon\n  canUpdateAllSettings\n  canAccessAllTools\n  canAccessAllInboxChannels: canAccessAllAgentChatChannels\n  isEditable\n  areRecordPermissionsEditable\n  canReadAllObjectRecords\n  canUpdateAllObjectRecords\n  canSoftDeleteAllObjectRecords\n  canDestroyAllObjectRecords\n  canBeAssignedToUsers\n  canBeAssignedToAgents\n  canBeAssignedToApiKeys\n  applicationId\n  universalIdentifier\n  __typename\n}\n\nfragment AvailableWorkspaceFragment on AvailableWorkspace {\n  id\n  displayName\n  loginToken\n  personalInviteToken\n  workspaceUrls {\n    subdomainUrl\n    customUrl\n    __typename\n  }\n  logo\n  sso {\n    type\n    id\n    issuer\n    name\n    status\n    __typename\n  }\n  __typename\n}\n\nfragment AvailableWorkspacesFragment on AvailableWorkspaces {\n  availableWorkspacesForSignIn {\n    ...AvailableWorkspaceFragment\n    __typename\n  }\n  availableWorkspacesForSignUp {\n    ...AvailableWorkspaceFragment\n    __typename\n  }\n  __typename\n}\n\nfragment UserQueryFragment on User {\n  id\n  firstName\n  lastName\n  email\n  hasPassword\n  canAccessFullAdminPanel\n  canImpersonate\n  canDeleteUser\n  supportUserHash\n  onboardingStatus\n  previousOnboardingStatus\n  isWorkspaceCreator\n  workspaceMember {\n    ...WorkspaceMemberQueryFragment\n    roles {\n      id\n      universalIdentifier\n      __typename\n    }\n    __typename\n  }\n  workspaceMembers {\n    ...PartialWorkspaceMemberQueryFragment\n    __typename\n  }\n  deletedWorkspaceMembers {\n    ...DeletedWorkspaceMemberQueryFragment\n    __typename\n  }\n  currentUserWorkspace {\n    id\n    permissionFlags\n    isImpersonating\n    isInboxNotificationPreviewEnabled\n    inboxAttentionPreferences {\n      ...InboxAttentionPreferencesFragment\n      __typename\n    }\n    objectRecordsPermissions {\n      objectMetadataId\n      canCreateAllRecords\n      canReadAllRecords\n      canUpdateAllRecords\n      canSoftDeleteAllRecords\n      canDestroyAllRecords\n      unreadableFields\n      uneditableFields\n      canReadSomeRecords\n      rowLevelRecordsPermissions {\n        ruleId\n        canCreateRecords\n        canReadRecords\n        canUpdateRecords\n        canSoftDeleteRecords\n        canDestroyRecords\n        predicates {\n          ...RowLevelPermissionPredicateFragment\n          __typename\n        }\n        predicateGroups {\n          ...RowLevelPermissionPredicateGroupFragment\n          __typename\n        }\n        unreadableFields\n        uneditableFields\n        __typename\n      }\n      __typename\n    }\n    twoFactorAuthenticationMethodSummary {\n      twoFactorAuthenticationMethodId\n      status\n      strategy\n      __typename\n    }\n    __typename\n  }\n  currentWorkspace {\n    id\n    displayName\n    logo\n    accentColor\n    uiScale\n    inviteHash\n    allowImpersonation\n    activationStatus\n    isPublicInviteLinkEnabled\n    isCampaignClickTrackingEnabled\n    isCampaignOpenTrackingEnabled\n    workspaceDiscoverability\n    isGoogleAuthEnabled\n    isMicrosoftAuthEnabled\n    isPasswordAuthEnabled\n    isGoogleAuthBypassEnabled\n    isMicrosoftAuthBypassEnabled\n    isPasswordAuthBypassEnabled\n    subdomain\n    customDomain\n    hasValidSignedEnterpriseKey\n    hasValidEnterpriseValidityToken\n    workspaceCustomApplication {\n      id\n      __typename\n    }\n    installedApplications {\n      runHealthCheckOnUserPreferences\n      id\n      name\n      description\n      universalIdentifier\n      logoUrl\n      createdAt\n      __typename\n    }\n    isCustomDomainEnabled\n    iframeMediaPermissions {\n      origin\n      microphone\n      camera\n      __typename\n    }\n    workspaceUrls {\n      ...WorkspaceUrlsFragment\n      __typename\n    }\n    featureFlags {\n      key\n      value\n      __typename\n    }\n    currentBillingSubscription {\n      ...CurrentBillingSubscriptionFragment\n      __typename\n    }\n    billingCustomer {\n      id\n      stripeCustomerEmail\n      hasPaymentMethod\n      userCreditsFallback\n      __typename\n    }\n    billingSubscriptions {\n      ...BillingSubscriptionFragment\n      __typename\n    }\n    billingEntitlements {\n      key\n      value\n      __typename\n    }\n    isTrialAvailable\n    workspaceMembersCount\n    defaultRole {\n      ...RoleFragment\n      __typename\n    }\n    aiChatModelTier\n    aiChatAssistantProfile {\n      displayName\n      avatarShape\n      avatarColor\n      avatarFace\n      isAvatarAnimated\n      __typename\n    }\n    aiChatDirectMessageAssistantMode\n    aiChatInboxAssistantMode\n    aiAgentModelTier\n    isAutoModelSelectionEnabled\n    aiModelIdByTier\n    aiAdditionalInstructions\n    aiDataPolicy {\n      requiredDataResidencyRegion\n      isZeroDataRetentionRequired\n      isProductImprovementDataSharingEnabled\n      __typename\n    }\n    isTwoFactorAuthenticationEnforced\n    trashRetentionDays\n    eventLogRetentionDays\n    editableProfileFields\n    isInternalImportEnabled\n    __typename\n  }\n  availableWorkspaces {\n    ...AvailableWorkspacesFragment\n    __typename\n  }\n  userVars\n  __typename\n}"
+ },
+ "CheckUserExists": {
+  "kind": "query",
+  "query": "query CheckUserExists($email: String!, $captchaToken: String) {\n  checkUserExists(email: $email, captchaToken: $captchaToken) {\n    exists\n    availableWorkspacesCount\n    isEmailVerified\n    __typename\n  }\n}"
+ },
+ "GetPublicWorkspaceDataByDomain": {
+  "kind": "query",
+  "query": "query GetPublicWorkspaceDataByDomain($origin: String!) {\n  getPublicWorkspaceDataByDomain(origin: $origin) {\n    id\n    logo\n    displayName\n    accentColor\n    uiScale\n    workspaceUrls {\n      ...WorkspaceUrlsFragment\n      __typename\n    }\n    authProviders {\n      sso {\n        id\n        name\n        type\n        status\n        issuer\n        __typename\n      }\n      google\n      magicLink\n      password\n      microsoft\n      __typename\n    }\n    authBypassProviders {\n      google\n      password\n      microsoft\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\n  subdomainUrl\n  customUrl\n  __typename\n}"
+ },
+ "GetLoginTokenFromCredentials": {
+  "kind": "mutation",
+  "query": "mutation GetLoginTokenFromCredentials($email: String!, $password: String!, $captchaToken: String, $origin: String!) {\n  getLoginTokenFromCredentials(\n    email: $email\n    password: $password\n    captchaToken: $captchaToken\n    origin: $origin\n  ) {\n    loginToken {\n      ...AuthTokenFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AuthTokenFragment on AuthToken {\n  token\n  expiresAt\n  __typename\n}"
+ },
+ "getAuthTokensFromLoginToken": {
+  "kind": "mutation",
+  "query": "mutation getAuthTokensFromLoginToken($loginToken: String!, $origin: String!) {\n  getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) {\n    __typename\n  }\n}"
+ },
+ "SignOut": {
+  "kind": "mutation",
+  "query": "mutation SignOut {\n  signOut\n}"
+ },
+ "SignIn": {
+  "kind": "mutation",
+  "query": "mutation SignIn($email: String!, $password: String!, $captchaToken: String) {\n  signIn(email: $email, password: $password, captchaToken: $captchaToken) {\n    availableWorkspaces {\n      ...AvailableWorkspacesFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AvailableWorkspaceFragment on AvailableWorkspace {\n  id\n  displayName\n  loginToken\n  personalInviteToken\n  workspaceUrls {\n    subdomainUrl\n    customUrl\n    __typename\n  }\n  logo\n  sso {\n    type\n    id\n    issuer\n    name\n    status\n    __typename\n  }\n  __typename\n}\n\nfragment AvailableWorkspacesFragment on AvailableWorkspaces {\n  availableWorkspacesForSignIn {\n    ...AvailableWorkspaceFragment\n    __typename\n  }\n  availableWorkspacesForSignUp {\n    ...AvailableWorkspaceFragment\n    __typename\n  }\n  __typename\n}"
+ },
+ "UpdateWorkspaceMemberSettings": {
+  "kind": "mutation",
+  "query": "mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) {\n  updateWorkspaceMemberSettings(input: $input)\n}"
+ },
+ "UpdateUserEmail": {
+  "kind": "mutation",
+  "query": "mutation UpdateUserEmail($newEmail: String!, $verifyEmailRedirectPath: String, $otp: String) {\n  updateUserEmail(\n    newEmail: $newEmail\n    verifyEmailRedirectPath: $verifyEmailRedirectPath\n    otp: $otp\n  )\n}"
+ },
+ "DeleteUserAccount": {
+  "kind": "mutation",
+  "query": "mutation DeleteUserAccount {\n  deleteUser {\n    id\n    __typename\n  }\n}"
+ },
+ "UpdateWorkspace": {
+  "kind": "mutation",
+  "query": "mutation UpdateWorkspace($input: UpdateWorkspaceInput!) {\n  updateWorkspace(data: $input) {\n    id\n    aiChatAssistantProfile {\n      displayName\n      avatarShape\n      avatarColor\n      avatarFace\n      isAvatarAnimated\n      __typename\n    }\n    aiChatDirectMessageAssistantMode\n    aiChatInboxAssistantMode\n    customDomain\n    subdomain\n    displayName\n    logo\n    accentColor\n    uiScale\n    allowImpersonation\n    isPublicInviteLinkEnabled\n    isCampaignClickTrackingEnabled\n    isCampaignOpenTrackingEnabled\n    workspaceDiscoverability\n    isGoogleAuthEnabled\n    isMicrosoftAuthEnabled\n    isPasswordAuthEnabled\n    isTwoFactorAuthenticationEnforced\n    isInternalImportEnabled\n    defaultRole {\n      ...RoleFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment RoleFragment on Role {\n  id\n  label\n  description\n  icon\n  canUpdateAllSettings\n  canAccessAllTools\n  canAccessAllInboxChannels: canAccessAllAgentChatChannels\n  isEditable\n  areRecordPermissionsEditable\n  canReadAllObjectRecords\n  canUpdateAllObjectRecords\n  canSoftDeleteAllObjectRecords\n  canDestroyAllObjectRecords\n  canBeAssignedToUsers\n  canBeAssignedToAgents\n  canBeAssignedToApiKeys\n  applicationId\n  universalIdentifier\n  __typename\n}"
+ },
+ "CheckWorkspaceSubdomainAvailability": {
+  "kind": "query",
+  "query": "query CheckWorkspaceSubdomainAvailability($subdomain: String!) {\n  checkWorkspaceSubdomainAvailability(subdomain: $subdomain) {\n    isValid\n    available\n    suggestedSubdomain\n    suggestedSubdomains\n    __typename\n  }\n}"
+ },
+ "UpdateLabPublicFeatureFlag": {
+  "kind": "mutation",
+  "query": "mutation UpdateLabPublicFeatureFlag($input: UpdateLabPublicFeatureFlagInput!) {\n  updateLabPublicFeatureFlag(input: $input) {\n    key\n    value\n    __typename\n  }\n}"
+ },
+ "DeleteCurrentWorkspace": {
+  "kind": "mutation",
+  "query": "mutation DeleteCurrentWorkspace {\n  deleteCurrentWorkspace {\n    id\n    __typename\n  }\n}"
+ },
+ "UpdateWorkspaceAllowedEmbeddingOrigins": {
+  "kind": "mutation",
+  "query": "mutation UpdateWorkspaceAllowedEmbeddingOrigins($input: UpdateWorkspaceAllowedEmbeddingOriginsInput!) {\n  updateWorkspaceAllowedEmbeddingOrigins(data: $input) {\n    id\n    allowedEmbeddingOrigins\n    __typename\n  }\n}"
+ },
+ "UpdateWorkspaceIframeMediaPermissions": {
+  "kind": "mutation",
+  "query": "mutation UpdateWorkspaceIframeMediaPermissions($input: UpdateWorkspaceIframeMediaPermissionsInput!) {\n  updateWorkspaceIframeMediaPermissions(data: $input) {\n    id\n    iframeMediaPermissions {\n      origin\n      microphone\n      camera\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "GetWorkspaceAllowedEmbeddingOrigins": {
+  "kind": "query",
+  "query": "query GetWorkspaceAllowedEmbeddingOrigins {\n  currentWorkspace {\n    id\n    allowedEmbeddingOrigins\n    __typename\n  }\n}"
+ },
+ "CheckCustomDomainValidRecords": {
+  "kind": "mutation",
+  "query": "mutation CheckCustomDomainValidRecords {\n  checkCustomDomainValidRecords {\n    id\n    domain\n    isCustomDomainEnabled\n    records {\n      type\n      key\n      value\n      validationType\n      status\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "SendInvitations": {
+  "kind": "mutation",
+  "query": "mutation SendInvitations($emails: [String!]!, $roleId: UUID) {\n  sendInvitations(emails: $emails, roleId: $roleId) {\n    success\n    errors\n    result {\n      ... on WorkspaceInvitation {\n        id\n        email\n        roleId\n        expiresAt\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "ResendWorkspaceInvitation": {
+  "kind": "mutation",
+  "query": "mutation ResendWorkspaceInvitation($appTokenId: String!) {\n  resendWorkspaceInvitation(appTokenId: $appTokenId) {\n    success\n    errors\n    result {\n      ... on WorkspaceInvitation {\n        id\n        email\n        roleId\n        expiresAt\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "DeleteWorkspaceInvitation": {
+  "kind": "mutation",
+  "query": "mutation DeleteWorkspaceInvitation($appTokenId: String!) {\n  deleteWorkspaceInvitation(appTokenId: $appTokenId)\n}"
+ },
+ "GetWorkspaceInvitations": {
+  "kind": "query",
+  "query": "query GetWorkspaceInvitations {\n  findWorkspaceInvitations {\n    id\n    email\n    roleId\n    expiresAt\n    __typename\n  }\n}"
+ },
+ "GetWorkspaceFromInviteHash": {
+  "kind": "query",
+  "query": "query GetWorkspaceFromInviteHash($inviteHash: String!) {\n  findWorkspaceFromInviteHash(inviteHash: $inviteHash) {\n    id\n    displayName\n    logo\n    allowImpersonation\n    __typename\n  }\n}"
+ },
+ "GetInviteSuggestions": {
+  "kind": "query",
+  "query": "query GetInviteSuggestions {\n  getInviteSuggestions {\n    email\n    displayName\n    __typename\n  }\n}"
+ },
+ "UpdateWorkspaceMemberRole": {
+  "kind": "mutation",
+  "query": "mutation UpdateWorkspaceMemberRole($workspaceMemberId: UUID!, $roleId: UUID!) {\n  updateWorkspaceMemberRole(\n    workspaceMemberId: $workspaceMemberId\n    roleId: $roleId\n  ) {\n    ...WorkspaceMemberQueryFragment\n    roles {\n      ...RoleFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\n  id\n  name {\n    firstName\n    lastName\n    __typename\n  }\n  colorScheme\n  uiScale\n  openRecordIn\n  avatarUrl\n  locale\n  userEmail\n  userId\n  userWorkspaceId\n  timeZone\n  dateFormat\n  timeFormat\n  calendarStartDay\n  numberFormat\n  __typename\n}\n\nfragment RoleFragment on Role {\n  id\n  label\n  description\n  icon\n  canUpdateAllSettings\n  canAccessAllTools\n  canAccessAllInboxChannels: canAccessAllAgentChatChannels\n  isEditable\n  areRecordPermissionsEditable\n  canReadAllObjectRecords\n  canUpdateAllObjectRecords\n  canSoftDeleteAllObjectRecords\n  canDestroyAllObjectRecords\n  canBeAssignedToUsers\n  canBeAssignedToAgents\n  canBeAssignedToApiKeys\n  applicationId\n  universalIdentifier\n  __typename\n}"
+ },
+ "DeleteUserWorkspace": {
+  "kind": "mutation",
+  "query": "mutation DeleteUserWorkspace($workspaceMemberIdToDelete: String!) {\n  deleteUserFromWorkspace(workspaceMemberIdToDelete: $workspaceMemberIdToDelete) {\n    id\n    __typename\n  }\n}"
+ },
+ "GetPublicWorkspaceDataById": {
+  "kind": "query",
+  "query": "query GetPublicWorkspaceDataById($id: UUID!) {\n  getPublicWorkspaceDataById(id: $id) {\n    id\n    displayName\n    logo\n    __typename\n  }\n}"
+ },
+ "GetRoles": {
+  "kind": "query",
+  "query": "query GetRoles {\n  getPermissionFlags {\n    id\n    applicationId\n    key\n    label\n    description\n    icon\n    permissionType\n    __typename\n  }\n  getRoles {\n    ...RoleFragment\n    workspaceMembers {\n      ...PartialWorkspaceMemberQueryFragment\n      __typename\n    }\n    agents {\n      ...AgentFields\n      __typename\n    }\n    apiKeys {\n      ...ApiKeyForRoleFragment\n      __typename\n    }\n    permissionFlags {\n      ...RolePermissionFlagFragment\n      __typename\n    }\n    objectPermissions {\n      ...ObjectPermissionFragment\n      __typename\n    }\n    fieldPermissions {\n      ...FieldPermissionFragment\n      __typename\n    }\n    rowLevelPermissionFieldPermissions {\n      ...FieldPermissionFragment\n      __typename\n    }\n    rowLevelPermissionPredicates {\n      ...RowLevelPermissionPredicateFragment\n      __typename\n    }\n    rowLevelPermissionPredicateGroups {\n      ...RowLevelPermissionPredicateGroupFragment\n      __typename\n    }\n    rowLevelPermissionRules {\n      id\n      objectMetadataId\n      canCreateRecords\n      canReadRecords\n      canUpdateRecords\n      canSoftDeleteRecords\n      canDestroyRecords\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment RoleFragment on Role {\n  id\n  label\n  description\n  icon\n  canUpdateAllSettings\n  canAccessAllTools\n  canAccessAllInboxChannels: canAccessAllAgentChatChannels\n  isEditable\n  areRecordPermissionsEditable\n  canReadAllObjectRecords\n  canUpdateAllObjectRecords\n  canSoftDeleteAllObjectRecords\n  canDestroyAllObjectRecords\n  canBeAssignedToUsers\n  canBeAssignedToAgents\n  canBeAssignedToApiKeys\n  applicationId\n  universalIdentifier\n  __typename\n}\n\nfragment PartialWorkspaceMemberQueryFragment on WorkspaceMember {\n  id\n  name {\n    firstName\n    lastName\n    __typename\n  }\n  avatarUrl\n  userEmail\n  userId\n  userWorkspaceId\n  __typename\n}\n\nfragment AgentFields on Agent {\n  id\n  universalIdentifier\n  name\n  label\n  description\n  icon\n  avatarColor\n  avatarShape\n  avatarFace\n  prompt\n  modelId\n  responseFormat\n  roleId\n  isSystem\n  isActive\n  modelConfiguration\n  triggers\n  applicationId\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ApiKeyForRoleFragment on ApiKeyForRole {\n  id\n  name\n  expiresAt\n  revokedAt\n  __typename\n}\n\nfragment RolePermissionFlagFragment on RolePermissionFlag {\n  id\n  flag\n  roleId\n  __typename\n}\n\nfragment ObjectPermissionFragment on ObjectPermission {\n  objectMetadataId\n  canReadObjectRecords\n  canUpdateObjectRecords\n  canSoftDeleteObjectRecords\n  canDestroyObjectRecords\n  unreadableFields\n  uneditableFields\n  __typename\n}\n\nfragment FieldPermissionFragment on FieldPermission {\n  objectMetadataId\n  fieldMetadataId\n  canReadFieldValue\n  canUpdateFieldValue\n  id\n  roleId\n  rowLevelPermissionPredicateGroupId\n  __typename\n}\n\nfragment RowLevelPermissionPredicateFragment on RowLevelPermissionPredicate {\n  id\n  fieldMetadataId\n  relationFieldMetadataId\n  objectMetadataId\n  operand\n  subFieldName\n  workspaceMemberFieldMetadataId\n  workspaceMemberSubFieldName\n  workspaceMemberRelationFieldMetadataId\n  workspaceMemberRelationFilterFieldMetadataId\n  workspaceMemberRelationFilterValues\n  rowLevelPermissionPredicateGroupId\n  positionInRowLevelPermissionPredicateGroup\n  rowLevelPermissionRuleId\n  roleId\n  value\n  __typename\n}\n\nfragment RowLevelPermissionPredicateGroupFragment on RowLevelPermissionPredicateGroup {\n  id\n  parentRowLevelPermissionPredicateGroupId\n  logicalOperator\n  positionInRowLevelPermissionPredicateGroup\n  rowLevelPermissionRuleId\n  canReadRecords\n  canUpdateRecords\n  canSoftDeleteRecords\n  canDestroyRecords\n  roleId\n  objectMetadataId\n  __typename\n}"
+ },
+ "GetRole": {
+  "kind": "query",
+  "query": "query GetRole($id: UUID!) {\n  getRole(id: $id) {\n    ...RoleFragment\n    permissionFlags {\n      ...RolePermissionFlagFragment\n      __typename\n    }\n    objectPermissions {\n      ...ObjectPermissionFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment RoleFragment on Role {\n  id\n  label\n  description\n  icon\n  canUpdateAllSettings\n  canAccessAllTools\n  canAccessAllInboxChannels: canAccessAllAgentChatChannels\n  isEditable\n  areRecordPermissionsEditable\n  canReadAllObjectRecords\n  canUpdateAllObjectRecords\n  canSoftDeleteAllObjectRecords\n  canDestroyAllObjectRecords\n  canBeAssignedToUsers\n  canBeAssignedToAgents\n  canBeAssignedToApiKeys\n  applicationId\n  universalIdentifier\n  __typename\n}\n\nfragment RolePermissionFlagFragment on RolePermissionFlag {\n  id\n  flag\n  roleId\n  __typename\n}\n\nfragment ObjectPermissionFragment on ObjectPermission {\n  objectMetadataId\n  canReadObjectRecords\n  canUpdateObjectRecords\n  canSoftDeleteObjectRecords\n  canDestroyObjectRecords\n  unreadableFields\n  uneditableFields\n  __typename\n}"
+ },
+ "CreateOneRole": {
+  "kind": "mutation",
+  "query": "mutation CreateOneRole($createRoleInput: CreateRoleInput!) {\n  createOneRole(createRoleInput: $createRoleInput) {\n    ...RoleFragment\n    __typename\n  }\n}\n\nfragment RoleFragment on Role {\n  id\n  label\n  description\n  icon\n  canUpdateAllSettings\n  canAccessAllTools\n  canAccessAllInboxChannels: canAccessAllAgentChatChannels\n  isEditable\n  areRecordPermissionsEditable\n  canReadAllObjectRecords\n  canUpdateAllObjectRecords\n  canSoftDeleteAllObjectRecords\n  canDestroyAllObjectRecords\n  canBeAssignedToUsers\n  canBeAssignedToAgents\n  canBeAssignedToApiKeys\n  applicationId\n  universalIdentifier\n  __typename\n}"
+ },
+ "UpdateOneRole": {
+  "kind": "mutation",
+  "query": "mutation UpdateOneRole($updateRoleInput: UpdateRoleInput!) {\n  updateOneRole(updateRoleInput: $updateRoleInput) {\n    ...RoleFragment\n    __typename\n  }\n}\n\nfragment RoleFragment on Role {\n  id\n  label\n  description\n  icon\n  canUpdateAllSettings\n  canAccessAllTools\n  canAccessAllInboxChannels: canAccessAllAgentChatChannels\n  isEditable\n  areRecordPermissionsEditable\n  canReadAllObjectRecords\n  canUpdateAllObjectRecords\n  canSoftDeleteAllObjectRecords\n  canDestroyAllObjectRecords\n  canBeAssignedToUsers\n  canBeAssignedToAgents\n  canBeAssignedToApiKeys\n  applicationId\n  universalIdentifier\n  __typename\n}"
+ },
+ "DeleteOneRole": {
+  "kind": "mutation",
+  "query": "mutation DeleteOneRole($roleId: UUID!) {\n  deleteOneRole(roleId: $roleId)\n}"
+ },
+ "UpsertObjectPermissions": {
+  "kind": "mutation",
+  "query": "mutation UpsertObjectPermissions($upsertObjectPermissionsInput: UpsertObjectPermissionsInput!) {\n  upsertObjectPermissions(\n    upsertObjectPermissionsInput: $upsertObjectPermissionsInput\n  ) {\n    ...ObjectPermissionFragment\n    __typename\n  }\n}\n\nfragment ObjectPermissionFragment on ObjectPermission {\n  objectMetadataId\n  canReadObjectRecords\n  canUpdateObjectRecords\n  canSoftDeleteObjectRecords\n  canDestroyObjectRecords\n  unreadableFields\n  uneditableFields\n  __typename\n}"
+ },
+ "UpsertFieldPermissions": {
+  "kind": "mutation",
+  "query": "mutation UpsertFieldPermissions($upsertFieldPermissionsInput: UpsertFieldPermissionsInput!) {\n  upsertFieldPermissions(\n    upsertFieldPermissionsInput: $upsertFieldPermissionsInput\n  ) {\n    ...FieldPermissionFragment\n    __typename\n  }\n}\n\nfragment FieldPermissionFragment on FieldPermission {\n  objectMetadataId\n  fieldMetadataId\n  canReadFieldValue\n  canUpdateFieldValue\n  id\n  roleId\n  rowLevelPermissionPredicateGroupId\n  __typename\n}"
+ },
+ "UpsertPermissionFlags": {
+  "kind": "mutation",
+  "query": "mutation UpsertPermissionFlags($upsertPermissionFlagsInput: UpsertPermissionFlagsInput!) {\n  upsertPermissionFlags(upsertPermissionFlagsInput: $upsertPermissionFlagsInput) {\n    ...RolePermissionFlagFragment\n    __typename\n  }\n}\n\nfragment RolePermissionFlagFragment on RolePermissionFlag {\n  id\n  flag\n  roleId\n  __typename\n}"
+ },
+ "UpsertRowLevelPermissionRules": {
+  "kind": "mutation",
+  "query": "mutation UpsertRowLevelPermissionRules($input: UpsertRowLevelPermissionRulesInput!) {\n  upsertRowLevelPermissionRules(input: $input) {\n    rules {\n      id\n      objectMetadataId\n      canCreateRecords\n      canReadRecords\n      canUpdateRecords\n      canSoftDeleteRecords\n      canDestroyRecords\n      __typename\n    }\n    predicates {\n      ...RowLevelPermissionPredicateFragment\n      __typename\n    }\n    predicateGroups {\n      ...RowLevelPermissionPredicateGroupFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment RowLevelPermissionPredicateFragment on RowLevelPermissionPredicate {\n  id\n  fieldMetadataId\n  relationFieldMetadataId\n  objectMetadataId\n  operand\n  subFieldName\n  workspaceMemberFieldMetadataId\n  workspaceMemberSubFieldName\n  workspaceMemberRelationFieldMetadataId\n  workspaceMemberRelationFilterFieldMetadataId\n  workspaceMemberRelationFilterValues\n  rowLevelPermissionPredicateGroupId\n  positionInRowLevelPermissionPredicateGroup\n  rowLevelPermissionRuleId\n  roleId\n  value\n  __typename\n}\n\nfragment RowLevelPermissionPredicateGroupFragment on RowLevelPermissionPredicateGroup {\n  id\n  parentRowLevelPermissionPredicateGroupId\n  logicalOperator\n  positionInRowLevelPermissionPredicateGroup\n  rowLevelPermissionRuleId\n  canReadRecords\n  canUpdateRecords\n  canSoftDeleteRecords\n  canDestroyRecords\n  roleId\n  objectMetadataId\n  __typename\n}"
+ },
+ "AssignRoleToApiKey": {
+  "kind": "mutation",
+  "query": "mutation AssignRoleToApiKey($apiKeyId: UUID!, $roleId: UUID!) {\n  assignRoleToApiKey(apiKeyId: $apiKeyId, roleId: $roleId)\n}"
+ },
+ "GetApiKeys": {
+  "kind": "query",
+  "query": "query GetApiKeys {\n  apiKeys {\n    ...ApiKeyFragment\n    __typename\n  }\n}\n\nfragment ApiKeyFragment on ApiKey {\n  id\n  name\n  expiresAt\n  revokedAt\n  role {\n    id\n    label\n    icon\n    __typename\n  }\n  __typename\n}"
+ },
+ "GetApiKey": {
+  "kind": "query",
+  "query": "query GetApiKey($input: GetApiKeyInput!) {\n  apiKey(input: $input) {\n    ...ApiKeyFragment\n    createdAt\n    __typename\n  }\n}\n\nfragment ApiKeyFragment on ApiKey {\n  id\n  name\n  expiresAt\n  revokedAt\n  role {\n    id\n    label\n    icon\n    __typename\n  }\n  __typename\n}"
+ },
+ "GetApiKeyRoles": {
+  "kind": "query",
+  "query": "query GetApiKeyRoles {\n  getApiKeyRoles {\n    id\n    label\n    icon\n    canBeAssignedToApiKeys\n    __typename\n  }\n}"
+ },
+ "CreateApiKey": {
+  "kind": "mutation",
+  "query": "mutation CreateApiKey($input: CreateApiKeyInput!) {\n  createApiKey(input: $input) {\n    ...ApiKeyFragment\n    __typename\n  }\n}\n\nfragment ApiKeyFragment on ApiKey {\n  id\n  name\n  expiresAt\n  revokedAt\n  role {\n    id\n    label\n    icon\n    __typename\n  }\n  __typename\n}"
+ },
+ "GenerateApiKeyToken": {
+  "kind": "mutation",
+  "query": "mutation GenerateApiKeyToken($apiKeyId: UUID!, $expiresAt: String!) {\n  generateApiKeyToken(apiKeyId: $apiKeyId, expiresAt: $expiresAt) {\n    token\n    __typename\n  }\n}"
+ },
+ "UpdateApiKey": {
+  "kind": "mutation",
+  "query": "mutation UpdateApiKey($input: UpdateApiKeyInput!) {\n  updateApiKey(input: $input) {\n    ...ApiKeyFragment\n    __typename\n  }\n}\n\nfragment ApiKeyFragment on ApiKey {\n  id\n  name\n  expiresAt\n  revokedAt\n  role {\n    id\n    label\n    icon\n    __typename\n  }\n  __typename\n}"
+ },
+ "RevokeApiKey": {
+  "kind": "mutation",
+  "query": "mutation RevokeApiKey($input: RevokeApiKeyInput!) {\n  revokeApiKey(input: $input) {\n    id\n    __typename\n  }\n}"
+ },
+ "GeneratePlaygroundToken": {
+  "kind": "mutation",
+  "query": "mutation GeneratePlaygroundToken {\n  generatePlaygroundToken {\n    token\n    expiresAt\n    __typename\n  }\n}"
+ },
+ "GetWebhooks": {
+  "kind": "query",
+  "query": "query GetWebhooks {\n  webhooks {\n    ...WebhookFragment\n    __typename\n  }\n}\n\nfragment WebhookFragment on Webhook {\n  id\n  targetUrl\n  operations\n  description\n  secret\n  role {\n    id\n    __typename\n  }\n  __typename\n}"
+ },
+ "GetWebhook": {
+  "kind": "query",
+  "query": "query GetWebhook($id: UUID!) {\n  webhook(id: $id) {\n    ...WebhookFragment\n    __typename\n  }\n}\n\nfragment WebhookFragment on Webhook {\n  id\n  targetUrl\n  operations\n  description\n  secret\n  role {\n    id\n    __typename\n  }\n  __typename\n}"
+ },
+ "CreateWebhook": {
+  "kind": "mutation",
+  "query": "mutation CreateWebhook($input: CreateWebhookInput!) {\n  createWebhook(input: $input) {\n    ...WebhookFragment\n    __typename\n  }\n}\n\nfragment WebhookFragment on Webhook {\n  id\n  targetUrl\n  operations\n  description\n  secret\n  role {\n    id\n    __typename\n  }\n  __typename\n}"
+ },
+ "UpdateWebhook": {
+  "kind": "mutation",
+  "query": "mutation UpdateWebhook($input: UpdateWebhookInput!) {\n  updateWebhook(input: $input) {\n    ...WebhookFragment\n    __typename\n  }\n}\n\nfragment WebhookFragment on Webhook {\n  id\n  targetUrl\n  operations\n  description\n  secret\n  role {\n    id\n    __typename\n  }\n  __typename\n}"
+ },
+ "DeleteWebhook": {
+  "kind": "mutation",
+  "query": "mutation DeleteWebhook($id: UUID!) {\n  deleteWebhook(id: $id) {\n    ...WebhookFragment\n    __typename\n  }\n}\n\nfragment WebhookFragment on Webhook {\n  id\n  targetUrl\n  operations\n  description\n  secret\n  role {\n    id\n    __typename\n  }\n  __typename\n}"
+ },
+ "CurrentUserSessions": {
+  "kind": "query",
+  "query": "query CurrentUserSessions {\n  currentUserSessions {\n    id\n    workspaceId\n    authProvider\n    isImpersonating\n    userAgent\n    ipAddress\n    country\n    region\n    city\n    createdAt\n    lastActiveAt\n    expiresAt\n    isCurrent\n    __typename\n  }\n}"
+ },
+ "RevokeUserSession": {
+  "kind": "mutation",
+  "query": "mutation RevokeUserSession($userSessionId: UUID!) {\n  revokeUserSession(userSessionId: $userSessionId)\n}"
+ },
+ "RevokeAllOtherUserSessions": {
+  "kind": "mutation",
+  "query": "mutation RevokeAllOtherUserSessions {\n  revokeAllOtherUserSessions\n}"
+ },
+ "EmailPasswordResetLink": {
+  "kind": "mutation",
+  "query": "mutation EmailPasswordResetLink($email: String!, $workspaceId: UUID, $captchaToken: String) {\n  emailPasswordResetLink(\n    email: $email\n    workspaceId: $workspaceId\n    captchaToken: $captchaToken\n  ) {\n    success\n    __typename\n  }\n}"
+ },
+ "ValidatePasswordResetToken": {
+  "kind": "query",
+  "query": "query ValidatePasswordResetToken($token: String!) {\n  validatePasswordResetToken(passwordResetToken: $token) {\n    id\n    email\n    hasPassword\n    __typename\n  }\n}"
+ },
+ "UpdatePasswordViaResetToken": {
+  "kind": "mutation",
+  "query": "mutation UpdatePasswordViaResetToken($token: String!, $newPassword: String!) {\n  updatePasswordViaResetToken(\n    passwordResetToken: $token\n    newPassword: $newPassword\n  ) {\n    success\n    __typename\n  }\n}"
+ },
+ "Impersonate": {
+  "kind": "mutation",
+  "query": "mutation Impersonate($userId: UUID!, $workspaceId: UUID!) {\n  impersonate(userId: $userId, workspaceId: $workspaceId) {\n    workspace {\n      workspaceUrls {\n        ...WorkspaceUrlsFragment\n        __typename\n      }\n      id\n      __typename\n    }\n    loginToken {\n      ...AuthTokenFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\n  subdomainUrl\n  customUrl\n  __typename\n}\n\nfragment AuthTokenFragment on AuthToken {\n  token\n  expiresAt\n  __typename\n}"
+ },
+ "StopImpersonation": {
+  "kind": "mutation",
+  "query": "mutation StopImpersonation {\n  stopImpersonation {\n    canRestoreImpersonatorSession\n    __typename\n  }\n}"
+ },
+ "SignUp": {
+  "kind": "mutation",
+  "query": "mutation SignUp($email: String!, $password: String!, $captchaToken: String, $locale: String, $verifyEmailRedirectPath: String, $affiliatePartnerName: String) {\n  signUp(\n    email: $email\n    password: $password\n    captchaToken: $captchaToken\n    locale: $locale\n    verifyEmailRedirectPath: $verifyEmailRedirectPath\n    affiliatePartnerName: $affiliatePartnerName\n  ) {\n    availableWorkspaces {\n      ...AvailableWorkspacesFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AvailableWorkspaceFragment on AvailableWorkspace {\n  id\n  displayName\n  loginToken\n  personalInviteToken\n  workspaceUrls {\n    subdomainUrl\n    customUrl\n    __typename\n  }\n  logo\n  sso {\n    type\n    id\n    issuer\n    name\n    status\n    __typename\n  }\n  __typename\n}\n\nfragment AvailableWorkspacesFragment on AvailableWorkspaces {\n  availableWorkspacesForSignIn {\n    ...AvailableWorkspaceFragment\n    __typename\n  }\n  availableWorkspacesForSignUp {\n    ...AvailableWorkspaceFragment\n    __typename\n  }\n  __typename\n}"
+ },
+ "SignUpInWorkspace": {
+  "kind": "mutation",
+  "query": "mutation SignUpInWorkspace($email: String!, $password: String!, $workspaceInviteHash: String, $workspacePersonalInviteToken: String = null, $captchaToken: String, $workspaceId: UUID, $locale: String, $verifyEmailRedirectPath: String) {\n  signUpInWorkspace(\n    email: $email\n    password: $password\n    workspaceInviteHash: $workspaceInviteHash\n    workspacePersonalInviteToken: $workspacePersonalInviteToken\n    captchaToken: $captchaToken\n    workspaceId: $workspaceId\n    locale: $locale\n    verifyEmailRedirectPath: $verifyEmailRedirectPath\n  ) {\n    loginToken {\n      ...AuthTokenFragment\n      __typename\n    }\n    isEmailVerified\n    workspace {\n      id\n      workspaceUrls {\n        subdomainUrl\n        customUrl\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AuthTokenFragment on AuthToken {\n  token\n  expiresAt\n  __typename\n}"
+ },
+ "SignUpInNewWorkspace": {
+  "kind": "mutation",
+  "query": "mutation SignUpInNewWorkspace($input: SignUpInNewWorkspaceInput) {\n  signUpInNewWorkspace(input: $input) {\n    loginToken {\n      ...AuthTokenFragment\n      __typename\n    }\n    workspace {\n      id\n      workspaceUrls {\n        ...WorkspaceUrlsFragment\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AuthTokenFragment on AuthToken {\n  token\n  expiresAt\n  __typename\n}\n\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\n  subdomainUrl\n  customUrl\n  __typename\n}"
+ },
+ "VerifyEmailAndGetLoginToken": {
+  "kind": "mutation",
+  "query": "mutation VerifyEmailAndGetLoginToken($emailVerificationToken: String!, $email: String!, $captchaToken: String, $origin: String!) {\n  verifyEmailAndGetLoginToken(\n    emailVerificationToken: $emailVerificationToken\n    email: $email\n    captchaToken: $captchaToken\n    origin: $origin\n  ) {\n    loginToken {\n      ...AuthTokenFragment\n      __typename\n    }\n    workspaceUrls {\n      ...WorkspaceUrlsFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AuthTokenFragment on AuthToken {\n  token\n  expiresAt\n  __typename\n}\n\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\n  subdomainUrl\n  customUrl\n  __typename\n}"
+ },
+ "VerifyEmailAndGetWorkspaceAgnosticToken": {
+  "kind": "mutation",
+  "query": "mutation VerifyEmailAndGetWorkspaceAgnosticToken($emailVerificationToken: String!, $email: String!, $captchaToken: String) {\n  verifyEmailAndGetWorkspaceAgnosticToken(\n    emailVerificationToken: $emailVerificationToken\n    email: $email\n    captchaToken: $captchaToken\n  ) {\n    availableWorkspaces {\n      ...AvailableWorkspacesFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AvailableWorkspaceFragment on AvailableWorkspace {\n  id\n  displayName\n  loginToken\n  personalInviteToken\n  workspaceUrls {\n    subdomainUrl\n    customUrl\n    __typename\n  }\n  logo\n  sso {\n    type\n    id\n    issuer\n    name\n    status\n    __typename\n  }\n  __typename\n}\n\nfragment AvailableWorkspacesFragment on AvailableWorkspaces {\n  availableWorkspacesForSignIn {\n    ...AvailableWorkspaceFragment\n    __typename\n  }\n  availableWorkspacesForSignUp {\n    ...AvailableWorkspaceFragment\n    __typename\n  }\n  __typename\n}"
+ },
+ "ResendEmailVerificationToken": {
+  "kind": "mutation",
+  "query": "mutation ResendEmailVerificationToken($email: String!, $origin: String!, $affiliatePartnerName: String) {\n  resendEmailVerificationToken(\n    email: $email\n    origin: $origin\n    affiliatePartnerName: $affiliatePartnerName\n  ) {\n    success\n    __typename\n  }\n}"
+ },
+ "GetWorkspaceCreationDefaults": {
+  "kind": "query",
+  "query": "query GetWorkspaceCreationDefaults {\n  getWorkspaceCreationDefaults {\n    displayName\n    subdomain\n    __typename\n  }\n}"
+ },
+ "ActivateWorkspace": {
+  "kind": "mutation",
+  "query": "mutation ActivateWorkspace($input: ActivateWorkspaceInput!) {\n  activateWorkspace(data: $input) {\n    id\n    __typename\n  }\n}"
+ },
+ "GettingStartedProgress": {
+  "kind": "query",
+  "query": "query GettingStartedProgress {\n  gettingStartedProgress {\n    ...GettingStartedProgressFields\n    __typename\n  }\n}\n\nfragment GettingStartedProgressFields on GettingStartedProgress {\n  steps {\n    actionKey\n    kind\n    title\n    doneTitle\n    description\n    doneDescription\n    icon\n    iconColor\n    promptLabel\n    prompt\n    doneChatThreadId\n    __typename\n  }\n  completedStepActionKeys\n  selectedStepActionKey\n  snoozedUntil\n  isHidden\n  __typename\n}"
+ },
+ "UpdateGettingStarted": {
+  "kind": "mutation",
+  "query": "mutation UpdateGettingStarted($input: UpdateGettingStartedInput!) {\n  updateGettingStarted(input: $input) {\n    ...GettingStartedProgressFields\n    __typename\n  }\n}\n\nfragment GettingStartedProgressFields on GettingStartedProgress {\n  steps {\n    actionKey\n    kind\n    title\n    doneTitle\n    description\n    doneDescription\n    icon\n    iconColor\n    promptLabel\n    prompt\n    doneChatThreadId\n    __typename\n  }\n  completedStepActionKeys\n  selectedStepActionKey\n  snoozedUntil\n  isHidden\n  __typename\n}"
+ },
+ "SkipSyncEmailOnboardingStep": {
+  "kind": "mutation",
+  "query": "mutation SkipSyncEmailOnboardingStep($isAutoSkipped: Boolean!) {\n  skipSyncEmailOnboardingStep(isAutoSkipped: $isAutoSkipped) {\n    success\n    __typename\n  }\n}"
+ },
+ "GoBackToPreviousOnboardingStep": {
+  "kind": "mutation",
+  "query": "mutation GoBackToPreviousOnboardingStep {\n  goBackToPreviousOnboardingStep {\n    onboardingStatus\n    previousOnboardingStatus\n    __typename\n  }\n}"
+ },
+ "EnrichWorkspaceCompany": {
+  "kind": "mutation",
+  "query": "mutation EnrichWorkspaceCompany {\n  enrichWorkspaceCompany {\n    outcome\n    enrichment\n    personOutcome\n    personEnrichment\n    __typename\n  }\n}"
+ },
+ "StartWorkspaceSetupChat": {
+  "kind": "mutation",
+  "query": "mutation StartWorkspaceSetupChat($companyContext: JSON, $personContext: JSON) {\n  startWorkspaceSetupChat(\n    companyContext: $companyContext\n    personContext: $personContext\n  ) {\n    outcome\n    thread {\n      id\n      title\n      totalCacheReadTokens\n      totalInputTokens\n      totalOutputTokens\n      contextWindowTokens\n      conversationSize\n      totalInputCredits\n      totalOutputCredits\n      deletedAt\n      createdAt\n      updatedAt\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "GettingStartedWorkflowPreviews": {
+  "kind": "query",
+  "query": "query GettingStartedWorkflowPreviews {\n  gettingStartedWorkflowPreviews {\n    stepActionKey\n    trigger {\n      type\n      databaseEventAction\n      title\n      __typename\n    }\n    actions {\n      type\n      title\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "initiateOTPProvisioning": {
+  "kind": "mutation",
+  "query": "mutation initiateOTPProvisioning($loginToken: String!, $origin: String!) {\n  initiateOTPProvisioning(loginToken: $loginToken, origin: $origin) {\n    uri\n    __typename\n  }\n}"
+ },
+ "initiateOTPProvisioningForAuthenticatedUser": {
+  "kind": "mutation",
+  "query": "mutation initiateOTPProvisioningForAuthenticatedUser {\n  initiateOTPProvisioningForAuthenticatedUser {\n    uri\n    __typename\n  }\n}"
+ },
+ "verifyTwoFactorAuthenticationMethodForAuthenticatedUser": {
+  "kind": "mutation",
+  "query": "mutation verifyTwoFactorAuthenticationMethodForAuthenticatedUser($otp: String!) {\n  verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: $otp) {\n    success\n    backupCodes\n    __typename\n  }\n}"
+ },
+ "deleteTwoFactorAuthenticationMethod": {
+  "kind": "mutation",
+  "query": "mutation deleteTwoFactorAuthenticationMethod($twoFactorAuthenticationMethodId: UUID!) {\n  deleteTwoFactorAuthenticationMethod(\n    twoFactorAuthenticationMethodId: $twoFactorAuthenticationMethodId\n  ) {\n    success\n    __typename\n  }\n}"
+ },
+ "getAuthTokensFromOTP": {
+  "kind": "mutation",
+  "query": "mutation getAuthTokensFromOTP($loginToken: String!, $otp: String!, $captchaToken: String, $origin: String!) {\n  getAuthTokensFromOTP(\n    loginToken: $loginToken\n    otp: $otp\n    captchaToken: $captchaToken\n    origin: $origin\n  ) {\n    __typename\n  }\n}"
+ },
+ "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": {
+  "kind": "mutation",
+  "query": "mutation getAuthTokensFromTwoFactorAuthenticationRecoveryCode($loginToken: String!, $recoveryCode: String!, $captchaToken: String, $origin: String!) {\n  getAuthTokensFromTwoFactorAuthenticationRecoveryCode(\n    loginToken: $loginToken\n    recoveryCode: $recoveryCode\n    captchaToken: $captchaToken\n    origin: $origin\n  ) {\n    provisioningUri\n    isTwoFactorAuthenticationReset\n    __typename\n  }\n}"
+ },
+ "generateTwoFactorAuthenticationBackupCodes": {
+  "kind": "mutation",
+  "query": "mutation generateTwoFactorAuthenticationBackupCodes($otp: String) {\n  generateTwoFactorAuthenticationBackupCodes(otp: $otp) {\n    backupCodes\n    __typename\n  }\n}"
+ },
+ "generateTwoFactorAuthenticationRecoveryCode": {
+  "kind": "mutation",
+  "query": "mutation generateTwoFactorAuthenticationRecoveryCode($userId: UUID!, $otp: String) {\n  generateTwoFactorAuthenticationRecoveryCode(userId: $userId, otp: $otp) {\n    recoveryCode\n    expiresAt\n    __typename\n  }\n}"
+ },
+ "revokeTwoFactorAuthenticationRecoveryCode": {
+  "kind": "mutation",
+  "query": "mutation revokeTwoFactorAuthenticationRecoveryCode($userId: UUID!) {\n  revokeTwoFactorAuthenticationRecoveryCode(userId: $userId)\n}"
+ },
+ "twoFactorAuthenticationBackupCodeStatus": {
+  "kind": "query",
+  "query": "query twoFactorAuthenticationBackupCodeStatus {\n  twoFactorAuthenticationBackupCodeStatus {\n    remainingBackupCodeCount\n    __typename\n  }\n}"
+ },
+ "twoFactorAuthenticationRecoveryStatus": {
+  "kind": "query",
+  "query": "query twoFactorAuthenticationRecoveryStatus($userId: UUID!) {\n  twoFactorAuthenticationRecoveryStatus(userId: $userId) {\n    hasVerifiedTwoFactorAuthenticationMethod\n    isAwaitingRecoveryEnrollment\n    pendingRecoveryCodeExpiresAt\n    __typename\n  }\n}"
+ },
+ "CreateApprovedAccessDomain": {
+  "kind": "mutation",
+  "query": "mutation CreateApprovedAccessDomain($input: CreateApprovedAccessDomainInput!) {\n  createApprovedAccessDomain(input: $input) {\n    id\n    domain\n    isValidated\n    createdAt\n    __typename\n  }\n}"
+ },
+ "DeleteApprovedAccessDomain": {
+  "kind": "mutation",
+  "query": "mutation DeleteApprovedAccessDomain($input: DeleteApprovedAccessDomainInput!) {\n  deleteApprovedAccessDomain(input: $input)\n}"
+ },
+ "ValidateApprovedAccessDomain": {
+  "kind": "mutation",
+  "query": "mutation ValidateApprovedAccessDomain($input: ValidateApprovedAccessDomainInput!) {\n  validateApprovedAccessDomain(input: $input) {\n    id\n    isValidated\n    domain\n    createdAt\n    __typename\n  }\n}"
+ },
+ "GetApprovedAccessDomains": {
+  "kind": "query",
+  "query": "query GetApprovedAccessDomains {\n  getApprovedAccessDomains {\n    id\n    createdAt\n    domain\n    isValidated\n    __typename\n  }\n}"
+ },
+ "BillingPlans": {
+  "kind": "query",
+  "query": "query BillingPlans {\n  billingPlans {\n    planKey\n    isSellable\n    isCheckoutDefault\n    upgradePlanKeys\n    downgradePlanKeys\n    baseProducts {\n      name\n      description\n      images\n      metadata {\n        productKey\n        planKey\n        isLegacy\n        __typename\n      }\n      ... on BillingLicensedProduct {\n        prices {\n          ...BillingPriceLicensedFragment\n          __typename\n        }\n        __typename\n      }\n      __typename\n    }\n    resourceCreditProducts {\n      name\n      description\n      images\n      metadata {\n        productKey\n        planKey\n        isLegacy\n        __typename\n      }\n      ... on BillingLicensedProduct {\n        prices {\n          ...BillingPriceLicensedFragment\n          __typename\n        }\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment BillingPriceLicensedFragment on BillingPriceLicensed {\n  stripePriceId\n  unitAmount\n  recurringInterval\n  creditAmount\n  isSellable\n  __typename\n}"
+ },
+ "BillingPortalSession": {
+  "kind": "query",
+  "query": "query BillingPortalSession($returnUrlPath: String, $forPaymentMethodUpdate: Boolean) {\n  billingPortalSession(\n    returnUrlPath: $returnUrlPath\n    forPaymentMethodUpdate: $forPaymentMethodUpdate\n  ) {\n    url\n    __typename\n  }\n}"
+ },
+ "CheckoutSession": {
+  "kind": "mutation",
+  "query": "mutation CheckoutSession($recurringInterval: SubscriptionInterval!, $successUrlPath: String, $plan: BillingPlanKey!, $requirePaymentMethod: Boolean!) {\n  checkoutSession(\n    recurringInterval: $recurringInterval\n    successUrlPath: $successUrlPath\n    plan: $plan\n    requirePaymentMethod: $requirePaymentMethod\n  ) {\n    url\n    __typename\n  }\n}"
+ },
+ "AddQueryToEventStream": {
+  "kind": "mutation",
+  "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\n  addQueryToEventStream(input: $input)\n}"
+ },
+ "RemoveQueryFromEventStream": {
+  "kind": "mutation",
+  "query": "mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) {\n  removeQueryFromEventStream(input: $input)\n}"
+ },
+ "OnEventSubscription": {
+  "kind": "subscription",
+  "query": "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties {\n          updatedFields\n          before\n          after\n          diff\n          __typename\n        }\n        __typename\n      }\n      queryIds\n      __typename\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties {\n        updatedFields\n        before\n        after\n        diff\n        __typename\n      }\n      __typename\n    }\n    queueJobEvents {\n      jobId\n      state\n      attemptsMade\n      failedReason\n      progress\n      enqueuedAt\n      startedAt\n      finishedAt\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "FindMinimalMetadata": {
+  "kind": "query",
+  "query": "query FindMinimalMetadata {\n  minimalMetadata {\n    objectMetadataItems {\n      id\n      nameSingular\n      namePlural\n      labelSingular\n      labelPlural\n      icon\n      isActive\n      isSystem\n      isRemote\n      __typename\n    }\n    views {\n      id\n      universalIdentifier\n      name\n      icon\n      type\n      key\n      objectMetadataId\n      position\n      isPrivate\n      isActive\n      __typename\n    }\n    collectionHashes {\n      collectionName\n      hash\n      __typename\n    }\n    __typename\n  }\n}"
+ },
+ "ObjectMetadataItems": {
+  "kind": "query",
+  "query": "query ObjectMetadataItems {\n  objects(paging: {first: 1000}) {\n    edges {\n      node {\n        ...ObjectMetadataFields\n        __typename\n      }\n      __typename\n    }\n    pageInfo {\n      hasNextPage\n      hasPreviousPage\n      startCursor\n      endCursor\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment ObjectMetadataFields on Object {\n  id\n  universalIdentifier\n  nameSingular\n  namePlural\n  labelSingular\n  labelPlural\n  color\n  description\n  icon\n  isRemote\n  isActive\n  isSystem\n  isAuditLogged\n  isUIEditable\n  isUICreatable\n  createdAt\n  updatedAt\n  labelIdentifierFieldMetadataId\n  imageIdentifierFieldMetadataId\n  applicationId\n  shortcut\n  isLabelSyncedWithName\n  isSearchable\n  openRecordIn\n  duplicateCriteria\n  disabledObjectPermissionActions\n  searchFieldMetadataList {\n    id\n    fieldMetadataId\n    tsVectorFieldMetadataId\n    position\n    createdAt\n    updatedAt\n    __typename\n  }\n  indexMetadataList {\n    id\n    createdAt\n    updatedAt\n    name\n    indexWhereClause\n    indexType\n    isUnique\n    applicationId\n    isSystemSideEffect\n    indexFieldMetadataList {\n      id\n      fieldMetadataId\n      subFieldName\n      createdAt\n      updatedAt\n      order\n      __typename\n    }\n    __typename\n  }\n  fieldsList {\n    id\n    universalIdentifier\n    type\n    name\n    label\n    description\n    icon\n    isActive\n    isSystem\n    isUIEditable\n    isSystemSideEffect\n    isNullable\n    isUnique\n    isSearchable\n    createdAt\n    updatedAt\n    defaultValue\n    options\n    settings\n    formula\n    isLabelSyncedWithName\n    morphId\n    applicationId\n    relation {\n      type\n      sourceObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      targetObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      sourceFieldMetadata {\n        id\n        name\n        __typename\n      }\n      targetFieldMetadata {\n        id\n        name\n        __typename\n      }\n      __typename\n    }\n    morphRelations {\n      type\n      sourceObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      targetObjectMetadata {\n        id\n        nameSingular\n        namePlural\n        __typename\n      }\n      sourceFieldMetadata {\n        id\n        name\n        __typename\n      }\n      targetFieldMetadata {\n        id\n        name\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n  __typename\n}"
+ },
+ "FindManyViews": {
+  "kind": "query",
+  "query": "query FindManyViews($objectMetadataId: String, $viewTypes: [ViewType!]) {\n  getViews(objectMetadataId: $objectMetadataId, viewTypes: $viewTypes) {\n    ...ViewFragment\n    __typename\n  }\n}\n\nfragment ViewFieldFragment on ViewField {\n  id\n  fieldMetadataId\n  viewId\n  isVisible\n  isCanonical\n  label\n  relationTargetFieldMetadataId\n  relationScope {\n    filters {\n      id\n      fieldMetadataId\n      operand\n      value\n      subFieldName\n      relationTargetFieldMetadataId\n      filterGroupId\n      __typename\n    }\n    filterGroups {\n      id\n      parentFilterGroupId\n      logicalOperator\n      __typename\n    }\n    sorts {\n      fieldMetadataId\n      direction\n      subFieldName\n      relationTargetFieldMetadataId\n      __typename\n    }\n    limit\n    aggregateOperation\n    __typename\n  }\n  position\n  size\n  aggregateOperation\n  viewFieldGroupId\n  conditionalAvailability\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewFieldGroupFragment on ViewFieldGroup {\n  id\n  name\n  position\n  isVisible\n  isCollapsedByDefault\n  viewId\n  isActive\n  createdAt\n  updatedAt\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  __typename\n}\n\nfragment ViewFilterFragment on ViewFilter {\n  id\n  fieldMetadataId\n  operand\n  value\n  viewFilterGroupId\n  positionInViewFilterGroup\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewFilterGroupFragment on ViewFilterGroup {\n  id\n  parentViewFilterGroupId\n  logicalOperator\n  positionInViewFilterGroup\n  viewId\n  __typename\n}\n\nfragment ViewSortFragment on ViewSort {\n  id\n  fieldMetadataId\n  direction\n  subFieldName\n  relationTargetFieldMetadataId\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewGroupFragment on ViewGroup {\n  id\n  isVisible\n  fieldValue\n  position\n  viewId\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment ViewFragment on View {\n  id\n  name\n  objectMetadataId\n  type\n  key\n  icon\n  position\n  isCompact\n  kanbanAggregateOperation\n  kanbanAggregateOperationFieldMetadataId\n  mainGroupByFieldMetadataId\n  shouldHideEmptyGroups\n  shouldDisplayGroupsAsTabs\n  kanbanColumnWidth\n  groupLoadLimit\n  anyFieldFilterValue\n  presetFilter\n  calendarFieldMetadataId\n  calendarEndFieldMetadataId\n  listPinnedFieldMetadataId\n  calendarLayout\n  isPrivate\n  createdByUserWorkspaceId\n  applicationId\n  universalIdentifier\n  isActive\n  viewFields {\n    ...ViewFieldFragment\n    __typename\n  }\n  viewFieldGroups {\n    ...ViewFieldGroupFragment\n    __typename\n  }\n  viewFilters {\n    ...ViewFilterFragment\n    __typename\n  }\n  viewFilterGroups {\n    ...ViewFilterGroupFragment\n    __typename\n  }\n  viewSorts {\n    ...ViewSortFragment\n    __typename\n  }\n  viewGroups {\n    ...ViewGroupFragment\n    __typename\n  }\n  __typename\n}"
+ },
+ "FindManyNavigationMenuItems": {
+  "kind": "query",
+  "query": "query FindManyNavigationMenuItems {\n  navigationMenuItems {\n    ...NavigationMenuItemQueryFields\n    __typename\n  }\n}\n\nfragment NavigationMenuItemFields on NavigationMenuItem {\n  id\n  type\n  userWorkspaceId\n  targetRecordId\n  targetObjectMetadataId\n  viewId\n  parentId\n  name\n  link\n  nativePageKey\n  builtInSectionKey\n  visibleItemLimit\n  conditionalAvailability\n  icon\n  color\n  pageLayoutId\n  inboxChannelId: agentChatChannelId\n  workflowId\n  agentId\n  position\n  applicationId\n  universalIdentifier\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment NavigationMenuItemQueryFields on NavigationMenuItem {\n  ...NavigationMenuItemFields\n  targetRecordIdentifier {\n    id\n    labelIdentifier\n    imageIdentifier\n    __typename\n  }\n  __typename\n}"
+ },
+ "FindManyApplications": {
+  "kind": "query",
+  "query": "query FindManyApplications {\n  findManyApplications {\n    id\n    name\n    description\n    logoUrl\n    version\n    universalIdentifier\n    applicationRegistrationId\n    applicationRegistration {\n      id\n      latestAvailableVersion\n      sourceType\n      __typename\n    }\n    requestedRoleId\n    grantRoleId\n    __typename\n  }\n}"
+ },
+ "FindAllRecordPageLayouts": {
+  "kind": "query",
+  "query": "query FindAllRecordPageLayouts {\n  getPageLayouts(pageLayoutType: RECORD_PAGE) {\n    ...PageLayoutFragment\n    __typename\n  }\n}\n\nfragment PageLayoutWidgetFragment on PageLayoutWidget {\n  id\n  applicationId\n  universalIdentifier\n  isSystemSideEffect\n  title\n  type\n  objectMetadataId\n  createdAt\n  updatedAt\n  isActive\n  deletedAt\n  conditionalDisplay\n  conditionalAvailabilityExpression\n  conditionalAvailability\n  gridPosition {\n    column\n    columnSpan\n    row\n    rowSpan\n    __typename\n  }\n  position {\n    ... on PageLayoutWidgetGridPosition {\n      layoutMode\n      row\n      column\n      rowSpan\n      columnSpan\n      __typename\n    }\n    ... on PageLayoutWidgetVerticalListPosition {\n      layoutMode\n      index\n      heightBehavior\n      __typename\n    }\n    ... on PageLayoutWidgetCanvasPosition {\n      layoutMode\n      __typename\n    }\n    __typename\n  }\n  configuration {\n    ... on BarChartConfiguration {\n      configurationType\n      aggregateFieldMetadataId\n      aggregateOperation\n      primaryAxisGroupByFieldMetadataId\n      primaryAxisGroupBySubFieldName\n      primaryAxisDateGranularity\n      primaryAxisOrderBy\n      primaryAxisManualSortOrder\n      secondaryAxisGroupByFieldMetadataId\n      secondaryAxisGroupBySubFieldName\n      secondaryAxisGroupByDateGranularity\n      secondaryAxisOrderBy\n      secondaryAxisManualSortOrder\n      omitNullValues\n      axisNameDisplay\n      displayDataLabel\n      displayLegend\n      numberFormat\n      rangeMin\n      rangeMax\n      color\n      description\n      filter\n      groupMode\n      layout\n      isCumulative\n      splitMultiValueFields\n      timezone\n      firstDayOfTheWeek\n      __typename\n    }\n    ... on LineChartConfiguration {\n      configurationType\n      aggregateFieldMetadataId\n      aggregateOperation\n      primaryAxisGroupByFieldMetadataId\n      primaryAxisGroupBySubFieldName\n      primaryAxisDateGranularity\n      primaryAxisOrderBy\n      primaryAxisManualSortOrder\n      secondaryAxisGroupByFieldMetadataId\n      secondaryAxisGroupBySubFieldName\n      secondaryAxisGroupByDateGranularity\n      secondaryAxisOrderBy\n      secondaryAxisManualSortOrder\n      omitNullValues\n      axisNameDisplay\n      displayDataLabel\n      displayLegend\n      numberFormat\n      rangeMin\n      rangeMax\n      color\n      description\n      filter\n      isStacked\n      isCumulative\n      splitMultiValueFields\n      timezone\n      firstDayOfTheWeek\n      __typename\n    }\n    ... on PieChartConfiguration {\n      configurationType\n      groupByFieldMetadataId\n      aggregateFieldMetadataId\n      aggregateOperation\n      groupBySubFieldName\n      dateGranularity\n      orderBy\n      manualSortOrder\n      displayDataLabel\n      showCenterMetric\n      displayLegend\n      displayCategoryLabel\n      numberFormat\n      hideEmptyCategory\n      splitMultiValueFields\n      color\n      description\n      filter\n      timezone\n      firstDayOfTheWeek\n      __typename\n    }\n    ... on AggregateChartConfiguration {\n      configurationType\n      aggregateFieldMetadataId\n      aggregateOperation\n      label\n      displayDataLabel\n      numberFormat\n      description\n      filter\n      prefix\n      suffix\n      timezone\n      firstDayOfTheWeek\n      ratioAggregateConfig {\n        fieldMetadataId\n        optionValue\n        __typename\n      }\n      __typename\n    }\n    ... on IframeConfiguration {\n      configurationType\n      url\n      __typename\n    }\n    ... on StandaloneRichTextConfiguration {\n      configurationType\n      body {\n        blocknote\n        markdown\n        tiptap\n        __typename\n      }\n      __typename\n    }\n    ... on CalendarConfiguration {\n      configurationType\n      __typename\n    }\n    ... on EmailsConfiguration {\n      configurationType\n      __typename\n    }\n    ... on EmailThreadConfiguration {\n      configurationType\n      __typename\n    }\n    ... on CallRecordingSummaryConfiguration {\n      configurationType\n      __typename\n    }\n    ... on CallRecordingTranscriptConfiguration {\n      configurationType\n      __typename\n    }\n    ... on ChatThreadsConfiguration {\n      configurationType\n      __typename\n    }\n    ... on ChatConfiguration {\n      configurationType\n      __typename\n    }\n    ... on MessageCampaignBodyConfiguration {\n      configurationType\n      __typename\n    }\n    ... on MessageCampaignDetailsConfiguration {\n      configurationType\n      __typename\n    }\n    ... on FieldConfiguration {\n      configurationType\n      fieldDisplayMode\n      fieldMetadataId\n      viewId\n      nestedRelationFieldMetadataId\n      isUIEditable\n      __typename\n    }\n    ... on FieldRichTextConfiguration {\n      configurationType\n      __typename\n    }\n    ... on FieldsConfiguration {\n      configurationType\n      viewId\n      newFieldDefaultVisibility\n      shouldAllowUserToSeeHiddenFields\n      __typename\n    }\n    ... on FormFieldConfiguration {\n      configurationType\n      fieldMetadataId\n      __typename\n    }\n    ... on FilesConfiguration {\n      configurationType\n      __typename\n    }\n    ... on NotesConfiguration {\n      configurationType\n      __typename\n    }\n    ... on TasksConfiguration {\n      configurationType\n      __typename\n    }\n    ... on TimelineConfiguration {\n      configurationType\n      __typename\n    }\n    ... on ViewConfiguration {\n      configurationType\n      __typename\n    }\n    ... on RecordTableConfiguration {\n      configurationType\n      viewId\n      recordLimit\n      isUIEditable\n      __typename\n    }\n    ... on WorkflowConfiguration {\n      configurationType\n      __typename\n    }\n    ... on WorkflowRunConfiguration {\n      configurationType\n      __typename\n    }\n    ... on WorkflowVersionConfiguration {\n      configurationType\n      __typename\n    }\n    ... on FrontComponentConfiguration {\n      configurationType\n      frontComponentId\n      headerCommandMenuItemUniversalIdentifiers\n      __typename\n    }\n    __typename\n  }\n  pageLayoutTabId\n  __typename\n}\n\nfragment PageLayoutTabFragment on PageLayoutTab {\n  id\n  applicationId\n  universalIdentifier\n  isSystemSideEffect\n  title\n  icon\n  position\n  layoutMode\n  conditionalAvailability\n  widgets {\n    ...PageLayoutWidgetFragment\n    __typename\n  }\n  pageLayoutId\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment PageLayoutFragment on PageLayout {\n  id\n  applicationId\n  name\n  objectMetadataId\n  type\n  universalIdentifier\n  isSystemSideEffect\n  isFirstTabPinned\n  width\n  defaultTabToFocusOnMobileAndSidePanelId\n  createdAt\n  updatedAt\n  tabs {\n    ...PageLayoutTabFragment\n    __typename\n  }\n  __typename\n}"
+ },
+ "FindManyCommandMenuItems": {
+  "kind": "query",
+  "query": "query FindManyCommandMenuItems {\n  commandMenuItems {\n    ...CommandMenuItemFields\n    __typename\n  }\n}\n\nfragment CommandMenuItemFields on CommandMenuItem {\n  id\n  universalIdentifier\n  applicationId\n  coreWorkflowVersionId\n  workflowVersionId\n  frontComponentId\n  frontComponent {\n    id\n    name\n    isHeadless\n    __typename\n  }\n  engineComponentKey\n  label\n  icon\n  shortLabel\n  position\n  isPinned\n  payload {\n    ... on PathCommandMenuItemPayload {\n      path\n      __typename\n    }\n    __typename\n  }\n  hotKeys\n  conditionalAvailabilityExpression\n  conditionalPinnedExpression\n  conditionalAvailability\n  conditionalPinned\n  availabilityType\n  availabilityObjectMetadataId\n  availabilityNativePageKey\n  navigationTargetObjectMetadataId\n  pageLayoutId\n  isActive\n  __typename\n}"
+ }
+}

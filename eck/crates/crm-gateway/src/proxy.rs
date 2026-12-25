@@ -17,9 +17,13 @@ use axum::Json;
 use serde_json::json;
 use tracing::debug;
 
+use crm_state::navigation::Viewer;
+
 use crate::app::AppState;
+use crate::identity::reply::Reply;
 use crate::identity::{Authenticated, Endpoint, Gate, Identity, RequestCtx};
-use crate::native::{Verdict, SERVED_HEADER};
+use crate::locale;
+use crate::native::{Native, Verdict, SERVED_HEADER};
 use crate::startup::Handled;
 use crate::state::StateVerdict;
 
@@ -63,6 +67,8 @@ pub async fn healthz(State(state): State<AppState>) -> Response {
 
 /// Largest `POST /graphql` body read into memory to be classified.
 const MAX_GRAPHQL_BODY: usize = 8 * 1024 * 1024;
+/// How long a refusal waits for the body whose root fields it explains.
+const EXPLAIN_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
 
 /// `/graphql` with native serving on (WP-036): a POST is read, classified, and
 /// either answered from the store, refused, or forwarded with its body
@@ -91,30 +97,32 @@ pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
         Ok(bytes) => bytes,
         Err(_) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
     };
-    let header = |name: HeaderName| {
-        parts
-            .headers
-            .get(name)
-            .and_then(|v| v.to_str().ok())
-            .map(str::to_owned)
-    };
-    let authorization = header(header::AUTHORIZATION);
-    let host = header(header::HOST);
     // native identity: no caller, no answer (and an identity operation is answered here)
     let mut authenticated = None;
     if let Some(identity) = &identity {
-        match gate(identity, &parts, peer, &bytes, Endpoint::Graphql).await {
+        match gate(&native, identity, &parts, peer, &bytes, Endpoint::Graphql).await {
             Gated::Respond(response) => return response,
             Gated::Pass(auth) => authenticated = Some(auth),
         }
     }
-    let verdict = match &authenticated {
-        Some(auth) => native.handle_authenticated(&bytes, auth).await,
-        None => {
-            native
-                .handle_with(&bytes, authorization.as_deref(), host.as_deref())
-                .await
+    let verdict = native
+        .handle_request(&bytes, authenticated.as_ref(), &parts.headers)
+        .await;
+    let verdict = match verdict {
+        Verdict::Answer(body) if locale::holds_friendly(&body) => {
+            let spoken = match &authenticated {
+                Some(auth) => native.locale_of(auth, &parts.headers).await,
+                None => locale::of_unauthenticated(&parts.headers),
+            };
+            match spoken {
+                Ok(spoken) => Verdict::Answer(locale::localise(body, spoken)),
+                Err(why) => {
+                    tracing::info!(%why, "a refusal is answered in English");
+                    Verdict::Answer(body)
+                }
+            }
         }
+        other => other,
     };
     let mut response = match verdict {
         Verdict::Forward => {
@@ -133,14 +141,75 @@ pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
     response
 }
 
+/// `/rest` with native identity on and no reference configured (WP-081): the credential first, then `rest.rs`.
+pub async fn rest(State(state): State<AppState>, req: Request) -> Response {
+    let native = state.native.clone();
+    let Some((native, identity)) = native.and_then(|n| n.identity().cloned().map(|i| (n, i)))
+    else {
+        return forward(State(state), req).await;
+    };
+    let cors = identity.cors_for(req.headers());
+    let method = req.method().as_str();
+    let path = req.uri().path();
+    let mut response = if matches!(path, "/rest" | "/rest/") {
+        crate::rest::root_not_found(method, path)
+    } else {
+        let ctx = RequestCtx {
+            method,
+            headers: req.headers(),
+            peer: None,
+            endpoint: Endpoint::Rest,
+        };
+        match identity.authenticate(&ctx).await {
+            Err(reply) => crate::rest::credential_refused(reply),
+            Ok(None) => crate::rest::no_credential(),
+            Ok(Some(caller)) => {
+                let request = crate::rest::RestRequest {
+                    method,
+                    path,
+                    query: req.uri().query(),
+                };
+                crate::rest::answer(&native, &caller, &request).await
+            }
+        }
+    };
+    crate::identity::reply::apply_cors(response.headers_mut(), &cors);
+    response
+}
+
 /// What the gate of native identity decided, with a reply already turned into the HTTP response.
 enum Gated {
     Respond(Response),
     Pass(Authenticated),
 }
 
+/// A reply of the gate in the language of who sent the request. A sign-in can be refused while a session is live: the reference then speaks
+/// the member's own language, as in every answer to a session.
+async fn in_callers_language(
+    native: &Native,
+    identity: &Identity,
+    ctx: &RequestCtx<'_>,
+    reply: Reply,
+) -> Reply {
+    if !reply.has_friendly() {
+        return reply;
+    }
+    let spoken = match identity.authenticate(ctx).await {
+        Ok(Some(auth)) => native.locale_of(&auth, ctx.headers).await,
+        Ok(None) | Err(_) => Ok(locale::of_header(ctx.headers)),
+    };
+    match spoken {
+        Ok(spoken) => reply.in_locale(spoken),
+        Err(why) => {
+            tracing::info!(%why, "a refusal is answered in English");
+            reply
+        }
+    }
+}
+
 /// Runs the gate of native identity on a POST.
 async fn gate(
+    native: &Native,
     identity: &Identity,
     parts: &axum::http::request::Parts,
     peer: Option<SocketAddr>,
@@ -156,6 +225,7 @@ async fn gate(
     match identity.gate(&ctx, body).await {
         Gate::Reply(reply) => {
             let cors = identity.cors_for(&parts.headers);
+            let reply = in_callers_language(native, identity, &ctx, reply).await;
             Gated::Respond(reply.into_response(&cors))
         }
         Gate::Pass(auth) => Gated::Pass(auth),
@@ -208,7 +278,7 @@ pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
         }
         return forward(State(state), req).await;
     }
-    if let Some(identity) = &identity {
+    if let (Some(native), Some(identity)) = (state.native.clone(), &identity) {
         // native identity: an identity operation is answered here, anything else needs a caller
         let peer = req
             .extensions()
@@ -235,12 +305,14 @@ pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
             };
             match identity.gate(&ctx, &[]).await {
                 Gate::Reply(reply) => {
-                    return reply.into_response(&identity.cors_for(&parts.headers));
+                    return in_callers_language(&native, identity, &ctx, reply)
+                        .await
+                        .into_response(&identity.cors_for(&parts.headers));
                 }
                 Gate::Pass(auth) => caller = auth,
             }
         } else {
-            match gate(identity, &parts, peer, &bytes, Endpoint::Metadata).await {
+            match gate(&native, identity, &parts, peer, &bytes, Endpoint::Metadata).await {
                 Gated::Respond(response) => return response,
                 Gated::Pass(auth) => caller = auth,
             }
@@ -285,18 +357,17 @@ async fn metadata_authenticated(
         Ok(bytes) => bytes,
         Err(_) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
     };
-    let locale = parts
-        .headers
-        .get("x-locale")
-        .and_then(|v| v.to_str().ok())
-        .map(str::to_owned);
+    let spoken = match (state.native.as_ref(), caller.as_ref()) {
+        (Some(native), Some(auth)) => native.locale_of(auth, &parts.headers).await,
+        _ => locale::of_unauthenticated(&parts.headers),
+    };
     // the caller's start-up (WP-066): decided before the stored state's reader, and never forwarded
     if let (Some(startup), Some(native), Some(caller)) = (
         state.extras.startup.as_ref(),
         state.native.as_ref(),
         caller.as_ref(),
     ) {
-        let handled = startup.handle(native, caller, &bytes).await;
+        let handled = startup.handle(native, caller, &spoken, &bytes).await;
         let mut response = match handled {
             Handled::NotMine => None,
             Handled::Reply { body, native } => Some(json_response(&body, native)),
@@ -314,17 +385,15 @@ async fn metadata_authenticated(
             return response;
         }
     }
-    // who asks, for a view write: made only when there is one (native identity and native writes on)
+    // who asks: for the writes of the state, and for the reads of the navigation menu
     let native_caller = match (state.native.as_ref(), caller.as_ref()) {
-        (Some(native), Some(auth)) if native.writes_enabled() => {
-            Some(NativeCaller { native, auth })
-        }
+        (Some(native), Some(auth)) => Some(NativeCaller { native, auth }),
         _ => None,
     };
     let mut response = match serving
         .route(
             &bytes,
-            locale.as_deref(),
+            &spoken,
             native_caller
                 .as_ref()
                 .map(|c| c as &dyn crate::state::Callers),
@@ -355,7 +424,7 @@ async fn metadata_authenticated(
     response
 }
 
-/// The caller of a `/metadata` request, for a view write (WP-064): the permissions are computed from the stored state, per
+/// The caller of a `/metadata` request (WP-064): the permissions are computed from the stored state, per
 /// request, as for the records.
 struct NativeCaller<'a> {
     native: &'a crate::native::Native,
@@ -366,6 +435,42 @@ struct NativeCaller<'a> {
 impl crate::state::Callers for NativeCaller<'_> {
     async fn view_caller(&self) -> Result<crate::state::ViewCaller, String> {
         self.native.view_caller(self.auth).await
+    }
+
+    fn writes(&self) -> bool {
+        self.native.writes_enabled()
+    }
+
+    async fn viewer(&self) -> Result<Viewer, String> {
+        Ok(match self.auth {
+            Authenticated::ApiKey { .. } => Viewer::Key,
+            Authenticated::Session { session, .. } => {
+                Viewer::User(session.membership_id.as_str().to_owned())
+            }
+        })
+    }
+
+    async fn records(
+        &self,
+        body: &serde_json::Value,
+        as_caller: bool,
+    ) -> Result<serde_json::Value, String> {
+        let bytes = body.to_string().into_bytes();
+        let verdict = if as_caller {
+            self.native.handle_authenticated(&bytes, self.auth).await
+        } else {
+            self.native.handle(&bytes).await
+        };
+        match verdict {
+            Verdict::Answer(body) => Ok(body),
+            Verdict::Refused(body) => Err(body["errors"][0]["message"]
+                .as_str()
+                .unwrap_or("a read of records was refused")
+                .to_owned()),
+            Verdict::Forward => Err(
+                "the records that navigation menu items point at are not served natively".into(),
+            ),
+        }
     }
 }
 
@@ -384,11 +489,20 @@ fn json_response(body: &serde_json::Value, native: bool) -> Response {
     response
 }
 
-/// The refusal of a request that would be forwarded when no reference server is configured.
-fn no_upstream(method: &axum::http::Method, path: &str) -> Response {
-    let why = "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set)";
-    let body = crate::native::refusal(why).to_string();
-    let graphql = path == "/graphql" || path == "/metadata";
+/// The refusal of a request that would be forwarded when no reference server is configured. Of a GraphQL request it also says what
+/// is decided about its root fields (`surface`).
+async fn no_upstream(method: &axum::http::Method, path: &str, body: Body) -> Response {
+    let general = "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set)";
+    let graphql = crate::surface::ENDPOINTS.contains(&path);
+    let mut why = general.to_owned();
+    if graphql {
+        // a body that was announced and does not come delays the refusal no longer than this
+        let read = axum::body::to_bytes(body, MAX_GRAPHQL_BODY);
+        if let Ok(Ok(bytes)) = tokio::time::timeout(EXPLAIN_WAIT, read).await {
+            why.push_str(&crate::surface::Decisions::embedded().explain_body(path, &bytes));
+        }
+    }
+    let body = crate::native::refusal(&why).to_string();
     tracing::info!(%method, path = %path.chars().take(120).collect::<String>(), "refused: {why}");
     let mut response = Response::new(Body::from(body));
     *response.status_mut() = if graphql {
@@ -412,7 +526,7 @@ pub async fn forward(State(state): State<AppState>, req: Request) -> Response {
 
     // No reference is configured: nothing is forwarded, and the refusal says so by name.
     if state.extras.no_upstream {
-        return no_upstream(&method, &path);
+        return no_upstream(&method, &path, body).await;
     }
 
     // Native identity: the two GraphQL endpoints have one door each (`graphql`, `metadata`). Another spelling

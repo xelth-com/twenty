@@ -25,6 +25,9 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+mod side_effects;
+
+use crate::effects::EffectRules;
 use crate::phone::ProductionPhones;
 use crm_core::args::{to_json, variables_of};
 use crm_core::classify::{Document, RecordOperation, RecordRequest};
@@ -89,11 +92,11 @@ pub struct Caller {
 }
 
 impl Caller {
-    /// An API key: `{ source: API, name: <the key's name>, workspaceMemberId: null, context: {} }`.
-    pub fn api_key(name: &str) -> Caller {
-        Caller {
-            actor: actor_map("API", name, Value::Null),
-        }
+    /// An API key: `{ source: API, name: <the key's name>, workspaceMemberId: null, context: { apiKeyId } }`.
+    pub fn api_key(id: &str, name: &str) -> Caller {
+        let mut actor = actor_map("API", name, Value::Null);
+        actor.insert("context".into(), json!({ "apiKeyId": id }));
+        Caller { actor }
     }
 
     /// A workspace member: `{ source: MANUAL, name: "<first> <last>", workspaceMemberId, context: {} }`.
@@ -127,9 +130,19 @@ pub struct WriteSetup {
     unique_fields: HashMap<Uuid, Vec<String>>,
     phones: ProductionPhones,
     phone_tables: PhoneCountryTables,
+    /// What a write leaves behind. `None`: every write is refused by name.
+    effects: Option<EffectRules>,
 }
 
 impl WriteSetup {
+    pub fn effects(&self) -> Option<&EffectRules> {
+        self.effects.as_ref()
+    }
+
+    pub fn set_effects(&mut self, rules: EffectRules) {
+        self.effects = Some(rules);
+    }
+
     /// From the definitions document (`definitions.json`, the API's nodes) and a phone-number library.
     pub fn from_definitions(
         definitions: &Value,
@@ -205,6 +218,7 @@ impl WriteSetup {
             unique_fields,
             phones,
             phone_tables,
+            effects: None,
         })
     }
 }
@@ -237,6 +251,27 @@ impl From<Unsupported> for Fail {
     fn from(error: Unsupported) -> Self {
         Fail::Unsupported(error.0)
     }
+}
+
+/// The arguments of a mutation the engine performs; `None` for a method it does not perform.
+fn arguments_of(method: ResolverMethod) -> Option<&'static [&'static str]> {
+    match method {
+        ResolverMethod::CreateOne | ResolverMethod::CreateMany => Some(&["data", "upsert"]),
+        ResolverMethod::UpdateOne => Some(&["id", "data"]),
+        ResolverMethod::UpdateMany => Some(&["filter", "data"]),
+        ResolverMethod::DeleteOne | ResolverMethod::RestoreOne | ResolverMethod::DestroyOne => {
+            Some(&["id"])
+        }
+        ResolverMethod::DeleteMany | ResolverMethod::RestoreMany | ResolverMethod::DestroyMany => {
+            Some(&["filter"])
+        }
+        _ => None,
+    }
+}
+
+/// Whether the engine performs a mutation of this method.
+pub fn performs(method: ResolverMethod) -> bool {
+    arguments_of(method).is_some()
 }
 
 fn unsupported<T>(message: impl Into<String>) -> Result<T, Fail> {
@@ -390,10 +425,14 @@ fn duplicate_id(object: &ObjectMetadata) -> Fail {
 
 /// `now` as a stored date-time: `YYYY-MM-DDTHH:MM:SS.ffffffZ`.
 pub fn instant_now() -> String {
+    instant_of_micros(micros_now())
+}
+
+fn micros_now() -> i64 {
     let since = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default();
-    instant_of_micros(since.as_micros() as i64)
+    since.as_micros() as i64
 }
 
 /// A stored date-time from microseconds since the epoch.
@@ -491,6 +530,7 @@ struct Ctx<'a> {
     setup: &'a WriteSetup,
     caller: &'a Caller,
     instant: String,
+    micros: i64,
     /// The access of the write, as it was asked of the permission rule (empty without a gate).
     accesses: Mutex<Vec<Access>>,
 }
@@ -588,10 +628,12 @@ impl Executor<'_> {
                 "a root field that is not a field".into(),
             ));
         };
+        let micros = micros_now();
         let ctx = Ctx {
             setup,
             caller,
-            instant: instant_now(),
+            instant: instant_of_micros(micros),
+            micros,
             accesses: Mutex::new(Vec::new()),
         };
         let mut data = Map::new();
@@ -722,22 +764,11 @@ impl Executor<'_> {
                 )));
             }
         }
-        let allowed: &[&str] = match operation.method {
-            ResolverMethod::CreateOne | ResolverMethod::CreateMany => &["data", "upsert"],
-            ResolverMethod::UpdateOne => &["id", "data"],
-            ResolverMethod::UpdateMany => &["filter", "data"],
-            ResolverMethod::DeleteOne | ResolverMethod::RestoreOne | ResolverMethod::DestroyOne => {
-                &["id"]
-            }
-            ResolverMethod::DeleteMany
-            | ResolverMethod::RestoreMany
-            | ResolverMethod::DestroyMany => &["filter"],
-            other => {
-                return unsupported(format!(
-                    "the {other:?} operation on `{}`",
-                    object.name_singular
-                ))
-            }
+        let Some(allowed) = arguments_of(operation.method) else {
+            return unsupported(format!(
+                "the {:?} operation on `{}`",
+                operation.method, object.name_singular
+            ));
         };
         for name in arguments.0.keys() {
             if !allowed.contains(&name.as_str()) {
@@ -833,9 +864,10 @@ impl Executor<'_> {
         &self,
         _object: &ObjectMetadata,
         plan: &NodePlan,
-        rows: Vec<Data>,
+        mut rows: Vec<Data>,
         list: bool,
     ) -> Result<Value, Fail> {
+        self.show_timeline(plan, &mut rows).await?;
         let mut related = Related::new();
         let refs: Vec<&Data> = rows.iter().collect();
         self.load_around(plan, &refs, &mut related).await?;
@@ -848,6 +880,34 @@ impl Executor<'_> {
         } else {
             Ok(shaped.into_iter().next().unwrap_or(Value::Null))
         }
+    }
+
+    /// Refuses a write whose answer could not be given, before anything is written: the answer is made from the records as they
+    /// will be. Where the written object is selected again below the record, the store still holds its old state, so a field
+    /// that some records hold the placeholder in is refused there whatever this pass sees.
+    async fn answerable(
+        &self,
+        object: &ObjectMetadata,
+        plan: &NodePlan,
+        rows: &[Data],
+    ) -> Result<(), Fail> {
+        if plan.reaches_below(object.id) {
+            self.guard_values(plan)?;
+        }
+        self.answer(object, plan, rows.to_vec(), true).await?;
+        Ok(())
+    }
+
+    fn guard_values(&self, plan: &NodePlan) -> Result<(), Fail> {
+        let Some(object) = self.workspace.object_by_id(plan.object_id) else {
+            return unsupported("an object that is not in the workspace's definitions");
+        };
+        for key in plan.stored_keys() {
+            self.guard_key(object, key)?;
+        }
+        plan.below()
+            .into_iter()
+            .try_for_each(|node| self.guard_values(node))
     }
 
     // ---- create -------------------------------------------------------------------------------------------------------------------
@@ -932,6 +992,7 @@ impl Executor<'_> {
             }
             (prepared, _) => prepared?,
         };
+        self.answerable(object, plan, &docs).await?;
         let changes: Vec<Change> = docs
             .iter()
             .map(|doc| Change::Create {
@@ -939,17 +1000,24 @@ impl Executor<'_> {
                 data: doc.clone(),
             })
             .collect();
-        match self.apply(ctx, changes).await {
-            Ok(_) => Ok(docs),
-            Err(Fail::Store(StoreError::Conflict(conflicts)))
-                if conflicts
-                    .iter()
-                    .any(|c| c.reason == ConflictReason::AlreadyExists) =>
-            {
-                Err(duplicate_id(object))
+        self.check_indexes(ctx, object, &changes).await?;
+        let before = vec![None; changes.len()];
+        for attempt in 1.. {
+            match self.apply(ctx, object, changes.clone(), &before).await {
+                Ok(_) => break,
+                Err(Fail::Store(StoreError::Conflict(conflicts)))
+                    if conflicts
+                        .iter()
+                        .any(|c| c.reason == ConflictReason::AlreadyExists) =>
+                {
+                    return Err(duplicate_id(object))
+                }
+                Err(Fail::Store(StoreError::Conflict(_))) if attempt < MAX_ATTEMPTS => {}
+                Err(Fail::Store(StoreError::Conflict(_))) => return Err(changed_meanwhile()),
+                Err(other) => return Err(other),
             }
-            Err(other) => Err(other),
         }
+        Ok(docs)
     }
 
     /// The documents a create will store, with everything about them that needs the store checked. Writes nothing. The reference answers
@@ -1199,7 +1267,13 @@ impl Executor<'_> {
                     }
                 }
             }
-            match self.apply(ctx, changes).await {
+            self.answerable(object, plan, &after).await?;
+            if matches!(kind, Kind::Update | Kind::Restore) {
+                self.check_indexes(ctx, object, &changes).await?;
+            }
+            let before: Vec<Option<Data>> =
+                rows.iter().map(|row| Some(row.before.clone())).collect();
+            match self.apply(ctx, object, changes, &before).await {
                 Ok(_) => return Ok(after),
                 Err(Fail::Store(StoreError::Conflict(conflicts)))
                     if attempt + 1 < MAX_ATTEMPTS
@@ -1209,24 +1283,22 @@ impl Executor<'_> {
                                 ConflictReason::RevisionMismatch { .. } | ConflictReason::Missing
                             )
                         }) => {}
-                Err(Fail::Store(StoreError::Conflict(_))) => return Err(Fail::Answer(gql_error(
-                    "The records were changed by someone else while this request ran; try again.",
-                    "eck_conflict",
-                    None,
-                    Some("The records were changed at the same time. Please try again."),
-                ))),
+                Err(Fail::Store(StoreError::Conflict(_))) => return Err(changed_meanwhile()),
                 Err(other) => return Err(other),
             }
         }
-        Err(Fail::Answer(gql_error(
-            "The records were changed by someone else while this request ran; try again.",
-            "eck_conflict",
-            None,
-            Some("The records were changed at the same time. Please try again."),
-        )))
+        Err(changed_meanwhile())
     }
 
-    async fn apply(&self, ctx: &Ctx<'_>, changes: Vec<Change>) -> Result<Applied, Fail> {
+    /// Applies the changes of the written records with everything the write leaves behind, in one transaction. `before` is what each
+    /// record was.
+    async fn apply(
+        &self,
+        ctx: &Ctx<'_>,
+        object: &ObjectMetadata,
+        changes: Vec<Change>,
+        before: &[Option<Data>],
+    ) -> Result<Applied, Fail> {
         if changes.is_empty() {
             return Ok(Applied {
                 revisions: Vec::new(),
@@ -1234,10 +1306,15 @@ impl Executor<'_> {
                 last_seq: 0,
             });
         }
+        let settled = self.settle(ctx, object, changes, before).await?;
+        let mut actor = actor_parts(&ctx.caller.actor);
+        if let Some(from) = settled.by_foreign_key {
+            actor.insert("byForeignKeyFrom".into(), from.into());
+        }
         let batch = WriteBatch {
             at: ctx.instant.clone(),
-            actor: Value::Object(actor_parts(&ctx.caller.actor)),
-            changes,
+            actor: Value::Object(actor),
+            changes: settled.changes,
         };
         Ok(self.store.apply(batch).await?)
     }
@@ -1291,34 +1368,7 @@ impl Executor<'_> {
                 object.name_singular
             ));
         }
-        let mut out = Vec::with_capacity(rows.len());
-        for row in rows {
-            let before = data_of(row).map_err(Fail::from)?;
-            let Some(uuid) = row
-                .get("id")
-                .and_then(Value::as_str)
-                .and_then(|s| s.parse::<Uuid>().ok())
-            else {
-                return Err(Fail::Store(StoreError::Unavailable(
-                    "a row without a record id".into(),
-                )));
-            };
-            let Some(rev) = row.get("rev").and_then(Value::as_u64) else {
-                return Err(Fail::Store(StoreError::Unavailable(
-                    "a row without a revision".into(),
-                )));
-            };
-            out.push(Row {
-                key: RecordKey {
-                    workspace: self.workspace.workspace_id(),
-                    object: object.id,
-                    id: uuid,
-                },
-                rev,
-                before,
-            });
-        }
-        Ok(out)
+        rows_from(self, object.id, rows)
     }
 
     async fn read_by_ids(
@@ -1962,6 +2012,47 @@ fn contains_nul(value: &Value) -> bool {
         Value::Object(map) => map.iter().any(|(k, v)| k.contains('\0') || contains_nul(v)),
         _ => false,
     }
+}
+
+/// The rows of a `SELECT record::id(id) AS id, rev, data` of `object`.
+fn rows_from(executor: &Executor<'_>, object: Uuid, rows: &[Value]) -> Result<Vec<Row>, Fail> {
+    let mut out = Vec::with_capacity(rows.len());
+    for row in rows {
+        let before = data_of(row).map_err(Fail::from)?;
+        let Some(uuid) = row
+            .get("id")
+            .and_then(Value::as_str)
+            .and_then(|s| s.parse::<Uuid>().ok())
+        else {
+            return Err(Fail::Store(StoreError::Unavailable(
+                "a row without a record id".into(),
+            )));
+        };
+        let Some(rev) = row.get("rev").and_then(Value::as_u64) else {
+            return Err(Fail::Store(StoreError::Unavailable(
+                "a row without a revision".into(),
+            )));
+        };
+        out.push(Row {
+            key: RecordKey {
+                workspace: executor.workspace.workspace_id(),
+                object,
+                id: uuid,
+            },
+            rev,
+            before,
+        });
+    }
+    Ok(out)
+}
+
+fn changed_meanwhile() -> Fail {
+    Fail::Answer(gql_error(
+        "The records were changed by someone else while this request ran; try again.",
+        "eck_conflict",
+        None,
+        Some("The records were changed at the same time. Please try again."),
+    ))
 }
 
 fn record_key(executor: &Executor<'_>, object: &ObjectMetadata, doc: &Data) -> RecordKey {

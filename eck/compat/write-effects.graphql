@@ -1,0 +1,57 @@
+{
+  objects(paging: { first: 1000 }) {
+    edges {
+      node {
+        id
+        universalIdentifier
+        nameSingular
+        isSystem
+        isAuditLogged
+        labelIdentifierFieldMetadataId
+        fieldsList {
+          id
+          universalIdentifier
+          name
+          type
+          isAuditLogged
+          formula
+          morphId
+        }
+        indexMetadataList {
+          name
+          isUnique
+          indexWhereClause
+          indexFieldMetadataList {
+            fieldMetadataId
+            order
+            subFieldName
+          }
+        }
+      }
+    }
+  }
+  timelineActivityTypes {
+    id
+    universalIdentifier
+    name
+    label
+    icon
+    isActive
+    frontComponentUniversalIdentifier
+    replacesTimelineActivityTypeUniversalIdentifier
+    emit {
+      on
+      objectUniversalIdentifier
+      through {
+        relationFieldUniversalIdentifier
+        triggerFieldUniversalIdentifiers
+        happensAtFieldUniversalIdentifier
+      }
+    }
+  }
+  navigationMenuItems {
+    id
+    targetRecordId
+    viewId
+  }
+}

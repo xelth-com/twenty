@@ -33,7 +33,9 @@ export const CALLERS = {
 
 const HIT_FILE = process.env.ECK_TWIN_HIT_FILE ?? path.join(os.tmpdir(), 'eck-twin-ref-hits.log');
 let perMinute = 45;
-export const setPerMinute = (n) => { perMinute = Math.min(55, Math.max(1, n)); };
+// a stack whose own limit was raised takes more: `ECK_PERM_MAX_PER_MINUTE`, and no second between two requests above the stock limit
+const MAX_PER_MINUTE = Number(process.env.ECK_PERM_MAX_PER_MINUTE ?? 55);
+export const setPerMinute = (n) => { perMinute = Math.min(MAX_PER_MINUTE, Math.max(1, n)); };
 let lastHit = 0;
 export const stats = { requests: 0, failedSignIns: 0, retries: 0 };
 export const FAILED_SIGN_IN_MAX = 10;
@@ -44,13 +46,13 @@ const pace = async () => {
     const now = Date.now();
     let hits = [];
     try { hits = fs.readFileSync(HIT_FILE, 'utf8').split('\n').filter(Boolean).map(Number).filter((t) => now - t < 60000); } catch { /* none yet */ }
-    const gap = lastHit + 1000 - now;
+    const gap = lastHit + (perMinute > 55 ? 60000 / perMinute : 1000) - now;
     if (hits.length < perMinute && gap <= 0) {
       try { fs.writeFileSync(HIT_FILE, [...hits, now].join('\n') + '\n'); } catch { /* another process holds it: counted next time */ }
       lastHit = now;
       return;
     }
-    await sleep(Math.max(200, gap > 0 ? gap : hits[0] + 60000 - now + 100));
+    await sleep(perMinute > 55 && gap > 0 ? gap : Math.max(200, gap > 0 ? gap : hits[0] + 60000 - now + 100));
   }
 };
 

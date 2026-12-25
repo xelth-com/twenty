@@ -1,0 +1,35 @@
+{
+  "case": "C.record.restore",
+  "caller": "admin (Admin)",
+  "title": "the person is restored",
+  "run": "7i67p",
+  "before": {
+    "rows": [],
+    "gone": []
+  },
+  "change": {
+    "rows": [],
+    "gone": []
+  },
+  "firstSeenAfterMs": null,
+  "hashes": [],
+  "identifiers": {},
+  "frames": {},
+  "request": {
+    "query": "mutation M($id: UUID!) { restorePerson(id: $id) { id } }",
+    "variables": {
+      "id": "2dd03a1d-0d6e-47a5-8d79-b6ceb34bb358"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "restorePerson": {
+          "id": "2dd03a1d-0d6e-47a5-8d79-b6ceb34bb358"
+        }
+      }
+    }
+  }
+}

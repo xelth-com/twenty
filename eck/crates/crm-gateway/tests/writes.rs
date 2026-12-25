@@ -48,6 +48,22 @@ fn definitions() -> Value {
     })
 }
 
+/// The part of the workspace state the rule of what a write leaves behind is made from, with no timeline activity types.
+fn effect_state(definitions: &Value) -> Value {
+    let node = |object: &Value| {
+        json!({"node": {"id": object["id"], "universalIdentifier": object["universalIdentifier"], "nameSingular": object["nameSingular"],
+                        "isSystem": object["isSystem"], "isAuditLogged": true, "labelIdentifierFieldMetadataId": null,
+                        "fieldsList": [], "indexMetadataList": []}})
+    };
+    let edges: Vec<Value> = definitions["objects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(node)
+        .collect();
+    json!({"objects": {"edges": edges}, "timelineActivityTypes": [], "navigationMenuItems": []})
+}
+
 fn run<F>(future: F)
 where
     F: std::future::Future<Output = ()> + Send + 'static,
@@ -161,6 +177,7 @@ async fn rig_scoped(writes: bool, unserved: Unserved, viewer_scoped: bool) -> Ri
             .enable_writes(&config, &format!("http://{upstream_addr}"))
             .await
             .unwrap();
+        native.set_effects(&effect_state(&definitions())).unwrap();
     }
     let gateway_config = Config {
         listen: "127.0.0.1:0".parse().unwrap(),

@@ -21,6 +21,7 @@ use crm_gateway::state::{
 };
 use crm_gateway::stream::{frame_text, Caps, Streams};
 use crm_state::config::Config as StateConfig;
+use crm_state::locale::{LocaleTexts, SeenTexts};
 use crm_state::norm::State;
 use crm_state::viewstate::Held;
 use crm_store::{
@@ -219,19 +220,26 @@ struct Rig {
 }
 
 async fn rig() -> Rig {
+    rig_of(state(), vec![]).await
+}
+
+async fn rig_of(state: State, locales: Vec<(String, String)>) -> Rig {
     let inner = Arc::new(
         StandaloneStore::in_memory(Options::default())
             .await
             .unwrap(),
     );
     inner
-        .replace_state(StateImport::from_stored(
-            state().to_stored(),
-            reference(),
-            "http://127.0.0.1:3411".into(),
-            "2026-11-20T10:00:00.000000Z".into(),
-            vec![],
-        ))
+        .replace_state(
+            StateImport::from_stored(
+                state.to_stored(),
+                reference(),
+                "http://127.0.0.1:3411".into(),
+                "2026-11-20T10:00:00.000000Z".into(),
+                vec![],
+            )
+            .with_locales(locales),
+        )
         .await
         .unwrap();
     let store = Arc::new(Counting {
@@ -273,8 +281,16 @@ fn rename(name: &str) -> Vec<u8> {
 }
 
 async fn names(rig: &Rig) -> Value {
+    names_in(rig, "en").await
+}
+
+async fn names_in(rig: &Rig, locale: &str) -> Value {
     let body = json!({"query": "query GetViews { getViews { id name } }"}).to_string();
-    match rig.serving.handle(body.as_bytes(), None, None).await {
+    match rig
+        .serving
+        .handle(body.as_bytes(), Some(locale), None)
+        .await
+    {
         StateVerdict::Answer(v) => v["data"]["getViews"].clone(),
         other => panic!("{other:?}"),
     }
@@ -317,7 +333,15 @@ fn open_stream(
     rig: &Rig,
     id: &str,
 ) -> impl futures_util::Stream<Item = Result<bytes::Bytes, axum::Error>> + Unpin {
-    let guard = rig.streams.open_in(id, "alice", WS, false).unwrap();
+    open_stream_in(rig, id, "en")
+}
+
+fn open_stream_in(
+    rig: &Rig,
+    id: &str,
+    locale: &str,
+) -> impl futures_util::Stream<Item = Result<bytes::Bytes, axum::Error>> + Unpin {
+    let guard = rig.streams.open_in(id, "alice", WS, false, locale).unwrap();
     let alive: crm_gateway::stream::Alive = Arc::new(|| Box::pin(async { true }));
     let response = crm_gateway::stream::response_with(
         guard,
@@ -405,6 +429,140 @@ fn a_view_write_is_committed_answered_announced_and_read_back() {
             names,
             BTreeSet::from(["control:control".to_string(), format!("view_row:view/{V1}")])
         );
+    });
+}
+
+/// `contract/v2.74.0/locales/writes.json`: a name the catalog knows is translated in every answer, the labels of the view's object are filled
+/// in, and the frames of a member's stream carry the name translated and not filled in, its `diff` as written.
+#[test]
+fn a_name_is_answered_in_the_language_of_who_asks() {
+    run(async {
+        let mut state = state();
+        let object = state
+            .entities
+            .iter_mut()
+            .find(|(k, _)| k.type_name == "Object")
+            .unwrap()
+            .1;
+        object.insert("labelPlural".into(), json!("companies"));
+        object.insert("labelSingular".into(), json!("Company"));
+        let seen = |plural: &str, singular: &str| -> SeenTexts {
+            [(
+                ("Object".to_string(), OBJ.to_string()),
+                [("labelPlural", plural), ("labelSingular", singular)]
+                    .map(|(f, t)| (f.to_string(), Some(t.to_string())))
+                    .into(),
+            )]
+            .into()
+        };
+        let german = LocaleTexts::from_passes(
+            "de-DE",
+            &seen("companies", "Company"),
+            &seen("unternehmen", "Unternehmen"),
+        );
+        let rig = rig_of(state, vec![("de-DE".into(), german.to_text())]).await;
+        let mut english = open_stream_in(&rig, "s-en", "en");
+        let mut speaking = open_stream_in(&rig, "s-de", "de-DE");
+        // the gateway refuses a stream at its opening on this answer; one that was open before an import dropped its language is closed
+        assert!(rig.serving.speaks("en").await.is_ok());
+        assert!(rig.serving.speaks("de-DE").await.is_ok());
+        assert!(rig
+            .serving
+            .speaks("fr-FR")
+            .await
+            .unwrap_err()
+            .contains("fr-FR"));
+        let mut unheld = open_stream_in(&rig, "s-fr", "fr-FR");
+        for s in [&mut english, &mut speaking] {
+            chunk(s).await.unwrap();
+            chunk(s).await.unwrap();
+        }
+        chunk(&mut unheld).await.unwrap();
+        chunk(&mut unheld).await.unwrap();
+        let who = caller(&["VIEWS"]);
+        for (typed, in_english, in_german, in_frames) in [
+            ("Open", "Open", "Öffnen", "Öffnen"),
+            ("open", "open", "open", "open"),
+            (
+                "All {objectLabelPlural}",
+                "All Companies",
+                "Alle Unternehmen",
+                "Alle {objectLabelPlural}",
+            ),
+            (
+                "{objectLabelSingular} list",
+                "Company list",
+                "Unternehmen list",
+                "{objectLabelSingular} list",
+            ),
+            (
+                "All Companies",
+                "All Companies",
+                "All Companies",
+                "All Companies",
+            ),
+        ] {
+            let (_, body) = reply(
+                rig.serving
+                    .handle(&rename(typed), Some("de-DE"), Some(&who))
+                    .await,
+            );
+            assert_eq!(body["data"]["updateView"]["name"], in_german, "{typed}");
+            assert_eq!(names(&rig).await[0]["name"], in_english, "{typed}");
+            assert_eq!(names_in(&rig, "de-DE").await[0]["name"], in_german);
+            for (s, name) in [(&mut english, typed), (&mut speaking, in_frames)] {
+                let frame = chunk(s).await.unwrap();
+                let data = frame.strip_prefix("event: next\ndata: ").unwrap().trim();
+                let v: Value = serde_json::from_str(data).unwrap();
+                let p = &v["data"]["onEventSubscription"]["metadataEvents"][0]["properties"];
+                assert_eq!(p["after"]["name"], name, "{typed}");
+                assert_eq!(p["diff"]["name"]["after"], typed);
+            }
+        }
+        assert!(
+            chunk(&mut unheld).await.is_none(),
+            "a stream in a language the store does not hold is closed"
+        );
+        // the store keeps which views were named, so another process answers the same
+        let again = StateServing::open(rig.store.clone(), Unserved::Refuse)
+            .await
+            .unwrap();
+        let body = rename("Open");
+        let _ = reply(rig.serving.handle(&body, Some("de-DE"), Some(&who)).await);
+        let again = Rig {
+            serving: Arc::new(again),
+            store: rig.store.clone(),
+            streams: rig.streams.clone(),
+        };
+        assert_eq!(names_in(&again, "de-DE").await[0]["name"], "Öffnen");
+
+        // a refusal says the same in the caller's language; a language the store does not hold writes nothing
+        let (_, body) = reply(
+            rig.serving
+                .handle(&rename(""), Some("de-DE"), Some(&who))
+                .await,
+        );
+        assert_eq!(body["errors"][0]["message"], "name should not be empty");
+        assert_eq!(
+            body["errors"][0]["extensions"]["userFriendlyMessage"],
+            "Ein Fehler ist aufgetreten."
+        );
+        let writes = counted(&rig);
+        match rig
+            .serving
+            .handle(&rename("Done"), Some("fr-FR"), Some(&who))
+            .await
+        {
+            StateVerdict::Refused(v) => assert!(
+                v["errors"][0]["message"]
+                    .as_str()
+                    .unwrap()
+                    .contains("fr-FR"),
+                "{v}"
+            ),
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(counted(&rig), writes);
     });
 }
 

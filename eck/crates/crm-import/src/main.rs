@@ -7,6 +7,10 @@ use std::time::Duration;
 use anyhow::{bail, Context, Result};
 
 use crm_import::api::{HttpApi, RetryPolicy, Secret};
+use crm_import::check::{
+    check_definitions, check_exit_code, check_report, compare_definitions, read_definitions,
+};
+use crm_import::fill::{fill_definitions, fill_exit_code, fill_report};
 use crm_import::hidden::{refuse_hidden_rows, refuse_hidden_rows_of_the_mark};
 use crm_import::identity::{
     identity_import_exit_code, identity_report, identity_verify_exit_code, identity_verify_report,
@@ -166,12 +170,36 @@ async fn record_seed(config: &Config) -> Result<i32> {
     Ok(0)
 }
 
+/// `--fill-definitions`: the state of a store that exists, from the `definitions.json` beside it. Calls no API.
+async fn fill(config: &Config) -> Result<i32> {
+    let file = read_definitions(&config.to)?;
+    let store = StandaloneStore::open_existing(
+        &config.to,
+        Options {
+            query_timeout: Duration::from_secs(120),
+        },
+    )
+    .await
+    .with_context(|| format!("opening the store at {}", config.to.display()))?;
+    let filled = fill_definitions(&store, &file, &now()).await?;
+    print!("{}", fill_report(&filled));
+    Ok(fill_exit_code(&filled))
+}
+
 async fn run(config: Config) -> Result<i32> {
     if config.mark_only {
         return mark_only(&config).await;
     }
     if config.record_seed {
         return record_seed(&config).await;
+    }
+    if config.check_definitions {
+        let check = check_definitions(&config.to).await?;
+        print!("{}", check_report(&check));
+        return Ok(check_exit_code(&check));
+    }
+    if config.fill_definitions {
+        return fill(&config).await;
     }
     let key_file = config.key_file.as_ref().context("--key-file is required")?;
     let key = Secret::from_file(key_file)
@@ -393,12 +421,26 @@ async fn run_state(config: &Config, api: &HttpApi, store: &StandaloneStore) -> R
         print!("{}", state_report(&fetch, None, Some(&verified)));
         Ok(state_verify_exit_code(&fetch, &verified))
     } else {
-        let done = import_state(api, store, &files, &config.from, &now(), true).await?;
+        let locales = config
+            .locales
+            .of(&files.config.locales, &files.config.locale)?;
+        let done = import_state(api, store, &files, &config.from, &now(), &locales, true).await?;
         print!("{}", state_report(&done.fetch, done.written.as_ref(), None));
         if done.written.is_some() {
             let digest = state_contract_digest(&config.eck, &release)?;
             note_seed(config, store, STEP_STATE, Some(digest)).await?;
         }
-        Ok(state_import_exit_code(&done))
+        let code = state_import_exit_code(&done);
+        if done.written.is_none() || !beside(&config.to).join("definitions.json").exists() {
+            return Ok(code);
+        }
+        // the records and the state are two imports: the reference may have moved between them
+        let built = done.fetch.state.definitions_document()?;
+        let check = compare_definitions(&read_definitions(&config.to)?, &built)?;
+        print!(
+            "definitions.json against the state:\n{}",
+            check_report(&check)
+        );
+        Ok(code.max(check_exit_code(&check)))
     }
 }

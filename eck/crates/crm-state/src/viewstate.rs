@@ -24,9 +24,11 @@ use crate::StateError;
 
 /// The format of the stored state. Format 1 (no number was stored) kept the six view types as entities and
 /// `collectionHashes` inside the `minimalMetadata` root; it is not read any more. Format 2 held the view rows of v2.59.3 (`visibility`,
-/// `deletedAt`); format 3 held those of v2.65.1, on a branch that was never deployed; format 4 holds those of v2.74.0 (`crm_views::rows`). A store of
-/// another format is not read: it is imported again, or a store of format 2 is migrated (`crm-migrate`, WP-071 stage 2b).
-pub const STATE_FORMAT: u32 = 4;
+/// `deletedAt`); format 3 held those of v2.65.1, on a branch that was never deployed; format 4 holds those of v2.74.0 (`crm_views::rows`); format 5
+/// holds the navigation menu items as rows too, before they were entities ([`crate::navigation`]); format 6 adds the branch fields of the
+/// morph relations ([`crate::definitions::MORPH_TAIL`]). A store of another format is not read: it is imported again, one of format 4 or 5
+/// is filled (`crm-import --fill-definitions`), one of format 2 migrated (`crm-migrate`).
+pub const STATE_FORMAT: u32 = 6;
 
 /// The fields of a `MinimalView`, each the view row's own.
 const MINIMAL_VIEW: [&str; 10] = [
@@ -52,6 +54,17 @@ pub const KINDS: [Kind; 6] = [
     Kind::ViewGroup,
 ];
 
+/// Every kind of stored row: the six, and the navigation menu items, which belong to no view.
+pub const STORED_KINDS: [Kind; 7] = [
+    Kind::View,
+    Kind::ViewField,
+    Kind::ViewFilter,
+    Kind::ViewFilterGroup,
+    Kind::ViewSort,
+    Kind::ViewGroup,
+    Kind::NavigationMenuItem,
+];
+
 /// The GraphQL type of a kind of row.
 pub fn type_of(kind: Kind) -> &'static str {
     match kind {
@@ -62,12 +75,13 @@ pub fn type_of(kind: Kind) -> &'static str {
         Kind::ViewSort => "ViewSort",
         Kind::ViewGroup => "ViewGroup",
         Kind::ViewFieldGroup => "ViewFieldGroup",
+        Kind::NavigationMenuItem => "NavigationMenuItem",
     }
 }
 
-/// The kind of row a GraphQL type is, if it is one of the six.
+/// The kind of row a GraphQL type is, if it is stored as rows.
 pub fn kind_of(type_name: &str) -> Option<Kind> {
-    KINDS.into_iter().find(|k| type_of(*k) == type_name)
+    STORED_KINDS.into_iter().find(|k| type_of(*k) == type_name)
 }
 
 /// The nested list of a view that holds the rows of a kind.
@@ -80,6 +94,7 @@ pub fn list_of(kind: Kind) -> &'static str {
         Kind::ViewGroup => "viewGroups",
         Kind::ViewFieldGroup => "viewFieldGroups",
         Kind::View => "views",
+        Kind::NavigationMenuItem => "navigationMenuItems",
     }
 }
 
@@ -126,6 +141,7 @@ fn skeleton(kind: Kind) -> Value {
             json!({"id": "", "viewId": "", "fieldValue": "", "isVisible": false, "position": 0})
         }
         Kind::ViewFieldGroup => json!({}),
+        Kind::NavigationMenuItem => json!({"id": "", "type": "", "position": 0}),
     }
 }
 
@@ -147,7 +163,7 @@ pub struct Held {
     pub absent: BTreeSet<String>,
 }
 
-/// All the rows of the six kinds, and what is not in a row but is part of the views.
+/// All the rows, and what is not in a row but is part of the views.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ViewState {
     pub rows: BTreeMap<(Kind, String), Held>,
@@ -157,6 +173,8 @@ pub struct ViewState {
     pub custom_application_id: Option<String>,
     /// The next `ord`.
     pub next_ord: u64,
+    /// The views that a write gave a name since the import: what the imported texts of a locale say of their name no longer holds.
+    pub named: BTreeSet<String>,
 }
 
 impl ViewState {
@@ -196,7 +214,7 @@ impl ViewState {
 /// The `viewId` of a child row.
 pub fn view_id_of(row: &Row) -> Option<&str> {
     match row {
-        Row::View(_) => None,
+        Row::View(_) | Row::NavigationMenuItem(_) => None,
         Row::ViewField(r) => Some(&r.view_id),
         Row::ViewFilter(r) => Some(&r.view_id),
         Row::ViewFilterGroup(r) => Some(&r.view_id),
@@ -231,6 +249,9 @@ impl State {
     /// there is none. `View.isCustom`, `ViewField.isOverridden` and the nested lists are computed here, not stored.
     pub fn doc(&self, type_name: &str, id: &str) -> Option<Cow<'_, Map<String, Value>>> {
         if let Some(kind) = kind_of(type_name) {
+            if kind == Kind::NavigationMenuItem {
+                return self.navigation_doc(id).map(Cow::Owned);
+            }
             return self.row_doc(kind, id).map(Cow::Owned);
         }
         if type_name == "MinimalView" {
@@ -315,10 +336,42 @@ impl State {
         Some(m)
     }
 
+    /// The name of a view as it was written: the base value and, where the workspace's own application overrides it, that value.
+    fn view_name_written(&self, id: &str) -> Option<(&str, Option<&Value>)> {
+        let Row::View(v) = &self.views.get(Kind::View, id)?.row else {
+            return None;
+        };
+        let own = self.views.custom_application_id.as_ref();
+        let entry = own.and_then(|app| v.overrides.as_ref()?.get(app)?.get("name"));
+        Some((v.name.as_str(), entry))
+    }
+
+    /// The views of this state whose name is not the one `other` holds, as it was written there: those a client named, when `other` is
+    /// the import this state came from.
+    pub fn views_named_otherwise(&self, other: &State) -> BTreeSet<String> {
+        self.views
+            .of_kind(Kind::View)
+            .iter()
+            .map(|h| h.row.id())
+            .filter(|id| self.view_name_written(id) != other.view_name_written(id))
+            .map(str::to_owned)
+            .collect()
+    }
+
+    /// Whether the name a view shows is an override of the workspace, not its base value.
+    pub fn name_is_override(&self, id: &str) -> bool {
+        self.view_name_written(id)
+            .is_some_and(|(_, entry)| entry.is_some_and(|n| !n.is_null()))
+    }
+
     /// The stored top of a root field asked with `args`: stored under exactly those arguments, or derived from the rows
     /// (the roots of [`is_row_root`]), with `MinimalMetadata.views` and `collectionHashes` put back. `None` for a form that
     /// was never imported.
     pub fn top(&self, field: &str, args: &Map<String, Value>) -> Option<Value> {
+        // who asks decides: see `navigation_top`
+        if crate::navigation::is_root(field) {
+            return None;
+        }
         if is_row_root(field) {
             return self.row_root(field, args);
         }
@@ -351,8 +404,8 @@ impl State {
     }
 
     /// The reference's answer to a read by id of a view row that is not there (`E.destroy.after.*`: HTTP 200,
-    /// `errors[0].extensions.code` `NOT_FOUND`, `data.<root>` null): the message, for the four roots whose recording shows it
-    /// (`getView`, `getViewField`, `getViewFilter`, `getViewGroup`, and `getViewFieldGroup`, which is an entity). `None` everywhere else - the id of a row that is stored, an
+    /// `errors[0].extensions.code` `NOT_FOUND`, `data.<root>` null): the message, for the five roots whose recording shows it
+    /// (`getView`, `getViewField`, `getViewFilter`, `getViewFilterGroup`, `getViewGroup`, and `getViewFieldGroup`, which is an entity). `None` everywhere else - the id of a row that is stored, an
     /// id that is not a uuid (the reference answers a database error there), another root, a state that holds no views at all -
     /// and then the reader refuses by name as before.
     pub fn not_found(&self, field: &str, args: &Map<String, Value>) -> Option<String> {
@@ -361,6 +414,7 @@ impl State {
             "getView" => "View",
             "getViewField" => "View field",
             "getViewFilter" => "View filter",
+            "getViewFilterGroup" => "View filter group",
             "getViewGroup" => "View group",
             // the one message of another form (E.destroy.after.viewFieldGroups.1)
             "getViewFieldGroup" => "",
@@ -475,6 +529,7 @@ impl State {
             }
             if *kind == Kind::View {
                 next.views.field_group_order.remove(id);
+                next.views.named.remove(id);
             }
         }
         for row in &effects.puts {
@@ -508,6 +563,10 @@ impl State {
                     o
                 }
             };
+            let view_id = match row {
+                Row::View(v) => Some(v.id.clone()),
+                _ => None,
+            };
             next.views.rows.insert(
                 key,
                 Held {
@@ -516,6 +575,11 @@ impl State {
                     absent,
                 },
             );
+            if let Some(id) = view_id {
+                if self.view_name_written(&id) != next.view_name_written(&id) {
+                    next.views.named.insert(id);
+                }
+            }
         }
         for (collection, token) in &effects.hash_moves {
             match next.hashes.iter_mut().find(|(c, _)| c == collection) {
@@ -577,10 +641,16 @@ impl State {
         let meta = self.meta_for(readable);
         Ok(
             match crm_views::apply(rules, caller, context, &meta, &stored, mutation, source) {
-                crm_views::Outcome::Effects(effects) => Written::Applied {
-                    state: Box::new(self.apply_effects(&effects)?),
-                    effects,
-                },
+                crm_views::Outcome::Effects(mut effects) => {
+                    // the items of a destroyed view go with it, and nobody is told (doc 23, section 8)
+                    let views = effects.removes.iter().filter(|(k, _)| *k == Kind::View);
+                    let items: Vec<_> = views.flat_map(|(_, v)| self.items_of_view(v)).collect();
+                    effects.removes.extend(items);
+                    Written::Applied {
+                        state: Box::new(self.apply_effects(&effects)?),
+                        effects,
+                    }
+                }
                 crm_views::Outcome::Refusal(r) => Written::Refused(r),
                 crm_views::Outcome::Unsupported(u) => Written::Unsupported(u),
             },
@@ -624,6 +694,7 @@ impl State {
                 Row::ViewFilterGroup(r) => s.view_filter_groups.push(r.clone()),
                 Row::ViewSort(r) => s.view_sorts.push(r.clone()),
                 Row::ViewGroup(r) => s.view_groups.push(r.clone()),
+                Row::NavigationMenuItem(_) => {}
             }
         };
         for v in &views {
@@ -651,23 +722,19 @@ impl State {
         s
     }
 
-    /// The views a stored navigation item (`viewId`) or a widget of a page layout (`viewId` anywhere in its configuration)
-    /// points at.
+    /// The views that a navigation item of an application (`viewId`) or a widget of a page layout (`viewId` anywhere in its
+    /// configuration) points at. The items the workspace made are not among them: they go with the view.
     pub fn pointed_at(&self) -> BTreeSet<String> {
-        let mut out = BTreeSet::new();
+        let mut out: BTreeSet<String> = self
+            .navigation_items()
+            .filter(|item| !self.is_own(item))
+            .filter_map(|item| item.view_id.clone())
+            .collect();
         for (k, doc) in &self.entities {
-            match k.type_name.as_str() {
-                "NavigationMenuItem" => {
-                    if let Some(Value::String(v)) = doc.get("viewId") {
-                        out.insert(v.clone());
-                    }
+            if k.type_name == "PageLayoutWidget" {
+                if let Some(c) = doc.get("configuration") {
+                    view_ids_in(c, &mut out);
                 }
-                "PageLayoutWidget" => {
-                    if let Some(c) = doc.get("configuration") {
-                        view_ids_in(c, &mut out);
-                    }
-                }
-                _ => {}
             }
         }
         out
@@ -802,6 +869,7 @@ impl State {
                     .iter()
                     .map(|(v, g)| (v.clone(), g.clone()))
                     .collect(),
+                named: self.views.named.iter().cloned().collect(),
             },
         }
     }
@@ -810,14 +878,14 @@ impl State {
     pub fn from_stored(stored: StoredState) -> Result<State, StateError> {
         if stored.format != STATE_FORMAT {
             return Err(StateError::Stored(format!(
-                "the stored state is of format {}, this build reads format {STATE_FORMAT}: import the state again (crm-import --state-only) from a {} reference; the migration of a store in place is not built yet (WP-071 stage 2b)",
+                "the stored state is of format {}, this build reads format {STATE_FORMAT}: import the state again (crm-import --state-only) from a {} reference, or, if it is of format 4 or 5, fill it (crm-import --fill-definitions)",
                 stored.format, crm_views::rows::ROWS_RELEASE
             )));
         }
         let mut st = State::from_rows(stored.entities, stored.roots)?;
         for r in stored.view_rows {
             let kind = Kind::from_name(&r.kind)
-                .filter(|k| KINDS.contains(k))
+                .filter(|k| STORED_KINDS.contains(k))
                 .ok_or_else(|| {
                     StateError::Stored(format!("view row {}: unknown kind {}", r.id, r.kind))
                 })?;
@@ -855,6 +923,7 @@ impl State {
         st.views.next_ord = stored.control.next_ord;
         st.views.custom_application_id = stored.control.custom_application_id;
         st.views.field_group_order = stored.control.field_group_order.into_iter().collect();
+        st.views.named = stored.control.named.into_iter().collect();
         if st.views.rows.values().any(|h| h.ord >= st.views.next_ord) {
             return Err(StateError::Stored(
                 "a view row has a place in the order beyond the counter".into(),
@@ -897,6 +966,8 @@ pub struct StoredControl {
     pub custom_application_id: Option<String>,
     /// Per view, the ids of its view field groups in physical order.
     pub field_group_order: Vec<(String, Vec<String>)>,
+    /// The views named by a write since the import, in the order of their ids.
+    pub named: Vec<String>,
 }
 
 /// The rows of the state as the store keeps them (stage 2b writes them in one transaction). Everything that is not a view

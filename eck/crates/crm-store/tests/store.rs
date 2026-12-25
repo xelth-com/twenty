@@ -2053,6 +2053,102 @@ async fn a_definition_takes_part_in_the_transaction() {
     );
 }
 
+// Removing a table takes part in it too, with its rows and its index, on both
+// engines: cancelled, or refused for a later statement, all of it is there as
+// before; committed, it is gone together with what else the transaction wrote.
+async fn removing_a_table_takes_part_in_the_transaction() {
+    let mem = Surreal::new::<Mem>(()).await.unwrap();
+    mem.use_ns("eck").use_db("crm").await.unwrap();
+    remove_a_table_in_a_transaction(mem).await;
+    let dir = tempfile::tempdir().unwrap();
+    remove_a_table_in_a_transaction(raw_kv(&dir.path().join("store")).await).await;
+}
+
+async fn remove_a_table_in_a_transaction(db: Surreal<Db>) {
+    // what the index of the one table finds, and the rows of the other
+    let held = |db: Surreal<Db>| async move {
+        let mut r = db
+            .query(
+                "SELECT VALUE record::id(id) FROM crm_r_gone WHERE n = 7; \
+                 SELECT VALUE record::id(id) FROM crm_r_stays ORDER BY id",
+            )
+            .await
+            .unwrap();
+        [0, 1].map(|index| {
+            r.take::<surrealdb::types::Value>(index)
+                .map(|v| v.into_json_value())
+                .map_err(|e| e.to_string())
+        })
+    };
+    db.query(
+        "DEFINE TABLE crm_r_gone SCHEMALESS; DEFINE INDEX by_n ON crm_r_gone FIELDS n; \
+         DEFINE TABLE crm_r_stays SCHEMALESS; \
+         CREATE crm_r_gone:a CONTENT { n: 7 }; CREATE crm_r_stays:a CONTENT { n: 1 }",
+    )
+    .await
+    .unwrap()
+    .check()
+    .unwrap();
+    let before = [Ok(json!(["a"])), Ok(json!(["a"]))];
+    assert_eq!(held(db.clone()).await, before);
+
+    let remove = "FOR $t IN $tables { REMOVE TABLE $t; }";
+    let begin = || async {
+        let tx = db.clone().begin().await.unwrap();
+        tx.query(remove)
+            .bind(("tables", vec!["crm_r_gone".to_string()]))
+            .await
+            .unwrap()
+            .check()
+            .unwrap();
+        tx.query("CREATE crm_r_stays:b CONTENT { n: 2 }")
+            .await
+            .unwrap()
+            .check()
+            .unwrap();
+        tx
+    };
+
+    let tx = begin().await;
+    let mut r = tx.query("INFO FOR DB").await.unwrap();
+    let info = r
+        .take::<surrealdb::types::Value>(0)
+        .unwrap()
+        .into_json_value();
+    assert!(info["tables"].get("crm_r_stays").is_some());
+    assert!(info["tables"].get("crm_r_gone").is_none(), "gone inside");
+    // a reader outside still sees the table
+    assert_eq!(held(db.clone()).await, before);
+    tx.cancel().await.unwrap();
+    assert_eq!(held(db.clone()).await, before, "cancelled");
+
+    let tx = begin().await;
+    let mut r = tx
+        .query("CREATE crm_r_stays:b CONTENT { n: 3 }")
+        .await
+        .unwrap();
+    assert!(r.take::<surrealdb::types::Value>(0).is_err());
+    assert!(tx.commit().await.is_err());
+    assert_eq!(held(db.clone()).await, before, "refused");
+
+    let tx = begin().await;
+    tx.commit().await.unwrap();
+    let after = held(db.clone()).await;
+    assert!(
+        matches!(&after[0], Err(e) if e.contains("does not exist")),
+        "{after:?}"
+    );
+    assert_eq!(after[1], Ok(json!(["a", "b"])));
+
+    // the name can be taken again and starts empty
+    db.query("DEFINE TABLE crm_r_gone SCHEMALESS; DEFINE INDEX by_n ON crm_r_gone FIELDS n")
+        .await
+        .unwrap()
+        .check()
+        .unwrap();
+    assert_eq!(held(db.clone()).await[0], Ok(json!([])));
+}
+
 // A read of the rows of a table that is not defined is an error, also by
 // record id; `INFO FOR TABLE` of it is not (empty lists).
 async fn observed_undefined_table() {
@@ -2215,6 +2311,7 @@ tests!(
     t10_large_batch_over_ten_objects,
     observed_bound_table_names,
     a_definition_takes_part_in_the_transaction,
+    removing_a_table_takes_part_in_the_transaction,
     observed_undefined_table,
     index_build_state_and_reading_meanwhile,
 );

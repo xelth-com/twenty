@@ -3,6 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crm_state::locale::LocaleTexts;
 use crm_state::viewstate::STATE_FORMAT;
 use crm_store::seed::SeedCoverage;
 use crm_views::rows::Kind;
@@ -36,8 +37,13 @@ pub fn check_seeds(live: &Input, seed: &Input, upgraded: &Input) -> Result<(), R
             return Err(Refusal::new(
                 "format-not-expected",
                 format!(
-                    "{what} has state format {}, this migration reads format {expected}",
-                    input.state_mark.format
+                    "{what} has state format {}, this migration reads format {expected}{}",
+                    input.state_mark.format,
+                    if expected == STATE_FORMAT && matches!(input.state_mark.format, 4 | 5) {
+                        " (crm-import --fill-definitions makes it so)"
+                    } else {
+                        ""
+                    }
                 ),
             ));
         }
@@ -72,6 +78,31 @@ pub fn check_workspace(
             "workspace-differs",
             "the stores are of different workspaces (definitions.json: workspaceId)",
         ));
+    }
+    Ok(())
+}
+
+/// The texts of the other languages are the new release's, so they are the upgraded seed's: a language the live store answers in and that
+/// seed does not hold would be gone.
+pub fn check_locales(live: &Input, upgraded: &Input) -> Result<(), Refusal> {
+    let lost: Vec<&str> = live
+        .locales
+        .iter()
+        .map(|(locale, _)| locale.as_str())
+        .filter(|locale| !upgraded.locales.iter().any(|(held, _)| held == locale))
+        .collect();
+    if !lost.is_empty() {
+        return Err(Refusal::new(
+            "locale-lost",
+            format!(
+                "the live store answers in {} and the upgraded seed's import does not hold the texts: import the upgraded seed with its locales (`crm-import --locales all`) and run again",
+                lost.join(", ")
+            ),
+        ));
+    }
+    for (locale, text) in &upgraded.locales {
+        LocaleTexts::from_text(locale, text)
+            .map_err(|e| Refusal::new("locale-lost", format!("the upgraded seed's import: {e}")))?;
     }
     Ok(())
 }

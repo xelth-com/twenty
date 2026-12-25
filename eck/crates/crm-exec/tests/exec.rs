@@ -277,6 +277,7 @@ async fn fixture_with(extra: Vec<Change>) -> Fixture {
         withheld: Default::default(),
         viewer_scoped: Default::default(),
         text_scan_max: crm_exec::TEXT_ORDER_SCAN_MAX,
+        search_scan_max: crm_exec::SEARCH_SCAN_MAX,
         group_by_bytes_max: crm_exec::GROUP_BY_BYTES_MAX,
     };
     Fixture {
@@ -394,6 +395,19 @@ macro_rules! test {
         fn $name() {
             run(async {
                 let $f = fixture().await;
+                $body
+            });
+        }
+    };
+}
+
+macro_rules! test_with {
+    ($name:ident, $extra:expr, |$f:ident| $body:block) => {
+        #[test]
+        fn $name() {
+            run(async {
+                let ws = workspace();
+                let $f = fixture_with($extra(&ws)).await;
                 $body
             });
         }
@@ -963,19 +977,10 @@ test!(find_one, |f| {
             "{q}"
         );
     }
-    // a to-many relation whose parent holds two records, shown, is refused by name
-    // (the reference gives them in no stated order)
-    let m = answer(&f, "query O($id: UUID!) { company(filter: {id: {eq: $id}}) { id people { edges { node { id } } } } }", json!({"id": uuid(0xc1)})).await;
-    assert!(
-        matches!(&m, Err(ExecError::Unsupported(m)) if m.contains("people") && m.contains("no stated order")),
-        "{m:?}"
-    );
 });
 
 test!(what_is_not_served_is_refused_by_name, |f| {
     for (variables, needle) in [
-        (json!({"limit": 0}), "first"),
-        (json!({"limit": -1}), "first"),
         (json!({"limit": 1.5}), "first"),
         (json!({"offset": -1}), "offset"),
         (
@@ -992,9 +997,7 @@ test!(what_is_not_served_is_refused_by_name, |f| {
         assert!(message.contains(needle), "{variables}: {message}");
     }
     for query in [
-        "query Q { people(after: \"abc\") { totalCount } }",
-        "query Q { people(before: \"abc\") { totalCount } }",
-        "query Q { people(last: 2) { totalCount } }",
+        "query Q { people(viewId: \"abc\") { totalCount } }",
         "query Q { people(nope: 2) { totalCount } }",
     ] {
         assert!(
@@ -1014,6 +1017,213 @@ test!(what_is_not_served_is_refused_by_name, |f| {
     .await
     .unwrap();
 });
+
+const WINDOW: &str = "query Q($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $first: Int, $last: Int, $before: String, $after: String, $offset: Int) { people(filter: $filter, orderBy: $orderBy, first: $first, last: $last, before: $before, after: $after, offset: $offset) { edges { node { id } } pageInfo { hasNextPage hasPreviousPage startCursor endCursor } totalCount } }";
+
+/// A page: its ids, `hasNextPage`, `hasPreviousPage`, its two cursors.
+async fn window(f: &Fixture, variables: Value) -> (Vec<String>, bool, bool, Value, Value) {
+    let data = answer(f, WINDOW, variables.clone())
+        .await
+        .unwrap_or_else(|why| panic!("{variables}: {why:?}"));
+    let info = &data["people"]["pageInfo"];
+    (
+        numbers(&data, "people"),
+        info["hasNextPage"].as_bool().unwrap(),
+        info["hasPreviousPage"].as_bool().unwrap(),
+        info["startCursor"].clone(),
+        info["endCursor"].clone(),
+    )
+}
+
+/// The fixture's people and four more: ties in the job title, the position and the company, an empty text, a text of
+/// the same letters in another case.
+fn people_with_ties(ws: &WorkspaceMetadata) -> Vec<Change> {
+    vec![
+        create(
+            ws,
+            PERSON,
+            7,
+            json!({"jobTitle": "Engineer", "position": 1, "companyId": uuid(0xc1), "vip": true,
+                                     "createdAt": "2026-11-18T10:00:00.000124Z"}),
+        ),
+        create(
+            ws,
+            PERSON,
+            8,
+            json!({"jobTitle": "Engineer", "companyId": uuid(0xc3), "vip": false,
+                                     "createdAt": "2026-11-18T10:00:00.000123Z"}),
+        ),
+        create(
+            ws,
+            PERSON,
+            9,
+            json!({"jobTitle": "", "position": 1.5, "companyId": uuid(0xc3)}),
+        ),
+        create(
+            ws,
+            PERSON,
+            10,
+            json!({"name": {"firstName": "Ada", "lastName": "Abe"}, "position": -3}),
+        ),
+    ]
+}
+
+#[test]
+fn the_pages_of_a_list_are_the_list_both_ways_under_every_ordering() {
+    run(async {
+        let ws = workspace();
+        let mut f = fixture_with(people_with_ties(&ws)).await;
+        f.options.text_order = TextOrder::Collate;
+        let mut orders = vec![json!(null), json!([{"id": "DescNullsLast"}])];
+        for direction in [
+            "AscNullsFirst",
+            "AscNullsLast",
+            "DescNullsFirst",
+            "DescNullsLast",
+        ] {
+            orders.extend([
+                json!([{ "position": direction }]),
+                json!([{ "createdAt": direction }]),
+                json!([{ "vip": direction }]),
+                json!([{ "jobTitle": direction }]),
+                json!([{ "jobTitle": direction }, { "position": "DescNullsFirst" }]),
+                json!([{"name": {"firstName": direction}}, {"name": {"lastName": "DescNullsLast"}}]),
+                json!([{"company": {"name": direction}}]),
+                json!([{"company": {"position": direction}}, { "position": "AscNullsLast" }]),
+                json!([{"jobTitle": "AscNullsLast"}, {"company": {"position": direction}}]),
+            ]);
+        }
+        for order in orders {
+            let all = window(&f, json!({ "orderBy": order })).await.0;
+            assert_eq!(all.len(), 9, "{order}");
+            for size in [1usize, 2, 4] {
+                let (mut seen, mut after) = (Vec::new(), Value::Null);
+                loop {
+                    let ask = json!({"orderBy": order, "first": size, "after": after});
+                    let (ids, next, previous, _, end) = window(&f, ask).await;
+                    assert_eq!(previous, !after.is_null(), "{order}");
+                    seen.extend(ids);
+                    assert_eq!(next, seen.len() < all.len(), "{order} {size}: {seen:?}");
+                    if !next {
+                        break;
+                    }
+                    after = end;
+                }
+                assert_eq!(seen, all, "{order} by {size} forward");
+                let (mut back, mut before) = (Vec::new(), after);
+                let from = all.len() - 1 - (all.len() - 1) % size;
+                loop {
+                    let ask = json!({"orderBy": order, "last": size, "before": before});
+                    let (ids, next, previous, start, _) = window(&f, ask).await;
+                    assert!(next, "{order}");
+                    back.splice(0..0, ids);
+                    assert_eq!(previous, back.len() < from - 1, "{order} {size}: {back:?}");
+                    if !previous {
+                        break;
+                    }
+                    before = start;
+                }
+                // `before` the last forward cursor: everything ahead of the record it names
+                assert_eq!(back, all[..from - 1], "{order} by {size} backward");
+            }
+        }
+    });
+}
+
+test!(a_window_is_the_references, |f| {
+    let order = json!([{"position": "AscNullsFirst"}]);
+    // 5 (null), 1, 6, 2, 3
+    let first = window(&f, json!({"orderBy": order, "first": 2})).await;
+    assert_eq!(first.0, ["5", "1"]);
+    let third = window(&f, json!({"orderBy": order, "first": 1, "after": first.4})).await;
+    assert_eq!((third.0[0].as_str(), third.1, third.2), ("6", true, true));
+    let ask = |extra: Value| {
+        let mut ask = json!({ "orderBy": order });
+        ask.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        ask
+    };
+    for (extra, ids, next, previous) in [
+        // `last` alone pages forward; `before`, an empty one too, turns the scan round
+        (json!({"last": 2}), vec!["5", "1"], true, false),
+        (
+            json!({"last": 2, "before": ""}),
+            vec!["2", "3"],
+            false,
+            true,
+        ),
+        (json!({"before": third.4}), vec!["5", "1"], true, false),
+        (
+            json!({"last": 1, "before": third.4, "offset": 1}),
+            vec!["5"],
+            true,
+            false,
+        ),
+        (
+            json!({"first": 1, "after": first.4, "offset": 2}),
+            vec!["3"],
+            false,
+            true,
+        ),
+        (json!({"first": 0}), vec![], true, false),
+        (json!({"first": 0, "after": first.4}), vec![], true, true),
+        (json!({"last": 1, "before": first.3}), vec![], true, false),
+    ] {
+        let got = window(&f, ask(extra.clone())).await;
+        assert_eq!(
+            (got.0, got.1, got.2),
+            (ids.iter().map(|s| s.to_string()).collect(), next, previous),
+            "{extra}"
+        );
+        if ids.is_empty() {
+            assert_eq!((got.3, got.4), (Value::Null, Value::Null));
+        }
+    }
+    // the count ignores the cursor
+    let counted = answer(&f, WINDOW, ask(json!({"first": 1, "after": first.4})))
+        .await
+        .unwrap();
+    assert_eq!(counted["people"]["totalCount"], 5);
+    // the record a cursor names need not exist: the page after it is the list from there
+    let gone = crm_core::cursor::encode_cursor(
+        &[crm_core::cursor::CursorLeaf {
+            path: vec!["position".into()],
+            value: Some(json!(1.2)),
+        }],
+        &uuid(0xfff),
+    );
+    assert_eq!(
+        window(&f, ask(json!({"first": 1, "after": gone}))).await.0,
+        ["6"]
+    );
+});
+
+test!(
+    a_window_the_reference_rejects_is_rejected_in_its_words,
+    |f| {
+        let elsewhere = crm_core::cursor::encode_cursor(&[], &uuid(1));
+        for (ask, message, sub_code) in [
+        (json!({"first": -1}), "First argument must be non-negative", "INVALID_ARGS_FIRST"),
+        (json!({"first": 1, "last": 1, "after": "@@@"}), "Cannot provide both first and last", "ARGS_CONFLICT"),
+        (json!({"after": "@@@"}), "Invalid cursor: @@@", "INVALID_CURSOR"),
+        (
+            json!({"after": elsewhere, "orderBy": [{"position": "AscNullsFirst"}]}),
+            "Cursor is missing the value for orderBy field \"position\": it was encoded for a different orderBy. Restart pagination without a cursor.",
+            "INVALID_CURSOR",
+        ),
+        // the filter is looked at before the cursor, after the arguments
+        (json!({"after": "@@@", "filter": {"id": {"eq": "nope"}}}), "Invalid UUID value 'nope' for field \"id\"", "INVALID_ARGS_FILTER"),
+        (json!({"last": -1, "filter": {"id": {"eq": "nope"}}}), "Last argument must be non-negative", "INVALID_ARGS_LAST"),
+    ] {
+        let executed = answer_with_errors(&f, WINDOW, ask.clone()).await.unwrap();
+        assert_eq!(executed.data["people"], Value::Null, "{ask}");
+        assert_eq!(executed.errors[0]["message"], message, "{ask}");
+        assert_eq!(executed.errors[0]["extensions"]["subCode"], sub_code, "{ask}");
+        assert_eq!(executed.errors[0]["extensions"]["code"], "BAD_USER_INPUT", "{ask}");
+    }
+    }
+);
 
 test!(cursors_carry_the_sort_values_and_the_id, |f| {
     let data = page(
@@ -1078,6 +1288,7 @@ test!(an_object_that_is_not_served_is_refused, |f| {
             withheld: Default::default(),
             viewer_scoped: Default::default(),
             text_scan_max: crm_exec::TEXT_ORDER_SCAN_MAX,
+            search_scan_max: crm_exec::SEARCH_SCAN_MAX,
             group_by_bytes_max: crm_exec::GROUP_BY_BYTES_MAX,
         },
         ..fixture().await
@@ -1163,8 +1374,11 @@ test!(
     }
 );
 
-test!(
-    a_field_the_import_key_could_not_see_truly_is_refused_wherever_it_is_used,
+const PLACEHOLDER: &str = "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED";
+
+test_with!(
+    a_field_the_import_key_could_not_see_truly_is_refused_wherever_a_record_that_holds_the_placeholder_is_reached,
+    |ws: &WorkspaceMetadata| vec![create(ws, PERSON, 7, json!({"jobTitle": PLACEHOLDER, "companyId": uuid(0xc3)}))],
     |f| {
         // the import mark's `withheld`: `jobTitle` of person holds the reference's placeholder in some record
         let withheld = Fixture {
@@ -1175,10 +1389,12 @@ test!(
                 )]),
                 ..f.options.clone()
             },
-            ..fixture().await
+            ..f
         };
         for query in [
             "query Q { people { edges { node { id jobTitle } } } }",
+            "query Q { person(filter: {id: {eq: \"20202020-0000-4000-8000-000000000007\"}}) { jobTitle } }",
+            "query Q { companies { edges { node { people { edges { node { jobTitle } } } } } } }",
             "query Q { people(filter: {jobTitle: {is: NULL}}) { totalCount } }",
             "query Q { people(filter: {and: [{}, {or: [{jobTitle: {eq: \"x\"}}]}]}) { totalCount } }",
             "query Q { people(orderBy: [{jobTitle: AscNullsLast}]) { totalCount } }",
@@ -1196,33 +1412,23 @@ test!(
         // the other fields of the object, and the same field of another object, are served
         assert_eq!(
             people(&withheld, json!({})).await,
-            ["1", "2", "3", "5", "6"]
+            ["1", "2", "3", "5", "6", "7"]
         );
         assert!(
             answer(&withheld, "query Q { companies { totalCount } }", json!({}))
                 .await
                 .is_ok()
         );
-        // a relation's target is checked too
-        let on_company = Fixture {
-            options: Options {
-                withheld: HashMap::from([(
-                    Uuid::from_u128(COMPANY),
-                    HashSet::from(["name".to_string()]),
-                )]),
-                ..f.options.clone()
-            },
-            ..fixture().await
-        };
-        match answer(
-            &on_company,
-            "query Q { people { edges { node { id company { id name } } } } }",
-            json!({}),
-        )
-        .await
-        {
-            Err(ExecError::Unsupported(m)) => assert!(m.contains("`name` of `company`"), "{m}"),
-            other => panic!("{other:?}"),
+        // and so is the field itself where no record of the answer holds the placeholder
+        for (query, there) in [
+            ("query Q { people(first: 3) { edges { node { jobTitle } } } }", "Engineer"),
+            ("query Q { person(filter: {id: {eq: \"20202020-0000-4000-8000-000000000003\"}}) { jobTitle } }", "engineer"),
+            ("query Q { company(filter: {id: {eq: \"20202020-0000-4000-8000-0000000000c1\"}}) { people { edges { node { jobTitle } } } } }", "Engineer"),
+            // the placeholder's record is reached, the field is not
+            ("query Q { companies { edges { node { people { edges { node { id } } } } } } }", ""),
+        ] {
+            let data = answer(&withheld, query, json!({})).await.unwrap();
+            assert!(data.to_string().contains(there), "{query}: {data}");
         }
     }
 );
@@ -1304,7 +1510,7 @@ test!(
         // while another part of the request is not served, the request is refused, not rejected
         let refusal = answer_with_errors(
             &f,
-            "query Q { people(first: 0, filter: {id: {eq: \"nope\"}}) { totalCount } }",
+            "query Q { people(first: 1.5, filter: {id: {eq: \"nope\"}}) { totalCount } }",
             json!({}),
         )
         .await;
@@ -1337,21 +1543,8 @@ fn people_of(ws: &WorkspaceMetadata, company: u128, from: u128, count: u128) -> 
         .collect()
 }
 
-macro_rules! test_with {
-    ($name:ident, $extra:expr, |$f:ident| $body:block) => {
-        #[test]
-        fn $name() {
-            run(async {
-                let ws = workspace();
-                let $f = fixture_with($extra(&ws)).await;
-                $body
-            });
-        }
-    };
-}
-
 test_with!(
-    a_to_many_relation_is_counted_in_one_statement_and_a_count_stops_at_sixty,
+    a_to_many_relation_is_counted_in_one_statement_and_every_record_counts,
     |ws: &WorkspaceMetadata| people_of(ws, 0xc3, 100, 70),
     |f| {
         let data = answer(
@@ -1372,10 +1565,8 @@ test_with!(
                 )
             })
             .collect();
-        // c1: people 1 and 2. c3: 70 people, shown as 60: the reference loads at most 60 per parent
-        // (asked of it: a member of 193 companies shows totalCount 60), whatever the selection.
         assert_eq!(counts[0], (json!(2), json!("PersonConnection")));
-        assert_eq!(counts[1], (json!(60), json!("PersonConnection")));
+        assert_eq!(counts[1], (json!(70), json!("PersonConnection")));
         // c2 is soft-deleted and not listed. Two reads: the companies; one statement for the relation
         // (a GROUP BY with a limit), not one per parent.
         let all = statements(&f);
@@ -1442,57 +1633,89 @@ test!(
     }
 );
 
-test!(
-    a_parent_with_several_records_is_refused_when_they_are_shown,
+/// The people shown below the company `n`, by the last digits of their ids, and `totalCount`.
+async fn people_below(f: &Fixture, n: u128, arguments: &str) -> (Vec<String>, u64) {
+    let q = format!("query Q($id: UUID!) {{ company(filter: {{id: {{eq: $id}}}}) {{ people{arguments} {{ totalCount edges {{ node {{ id }} }} }} }} }}");
+    let data = answer(f, &q, json!({"id": uuid(n)})).await.unwrap();
+    let count = data["company"]["people"]["totalCount"].as_u64().unwrap();
+    (numbers(&data["company"], "people"), count)
+}
+
+test_with!(
+    a_parent_with_several_records_shows_them_in_the_order_of_creation_then_id,
+    |ws: &WorkspaceMetadata| {
+        let mut extra = people_of(ws, 0xc3, 0x100, 70);
+        // created before all of them, with the highest id
+        extra.push(create(
+            ws,
+            PERSON,
+            0x900,
+            json!({"companyId": uuid(0xc3), "createdAt": "2026-11-01T00:00:00Z"}),
+        ));
+        extra.push(create(
+            ws,
+            PERSON,
+            0x901,
+            json!({"companyId": uuid(0xc1), "createdAt": "2026-11-18T10:30:00Z"}),
+        ));
+        extra
+    },
     |f| {
-        for selection in [
-            "people { edges { node { id } } }",
-            "people { pageInfo { startCursor } }",
-            "people { totalCount edges { node { id } } }",
-        ] {
-            let q = format!(
-            "query Q($id: UUID!) {{ company(filter: {{id: {{eq: $id}}}}) {{ id {selection} }} }}"
+        assert_eq!(
+            people_below(&f, 0xc1, "").await,
+            (vec!["1".into(), "901".into(), "2".into()], 3)
         );
-            match answer(&f, &q, json!({"id": uuid(0xc1)})).await {
-                Err(ExecError::Unsupported(m)) => assert!(
-                    m.contains("`people` of `company`")
-                        && m.contains("2 related records")
-                        && m.contains("no stated order"),
-                    "{selection}: {m}"
-                ),
-                other => panic!("{selection}: {other:?}"),
-            }
-        }
-        // counted only, the same parent is served
+        // more than 60: the first 60 of them, every one counted; their keys are read, then the documents shown
+        let before = statements(&f).len();
+        let (shown, count) = people_below(&f, 0xc3, "").await;
+        assert_eq!((shown.len(), count), (60, 71));
+        assert_eq!(
+            (shown[0].as_str(), shown[1].as_str(), shown[59].as_str()),
+            ("900", "100", "13a")
+        );
+        assert_eq!(statements(&f).len() - before, 4);
+        // with `first` the reference orders by id; the other arguments it takes and ignores
+        let (shown, count) =
+            people_below(&f, 0xc3, "(first: 2, offset: 5, last: 1, after: \"x\")").await;
+        assert_eq!((shown, count), (vec!["100".into(), "101".into()], 71));
+        assert_eq!(people_below(&f, 0xc3, "(first: 100)").await.0.len(), 60);
+        assert_eq!(people_below(&f, 0xc1, "(first: 0)").await, (vec![], 3));
+        // a page of parents, one of them over the limit
         let data = answer(
             &f,
-            "query Q($id: UUID!) { company(filter: {id: {eq: $id}}) { id people { totalCount } } }",
-            json!({"id": uuid(0xc1)}),
-        )
-        .await
-        .unwrap();
-        assert_eq!(data["company"]["people"], json!({"totalCount": 2}));
-    }
-);
-
-test!(
-    the_relations_arguments_are_accepted_and_ignored_as_the_reference_does,
-    |f| {
-        let plain = answer(
-            &f,
-            "query Q { companies { edges { node { id people { totalCount } } } } }",
+            "query Q { companies { edges { node { people { edges { node { id } } } } } } }",
             json!({}),
         )
         .await
         .unwrap();
-        let with_args = answer(
-        &f,
-        "query Q($n: Int) { companies { edges { node { id people(first: $n, offset: 5, filter: {jobTitle: {eq: \"zzz\"}}, orderBy: [{position: DescNullsLast}], foo: 1) { totalCount } } } } }",
-        json!({"n": 1}),
-    )
-    .await
-    .unwrap();
-        assert_eq!(plain, with_args);
+        let sizes: Vec<usize> = data["companies"]["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| numbers(&e["node"], "people").len())
+            .collect();
+        assert_eq!(sizes, [3, 60]);
+    }
+);
+
+test!(
+    an_argument_that_changes_a_relations_records_is_refused_by_name,
+    |f| {
+        for arguments in [
+            "filter: {jobTitle: {eq: \"zzz\"}}",
+            "orderBy: [{position: DescNullsLast}]",
+            "first: $n",
+            "first: -1",
+            "before: \"x\"",
+            "foo: 1",
+        ] {
+            let q = format!("query Q($n: Int) {{ companies {{ edges {{ node {{ id people({arguments}) {{ totalCount }} }} }} }} }}");
+            let name = arguments.split(':').next().unwrap();
+            assert!(
+                matches!(answer(&f, &q, json!({"n": 1})).await, Err(ExecError::Unsupported(m)) if m.contains(&format!("`{name}`"))),
+                "{arguments}"
+            );
+        }
         // not on a plain field
         assert!(matches!(
             answer(&f, "query Q { companies { edges { node { id(first: 1) } } } }", json!({})).await,
@@ -1528,20 +1751,20 @@ test!(
         assert!(shown.is_ok(), "{shown:?}");
         let after = statements(&f);
         assert_eq!(after.len() - all.len(), 3, "{:?}", &after[all.len()..]);
-        // the relation's rows are read with a limit of parents + 1, by the join column
+        // the relation's rows are read by the join column, with a limit of one more than the answer can show
         let rows = &after[all.len() + 1];
         assert!(
             rows.0
-                .contains("WHERE data.companyId IN $crm_ids0 LIMIT $crm_n0"),
+                .contains("WHERE data.companyId IN $crm_ids0 AND (data.deletedAt = NONE OR data.deletedAt = NULL) LIMIT $crm_n0"),
             "{}",
             rows.0
         );
-        assert_eq!(rows.1["crm_n0"], json!(3));
+        assert_eq!(rows.1["crm_n0"], json!(121));
     }
 );
 
 test_with!(
-    a_soft_deleted_related_record_is_refused_by_name,
+    a_soft_deleted_related_record_is_neither_counted_nor_shown,
     |ws: &WorkspaceMetadata| vec![create(
         ws,
         PERSON,
@@ -1554,12 +1777,12 @@ test_with!(
             let q = format!(
                 "query Q($id: UUID!) {{ company(filter: {{id: {{eq: $id}}}}) {{ id {selection} }} }}"
             );
-            match answer(&f, &q, json!({"id": uuid(0xc3)})).await {
-                Err(ExecError::Unsupported(m)) => {
-                    assert!(m.contains("soft-deleted"), "{selection}: {m}")
-                }
-                other => panic!("{selection}: {other:?}"),
-            }
+            let data = answer(&f, &q, json!({"id": uuid(0xc3)})).await.unwrap();
+            let people = &data["company"]["people"];
+            assert!(
+                people == &json!({"totalCount": 0}) || people == &json!({"edges": []}),
+                "{people}"
+            );
         }
     }
 );
@@ -1594,8 +1817,7 @@ test!(
             other => panic!("{query}: {other:?}"),
         }
     }
-        // a to-many below a to-one that does not select `deletedAt` is empty in the reference (its copy of the to-one
-        // has no relations): served as it answers, `totalCount: 0`, though company c1 holds two people
+        // a to-many below a to-one is there whether `deletedAt` is selected or not
         let data = answer(
         &f,
         "query Q($id: UUID!) { person(filter: {id: {eq: $id}}) { company { id people { totalCount } } } }",
@@ -1605,9 +1827,8 @@ test!(
     .unwrap();
         assert_eq!(
             data["person"]["company"]["people"],
-            json!({"totalCount": 0})
+            json!({"totalCount": 2})
         );
-        // with `deletedAt` selected the relation is there
         let data = answer(
         &f,
         "query Q($id: UUID!) { person(filter: {id: {eq: $id}}) { company { id deletedAt people { totalCount } } } }",
@@ -1656,31 +1877,7 @@ test!(a_to_many_checks_the_target_and_the_fields_it_reads, |f| {
         ),
         other => panic!("{other:?}"),
     }
-    // a key withheld from the importing key is not read through a relation: neither a field of the nodes ...
-    let title = Fixture {
-        options: Options {
-            withheld: HashMap::from([(
-                Uuid::from_u128(PERSON),
-                HashSet::from(["jobTitle".to_string()]),
-            )]),
-            ..f.options.clone()
-        },
-        ..fixture().await
-    };
-    match answer(
-        &title,
-        "query Q { companies { edges { node { people { edges { node { jobTitle } } } } } } }",
-        json!({}),
-    )
-    .await
-    {
-        Err(ExecError::Unsupported(m)) => assert!(
-            m.contains("`jobTitle` of `person`") && m.contains("FIELD_RESTRICTED"),
-            "{m}"
-        ),
-        other => panic!("{other:?}"),
-    }
-    // ... nor the join column
+    // a relation through a join column the store does not hold truly is refused
     let join = Fixture {
         options: Options {
             withheld: HashMap::from([(
@@ -1701,14 +1898,6 @@ test!(a_to_many_checks_the_target_and_the_fields_it_reads, |f| {
         Err(ExecError::Unsupported(m)) => assert!(m.contains("`companyId` of `person`"), "{m}"),
         other => panic!("{other:?}"),
     }
-    // the unrelated fields are served
-    assert!(answer(
-        &title,
-        "query Q { companies { edges { node { people { totalCount } } } } }",
-        json!({})
-    )
-    .await
-    .is_ok());
 });
 
 test!(
@@ -2035,6 +2224,7 @@ async fn collating(extra: Vec<Change>, scan_max: u64) -> Fixture {
         options: Options {
             text_order: TextOrder::Collate,
             text_scan_max: scan_max,
+            search_scan_max: crm_exec::SEARCH_SCAN_MAX,
             ..f.options.clone()
         },
         ..f

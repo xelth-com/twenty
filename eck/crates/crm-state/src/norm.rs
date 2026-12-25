@@ -75,7 +75,7 @@ pub struct OrderContradiction {
 /// ([`crate::viewstate`]) - and the stored hash tokens and the revision.
 #[derive(Debug, Clone, Default)]
 pub struct State {
-    /// Every entity except the six view types and `MinimalView`, which are read from [`State::views`].
+    /// Every entity except the six view types, `MinimalView` and `NavigationMenuItem`, which are read from [`State::views`].
     pub entities: BTreeMap<EntityKey, Map<String, Value>>,
     /// Every root except the ones listing view rows, and `minimalMetadata` without its `views` and `collectionHashes`.
     pub roots: BTreeMap<RootKey, Value>,
@@ -294,6 +294,35 @@ impl<'s> Normaliser<'s> {
             .filter(|k| k.type_name == type_name)
             .map(|k| k.id.clone())
             .collect()
+    }
+
+    /// The texts of the fields the reference translates, as this pass saw them, for [`crate::locale::LocaleTexts::from_passes`]. A field
+    /// seen with two texts has no one translation: an error that names it.
+    pub fn seen_texts(
+        &self,
+        config: &crate::config::Config,
+    ) -> Result<crate::locale::SeenTexts, StateError> {
+        let mut out = crate::locale::SeenTexts::new();
+        for (key, fields) in &self.entities {
+            for (field, groups) in fields {
+                if !config.is_translated(&key.type_name, field) {
+                    continue;
+                }
+                let text = match groups.as_slice() {
+                    [one] => one.value.as_str().map(str::to_string),
+                    _ => {
+                        return Err(StateError::Ingest(format!(
+                            "{}.{field} of {} reads differently by where it is reached",
+                            key.type_name, key.id
+                        )))
+                    }
+                };
+                out.entry((key.type_name.clone(), key.id.clone()))
+                    .or_default()
+                    .insert(field.clone(), text);
+            }
+        }
+        Ok(out)
     }
 
     pub fn conflicts(&self) -> &[Conflict] {

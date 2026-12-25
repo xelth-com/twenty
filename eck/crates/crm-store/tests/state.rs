@@ -63,11 +63,13 @@ fn import() -> StateImport {
             next_ord: 2,
             custom_application_id: Some("app-1".into()),
             field_group_order: vec![("v1".into(), vec!["g1".into(), "g2".into()])],
+            named: vec![],
         },
         reference: "Twenty v2.59.3".into(),
         source: "http://127.0.0.1:3411".into(),
         at: "2026-11-22T10:00:00.000000Z".into(),
         left_out: vec![],
+        locales: vec![],
     }
 }
 
@@ -309,6 +311,7 @@ fn change(generation: &str) -> StateChange {
             next_ord: 4,
             custom_application_id: Some("app-1".into()),
             field_group_order: vec![("v1".into(), vec!["g1".into()])],
+            named: vec![],
         },
         view_rows: 2,
         at: "2026-11-22T11:00:00.000000Z".into(),
@@ -569,17 +572,13 @@ fn inspect_a_real_store() {
                 .map(|(_, d)| d)
                 .collect()
         };
-        let nav = docs("NavigationMenuItem");
-        let with_view = nav
-            .iter()
-            .filter(|d| matches!(d.get("viewId"), Some(serde_json::Value::String(_))))
-            .count();
-        let has_key = nav.iter().filter(|d| d.contains_key("viewId")).count();
         println!(
-            "NavigationMenuItem: {} entities, {} carry the key viewId, {} of them name a view",
-            nav.len(),
-            has_key,
-            with_view
+            "navigation menu items: {}, {} of them name a view",
+            state.navigation_items().count(),
+            state
+                .navigation_items()
+                .filter(|item| item.view_id.is_some())
+                .count()
         );
         let widgets = docs("PageLayoutWidget");
         let with_config = widgets

@@ -57,6 +57,17 @@ for (const c of COMPOSED) {
   roots.push({ field: c.field, import: true, serve: true, composed: true, parts: c.parts, evidence: c.evidence });
 }
 
+// A root the table's runs could not ask (the workspace they read held no such row), with the recording that shows its answer.
+const RECORDED_ELSEWHERE = [{
+  field: 'getViewFilterGroup',
+  evidence: `contract/${CONTRACT_VERSION}/view-writes/mutations/M.life.getViewFilterGroup-after-delete.json and effects/E.destroy.after.viewFilterGroups.1.json: a row and the answer for an id that is not there; the list getViewFilterGroups is answered to the key and to a session, equal (table.json)`,
+}];
+for (const r of RECORDED_ELSEWHERE) {
+  const row = table.rows.find((x) => x.field === r.field);
+  if (row?.answered_to !== 'not run') throw new Error(`${r.field}: the table says ${row?.answered_to}, so its own row decides`);
+  roots.push({ field: r.field, import: true, serve: true, evidence: r.evidence });
+}
+
 const ID = 'corpus/tools/non-record-state.mjs, table IDS: the ids the recorded runs used, here every entity of the type the list answers hold';
 const ids = [
   ['getPageLayout', 'id', 'PageLayout'],
@@ -70,6 +81,7 @@ const ids = [
   ['getViewFieldGroups', 'viewId', 'View'],
   ['getViewFieldGroup', 'id', 'ViewFieldGroup'],
   ['getViewFilter', 'id', 'ViewFilter'],
+  ['getViewFilterGroup', 'id', 'ViewFilterGroup'],
   ['getViewGroup', 'id', 'ViewGroup'],
   ['getViewSort', 'id', 'ViewSort'],
   ['getRole', 'id', 'Role'],
@@ -90,7 +102,27 @@ const out = {
   reference: `Twenty ${CONTRACT_VERSION}`,
   locale: {
     value: 'en',
-    evidence: 'asked of the reference (2026-11-20): the labels of objects and the names of views come back translated by x-locale (de-DE: "Reaktion auf Chat-Nachricht", "Alle Aufgaben"); no x-locale answers as en; the frontend of the corpus sends x-locale: en. The copy is imported with x-locale: en and answers a request only when it asks for en or for none',
+    evidence: 'asked of the reference (2026-11-20): the labels of objects and the names of views come back translated by x-locale (de-DE: "Reaktion auf Chat-Nachricht", "Alle Aufgaben"); no x-locale answers as en; the frontend of the corpus sends x-locale: en. The copy is imported with x-locale: en; what differs in another locale is imported beside it (`locales`, WP-083)',
+  },
+  locales: {
+    evidence: 'asked of the reference (2026-12-25): every served state read in every locale; the fields below are the only ones that differ from English, each by the entity it is on. contract/v2.74.0/locales/ (docs/upstream/27-locales-observed.md)',
+    known: JSON.parse(fs.readFileSync(path.join(CONTRACT_DIR, 'locales/messages.json'), 'utf8')).locales,
+    roots: ['objects', 'getPageLayouts', 'getViews', 'minimalMetadata', 'commandMenuItems', 'navigationMenuItems', 'skills', 'timelineActivityTypes'],
+    translated: [
+      { type: 'Object', fields: ['labelSingular', 'labelPlural', 'description'] },
+      { type: 'MinimalObjectMetadata', fields: ['labelSingular', 'labelPlural'] },
+      { type: 'Field', fields: ['label', 'description'] },
+      { type: 'View', fields: ['name'] },
+      { type: 'MinimalView', fields: ['name'] },
+      { type: 'ViewFieldGroup', fields: ['name'] },
+      { type: 'PageLayout', fields: ['name'] },
+      { type: 'PageLayoutTab', fields: ['title'] },
+      { type: 'PageLayoutWidget', fields: ['title'] },
+      { type: 'CommandMenuItem', fields: ['label', 'shortLabel'] },
+      { type: 'NavigationMenuItem', fields: ['name'] },
+      { type: 'TimelineActivityType', fields: ['label'] },
+      { type: 'Skill', fields: ['label', 'description'] },
+    ],
   },
   roots,
   forms: [
@@ -136,7 +168,7 @@ const out = {
     },
   ],
   only_null: [
-    { type: 'NavigationMenuItem', field: 'targetRecordIdentifier', reason: 'the label and image of the record a menu item points at are read from that record (derived from records); served only where the item points at none, i.e. where it is null' },
+    { type: 'NavigationMenuItem', field: 'targetRecordIdentifier', reason: 'the label and image of the record a menu item points at are read from that record: the stored state holds the null of an item that points at none, the gateway reads the others from the records for the one who asks' },
   ],
   frontend_queries: [
     {

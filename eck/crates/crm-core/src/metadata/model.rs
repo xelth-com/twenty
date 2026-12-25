@@ -179,6 +179,7 @@ pub enum OperationLookup<'a> {
     NotARecordOperation,
 }
 
+#[derive(PartialEq, Eq)]
 pub struct WorkspaceMetadata {
     workspace_id: Uuid,
     schema_name: String,

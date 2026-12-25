@@ -444,7 +444,7 @@ impl Executor<'_> {
         {
             let mut rows = Vec::with_capacity(page.len());
             for stored in page {
-                let cursor = cursor_of(&plan.records_order, &stored)?;
+                let cursor = cursor_of(&plan.records_order, &stored, None)?;
                 rows.push(PageRow { stored, cursor });
             }
             match group_by::shape_group(

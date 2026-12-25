@@ -1,10 +1,10 @@
-//! `crm-migrate`: a store of state format 2 (the engine on v2.59.3) becomes a store of format 4 (v2.74.0), by **substituting
+//! `crm-migrate`: a store of state format 2 (the engine on v2.59.3) becomes a store of format 6 (v2.74.0), by **substituting
 //! the reference-owned part and carrying the native part** (WP-071 stage 2b-2; the record of the decision is
 //! `eck/collab/wp-071/state.md`, "Framing round 2").
 //!
 //! Inputs, all three directories as `crm-import` leaves them (`store/` and `definitions.json`), copied before they are
 //! opened: the **live** store (format 2), the **seed** import it started from (format 2) and the **upgraded seed**'s import
-//! (format 4: the same dump upgraded by the release's own image and imported). The output is a new directory, built beside
+//! (format 6: the same dump upgraded by the release's own image and imported). The output is a new directory, built beside
 //! the requested name and renamed to it when complete and validated; the live directory is never opened.
 //!
 //! In this order, each refusal named and raised before anything is written to the output: the seed records
@@ -32,7 +32,8 @@ use serde_json::{json, Value};
 
 use crate::build::{copy_store, sibling, validate, write_records, Expected};
 use crate::checks::{
-    check_coverage, check_identity, check_seeds, check_state_authorship, check_workspace,
+    check_coverage, check_identity, check_locales, check_seeds, check_state_authorship,
+    check_workspace,
 };
 use crate::gate::plan_records;
 use crate::input::{
@@ -119,6 +120,8 @@ pub struct Report {
     pub state_entities: usize,
     pub state_roots: usize,
     pub state_view_rows: usize,
+    /// The languages the result answers in besides English.
+    pub locales: Vec<String>,
     pub state_events: (u64, u64),
     pub record_events_kept: u64,
     pub record_events_last_sequence: u64,
@@ -150,7 +153,7 @@ impl Report {
             },
             "changed_view_row_kinds": self.changed_view_row_kinds,
             "state": {"entities": self.state_entities, "roots": self.state_roots, "view_rows": self.state_view_rows,
-                      "events_first": self.state_events.0, "events_last": self.state_events.1},
+                      "locales": self.locales, "events_first": self.state_events.0, "events_last": self.state_events.1},
             "record_events_kept": self.record_events_kept,
             "record_events_last_sequence": self.record_events_last_sequence,
             "live_last_event": self.record_events_last_sequence,
@@ -311,6 +314,7 @@ async fn run_migration(
     );
     check_workspace(&live_definitions, &seed_definitions, &upgraded_definitions)?;
     check_coverage(&seed, &upgraded, &seed_definitions, &upgraded_definitions)?;
+    check_locales(&live, &upgraded)?;
     check_identity(&live, &seed, &upgraded).await?;
     check_state_authorship(&live, &seed, &upgraded)?;
     let records = plan_records(
@@ -538,6 +542,12 @@ async fn run_migration(
         state_entities: planned.import.entities.len(),
         state_roots: planned.import.roots.len(),
         state_view_rows: planned.import.view_rows.len(),
+        locales: planned
+            .import
+            .locales
+            .iter()
+            .map(|(l, _)| l.clone())
+            .collect(),
         state_events: (written.first_seq, written.last_seq),
         record_events_kept: events.0,
         record_events_last_sequence: events.1,

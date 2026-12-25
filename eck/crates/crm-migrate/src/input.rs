@@ -9,8 +9,8 @@ use anyhow::{anyhow, bail, Context, Result};
 use crm_state::viewstate::StoredState;
 use crm_store::seed::{canonical_text, Digester};
 use crm_store::{
-    read_import_mark, read_seed_record, read_state, Bindings, ImportMark, Options, SeedRecord,
-    StandaloneStore, StateMark, Store,
+    read_import_mark, read_seed_record, read_state, read_state_locales, Bindings, ImportMark,
+    Options, SeedRecord, StandaloneStore, StateMark, Store,
 };
 use serde_json::Value;
 use uuid::Uuid;
@@ -36,6 +36,8 @@ pub struct Input {
     pub definitions: Value,
     pub state_mark: StateMark,
     pub state: StoredState,
+    /// (locale, its texts), in the order of the locales' names.
+    pub locales: Vec<(String, String)>,
     pub seed: Option<SeedRecord>,
     pub import_mark: Option<ImportMark>,
 }
@@ -68,6 +70,9 @@ pub async fn open_input(dir: &Path, label: &'static str) -> Result<Input> {
     let (state_mark, state) = read_state(&store)
         .await
         .with_context(|| format!("reading the state of the {label}"))?;
+    let locales = read_state_locales(&store)
+        .await
+        .with_context(|| format!("reading the locales of the {label}"))?;
     let seed = read_seed_record(&store)
         .await
         .with_context(|| format!("reading the seed record of the {label}"))?;
@@ -81,6 +86,7 @@ pub async fn open_input(dir: &Path, label: &'static str) -> Result<Input> {
         definitions,
         state_mark,
         state,
+        locales,
         seed,
         import_mark,
     })

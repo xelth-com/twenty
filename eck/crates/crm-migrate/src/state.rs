@@ -20,10 +20,14 @@ pub struct PlannedState {
     pub merged: Merged,
 }
 
-/// The view rows of a stored state as flat JSON by (kind, id) with their places.
+/// The view rows of a stored state as flat JSON by (kind, id) with their places (the navigation menu items are not merged: the
+/// upgraded seed's are taken).
 pub fn rows_of(stored: &StoredState) -> Result<Rows, Refusal> {
     let mut rows = Rows::new();
     for row in &stored.view_rows {
+        if row.kind == Kind::NavigationMenuItem.name() {
+            continue;
+        }
         let kind = Kind::from_name(&row.kind)
             .filter(|kind| KINDS.contains(kind))
             .ok_or_else(|| {
@@ -75,11 +79,20 @@ pub fn plan_state(
 
     let mut state = State::from_stored(upgraded.state.clone())
         .map_err(|e| anyhow::anyhow!("the upgraded seed's state does not load: {e}"))?;
+    let as_upgraded = state.clone();
     let mut views = ViewState {
         rows: Default::default(),
         field_group_order: state.views.field_group_order.clone(),
         custom_application_id: custom,
         next_ord: merged.next_ord,
+        named: live
+            .state
+            .control
+            .named
+            .iter()
+            .filter(|id| merged.rows.contains_key(&(Kind::View, (*id).clone())))
+            .cloned()
+            .collect(),
     };
     for ((kind, id), (ord, flat)) in &merged.rows {
         let absent: BTreeSet<String> = flat_keys(*kind)
@@ -104,6 +117,17 @@ pub fn plan_state(
             },
         );
     }
+    let navigation = state.views.of_kind(Kind::NavigationMenuItem);
+    for held in navigation {
+        let held = Held {
+            ord: views.next_ord,
+            ..held.clone()
+        };
+        views.next_ord += 1;
+        views
+            .rows
+            .insert((Kind::NavigationMenuItem, held.row.id().to_owned()), held);
+    }
     // a view the workspace destroyed takes its view field groups with it, as a native destroy does
     let gone: Vec<String> = views
         .field_group_order
@@ -119,6 +143,10 @@ pub fn plan_state(
         }
     }
     state.views = views;
+    // A name a client gave is still that in the new release, and the upgraded seed's texts do not cover it. A store of format 2 never listed
+    // such names: they are the ones that differ from the upgraded seed's.
+    let given = state.views_named_otherwise(&as_upgraded);
+    state.views.named.extend(given);
     for kind in &merged.changed_kinds {
         let slot = state
             .hashes
@@ -142,6 +170,7 @@ pub fn plan_state(
         upgraded.state_mark.source.clone(),
         now.to_owned(),
         upgraded.state_mark.left_out.clone(),
-    );
+    )
+    .with_locales(upgraded.locales.clone());
     Ok(PlannedState { import, merged })
 }

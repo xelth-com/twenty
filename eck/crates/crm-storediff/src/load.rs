@@ -208,6 +208,7 @@ pub async fn load_from_db(
         ("crm_state_mark", None),
         ("crm_auth_mark", None),
         ("crm_state_control", Some("text")),
+        ("crm_state_locale", Some("text")),
         ("crm_meta", None),
     ] {
         if !has(table) {

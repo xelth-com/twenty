@@ -19,6 +19,7 @@ use crm_gateway::app;
 use crm_gateway::config::{Config, Unserved};
 use crm_gateway::native::{Native, SERVED_HEADER, UNSUPPORTED_CODE};
 use crm_state::config::Config as StateConfig;
+use crm_state::locale::LocaleTexts;
 use crm_state::norm::Normaliser;
 use crm_state::schema::Schema;
 use crm_store::{read_state_mark, Options as StoreOptions, StandaloneStore, StateImport, Store};
@@ -256,11 +257,39 @@ fn a_state_read_is_answered_from_the_store_equal_to_the_recorded_answer() {
     });
 }
 
+/// The texts of a locale that shows every label of the timeline activity types in capitals.
+fn in_capitals(locale: &str) -> LocaleTexts {
+    let schema = Schema::from_introspection(
+        &serde_json::from_str(&read(&format!("contract/{RELEASE}/schema/metadata.json"))).unwrap(),
+    )
+    .unwrap();
+    let config = StateConfig::parse(&read("compat/workspace-state.json")).unwrap();
+    let (query, answer) = recorded("timelineActivityTypes");
+    let pass = |answer: &Value| {
+        let mut n = Normaliser::new(&schema);
+        n.ingest_response(&query, None, &Value::Null, answer)
+            .unwrap();
+        n.seen_texts(&config).unwrap()
+    };
+    LocaleTexts::from_passes(locale, &pass(&answer), &pass(&capitals(&answer)))
+}
+
+fn capitals(answer: &Value) -> Value {
+    let mut answer = answer.clone();
+    for t in answer["data"]["timelineActivityTypes"]
+        .as_array_mut()
+        .unwrap()
+    {
+        t["label"] = json!(t["label"].as_str().unwrap().to_uppercase());
+    }
+    answer
+}
+
 #[test]
-fn only_the_stored_language_is_served() {
+fn only_the_imported_languages_are_served() {
     run(async {
         let rig = rig(Unserved::Refuse).await;
-        let (query, _) = recorded("timelineActivityTypes");
+        let (query, recorded_answer) = recorded("timelineActivityTypes");
         let ask = |locale: Option<&'static str>| {
             let url = format!("http://{}/metadata", rig.gateway);
             let body = json!({"query": query.clone(), "variables": {}});
@@ -288,6 +317,28 @@ fn only_the_stored_language_is_served() {
                 .contains("de-DE"),
             "{body}"
         );
+        // imported in it, it is served; the header is read as the reference reads it, and another language stays refused
+        rig.store
+            .replace_state(
+                import_of(&ROOTS)
+                    .with_locales(vec![("de-DE".into(), in_capitals("de-DE").to_text())]),
+            )
+            .await
+            .unwrap();
+        for asked in ["de-DE", "de", "de-AT"] {
+            let (served, body) = ask(Some(asked)).await;
+            assert!(served, "{asked}: {body}");
+            assert_eq!(
+                body.to_string(),
+                json!({"data": capitals(&recorded_answer)["data"]}).to_string()
+            );
+        }
+        assert_eq!(
+            ask(Some("xx")).await.1.to_string(),
+            json!({"data": recorded_answer["data"]}).to_string(),
+            "a locale the reference does not know is English"
+        );
+        assert!(!ask(Some("fr-FR")).await.0);
     });
 }
 
@@ -461,7 +512,7 @@ fn replacing_the_state_makes_events_for_what_changed() {
 
 /// The store of a gateway that was started on a state of an older format (format 1: what the code before view rows wrote; format 2:
 /// the view rows of v2.59.3): the gateway does not start native state, and says which command imports the state again. No converter
-/// and no second reader (the migration of a store in place is WP-071 stage 2b).
+/// and no second reader (one of format 4 or 5 is filled by `crm-import`, one of format 2 migrated by `crm-migrate`).
 #[test]
 fn a_store_of_format_1_is_not_opened_for_native_state_and_the_message_names_the_command() {
     a_store_of_an_older_format_is_not_opened(1, "version: 1");
@@ -472,6 +523,15 @@ fn a_store_of_format_2_is_not_opened_for_native_state_and_the_message_names_the_
     a_store_of_an_older_format_is_not_opened(
         2,
         "version: 2, format: 2, revision: 0, view_rows: 0, change: null",
+    );
+}
+
+#[test]
+fn a_store_of_format_4_is_not_opened_for_native_state_and_the_message_names_the_command() {
+    // its navigation menu items are answers, not rows
+    a_store_of_an_older_format_is_not_opened(
+        4,
+        "version: 2, format: 4, revision: 0, view_rows: 0, change: null",
     );
 }
 
@@ -517,8 +577,8 @@ fn a_store_of_an_older_format_is_not_opened(format: u32, mark_fields: &'static s
         .unwrap();
         let refused = format!("{:#}", native.enable_state().await.unwrap_err());
         assert!(refused.contains(&format!("format {format}")), "{refused}");
-        assert!(refused.contains("reads format 4"), "{refused}");
-        assert!(refused.contains("stage 2b"), "{refused}");
+        assert!(refused.contains("reads format 6"), "{refused}");
+        assert!(refused.contains("--fill-definitions"), "{refused}");
         assert!(
             refused.contains("crm-import --state-only"),
             "the message names the command: {refused}"

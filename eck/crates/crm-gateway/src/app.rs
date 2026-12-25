@@ -110,6 +110,18 @@ pub fn router_full(
     {
         router = router.route("/metadata", any(proxy::metadata));
     }
+    // with an upstream configured `/rest` still goes there: what is refused here by name the reference can answer
+    if state.extras.no_upstream
+        && state
+            .native
+            .as_ref()
+            .is_some_and(|n| n.identity().is_some())
+    {
+        router = router
+            .route("/rest", any(proxy::rest))
+            .route("/rest/", any(proxy::rest))
+            .route("/rest/{*path}", any(proxy::rest));
+    }
     if state.extras.client_config.is_some() {
         router = router.route("/client-config", get(proxy::client_config));
     }

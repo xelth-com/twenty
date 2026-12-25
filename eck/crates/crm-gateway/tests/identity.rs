@@ -111,6 +111,22 @@ fn definitions() -> Value {
     })
 }
 
+/// The part of the workspace state the rule of what a write leaves behind is made from, with no timeline activity types.
+fn effect_state(definitions: &Value) -> Value {
+    let node = |object: &Value| {
+        json!({"node": {"id": object["id"], "universalIdentifier": object["universalIdentifier"], "nameSingular": object["nameSingular"],
+                        "isSystem": object["isSystem"], "isAuditLogged": true, "labelIdentifierFieldMetadataId": null,
+                        "fieldsList": [], "indexMetadataList": []}})
+    };
+    let edges: Vec<Value> = definitions["objects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(node)
+        .collect();
+    json!({"objects": {"edges": edges}, "timelineActivityTypes": [], "navigationMenuItems": []})
+}
+
 fn run<F>(future: F)
 where
     F: std::future::Future<Output = ()> + Send + 'static,
@@ -267,6 +283,8 @@ struct Options {
     bridge: bool,
     https: bool,
     writes: bool,
+    /// `/rest` is served here: no reference is configured.
+    rest: bool,
     limits: ThrottleLimits,
 }
 
@@ -276,6 +294,7 @@ impl Default for Options {
             bridge: false,
             https: false,
             writes: false,
+            rest: false,
             limits: ThrottleLimits {
                 window_ms: 900_000,
                 max_per_account: 10,
@@ -381,6 +400,7 @@ async fn seed(store: &Arc<StandaloneStore>) {
         "name".into(),
         json!({"firstName": "Ann", "lastName": "Apple"}),
     );
+    data.insert("locale".into(), json!("fr-FR"));
     store
         .apply(WriteBatch {
             at: "2026-11-20T06:00:00.000000Z".into(),
@@ -460,7 +480,11 @@ async fn rig_on(
         counting.clone() as Arc<dyn Store>,
         ws,
         &["thing".to_string()],
-        Unserved::Forward,
+        if options.rest {
+            Unserved::Refuse
+        } else {
+            Unserved::Forward
+        },
         TextOrder::Refuse,
     )
     .unwrap();
@@ -518,13 +542,21 @@ async fn rig_on(
             .enable_writes(&native_config, &upstream_url)
             .await
             .unwrap();
+        native.set_effects(&effect_state(&definitions())).unwrap();
     }
     let gateway_config = Config {
         listen: gateway,
         upstream: upstream_url,
         connect_timeout: std::time::Duration::from_millis(5000),
     };
-    let router = app::router_with(&gateway_config, None, Some(Arc::new(native))).unwrap();
+    let extras = app::Extras {
+        no_upstream: options.rest,
+        ..app::Extras::default()
+    };
+    if options.rest {
+        native.set_rest(crm_gateway::rest::RestMetadata::new(&definitions()));
+    }
+    let router = app::router_full(&gateway_config, None, Some(Arc::new(native)), extras).unwrap();
     tokio::spawn(async move {
         axum::serve(
             listener,
@@ -2212,6 +2244,109 @@ fn the_bridge_is_refused_unless_the_gateway_listens_on_a_loopback_address() {
     });
 }
 
+// ---- the caller's language (WP-083) ----------------------------------------------------------------------------------------------------
+
+#[test]
+fn a_member_is_refused_in_the_members_language_and_a_key_or_nobody_in_the_headers() {
+    run(async {
+        let rig = new_rig(Options::default()).await;
+        let me = sign_in(&rig).await;
+        let friendly = |a: &Answer| {
+            a.json["errors"][0]["extensions"]["userFriendlyMessage"]
+                .as_str()
+                .map(str::to_owned)
+                .unwrap_or_else(|| panic!("{}", a.text))
+        };
+        let missing = json!({"query": "{ thing(filter: {id: {eq: \"00000000-0000-4000-8000-000000000000\"}}) { id } }"});
+        for locale in ["en", "de-DE"] {
+            let mut headers = session_headers(&rig, &me.cookie);
+            headers.push(("x-locale", locale.into()));
+            let a = send(&rig, "POST", "/graphql", &headers, Some(missing.clone())).await;
+            assert_eq!(a.message().as_deref(), Some("Record not found"));
+            assert_eq!(
+                friendly(&a),
+                "Cet enregistrement n'existe pas ou a été supprimé."
+            );
+        }
+        let issued = issue_api_key(
+            &mut RngCoreAdapter(OsRng),
+            WorkspaceId::new(WORKSPACE).unwrap(),
+            RoleId::new("role-admin").unwrap(),
+            "ci key",
+            None,
+            Timestamp(T0),
+        )
+        .unwrap();
+        rig.auth.insert_api_key(&issued.stored).await.unwrap();
+        let key = |locale: &str| {
+            vec![
+                ("authorization", format!("Bearer {}", issued.shown.expose())),
+                ("x-locale", locale.to_owned()),
+            ]
+        };
+        let a = send(&rig, "POST", "/graphql", &key("de"), Some(missing.clone())).await;
+        assert_eq!(
+            friendly(&a),
+            "Dieser Datensatz existiert nicht oder wurde gelöscht."
+        );
+        let a = send(&rig, "POST", "/graphql", &key("en"), Some(missing)).await;
+        assert_eq!(
+            friendly(&a),
+            "This record does not exist or has been deleted."
+        );
+        // nobody yet: the sign-in, and a request without a token
+        let a = send(
+            &rig,
+            "POST",
+            "/metadata",
+            &[("origin", rig.origin.clone()), ("x-locale", "de-DE".into())],
+            Some(op(
+                "GetLoginTokenFromCredentials",
+                LOGIN,
+                json!({"email": "ann@example.test", "password": "not it", "origin": rig.origin}),
+            )),
+        )
+        .await;
+        assert_eq!(friendly(&a), "Falsches Passwort.");
+        // the same with a live session is told in the member's language
+        for (query, says) in [
+            (
+                op(
+                    "GetLoginTokenFromCredentials",
+                    LOGIN,
+                    json!({"email": "ann@example.test", "password": "not it", "origin": rig.origin}),
+                ),
+                "Mot de passe incorrect.",
+            ),
+            (
+                op(
+                    "getAuthTokensFromLoginToken",
+                    EXCHANGE,
+                    json!({"loginToken": "not one", "origin": rig.origin}),
+                ),
+                "Vous devez être authentifié pour effectuer cette action.",
+            ),
+        ] {
+            let mut headers = session_headers(&rig, &me.cookie);
+            headers.push(("x-locale", "de-DE".into()));
+            let a = send(&rig, "POST", "/metadata", &headers, Some(query)).await;
+            assert_eq!(friendly(&a), says, "{}", a.text);
+        }
+        let a = send(
+            &rig,
+            "POST",
+            "/metadata",
+            &[("x-locale", "de-DE".into())],
+            Some(json!({"query": "{ getViews { id } }"})),
+        )
+        .await;
+        assert_eq!(
+            friendly(&a),
+            "Sie müssen authentifiziert sein, um diese Aktion auszuführen."
+        );
+    });
+}
+
 // ---- who writes ----------------------------------------------------------------------------------------------------------------------
 
 #[test]
@@ -2577,5 +2712,177 @@ fn track_analytics_before_sign_in_is_a_public_operation_that_keeps_nothing_and_i
             "{}",
             a.text
         );
+    });
+}
+
+// ---- /rest (WP-081) ------------------------------------------------------------------------------------------------------
+
+#[test]
+fn rest_asks_for_the_credential_first_and_words_its_refusals_as_the_reference_does() {
+    run(async {
+        let rig = new_rig(Options {
+            rest: true,
+            ..Options::default()
+        })
+        .await;
+        let reads = rig.counting.reads.load(Ordering::SeqCst);
+        for route in ["/rest/things", "/rest/nothing", "/rest/metadata/objects"] {
+            let a = send(&rig, "GET", route, &[], None).await;
+            assert_eq!(
+                (a.status, a.json),
+                (
+                    403,
+                    json!({"statusCode": 403, "messages": ["Missing authentication token"], "error": "FORBIDDEN_EXCEPTION"})
+                )
+            );
+            let bad = [("authorization", "Bearer abc".to_owned())];
+            let a = send(&rig, "GET", route, &bad, None).await;
+            assert_eq!(
+                (a.status, a.json),
+                (
+                    401,
+                    json!({"statusCode": 401, "messages": ["Token invalid."], "error": "UNAUTHENTICATED"})
+                )
+            );
+        }
+        assert_eq!(rig.counting.reads.load(Ordering::SeqCst), reads);
+        let a = send(&rig, "GET", "/rest", &[], None).await;
+        assert_eq!(a.status, 404);
+        assert_eq!(a.json["message"], "Cannot GET /rest");
+        assert_eq!(rig.upstream.count(), 0);
+    });
+}
+
+#[test]
+fn rest_reads_records_in_its_own_envelope_and_refuses_the_rest_by_name() {
+    run(async {
+        let rig = new_rig(Options {
+            rest: true,
+            writes: true,
+            ..Options::default()
+        })
+        .await;
+        let me = sign_in(&rig).await;
+        let bearer = [("authorization", format!("Bearer {}", me.access))];
+        let created = send(
+            &rig,
+            "POST",
+            "/graphql",
+            &bearer,
+            Some(json!({"query": CREATE})),
+        )
+        .await;
+        let id = created.json["data"]["createThing"]["id"].clone();
+        let get = |route: String| {
+            let (rig, bearer) = (&rig, &bearer);
+            async move { send(rig, "GET", &route, bearer, None).await }
+        };
+        let a = get("/rest/things?fields=name,createdBy".into()).await;
+        assert_eq!(a.status, 200, "{}", a.text);
+        assert_eq!(a.headers["x-eck-served"], "native");
+        assert_eq!(a.json["totalCount"], 1);
+        let record = &a.json["data"]["things"][0];
+        assert_eq!(record["id"], id);
+        assert!(record.get("position").is_none());
+        // the JSON parts have no names they do not hold
+        assert_eq!(record["createdBy"]["name"], "Ann Apple");
+        assert!(record["createdBy"]["context"]
+            .as_object()
+            .is_none_or(|c| c.is_empty()));
+        let a = get(format!("/rest/things/{}", id.as_str().unwrap())).await;
+        assert_eq!(a.json["data"]["thing"]["id"], id, "{}", a.text);
+
+        let a = get("/rest/things?limit=0".into()).await;
+        assert_eq!(a.json["data"]["things"], json!([]));
+        assert_eq!(
+            a.json["pageInfo"],
+            json!({"startCursor": null, "endCursor": null, "hasNextPage": true, "hasPreviousPage": false})
+        );
+
+        for (route, status, error, message) in [
+            (
+                "/rest/thing",
+                400,
+                "BadRequestException",
+                "object 'thing' not found. Did you mean 'things'?",
+            ),
+            (
+                "/rest/things/abc",
+                400,
+                "BadRequestException",
+                "'abc' is not a valid UUID",
+            ),
+            (
+                "/rest/things?limit=x",
+                400,
+                "BadRequestException",
+                "limit 'x' is invalid. Should be an integer",
+            ),
+            (
+                "/rest/things?depth=2",
+                400,
+                "BadRequestException",
+                "'depth=2' parameter invalid. Allowed values are 0, 1",
+            ),
+            (
+                "/rest/things?fields=nope",
+                400,
+                "BadRequestException",
+                "'fields' parameter invalid. Unknown or unreadable fields on 'thing': nope",
+            ),
+            (
+                "/rest/things/20202020-0000-4000-8000-0000000000ff",
+                404,
+                "NotFoundException",
+                "Record not found",
+            ),
+            (
+                "/rest/things?starting_after=x",
+                501,
+                "NotImplementedException",
+                "not served natively: the parameter `starting_after` (cursor pages)",
+            ),
+            (
+                "/rest/things?view_id=x",
+                501,
+                "NotImplementedException",
+                "not served natively: the parameter `view_id`",
+            ),
+            (
+                "/rest/open-api/core",
+                501,
+                "NotImplementedException",
+                "not served natively: the route `/rest/open-api`",
+            ),
+        ] {
+            let a = get(route.into()).await;
+            assert_eq!(a.status, status, "{route}: {}", a.text);
+            assert_eq!(a.json["error"], error, "{route}");
+            assert_eq!(a.json["messages"], json!([message]), "{route}");
+            assert_eq!(
+                a.json["code"] == "eck_unsupported",
+                status == 501,
+                "{route}"
+            );
+        }
+        // a write is refused by name and nothing is written
+        let applies = rig.counting.applies.load(Ordering::SeqCst);
+        for method in ["POST", "PATCH", "PUT", "DELETE"] {
+            let a = send(
+                &rig,
+                method,
+                "/rest/things",
+                &bearer,
+                Some(json!({"name": "x"})),
+            )
+            .await;
+            assert_eq!(
+                (a.status, &a.json["code"]),
+                (501, &json!("eck_unsupported")),
+                "{method}"
+            );
+        }
+        assert_eq!(rig.counting.applies.load(Ordering::SeqCst), applies);
+        assert_eq!(rig.upstream.count(), 0);
     });
 }

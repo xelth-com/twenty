@@ -10,7 +10,7 @@
 use std::collections::{HashMap, HashSet};
 
 use graphql_parser::query::{
-    Definition, Directive, FragmentDefinition, OperationDefinition, Selection, SelectionSet,
+    Definition, Directive, Field, FragmentDefinition, OperationDefinition, Selection, SelectionSet,
 };
 use uuid::Uuid;
 
@@ -182,6 +182,11 @@ pub fn classify(
     }
 
     let kind = operation_kind(operation);
+    if let Some(request) = static_request(selection_set, definition_index, options) {
+        if kind == OperationKind::Query {
+            return Classification::RecordDerived(request);
+        }
+    }
     let mut served: Vec<RecordOperation> = Vec::with_capacity(selection_set.items.len());
     let mut seen_field_names: HashSet<&str> = HashSet::new();
     let mut seen_response_keys: HashSet<&str> = HashSet::new();
@@ -248,15 +253,59 @@ pub fn classify(
     })
 }
 
+/// The request when its only root field is one of the listed static fields.
+fn static_request(
+    selection_set: &SelectionSet<'static, String>,
+    definition_index: usize,
+    options: &ClassifyOptions<'_>,
+) -> Option<StaticRequest> {
+    let [Selection::Field(field)] = selection_set.items.as_slice() else {
+        return None;
+    };
+    let name = field.name.as_str();
+    let listed = options.record_derived_static_fields.contains(&name);
+    (listed && field.directives.is_empty()).then(|| StaticRequest {
+        definition_index,
+        response_key: field.alias.as_deref().unwrap_or(name).to_string(),
+        field_name: name.to_string(),
+    })
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Classification {
     /// Every root field is a record operation we serve.
     Records(RecordRequest),
+    /// The only root field is a static field whose answer is computed from records (`search`).
+    RecordDerived(StaticRequest),
     /// No root field can be a record operation. Safe to hand to Node.
     Forward,
     /// Involves record operations in a form we do not serve. Answer with an
     /// error.
     Refuse(RefuseReason),
+}
+
+/// A query of one static root field whose answer is computed from records.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StaticRequest {
+    /// Index of the chosen operation in `document.definitions`.
+    pub definition_index: usize,
+    /// The alias if the field has one, otherwise its name.
+    pub response_key: String,
+    pub field_name: String,
+}
+
+impl StaticRequest {
+    /// The root field in the document the request was classified from.
+    pub fn root_field<'d>(&self, document: &'d Document) -> Option<&'d Field<'static, String>> {
+        let Definition::Operation(operation) = document.definitions.get(self.definition_index)?
+        else {
+            return None;
+        };
+        match operation_selection_set(operation).items.first()? {
+            Selection::Field(field) => Some(field),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -606,8 +655,31 @@ mod tests {
     #[test]
     fn row_06_search_is_record_derived() {
         let query = r#"{ search(searchInput: "a") { edges { node { recordId } } } }"#;
+        let document = parse(query).expect("document parses");
+        let Classification::RecordDerived(request) = classify_default(&document, None) else {
+            panic!("expected RecordDerived");
+        };
+        assert_eq!(request.response_key, "search");
+        let field = request.root_field(&document);
+        assert_eq!(field.map(|field| field.name.as_str()), Some("search"));
+    }
+
+    #[test]
+    fn row_06c_search_beside_another_field_is_refused() {
         assert_eq!(
-            refuse(query),
+            refuse(
+                r#"{ a: search(searchInput: "a", limit: 1) { edges { cursor } } b: search(searchInput: "b", limit: 1) { edges { cursor } } }"#
+            ),
+            RefuseReason::RecordDerivedStaticField("search".to_string())
+        );
+        assert_eq!(
+            refuse(
+                r#"{ search(searchInput: "a") { edges { cursor } } people { edges { node { id } } } }"#
+            ),
+            RefuseReason::RecordDerivedStaticField("search".to_string())
+        );
+        assert_eq!(
+            refuse(r#"mutation { search(searchInput: "a") { edges { cursor } } }"#),
             RefuseReason::RecordDerivedStaticField("search".to_string())
         );
     }

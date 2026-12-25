@@ -22,6 +22,9 @@ there (`logs/fin-control.json`, `capture/browser/shell.sh`). Base stores (`store
 `evidence.sh` and `refusals.sh` open in place) stay under `ECK_W`: do not run those two scripts twice at once. A round without `ECK_RUN` of its own
 ends its gateways by process name, another run's too.
 
+The base stores were imported with state format 4. Every script fills its copy (`eck_fill` in `env.sh`, `crm-import --fill-definitions`: format 6, WP-075 and WP-087), so
+the bases stay as they are for trees that still read format 4; a base imported afresh is of format 6 and is only compared.
+
 From a tree (`wt.sh` sets `WT_TREE`), one oracle, after a build:
 
 ```bash
@@ -44,7 +47,15 @@ on their own only after `cp $ECK_TARGET/debug/eck-crm $ECK_RUN/capture/writes/ec
 - `row-rule.sh`: writes of records that hang on an event or a message, ours over an import of the disposable stack (3540) against that stack.
   It opens the hidden channels there first: an import refuses a reference that hides rows from the key. `row-rule.sh ask` runs beside every round, once
   the build is there: its report is in the manifest, so a round without it fails at the finish.
+- `surface.sh`: what the gateway of a worker's tree answers of every operation of the frontend, against the tables of `docs/notes/surface.md`
+  (`surface.sh write` puts them there). Asks no reference and starts no gateway.
 
 - `files.sh`, `files-browser.sh`: not part of the round. What stock Twenty does with files, observed on the clone on 3700, which they write to (`docs/upstream/28-files-observed.md`, section 12).
+
+Beside the round, `search` (WP-074); these run in a worker's tree (`$WT_TREE/src`, `$WT_TREE/target`):
+
+- `search-observe.sh`: the reference's answers; `search-golden.sh`, `search-letters.sh`, `search-words.sh`: what its Postgres answers (SELECT only).
+- `search-twin.sh`: every case, or with `--generated` a few thousand made of the store's words, as each caller, on both servers.
+- `search-records.sh`: the record replay of `records.sh`; `search-bench.sh`: the time of one search by the number of records.
 
 `sources_sha256` in `round.json` ties the build to the commit; `round-manifest.mjs` says how to make it from a checkout.

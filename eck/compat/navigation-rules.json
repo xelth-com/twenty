@@ -1,0 +1,1023 @@
+{
+ "reference": "Twenty v2.74.0",
+ "derived_by": "eck/corpus/tools/derive-navigation-rules.mjs (WP-075): do not edit, run it again",
+ "evidence": "eck/contract/v2.74.0/navigation-writes/, docs/upstream/23-navigation-writes-observed.md",
+ "mutations": {
+  "createManyNavigationMenuItems": {
+   "args": [
+    {
+     "name": "inputs",
+     "type": "[CreateNavigationMenuItemInput!]!"
+    }
+   ],
+   "returns": "[NavigationMenuItem!]!",
+   "document": {
+    "variables": [
+     {
+      "name": "inputs",
+      "type": "[CreateNavigationMenuItemInput!]!"
+     }
+    ],
+    "arguments": [
+     "inputs"
+    ]
+   }
+  },
+  "updateManyNavigationMenuItems": {
+   "args": [
+    {
+     "name": "inputs",
+     "type": "[UpdateOneNavigationMenuItemInput!]!"
+    }
+   ],
+   "returns": "[NavigationMenuItem!]!",
+   "document": {
+    "variables": [
+     {
+      "name": "inputs",
+      "type": "[UpdateOneNavigationMenuItemInput!]!"
+     }
+    ],
+    "arguments": [
+     "inputs"
+    ]
+   }
+  },
+  "deleteManyNavigationMenuItems": {
+   "args": [
+    {
+     "name": "ids",
+     "type": "[UUID!]!"
+    }
+   ],
+   "returns": "[NavigationMenuItem!]!",
+   "document": {
+    "variables": [
+     {
+      "name": "ids",
+      "type": "[UUID!]!"
+     }
+    ],
+    "arguments": [
+     "ids"
+    ]
+   }
+  },
+  "resetNavigationMenuHomeToDefault": {
+   "args": [],
+   "returns": "[NavigationMenuItem!]!",
+   "document": {
+    "variables": [],
+    "arguments": []
+   }
+  }
+ },
+ "types": {
+  "CreateNavigationMenuItemInput": [
+   {
+    "name": "id",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "userWorkspaceId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "targetRecordId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "targetObjectMetadataId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "viewId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "type",
+    "type": "NavigationMenuItemType!",
+    "default": null
+   },
+   {
+    "name": "name",
+    "type": "String",
+    "default": null
+   },
+   {
+    "name": "link",
+    "type": "String",
+    "default": null
+   },
+   {
+    "name": "nativePageKey",
+    "type": "String",
+    "default": null
+   },
+   {
+    "name": "builtInSectionKey",
+    "type": "String",
+    "default": null
+   },
+   {
+    "name": "visibleItemLimit",
+    "type": "Int",
+    "default": null
+   },
+   {
+    "name": "conditionalAvailability",
+    "type": "JSON",
+    "default": null
+   },
+   {
+    "name": "icon",
+    "type": "String",
+    "default": null
+   },
+   {
+    "name": "color",
+    "type": "String",
+    "default": null
+   },
+   {
+    "name": "parentId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "folderId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "pageLayoutId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "inboxChannelId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "agentChatChannelId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "workflowId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "agentId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "position",
+    "type": "Float",
+    "default": null
+   }
+  ],
+  "UpdateOneNavigationMenuItemInput": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "default": null
+   },
+   {
+    "name": "update",
+    "type": "UpdateNavigationMenuItemInput!",
+    "default": null
+   }
+  ],
+  "UpdateNavigationMenuItemInput": [
+   {
+    "name": "parentId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "folderId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "position",
+    "type": "Float",
+    "default": null
+   },
+   {
+    "name": "name",
+    "type": "String",
+    "default": null
+   },
+   {
+    "name": "link",
+    "type": "String",
+    "default": null
+   },
+   {
+    "name": "icon",
+    "type": "String",
+    "default": null
+   },
+   {
+    "name": "color",
+    "type": "String",
+    "default": null
+   },
+   {
+    "name": "pageLayoutId",
+    "type": "UUID",
+    "default": null
+   },
+   {
+    "name": "visibleItemLimit",
+    "type": "Int",
+    "default": null
+   },
+   {
+    "name": "conditionalAvailability",
+    "type": "JSON",
+    "default": null
+   },
+   {
+    "name": "isActive",
+    "type": "Boolean",
+    "default": null
+   }
+  ]
+ },
+ "enums": {
+  "NavigationMenuItemType": [
+   "VIEW",
+   "FOLDER",
+   "LINK",
+   "OBJECT",
+   "RECORD",
+   "PAGE_LAYOUT",
+   "AGENT_CHAT_CHANNEL",
+   "NATIVE_PAGE",
+   "WORKFLOW",
+   "AGENT",
+   "TAB",
+   "SECTION",
+   "INBOX_CHANNEL"
+  ]
+ },
+ "flag": "LAYOUTS",
+ "limit": {
+  "min": 1,
+  "max": 100
+ },
+ "depth": 4,
+ "home_tab": "20202020-b01b-4b1b-8b1b-c0aba11c001b",
+ "standard_application": "20202020-64aa-4b6f-b003-9c74b97cee20",
+ "native_pages": [
+  "workflows",
+  "agents"
+ ],
+ "built_in_sections": [
+  "favorites",
+  "aiChatInbox",
+  "aiChatChannels",
+  "aiChatDirectMessages",
+  "aiChatRecents",
+  "aiAgents"
+ ],
+ "relations": {
+  "targetObjectMetadataId": "objectMetadata",
+  "viewId": "view",
+  "parentId": "navigationMenuItem",
+  "pageLayoutId": "pageLayout",
+  "workflowId": "workflow",
+  "agentId": "agent"
+ },
+ "condition": {
+  "variables": [
+   "device",
+   "featureFlags",
+   "permissionFlags",
+   "currentRole",
+   "currentWorkspaceMember"
+  ],
+  "functions": [
+   "isDefined",
+   "isNonEmptyString",
+   "includes",
+   "arrayLength",
+   "every",
+   "everyDefined",
+   "some",
+   "someDefined",
+   "someNonEmptyString",
+   "none",
+   "noneDefined",
+   "everyEquals",
+   "someEquals",
+   "noneEquals",
+   "includesEvery",
+   "includesSome",
+   "includesNone"
+  ],
+  "operators": [
+   "EQUAL",
+   "NOT_EQUAL",
+   "LESS_THAN",
+   "LESS_THAN_OR_EQUAL",
+   "GREATER_THAN",
+   "GREATER_THAN_OR_EQUAL"
+  ],
+  "max_nodes": 10000,
+  "faults": {
+   "array": "Invalid input: expected object, received array",
+   "number": "Invalid input: expected object, received number",
+   "string": "Invalid input: expected object, received string",
+   "type": "Invalid discriminator value. Expected 'LITERAL' | 'VARIABLE' | 'FIELD' | 'COMPARISON' | 'GROUP' | 'NOT' | 'FUNCTION_CALL'",
+   "key": "Unrecognized key: \"{key}\"",
+   "children": "Too small: expected array to have >=1 items",
+   "operator": "Invalid option: expected one of \"EQUAL\"|\"NOT_EQUAL\"|\"LESS_THAN\"|\"LESS_THAN_OR_EQUAL\"|\"GREATER_THAN\"|\"GREATER_THAN_OR_EQUAL\"",
+   "path": "Invalid string: must match pattern /^[A-Za-z_$][\\w$]*(\\.[A-Za-z_$][\\w$]*)*$/",
+   "value": "Invalid input"
+  }
+ },
+ "hash_moves": {
+  "create": [
+   "agent",
+   "agentChatChannel",
+   "navigationMenuItem",
+   "objectMetadata",
+   "pageLayout",
+   "view",
+   "workflow"
+  ],
+  "delete": [
+   "agent",
+   "agentChatChannel",
+   "navigationMenuItem",
+   "objectMetadata",
+   "pageLayout",
+   "view",
+   "workflow"
+  ],
+  "update": [
+   "navigationMenuItem"
+  ],
+  "nothing": []
+ },
+ "collections": [
+  "fieldMetadata",
+  "fieldMetadataOption",
+  "objectMetadata",
+  "view",
+  "viewField",
+  "viewFieldGroup",
+  "viewGroup",
+  "viewSort",
+  "rowLevelPermissionPredicate",
+  "rowLevelPermissionPredicateGroup",
+  "rowLevelPermissionRule",
+  "viewFilterGroup",
+  "index",
+  "logicFunction",
+  "viewFilter",
+  "role",
+  "roleTarget",
+  "agent",
+  "pageLayout",
+  "pageLayoutWidget",
+  "pageLayoutTab",
+  "commandMenuItem",
+  "navigationMenuItem",
+  "rolePermissionFlag",
+  "permissionFlag",
+  "objectPermission",
+  "fieldPermission",
+  "frontComponent",
+  "webhook",
+  "applicationVariable",
+  "connectionProvider",
+  "mcpServer",
+  "searchFieldMetadata",
+  "timelineActivityType",
+  "relatedRecordPath",
+  "workflow",
+  "workflowVersion",
+  "agentChatChannel",
+  "agentChatChannelRole"
+ ],
+ "refusals": {
+  "coerce.required": {
+   "status": 400,
+   "case": "P.create.no-type",
+   "message": "Field \"{name}\" of required type \"{type}\" was not provided.",
+   "keys": [
+    "http",
+    "code",
+    "userFriendlyMessage"
+   ],
+   "code": "BAD_USER_INPUT",
+   "userFriendlyMessage": "An error occurred."
+  },
+  "coerce.string": {
+   "status": 400,
+   "case": "P.create.name-number",
+   "message": "String cannot represent a non string value: {value}",
+   "keys": [
+    "http",
+    "code",
+    "userFriendlyMessage"
+   ],
+   "code": "BAD_USER_INPUT",
+   "userFriendlyMessage": "An error occurred."
+  },
+  "coerce.float": {
+   "status": 400,
+   "case": "P.create.position-string",
+   "message": "Float cannot represent non numeric value: {value}",
+   "keys": [
+    "http",
+    "code",
+    "userFriendlyMessage"
+   ],
+   "code": "BAD_USER_INPUT",
+   "userFriendlyMessage": "An error occurred."
+  },
+  "coerce.int": {
+   "status": 400,
+   "case": "P.create.limit-float",
+   "message": "Int cannot represent non-integer value: {value}",
+   "keys": [
+    "http",
+    "code",
+    "userFriendlyMessage"
+   ],
+   "code": "BAD_USER_INPUT",
+   "userFriendlyMessage": "An error occurred."
+  },
+  "coerce.uuid": {
+   "status": 400,
+   "case": "P.create.id-not-uuid",
+   "message": "Invalid UUID: '{value}'",
+   "keys": [
+    "value",
+    "code",
+    "http",
+    "userFriendlyMessage"
+   ],
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "userFriendlyMessage": "An error occurred.",
+   "carriesValue": true
+  },
+  "coerce.enum": {
+   "status": 400,
+   "case": "P.create.bad-type",
+   "message": "Value \"{value}\" does not exist in \"{enum}\" enum.",
+   "keys": [
+    "http",
+    "code",
+    "userFriendlyMessage"
+   ],
+   "code": "BAD_USER_INPUT",
+   "userFriendlyMessage": "An error occurred."
+  },
+  "coerce.unknown-field": {
+   "status": 400,
+   "case": "P.create.unknown-key",
+   "message": "Field \"{name}\" is not defined by type \"{type}\".",
+   "keys": [
+    "http",
+    "code",
+    "userFriendlyMessage"
+   ],
+   "code": "BAD_USER_INPUT",
+   "userFriendlyMessage": "An error occurred."
+  },
+  "forbidden": {
+   "status": 200,
+   "case": "W.member.workspace.create",
+   "message": "Entity performing the request does not have permission",
+   "keys": [
+    "userFriendlyMessage",
+    "subCode",
+    "code"
+   ],
+   "code": "FORBIDDEN",
+   "subCode": "PERMISSION_DENIED",
+   "userFriendlyMessage": "User does not have permission."
+  },
+  "key.create": {
+   "status": 200,
+   "case": "W.key.own.create",
+   "message": "User-level navigation menu items can only be created by authenticated users",
+   "keys": [
+    "subCode",
+    "userFriendlyMessage",
+    "code"
+   ],
+   "code": "BAD_USER_INPUT",
+   "subCode": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "userFriendlyMessage": "Invalid navigation menu item input."
+  },
+  "key.update": {
+   "status": 200,
+   "case": "W.key.of-admin.update",
+   "message": "User-level navigation menu items can only be updated by authenticated users",
+   "keys": [
+    "subCode",
+    "userFriendlyMessage",
+    "code"
+   ],
+   "code": "BAD_USER_INPUT",
+   "subCode": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "userFriendlyMessage": "Invalid navigation menu item input."
+  },
+  "key.delete": {
+   "status": 200,
+   "case": "W.key.of-admin.delete",
+   "message": "User-level navigation menu items can only be deleted by authenticated users",
+   "keys": [
+    "subCode",
+    "userFriendlyMessage",
+    "code"
+   ],
+   "code": "BAD_USER_INPUT",
+   "subCode": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "userFriendlyMessage": "Invalid navigation menu item input."
+  },
+  "not-own.update": {
+   "status": 200,
+   "case": "P.update.of-another-user",
+   "message": "You can only update your own navigation menu items",
+   "keys": [
+    "subCode",
+    "userFriendlyMessage",
+    "code"
+   ],
+   "code": "BAD_USER_INPUT",
+   "subCode": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "userFriendlyMessage": "Invalid navigation menu item input."
+  },
+  "not-own.delete": {
+   "status": 200,
+   "case": "P.delete.of-another-user",
+   "message": "You can only delete your own navigation menu items",
+   "keys": [
+    "subCode",
+    "userFriendlyMessage",
+    "code"
+   ],
+   "code": "BAD_USER_INPUT",
+   "subCode": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "userFriendlyMessage": "Invalid navigation menu item input."
+  },
+  "not-found": {
+   "status": 200,
+   "case": "P.update.unknown",
+   "message": "Navigation menu item not found",
+   "keys": [
+    "subCode",
+    "userFriendlyMessage",
+    "code"
+   ],
+   "code": "NOT_FOUND",
+   "subCode": "NAVIGATION_MENU_ITEM_NOT_FOUND",
+   "userFriendlyMessage": "Navigation menu item not found."
+  },
+  "not-hidable": {
+   "status": 200,
+   "case": "P.update.hide-own",
+   "message": "Only navigation menu items owned by another application can be hidden or restored",
+   "keys": [
+    "subCode",
+    "userFriendlyMessage",
+    "code"
+   ],
+   "code": "BAD_USER_INPUT",
+   "subCode": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "userFriendlyMessage": "Invalid navigation menu item input."
+  },
+  "parent-mismatch": {
+   "status": 200,
+   "case": "P.create.folder-id-mismatch",
+   "message": "parentId and folderId must match",
+   "keys": [
+    "subCode",
+    "userFriendlyMessage",
+    "code"
+   ],
+   "code": "BAD_USER_INPUT",
+   "subCode": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "userFriendlyMessage": "parentId and folderId must match. folderId is deprecated, use parentId."
+  },
+  "channel-mismatch": {
+   "status": 200,
+   "case": "P.create.channel-mismatch",
+   "message": "inboxChannelId and agentChatChannelId must match",
+   "keys": [
+    "subCode",
+    "userFriendlyMessage",
+    "code"
+   ],
+   "code": "BAD_USER_INPUT",
+   "subCode": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "userFriendlyMessage": "inboxChannelId and agentChatChannelId must match."
+  },
+  "relation": {
+   "status": 200,
+   "case": "P.create.view-unknown",
+   "message": "Could not find {entity} for given {arg}",
+   "keys": [
+    "subCode",
+    "userFriendlyMessage",
+    "code"
+   ],
+   "code": "NOT_FOUND",
+   "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+   "userFriendlyMessage": "An error occurred."
+  },
+  "taken": {
+   "status": 200,
+   "case": "P.create.duplicate-id",
+   "message": "addFlatEntityToFlatEntityMapsThroughMutationOrThrow: flat entity to add already exists (universalIdentifier: {id})",
+   "keys": [
+    "subCode",
+    "userFriendlyMessage",
+    "code"
+   ],
+   "code": "INTERNAL_SERVER_ERROR",
+   "subCode": "ENTITY_ALREADY_EXISTS",
+   "userFriendlyMessage": "An error occurred."
+  },
+  "twice": {
+   "status": 200,
+   "case": "P.update.twice-the-same-item",
+   "message": "Duplicate universalIdentifier \"{id}\" in flatEntityToUpdate for metadata \"navigationMenuItem\"",
+   "keys": [
+    "subCode",
+    "userFriendlyMessage",
+    "code"
+   ],
+   "code": "INTERNAL_SERVER_ERROR",
+   "subCode": "ENTITY_ALREADY_EXISTS",
+   "userFriendlyMessage": "An error occurred."
+  }
+ },
+ "inner_errors": {
+  "name": {
+   "case": "P.create.folder-no-name",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A name is required for {type} type",
+   "userFriendlyMessage": "A name is required for {type} type"
+  },
+  "built-in-key.place": {
+   "case": "P.create.built-in-key-on-folder",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A builtInSectionKey is only allowed on SECTION type",
+   "userFriendlyMessage": "A builtInSectionKey is only allowed on SECTION type"
+  },
+  "built-in-key": {
+   "case": "P.create.built-in-key-bad",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A valid builtInSectionKey is required for a built-in SECTION",
+   "userFriendlyMessage": "A valid builtInSectionKey is required for a built-in SECTION"
+  },
+  "limit.place": {
+   "case": "P.create.limit-on-folder",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A visibleItemLimit is only allowed on SECTION type",
+   "userFriendlyMessage": "A visibleItemLimit is only allowed on SECTION type"
+  },
+  "limit": {
+   "case": "P.create.limit-101",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A visibleItemLimit must be an integer between 1 and 100",
+   "userFriendlyMessage": "A visibleItemLimit must be an integer between 1 and 100"
+  },
+  "object": {
+   "case": "P.create.object-no-object",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A valid targetObjectMetadataUniversalIdentifier is required for {type} type",
+   "userFriendlyMessage": "A valid targetObjectMetadataUniversalIdentifier is required for {type} type"
+  },
+  "record": {
+   "case": "P.create.record-no-record",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A valid targetRecordId is required for RECORD type",
+   "userFriendlyMessage": "A valid targetRecordId is required for RECORD type"
+  },
+  "view": {
+   "case": "P.create.view-no-view",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A valid viewUniversalIdentifier is required for VIEW type",
+   "userFriendlyMessage": "A valid viewUniversalIdentifier is required for VIEW type"
+  },
+  "link": {
+   "case": "P.create.link-no-link",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A valid link is required for LINK type",
+   "userFriendlyMessage": "A valid link is required for LINK type"
+  },
+  "page": {
+   "case": "P.create.page-no-page",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A valid pageLayoutUniversalIdentifier is required for PAGE_LAYOUT type",
+   "userFriendlyMessage": "A valid pageLayoutUniversalIdentifier is required for PAGE_LAYOUT type"
+  },
+  "channel": {
+   "case": "P.create.channel-none",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A valid inbox channel is required for a channel navigation item",
+   "userFriendlyMessage": "A valid inbox channel is required for a channel navigation item"
+  },
+  "native": {
+   "case": "P.create.native-no-key",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A valid nativePageKey is required for NATIVE_PAGE type",
+   "userFriendlyMessage": "A valid nativePageKey is required for NATIVE_PAGE type"
+  },
+  "workflow": {
+   "case": "P.create.workflow-none",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A valid workflowUniversalIdentifier is required for WORKFLOW type",
+   "userFriendlyMessage": "A valid workflowUniversalIdentifier is required for WORKFLOW type"
+  },
+  "agent": {
+   "case": "P.create.agent-none",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A valid agentUniversalIdentifier is required for AGENT type",
+   "userFriendlyMessage": "A valid agentUniversalIdentifier is required for AGENT type"
+  },
+  "condition.name": {
+   "case": "N.condition.unknown-function",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "Invalid visibility restriction: \"{name}\" is not a variable, function or operator available on navigationMenuItem",
+   "userFriendlyMessage": "\"{name}\" cannot be used in this visibility restriction"
+  },
+  "condition.node": {
+   "case": "N.condition.literal-null",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "Invalid visibility restriction: Invalid rule at \"{path}\": {fault}",
+   "userFriendlyMessage": "Visibility restriction cannot be read"
+  },
+  "parent.self": {
+   "case": "P.update.parent-self",
+   "code": "CIRCULAR_DEPENDENCY",
+   "message": "Navigation menu item cannot be its own parent",
+   "userFriendlyMessage": "Navigation menu item cannot be its own parent"
+  },
+  "parent.circle": {
+   "case": "P.update.parent-circular",
+   "code": "CIRCULAR_DEPENDENCY",
+   "message": "Circular dependency detected in navigation menu item hierarchy",
+   "userFriendlyMessage": "Circular dependency detected in navigation menu item hierarchy"
+  },
+  "parent.depth": {
+   "case": "P.create.parent-is-a-view",
+   "code": "MAX_DEPTH_EXCEEDED",
+   "message": "Navigation menu item hierarchy exceeds maximum depth of 4",
+   "userFriendlyMessage": "Navigation menu item hierarchy exceeds maximum depth of 4"
+  },
+  "parent.unknown": {
+   "case": "N.mixed.member",
+   "code": "NAVIGATION_MENU_ITEM_NOT_FOUND",
+   "message": "Parent navigation menu item not found",
+   "userFriendlyMessage": "Parent navigation menu item not found"
+  },
+  "place": {
+   "case": "P.create.section-in-folder",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A {type} navigation menu item cannot be placed inside a {parent}",
+   "userFriendlyMessage": "A {type} navigation menu item cannot be placed inside a {parent}"
+  },
+  "place.home": {
+   "case": "P.create.in-home-tab",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A {type} navigation menu item cannot be placed inside the Home tab",
+   "userFriendlyMessage": "A {type} navigation menu item cannot be placed inside the Home tab"
+  },
+  "place.built-in": {
+   "case": "P.create.in-built-in-section",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "A {type} navigation menu item cannot be placed inside a built-in section",
+   "userFriendlyMessage": "A {type} navigation menu item cannot be placed inside a built-in section"
+  },
+  "page.standalone": {
+   "case": "P.create.page-not-standalone",
+   "code": "INVALID_NAVIGATION_MENU_ITEM_INPUT",
+   "message": "PAGE_LAYOUT navigation menu item must reference a STANDALONE_PAGE page layout",
+   "userFriendlyMessage": "A page layout navigation menu item can only point to a standalone page"
+  },
+  "not-updatable": {
+   "case": "P.update.page-on-a-view",
+   "code": "NON_UPDATABLE_PROPERTY_DIVERGENCE",
+   "message": "navigationMenuItem property \"{property}\" cannot be updated",
+   "userFriendlyMessage": "Property {property} cannot be updated"
+  }
+ },
+ "validation": {
+  "headlines": {
+   "createManyNavigationMenuItems": "Multiple validation errors occurred while creating navigation menu items",
+   "updateManyNavigationMenuItems": "Multiple validation errors occurred while updating navigation menu items"
+  },
+  "manyMessage": "Many validation errors"
+ },
+ "standard": {
+  "20202020-b017-4b17-8b17-c0aba11c0017": {
+   "home": true,
+   "parent": null,
+   "position": -2,
+   "name": null,
+   "icon": null,
+   "color": null,
+   "visibleItemLimit": null
+  },
+  "20202020-b00f-4b0f-8b0f-c0aba11c000f": {
+   "home": true,
+   "parent": null,
+   "position": -1,
+   "name": null,
+   "icon": null,
+   "color": null,
+   "visibleItemLimit": null
+  },
+  "20202020-b00e-4b0e-8b0e-c0aba11c000e": {
+   "home": true,
+   "parent": null,
+   "position": 0,
+   "name": "Workspace",
+   "icon": null,
+   "color": null,
+   "visibleItemLimit": null
+  },
+  "20202020-b01b-4b1b-8b1b-c0aba11c001b": {
+   "home": true,
+   "parent": null,
+   "position": -1,
+   "name": "Home",
+   "icon": "IconHome",
+   "color": null,
+   "visibleItemLimit": null
+  },
+  "20202020-b008-4b08-8b08-c0aba11c0008": {
+   "home": true,
+   "parent": "20202020-b007-4b07-8b07-c0aba11c0007",
+   "position": 0,
+   "name": null,
+   "icon": null,
+   "color": null,
+   "visibleItemLimit": null
+  },
+  "20202020-b00b-4b0b-8b0b-c0aba11c000b": {
+   "home": true,
+   "parent": "20202020-b00c-4b0c-8b0c-c0aba11c000c",
+   "position": 0,
+   "name": null,
+   "icon": null,
+   "color": "gray",
+   "visibleItemLimit": null
+  },
+  "20202020-b001-4b01-8b01-c0aba11c0001": {
+   "home": true,
+   "parent": "20202020-b00e-4b0e-8b0e-c0aba11c000e",
+   "position": 0,
+   "name": null,
+   "icon": null,
+   "color": "blue",
+   "visibleItemLimit": null
+  },
+  "20202020-b016-4b16-8b16-c0aba11c0016": {
+   "home": false,
+   "parent": null,
+   "position": 0,
+   "name": "Chats",
+   "icon": "IconMessage",
+   "color": null,
+   "visibleItemLimit": null
+  },
+  "20202020-b009-4b09-8b09-c0aba11c0009": {
+   "home": true,
+   "parent": "20202020-b007-4b07-8b07-c0aba11c0007",
+   "position": 1,
+   "name": null,
+   "icon": null,
+   "color": "gray",
+   "visibleItemLimit": null
+  },
+  "20202020-b00d-4b0d-8b0d-c0aba11c000d": {
+   "home": true,
+   "parent": "20202020-b00c-4b0c-8b0c-c0aba11c000c",
+   "position": 1,
+   "name": null,
+   "icon": null,
+   "color": "gray",
+   "visibleItemLimit": null
+  },
+  "20202020-b005-4b05-8b05-c0aba11c0005": {
+   "home": true,
+   "parent": "20202020-b00e-4b0e-8b0e-c0aba11c000e",
+   "position": 1,
+   "name": null,
+   "icon": null,
+   "color": "blue",
+   "visibleItemLimit": null
+  },
+  "20202020-b011-4b11-8b11-c0aba11c0011": {
+   "home": false,
+   "parent": "20202020-b016-4b16-8b16-c0aba11c0016",
+   "position": 1,
+   "name": null,
+   "icon": null,
+   "color": null,
+   "visibleItemLimit": null
+  },
+  "20202020-b01a-4b1a-8b1a-c0aba11c001a": {
+   "home": false,
+   "parent": "20202020-b016-4b16-8b16-c0aba11c0016",
+   "position": 1.5,
+   "name": null,
+   "icon": null,
+   "color": null,
+   "visibleItemLimit": 5
+  },
+  "20202020-b004-4b04-8b04-c0aba11c0004": {
+   "home": true,
+   "parent": "20202020-b00e-4b0e-8b0e-c0aba11c000e",
+   "position": 2,
+   "name": null,
+   "icon": null,
+   "color": "red",
+   "visibleItemLimit": null
+  },
+  "20202020-b010-4b10-8b10-c0aba11c0010": {
+   "home": true,
+   "parent": "20202020-b007-4b07-8b07-c0aba11c0007",
+   "position": 2,
+   "name": null,
+   "icon": null,
+   "color": null,
+   "visibleItemLimit": null
+  },
+  "20202020-b019-4b19-8b19-c0aba11c0019": {
+   "home": false,
+   "parent": "20202020-b016-4b16-8b16-c0aba11c0016",
+   "position": 2,
+   "name": null,
+   "icon": null,
+   "color": null,
+   "visibleItemLimit": 5
+  },
+  "20202020-b006-4b06-8b06-c0aba11c0006": {
+   "home": true,
+   "parent": "20202020-b00e-4b0e-8b0e-c0aba11c000e",
+   "position": 3,
+   "name": null,
+   "icon": null,
+   "color": "turquoise",
+   "visibleItemLimit": null
+  },
+  "20202020-b003-4b03-8b03-c0aba11c0003": {
+   "home": true,
+   "parent": "20202020-b00e-4b0e-8b0e-c0aba11c000e",
+   "position": 4,
+   "name": null,
+   "icon": null,
+   "color": "turquoise",
+   "visibleItemLimit": null
+  },
+  "20202020-b002-4b02-8b02-c0aba11c0002": {
+   "home": true,
+   "parent": "20202020-b00e-4b0e-8b0e-c0aba11c000e",
+   "position": 5,
+   "name": null,
+   "icon": null,
+   "color": "gray",
+   "visibleItemLimit": null
+  },
+  "20202020-b007-4b07-8b07-c0aba11c0007": {
+   "home": true,
+   "parent": "20202020-b00e-4b0e-8b0e-c0aba11c000e",
+   "position": 6,
+   "name": "Automations",
+   "icon": "IconSettingsAutomation",
+   "color": "orange",
+   "visibleItemLimit": null
+  },
+  "20202020-b00c-4b0c-8b0c-c0aba11c000c": {
+   "home": true,
+   "parent": "20202020-b00e-4b0e-8b0e-c0aba11c000e",
+   "position": 7,
+   "name": "Campaigns",
+   "icon": "IconSend",
+   "color": "purple",
+   "visibleItemLimit": null
+  }
+ }
+}

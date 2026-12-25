@@ -11,6 +11,9 @@
 //! the normaliser too (WP-064): the REST row is the base of a view row, a key both have must agree, a row only
 //! one source has stops the import of views.
 //!
+//! Then, in every other locale of the reference (`--locales`, WP-083), the few list queries that show every entity with a translated
+//! text (`locales.roots` of the data file): only the texts that differ from the English ones are kept (`crm_state::locale`).
+//!
 //! `--verify`: the same requests again, into memory, compared with what the store holds: every
 //! entity's document and every root's top, as text.
 
@@ -21,14 +24,17 @@ use std::time::Instant;
 use anyhow::{anyhow, bail, Context, Result};
 use serde_json::{json, Map, Value};
 
+use crm_core::metadata::FIELDS_QUERY;
 use crm_state::config::Config as StateConfig;
+use crm_state::locale::{LocaleTexts, SeenTexts};
 use crm_state::norm::{Conflict, Normaliser, State};
 use crm_state::prune::{prune, with_arguments, with_root_identity};
 use crm_state::schema::Schema;
 use crm_state::viewstate::KINDS;
-use crm_store::{read_state_rows, StateImport, StateWritten, Store};
+use crm_store::{read_state, read_state_locale, StateImport, StateWritten, Store};
 
 use crate::api::{Endpoint, GraphqlErrors, TwentyApi};
+use crate::fetch::all_nodes;
 
 /// The files the import is made from.
 pub struct StateFiles {
@@ -71,6 +77,16 @@ struct Request {
     variables: Value,
 }
 
+/// The requests of a pass whose arguments are known beforehand.
+struct Queries {
+    /// The plain query of a root without its never-imported fields.
+    pruned: BTreeMap<String, String>,
+    /// A root asked in parts (`currentWorkspace`): the query of each part, with the entity's id selected so that the parts merge into one
+    /// entity (WP-066).
+    parts: BTreeMap<String, Vec<String>>,
+    omitted: Vec<(String, String)>,
+}
+
 /// What one pass over the API came to.
 pub struct StateFetch {
     pub requests: usize,
@@ -82,6 +98,10 @@ pub struct StateFetch {
     pub left_out: Vec<String>,
     pub seconds: f64,
     pub state: State,
+    /// The English texts of the fields the reference translates.
+    pub texts: SeenTexts,
+    /// The other locales, as far as they were asked for.
+    pub locales: Vec<LocaleTexts>,
     /// The keys of the flat view rows that no source of this import had, per type: (type, key, rows).
     pub absent_keys: Vec<(String, String, usize)>,
     /// What each REST list came to: (route, rows, pages). Empty when the API has no REST routes.
@@ -93,24 +113,12 @@ const REST_PAGE: usize = 60;
 /// A list that needs more pages than this is not read to its end: something is wrong.
 const REST_MAX_PAGES: usize = 500;
 
-/// One pass: asks every request, in the order that lets the ids be known, and normalises the answers.
-pub async fn fetch_state(
-    api: &dyn TwentyApi,
-    files: &StateFiles,
-    progress: bool,
-) -> Result<StateFetch> {
-    let started = Instant::now();
-    let mut normaliser = Normaliser::new(&files.schema);
-    let mut omitted: Vec<(String, String)> = Vec::new();
-    let mut per_field: BTreeMap<String, usize> = BTreeMap::new();
-    let mut failures = Vec::new();
-    let mut requests = 0usize;
-
-    let id_fields: Vec<&str> = files.config.ids.iter().map(|i| i.field.as_str()).collect();
-    let mut pruned: BTreeMap<String, String> = BTreeMap::new();
-    // a root asked in parts (`currentWorkspace`): the query of each part, with the entity's id selected so that the
-    // parts merge into one entity (WP-066)
-    let mut part_queries: BTreeMap<String, Vec<String>> = BTreeMap::new();
+fn queries_of(files: &StateFiles) -> Result<Queries> {
+    let mut out = Queries {
+        pruned: BTreeMap::new(),
+        parts: BTreeMap::new(),
+        omitted: Vec::new(),
+    };
     for root in files.config.roots.iter().filter(|r| r.import) {
         if !root.parts.is_empty() {
             let mut queries = Vec::new();
@@ -124,10 +132,10 @@ pub async fn fetch_state(
                     .map_err(|e| anyhow!("{} part {part}: {e}", root.field))?;
                 let p = prune(&files.schema, &files.config, &identified)
                     .map_err(|e| anyhow!("{} part {part}: {e}", root.field))?;
-                omitted.extend(p.omitted);
+                out.omitted.extend(p.omitted);
                 queries.push(p.query);
             }
-            part_queries.insert(root.field.clone(), queries);
+            out.parts.insert(root.field.clone(), queries);
             continue;
         }
         let path = files.queries.join(format!("{}.graphql", root.field));
@@ -135,18 +143,118 @@ pub async fn fetch_state(
             .with_context(|| format!("reading {}", path.display()))?;
         let p = prune(&files.schema, &files.config, &text)
             .map_err(|e| anyhow!("{}: {e}", root.field))?;
-        omitted.extend(p.omitted);
-        pruned.insert(root.field.clone(), p.query);
+        out.omitted.extend(p.omitted);
+        out.pruned.insert(root.field.clone(), p.query);
     }
+    Ok(out)
+}
 
+/// The listed forms of the roots' arguments (the frontend's `objects(paging: {first: 1000})`), each with its query.
+fn forms_of(files: &StateFiles, queries: &Queries) -> Result<Vec<(String, String)>> {
+    files
+        .config
+        .forms
+        .iter()
+        .map(|form| {
+            let base = queries.pruned.get(&form.field).ok_or_else(|| {
+                anyhow!(
+                    "the form of {} names a field that is not imported",
+                    form.field
+                )
+            })?;
+            let query = with_arguments(base, &form.field, &form.args)
+                .map_err(|e| anyhow!("{}: {e}", form.field))?;
+            Ok((form.field.clone(), query))
+        })
+        .collect()
+}
+
+/// The texts of each of `locales` that differ from the English pass's. An answer with errors is a failure of the import.
+pub async fn fetch_locales(
+    api: &dyn TwentyApi,
+    files: &StateFiles,
+    fetch: &mut StateFetch,
+    locales: &[String],
+    progress: bool,
+) -> Result<()> {
+    if locales.is_empty() {
+        return Ok(());
+    }
+    let started = Instant::now();
+    let queries = queries_of(files)?;
+    let forms = forms_of(files, &queries)?;
+    let mut plan: Vec<(&str, &str)> = Vec::new();
+    for root in &files.config.locale_roots {
+        // a root with a listed form is asked in that form: it shows more than the plain one
+        let listed: Vec<&(String, String)> = forms.iter().filter(|(f, _)| f == root).collect();
+        if listed.is_empty() {
+            let query = queries
+                .pruned
+                .get(root)
+                .ok_or_else(|| anyhow!("locales: {root} is not a root imported with one query"))?;
+            plan.push((root, query));
+        }
+        plan.extend(listed.iter().map(|(f, q)| (f.as_str(), q.as_str())));
+    }
+    for locale in locales {
+        let mut normaliser = Normaliser::new(&files.schema);
+        for (field, query) in &plan {
+            fetch.requests += 1;
+            *fetch
+                .per_field
+                .entry("(other locales)".to_string())
+                .or_insert(0) += 1;
+            let body = api
+                .metadata_in(locale, query, json!({}))
+                .await
+                .map_err(|e| anyhow!("{field} in {locale}: {e}"))?
+                .ok_or_else(|| anyhow!("{field} in {locale}: this API answers in one language"))?;
+            if let Some(errors) = GraphqlErrors::of(&body) {
+                fetch
+                    .failures
+                    .push((format!("{field} in {locale}"), json!({}), errors.text()));
+                continue;
+            }
+            normaliser
+                .ingest_response(query, None, &json!({}), &body)
+                .map_err(|e| anyhow!("{field} in {locale}: {e}"))?;
+        }
+        let there = normaliser
+            .seen_texts(&files.config)
+            .map_err(|e| anyhow!("{locale}: {e}"))?;
+        fetch
+            .locales
+            .push(LocaleTexts::from_passes(locale, &fetch.texts, &there));
+        if progress {
+            eprintln!("  {locale}, {} requests ...", fetch.requests);
+        }
+    }
+    fetch.seconds += started.elapsed().as_secs_f64();
+    Ok(())
+}
+
+/// One pass: asks every request, in the order that lets the ids be known, and normalises the answers.
+pub async fn fetch_state(
+    api: &dyn TwentyApi,
+    files: &StateFiles,
+    progress: bool,
+) -> Result<StateFetch> {
+    let started = Instant::now();
+    let mut normaliser = Normaliser::new(&files.schema);
+    let mut per_field: BTreeMap<String, usize> = BTreeMap::new();
+    let mut failures = Vec::new();
+    let mut requests = 0usize;
+
+    let id_fields: Vec<&str> = files.config.ids.iter().map(|i| i.field.as_str()).collect();
+    let queries = queries_of(files)?;
     // The plain form of every field that needs no id, then the listed forms.
     let mut plan: Vec<Request> = Vec::new();
     for root in files.config.roots.iter().filter(|r| r.import) {
         if id_fields.contains(&root.field.as_str()) {
             continue;
         }
-        if let Some(queries) = part_queries.get(&root.field) {
-            for query in queries {
+        if let Some(parts) = queries.parts.get(&root.field) {
+            for query in parts {
                 plan.push(Request {
                     field: root.field.clone(),
                     query: query.clone(),
@@ -157,21 +265,13 @@ pub async fn fetch_state(
         }
         plan.push(Request {
             field: root.field.clone(),
-            query: pruned[&root.field].clone(),
+            query: queries.pruned[&root.field].clone(),
             variables: json!({}),
         });
     }
-    for form in &files.config.forms {
-        let base = pruned.get(&form.field).ok_or_else(|| {
-            anyhow!(
-                "the form of {} names a field that is not imported",
-                form.field
-            )
-        })?;
-        let query = with_arguments(base, &form.field, &form.args)
-            .map_err(|e| anyhow!("{}: {e}", form.field))?;
+    for (field, query) in forms_of(files, &queries)? {
         plan.push(Request {
-            field: form.field.clone(),
+            field,
             query,
             variables: json!({}),
         });
@@ -199,7 +299,8 @@ pub async fn fetch_state(
             continue;
         }
         let ids = normaliser.entity_ids(&source.entity);
-        let query = pruned
+        let query = queries
+            .pruned
             .get(&source.field)
             .ok_or_else(|| anyhow!("{} is not imported", source.field))?
             .clone();
@@ -259,8 +360,18 @@ pub async fn fetch_state(
             .ingest_rest(kind, &rows)
             .map_err(|e| anyhow!("REST {}s: {e}", kind.name()))?;
     }
+    let texts = normaliser
+        .seen_texts(&files.config)
+        .map_err(|e| anyhow!("the import of the workspace state stops: {e}"))?;
     let (mut state, conflicts) = normaliser
         .finish()
+        .map_err(|e| anyhow!("the import of the workspace state stops: {e}"))?;
+    // the branch fields of the morph relations are in no object's list (WP-087): only the paged query has them whole
+    let (nodes, pages) = all_nodes(api, FIELDS_QUERY, "fields").await?;
+    requests += pages;
+    *per_field.entry("(paged) fields".into()).or_insert(0) += pages;
+    state
+        .add_morph_tails(&nodes)
         .map_err(|e| anyhow!("the import of the workspace state stops: {e}"))?;
     let mut absent: BTreeMap<(String, String), usize> = BTreeMap::new();
     for ((kind, _), held) in &state.views.rows {
@@ -279,6 +390,7 @@ pub async fn fetch_state(
         let args: Map<String, Value> = serde_json::from_str(&key.args).unwrap_or_default();
         !files.config.derives(&key.field, &args)
     });
+    let mut omitted = queries.omitted;
     omitted.sort();
     omitted.dedup();
     let mut left_out: Vec<String> = omitted
@@ -296,6 +408,8 @@ pub async fn fetch_state(
         left_out,
         seconds: started.elapsed().as_secs_f64(),
         state,
+        texts,
+        locales: Vec::new(),
         absent_keys: absent.into_iter().map(|((t, k), n)| (t, k, n)).collect(),
         rest,
     })
@@ -427,9 +541,11 @@ pub async fn import_state(
     files: &StateFiles,
     source: &str,
     at: &str,
+    locales: &[String],
     progress: bool,
 ) -> Result<StateImported> {
-    let fetch = fetch_state(api, files, progress).await?;
+    let mut fetch = fetch_state(api, files, progress).await?;
+    fetch_locales(api, files, &mut fetch, locales, progress).await?;
     if !fetch.failures.is_empty() {
         return Ok(StateImported {
             fetch,
@@ -437,13 +553,22 @@ pub async fn import_state(
         });
     }
     let written = store
-        .replace_state(StateImport::from_stored(
-            fetch.state.to_stored(),
-            files.config.reference.clone(),
-            origin_of(source),
-            at.to_string(),
-            fetch.left_out.clone(),
-        ))
+        .replace_state(
+            StateImport::from_stored(
+                fetch.state.to_stored(),
+                files.config.reference.clone(),
+                origin_of(source),
+                at.to_string(),
+                fetch.left_out.clone(),
+            )
+            .with_locales(
+                fetch
+                    .locales
+                    .iter()
+                    .map(|l| (l.locale.clone(), l.to_text()))
+                    .collect(),
+            ),
+        )
         .await
         .map_err(|e| anyhow!("writing the state: {e}"))?;
     Ok(StateImported {
@@ -469,6 +594,7 @@ pub struct StateVerify {
     pub entities_compared: usize,
     pub roots_compared: usize,
     pub view_rows_compared: usize,
+    pub locales_compared: usize,
     /// (kind, key, what).
     pub differences: Vec<(String, String, String)>,
     pub missing_in_store: usize,
@@ -488,12 +614,27 @@ pub async fn verify_state(
     files: &StateFiles,
     progress: bool,
 ) -> Result<(StateFetch, StateVerify)> {
-    let fetch = fetch_state(api, files, progress).await?;
-    let stored_rows = read_state_rows(store)
+    let mut fetch = fetch_state(api, files, progress).await?;
+    let (mark, stored_rows) = read_state(store)
         .await
         .map_err(|e| anyhow!("reading the stored state: {e}"))?;
+    fetch_locales(api, files, &mut fetch, &mark.locales, progress).await?;
     let stored = State::from_stored(stored_rows.clone()).map_err(|e| anyhow!("{e}"))?;
     let mut v = StateVerify::default();
+    for fresh in &fetch.locales {
+        v.locales_compared += 1;
+        let text = read_state_locale(store, &fresh.locale)
+            .await
+            .map_err(|e| anyhow!("reading the locale {}: {e}", fresh.locale))?
+            .map(|(_, text)| text);
+        if text.as_deref() != Some(fresh.to_text().as_str()) {
+            v.differences.push((
+                "locale".into(),
+                fresh.locale.clone(),
+                "the texts differ".into(),
+            ));
+        }
+    }
     for (key, doc) in &fetch.state.entities {
         match stored.entities.get(key) {
             None => {
@@ -727,6 +868,23 @@ pub fn state_report(
             c.type_name, c.source, c.rows, c.inversions
         );
     }
+    let _ = writeln!(
+        out,
+        "other locales (texts/not seen/bytes): {}",
+        if fetch.locales.is_empty() {
+            "none".to_string()
+        } else {
+            fetch
+                .locales
+                .iter()
+                .map(|l| {
+                    let (texts, unseen) = l.counts();
+                    format!("{} {texts}/{unseen}/{}", l.locale, l.to_text().len())
+                })
+                .collect::<Vec<_>>()
+                .join(", ")
+        }
+    );
     let _ = writeln!(out, "left out: {}", fetch.left_out.join(", "));
     for (field, variables, why) in &fetch.failures {
         let _ = writeln!(out, "FAILED {field} {variables}: {why}");
@@ -741,10 +899,11 @@ pub fn state_report(
     if let Some(v) = verify {
         let _ = writeln!(
             out,
-            "verify: {} entities, {} roots and {} view rows compared, {} differences, {} missing in the store, {} extra in the store",
+            "verify: {} entities, {} roots, {} view rows and {} other locales compared, {} differences, {} missing in the store, {} extra in the store",
             v.entities_compared,
             v.roots_compared,
             v.view_rows_compared,
+            v.locales_compared,
             v.differences.len(),
             v.missing_in_store,
             v.extra_in_store

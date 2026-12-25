@@ -82,6 +82,17 @@ pub const IDENTITY_FIELDS: [&str; 8] = [
     "trackAnalytics",
 ];
 
+/// The reason one of [`IDENTITY_FIELDS`] is refused by name, whoever asks.
+pub fn not_served(field: &str) -> Option<&'static str> {
+    match field {
+        "renewToken" => Some(
+            "renewToken is not served: the stock frontend never calls it, and the reference's behaviour \
+             (a new session on every call, a refresh token that still works after sign-out) is not reproduced",
+        ),
+        _ => None,
+    }
+}
+
 /// The configuration of native identity.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IdentityConfig {
@@ -178,6 +189,8 @@ impl IdentityConfig {
 pub enum Endpoint {
     Graphql,
     Metadata,
+    /// `/rest`: its refusals are worded by `rest.rs`.
+    Rest,
 }
 
 /// What the gateway knows of one request when it asks who is calling.
@@ -517,7 +530,7 @@ impl Identity {
     fn no_credential(&self, endpoint: Endpoint, accepts: bool) -> Reply {
         match endpoint {
             Endpoint::Graphql => reply::authentication_required(),
-            Endpoint::Metadata => reply::missing_token(accepts),
+            Endpoint::Metadata | Endpoint::Rest => reply::missing_token(accepts),
         }
     }
 

@@ -67,7 +67,12 @@ pub fn unsupported<T>(code: &'static str, detail: impl Into<String>) -> Res<T> {
 impl Rules {
     pub fn embedded() -> &'static Rules {
         static R: OnceLock<Rules> = OnceLock::new();
-        R.get_or_init(|| Rules::from_json(EMBEDDED).unwrap_or(Rules { raw: Value::Null }))
+        R.get_or_init(|| Rules::from_json(EMBEDDED).unwrap_or_else(|_| Rules::none()))
+    }
+
+    /// No data: every clause that needs a word of it is `unsupported`.
+    pub(crate) fn none() -> Rules {
+        Rules { raw: Value::Null }
     }
 
     pub fn from_json(text: &str) -> Result<Rules, serde_json::Error> {
@@ -141,6 +146,16 @@ impl Rules {
         };
         let status = r.get("status").and_then(Value::as_u64).unwrap_or(200) as u16;
         let mut ext = Map::new();
+        // the recorded order of the keys, where the data has it
+        let ordered = |mut ext: Map<String, Value>| -> Value {
+            let keys = r.get("keys").and_then(Value::as_array);
+            let first = keys.into_iter().flatten().filter_map(Value::as_str);
+            let mut sorted: Map<String, Value> = first
+                .filter_map(|k| Some((k.to_owned(), ext.shift_remove(k)?)))
+                .collect();
+            sorted.extend(ext);
+            Value::Object(sorted)
+        };
         let body = if status == 400 {
             ext.insert("http".into(), json!({"status": 400}));
             ext.insert("code".into(), json!(code));
@@ -153,14 +168,14 @@ impl Rules {
                 ext.insert("value".into(), json!(value));
             }
             ext.insert("userFriendlyMessage".into(), json!(friendly));
-            json!({"errors": [{"message": message, "extensions": Value::Object(ext)}]})
+            json!({"errors": [{"message": message, "extensions": ordered(ext)}]})
         } else {
             ext.insert("code".into(), json!(code));
             if let Some(sub) = r.get("subCode") {
                 ext.insert("subCode".into(), sub.clone());
             }
             ext.insert("userFriendlyMessage".into(), json!(friendly));
-            json!({"errors": [{"message": message, "extensions": Value::Object(ext)}], "data": null})
+            json!({"errors": [{"message": message, "extensions": ordered(ext)}], "data": null})
         };
         Ok(Stop::Refuse(Refusal {
             key: key.to_string(),
