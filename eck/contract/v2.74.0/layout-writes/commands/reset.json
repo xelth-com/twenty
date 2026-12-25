@@ -1,0 +1,1999 @@
+{
+ "case": "commands/reset",
+ "title": "The resets, and an item of the application deleted",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T19:51:21.065Z",
+ "steps": [
+  {
+   "step": "the item with everything changed",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "ResetCommandMenuItem",
+    "variables": {
+     "id": "11fc9e70-9df7-491c-879f-1d40cbca937b"
+    }
+   },
+   "tookMs": 469,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "resetCommandMenuItem": {
+       "id": "11fc9e70-9df7-491c-879f-1d40cbca937b",
+       "universalIdentifier": null,
+       "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+       "coreWorkflowVersionId": null,
+       "workflowVersionId": null,
+       "frontComponentId": null,
+       "frontComponent": null,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "label": "Export {objectLabel}",
+       "icon": "IconFileExport",
+       "shortLabel": "Export",
+       "position": 10,
+       "isPinned": false,
+       "payload": null,
+       "hotKeys": null,
+       "conditionalAvailabilityExpression": "pageType == \"INDEX_PAGE\" and permissionFlags.EXPORT_CSV",
+       "conditionalPinnedExpression": null,
+       "conditionalAvailability": {
+        "type": "GROUP",
+        "children": [
+         {
+          "left": {
+           "path": "pageType",
+           "type": "VARIABLE"
+          },
+          "type": "COMPARISON",
+          "right": {
+           "type": "LITERAL",
+           "value": "INDEX_PAGE"
+          },
+          "operator": "EQUAL"
+         },
+         {
+          "path": "permissionFlags.EXPORT_CSV",
+          "type": "VARIABLE"
+         }
+        ],
+        "logicalOperator": "AND"
+       },
+       "conditionalPinned": null,
+       "availabilityType": "RECORD_SELECTION",
+       "availabilityObjectMetadataId": null,
+       "availabilityNativePageKey": null,
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null,
+       "isActive": true,
+       "__typename": "CommandMenuItem"
+      }
+     }
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "commandMenuItem",
+      "name": "commandMenuItem \"Export {objectLabel}\" EXPORT_RECORDS",
+      "id": "11fc9e70-9df7-491c-879f-1d40cbca937b",
+      "changes": {
+       "overrides": {
+        "before": {
+         "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+          "icon": "IconStar",
+          "label": "",
+          "hotKeys": [
+           "X",
+           "Y"
+          ],
+          "availabilityNativePageKey": "workflow",
+          "availabilityCoreObjectName": null
+         }
+        },
+        "after": null
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "commandMenuItem"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      42
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "11fc9e70-9df7-491c-879f-1d40cbca937b",
+        "properties": {
+         "updatedFields": [
+          "overrides"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "label": "Export {objectLabel}",
+          "icon": "IconStar",
+          "shortLabel": "Export",
+          "position": 10,
+          "isPinned": false,
+          "availabilityType": "RECORD_SELECTION",
+          "conditionalAvailabilityExpression": "pageType == \"INDEX_PAGE\" and permissionFlags.EXPORT_CSV",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": {
+           "type": "GROUP",
+           "children": [
+            {
+             "left": {
+              "path": "pageType",
+              "type": "VARIABLE"
+             },
+             "type": "COMPARISON",
+             "right": {
+              "type": "LITERAL",
+              "value": "INDEX_PAGE"
+             },
+             "operator": "EQUAL"
+            },
+            {
+             "path": "permissionFlags.EXPORT_CSV",
+             "type": "VARIABLE"
+            }
+           ],
+           "logicalOperator": "AND"
+          },
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": null,
+          "availabilityNativePageKey": "workflow",
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-11-18T17:05:40.716Z",
+          "updatedAt": "2026-12-25T19:50:44.759Z",
+          "frontComponentId": null,
+          "engineComponentKey": "EXPORT_RECORDS",
+          "payload": null,
+          "hotKeys": [
+           "X",
+           "Y"
+          ],
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "11fc9e70-9df7-491c-879f-1d40cbca937b",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "universalIdentifier": "c6f5c54d-d52b-4e75-8188-2190d77126f2"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "label": "Export {objectLabel}",
+          "icon": "IconFileExport",
+          "shortLabel": "Export",
+          "position": 10,
+          "isPinned": false,
+          "availabilityType": "RECORD_SELECTION",
+          "conditionalAvailabilityExpression": "pageType == \"INDEX_PAGE\" and permissionFlags.EXPORT_CSV",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": {
+           "type": "GROUP",
+           "children": [
+            {
+             "left": {
+              "path": "pageType",
+              "type": "VARIABLE"
+             },
+             "type": "COMPARISON",
+             "right": {
+              "type": "LITERAL",
+              "value": "INDEX_PAGE"
+             },
+             "operator": "EQUAL"
+            },
+            {
+             "path": "permissionFlags.EXPORT_CSV",
+             "type": "VARIABLE"
+            }
+           ],
+           "logicalOperator": "AND"
+          },
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": null,
+          "availabilityNativePageKey": null,
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-11-18T17:05:40.716Z",
+          "updatedAt": "2026-12-25T19:50:44.759Z",
+          "frontComponentId": null,
+          "engineComponentKey": "EXPORT_RECORDS",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "11fc9e70-9df7-491c-879f-1d40cbca937b",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "universalIdentifier": "c6f5c54d-d52b-4e75-8188-2190d77126f2"
+         },
+         "diff": {
+          "overrides": {
+           "before": {
+            "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+             "icon": "IconStar",
+             "label": "",
+             "hotKeys": [
+              "X",
+              "Y"
+             ],
+             "availabilityNativePageKey": "workflow",
+             "availabilityCoreObjectName": null
+            }
+           },
+           "after": null
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of commandMenuItem"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      50
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "again",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "ResetCommandMenuItem",
+    "variables": {
+     "id": "11fc9e70-9df7-491c-879f-1d40cbca937b"
+    }
+   },
+   "tookMs": 50,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "resetCommandMenuItem": {
+       "id": "11fc9e70-9df7-491c-879f-1d40cbca937b",
+       "universalIdentifier": null,
+       "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+       "coreWorkflowVersionId": null,
+       "workflowVersionId": null,
+       "frontComponentId": null,
+       "frontComponent": null,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "label": "Export {objectLabel}",
+       "icon": "IconFileExport",
+       "shortLabel": "Export",
+       "position": 10,
+       "isPinned": false,
+       "payload": null,
+       "hotKeys": null,
+       "conditionalAvailabilityExpression": "pageType == \"INDEX_PAGE\" and permissionFlags.EXPORT_CSV",
+       "conditionalPinnedExpression": null,
+       "conditionalAvailability": {
+        "type": "GROUP",
+        "children": [
+         {
+          "left": {
+           "path": "pageType",
+           "type": "VARIABLE"
+          },
+          "type": "COMPARISON",
+          "right": {
+           "type": "LITERAL",
+           "value": "INDEX_PAGE"
+          },
+          "operator": "EQUAL"
+         },
+         {
+          "path": "permissionFlags.EXPORT_CSV",
+          "type": "VARIABLE"
+         }
+        ],
+        "logicalOperator": "AND"
+       },
+       "conditionalPinned": null,
+       "availabilityType": "RECORD_SELECTION",
+       "availabilityObjectMetadataId": null,
+       "availabilityNativePageKey": null,
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null,
+       "isActive": true,
+       "__typename": "CommandMenuItem"
+      }
+     }
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 5 seconds after the answer"
+  },
+  {
+   "step": "the other",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "ResetCommandMenuItem",
+    "variables": {
+     "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9"
+    }
+   },
+   "tookMs": 2250,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "resetCommandMenuItem": {
+       "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+       "universalIdentifier": null,
+       "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+       "coreWorkflowVersionId": null,
+       "workflowVersionId": null,
+       "frontComponentId": null,
+       "frontComponent": null,
+       "engineComponentKey": "DUPLICATE_DASHBOARD",
+       "label": "Duplicate Dashboard",
+       "icon": "IconCopyPlus",
+       "shortLabel": "Duplicate",
+       "position": 22,
+       "isPinned": false,
+       "payload": null,
+       "hotKeys": null,
+       "conditionalAvailabilityExpression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+       "conditionalPinnedExpression": null,
+       "conditionalAvailability": {
+        "type": "GROUP",
+        "children": [
+         {
+          "type": "FUNCTION_CALL",
+          "arguments": [
+           {
+            "path": "selectedRecords",
+            "type": "VARIABLE"
+           },
+           {
+            "type": "LITERAL",
+            "value": "deletedAt"
+           }
+          ],
+          "functionName": "noneDefined"
+         },
+         {
+          "path": "objectPermissions.canCreateObjectRecords",
+          "type": "VARIABLE"
+         }
+        ],
+        "logicalOperator": "AND"
+       },
+       "conditionalPinned": null,
+       "availabilityType": "RECORD_SELECTION",
+       "availabilityObjectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a",
+       "availabilityNativePageKey": null,
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null,
+       "isActive": true,
+       "__typename": "CommandMenuItem"
+      }
+     }
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "commandMenuItem",
+      "name": "commandMenuItem \"Duplicate Dashboard\" DUPLICATE_DASHBOARD",
+      "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+      "changes": {
+       "overrides": {
+        "before": {
+         "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+          "shortLabel": ""
+         }
+        },
+        "after": null
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "commandMenuItem"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      45
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+        "properties": {
+         "updatedFields": [
+          "overrides"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "label": "Duplicate Dashboard",
+          "icon": "IconCopyPlus",
+          "shortLabel": "Duplicate",
+          "position": 22,
+          "isPinned": false,
+          "availabilityType": "RECORD_SELECTION",
+          "conditionalAvailabilityExpression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": {
+           "type": "GROUP",
+           "children": [
+            {
+             "type": "FUNCTION_CALL",
+             "arguments": [
+              {
+               "path": "selectedRecords",
+               "type": "VARIABLE"
+              },
+              {
+               "type": "LITERAL",
+               "value": "deletedAt"
+              }
+             ],
+             "functionName": "noneDefined"
+            },
+            {
+             "path": "objectPermissions.canCreateObjectRecords",
+             "type": "VARIABLE"
+            }
+           ],
+           "logicalOperator": "AND"
+          },
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a",
+          "availabilityNativePageKey": null,
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-11-18T17:05:40.716Z",
+          "updatedAt": "2026-12-25T19:50:25.927Z",
+          "frontComponentId": null,
+          "engineComponentKey": "DUPLICATE_DASHBOARD",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "universalIdentifier": "2ee07307-60ce-41ef-bfee-7c718f67557e"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "label": "Duplicate Dashboard",
+          "icon": "IconCopyPlus",
+          "shortLabel": "Duplicate",
+          "position": 22,
+          "isPinned": false,
+          "availabilityType": "RECORD_SELECTION",
+          "conditionalAvailabilityExpression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": {
+           "type": "GROUP",
+           "children": [
+            {
+             "type": "FUNCTION_CALL",
+             "arguments": [
+              {
+               "path": "selectedRecords",
+               "type": "VARIABLE"
+              },
+              {
+               "type": "LITERAL",
+               "value": "deletedAt"
+              }
+             ],
+             "functionName": "noneDefined"
+            },
+            {
+             "path": "objectPermissions.canCreateObjectRecords",
+             "type": "VARIABLE"
+            }
+           ],
+           "logicalOperator": "AND"
+          },
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a",
+          "availabilityNativePageKey": null,
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-11-18T17:05:40.716Z",
+          "updatedAt": "2026-12-25T19:50:25.927Z",
+          "frontComponentId": null,
+          "engineComponentKey": "DUPLICATE_DASHBOARD",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "universalIdentifier": "2ee07307-60ce-41ef-bfee-7c718f67557e"
+         },
+         "diff": {
+          "overrides": {
+           "before": {
+            "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+             "shortLabel": ""
+            }
+           },
+           "after": null
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of commandMenuItem"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      46
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "an item of the application deleted",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation DeleteCommandMenuItem($id: UUID!) { deleteCommandMenuItem(id: $id) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9"
+    }
+   },
+   "tookMs": 260,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "deleteCommandMenuItem": {
+       "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+       "label": "Duplicate Dashboard",
+       "shortLabel": "Duplicate",
+       "icon": "IconCopyPlus",
+       "position": 22,
+       "isPinned": false,
+       "isActive": false,
+       "engineComponentKey": "DUPLICATE_DASHBOARD",
+       "availabilityType": "RECORD_SELECTION",
+       "availabilityObjectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a",
+       "hotKeys": null,
+       "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+       "conditionalAvailabilityExpression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null
+      }
+     }
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "commandMenuItem",
+      "name": "commandMenuItem \"Duplicate Dashboard\" DUPLICATE_DASHBOARD",
+      "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+      "changes": {
+       "overrides": {
+        "before": null,
+        "after": {
+         "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+          "isActive": false
+         }
+        }
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "commandMenuItem"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      58
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+        "properties": {
+         "updatedFields": [
+          "overrides"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "label": "Duplicate Dashboard",
+          "icon": "IconCopyPlus",
+          "shortLabel": "Duplicate",
+          "position": 22,
+          "isPinned": false,
+          "availabilityType": "RECORD_SELECTION",
+          "conditionalAvailabilityExpression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": {
+           "type": "GROUP",
+           "children": [
+            {
+             "type": "FUNCTION_CALL",
+             "arguments": [
+              {
+               "path": "selectedRecords",
+               "type": "VARIABLE"
+              },
+              {
+               "type": "LITERAL",
+               "value": "deletedAt"
+              }
+             ],
+             "functionName": "noneDefined"
+            },
+            {
+             "path": "objectPermissions.canCreateObjectRecords",
+             "type": "VARIABLE"
+            }
+           ],
+           "logicalOperator": "AND"
+          },
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a",
+          "availabilityNativePageKey": null,
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-11-18T17:05:40.716Z",
+          "updatedAt": "2026-12-25T19:51:01.153Z",
+          "frontComponentId": null,
+          "engineComponentKey": "DUPLICATE_DASHBOARD",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "universalIdentifier": "2ee07307-60ce-41ef-bfee-7c718f67557e"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "label": "Duplicate Dashboard",
+          "icon": "IconCopyPlus",
+          "shortLabel": "Duplicate",
+          "position": 22,
+          "isPinned": false,
+          "availabilityType": "RECORD_SELECTION",
+          "conditionalAvailabilityExpression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": {
+           "type": "GROUP",
+           "children": [
+            {
+             "type": "FUNCTION_CALL",
+             "arguments": [
+              {
+               "path": "selectedRecords",
+               "type": "VARIABLE"
+              },
+              {
+               "type": "LITERAL",
+               "value": "deletedAt"
+              }
+             ],
+             "functionName": "noneDefined"
+            },
+            {
+             "path": "objectPermissions.canCreateObjectRecords",
+             "type": "VARIABLE"
+            }
+           ],
+           "logicalOperator": "AND"
+          },
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a",
+          "availabilityNativePageKey": null,
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-11-18T17:05:40.716Z",
+          "updatedAt": "2026-12-25T19:51:01.153Z",
+          "frontComponentId": null,
+          "engineComponentKey": "DUPLICATE_DASHBOARD",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": false,
+          "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "universalIdentifier": "2ee07307-60ce-41ef-bfee-7c718f67557e"
+         },
+         "diff": {
+          "overrides": {
+           "before": null,
+           "after": {
+            "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+             "isActive": false
+            }
+           }
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of commandMenuItem"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      58
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "is it still listed",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "query L { commandMenuItems { id isActive } }",
+    "variables": {}
+   },
+   "tookMs": 102,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "commandMenuItems": [
+       {
+        "id": "104f3ccc-1877-4154-87c2-563dde8c6578",
+        "isActive": true
+       },
+       {
+        "id": "b8d8cd20-bcfc-47a5-bacf-97636a435050",
+        "isActive": true
+       },
+       {
+        "id": "1c8d27a3-57a0-41f2-8bbe-286fb8527405",
+        "isActive": true
+       },
+       {
+        "id": "3d0a5ffc-24c6-4413-9ee2-5635bbf02916",
+        "isActive": true
+       },
+       {
+        "id": "1d201ced-00b7-4cd5-b3c4-60d359e84802",
+        "isActive": true
+       },
+       {
+        "id": "e4df5140-a17a-4e06-946d-5ec8f691f666",
+        "isActive": true
+       },
+       {
+        "id": "f62d511a-0cca-4b74-922b-436e308ee267",
+        "isActive": true
+       },
+       {
+        "id": "cc524a47-f80f-4832-ba05-18762f633809",
+        "isActive": true
+       },
+       {
+        "id": "af308320-4406-45ab-9a70-ad425b37028f",
+        "isActive": true
+       },
+       {
+        "id": "14e83516-c7ba-416d-82d6-8a57f1d9070c",
+        "isActive": true
+       },
+       {
+        "id": "b47529d2-c109-4a47-bbba-389d4d9d4297",
+        "isActive": true
+       },
+       {
+        "id": "11fc9e70-9df7-491c-879f-1d40cbca937b",
+        "isActive": true
+       },
+       {
+        "id": "6e44565b-a85f-4b84-9b56-17db86d79eee",
+        "isActive": true
+       },
+       {
+        "id": "9cecaf1a-b4e9-48a8-abbd-e1eef3f82699",
+        "isActive": true
+       },
+       {
+        "id": "46847c02-edfd-4820-8297-bd993e997957",
+        "isActive": true
+       },
+       {
+        "id": "55554e81-8706-4899-8683-ad08a804ea28",
+        "isActive": true
+       },
+       {
+        "id": "9d9df32a-a626-431d-b1f7-f7b90bb1a26d",
+        "isActive": true
+       },
+       {
+        "id": "233f51aa-6473-4f7a-8627-07ea5686eb07",
+        "isActive": true
+       },
+       {
+        "id": "f1f861c8-1a9c-47d0-95a3-0995f3620a16",
+        "isActive": true
+       },
+       {
+        "id": "caade611-bd91-46db-a885-946b85fd41b6",
+        "isActive": true
+       },
+       {
+        "id": "c885fc9e-c19a-438a-9d0c-06daeec03580",
+        "isActive": true
+       },
+       {
+        "id": "0bbbe9c3-b819-4b5f-8e3c-bc39177f95bb",
+        "isActive": true
+       },
+       {
+        "id": "9f01b7b0-72ca-4879-b72a-2dcc8ce30042",
+        "isActive": true
+       },
+       {
+        "id": "e5a7a370-233c-43e6-ab08-7152eddd2507",
+        "isActive": true
+       },
+       {
+        "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+        "isActive": false
+       },
+       {
+        "id": "86b43b34-51a7-442a-a696-64111b4f13d1",
+        "isActive": true
+       },
+       {
+        "id": "8b894fe0-13d5-4b13-9baa-c768f553aba8",
+        "isActive": true
+       },
+       {
+        "id": "7026c001-f6b8-4e97-b725-0b9884a4c837",
+        "isActive": true
+       },
+       {
+        "id": "6fabdb8d-767c-4af5-9660-7c37d18042dd",
+        "isActive": true
+       },
+       {
+        "id": "e9bacdbc-33c6-4800-8437-f0e9bfa10042",
+        "isActive": true
+       },
+       {
+        "id": "3cc98e13-9144-41fa-a82c-777e6c660ca9",
+        "isActive": true
+       },
+       {
+        "id": "99877307-75e7-4380-879c-3ca9c42443dd",
+        "isActive": true
+       },
+       {
+        "id": "045fe300-61fe-4d86-a2e1-8358c41c6f52",
+        "isActive": true
+       },
+       {
+        "id": "53656b36-e4ba-4094-930e-cd29b19398c0",
+        "isActive": true
+       },
+       {
+        "id": "40f5769d-9ddb-41e6-9d39-ec8a42b603f6",
+        "isActive": true
+       },
+       {
+        "id": "150d3e96-d5f5-45ea-b4f8-9af39f80623f",
+        "isActive": true
+       },
+       {
+        "id": "abaf52bb-13ef-4173-a45e-ed3efcad2b79",
+        "isActive": true
+       },
+       {
+        "id": "5c8b51cd-571a-4115-9847-4e61c705fabb",
+        "isActive": true
+       },
+       {
+        "id": "b758efae-81e8-4c09-8e90-beb0fbdbb609",
+        "isActive": true
+       },
+       {
+        "id": "86fdf44d-2c32-45b3-bbd7-cb078e436c47",
+        "isActive": true
+       },
+       {
+        "id": "2f46052a-e6b7-44cd-9942-12c91a58c0c2",
+        "isActive": true
+       },
+       {
+        "id": "e1650c52-6f5f-478d-9187-a843bbc51edb",
+        "isActive": true
+       },
+       {
+        "id": "aa24e711-d06a-4507-90da-2337f9b77ef8",
+        "isActive": true
+       },
+       {
+        "id": "5fc1f2f3-2767-45dc-833f-47d5f571208c",
+        "isActive": true
+       },
+       {
+        "id": "8ae7af10-2e75-4462-aed5-34b4126af2e9",
+        "isActive": true
+       },
+       {
+        "id": "ed5caf0f-c2fd-4262-8f7f-29d73265fd01",
+        "isActive": true
+       },
+       {
+        "id": "2509e988-b02f-493c-969f-e22be0469b9e",
+        "isActive": true
+       },
+       {
+        "id": "35de03cd-c192-4351-84af-827c3ce87ffd",
+        "isActive": true
+       },
+       {
+        "id": "414e0056-50be-4783-94ce-23f5606fe228",
+        "isActive": true
+       },
+       {
+        "id": "59ecba8a-a372-440e-bd97-4fb6cc5f5079",
+        "isActive": true
+       },
+       {
+        "id": "ffbac966-f880-462f-a1d0-4caf1a458320",
+        "isActive": true
+       },
+       {
+        "id": "7e5f78ff-e40d-46de-b192-3033318ffc0b",
+        "isActive": true
+       },
+       {
+        "id": "c9366eb2-49a1-4d6c-af8f-928a5d88a8fc",
+        "isActive": true
+       },
+       {
+        "id": "86354ca8-f481-4c12-b973-92f44bea4ef6",
+        "isActive": true
+       },
+       {
+        "id": "835ebff0-0682-48d2-a125-54ea9021b219",
+        "isActive": true
+       },
+       {
+        "id": "33ff4e5e-1b6b-4f0d-b310-ad3ff466739e",
+        "isActive": true
+       },
+       {
+        "id": "65f7ed1e-cc45-49d7-b294-07c55480022c",
+        "isActive": true
+       },
+       {
+        "id": "5c3999e0-7e4d-4d26-ade8-251de337d7df",
+        "isActive": true
+       },
+       {
+        "id": "495abed2-b934-4dd5-bf4e-7555dc646fff",
+        "isActive": true
+       },
+       {
+        "id": "f913d95a-0ca2-4e61-8603-9577f5713b73",
+        "isActive": true
+       },
+       {
+        "id": "225a9f5b-5b52-48c3-a68a-d3f6200ef409",
+        "isActive": true
+       },
+       {
+        "id": "66ae7b6e-65e3-4bf3-b24b-c18f94c1cf09",
+        "isActive": true
+       },
+       {
+        "id": "d2357848-609d-47d2-8478-9f33236ddbb6",
+        "isActive": true
+       },
+       {
+        "id": "afdbad8a-a62f-4097-8d37-62d11ba1430d",
+        "isActive": true
+       },
+       {
+        "id": "345df9b7-ef39-4159-a053-2f2289424eb7",
+        "isActive": true
+       },
+       {
+        "id": "4c02b587-3803-4709-b302-c8f2c512338a",
+        "isActive": true
+       },
+       {
+        "id": "01fa5891-66a1-488c-83f7-2857d569801a",
+        "isActive": true
+       },
+       {
+        "id": "063eaac6-8b17-416b-a279-4b3778c051da",
+        "isActive": true
+       },
+       {
+        "id": "ccf6bbcc-784e-4f9b-ad45-036f8bf703b4",
+        "isActive": true
+       },
+       {
+        "id": "b8548559-b41d-44d2-a7b0-876839f55409",
+        "isActive": true
+       },
+       {
+        "id": "e9ae6720-61e4-403c-a8bc-e3a8a3bf2072",
+        "isActive": true
+       },
+       {
+        "id": "206046e6-f02d-45db-8486-3e2d745707ec",
+        "isActive": true
+       },
+       {
+        "id": "04b4fe2c-4a91-4bf9-b220-06d031926a42",
+        "isActive": true
+       },
+       {
+        "id": "6a9dfb20-2626-4e52-934c-909af5dbe298",
+        "isActive": true
+       },
+       {
+        "id": "9cc4dfb8-7fc3-4982-bec5-bb22bdc677a9",
+        "isActive": true
+       },
+       {
+        "id": "27cc1197-2759-4f36-bffd-0b779fdd6ad9",
+        "isActive": true
+       },
+       {
+        "id": "02be26f5-b019-48c5-b22d-c5d73f15fbb1",
+        "isActive": true
+       },
+       {
+        "id": "228354ce-e727-499d-a94c-726d5053fac2",
+        "isActive": true
+       },
+       {
+        "id": "ceb0655b-2f38-4b8a-8bd4-b2ee229051ac",
+        "isActive": true
+       },
+       {
+        "id": "6f360e6f-461d-4c46-98df-23aacfe63575",
+        "isActive": true
+       },
+       {
+        "id": "4e4000b9-4e5b-415c-ba3a-b4523542a8da",
+        "isActive": true
+       },
+       {
+        "id": "706a8344-f7be-4a6a-a3e2-da615504bce2",
+        "isActive": true
+       },
+       {
+        "id": "4db4d1d0-684d-4388-ab6d-5dd6a02ab40f",
+        "isActive": true
+       },
+       {
+        "id": "7dcf4f99-a71f-4797-ae44-167d0b619c53",
+        "isActive": true
+       },
+       {
+        "id": "ad9afeb4-5e4b-4c99-a3b2-789515d7040c",
+        "isActive": true
+       },
+       {
+        "id": "43ff6a01-683d-4222-9a1d-b7f2ce047f70",
+        "isActive": true
+       },
+       {
+        "id": "0ccc4eb2-ff73-4302-b631-d44816ee2f02",
+        "isActive": true
+       },
+       {
+        "id": "ec9ca94f-a87b-44e8-bfd4-0471d3bf7381",
+        "isActive": true
+       },
+       {
+        "id": "83bd3ee6-e890-40f1-8248-90716a9fb241",
+        "isActive": true
+       },
+       {
+        "id": "dcd4aaa8-fa46-49a2-8913-14116b401d1c",
+        "isActive": true
+       },
+       {
+        "id": "fb3a9176-f308-4d02-aed8-27b26798b3eb",
+        "isActive": true
+       },
+       {
+        "id": "2e2b40ca-b5ba-4342-a352-99e257532398",
+        "isActive": true
+       },
+       {
+        "id": "e8cedb3d-0eab-4886-a647-bcdccce20d05",
+        "isActive": true
+       },
+       {
+        "id": "a73d7359-673c-4790-ad19-52acfcf4c370",
+        "isActive": true
+       },
+       {
+        "id": "d0748739-6382-4d06-ae0f-edaaf05391f9",
+        "isActive": true
+       },
+       {
+        "id": "fefd0aa5-1f19-433b-b30b-cb0e2b83c29c",
+        "isActive": true
+       },
+       {
+        "id": "add3e0ae-1b62-40e8-ba9c-ed4dec926b6f",
+        "isActive": true
+       },
+       {
+        "id": "8599293b-ec8d-4ac6-b9a9-37551ea297c7",
+        "isActive": true
+       },
+       {
+        "id": "eb150803-80c4-4484-aaef-6d70d9a91c9f",
+        "isActive": true
+       },
+       {
+        "id": "75aec687-6d76-4450-97d7-265763618e85",
+        "isActive": true
+       },
+       {
+        "id": "b96cf948-c739-4a84-a65f-b37a362a9fa0",
+        "isActive": true
+       },
+       {
+        "id": "9ffc4537-ff6a-41d5-8b9d-4aa485d0b22a",
+        "isActive": true
+       },
+       {
+        "id": "7f0225a1-71c0-4bfc-805d-8691e521b3d3",
+        "isActive": true
+       },
+       {
+        "id": "9cee0509-42fe-4fdc-a7cf-669c8a6e7d88",
+        "isActive": true
+       },
+       {
+        "id": "c67e345b-ce15-4eb5-8d84-fe19f73baedf",
+        "isActive": true
+       },
+       {
+        "id": "01a29e1b-f662-778e-89a1-e4db8b1b1190",
+        "isActive": true
+       },
+       {
+        "id": "8b9c44fe-a981-4356-99d2-870230bb4448",
+        "isActive": true
+       },
+       {
+        "id": "01a29e1b-f662-778e-89a1-eaf3a498a6af",
+        "isActive": true
+       },
+       {
+        "id": "3061678d-f7ef-4e39-afaf-0d1f1efde7eb",
+        "isActive": true
+       },
+       {
+        "id": "01a29e1b-f662-778e-89a1-eefa90f9a05e",
+        "isActive": true
+       },
+       {
+        "id": "5eaf9678-4d54-4c89-b979-0a5d6b941b99",
+        "isActive": true
+       },
+       {
+        "id": "479bda78-b36e-4129-8419-bc22a7677b88",
+        "isActive": true
+       },
+       {
+        "id": "9ebf0885-0046-4485-9437-e228ed7d9dbd",
+        "isActive": true
+       },
+       {
+        "id": "38b4fc78-2a06-4d3e-a10a-e6bfcae21b5c",
+        "isActive": true
+       },
+       {
+        "id": "abf5325c-1300-4d6e-8fa4-2379c69057aa",
+        "isActive": true
+       },
+       {
+        "id": "b54976f0-e992-4be1-93ce-3091403e7ebd",
+        "isActive": true
+       },
+       {
+        "id": "5d063fe2-d02e-455e-909d-a799aed8f2d4",
+        "isActive": true
+       },
+       {
+        "id": "17932ed9-6cac-4850-80dd-703731efa49c",
+        "isActive": true
+       },
+       {
+        "id": "80405625-416d-4a6e-8a8e-a76e1b8b241b",
+        "isActive": true
+       },
+       {
+        "id": "995aab8f-3505-47b8-a36c-7f71b428929f",
+        "isActive": true
+       },
+       {
+        "id": "c36dc7dd-b732-4f04-b97f-9b62b0ea4635",
+        "isActive": true
+       },
+       {
+        "id": "f1a842da-ca00-4bea-9741-05b7768bcb6d",
+        "isActive": true
+       },
+       {
+        "id": "794151d9-866e-4d3c-a812-69a3f2a3a9bb",
+        "isActive": true
+       },
+       {
+        "id": "e64343f8-dd7e-4997-b944-3569652666eb",
+        "isActive": true
+       },
+       {
+        "id": "dd21beae-934f-459c-ab4d-04148d0362ec",
+        "isActive": true
+       },
+       {
+        "id": "945f5c73-f556-489f-bcc6-4e8c43ae7e65",
+        "isActive": true
+       },
+       {
+        "id": "ee58b799-3dfb-4cf1-b957-a533f15ad8f3",
+        "isActive": true
+       },
+       {
+        "id": "2a431439-f422-4a58-93b5-ae0efba9bf52",
+        "isActive": true
+       },
+       {
+        "id": "45ebf663-b97b-43e5-a23c-7dfc3639fcc0",
+        "isActive": true
+       },
+       {
+        "id": "ca1e131f-8065-46a9-9a3d-91bfff2e8599",
+        "isActive": true
+       },
+       {
+        "id": "40d0b2c1-1e0d-4567-a390-bdc689e8a5f9",
+        "isActive": true
+       },
+       {
+        "id": "9e64aacc-e874-4814-b57b-964d7c7ec8ec",
+        "isActive": true
+       },
+       {
+        "id": "10a0f804-c0c0-40db-bb6b-92ee48f5e4a5",
+        "isActive": true
+       },
+       {
+        "id": "73457525-cc44-47c9-8767-9412472fb572",
+        "isActive": true
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "step": "deleted again",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation DeleteCommandMenuItem($id: UUID!) { deleteCommandMenuItem(id: $id) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9"
+    }
+   },
+   "tookMs": 59,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "deleteCommandMenuItem": {
+       "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+       "label": "Duplicate Dashboard",
+       "shortLabel": "Duplicate",
+       "icon": "IconCopyPlus",
+       "position": 22,
+       "isPinned": false,
+       "isActive": false,
+       "engineComponentKey": "DUPLICATE_DASHBOARD",
+       "availabilityType": "RECORD_SELECTION",
+       "availabilityObjectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a",
+       "hotKeys": null,
+       "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+       "conditionalAvailabilityExpression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null
+      }
+     }
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 5 seconds after the answer"
+  },
+  {
+   "step": "changed while deleted",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdateCommandMenuItem",
+    "variables": {
+     "input": {
+      "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+      "isPinned": true
+     }
+    }
+   },
+   "tookMs": 304,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCommandMenuItem": {
+       "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+       "universalIdentifier": null,
+       "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+       "coreWorkflowVersionId": null,
+       "workflowVersionId": null,
+       "frontComponentId": null,
+       "frontComponent": null,
+       "engineComponentKey": "DUPLICATE_DASHBOARD",
+       "label": "Duplicate Dashboard",
+       "icon": "IconCopyPlus",
+       "shortLabel": "Duplicate",
+       "position": 22,
+       "isPinned": true,
+       "payload": null,
+       "hotKeys": null,
+       "conditionalAvailabilityExpression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+       "conditionalPinnedExpression": null,
+       "conditionalAvailability": {
+        "type": "GROUP",
+        "children": [
+         {
+          "type": "FUNCTION_CALL",
+          "arguments": [
+           {
+            "path": "selectedRecords",
+            "type": "VARIABLE"
+           },
+           {
+            "type": "LITERAL",
+            "value": "deletedAt"
+           }
+          ],
+          "functionName": "noneDefined"
+         },
+         {
+          "path": "objectPermissions.canCreateObjectRecords",
+          "type": "VARIABLE"
+         }
+        ],
+        "logicalOperator": "AND"
+       },
+       "conditionalPinned": null,
+       "availabilityType": "RECORD_SELECTION",
+       "availabilityObjectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a",
+       "availabilityNativePageKey": null,
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null,
+       "isActive": false,
+       "__typename": "CommandMenuItem"
+      }
+     }
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "commandMenuItem",
+      "name": "commandMenuItem \"Duplicate Dashboard\" DUPLICATE_DASHBOARD",
+      "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+      "changes": {
+       "overrides": {
+        "before": {
+         "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+          "isActive": false
+         }
+        },
+        "after": {
+         "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+          "isActive": false,
+          "isPinned": true
+         }
+        }
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "commandMenuItem"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      22
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+        "properties": {
+         "updatedFields": [
+          "overrides"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "label": "Duplicate Dashboard",
+          "icon": "IconCopyPlus",
+          "shortLabel": "Duplicate",
+          "position": 22,
+          "isPinned": false,
+          "availabilityType": "RECORD_SELECTION",
+          "conditionalAvailabilityExpression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": {
+           "type": "GROUP",
+           "children": [
+            {
+             "type": "FUNCTION_CALL",
+             "arguments": [
+              {
+               "path": "selectedRecords",
+               "type": "VARIABLE"
+              },
+              {
+               "type": "LITERAL",
+               "value": "deletedAt"
+              }
+             ],
+             "functionName": "noneDefined"
+            },
+            {
+             "path": "objectPermissions.canCreateObjectRecords",
+             "type": "VARIABLE"
+            }
+           ],
+           "logicalOperator": "AND"
+          },
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a",
+          "availabilityNativePageKey": null,
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-11-18T17:05:40.716Z",
+          "updatedAt": "2026-12-25T19:51:05.230Z",
+          "frontComponentId": null,
+          "engineComponentKey": "DUPLICATE_DASHBOARD",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": false,
+          "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "universalIdentifier": "2ee07307-60ce-41ef-bfee-7c718f67557e"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "label": "Duplicate Dashboard",
+          "icon": "IconCopyPlus",
+          "shortLabel": "Duplicate",
+          "position": 22,
+          "isPinned": true,
+          "availabilityType": "RECORD_SELECTION",
+          "conditionalAvailabilityExpression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": {
+           "type": "GROUP",
+           "children": [
+            {
+             "type": "FUNCTION_CALL",
+             "arguments": [
+              {
+               "path": "selectedRecords",
+               "type": "VARIABLE"
+              },
+              {
+               "type": "LITERAL",
+               "value": "deletedAt"
+              }
+             ],
+             "functionName": "noneDefined"
+            },
+            {
+             "path": "objectPermissions.canCreateObjectRecords",
+             "type": "VARIABLE"
+            }
+           ],
+           "logicalOperator": "AND"
+          },
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a",
+          "availabilityNativePageKey": null,
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-11-18T17:05:40.716Z",
+          "updatedAt": "2026-12-25T19:51:05.230Z",
+          "frontComponentId": null,
+          "engineComponentKey": "DUPLICATE_DASHBOARD",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": false,
+          "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "universalIdentifier": "2ee07307-60ce-41ef-bfee-7c718f67557e"
+         },
+         "diff": {
+          "overrides": {
+           "before": {
+            "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+             "isActive": false
+            }
+           },
+           "after": {
+            "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+             "isActive": false,
+             "isPinned": true
+            }
+           }
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of commandMenuItem"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      24
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "and reset",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "ResetCommandMenuItem",
+    "variables": {
+     "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9"
+    }
+   },
+   "tookMs": 321,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "resetCommandMenuItem": {
+       "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+       "universalIdentifier": null,
+       "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+       "coreWorkflowVersionId": null,
+       "workflowVersionId": null,
+       "frontComponentId": null,
+       "frontComponent": null,
+       "engineComponentKey": "DUPLICATE_DASHBOARD",
+       "label": "Duplicate Dashboard",
+       "icon": "IconCopyPlus",
+       "shortLabel": "Duplicate",
+       "position": 22,
+       "isPinned": false,
+       "payload": null,
+       "hotKeys": null,
+       "conditionalAvailabilityExpression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+       "conditionalPinnedExpression": null,
+       "conditionalAvailability": {
+        "type": "GROUP",
+        "children": [
+         {
+          "type": "FUNCTION_CALL",
+          "arguments": [
+           {
+            "path": "selectedRecords",
+            "type": "VARIABLE"
+           },
+           {
+            "type": "LITERAL",
+            "value": "deletedAt"
+           }
+          ],
+          "functionName": "noneDefined"
+         },
+         {
+          "path": "objectPermissions.canCreateObjectRecords",
+          "type": "VARIABLE"
+         }
+        ],
+        "logicalOperator": "AND"
+       },
+       "conditionalPinned": null,
+       "availabilityType": "RECORD_SELECTION",
+       "availabilityObjectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a",
+       "availabilityNativePageKey": null,
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null,
+       "isActive": true,
+       "__typename": "CommandMenuItem"
+      }
+     }
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "commandMenuItem",
+      "name": "commandMenuItem \"Duplicate Dashboard\" DUPLICATE_DASHBOARD",
+      "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+      "changes": {
+       "overrides": {
+        "before": {
+         "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+          "isActive": false,
+          "isPinned": true
+         }
+        },
+        "after": null
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "commandMenuItem"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      63
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+        "properties": {
+         "updatedFields": [
+          "overrides"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "label": "Duplicate Dashboard",
+          "icon": "IconCopyPlus",
+          "shortLabel": "Duplicate",
+          "position": 22,
+          "isPinned": true,
+          "availabilityType": "RECORD_SELECTION",
+          "conditionalAvailabilityExpression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": {
+           "type": "GROUP",
+           "children": [
+            {
+             "type": "FUNCTION_CALL",
+             "arguments": [
+              {
+               "path": "selectedRecords",
+               "type": "VARIABLE"
+              },
+              {
+               "type": "LITERAL",
+               "value": "deletedAt"
+              }
+             ],
+             "functionName": "noneDefined"
+            },
+            {
+             "path": "objectPermissions.canCreateObjectRecords",
+             "type": "VARIABLE"
+            }
+           ],
+           "logicalOperator": "AND"
+          },
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a",
+          "availabilityNativePageKey": null,
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-11-18T17:05:40.716Z",
+          "updatedAt": "2026-12-25T19:51:13.371Z",
+          "frontComponentId": null,
+          "engineComponentKey": "DUPLICATE_DASHBOARD",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": false,
+          "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "universalIdentifier": "2ee07307-60ce-41ef-bfee-7c718f67557e"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "label": "Duplicate Dashboard",
+          "icon": "IconCopyPlus",
+          "shortLabel": "Duplicate",
+          "position": 22,
+          "isPinned": false,
+          "availabilityType": "RECORD_SELECTION",
+          "conditionalAvailabilityExpression": "noneDefined(selectedRecords, \"deletedAt\") and objectPermissions.canCreateObjectRecords",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": {
+           "type": "GROUP",
+           "children": [
+            {
+             "type": "FUNCTION_CALL",
+             "arguments": [
+              {
+               "path": "selectedRecords",
+               "type": "VARIABLE"
+              },
+              {
+               "type": "LITERAL",
+               "value": "deletedAt"
+              }
+             ],
+             "functionName": "noneDefined"
+            },
+            {
+             "path": "objectPermissions.canCreateObjectRecords",
+             "type": "VARIABLE"
+            }
+           ],
+           "logicalOperator": "AND"
+          },
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a",
+          "availabilityNativePageKey": null,
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-11-18T17:05:40.716Z",
+          "updatedAt": "2026-12-25T19:51:13.371Z",
+          "frontComponentId": null,
+          "engineComponentKey": "DUPLICATE_DASHBOARD",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "2cdf3d6e-46f0-413b-9ba3-681bce4044b9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "universalIdentifier": "2ee07307-60ce-41ef-bfee-7c718f67557e"
+         },
+         "diff": {
+          "overrides": {
+           "before": {
+            "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+             "isActive": false,
+             "isPinned": true
+            }
+           },
+           "after": null
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of commandMenuItem"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      64
+     ],
+     "sameAs": "writer"
+    }
+   }
+  }
+ ],
+ "names": {
+  "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a": "dashboard",
+  "2f46052a-e6b7-44cd-9942-12c91a58c0c2": "commandMenuItem \"Search\" SEARCH_RECORDS_FALLBACK",
+  "abaf52bb-13ef-4173-a45e-ed3efcad2b79": "commandMenuItem \"See Workflow\" SEE_WORKFLOW_WORKFLOW_RUN",
+  "86fdf44d-2c32-45b3-bbd7-cb078e436c47": "commandMenuItem \"Search\" SEARCH_RECORDS",
+  "9f01b7b0-72ca-4879-b72a-2dcc8ce30042": "commandMenuItem \"Save Dashboard\" SAVE_DASHBOARD_LAYOUT",
+  "e5a7a370-233c-43e6-ab08-7152eddd2507": "commandMenuItem \"Cancel Edition\" CANCEL_DASHBOARD_LAYOUT",
+  "b758efae-81e8-4c09-8e90-beb0fbdbb609": "commandMenuItem \"Retry\" RETRY_WORKFLOW_RUN",
+  "4c02b587-3803-4709-b302-c8f2c512338a": "commandMenuItem \"Compose Campaign\" COMPOSE_CAMPAIGN",
+  "5fc1f2f3-2767-45dc-833f-47d5f571208c": "commandMenuItem \"Open chat\" VIEW_PREVIOUS_AI_CHATS",
+  "6f360e6f-461d-4c46-98df-23aacfe63575": "commandMenuItem \"Mark as done\" MARK_AI_CHAT_AS_DONE",
+  "4e4000b9-4e5b-415c-ba3a-b4523542a8da": "commandMenuItem \"Reopen\" REOPEN_AI_CHAT",
+  "ed5caf0f-c2fd-4262-8f7f-29d73265fd01": "commandMenuItem \"Compose Email\" COMPOSE_EMAIL",
+  "afdbad8a-a62f-4097-8d37-62d11ba1430d": "commandMenuItem \"Send Email\" COMPOSE_EMAIL",
+  "345df9b7-ef39-4159-a053-2f2289424eb7": "commandMenuItem \"Send Email\" COMPOSE_EMAIL",
+  "01fa5891-66a1-488c-83f7-2857d569801a": "commandMenuItem \"Send Email\" COMPOSE_EMAIL",
+  "414e0056-50be-4783-94ce-23f5606fe228": "commandMenuItem \"Settings\" NAVIGATION",
+  "59ecba8a-a372-440e-bd97-4fb6cc5f5079": "commandMenuItem \"Experience\" NAVIGATION",
+  "e8cedb3d-0eab-4886-a647-bcdccce20d05": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "a73d7359-673c-4790-ad19-52acfcf4c370": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "d0748739-6382-4d06-ae0f-edaaf05391f9": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "e64343f8-dd7e-4997-b944-3569652666eb": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "479bda78-b36e-4129-8419-bc22a7677b88": "commandMenuItem \"Quick Lead\" TRIGGER_WORKFLOW_VERSION",
+  "45ebf663-b97b-43e5-a23c-7dfc3639fcc0": "commandMenuItem \"Hello World\" FRONT_COMPONENT_RENDERER",
+  "ca1e131f-8065-46a9-9a3d-91bfff2e8599": "commandMenuItem \"Show Notification\" FRONT_COMPONENT_RENDERER",
+  "40d0b2c1-1e0d-4567-a390-bdc689e8a5f9": "commandMenuItem \"Show Notification\" FRONT_COMPONENT_RENDERER",
+  "9e64aacc-e874-4814-b57b-964d7c7ec8ec": "commandMenuItem \"List Companies\" FRONT_COMPONENT_RENDERER",
+  "dd21beae-934f-459c-ab4d-04148d0362ec": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "945f5c73-f556-489f-bcc6-4e8c43ae7e65": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "ee58b799-3dfb-4cf1-b957-a533f15ad8f3": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "10a0f804-c0c0-40db-bb6b-92ee48f5e4a5": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "73457525-cc44-47c9-8767-9412472fb572": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "ffbac966-f880-462f-a1d0-4caf1a458320": "commandMenuItem \"Apps preferences\" NAVIGATION",
+  "e9bacdbc-33c6-4800-8437-f0e9bfa10042": "commandMenuItem \"Deactivate Active Version\" DEACTIVATE_WORKFLOW",
+  "3cc98e13-9144-41fa-a82c-777e6c660ca9": "commandMenuItem \"See Runs\" SEE_RUNS_WORKFLOW",
+  "835ebff0-0682-48d2-a125-54ea9021b219": "commandMenuItem \"Roles\" NAVIGATION",
+  "2509e988-b02f-493c-969f-e22be0469b9e": "commandMenuItem \"Workflows\" NAVIGATION",
+  "01a29e1b-f662-778e-89a1-e4db8b1b1190": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "01a29e1b-f662-778e-89a1-eaf3a498a6af": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "01a29e1b-f662-778e-89a1-eefa90f9a05e": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "d2357848-609d-47d2-8478-9f33236ddbb6": "commandMenuItem \"Community\" NAVIGATION",
+  "c885fc9e-c19a-438a-9d0c-06daeec03580": "commandMenuItem \"Edit Layout\" EDIT_RECORD_PAGE_LAYOUT",
+  "8ae7af10-2e75-4462-aed5-34b4126af2e9": "commandMenuItem \"Reply\" REPLY_TO_EMAIL_THREAD",
+  "17932ed9-6cac-4850-80dd-703731efa49c": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "2a431439-f422-4a58-93b5-ae0efba9bf52": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "f62d511a-0cca-4b74-922b-436e308ee267": "commandMenuItem \"Delete {objectLabel}\" DELETE_RECORDS",
+  "cc524a47-f80f-4832-ba05-18762f633809": "commandMenuItem \"Restore {objectLabel}\" RESTORE_RECORDS",
+  "af308320-4406-45ab-9a70-ad425b37028f": "commandMenuItem \"Permanently destroy {objectLabel}\" DESTROY_RECORDS",
+  "14e83516-c7ba-416d-82d6-8a57f1d9070c": "commandMenuItem \"Add to Favorites\" ADD_TO_FAVORITES",
+  "b47529d2-c109-4a47-bbba-389d4d9d4297": "commandMenuItem \"Remove from Favorites\" REMOVE_FROM_FAVORITES",
+  "6e44565b-a85f-4b84-9b56-17db86d79eee": "commandMenuItem \"Update {objectLabelPlural}\" UPDATE_MULTIPLE_RECORDS",
+  "9cecaf1a-b4e9-48a8-abbd-e1eef3f82699": "commandMenuItem \"Merge {objectLabelPlural}\" MERGE_MULTIPLE_RECORDS",
+  "46847c02-edfd-4820-8297-bd993e997957": "commandMenuItem \"Merge with Another {objectLabelSingular}\" MERGE_WITH_RECORD",
+  "55554e81-8706-4899-8683-ad08a804ea28": "commandMenuItem \"Import {objectLabelPlural}\" IMPORT_RECORDS",
+  "9d9df32a-a626-431d-b1f7-f7b90bb1a26d": "commandMenuItem \"Export View\" EXPORT_VIEW",
+  "233f51aa-6473-4f7a-8627-07ea5686eb07": "commandMenuItem \"See deleted {objectLabelPlural}\" SEE_DELETED_RECORDS",
+  "f1f861c8-1a9c-47d0-95a3-0995f3620a16": "commandMenuItem \"Create View\" CREATE_NEW_VIEW",
+  "caade611-bd91-46db-a885-946b85fd41b6": "commandMenuItem \"Hide deleted {objectLabelPlural}\" HIDE_DELETED_RECORDS",
+  "0bbbe9c3-b819-4b5f-8e3c-bc39177f95bb": "commandMenuItem \"Edit Dashboard\" EDIT_DASHBOARD_LAYOUT",
+  "86b43b34-51a7-442a-a696-64111b4f13d1": "commandMenuItem \"Activate Workflow\" ACTIVATE_WORKFLOW",
+  "7026c001-f6b8-4e97-b725-0b9884a4c837": "commandMenuItem \"Discard Draft\" DISCARD_DRAFT_WORKFLOW",
+  "6fabdb8d-767c-4af5-9660-7c37d18042dd": "commandMenuItem \"Test Workflow\" TEST_WORKFLOW",
+  "5c8b51cd-571a-4115-9847-4e61c705fabb": "commandMenuItem \"Stop\" STOP_WORKFLOW_RUN",
+  "706a8344-f7be-4a6a-a3e2-da615504bce2": "commandMenuItem \"Unsnooze\" REOPEN_AI_CHAT",
+  "063eaac6-8b17-416b-a279-4b3778c051da": "commandMenuItem \"Create Campaign\" COMPOSE_CAMPAIGN",
+  "ccf6bbcc-784e-4f9b-ad45-036f8bf703b4": "commandMenuItem \"Send Campaign\" SEND_MESSAGE_CAMPAIGN",
+  "b8548559-b41d-44d2-a7b0-876839f55409": "commandMenuItem \"Send Test Email\" SEND_MESSAGE_CAMPAIGN_TEST",
+  "04b4fe2c-4a91-4bf9-b220-06d031926a42": "commandMenuItem \"Cancel Campaign\" CANCEL_MESSAGE_CAMPAIGN",
+  "9cc4dfb8-7fc3-4982-bec5-bb22bdc677a9": "commandMenuItem \"Duplicate Campaign\" DUPLICATE_MESSAGE_CAMPAIGN",
+  "e1650c52-6f5f-478d-9187-a843bbc51edb": "commandMenuItem \"New chat\" NEW_AI_CHAT",
+  "6a9dfb20-2626-4e52-934c-909af5dbe298": "commandMenuItem \"Duplicate List\" DUPLICATE_MESSAGE_LIST",
+  "27cc1197-2759-4f36-bffd-0b779fdd6ad9": "commandMenuItem \"Add to List\" ADD_TO_MESSAGE_LIST",
+  "228354ce-e727-499d-a94c-726d5053fac2": "commandMenuItem \"Add View to List\" ADD_VIEW_TO_MESSAGE_LIST",
+  "dcd4aaa8-fa46-49a2-8913-14116b401d1c": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "fb3a9176-f308-4d02-aed8-27b26798b3eb": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "2e2b40ca-b5ba-4342-a352-99e257532398": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "7e5f78ff-e40d-46de-b192-3033318ffc0b": "commandMenuItem \"General\" NAVIGATION",
+  "c9366eb2-49a1-4d6c-af8f-928a5d88a8fc": "commandMenuItem \"Data Model\" NAVIGATION",
+  "86354ca8-f481-4c12-b973-92f44bea4ef6": "commandMenuItem \"Members\" NAVIGATION",
+  "99877307-75e7-4380-879c-3ca9c42443dd": "commandMenuItem \"See Versions History\" SEE_VERSIONS_WORKFLOW",
+  "045fe300-61fe-4d86-a2e1-8358c41c6f52": "commandMenuItem \"Tidy up Workflow\" TIDY_UP_WORKFLOW",
+  "53656b36-e4ba-4094-930e-cd29b19398c0": "commandMenuItem \"Duplicate Workflow\" DUPLICATE_WORKFLOW",
+  "0ccc4eb2-ff73-4302-b631-d44816ee2f02": "commandMenuItem \"Participants\" MANAGE_AI_CHAT_PARTICIPANTS",
+  "ec9ca94f-a87b-44e8-bfd4-0471d3bf7381": "commandMenuItem \"Move to channel\" MOVE_AI_CHAT_TO_CHANNEL",
+  "83bd3ee6-e890-40f1-8248-90716a9fb241": "commandMenuItem \"Link to record\" LINK_AI_CHAT_TO_RECORDS",
+  "35de03cd-c192-4351-84af-827c3ce87ffd": "commandMenuItem \"Agents\" NAVIGATION",
+  "104f3ccc-1877-4154-87c2-563dde8c6578": "commandMenuItem \"Navigate to next {objectLabelSingular}\" NAVIGATE_TO_NEXT_RECORD",
+  "b8d8cd20-bcfc-47a5-bacf-97636a435050": "commandMenuItem \"Navigate to previous {objectLabelSingular}\" NAVIGATE_TO_PREVIOUS_RECORD",
+  "aa24e711-d06a-4507-90da-2337f9b77ef8": "commandMenuItem \"Ask AI\" ASK_AI",
+  "1c8d27a3-57a0-41f2-8bbe-286fb8527405": "commandMenuItem \"Share {objectLabelSingular}\" SHARE_RECORD",
+  "02be26f5-b019-48c5-b22d-c5d73f15fbb1": "commandMenuItem \"Mark as read\" MARK_AI_CHAT_AS_READ",
+  "ceb0655b-2f38-4b8a-8bd4-b2ee229051ac": "commandMenuItem \"Mark as unread\" MARK_AI_CHAT_AS_UNREAD",
+  "4db4d1d0-684d-4388-ab6d-5dd6a02ab40f": "commandMenuItem \"Snooze\" SNOOZE_AI_CHAT",
+  "7dcf4f99-a71f-4797-ae44-167d0b619c53": "commandMenuItem \"Subscribe\" SUBSCRIBE_TO_AI_CHAT",
+  "b96cf948-c739-4a84-a65f-b37a362a9fa0": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "9ffc4537-ff6a-41d5-8b9d-4aa485d0b22a": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "7f0225a1-71c0-4bfc-805d-8691e521b3d3": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "ad9afeb4-5e4b-4c99-a3b2-789515d7040c": "commandMenuItem \"Unsubscribe\" UNSUBSCRIBE_FROM_AI_CHAT",
+  "43ff6a01-683d-4222-9a1d-b7f2ce047f70": "commandMenuItem \"Assign\" ASSIGN_AI_CHAT",
+  "40f5769d-9ddb-41e6-9d39-ec8a42b603f6": "commandMenuItem \"Share Workflow with Workspace\" TOGGLE_WORKFLOW_VISIBILITY",
+  "150d3e96-d5f5-45ea-b4f8-9af39f80623f": "commandMenuItem \"Make Workflow Private\" TOGGLE_WORKFLOW_VISIBILITY",
+  "8b894fe0-13d5-4b13-9baa-c768f553aba8": "commandMenuItem \"Deactivate Version\" DEACTIVATE_WORKFLOW",
+  "eb150803-80c4-4484-aaef-6d70d9a91c9f": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "75aec687-6d76-4450-97d7-265763618e85": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "9cee0509-42fe-4fdc-a7cf-669c8a6e7d88": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "c67e345b-ce15-4eb5-8d84-fe19f73baedf": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "8b9c44fe-a981-4356-99d2-870230bb4448": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "3061678d-f7ef-4e39-afaf-0d1f1efde7eb": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "5eaf9678-4d54-4c89-b979-0a5d6b941b99": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "9ebf0885-0046-4485-9437-e228ed7d9dbd": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "38b4fc78-2a06-4d3e-a10a-e6bfcae21b5c": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "abf5325c-1300-4d6e-8fa4-2379c69057aa": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "b54976f0-e992-4be1-93ce-3091403e7ebd": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "5d063fe2-d02e-455e-909d-a799aed8f2d4": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "80405625-416d-4a6e-8a8e-a76e1b8b241b": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "995aab8f-3505-47b8-a36c-7f71b428929f": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "c36dc7dd-b732-4f04-b97f-9b62b0ea4635": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "f1a842da-ca00-4bea-9741-05b7768bcb6d": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "794151d9-866e-4d3c-a812-69a3f2a3a9bb": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "fefd0aa5-1f19-433b-b30b-cb0e2b83c29c": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "65f7ed1e-cc45-49d7-b294-07c55480022c": "commandMenuItem \"Billing\" NAVIGATION",
+  "5c3999e0-7e4d-4d26-ade8-251de337d7df": "commandMenuItem \"Developers\" NAVIGATION",
+  "495abed2-b934-4dd5-bf4e-7555dc646fff": "commandMenuItem \"Apps\" NAVIGATION",
+  "f913d95a-0ca2-4e61-8603-9577f5713b73": "commandMenuItem \"AI\" NAVIGATION",
+  "66ae7b6e-65e3-4bf3-b24b-c18f94c1cf09": "commandMenuItem \"Admin Panel\" NAVIGATION",
+  "add3e0ae-1b62-40e8-ba9c-ed4dec926b6f": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "8599293b-ec8d-4ac6-b9a9-37551ea297c7": "commandMenuItem \"{objectLabelPlural}\" NAVIGATION",
+  "225a9f5b-5b52-48c3-a68a-d3f6200ef409": "commandMenuItem \"Security\" NAVIGATION",
+  "33ff4e5e-1b6b-4f0d-b310-ad3ff466739e": "commandMenuItem \"Domains\" NAVIGATION",
+  "3d0a5ffc-24c6-4413-9ee2-5635bbf02916": "commandMenuItem \"Share {objectLabelSingular}\" SHARE_RECORD",
+  "206046e6-f02d-45db-8486-3e2d745707ec": "commandMenuItem \"Email Style\" EMAIL_PAGE_STYLE",
+  "e9ae6720-61e4-403c-a8bc-e3a8a3bf2072": "commandMenuItem \"Insert\" EMAIL_BLOCK_SETTINGS",
+  "1d201ced-00b7-4cd5-b3c4-60d359e84802": "commandMenuItem \"Create {objectLabelSingular}\" CREATE_NEW_RECORD",
+  "2cdf3d6e-46f0-413b-9ba3-681bce4044b9": "commandMenuItem \"Duplicate Dashboard\" DUPLICATE_DASHBOARD",
+  "e4df5140-a17a-4e06-946d-5ec8f691f666": "commandMenuItem \"Create Workflow\" CREATE_NEW_RECORD",
+  "11fc9e70-9df7-491c-879f-1d40cbca937b": "commandMenuItem \"Export {objectLabel}\" EXPORT_RECORDS",
+  "20202020-1c25-4d02-bf25-6aeccf7ea419": "workspace 20202020-1c25-4d02-bf25-6aeccf7ea419"
+ }
+}

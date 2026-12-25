@@ -1,0 +1,179 @@
+{
+ "case": "dashboard-life/layout-first",
+ "title": "The layout destroyed: what becomes of the records",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T19:43:52.139Z",
+ "steps": [
+  {
+   "step": "the layout destroyed",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayout",
+    "variables": {
+     "id": "01a2aeba-8c3f-73ac-91d2-e77fb95b2b42"
+    }
+   },
+   "tookMs": 1414,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyPageLayout": true
+     }
+    }
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "dashboard",
+      "name": "dashboard \"eck-lw layout goes\"",
+      "id": "4f449b62-203e-41f8-9759-b93bb114e0a2"
+     },
+     {
+      "kind": "dashboard",
+      "name": "dashboard \"eck-lw shares it\"",
+      "id": "f6f3987f-d36e-4d39-8be9-fb362c020d69"
+     },
+     {
+      "kind": "pageLayout",
+      "name": "layout \"Dashboard Layout\"",
+      "id": "01a2aeba-8c3f-73ac-91d2-e77fb95b2b42"
+     },
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"Tab 1\" of layout \"Dashboard Layout\"",
+      "id": "01a2aeba-900f-745d-91c8-76b5aad60d0d"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "navigationMenuItem",
+    "objectMetadata",
+    "pageLayout",
+    "pageLayoutFilter",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      -730
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2aeba-8c3f-73ac-91d2-e77fb95b2b42",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "name": "Dashboard Layout",
+          "type": "DASHBOARD",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:43:10.911Z",
+          "updatedAt": "2026-12-25T19:43:10.911Z",
+          "id": "01a2aeba-8c3f-73ac-91d2-e77fb95b2b42",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2aeba-8c3f-73ac-91d2-e77fb95b2b42"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      -730
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the record",
+   "as": "admin (Admin)",
+   "request": {
+    "route": "/graphql",
+    "query": "query OneDashboard($id: UUID!) { dashboard(filter: { id: { eq: $id } }) { id title position pageLayoutId createdAt updatedAt deletedAt createdBy { source name } } }",
+    "variables": {
+     "id": "4f449b62-203e-41f8-9759-b93bb114e0a2"
+    }
+   },
+   "tookMs": 45,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "dashboard": null
+     },
+     "errors": [
+      {
+       "message": "Record not found",
+       "extensions": {
+        "subCode": "RECORD_NOT_FOUND",
+        "userFriendlyMessage": "This record does not exist or has been deleted.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "later": [
+  {
+   "step": "some time after it",
+   "waitedMs": 25639,
+   "sinceTheWrite": {
+    "deleted": [
+     {
+      "kind": "dashboard",
+      "name": "dashboard \"eck-lw layout goes\"",
+      "id": "4f449b62-203e-41f8-9759-b93bb114e0a2"
+     },
+     {
+      "kind": "dashboard",
+      "name": "dashboard \"eck-lw shares it\"",
+      "id": "f6f3987f-d36e-4d39-8be9-fb362c020d69"
+     },
+     {
+      "kind": "pageLayout",
+      "name": "layout \"Dashboard Layout\"",
+      "id": "01a2aeba-8c3f-73ac-91d2-e77fb95b2b42"
+     },
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"Tab 1\" of layout \"Dashboard Layout\"",
+      "id": "01a2aeba-900f-745d-91c8-76b5aad60d0d"
+     }
+    ]
+   }
+  }
+ ],
+ "names": {
+  "20202020-1c25-4d02-bf25-6aeccf7ea419": "workspace 20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "4f449b62-203e-41f8-9759-b93bb114e0a2": "dashboard \"eck-lw layout goes\"",
+  "f6f3987f-d36e-4d39-8be9-fb362c020d69": "dashboard \"eck-lw shares it\"",
+  "01a2aeba-8c3f-73ac-91d2-e77fb95b2b42": "layout \"Dashboard Layout\"",
+  "01a2aeba-900f-745d-91c8-76b5aad60d0d": "tab \"Tab 1\" of layout \"Dashboard Layout\""
+ }
+}

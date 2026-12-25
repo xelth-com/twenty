@@ -1,0 +1,178 @@
+{
+ "case": "dashboard-life/shared",
+ "title": "Two dashboards with one layout, one of them destroyed, then the other",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T19:43:10.825Z",
+ "steps": [
+  {
+   "step": "the first destroyed",
+   "as": "admin (Admin)",
+   "request": {
+    "route": "/graphql",
+    "query": "mutation DestroyOneDashboard($idToDestroy: UUID!) { destroyDashboard(id: $idToDestroy) { id } }",
+    "variables": {
+     "idToDestroy": "eeb30c3f-12a0-4dd0-aac0-54ebb9bd7919"
+    }
+   },
+   "tookMs": 841,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyDashboard": {
+       "id": "eeb30c3f-12a0-4dd0-aac0-54ebb9bd7919"
+      }
+     }
+    }
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "dashboard",
+      "name": "dashboard \"eck-lw shares a\"",
+      "id": "eeb30c3f-12a0-4dd0-aac0-54ebb9bd7919"
+     }
+    ]
+   },
+   "hashesMoved": [],
+   "frames": "none 46 seconds after the answer"
+  },
+  {
+   "step": "the second destroyed",
+   "as": "admin (Admin)",
+   "request": {
+    "route": "/graphql",
+    "query": "mutation DestroyOneDashboard($idToDestroy: UUID!) { destroyDashboard(id: $idToDestroy) { id } }",
+    "variables": {
+     "idToDestroy": "2d190244-cfe5-46b2-920e-065ef931830e"
+    }
+   },
+   "tookMs": 3345,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyDashboard": {
+       "id": "2d190244-cfe5-46b2-920e-065ef931830e"
+      }
+     }
+    }
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "dashboard",
+      "name": "dashboard \"eck-lw shares b\"",
+      "id": "2d190244-cfe5-46b2-920e-065ef931830e"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "navigationMenuItem",
+    "objectMetadata",
+    "pageLayout",
+    "pageLayoutFilter",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      1817
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2aeb8-1a81-7630-9db2-bfbf9ecad4c6",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "name": "Dashboard Layout",
+          "type": "DASHBOARD",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:40:30.721Z",
+          "updatedAt": "2026-12-25T19:40:30.721Z",
+          "id": "01a2aeb8-1a81-7630-9db2-bfbf9ecad4c6",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2aeb8-1a81-7630-9db2-bfbf9ecad4c6"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      1821
+     ],
+     "sameAs": "writer"
+    }
+   }
+  }
+ ],
+ "later": [
+  {
+   "step": "some time after it",
+   "waitedMs": 26725,
+   "sinceTheWrite": {
+    "deleted": [
+     {
+      "kind": "dashboard",
+      "name": "dashboard \"eck-lw shares a\"",
+      "id": "eeb30c3f-12a0-4dd0-aac0-54ebb9bd7919"
+     }
+    ]
+   }
+  },
+  {
+   "step": "some time after it",
+   "waitedMs": 62284,
+   "sinceTheWrite": {
+    "deleted": [
+     {
+      "kind": "dashboard",
+      "name": "dashboard \"eck-lw shares b\"",
+      "id": "2d190244-cfe5-46b2-920e-065ef931830e"
+     },
+     {
+      "kind": "pageLayout",
+      "name": "layout \"Dashboard Layout\"",
+      "id": "01a2aeb8-1a81-7630-9db2-bfbf9ecad4c6"
+     },
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"Tab 1\" of layout \"Dashboard Layout\"",
+      "id": "01a2aeb8-1e2a-70de-9b14-ec0976264912"
+     }
+    ]
+   }
+  }
+ ],
+ "names": {
+  "20202020-1c25-4d02-bf25-6aeccf7ea419": "workspace 20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "eeb30c3f-12a0-4dd0-aac0-54ebb9bd7919": "dashboard \"eck-lw shares a\"",
+  "2d190244-cfe5-46b2-920e-065ef931830e": "dashboard \"eck-lw shares b\"",
+  "01a2aeb8-1a81-7630-9db2-bfbf9ecad4c6": "layout \"Dashboard Layout\"",
+  "01a2aeb8-1e2a-70de-9b14-ec0976264912": "tab \"Tab 1\" of layout \"Dashboard Layout\""
+ }
+}
