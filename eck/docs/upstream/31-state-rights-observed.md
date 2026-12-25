@@ -10,7 +10,8 @@ requests under `/rest`. Each was asked by nine callers, and once more by the fir
 
 | caller | rights |
 |---|---|
-| `admin`, `demo` | sessions of two members with the role Admin |
+| `admin` | a session, role Admin |
+| `demo` | a session, role "Object-restricted": every setting and tool, not every object |
 | `member` | a session, role Member: every tool (`canAccessAllTools`), no setting |
 | `guest`, `impersonate-only` | sessions, no tool; the second has the one setting `IMPERSONATE` |
 | `key` | the pinned API key, role Admin |
@@ -68,6 +69,7 @@ Equal means equal in status and body, texts, order and ids included. Long answer
 13. A refused root beside one that finds nothing, each pair in both orders and ten times: the "not found" of a root that asks for no right comes **first**. If it may not be null it is the only error
     (`getRoles/with-getPageLayoutTab-missing`), otherwise the refusal follows it (`getRoles/with-getView-missing`, `with-getViewSort-missing`). The "not found" of a root that asks for a right comes after the refusal and
     is lost with it (`apiKeys/with-getRole-missing` as `key-one`).
+    Beside `getView` it is a race: with `getRoles` written after it, the twin of stage 2 got the refusal alone 3 times in 140 answers. A client can count on the refusal, not on the "not found" before it.
 14. An alias, a fragment, a missing operation name or `__typename` change nothing about the right; a root under `@skip(if: true)` is not checked (`together` `getRoles/alias`, `in-a-fragment`, `without-a-name`,
     `only-the-type-name`, `skipped`).
 

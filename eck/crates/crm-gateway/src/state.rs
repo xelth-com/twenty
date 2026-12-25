@@ -27,6 +27,7 @@
 
 mod deleted_records;
 mod identifiers;
+pub(crate) mod rights;
 mod write;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -671,6 +672,10 @@ impl StateServing {
                     Ok(locale) => *locale,
                     Err(why) => return self.unserved_verdict(why.clone()),
                 };
+                let withheld = match rights::withheld(query, &roots, callers).await {
+                    Ok(withheld) => withheld,
+                    Err(why) => return self.unserved_verdict(why),
+                };
                 let menu = Menu {
                     listed: roots.iter().any(|c| c.name == navigation::LIST),
                     items: roots
@@ -691,11 +696,13 @@ impl StateServing {
                 };
                 let read = |current: Current, (viewer, identifiers): MenuShown| {
                     let variables = &variables;
+                    let withheld = withheld.clone();
                     async move {
                         let texts = self.texts_of(&current, locale).await?;
                         Reader::new(&self.schema, &self.config, &current.state)
                             .in_language(language(texts.as_deref()))
                             .shown_to(viewer, identifiers)
+                            .withholding(withheld)
                             .read(query, operation_name, variables)
                     }
                 };

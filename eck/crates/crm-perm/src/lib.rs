@@ -692,6 +692,33 @@ fn flags_of(role: &RoleDef, catalogue: &[FlagDef]) -> Result<Vec<String>, Refusa
     Ok(out)
 }
 
+/// The recorded answers have these feature flags off.
+fn feature_flags_as_recorded(
+    intrinsics: &Intrinsics,
+    feature_flags: &BTreeMap<String, bool>,
+) -> Result<(), Refusal> {
+    for flag in &intrinsics.refused_when_on {
+        if feature_flags.get(flag).copied().unwrap_or(false) {
+            return refuse(format!(
+                "the feature flag {flag} is on; every recorded answer has it off, so its effect on permissions is not settled"
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// The permission flags a role holds, whatever it may do with records: `compute` refuses roles whose flags are known
+/// (`contract/v2.74.0/state-rights/flags.json` has them of roles that read nothing).
+pub fn permission_flags(
+    intrinsics: &Intrinsics,
+    role: &RoleDef,
+    catalogue: &[FlagDef],
+    feature_flags: &BTreeMap<String, bool>,
+) -> Result<Vec<String>, Refusal> {
+    feature_flags_as_recorded(intrinsics, feature_flags)?;
+    flags_of(role, catalogue)
+}
+
 /// The role-level answer for a non-system object.
 fn role_five(role: &RoleDef) -> Five {
     Five::of(
@@ -722,14 +749,7 @@ pub fn compute(
     catalogue: &[FlagDef],
     feature_flags: &BTreeMap<String, bool>,
 ) -> Result<Computed, Refusal> {
-    // the rule is the one the four recorded answers show, with these flags off
-    for flag in &intrinsics.refused_when_on {
-        if feature_flags.get(flag).copied().unwrap_or(false) {
-            return refuse(format!(
-                "the feature flag {flag} is on; every recorded answer has it off, so its effect on permissions is not settled"
-            ));
-        }
-    }
+    feature_flags_as_recorded(intrinsics, feature_flags)?;
     if role.has_row_level {
         return refuse("the role has row-level permissions; no recorded role has any");
     }

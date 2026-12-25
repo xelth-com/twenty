@@ -9,7 +9,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use crm_perm::{compute, Computed, FlagDef, Intrinsics, ObjectDef, RoleDef};
+use crm_perm::{compute, permission_flags, Computed, FlagDef, Intrinsics, ObjectDef, RoleDef};
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -87,31 +87,15 @@ impl Permissions {
         state: &StateServing,
         role_id: &str,
     ) -> Result<Computed, String> {
-        let roles = state.ask(ROLES_QUERY).await?;
-        let role_json = roles["getRoles"]
-            .as_array()
-            .and_then(|all| all.iter().find(|r| r["id"].as_str() == Some(role_id)))
-            .ok_or("the caller's role is not in the stored state")?;
-        let role = RoleDef::from_json(role_json).map_err(|r| r.to_string())?;
-        let catalogue: Vec<FlagDef> = state.ask(FLAGS_QUERY).await?["getPermissionFlags"]
-            .as_array()
-            .ok_or("the flag catalogue is not in the stored state")?
-            .iter()
-            .map(|f| FlagDef::from_json(f).map_err(|r| r.to_string()))
-            .collect::<Result<_, _>>()?;
+        let role = role_of(state, role_id).await?;
+        let catalogue = catalogue_of(state).await?;
         let objects: Vec<ObjectDef> = state.ask(OBJECTS_QUERY).await?["objects"]["edges"]
             .as_array()
             .ok_or("the object list is not in the stored state")?
             .iter()
             .map(|e| ObjectDef::from_json(&e["node"]).map_err(|r| r.to_string()))
             .collect::<Result<_, _>>()?;
-        let flags = state.ask(FEATURE_FLAGS_QUERY).await?;
-        let feature_flags: BTreeMap<String, bool> = flags["currentWorkspace"]["featureFlags"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|f| Some((f["key"].as_str()?.to_owned(), f["value"].as_bool()?)))
-            .collect();
+        let feature_flags = feature_flags_of(state).await?;
         compute(
             &self.intrinsics,
             &role,
@@ -121,4 +105,47 @@ impl Permissions {
         )
         .map_err(|r| format!("records are refused to this caller: {r}"))
     }
+}
+
+/// The permission flags of a role alone, from the stored state; the chats' flag is among them, as in the reference.
+pub(crate) async fn flags_for_role(
+    intrinsics: &Intrinsics,
+    state: &StateServing,
+    role_id: &str,
+) -> Result<Vec<String>, String> {
+    permission_flags(
+        intrinsics,
+        &role_of(state, role_id).await?,
+        &catalogue_of(state).await?,
+        &feature_flags_of(state).await?,
+    )
+    .map_err(|r| format!("the rights of this caller are not known: {r}"))
+}
+
+async fn role_of(state: &StateServing, role_id: &str) -> Result<RoleDef, String> {
+    let roles = state.ask(ROLES_QUERY).await?;
+    let role = roles["getRoles"]
+        .as_array()
+        .and_then(|all| all.iter().find(|r| r["id"].as_str() == Some(role_id)))
+        .ok_or("the caller's role is not in the stored state")?;
+    RoleDef::from_json(role).map_err(|r| r.to_string())
+}
+
+async fn catalogue_of(state: &StateServing) -> Result<Vec<FlagDef>, String> {
+    state.ask(FLAGS_QUERY).await?["getPermissionFlags"]
+        .as_array()
+        .ok_or("the flag catalogue is not in the stored state")?
+        .iter()
+        .map(|f| FlagDef::from_json(f).map_err(|r| r.to_string()))
+        .collect()
+}
+
+async fn feature_flags_of(state: &StateServing) -> Result<BTreeMap<String, bool>, String> {
+    let flags = state.ask(FEATURE_FLAGS_QUERY).await?;
+    Ok(flags["currentWorkspace"]["featureFlags"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|f| Some((f["key"].as_str()?.to_owned(), f["value"].as_bool()?)))
+        .collect())
 }

@@ -64,9 +64,9 @@ French; over a store without French that last one is refused at the opening, by 
 `getViews`, `objects` and `currentUser` on either side. The six, found here and not mended here
 (the first belongs to the hardening package):
 
-- **`getRoles` and `webhooks` for a member without the settings permission: the reference denies them, the engine answers them.**
+- `getRoles` and `webhooks` for a member without the settings permission: the reference denies them, the engine answered them. Mended in WP-100 (`state-rights.md`).
 - A token that is not one of ours is told "Token invalid.", where the reference says "Invalid token type" (2 cases).
-- `getView` without a token answers `data: null` against `data: {"getView": null}`; a sign-in with an origin that is no address says "Wrong password" against "Invalid URL".
+- `getView` without a token answers `data: null` against `data: {"getView": null}` (mended in WP-100); a sign-in with an origin that is no address says "Wrong password" against "Invalid URL".
 
 ## Refused by name
 

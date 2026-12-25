@@ -83,6 +83,12 @@ pub trait Callers: Send + Sync {
         Ok(who.user_workspace_id.map_or(Viewer::Key, Viewer::User))
     }
 
+    /// The permission flags the caller holds as the reference has them, with those this server answers off (WP-100). Computed at
+    /// every call: a right is there, and gone, from the next request on.
+    async fn flags_held(&self) -> Result<BTreeSet<String>, String> {
+        Err("what the caller may read of the settings is not known".into())
+    }
+
     /// The answer to a read of records (the body of a `POST /graphql`): as this caller, or as nobody in particular.
     async fn records(&self, _body: &Value, _as_caller: bool) -> Result<Value, String> {
         Err("the records are not served natively".into())

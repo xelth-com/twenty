@@ -120,13 +120,17 @@ const memberRole = async (roleId) => {
 };
 const memberBack = async () => memberRole((await roleLabelled(MEMBER.role)).id);
 
+/** Resumes like `prepare`: only what the reference still lists is taken back. */
 const clean = async () => {
   const made = JSON.parse(read(madeFile));
+  const keep = () => fs.writeFileSync(madeFile, `${JSON.stringify(made, null, 1)}\n`);
+  const still = (root, id) => listed('id', root, (x) => x.id === id);
+  const takeBack = async (root, id, name, variables, mutation) => { if (id && await still(root, id)) await write(name, variables, mutation); };
   await memberBack();
-  for (const id of Object.values(made.keys)) await write('RevokeApiKey', { input: { id } }, 'revokeApiKey');
-  for (const id of Object.values(made.roles)) await write('DeleteOneRole', { roleId: id }, 'deleteOneRole');
-  if (made.webhook) await write('DeleteWebhook', { id: made.webhook }, 'deleteWebhook');
-  if (made.invitation) await write('DeleteWorkspaceInvitation', { appTokenId: made.invitation }, 'deleteWorkspaceInvitation');
+  for (const [name, id] of Object.entries(made.keys)) { await takeBack('apiKeys', id, 'RevokeApiKey', { input: { id } }, 'revokeApiKey'); delete made.keys[name]; keep(); }
+  for (const [name, id] of Object.entries(made.roles)) { await takeBack('getRoles', id, 'DeleteOneRole', { roleId: id }, 'deleteOneRole'); delete made.roles[name]; keep(); }
+  await takeBack('webhooks', made.webhook, 'DeleteWebhook', { id: made.webhook }, 'deleteWebhook'); delete made.webhook; keep();
+  await takeBack('findWorkspaceInvitations', made.invitation, 'DeleteWorkspaceInvitation', { appTokenId: made.invitation }, 'deleteWorkspaceInvitation');
   for (const name of Object.keys(ROLES)) fs.rmSync(secretFile(name), { force: true });
   fs.rmSync(madeFile);
   console.log('clean: the member has its role, the keys are revoked, the roles, the webhook and the invitation deleted');

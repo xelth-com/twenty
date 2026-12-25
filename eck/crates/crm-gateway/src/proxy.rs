@@ -5,6 +5,7 @@
 //! is handed to the client as a stream. Nothing is collected in memory, there
 //! is no size limit and no total-duration timeout.
 
+use std::collections::BTreeSet;
 use std::net::SocketAddr;
 use std::time::{Duration, Instant};
 
@@ -224,14 +225,17 @@ async fn gate(
         peer,
         endpoint,
     };
-    match identity.gate(&ctx, body).await {
-        Gate::Reply(reply) => {
-            let cors = identity.cors_for(&parts.headers);
-            let reply = in_callers_language(native, identity, &ctx, reply).await;
-            Gated::Respond(reply.into_response(&cors))
-        }
-        Gate::Pass(auth) => Gated::Pass(auth),
-    }
+    let reply = match identity.gate(&ctx, body).await {
+        Gate::Pass(auth) => return Gated::Pass(auth),
+        Gate::Reply(reply) => reply,
+        Gate::Nobody(reply) => match native.state() {
+            Some(state) if endpoint == Endpoint::Metadata => state.to_nobody(body, reply),
+            _ => reply,
+        },
+    };
+    let cors = identity.cors_for(&parts.headers);
+    let reply = in_callers_language(native, identity, &ctx, reply).await;
+    Gated::Respond(reply.into_response(&cors))
 }
 
 /// `GET /client-config`: this server's client configuration, for anyone (the sign-in page asks before there is a caller).
@@ -306,7 +310,7 @@ pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
                 endpoint: Endpoint::Metadata,
             };
             match identity.gate(&ctx, &[]).await {
-                Gate::Reply(reply) => {
+                Gate::Reply(reply) | Gate::Nobody(reply) => {
                     return in_callers_language(&native, identity, &ctx, reply)
                         .await
                         .into_response(&identity.cors_for(&parts.headers));
@@ -450,6 +454,10 @@ impl crate::state::Callers for NativeCaller<'_> {
                 Viewer::User(session.membership_id.as_str().to_owned())
             }
         })
+    }
+
+    async fn flags_held(&self) -> Result<BTreeSet<String>, String> {
+        crate::state::rights::flags_held(self.native, self.auth).await
     }
 
     async fn records(

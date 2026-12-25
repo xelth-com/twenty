@@ -56,6 +56,7 @@ on their own only after `cp $ECK_TARGET/debug/eck-crm $ECK_RUN/capture/writes/ec
 - `fresh.sh`: not part of the round. How stock Twenty makes a workspace on an empty database, observed on the disposable stack on 3750, which it empties and fills (`docs/upstream/30-fresh-workspace-observed.md`).
 - `state-rights.sh`: not part of the round. Who may read which root of the workspace state, observed on the disposable stack on 3540, on which it makes roles, keys, a webhook
   and an invitation and takes them back with `clean` (`docs/upstream/31-state-rights-observed.md`).
+- `state-rights-twin.sh`: the same questions asked of 3540 and of this tree's gateway over an import of it (`docs/notes/state-rights.md`). In a worker's tree, after `state-rights.sh prepare`.
 
 Beside the round, `search` (WP-074); these run in a worker's tree (`$WT_TREE/src`, `$WT_TREE/target`):
 

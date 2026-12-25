@@ -37,7 +37,7 @@ use serde_json::{json, Map, Value};
 use crate::identity::reply::Reply;
 use crate::identity::Authenticated;
 use crate::native::{Native, Verdict, SERVED_HEADER};
-use crate::state::StateServing;
+use crate::state::{rights, StateServing};
 
 mod metadata;
 
@@ -377,6 +377,12 @@ async fn route(
             ("POST", Some(&"duplicates")) => unserved("the duplicates of a record (`/duplicates`)"),
             (method, _) => unserved(format!("a REST write ({method}): stage 2 of WP-081")),
         });
+    }
+    if let Some((status, body)) = rights::refused_route(native, caller, &segments)
+        .await
+        .map_err(unserved)?
+    {
+        return Err(Failure { status, body });
     }
     if first == "metadata" && segments.len() > 1 {
         if let Some(answered) = metadata::answer(native, rest, &segments[1..], &query).await {
