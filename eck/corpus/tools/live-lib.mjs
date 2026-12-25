@@ -74,7 +74,7 @@ export const ask = async (session, query, variables, more = {}) => {
 
 // ---- streams -------------------------------------------------------------------------------------------------------------------------
 
-const streams = new Set();
+const streams = new Set(); const ever = new Set();
 export const openStreams = () => [...streams];
 const isHeartbeat = (d) => d && !d.errors && d.data?.onEventSubscription && !['objectRecordEventsWithQueryIds', 'metadataEvents', 'queueJobEvents'].some((k) => d.data.onEventSubscription[k]?.length > 0);
 
@@ -105,7 +105,7 @@ export class Stream {
       req.end(JSON.stringify({ operationName: 'OnEventSubscription', query, variables }));
     });
     if (/event-stream/.test(this.headers['content-type'] ?? '')) {
-      streams.add(this);
+      streams.add(this); ever.add(this);
       const until = Date.now() + 60000;
       while (this.first === undefined && !this.ended && Date.now() < until) await sleep(50);
       if (this.first === undefined && !expectRefusal) throw new Slow(`the stream ${this.name} sent nothing within a minute`);
@@ -144,8 +144,8 @@ export const closeStreams = () => { for (const s of [...streams]) s.close(); };
 // ---- cleaning ------------------------------------------------------------------------------------------------------------------------
 
 export const cap = (s) => s[0].toUpperCase() + s.slice(1);
-export const PLURAL = { company: 'companies', person: 'people', rocket: 'rockets', pet: 'pets', note: 'notes', noteTarget: 'noteTargets', task: 'tasks', taskTarget: 'taskTargets', opportunity: 'opportunities', attachment: 'attachments', callRecording: 'callRecordings', timelineActivity: 'timelineActivities', calendarEvent: 'calendarEvents', message: 'messages' };
-export const LABEL = { company: 'name', rocket: 'name', pet: 'name', opportunity: 'name', attachment: 'name', note: 'title', task: 'title', callRecording: 'title', person: 'name.firstName' };
+export const PLURAL = { company: 'companies', person: 'people', rocket: 'rockets', pet: 'pets', note: 'notes', noteTarget: 'noteTargets', task: 'tasks', taskTarget: 'taskTargets', opportunity: 'opportunities', attachment: 'attachments', callRecording: 'callRecordings', timelineActivity: 'timelineActivities', calendarEvent: 'calendarEvents', eckProbe: 'eckProbes', message: 'messages' };
+export const LABEL = { company: 'name', eckProbe: 'name', rocket: 'name', pet: 'name', opportunity: 'name', attachment: 'name', note: 'title', task: 'title', callRecording: 'title', person: 'name.firstName' };
 export const manyDoc = (verb, o) => `mutation ${cap(verb)}Many${cap(PLURAL[o])}($filter: ${cap(o)}FilterInput!) { ${verb}${cap(PLURAL[o])}(filter: $filter) { id } }`;
 export const ANY = { or: [{ deletedAt: { is: 'NULL' } }, { deletedAt: { is: 'NOT_NULL' } }] };
 /** Destroys every record named after this tool, those in the trash too. */
@@ -226,7 +226,8 @@ export const kase = async (id, title, body, { note, repeat = 5 } = {}) => {
     try {
       const result = await body(c);
       const seen = []; const frames = [];
-      for (const s of new Set([...already.keys(), ...openStreams()])) {
+      const during = [...ever].filter((s) => s.closedAt === undefined || s.closedAt >= begin);
+      for (const s of during) {
         let n = 0;
         for (const f of s.frames.slice(already.get(s) ?? 0)) {
           n += 1; const w = writes.filter((x) => x.sentAt <= f.at).at(-1);
@@ -236,7 +237,7 @@ export const kase = async (id, title, body, { note, repeat = 5 } = {}) => {
         }
       }
       frames.sort((a, b) => a.atMs - b.atMs); for (const f of frames) delete f.atMs;
-      const held = [...new Set([...already.keys(), ...openStreams()])].map((s) => ({ stream: s.name, of: describeCaller(s.caller), id: s.id, ...(s.locale === 'en' ? {} : { locale: s.locale }), queries: queriesOf(s), framesInThisCase: s.frames.slice(already.get(s) ?? 0).filter((f) => f.kind === 'frame').length }));
+      const held = during.map((s) => ({ stream: s.name, of: describeCaller(s.caller), id: s.id, ...(s.locale === 'en' ? {} : { locale: s.locale }), queries: queriesOf(s), framesInThisCase: s.frames.slice(already.get(s) ?? 0).filter((f) => f.kind === 'frame').length }));
       save(id, { case: `${part}/${id}`, title, ...(note ? { note } : {}), ...(attempt > 1 ? { attempt } : {}), streams: held, steps, ...(waited ? { waited } : {}), frames, ...extra });
       console.log(`  ${part}/${id}: ${steps.map((s) => `${s.response.status}${s.response.body?.errors ? `!${s.response.body.errors[0].extensions?.subCode ?? s.response.body.errors[0].extensions?.code ?? ''}` : ''}`).slice(0, 12).join(' ')} | ${held.map((h) => `${h.stream} ${h.framesInThisCase}`).join(', ')}`);
       return result;

@@ -5,11 +5,12 @@
 //
 // Every part stands alone: it makes the records it needs (all named `eck-live ...`), destroys the ones an earlier run left before it begins and its own at
 // its end, closes its streams and signs its sessions out. What a part changes beyond records it says at its head and puts back. Finished parts are
-// marked in `<out>/.done` and skipped by `all`; naming a part runs it again. `life` (45 minutes), `poison` and `clean` are not in `all`.
+// marked in `<out>/.done` and skipped by `all`; naming a part runs it again. `life` (45 minutes), `poison` and `clean` are not in `all`. `--only <case,case>` picks cases of `order`; with `files` in it `poison` runs only its file cases.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { sleep } from './lib.mjs';
+import { pageFilters } from './live-page-filters.mjs';
 import { PREFIX, SUBSCRIBE, ADD, REMOVE, Stream, as, freshSession, closeSession, closeSessions, closeStreams, setKey, setOut, setPart, nameId, writeJson, gql, ask, call, kase, listenToAll, cap, PLURAL, LABEL, ANY, manyDoc, purge } from './live-lib.mjs';
 
 const args = process.argv.slice(2);
@@ -34,6 +35,12 @@ const actMany = (c, who, verb, o, list, label = `${verb} ${list.length} ${PLURAL
 /** Fixtures of the tool, made outside a case. */
 const make = async (o, input, who = 'admin') => { const id = input.id ?? uuid(); await ask(await as(who), createDoc(o), { input: { ...input, id } }); return id; };
 let objects = []; let objectId = {}; let fieldId = {};
+/** A small text file for a FILES field, as the value to write into it. */
+const uploaded = async (field) => {
+  const up = (await ask(await as('admin'), 'mutation CreateFileUpload($field: String!) { createFileUpload(filename: "fish.txt", size: 4, fileFolder: FilesField, fieldMetadataId: $field) { fileId uploadUrl contentType } }', { field: fieldId[field] }, META)).createFileUpload;
+  const sent = await fetch(up.uploadUrl, { method: 'PUT', headers: { 'content-type': up.contentType }, body: 'fish' }); if (!sent.ok) throw new Error(`the file: ${sent.status}`);
+  await ask(await as('admin'), 'mutation CompleteFileUpload($id: String!) { completeFileUpload(fileId: $id) { id } }', { id: up.fileId }, META); return { fileId: up.fileId, label: 'fish.txt' };
+};
 const loadObjects = async () => {
   const d = await ask(await as('key'), 'query Objects { objects(paging: { first: 200 }) { edges { node { id nameSingular namePlural isActive fieldsList { id name type } } } } }', {}, META);
   const nodes = d.objects.edges.map((e) => e.node).filter((n) => n.isActive);
@@ -219,7 +226,6 @@ PARTS.filters = async () => {
   await k('delete-again', 'It is soft deleted again', (c) => act(c, 'admin', 'delete', 'company', id));
   await k('destroy', 'It is destroyed out of the trash', (c) => act(c, 'admin', 'destroy', 'company', id));
   s.close();
-  await operators();
 };
 
 const MATRIX = {
@@ -236,10 +242,10 @@ const MATRIX = {
       'address city': { address: { addressCity: { ilike: '%par%' } } }, 'address in': { address: { addressCountry: { in: ['France'] } } }, 'money gte': { annualRevenue: { amountMicros: { gte: 5000000 } } }, 'money gt': { annualRevenue: { amountMicros: { gt: 5000000 } } }, 'money as text': { annualRevenue: { amountMicros: { gte: '5000000' } } }, 'currency in': { annualRevenue: { currencyCode: { in: ['EUR'] } } },
       'relation id eq': { accountOwnerId: { eq: JANE } }, 'relation id in': { accountOwnerId: { in: [JANE] } }, 'relation id is NULL': { accountOwnerId: { is: 'NULL' } }, 'field of the relation': { accountOwner: { name: { firstName: { ilike: '%jane%' } } } }, 'field of the relation, other': { accountOwner: { name: { firstName: { ilike: '%tim%' } } } }, 'id of the relation': { accountOwner: { id: { eq: JANE } } },
       'actor source': { createdBy: { source: { eq: 'MANUAL' } } }, 'actor source in': { createdBy: { source: { in: ['MANUAL', 'API'] } } }, 'actor name': { createdBy: { name: { ilike: '%jane%' } } }, 'actor member': { createdBy: { workspaceMemberId: { eq: JANE } } },
-      'date gte': { createdAt: { gte: '2020-01-01T00:00:00.000Z' } }, 'date lt': { createdAt: { lt: '2020-01-01T00:00:00.000Z' } }, 'date with an offset': { createdAt: { gte: '2020-01-01T00:00:00+02:00' } }, 'date in': { createdAt: { in: ['2020-01-01T00:00:00.000Z'] } }, 'position gte': { position: { gte: -100000000 } }, 'search vector': { searchVector: { search: 'tagline' } }, 'search vector, by name': { searchVector: { search: 'eck-live' } },
+      'date gte': { createdAt: { gte: '2020-01-01T00:00:00.000Z' } }, 'date lt': { createdAt: { lt: '2020-01-01T00:00:00.000Z' } }, 'date with an offset': { createdAt: { gte: '2020-01-01T00:00:00+02:00' } }, 'date in': { createdAt: { in: ['2020-01-01T00:00:00.000Z'] } }, 'search vector': { searchVector: { search: 'tagline' } }, 'search vector, by name': { searchVector: { search: 'eck-live' } },
       'two fields': { tagline: { eq: 'Some Tagline' }, employees: { eq: 11 } }, 'two operators': { employees: { gte: 10, lt: 10 } }, 'and': { and: [{ employees: { eq: 10 } }, { tagline: { eq: 'x' } }] }, 'and, empty': { and: [] }, 'or': { or: [{ employees: { eq: 10 } }, { tagline: { eq: 'x' } }] }, 'or, empty': { or: [] }, 'not': { not: { employees: { eq: 10 } } }, 'not, other': { not: { employees: { eq: 11 } } }, 'nested': { and: [{ or: [{ employees: { eq: 1 } }, { and: [{ employees: { eq: 10 } }, { not: { tagline: { is: 'NULL' } } }] }] }] }, 'field and or': { employees: { eq: 11 }, or: [{ tagline: { eq: 'Some Tagline' } }] }, 'an empty group inside': { and: [{}] },
     },
-    alone: { 'text endsWith': { tagline: { endsWith: 'line' } }, 'currency eq': { annualRevenue: { currencyCode: { eq: 'EUR' } } }, 'boolean neq': { visaSponsorship: { neq: false } }, 'number eq null': { employees: { eq: null } }, 'links is NOT_NULL': { domainName: { primaryLinkUrl: { is: 'NOT_NULL' } } }, 'search vector is NOT_NULL': { searchVector: { is: 'NOT_NULL' } }, 'no such field': { nothing: { eq: 1 } }, 'no such operator': { tagline: { nothing: 'x' } } },
+    alone: { 'position gte': { position: { gte: -100000000 } }, 'text endsWith': { tagline: { endsWith: 'line' } }, 'currency eq': { annualRevenue: { currencyCode: { eq: 'EUR' } } }, 'boolean neq': { visaSponsorship: { neq: false } }, 'number eq null': { employees: { eq: null } }, 'links is NOT_NULL': { domainName: { primaryLinkUrl: { is: 'NOT_NULL' } } }, 'search vector is NOT_NULL': { searchVector: { is: 'NOT_NULL' } }, 'no such field': { nothing: { eq: 1 } }, 'no such operator': { tagline: { nothing: 'x' } } },
   },
   pet: {
     record: { name: `${PREFIX} op pet`, species: 'CAT', traits: ['SHY', 'BRAVE'], comments: '', age: 3.5, birthday: '2020-02-03', interestingFacts: ['likes fish', 'sleeps'], extraData: { a: 1, b: 'text' }, vetPhone: { primaryPhoneNumber: '612345678', primaryPhoneCountryCode: 'FR', primaryPhoneCallingCode: '+33' }, vetEmail: { primaryEmail: 'vet@eck-live.example' }, makesOwnerThinkOf: { firstName: 'Ada', lastName: 'Lovelace' }, soundSwag: 'RATING_3' },
@@ -256,10 +262,19 @@ const MATRIX = {
 };
 /**
  * Every filter is registered on one stream and asked as a read of the same record: do the two agree? A filter the reference cannot weigh keeps the
- * whole event from the stream, so those stand under `alone`: each is tried by itself beside a query without a filter.
+ * whole event from the stream: those known stand under `alone`, more are looked for by halving, and each is tried by itself beside a query without a filter.
  */
-const operators = async () => {
-  for (const [o, { record, touch, filters, alone }] of Object.entries(MATRIX)) {
+PARTS.operators = async () => {
+  for (const [o, { record, touch, filters: all, alone: known }] of Object.entries(MATRIX)) {
+    const probe = await make(o, record); const filters = { ...all }; const alone = { ...known }; let turn = 0;
+    const weighed = async (names) => {
+      const s = await stream('probe', 'admin'); await s.add('no filter', o); for (const n of names) await s.add(n, o, all[n]);
+      await ask(await as('admin'), updateDoc(o), { idToUpdate: probe, input: { name: `${PREFIX} probe ${++turn}` } }); const until = Date.now() + 32000; const heard = () => s.frames.length > 0;
+      while (Date.now() < until && !heard()) await sleep(200); s.close(); if (heard()) return;
+      if (names.length === 1) { alone[names[0]] = all[names[0]]; delete filters[names[0]]; console.log(`    cannot be weighed: ${names[0]}`); return; }
+      await weighed(names.slice(0, names.length >> 1)); await weighed(names.slice(names.length >> 1));
+    };
+    await weighed(Object.keys(all)); await ask(await as('admin'), oneDoc('destroy', o), { id: probe });
     const s = await stream('operators', 'admin'); for (const [name, f] of Object.entries(filters)) await s.add(name, o, f);
     const id = nameId(uuid(), `the ${o}`);
     const compare = async (c) => {
@@ -271,16 +286,66 @@ const operators = async () => {
     await kase(`operators-${o}-update`, `The same after an update of a field no filter names`, async (c) => { await update(c, 'admin', o, id, touch); await c.silence(30); await compare(c); });
     s.close(); const one = await stream('one', 'admin'); await one.add('no filter', o); const counted = o === 'company' ? 'employees' : 'averageCostOfKibblePerMonth'; let n = 100;
     await kase(`operators-${o}-alone`, 'One filter at a time beside a query without a filter: what the frame names, or that there is none', async (c) => {
-      c.note('`noFrameFor` counts the seconds waited when nothing came.'); const told = {}; const key = await as('key');
+      c.note('`noFrameFor` counts the seconds waited when nothing came.'); const told = {}; const key = await as('key'); const next = () => ({ [counted]: o === 'company' ? ++n : { amountMicros: ++n * 1000000, currencyCode: 'EUR' } });
       for (const [name, f] of Object.entries(alone)) {
-        await one.add(name, o, f); const from = c.events(one).length; const write = await gql(key, updateDoc(o), { idToUpdate: id, input: { [counted]: o === 'company' ? ++n : { amountMicros: ++n * 1000000, currencyCode: 'EUR' } } }); if (write.json.errors) throw new Error(write.json.errors[0].message);
+        await one.add(name, o, f); const from = c.events(one).length; const write = await gql(key, updateDoc(o), { idToUpdate: id, input: next() }); if (write.json.errors) throw new Error(write.json.errors[0].message);
         while (Date.now() - write.answeredAt < 32000 && c.events(one).length === from) await sleep(200); const e = c.events(one)[from]; const r = await gql(key, `query Matches($filter: ${cap(o)}FilterInput) { ${PLURAL[o]}(filter: $filter) { totalCount } }`, { filter: { and: [{ id: { eq: id } }, f] } });
         told[name] = { filter: f, frame: e ? { names: e.queryIds, afterAnswerMs: e.at - write.answeredAt } : { noFrameFor: Math.round((Date.now() - write.answeredAt) / 1000) }, read: r.json.errors ? `refused: ${r.json.errors[0].message}` : r.json.data[PLURAL[o]].totalCount === 1 }; await one.drop(name);
       }
-      const last = await gql(key, updateDoc(o), { idToUpdate: id, input: touch }); await c.silence(30); c.say('each', told); c.say('eventsAfterTheyWereRemoved', c.events(one).filter((e) => e.at > last.sentAt).length);
+      const last = await gql(key, updateDoc(o), { idToUpdate: id, input: next() }); await c.silence(30); c.say('each', told); c.say('eventsAfterTheyWereRemoved', c.events(one).filter((e) => e.at > last.sentAt).length);
     });
     one.close();
   }
+};
+
+/**
+ * Every filter the page itself can build (`live-page-filters.mjs`), weighed against a record that has what is looked for, one with other values and an
+ * empty one: which silence the stream, and does the frame name the same filters as a read finds the record with. Then how the silence ends. Leaves nothing.
+ */
+PARTS['page-filters'] = async () => {
+  const company = nameId(await make('company', { name: `${PREFIX} of the probes` }), 'the company'); const other = nameId(await make('company', { name: 'eck-live another' }), 'the other company');
+  const file = await uploaded('eckProbe.fFiles');
+  const full = (word, n, more) => ({ fText: word, fEmails: { primaryEmail: `${word}@eck-live.example`, additionalEmails: [`${word}2@eck-live.example`] }, fFullName: { firstName: word, lastName: word }, fAddress: { addressStreet1: word, addressStreet2: word, addressCity: word, addressState: word, addressPostcode: word, addressCountry: n === 5 ? 'France' : 'Spain' },
+    fLinks: { primaryLinkUrl: `https://${word}.example`, primaryLinkLabel: word, secondaryLinks: [{ url: `https://${word}2.example`, label: word }] }, fCurrency: { amountMicros: n * 1000000, currencyCode: n === 5 ? 'EUR' : 'USD' }, fNumber: n, fRawJson: { is: word }, fArray: [word], fBoolean: n === 5, fRating: n === 5 ? 'RATING_3' : 'RATING_1', fSelect: n === 5 ? 'ONE' : 'TWO', fMultiSelect: [n === 5 ? 'ONE' : 'TWO'], ...more });
+  const records = {
+    matching: { ...full('fish', 5, { fRelationId: company, fMorphRelationCompanyId: company, fUuid: company, fDate: '2020-02-03', fDateTime: '2020-02-03T10:00:00.000Z', fFiles: [file], fActor: { source: 'MANUAL', name: 'fish', workspaceMemberId: JANE } }), fPhones: { primaryPhoneNumber: '612345678', primaryPhoneCountryCode: 'FR', primaryPhoneCallingCode: '+33', additionalPhones: [{ number: '612345679', countryCode: 'FR', callingCode: '+33' }] } },
+    'other-values': { ...full('bird', 4, { fRelationId: other, fMorphRelationCompanyId: other, fUuid: other, fDate: '2031-02-03', fDateTime: '2031-02-03T10:00:00.000Z', fActor: { source: 'API', name: 'bird' } }), fPhones: { primaryPhoneNumber: '799999999', primaryPhoneCountryCode: 'GB', primaryPhoneCallingCode: '+44' } },
+    empty: {},
+  };
+  const id = {}; for (const [k, r] of Object.entries(records)) id[k] = nameId(await make('eckProbe', { name: `${PREFIX} ${k}`, ...r }), `the record "${k}"`);
+  const { filters, notBuilt } = pageFilters({ company, member: JANE, record: id.matching }); let turn = 0; const silencing = {}; if (Object.keys(notBuilt).length) console.log(`    not built: ${JSON.stringify(notBuilt)}`);
+  const found = {}; for (const [name, f] of Object.entries(filters)) { const r = await gql(await as('admin'), 'query Matches($filter: EckProbeFilterInput) { eckProbes(filter: $filter) { edges { node { id } } } }', { filter: { and: [ids(Object.values(id)), f] } }); found[name] = r.json.errors ? `refused: ${r.json.errors[0].message}` : r.json.data.eckProbes.edges.map((e) => e.node.id); }
+  const heard = async (s, rid) => {
+    const value = `turn ${++turn}`; await ask(await as('admin'), updateDoc('eckProbe'), { idToUpdate: rid, input: { fDefText: value } }); const until = Date.now() + 32000;
+    const it = () => s.frames.some((f) => JSON.stringify(f.data ?? '').includes(`"fDefText":"${value}"`)); while (Date.now() < until && !it()) await sleep(200); return it();
+  };
+  const split = async (all, rid) => {
+    const s = await stream('split', 'admin'); await s.add('no filter', 'eckProbe'); for (const n of all) await s.add(n, 'eckProbe', filters[n]); const good = await heard(s, rid); s.close(); if (good) return [];
+    if (all.length === 1) { console.log(`    silences the stream: ${all[0]}`); return all; } return [...await split(all.slice(0, all.length >> 1), rid), ...await split(all.slice(all.length >> 1), rid)];
+  };
+  const each = async (all, rid) => { const bad = []; for (const n of all) bad.push(...await split([n], rid)); return bad; };
+  const page = async (all) => { const t = await stream('page', 'admin'); await t.add('no filter', 'eckProbe'); for (const n of all) await t.add(n, 'eckProbe', filters[n]); return t; };
+  for (const [k, rid] of Object.entries(id)) {
+    let s = await page(Object.keys(filters)); const now = () => Object.keys(filters).filter((n) => n in s.queries);
+    // the stream is closed before the search: a query that throws keeps the event from every stream served after its own
+    if (!await heard(s, rid)) { const all = now(); s.close(); const suspect = (n) => n.startsWith('FILES') || Object.values(silencing).flat().includes(n); silencing[k] = [...await each(all.filter(suspect), rid), ...await split(all.filter((n) => !suspect(n)), rid)]; s = await page(all.filter((n) => !silencing[k].includes(n))); }
+    await kase(k, `The record "${k}" is changed in a field no filter names, with ${now().length} filters of the page registered`, async (c) => {
+      await update(c, 'admin', 'eckProbe', rid, { fDefText: `turn ${++turn}` }); await c.silence(30); const events = c.events(s).filter((e) => e.objectRecordEvent.recordId === rid); const named = new Set(events.flatMap((e) => e.queryIds)); const verdict = {}; const read = (n) => (Array.isArray(found[n]) ? found[n].includes(rid) : found[n]);
+      for (const n of now()) verdict[n] = { frame: named.has(n), read: read(n) }; c.say('silencing', Object.fromEntries((silencing[k] ?? []).map((n) => [n, { filter: filters[n], frame: 'none within 32 s, alone on a stream beside a query without a filter', read: read(n) }]))); c.say('events', events.length); c.say('disagree', Object.entries(verdict).filter(([, v]) => v.frame !== v.read).map(([n]) => n)); c.say('verdict', verdict); if (Object.keys(notBuilt).length) c.say('notBuilt', notBuilt);
+    });
+    s.close();
+  }
+  const bad = { name: { endsWith: 'probes' } }; const list = (c, label) => c.gql(label, 'admin', 'query Companies($filter: CompanyFilterInput) { companies(filter: $filter) { edges { node { id employees } } } }', { filter: bad }, { write: false });
+  const open = async (name) => { const t = await stream(name, 'admin'); await t.add('companies', 'company'); await t.add('timeline', 'timelineActivity'); await t.add('name ends with', 'company', bad); return t; };
+  const change = (c, n) => update(c, 'admin', 'company', company, { employees: n }, `employees becomes ${n}`); const told = (c, t, from) => c.events(t).filter((e) => e.at > from).map((e) => `${e.objectRecordEvent.action} ${e.objectRecordEvent.objectNameSingular} ${JSON.stringify(e.objectRecordEvent.properties.diff?.employees ?? {})}`);
+  const t = await open('first load');
+  await kase('silent-then-removed', 'A stream with a filter the matcher cannot weigh: what else on it goes silent, and what comes after the query is removed', async (c) => {
+    let from = Date.now(); await change(c, 21); await c.silence(32); c.say('withTheQuery', told(c, t, from)); from = Date.now(); const r = await t.drop('name ends with'); c.say('removed', { at: new Date(r.answeredAt).toISOString(), answer: r.json });
+    await change(c, 22); await c.silence(32); c.say('afterItsRemoval', told(c, t, from));
+  }); t.close(); let later = await open('before the reload');
+  await kase('silent-then-reload', 'The same filter, a change that is not told, then what a page does that is loaded again: the list is read, a new stream opened, the same queries registered', async (c) => {
+    let from = Date.now(); await change(c, 31); await c.silence(32); c.say('beforeTheReload', told(c, later, from)); later.close(); await list(c, 'the list after the reload'); later = await open('after the reload'); from = Date.now(); await change(c, 32); await c.silence(32); c.say('afterTheReload', told(c, later, from)); await list(c, 'the list once more');
+  }); later.close();
 };
 
 /** What of a frame a caller could not have read himself: keys that a read of the same record, as the same caller, does not give. */
@@ -361,6 +426,36 @@ PARTS.rows = async () => {
   } finally { await k('thread-destroy', 'The thread is destroyed', async (c) => { for (const who of ['demo', 'admin', 'key']) { const r = await act(c, who, 'destroy', 'inboxThread', thread); if (r.json.data?.destroyInboxThread) return; } c.note(`The thread ${thread} is left.`); }); }
 };
 
+/**
+ * What a relation carries of a record whose title only some may read: a calendar event of demo's and a private chat thread of demo's are linked to a
+ * company, with demo's stream opened first and with it opened last. Leaves nothing.
+ */
+PARTS.through = async () => {
+  const key = await as('key'); const event = nameId((await ask(key, 'query Event { calendarEvents(first: 1, orderBy: [{ id: AscNullsLast }]) { edges { node { id } } } }')).calendarEvents.edges[0].node.id, 'a calendar event of the seed');
+  const company = nameId(await make('company', { name: `${PREFIX} through` }), 'the company');
+  const thread = nameId((await ask(await as('demo'), 'mutation CreateChatThread($channelId: UUID) { createChatThread(channelId: $channelId) { id } }', {}, META)).createChatThread.id, 'the thread'); await ask(await as('demo'), updateDoc('inboxThread'), { idToUpdate: thread, input: { title: `${PREFIX} private words` } });
+  try {
+    for (const [order, holders] of [['demo-first', ['demo', 'impersonate', 'guest', 'member', 'admin']], ['demo-last', ['admin', 'member', 'guest', 'impersonate', 'demo']]]) {
+      const held = []; for (const who of holders) { const s = await stream(who, who); for (const o of ['calendarEventTarget', 'inboxThreadTarget', 'company', 'calendarEvent', 'inboxThread']) await s.add(o, o); held.push(s); }
+      for (const [what, o, relation, input, who] of [['event', 'calendarEventTarget', 'calendarEvent', { calendarEventId: event }, 'key'], ['thread', 'inboxThreadTarget', 'thread', { threadId: thread }, 'demo']]) {
+        const id = nameId(uuid(), `the link to the ${what} (${order})`); let made = false;
+        await kase(`${what}-linked-${order}`, `demo's ${what} is linked to a company; the streams were opened ${holders.join(', ')}`, async (c) => {
+          c.note('`related`: what the frame holds under the relation, and what a read of the same record as the same caller holds there.');
+          made = !(await create(c, who, o, { id, ...input, targetCompanyId: company })).json.errors; await c.silence(30); const related = {};
+          for (const s of held) { const read = await readAs(s.caller, o, id); related[s.caller] = { events: c.events(s).map((e) => ({ event: `${e.objectRecordEvent.action} ${e.objectRecordEvent.objectNameSingular}`, [relation]: e.objectRecordEvent.properties.after?.[relation] })), read: read?.refused ? read : read ? { [relation]: read[relation] } : 'nothing' }; }
+          c.say('related', related);
+        });
+        if (made) await kase(`${what}-company-update-${order}`, 'The company is renamed: its frame lists the link', async (c) => {
+          await update(c, 'key', 'company', company, { name: `${PREFIX} through ${what} ${order}` }); await c.silence(30); const list = `${o}s`;
+          c.say('lists', Object.fromEntries(held.map((s) => [s.caller, c.events(s).map((e) => e.objectRecordEvent.properties.after?.[list])])));
+        });
+        if (made) await ask(await as(who), oneDoc('destroy', o), { id });
+      }
+      for (const s of held) s.close();
+    }
+  } finally { for (const who of ['demo', 'admin', 'key']) { try { await ask(await as(who), oneDoc('destroy', 'inboxThread'), { id: thread }); break; } catch (e) { console.log(`    the thread ${thread}, as ${who}: ${e.message}`); } } }
+};
+
 /** A role of the tool's own with a rule on the rows and on a field, given to scott.forstall for the time of the part; both are taken back. */
 PARTS.role = async () => {
   const admin = await as('admin'); const LABEL_OF_ROLE = `${PREFIX} role`;
@@ -400,28 +495,29 @@ PARTS.role = async () => {
 
 /** Whether many records share a frame, and the order of the frames against the order of the writes. Leaves nothing. */
 PARTS.order = async () => {
+  const only = flag('only', '').split(',').filter(Boolean); const k = (id, ...more) => (only.length && !only.includes(id) ? undefined : kase(id, ...more));
   const s = await stream('writer', 'admin'); await s.add('all companies', 'company', { name: { ilike: `%${PREFIX}%` } }); const other = await stream('other', 'member'); await other.add('all companies', 'company', { name: { ilike: `%${PREFIX}%` } });
   const verdict = (c, st, value) => { const seen = c.events(st).map(value); let late = 0; seen.forEach((v, i) => { if (i > 0 && v < seen[i - 1]) late += 1; }); return { events: seen.length, distinct: new Set(seen).size, comeAfterALaterOne: late, order: seen }; };
   const lag = (c, st, sent) => { const at = c.events(st).map((e) => e.at - sent.get(e.objectRecordEvent.properties.after.employees)).sort((x, y) => x - y); return at.length ? { medianMs: at[at.length >> 1], lowestMs: at[0], highestMs: at.at(-1) } : null; };
   const id = nameId(await make('company', { name: `${PREFIX} order` }), 'the company');
-  await kase('one-record-100-updates', '100 updates of one company, each sent when the one before was answered, no pause', async (c) => {
+  await k('one-record-100-updates', '100 updates of one company, each sent when the one before was answered, no pause', async (c) => {
     c.note('The 100 answers and the frames are summed up: the value of `employees` in the order the frames came.'); const session = await as('admin'); const answered = new Map(); const t0 = Date.now();
     for (let i = 1; i <= 100; i++) { const r = await gql(session, updateDoc('company'), { idToUpdate: id, input: { employees: i } }); if (r.json.errors) throw new Error(r.json.errors[0].message); answered.set(i, r.answeredAt); }
     c.say('writesTookMs', Date.now() - t0); await c.silence(30); c.say('writer', { ...verdict(c, s, (e) => e.objectRecordEvent.properties.after.employees), afterTheAnswer: lag(c, s, answered) }); c.say('other', { ...verdict(c, other, (e) => e.objectRecordEvent.properties.after.employees), afterTheAnswer: lag(c, other, answered) });
     c.say('eventsPerFrame', c.frames(s).map((f) => f.data.data.onEventSubscription.objectRecordEventsWithQueryIds.length).reduce((m, n) => ({ ...m, [n]: (m[n] ?? 0) + 1 }), {})); trim(s); trim(other);
   });
-  await kase('one-record-100-updates-at-once', '100 updates of one company, ten under way at a time', async (c) => {
-    c.note('Which update won is told by `updatedAt`: the order of the frames is held against it.'); const session = await as('admin'); let next = 1; const answered = new Map(); const wrote = [];
-    await Promise.all(Array.from({ length: 10 }, async () => { while (next <= 100) { const i = next++; const r = await gql(session, updateDoc('company').replace('{ id }', '{ id updatedAt }'), { idToUpdate: id, input: { employees: 1000 + i } }); if (r.json.errors) throw new Error(r.json.errors[0].message); answered.set(1000 + i, r.answeredAt); wrote.push([1000 + i, r.json.data.updateCompany.updatedAt]); } }));
+  await k('one-record-60-updates-at-once', '60 updates of one company, five under way at a time', async (c) => {
+    c.note('Which update won is told by `updatedAt`: the order of the frames is held against it.'); const session = await as('admin'); let next = 1; const answered = new Map(); const wrote = []; const notAnswered = {};
+    await Promise.all(Array.from({ length: 5 }, async () => { while (next <= 60) { const i = next++; try { const r = await gql(session, updateDoc('company').replace('{ id }', '{ id updatedAt }'), { idToUpdate: id, input: { employees: 1000 + i } }); if (r.json.errors) throw new Error(r.json.errors[0].message); answered.set(1000 + i, r.answeredAt); wrote.push([1000 + i, r.json.data.updateCompany.updatedAt]); } catch (e) { notAnswered[1000 + i] = e.message.slice(0, 120); } } })); c.say('notAnswered', notAnswered);
     await c.silence(30); const time = (e) => Date.parse(e.objectRecordEvent.properties.after.updatedAt);
     for (const st of [s, other]) c.say(st.name, { ...verdict(c, st, time), order: c.events(st).map((e) => e.objectRecordEvent.properties.after.employees), beforeIsTheAfterOfTheFrameBefore: c.events(st).filter((e, i, l) => i > 0 && e.objectRecordEvent.properties.before.employees === l[i - 1].objectRecordEvent.properties.after.employees).length, afterTheAnswer: lag(c, st, answered) });
     trim(s); trim(other);
   });
-  await kase('different-records-at-once', '60 companies are created by 60 requests, ten under way at a time', async (c) => {
+  await k('different-records-at-once', '60 companies are created by 60 requests, ten under way at a time', async (c) => {
     const session = await as('admin'); let next = 1; const answered = new Map(); await Promise.all(Array.from({ length: 10 }, async () => { while (next <= 60) { const i = next++; const r = await gql(session, createDoc('company'), { input: { name: `${PREFIX} at once ${i}`, employees: i } }); if (r.json.errors) throw new Error(r.json.errors[0].message); answered.set(i, r.answeredAt); } }));
     await c.silence(30); const answers = [...answered].sort((a, b) => a[1] - b[1]).map(([i]) => i); c.say('answersCameInOrder', answers); for (const st of [s, other]) c.say(st.name, { ...verdict(c, st, (e) => e.objectRecordEvent.properties.after.employees), afterTheAnswer: lag(c, st, answered) }); trim(s); trim(other);
   });
-  await kase('one-request-60-records', '60 companies created, updated and destroyed by one request each', async (c) => {
+  await k('one-request-60-records', '60 companies created, updated and destroyed by one request each', async (c) => {
     const list = Array.from({ length: 60 }, () => uuid()); const session = await as('admin'); const seen = {};
     const one = async (label, query, variables) => { const from = c.frames(s).length; const r = await gql(session, query, variables); if (r.json.errors) throw new Error(`${label}: ${r.json.errors[0].message}`); await c.silence(20); const f = c.frames(s).slice(from).filter((x) => x.kind === 'frame'); seen[label] = { tookMs: r.answeredAt - r.sentAt, frames: f.length, events: f.map((x) => x.data.data.onEventSubscription.objectRecordEventsWithQueryIds.length), bytes: f.map((x) => x.size), afterAnswerMs: f.map((x) => x.at - r.answeredAt), inTheOrderOfTheRequest: f.length === 1 && f[0].data.data.onEventSubscription.objectRecordEventsWithQueryIds.every((e, i) => e.objectRecordEvent.recordId === list[i]) }; };
     await one('create', createManyDoc('company'), { data: list.map((i, n) => ({ id: i, name: `${PREFIX} sixty ${n}` })) }); await one('update', updateManyDoc('company'), { filter: ids(list), data: { employees: 5 } }); await one('destroy', manyDoc('destroy', 'company'), { filter: ids(list) });
@@ -522,10 +618,15 @@ PARTS.poison = async () => {
   const good = async (name) => { const s = await stream(name, 'admin'); await s.add('companies', 'company', { name: { ilike: `%${PREFIX}%` } }); return s; };
   const bad = { 'ends with': { name: { endsWith: 'x' } }, 'no such field': { nothing: { eq: 1 } }, 'no such operator': { name: { nothing: 'x' } }, 'a text for a filter': 'name', 'null for an operator': { name: null }, 'a wrong type': { employees: { eq: 'many' } }, 'and is no list': { and: {} }, 'a list for a filter': [{ name: { eq: 'x' } }], 'a field demo may not read': { linkedinLink: { primaryLinkUrl: { ilike: '%x%' } } }, 'an unknown field of a relation': { accountOwner: { nothing: { eq: 1 } } } };
   const id = nameId(await make('company', { name: `${PREFIX} poison` }), 'the company'); let n = 0;
-  for (const [label, filter] of Object.entries(bad)) await kase(label.replaceAll(' ', '-'), `Three streams are open, the one in the middle has a query whose filter is wrong (${label}) beside a good one`, async (c) => {
-    const before = await good('before'); const middle = await stream('middle', 'demo'); await middle.register('good', { objectNameSingular: 'company', variables: { filter: { name: { ilike: `%${PREFIX}%` } } } }); await middle.register('wrong', { objectNameSingular: 'company', variables: { filter } }); const after = await good('after');
-    await update(c, 'admin', 'company', id, { employees: ++n }); await c.silence(30); c.say('events', { before: c.events(before).length, middle: c.events(middle).map((e) => e.queryIds), after: c.events(after).length }); for (const s of [before, middle, after]) s.close();
-  });
+  if (!flag('only', '').split(',').includes('files')) for (const [label, filter] of Object.entries(bad)) { let held = []; await kase(label.replaceAll(' ', '-'), `Three streams are open, the one in the middle has a query whose filter is wrong (${label}) beside a good one`, async (c) => {
+    const before = await good('before'); const middle = await stream('middle', 'demo'); await middle.register('good', { objectNameSingular: 'company', variables: { filter: { name: { ilike: `%${PREFIX}%` } } } }); await middle.register('wrong', { objectNameSingular: 'company', variables: { filter } }); const after = await good('after'); held = [before, middle, after];
+    await update(c, 'admin', 'company', id, { employees: ++n }); await c.silence(30); c.say('events', { before: c.events(before).length, middle: c.events(middle).map((e) => e.queryIds), after: c.events(after).length });
+  }); for (const s of held) s.close(); }
+  const task = nameId(await make('task', { title: `${PREFIX} poison` }), 'the task'); const streams = []; for (const [name, who] of [['before', 'admin'], ['middle', 'demo'], ['after', 'admin']]) { const s = await stream(name, who); await s.add('attachments', 'attachment'); if (name === 'middle') await s.add('wrong', 'attachment', { file: { ilike: '%x%' } }); streams.push(s); }
+  const attach = async (c, more) => { await create(c, 'admin', 'attachment', { id: nameId(uuid(), 'the attachment'), name: `${PREFIX} poison.txt`, targetTaskId: task, ...more }); await c.silence(32); c.say('events', Object.fromEntries(streams.map((s) => [s.name, c.events(s).length]))); };
+  await kase('a-filter-the-page-offers', 'The same with a filter the page itself builds: attachments whose file contains "x", and an attachment with a file', async (c) => attach(c, { file: [await uploaded('attachment.file')] }));
+  await kase('the-same-without-a-file', 'An attachment without a file', (c) => attach(c, {}));
+  await kase('and-removed', 'The one in the middle takes the query back, another attachment with a file is made', async (c) => { const r = await streams[1].drop('wrong'); c.say('removed', r.json); await attach(c, { file: [await uploaded('attachment.file')] }); });
 };
 
 /** How many records each object has, for the comparison before the first part and after the last. */
