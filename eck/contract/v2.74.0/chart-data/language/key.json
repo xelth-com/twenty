@@ -1,0 +1,1554 @@
+{
+ "case": "language/key",
+ "title": "The key with the header x-locale",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:21:00.930Z",
+ "steps": [
+  {
+   "step": "stages, the amount, de-DE",
+   "as": "key (the API key)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "amount": 16410000
+       },
+       {
+        "stage": "Screening",
+        "amount": 13110000
+       },
+       {
+        "stage": "Meeting",
+        "amount": 37800000
+       },
+       {
+        "stage": "Proposal",
+        "amount": 31125000
+       },
+       {
+        "stage": "Customer",
+        "amount": 7725000
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "amount"
+      ],
+      "series": [
+       {
+        "key": "amount",
+        "label": "Amount"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Summe von Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "months, de-DE",
+   "as": "key (the API key)",
+   "chart": "line",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_20e652797499a3c9:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 23
+         },
+         {
+          "x": "December 2026",
+          "y": 46
+         },
+         {
+          "x": "January 2027",
+          "y": 49
+         },
+         {
+          "x": "February 2027",
+          "y": 32
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Alle zählen von ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "weekdays, de-DE",
+   "as": "key (the API key)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY_OF_THE_WEEK",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Monday",
+        "id": 29
+       },
+       {
+        "closeDate": "Tuesday",
+        "id": 18
+       },
+       {
+        "closeDate": "Wednesday",
+        "id": 16
+       },
+       {
+        "closeDate": "Thursday",
+        "id": 19
+       },
+       {
+        "closeDate": "Friday",
+        "id": 25
+       },
+       {
+        "closeDate": "Saturday",
+        "id": 24
+       },
+       {
+        "closeDate": "Sunday",
+        "id": 19
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Alle zählen von ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Monday": "Monday",
+       "Tuesday": "Tuesday",
+       "Wednesday": "Wednesday",
+       "Thursday": "Thursday",
+       "Friday": "Friday",
+       "Saturday": "Saturday",
+       "Sunday": "Sunday"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "an unset value and a yes or no, de-DE",
+   "as": "key (the API key)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "69088f12-f648-400f-a39a-ff3eacd66e09",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "fBoolean": "Yes",
+        "id": 110
+       },
+       {
+        "fBoolean": "Not Set",
+        "id": 215
+       }
+      ],
+      "indexBy": "fBoolean",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "fBoolean",
+      "yAxisLabel": "Alle zählen von ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Yes": true
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "days, de-DE",
+   "as": "key (the API key)",
+   "chart": "pie",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "DAY"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Nov 20, 2026",
+        "value": 3
+       },
+       {
+        "key": "Nov 21, 2026",
+        "value": 1
+       },
+       {
+        "key": "Nov 22, 2026",
+        "value": 2
+       },
+       {
+        "key": "Nov 23, 2026",
+        "value": 4
+       },
+       {
+        "key": "Nov 24, 2026",
+        "value": 1
+       },
+       {
+        "key": "Nov 27, 2026",
+        "value": 5
+       },
+       {
+        "key": "Nov 28, 2026",
+        "value": 3
+       },
+       {
+        "key": "Nov 29, 2026",
+        "value": 3
+       },
+       {
+        "key": "Nov 30, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 1, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 2, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 3, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 4, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 5, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 6, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 7, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 8, 2026",
+        "value": 4
+       },
+       {
+        "key": "Dec 9, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 10, 2026",
+        "value": 4
+       },
+       {
+        "key": "Dec 11, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 12, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 14, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 15, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 16, 2026",
+        "value": 3
+       },
+       {
+        "key": "Dec 18, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 19, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 20, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 21, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 23, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 24, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 26, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 27, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 28, 2026",
+        "value": 4
+       },
+       {
+        "key": "Dec 30, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 31, 2026",
+        "value": 2
+       },
+       {
+        "key": "Jan 1, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 2, 2027",
+        "value": 3
+       },
+       {
+        "key": "Jan 4, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 5, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 6, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 7, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 8, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 12, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 14, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 15, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 16, 2027",
+        "value": 3
+       },
+       {
+        "key": "Jan 17, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 18, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 19, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 20, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 21, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 22, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 23, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 24, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 25, 2027",
+        "value": 5
+       },
+       {
+        "key": "Jan 26, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 27, 2027",
+        "value": 3
+       },
+       {
+        "key": "Jan 28, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 29, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 30, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 31, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 1, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 2, 2027",
+        "value": 1
+       },
+       {
+        "key": "Feb 3, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 4, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 5, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 6, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 7, 2027",
+        "value": 1
+       },
+       {
+        "key": "Feb 8, 2027",
+        "value": 6
+       },
+       {
+        "key": "Feb 9, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 11, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 12, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 13, 2027",
+        "value": 1
+       },
+       {
+        "key": "Feb 14, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 15, 2027",
+        "value": 1
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 20, 2026": "2026-11-20",
+       "Nov 21, 2026": "2026-11-21",
+       "Nov 22, 2026": "2026-11-22",
+       "Nov 23, 2026": "2026-11-23",
+       "Nov 24, 2026": "2026-11-24",
+       "Nov 27, 2026": "2026-11-27",
+       "Nov 28, 2026": "2026-11-28",
+       "Nov 29, 2026": "2026-11-29",
+       "Nov 30, 2026": "2026-11-30",
+       "Dec 1, 2026": "2026-12-01",
+       "Dec 2, 2026": "2026-12-02",
+       "Dec 3, 2026": "2026-12-03",
+       "Dec 4, 2026": "2026-12-04",
+       "Dec 5, 2026": "2026-12-05",
+       "Dec 6, 2026": "2026-12-06",
+       "Dec 7, 2026": "2026-12-07",
+       "Dec 8, 2026": "2026-12-08",
+       "Dec 9, 2026": "2026-12-09",
+       "Dec 10, 2026": "2026-12-10",
+       "Dec 11, 2026": "2026-12-11",
+       "Dec 12, 2026": "2026-12-12",
+       "Dec 14, 2026": "2026-12-14",
+       "Dec 15, 2026": "2026-12-15",
+       "Dec 16, 2026": "2026-12-16",
+       "Dec 18, 2026": "2026-12-18",
+       "Dec 19, 2026": "2026-12-19",
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27",
+       "Dec 28, 2026": "2026-12-28",
+       "Dec 30, 2026": "2026-12-30",
+       "Dec 31, 2026": "2026-12-31",
+       "Jan 1, 2027": "2027-01-01",
+       "Jan 2, 2027": "2027-01-02",
+       "Jan 4, 2027": "2027-01-04",
+       "Jan 5, 2027": "2027-01-05",
+       "Jan 6, 2027": "2027-01-06",
+       "Jan 7, 2027": "2027-01-07",
+       "Jan 8, 2027": "2027-01-08",
+       "Jan 12, 2027": "2027-01-12",
+       "Jan 14, 2027": "2027-01-14",
+       "Jan 15, 2027": "2027-01-15",
+       "Jan 16, 2027": "2027-01-16",
+       "Jan 17, 2027": "2027-01-17",
+       "Jan 18, 2027": "2027-01-18",
+       "Jan 19, 2027": "2027-01-19",
+       "Jan 20, 2027": "2027-01-20",
+       "Jan 21, 2027": "2027-01-21",
+       "Jan 22, 2027": "2027-01-22",
+       "Jan 23, 2027": "2027-01-23",
+       "Jan 24, 2027": "2027-01-24",
+       "Jan 25, 2027": "2027-01-25",
+       "Jan 26, 2027": "2027-01-26",
+       "Jan 27, 2027": "2027-01-27",
+       "Jan 28, 2027": "2027-01-28",
+       "Jan 29, 2027": "2027-01-29",
+       "Jan 30, 2027": "2027-01-30",
+       "Jan 31, 2027": "2027-01-31",
+       "Feb 1, 2027": "2027-02-01",
+       "Feb 2, 2027": "2027-02-02",
+       "Feb 3, 2027": "2027-02-03",
+       "Feb 4, 2027": "2027-02-04",
+       "Feb 5, 2027": "2027-02-05",
+       "Feb 6, 2027": "2027-02-06",
+       "Feb 7, 2027": "2027-02-07",
+       "Feb 8, 2027": "2027-02-08",
+       "Feb 9, 2027": "2027-02-09",
+       "Feb 11, 2027": "2027-02-11",
+       "Feb 12, 2027": "2027-02-12",
+       "Feb 13, 2027": "2027-02-13",
+       "Feb 14, 2027": "2027-02-14",
+       "Feb 15, 2027": "2027-02-15"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "lying, on average, de-DE",
+   "as": "key (the API key)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "AVG",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "HORIZONTAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "amount": 547000
+       },
+       {
+        "stage": "Screening",
+        "amount": 546250
+       },
+       {
+        "stage": "Meeting",
+        "amount": 1050000
+       },
+       {
+        "stage": "Proposal",
+        "amount": 798076.9230769231
+       },
+       {
+        "stage": "Customer",
+        "amount": 367857.1428571429
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "amount"
+      ],
+      "series": [
+       {
+        "key": "amount",
+        "label": "Amount"
+       }
+      ],
+      "xAxisLabel": "Durchschnitt von Amount",
+      "yAxisLabel": "Stage",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "HORIZONTAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "stages, the amount, no header",
+   "as": "key (the API key)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "amount": 16410000
+       },
+       {
+        "stage": "Screening",
+        "amount": 13110000
+       },
+       {
+        "stage": "Meeting",
+        "amount": 37800000
+       },
+       {
+        "stage": "Proposal",
+        "amount": 31125000
+       },
+       {
+        "stage": "Customer",
+        "amount": 7725000
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "amount"
+      ],
+      "series": [
+       {
+        "key": "amount",
+        "label": "Amount"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "months, no header",
+   "as": "key (the API key)",
+   "chart": "line",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_20e652797499a3c9:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 23
+         },
+         {
+          "x": "December 2026",
+          "y": 46
+         },
+         {
+          "x": "January 2027",
+          "y": 49
+         },
+         {
+          "x": "February 2027",
+          "y": 32
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "weekdays, no header",
+   "as": "key (the API key)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY_OF_THE_WEEK",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Monday",
+        "id": 29
+       },
+       {
+        "closeDate": "Tuesday",
+        "id": 18
+       },
+       {
+        "closeDate": "Wednesday",
+        "id": 16
+       },
+       {
+        "closeDate": "Thursday",
+        "id": 19
+       },
+       {
+        "closeDate": "Friday",
+        "id": 25
+       },
+       {
+        "closeDate": "Saturday",
+        "id": 24
+       },
+       {
+        "closeDate": "Sunday",
+        "id": 19
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Monday": "Monday",
+       "Tuesday": "Tuesday",
+       "Wednesday": "Wednesday",
+       "Thursday": "Thursday",
+       "Friday": "Friday",
+       "Saturday": "Saturday",
+       "Sunday": "Sunday"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "an unset value and a yes or no, no header",
+   "as": "key (the API key)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "69088f12-f648-400f-a39a-ff3eacd66e09",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "fBoolean": "Yes",
+        "id": 110
+       },
+       {
+        "fBoolean": "Not Set",
+        "id": 215
+       }
+      ],
+      "indexBy": "fBoolean",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "fBoolean",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Yes": true
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "days, no header",
+   "as": "key (the API key)",
+   "chart": "pie",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "DAY"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Nov 20, 2026",
+        "value": 3
+       },
+       {
+        "key": "Nov 21, 2026",
+        "value": 1
+       },
+       {
+        "key": "Nov 22, 2026",
+        "value": 2
+       },
+       {
+        "key": "Nov 23, 2026",
+        "value": 4
+       },
+       {
+        "key": "Nov 24, 2026",
+        "value": 1
+       },
+       {
+        "key": "Nov 27, 2026",
+        "value": 5
+       },
+       {
+        "key": "Nov 28, 2026",
+        "value": 3
+       },
+       {
+        "key": "Nov 29, 2026",
+        "value": 3
+       },
+       {
+        "key": "Nov 30, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 1, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 2, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 3, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 4, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 5, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 6, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 7, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 8, 2026",
+        "value": 4
+       },
+       {
+        "key": "Dec 9, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 10, 2026",
+        "value": 4
+       },
+       {
+        "key": "Dec 11, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 12, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 14, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 15, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 16, 2026",
+        "value": 3
+       },
+       {
+        "key": "Dec 18, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 19, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 20, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 21, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 23, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 24, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 26, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 27, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 28, 2026",
+        "value": 4
+       },
+       {
+        "key": "Dec 30, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 31, 2026",
+        "value": 2
+       },
+       {
+        "key": "Jan 1, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 2, 2027",
+        "value": 3
+       },
+       {
+        "key": "Jan 4, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 5, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 6, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 7, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 8, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 12, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 14, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 15, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 16, 2027",
+        "value": 3
+       },
+       {
+        "key": "Jan 17, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 18, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 19, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 20, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 21, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 22, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 23, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 24, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 25, 2027",
+        "value": 5
+       },
+       {
+        "key": "Jan 26, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 27, 2027",
+        "value": 3
+       },
+       {
+        "key": "Jan 28, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 29, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 30, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 31, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 1, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 2, 2027",
+        "value": 1
+       },
+       {
+        "key": "Feb 3, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 4, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 5, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 6, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 7, 2027",
+        "value": 1
+       },
+       {
+        "key": "Feb 8, 2027",
+        "value": 6
+       },
+       {
+        "key": "Feb 9, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 11, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 12, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 13, 2027",
+        "value": 1
+       },
+       {
+        "key": "Feb 14, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 15, 2027",
+        "value": 1
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 20, 2026": "2026-11-20",
+       "Nov 21, 2026": "2026-11-21",
+       "Nov 22, 2026": "2026-11-22",
+       "Nov 23, 2026": "2026-11-23",
+       "Nov 24, 2026": "2026-11-24",
+       "Nov 27, 2026": "2026-11-27",
+       "Nov 28, 2026": "2026-11-28",
+       "Nov 29, 2026": "2026-11-29",
+       "Nov 30, 2026": "2026-11-30",
+       "Dec 1, 2026": "2026-12-01",
+       "Dec 2, 2026": "2026-12-02",
+       "Dec 3, 2026": "2026-12-03",
+       "Dec 4, 2026": "2026-12-04",
+       "Dec 5, 2026": "2026-12-05",
+       "Dec 6, 2026": "2026-12-06",
+       "Dec 7, 2026": "2026-12-07",
+       "Dec 8, 2026": "2026-12-08",
+       "Dec 9, 2026": "2026-12-09",
+       "Dec 10, 2026": "2026-12-10",
+       "Dec 11, 2026": "2026-12-11",
+       "Dec 12, 2026": "2026-12-12",
+       "Dec 14, 2026": "2026-12-14",
+       "Dec 15, 2026": "2026-12-15",
+       "Dec 16, 2026": "2026-12-16",
+       "Dec 18, 2026": "2026-12-18",
+       "Dec 19, 2026": "2026-12-19",
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27",
+       "Dec 28, 2026": "2026-12-28",
+       "Dec 30, 2026": "2026-12-30",
+       "Dec 31, 2026": "2026-12-31",
+       "Jan 1, 2027": "2027-01-01",
+       "Jan 2, 2027": "2027-01-02",
+       "Jan 4, 2027": "2027-01-04",
+       "Jan 5, 2027": "2027-01-05",
+       "Jan 6, 2027": "2027-01-06",
+       "Jan 7, 2027": "2027-01-07",
+       "Jan 8, 2027": "2027-01-08",
+       "Jan 12, 2027": "2027-01-12",
+       "Jan 14, 2027": "2027-01-14",
+       "Jan 15, 2027": "2027-01-15",
+       "Jan 16, 2027": "2027-01-16",
+       "Jan 17, 2027": "2027-01-17",
+       "Jan 18, 2027": "2027-01-18",
+       "Jan 19, 2027": "2027-01-19",
+       "Jan 20, 2027": "2027-01-20",
+       "Jan 21, 2027": "2027-01-21",
+       "Jan 22, 2027": "2027-01-22",
+       "Jan 23, 2027": "2027-01-23",
+       "Jan 24, 2027": "2027-01-24",
+       "Jan 25, 2027": "2027-01-25",
+       "Jan 26, 2027": "2027-01-26",
+       "Jan 27, 2027": "2027-01-27",
+       "Jan 28, 2027": "2027-01-28",
+       "Jan 29, 2027": "2027-01-29",
+       "Jan 30, 2027": "2027-01-30",
+       "Jan 31, 2027": "2027-01-31",
+       "Feb 1, 2027": "2027-02-01",
+       "Feb 2, 2027": "2027-02-02",
+       "Feb 3, 2027": "2027-02-03",
+       "Feb 4, 2027": "2027-02-04",
+       "Feb 5, 2027": "2027-02-05",
+       "Feb 6, 2027": "2027-02-06",
+       "Feb 7, 2027": "2027-02-07",
+       "Feb 8, 2027": "2027-02-08",
+       "Feb 9, 2027": "2027-02-09",
+       "Feb 11, 2027": "2027-02-11",
+       "Feb 12, 2027": "2027-02-12",
+       "Feb 13, 2027": "2027-02-13",
+       "Feb 14, 2027": "2027-02-14",
+       "Feb 15, 2027": "2027-02-15"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "lying, on average, no header",
+   "as": "key (the API key)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "AVG",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "HORIZONTAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "amount": 547000
+       },
+       {
+        "stage": "Screening",
+        "amount": 546250
+       },
+       {
+        "stage": "Meeting",
+        "amount": 1050000
+       },
+       {
+        "stage": "Proposal",
+        "amount": 798076.9230769231
+       },
+       {
+        "stage": "Customer",
+        "amount": 367857.1428571429
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "amount"
+      ],
+      "series": [
+       {
+        "key": "amount",
+        "label": "Amount"
+       }
+      ],
+      "xAxisLabel": "Average of Amount",
+      "yAxisLabel": "Stage",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "HORIZONTAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

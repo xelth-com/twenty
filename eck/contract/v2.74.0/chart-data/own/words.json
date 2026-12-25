@@ -1,0 +1,1327 @@
+{
+ "case": "own/words",
+ "title": "Texts as an axis: order and collisions",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:19:56.313Z",
+ "steps": [
+  {
+   "step": "upwards",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "words"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "01a2af49-6586-73fd-a22f-eeb739274457",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "words": "10",
+        "id": 1
+       },
+       {
+        "words": "1e3",
+        "id": 1
+       },
+       {
+        "words": "9",
+        "id": 1
+       },
+       {
+        "words": "Äpfel",
+        "id": 1
+       },
+       {
+        "words": "apple",
+        "id": 1
+       },
+       {
+        "words": "Apple",
+        "id": 1
+       },
+       {
+        "words": "Not Set",
+        "id": 1
+       },
+       {
+        "words": "zebra",
+        "id": 1
+       },
+       {
+        "words": "Not Set",
+        "id": 2
+       }
+      ],
+      "indexBy": "words",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Words",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "9": "9",
+       "10": "10",
+       "1e3": "1e3",
+       "Äpfel": "Äpfel",
+       "apple": "apple",
+       "Apple": "Apple",
+       "Not Set": "Not Set",
+       "zebra": "zebra"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "words": true
+      }
+     ],
+     "orderBy": [
+      {
+       "words": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "10"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "1e3"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "9"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Äpfel"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "apple"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Apple"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Not Set"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "zebra"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "downwards",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "words",
+    "order": "FIELD_DESC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "01a2af49-6586-73fd-a22f-eeb739274457",
+       "primaryAxisOrderBy": "FIELD_DESC",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "words": "zebra",
+        "id": 1
+       },
+       {
+        "words": "Not Set",
+        "id": 1
+       },
+       {
+        "words": "Not Set",
+        "id": 2
+       },
+       {
+        "words": "Apple",
+        "id": 1
+       },
+       {
+        "words": "apple",
+        "id": 1
+       },
+       {
+        "words": "Äpfel",
+        "id": 1
+       },
+       {
+        "words": "9",
+        "id": 1
+       },
+       {
+        "words": "1e3",
+        "id": 1
+       },
+       {
+        "words": "10",
+        "id": 1
+       }
+      ],
+      "indexBy": "words",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Words",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "9": "9",
+       "10": "10",
+       "zebra": "zebra",
+       "Not Set": "Not Set",
+       "Apple": "Apple",
+       "apple": "apple",
+       "Äpfel": "Äpfel",
+       "1e3": "1e3"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "words": true
+      }
+     ],
+     "orderBy": [
+      {
+       "words": "DescNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "zebra"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Not Set"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Apple"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "apple"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Äpfel"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "9"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "1e3"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "10"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "two axes",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "words",
+    "y": "kind",
+    "groupMode": "STACKED"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "01a2af49-6586-73fd-a22f-eeb739274457",
+       "secondaryAxisGroupByFieldMetadataId": "01a2af48-7889-7068-b184-805150325154",
+       "layout": "VERTICAL",
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "words": "10",
+        "Mango": 1
+       },
+       {
+        "words": "1e3",
+        "Zebra": 1
+       },
+       {
+        "words": "9",
+        "Zebra": 1
+       },
+       {
+        "words": "Äpfel",
+        "Pear": 1
+       },
+       {
+        "words": "apple",
+        "Zebra": 1
+       },
+       {
+        "words": "Apple",
+        "Pear": 1
+       },
+       {
+        "words": "Not Set",
+        "Zebra": 1,
+        "Mango": 1,
+        "Not Set": 1
+       },
+       {
+        "words": "zebra",
+        "Mango": 1
+       }
+      ],
+      "indexBy": "words",
+      "keys": [
+       "Mango",
+       "Zebra",
+       "Pear",
+       "Not Set"
+      ],
+      "series": [
+       {
+        "key": "Mango",
+        "label": "Mango"
+       },
+       {
+        "key": "Zebra",
+        "label": "Zebra"
+       },
+       {
+        "key": "Pear",
+        "label": "Pear"
+       },
+       {
+        "key": "Not Set",
+        "label": "Not Set"
+       }
+      ],
+      "xAxisLabel": "Words",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "9": "9",
+       "10": "10",
+       "Mango": "MANGO",
+       "Zebra": "ZEBRA",
+       "Pear": "APPLE",
+       "1e3": "1e3",
+       "Äpfel": "Äpfel",
+       "apple": "apple",
+       "Apple": "Apple",
+       "Not Set": "Not Set",
+       "zebra": "zebra"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "words": true
+      },
+      {
+       "kind": true
+      }
+     ],
+     "orderBy": [
+      {
+       "words": "AscNullsLast"
+      }
+     ],
+     "limit": 5001
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "10",
+       "MANGO"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "1e3",
+       "ZEBRA"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "9",
+       "ZEBRA"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Äpfel",
+       "APPLE"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "apple",
+       "ZEBRA"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Apple",
+       "APPLE"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Not Set",
+       "ZEBRA"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "zebra",
+       "MANGO"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null,
+       "MANGO"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null,
+       null
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the other way round",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "kind",
+    "y": "words",
+    "yOrder": "FIELD_ASC",
+    "groupMode": "STACKED"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "01a2af48-7889-7068-b184-805150325154",
+       "secondaryAxisGroupByFieldMetadataId": "01a2af49-6586-73fd-a22f-eeb739274457",
+       "secondaryAxisOrderBy": "FIELD_ASC",
+       "layout": "VERTICAL",
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "9": 1,
+        "10": 0,
+        "kind": "Zebra",
+        "1e3": 1,
+        "apple": 1,
+        "Not Set": 0,
+        "Äpfel": 0,
+        "Apple": 0,
+        "zebra": 0
+       },
+       {
+        "9": 0,
+        "10": 0,
+        "kind": "Pear",
+        "1e3": 0,
+        "apple": 0,
+        "Not Set": 0,
+        "Äpfel": 1,
+        "Apple": 1,
+        "zebra": 0
+       },
+       {
+        "9": 0,
+        "10": 1,
+        "kind": "Mango",
+        "1e3": 0,
+        "apple": 0,
+        "Not Set": 1,
+        "Äpfel": 0,
+        "Apple": 0,
+        "zebra": 1
+       },
+       {
+        "9": 0,
+        "10": 0,
+        "kind": "Never used",
+        "1e3": 0,
+        "apple": 0,
+        "Not Set": 0,
+        "Äpfel": 0,
+        "Apple": 0,
+        "zebra": 0
+       },
+       {
+        "kind": "Not Set",
+        "Not Set": 1
+       }
+      ],
+      "indexBy": "kind",
+      "keys": [
+       "10",
+       "1e3",
+       "9",
+       "Äpfel",
+       "apple",
+       "Apple",
+       "Not Set",
+       "zebra"
+      ],
+      "series": [
+       {
+        "key": "10",
+        "label": "10"
+       },
+       {
+        "key": "1e3",
+        "label": "1e3"
+       },
+       {
+        "key": "9",
+        "label": "9"
+       },
+       {
+        "key": "Äpfel",
+        "label": "Äpfel"
+       },
+       {
+        "key": "apple",
+        "label": "apple"
+       },
+       {
+        "key": "Apple",
+        "label": "Apple"
+       },
+       {
+        "key": "Not Set",
+        "label": "Not Set"
+       },
+       {
+        "key": "zebra",
+        "label": "zebra"
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "9": "9",
+       "10": "10",
+       "1e3": "1e3",
+       "apple": "apple",
+       "Not Set": "Not Set",
+       "Äpfel": "Äpfel",
+       "Apple": "Apple",
+       "zebra": "zebra",
+       "Zebra": "ZEBRA",
+       "Pear": "APPLE",
+       "Mango": "MANGO",
+       "Never used": "UNUSED"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "kind": true
+      },
+      {
+       "words": true
+      }
+     ],
+     "orderBy": [
+      {
+       "kind": "AscNullsLast"
+      },
+      {
+       "words": "AscNullsLast"
+      }
+     ],
+     "limit": 5001
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "ZEBRA",
+       "1e3"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "ZEBRA",
+       "9"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "ZEBRA",
+       "apple"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "ZEBRA",
+       "Not Set"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "APPLE",
+       "Äpfel"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "APPLE",
+       "Apple"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "MANGO",
+       "10"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "MANGO",
+       "zebra"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "MANGO",
+       null
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null,
+       null
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "lines",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "kind",
+    "y": "words",
+    "yOrder": "FIELD_DESC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "01a2af48-7889-7068-b184-805150325154",
+       "secondaryAxisGroupByFieldMetadataId": "01a2af49-6586-73fd-a22f-eeb739274457",
+       "secondaryAxisOrderBy": "FIELD_DESC"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_503b7b691c5c5ed7:zebra",
+        "label": "zebra",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 0
+         },
+         {
+          "x": "Pear",
+          "y": 0
+         },
+         {
+          "x": "Mango",
+          "y": 1
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 0
+         }
+        ]
+       },
+       {
+        "key": "lc_503b7b691c5c5ed7:Not Set",
+        "label": "Not Set",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 0
+         },
+         {
+          "x": "Pear",
+          "y": 0
+         },
+         {
+          "x": "Mango",
+          "y": 1
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 1
+         }
+        ]
+       },
+       {
+        "key": "lc_503b7b691c5c5ed7:Apple",
+        "label": "Apple",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 0
+         },
+         {
+          "x": "Pear",
+          "y": 1
+         },
+         {
+          "x": "Mango",
+          "y": 0
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 0
+         }
+        ]
+       },
+       {
+        "key": "lc_503b7b691c5c5ed7:apple",
+        "label": "apple",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 1
+         },
+         {
+          "x": "Pear",
+          "y": 0
+         },
+         {
+          "x": "Mango",
+          "y": 0
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 0
+         }
+        ]
+       },
+       {
+        "key": "lc_503b7b691c5c5ed7:Äpfel",
+        "label": "Äpfel",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 0
+         },
+         {
+          "x": "Pear",
+          "y": 1
+         },
+         {
+          "x": "Mango",
+          "y": 0
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 0
+         }
+        ]
+       },
+       {
+        "key": "lc_503b7b691c5c5ed7:9",
+        "label": "9",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 1
+         },
+         {
+          "x": "Pear",
+          "y": 0
+         },
+         {
+          "x": "Mango",
+          "y": 0
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 0
+         }
+        ]
+       },
+       {
+        "key": "lc_503b7b691c5c5ed7:1e3",
+        "label": "1e3",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 1
+         },
+         {
+          "x": "Pear",
+          "y": 0
+         },
+         {
+          "x": "Mango",
+          "y": 0
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 0
+         }
+        ]
+       },
+       {
+        "key": "lc_503b7b691c5c5ed7:10",
+        "label": "10",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 0
+         },
+         {
+          "x": "Pear",
+          "y": 0
+         },
+         {
+          "x": "Mango",
+          "y": 1
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 0
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "lc_503b7b691c5c5ed7:zebra": "zebra",
+       "lc_503b7b691c5c5ed7:Not Set": "Not Set",
+       "lc_503b7b691c5c5ed7:Apple": "Apple",
+       "lc_503b7b691c5c5ed7:apple": "apple",
+       "lc_503b7b691c5c5ed7:Äpfel": "Äpfel",
+       "lc_503b7b691c5c5ed7:9": "9",
+       "lc_503b7b691c5c5ed7:1e3": "1e3",
+       "lc_503b7b691c5c5ed7:10": "10",
+       "Zebra": "ZEBRA",
+       "Pear": "APPLE",
+       "Mango": "MANGO",
+       "Never used": "UNUSED"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "kind": true
+      },
+      {
+       "words": true
+      }
+     ],
+     "orderBy": [
+      {
+       "kind": "AscNullsLast"
+      },
+      {
+       "words": "DescNullsLast"
+      }
+     ],
+     "limit": 5001
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "ZEBRA",
+       "Not Set"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "ZEBRA",
+       "apple"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "ZEBRA",
+       "9"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "ZEBRA",
+       "1e3"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "APPLE",
+       "Apple"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "APPLE",
+       "Äpfel"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "MANGO",
+       "zebra"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "MANGO",
+       "10"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "MANGO",
+       null
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null,
+       null
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "a pie",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "words"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "01a2af49-6586-73fd-a22f-eeb739274457"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "10",
+        "value": 1
+       },
+       {
+        "key": "1e3",
+        "value": 1
+       },
+       {
+        "key": "9",
+        "value": 1
+       },
+       {
+        "key": "Äpfel",
+        "value": 1
+       },
+       {
+        "key": "apple",
+        "value": 1
+       },
+       {
+        "key": "Apple",
+        "value": 1
+       },
+       {
+        "key": "Not Set",
+        "value": 1
+       },
+       {
+        "key": "zebra",
+        "value": 1
+       },
+       {
+        "key": "Not Set",
+        "value": 2
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "9": "9",
+       "10": "10",
+       "1e3": "1e3",
+       "Äpfel": "Äpfel",
+       "apple": "apple",
+       "Apple": "Apple",
+       "Not Set": "Not Set",
+       "zebra": "zebra"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "words": true
+      }
+     ],
+     "orderBy": [
+      {
+       "words": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "10"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "1e3"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "9"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Äpfel"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "apple"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Apple"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Not Set"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "zebra"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  }
+ ]
+}

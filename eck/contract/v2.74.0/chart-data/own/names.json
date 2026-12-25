@@ -1,0 +1,1871 @@
+{
+ "case": "own/names",
+ "title": "A relation whose records are called the same, or have no name, or are gone",
+ "note": "Owners: Same, Same, \"Same (1)\", Unknown, \"Not Set\", an empty name, blanks, Gone (deleted), Ada; one thing has none. A deleted thing counts nowhere. The thing whose owner was deleted reads as {\"ownerId\":null,\"owner\":null}.",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:19:54.513Z",
+ "steps": [
+  {
+   "step": "by owner",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "owner"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "01a2af49-bd60-716b-a452-66cc186dd3a2",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "owner": "Ada",
+        "id": 1
+       },
+       {
+        "owner": "Not Set (1)",
+        "id": 1
+       },
+       {
+        "owner": "Same (1)",
+        "id": 1
+       },
+       {
+        "owner": "Same (2)",
+        "id": 1
+       },
+       {
+        "owner": "Same (1) (1)",
+        "id": 1
+       },
+       {
+        "owner": "Unknown (1)",
+        "id": 1
+       },
+       {
+        "owner": "Not Set",
+        "id": 2
+       }
+      ],
+      "indexBy": "owner",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Owner",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Ada": "00000000-0000-4000-8000-000000000009",
+       "Not Set (1)": "00000000-0000-4000-8000-000000000005",
+       "Same (1)": "00000000-0000-4000-8000-000000000001",
+       "Same (2)": "00000000-0000-4000-8000-000000000002",
+       "Same (1) (1)": "00000000-0000-4000-8000-000000000003",
+       "Unknown (1)": "00000000-0000-4000-8000-000000000004"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "ownerId": true
+      }
+     ],
+     "orderBy": [
+      {
+       "owner": {
+        "name": "AscNullsLast"
+       }
+      },
+      {
+       "owner": {
+        "id": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000007"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000009"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000005"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000001"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000002"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000003"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000004"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000006"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "a pie",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "owner"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "01a2af49-bd60-716b-a452-66cc186dd3a2"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Ada",
+        "value": 1
+       },
+       {
+        "key": "Not Set (1)",
+        "value": 1
+       },
+       {
+        "key": "Same (1)",
+        "value": 1
+       },
+       {
+        "key": "Same (2)",
+        "value": 1
+       },
+       {
+        "key": "Same (1) (1)",
+        "value": 1
+       },
+       {
+        "key": "Unknown (1)",
+        "value": 1
+       },
+       {
+        "key": "Not Set",
+        "value": 2
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Ada": "00000000-0000-4000-8000-000000000009",
+       "Not Set (1)": "00000000-0000-4000-8000-000000000005",
+       "Same (1)": "00000000-0000-4000-8000-000000000001",
+       "Same (2)": "00000000-0000-4000-8000-000000000002",
+       "Same (1) (1)": "00000000-0000-4000-8000-000000000003",
+       "Unknown (1)": "00000000-0000-4000-8000-000000000004"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "ownerId": true
+      }
+     ],
+     "orderBy": [
+      {
+       "owner": {
+        "name": "AscNullsLast"
+       }
+      },
+      {
+       "owner": {
+        "id": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000007"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000009"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000005"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000001"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000002"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000003"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000004"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000006"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "lines",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "owner"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "01a2af49-bd60-716b-a452-66cc186dd3a2"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_a415dbb443d059b5:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "Ada",
+          "y": 1
+         },
+         {
+          "x": "Not Set (1)",
+          "y": 1
+         },
+         {
+          "x": "Same (1)",
+          "y": 1
+         },
+         {
+          "x": "Same (2)",
+          "y": 1
+         },
+         {
+          "x": "Same (1) (1)",
+          "y": 1
+         },
+         {
+          "x": "Unknown (1)",
+          "y": 1
+         },
+         {
+          "x": "Not Set",
+          "y": 2
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Owner",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Ada": "00000000-0000-4000-8000-000000000009",
+       "Not Set (1)": "00000000-0000-4000-8000-000000000005",
+       "Same (1)": "00000000-0000-4000-8000-000000000001",
+       "Same (2)": "00000000-0000-4000-8000-000000000002",
+       "Same (1) (1)": "00000000-0000-4000-8000-000000000003",
+       "Unknown (1)": "00000000-0000-4000-8000-000000000004"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "ownerId": true
+      }
+     ],
+     "orderBy": [
+      {
+       "owner": {
+        "name": "AscNullsLast"
+       }
+      },
+      {
+       "owner": {
+        "id": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000007"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000009"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000005"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000001"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000002"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000003"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000004"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000006"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "with a choice",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "owner",
+    "y": "kind",
+    "groupMode": "STACKED"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "01a2af49-bd60-716b-a452-66cc186dd3a2",
+       "secondaryAxisGroupByFieldMetadataId": "01a2af48-7889-7068-b184-805150325154",
+       "layout": "VERTICAL",
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "owner": "Ada",
+        "Zebra": 1
+       },
+       {
+        "owner": "Not Set (1)",
+        "Not Set": 1
+       },
+       {
+        "owner": "Same (1)",
+        "Zebra": 1
+       },
+       {
+        "owner": "Same (2)",
+        "Zebra": 1
+       },
+       {
+        "owner": "Same (1) (1)",
+        "Pear": 1
+       },
+       {
+        "owner": "Unknown (1)",
+        "Pear": 1
+       },
+       {
+        "owner": "Not Set",
+        "Zebra": 1,
+        "Mango": 1
+       }
+      ],
+      "indexBy": "owner",
+      "keys": [
+       "Zebra",
+       "Not Set",
+       "Pear",
+       "Mango"
+      ],
+      "series": [
+       {
+        "key": "Zebra",
+        "label": "Zebra"
+       },
+       {
+        "key": "Not Set",
+        "label": "Not Set"
+       },
+       {
+        "key": "Pear",
+        "label": "Pear"
+       },
+       {
+        "key": "Mango",
+        "label": "Mango"
+       }
+      ],
+      "xAxisLabel": "Owner",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Zebra": "ZEBRA",
+       "Pear": "APPLE",
+       "Mango": "MANGO",
+       "Ada": "00000000-0000-4000-8000-000000000009",
+       "Not Set (1)": "00000000-0000-4000-8000-000000000005",
+       "Same (1)": "00000000-0000-4000-8000-000000000001",
+       "Same (2)": "00000000-0000-4000-8000-000000000002",
+       "Same (1) (1)": "00000000-0000-4000-8000-000000000003",
+       "Unknown (1)": "00000000-0000-4000-8000-000000000004"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "ownerId": true
+      },
+      {
+       "kind": true
+      }
+     ],
+     "orderBy": [
+      {
+       "owner": {
+        "name": "AscNullsLast"
+       }
+      },
+      {
+       "owner": {
+        "id": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 5001
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000007",
+       "MANGO"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000009",
+       "ZEBRA"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000005",
+       null
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000001",
+       "ZEBRA"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000002",
+       "ZEBRA"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000003",
+       "APPLE"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000004",
+       "APPLE"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000006",
+       "MANGO"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null,
+       "ZEBRA"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null,
+       "MANGO"
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "a choice by owner",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "kind",
+    "y": "owner"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "01a2af48-7889-7068-b184-805150325154",
+       "secondaryAxisGroupByFieldMetadataId": "01a2af49-bd60-716b-a452-66cc186dd3a2"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_bacf1979a16cd1c8:Same (1)",
+        "label": "Same (1)",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 1
+         },
+         {
+          "x": "Pear",
+          "y": 0
+         },
+         {
+          "x": "Mango",
+          "y": 0
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 0
+         }
+        ]
+       },
+       {
+        "key": "lc_bacf1979a16cd1c8:Same (2)",
+        "label": "Same (2)",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 1
+         },
+         {
+          "x": "Pear",
+          "y": 0
+         },
+         {
+          "x": "Mango",
+          "y": 0
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 0
+         }
+        ]
+       },
+       {
+        "key": "lc_bacf1979a16cd1c8:Ada",
+        "label": "Ada",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 1
+         },
+         {
+          "x": "Pear",
+          "y": 0
+         },
+         {
+          "x": "Mango",
+          "y": 0
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 0
+         }
+        ]
+       },
+       {
+        "key": "lc_bacf1979a16cd1c8:Not Set",
+        "label": "Not Set",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 1
+         },
+         {
+          "x": "Pear",
+          "y": 0
+         },
+         {
+          "x": "Mango",
+          "y": 1
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 0
+         }
+        ]
+       },
+       {
+        "key": "lc_bacf1979a16cd1c8:Same (1) (1)",
+        "label": "Same (1) (1)",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 0
+         },
+         {
+          "x": "Pear",
+          "y": 1
+         },
+         {
+          "x": "Mango",
+          "y": 0
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 0
+         }
+        ]
+       },
+       {
+        "key": "lc_bacf1979a16cd1c8:Unknown (1)",
+        "label": "Unknown (1)",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 0
+         },
+         {
+          "x": "Pear",
+          "y": 1
+         },
+         {
+          "x": "Mango",
+          "y": 0
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 0
+         }
+        ]
+       },
+       {
+        "key": "lc_bacf1979a16cd1c8:Not Set (1)",
+        "label": "Not Set (1)",
+        "data": [
+         {
+          "x": "Zebra",
+          "y": 0
+         },
+         {
+          "x": "Pear",
+          "y": 0
+         },
+         {
+          "x": "Mango",
+          "y": 0
+         },
+         {
+          "x": "Never used",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 1
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "lc_bacf1979a16cd1c8:Same (1)": "00000000-0000-4000-8000-000000000001",
+       "lc_bacf1979a16cd1c8:Same (2)": "00000000-0000-4000-8000-000000000002",
+       "lc_bacf1979a16cd1c8:Ada": "00000000-0000-4000-8000-000000000009",
+       "lc_bacf1979a16cd1c8:Same (1) (1)": "00000000-0000-4000-8000-000000000003",
+       "lc_bacf1979a16cd1c8:Unknown (1)": "00000000-0000-4000-8000-000000000004",
+       "lc_bacf1979a16cd1c8:Not Set (1)": "00000000-0000-4000-8000-000000000005",
+       "Zebra": "ZEBRA",
+       "Pear": "APPLE",
+       "Mango": "MANGO",
+       "Never used": "UNUSED"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "kind": true
+      },
+      {
+       "ownerId": true
+      }
+     ],
+     "orderBy": [
+      {
+       "kind": "AscNullsLast"
+      }
+     ],
+     "limit": 5001
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "ZEBRA",
+       "00000000-0000-4000-8000-000000000001"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "ZEBRA",
+       "00000000-0000-4000-8000-000000000002"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "ZEBRA",
+       "00000000-0000-4000-8000-000000000009"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "ZEBRA",
+       null
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "APPLE",
+       "00000000-0000-4000-8000-000000000003"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "APPLE",
+       "00000000-0000-4000-8000-000000000004"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "MANGO",
+       "00000000-0000-4000-8000-000000000006"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "MANGO",
+       "00000000-0000-4000-8000-000000000007"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "MANGO",
+       null
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null,
+       "00000000-0000-4000-8000-000000000005"
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the last first",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "owner",
+    "order": "FIELD_DESC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "01a2af49-bd60-716b-a452-66cc186dd3a2",
+       "primaryAxisOrderBy": "FIELD_DESC",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "owner": "Unknown (1)",
+        "id": 1
+       },
+       {
+        "owner": "Same (2)",
+        "id": 1
+       },
+       {
+        "owner": "Same (1) (1)",
+        "id": 1
+       },
+       {
+        "owner": "Same (1)",
+        "id": 1
+       },
+       {
+        "owner": "Not Set (1)",
+        "id": 1
+       },
+       {
+        "owner": "Not Set",
+        "id": 2
+       },
+       {
+        "owner": "Ada",
+        "id": 1
+       }
+      ],
+      "indexBy": "owner",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Owner",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Unknown (1)": "00000000-0000-4000-8000-000000000004",
+       "Same (1) (1)": "00000000-0000-4000-8000-000000000003",
+       "Same (2)": "00000000-0000-4000-8000-000000000002",
+       "Same (1)": "00000000-0000-4000-8000-000000000001",
+       "Not Set (1)": "00000000-0000-4000-8000-000000000005",
+       "Ada": "00000000-0000-4000-8000-000000000009"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "ownerId": true
+      }
+     ],
+     "orderBy": [
+      {
+       "owner": {
+        "name": "DescNullsLast"
+       }
+      },
+      {
+       "owner": {
+        "id": "DescNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000004"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000003"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000002"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000001"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000005"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000009"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000007"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000006"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the greatest first",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "owner",
+    "of": "size",
+    "op": "SUM",
+    "order": "VALUE_DESC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "01a2af48-d3d6-7106-b394-f86a29a5fa5b",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "01a2af49-bd60-716b-a452-66cc186dd3a2",
+       "primaryAxisOrderBy": "VALUE_DESC",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "owner": "Not Set (1)",
+        "size": 1500000
+       },
+       {
+        "owner": "Not Set",
+        "size": 999999
+       },
+       {
+        "owner": "Same (2)",
+        "size": 1001
+       },
+       {
+        "owner": "Same (1)",
+        "size": 1000
+       },
+       {
+        "owner": "Same (1) (1)",
+        "size": 999.96
+       },
+       {
+        "owner": "Ada",
+        "size": 1.05
+       },
+       {
+        "owner": "Unknown (1)",
+        "size": -1500
+       }
+      ],
+      "indexBy": "owner",
+      "keys": [
+       "size"
+      ],
+      "series": [
+       {
+        "key": "size",
+        "label": "Size"
+       }
+      ],
+      "xAxisLabel": "Owner",
+      "yAxisLabel": "Sum of Size",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Not Set (1)": "00000000-0000-4000-8000-000000000005",
+       "Same (2)": "00000000-0000-4000-8000-000000000002",
+       "Same (1)": "00000000-0000-4000-8000-000000000001",
+       "Same (1) (1)": "00000000-0000-4000-8000-000000000003",
+       "Ada": "00000000-0000-4000-8000-000000000009",
+       "Unknown (1)": "00000000-0000-4000-8000-000000000004"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumSize } }",
+    "variables": {
+     "groupBy": [
+      {
+       "ownerId": true
+      }
+     ],
+     "orderBy": [
+      {
+       "aggregate": {
+        "sumSize": "DescNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000005"
+      ],
+      "sumSize": 1500000
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "sumSize": 999999
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000002"
+      ],
+      "sumSize": 1001
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000001"
+      ],
+      "sumSize": 1000
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000003"
+      ],
+      "sumSize": 999.96
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000007"
+      ],
+      "sumSize": 2.55
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000009"
+      ],
+      "sumSize": 1.05
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000006"
+      ],
+      "sumSize": 0
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000004"
+      ],
+      "sumSize": -1500
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "by its name",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "owner.name"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "01a2af49-bd60-716b-a452-66cc186dd3a2",
+       "primaryAxisGroupBySubFieldName": "name",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "ownerName": "   ",
+        "id": 1
+       },
+       {
+        "ownerName": "Ada",
+        "id": 1
+       },
+       {
+        "ownerName": "Not Set",
+        "id": 1
+       },
+       {
+        "ownerName": "Same",
+        "id": 2
+       },
+       {
+        "ownerName": "Same (1)",
+        "id": 1
+       },
+       {
+        "ownerName": "Unknown",
+        "id": 1
+       },
+       {
+        "ownerName": "Not Set",
+        "id": 3
+       }
+      ],
+      "indexBy": "ownerName",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Owner",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "   ": "   ",
+       "Ada": "Ada",
+       "Not Set": "Not Set",
+       "Same": "Same",
+       "Same (1)": "Same (1)",
+       "Unknown": "Unknown"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "owner": {
+        "name": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "owner": {
+        "name": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "   "
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Ada"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Not Set"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Same"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "Same (1)"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Unknown"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 3
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "by its name, with a choice",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "owner.name",
+    "y": "kind",
+    "groupMode": "STACKED"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "01a2af49-bd60-716b-a452-66cc186dd3a2",
+       "primaryAxisGroupBySubFieldName": "name",
+       "secondaryAxisGroupByFieldMetadataId": "01a2af48-7889-7068-b184-805150325154",
+       "layout": "VERTICAL",
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "ownerName": "   ",
+        "Mango": 1
+       },
+       {
+        "ownerName": "Ada",
+        "Zebra": 1
+       },
+       {
+        "ownerName": "Not Set",
+        "Not Set": 1,
+        "Zebra": 1,
+        "Mango": 2
+       },
+       {
+        "ownerName": "Same",
+        "Zebra": 2
+       },
+       {
+        "ownerName": "Same (1)",
+        "Pear": 1
+       },
+       {
+        "ownerName": "Unknown",
+        "Pear": 1
+       }
+      ],
+      "indexBy": "ownerName",
+      "keys": [
+       "Mango",
+       "Zebra",
+       "Not Set",
+       "Pear"
+      ],
+      "series": [
+       {
+        "key": "Mango",
+        "label": "Mango"
+       },
+       {
+        "key": "Zebra",
+        "label": "Zebra"
+       },
+       {
+        "key": "Not Set",
+        "label": "Not Set"
+       },
+       {
+        "key": "Pear",
+        "label": "Pear"
+       }
+      ],
+      "xAxisLabel": "Owner",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Mango": "MANGO",
+       "Zebra": "ZEBRA",
+       "Pear": "APPLE",
+       "   ": "   ",
+       "Ada": "Ada",
+       "Not Set": "Not Set",
+       "Same": "Same",
+       "Same (1)": "Same (1)",
+       "Unknown": "Unknown"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "owner": {
+        "name": true
+       }
+      },
+      {
+       "kind": true
+      }
+     ],
+     "orderBy": [
+      {
+       "owner": {
+        "name": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 5001
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "   ",
+       "MANGO"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Ada",
+       "ZEBRA"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Not Set",
+       null
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Same",
+       "ZEBRA"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "Same (1)",
+       "APPLE"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Unknown",
+       "APPLE"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null,
+       "ZEBRA"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null,
+       "MANGO"
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "without the empty ones",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckCdThing",
+   "fields": {
+    "x": "owner",
+    "omitNullValues": true
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "01a2af47-9390-71e9-bf47-71c5ef90795b",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "01a2af47-95d2-76d2-b16c-b90381b62dbd",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "01a2af49-bd60-716b-a452-66cc186dd3a2",
+       "layout": "VERTICAL",
+       "omitNullValues": true
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "owner": "Ada",
+        "id": 1
+       },
+       {
+        "owner": "Not Set (1)",
+        "id": 1
+       },
+       {
+        "owner": "Same (1)",
+        "id": 1
+       },
+       {
+        "owner": "Same (2)",
+        "id": 1
+       },
+       {
+        "owner": "Same (1) (1)",
+        "id": 1
+       },
+       {
+        "owner": "Unknown (1)",
+        "id": 1
+       }
+      ],
+      "indexBy": "owner",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Owner",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Ada": "00000000-0000-4000-8000-000000000009",
+       "Not Set (1)": "00000000-0000-4000-8000-000000000005",
+       "Same (1)": "00000000-0000-4000-8000-000000000001",
+       "Same (2)": "00000000-0000-4000-8000-000000000002",
+       "Same (1) (1)": "00000000-0000-4000-8000-000000000003",
+       "Unknown (1)": "00000000-0000-4000-8000-000000000004"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckCdThingGroupByInput!]!, $filter: EckCdThingFilterInput, $orderBy: [EckCdThingOrderByWithGroupByInput!], $limit: Int) { eckCdThingsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "ownerId": true
+      }
+     ],
+     "orderBy": [
+      {
+       "owner": {
+        "name": "AscNullsLast"
+       }
+      },
+      {
+       "owner": {
+        "id": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000007"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000009"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000005"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000001"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000002"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000003"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000004"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "00000000-0000-4000-8000-000000000006"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  }
+ ]
+}

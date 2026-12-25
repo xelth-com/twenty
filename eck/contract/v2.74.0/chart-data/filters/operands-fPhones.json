@@ -1,0 +1,557 @@
+{
+ "case": "filters/operands-fPhones",
+ "title": "Every operand of the page for fPhones; the filter of the group-by request is what the shared function makes of it",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:03:01.309Z",
+ "steps": [
+  {
+   "step": "CONTAINS",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "3055cf72-703d-4b61-bbf8-a5b27714363e",
+       "fieldMetadataId": "92173f46-496b-4539-94cc-501ccad84c60",
+       "operand": "CONTAINS",
+       "value": "1",
+       "type": "PHONES",
+       "label": "fPhones"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "3055cf72-703d-4b61-bbf8-a5b27714363e",
+          "fieldMetadataId": "92173f46-496b-4539-94cc-501ccad84c60",
+          "operand": "CONTAINS",
+          "value": "1",
+          "type": "PHONES",
+          "label": "fPhones"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "two",
+        "value": 107
+       },
+       {
+        "key": "Not Set",
+        "value": 12
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "two": "TWO"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "or": [
+       {
+        "fPhones": {
+         "primaryPhoneNumber": {
+          "ilike": "%1%"
+         }
+        }
+       },
+       {
+        "fPhones": {
+         "primaryPhoneCallingCode": {
+          "ilike": "%1%"
+         }
+        }
+       },
+       {
+        "fPhones": {
+         "additionalPhones": {
+          "like": "%1%"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TWO"
+      ],
+      "totalCount": 107
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 12
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "DOES_NOT_CONTAIN",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "2587b843-02e9-4840-bf3b-ffcbbcfde9ff",
+       "fieldMetadataId": "92173f46-496b-4539-94cc-501ccad84c60",
+       "operand": "DOES_NOT_CONTAIN",
+       "value": "1",
+       "type": "PHONES",
+       "label": "fPhones"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "2587b843-02e9-4840-bf3b-ffcbbcfde9ff",
+          "fieldMetadataId": "92173f46-496b-4539-94cc-501ccad84c60",
+          "operand": "DOES_NOT_CONTAIN",
+          "value": "1",
+          "type": "PHONES",
+          "label": "fPhones"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {}
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "not": {
+         "fPhones": {
+          "primaryPhoneNumber": {
+           "ilike": "%1%"
+          }
+         }
+        }
+       },
+       {
+        "not": {
+         "fPhones": {
+          "primaryPhoneCallingCode": {
+           "ilike": "%1%"
+          }
+         }
+        }
+       },
+       {
+        "or": [
+         {
+          "not": {
+           "fPhones": {
+            "additionalPhones": {
+             "like": "%1%"
+            }
+           }
+          }
+         },
+         {
+          "fPhones": {
+           "additionalPhones": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "answer": []
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_EMPTY",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "ffae9e6d-fecd-4714-be1f-47541216067f",
+       "fieldMetadataId": "92173f46-496b-4539-94cc-501ccad84c60",
+       "operand": "IS_EMPTY",
+       "value": "",
+       "type": "PHONES",
+       "label": "fPhones"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "ffae9e6d-fecd-4714-be1f-47541216067f",
+          "fieldMetadataId": "92173f46-496b-4539-94cc-501ccad84c60",
+          "operand": "IS_EMPTY",
+          "value": "",
+          "type": "PHONES",
+          "label": "fPhones"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "two",
+        "value": 2
+       },
+       {
+        "key": "Not Set",
+        "value": 204
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "two": "TWO"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "or": [
+         {
+          "fPhones": {
+           "primaryPhoneNumber": {
+            "is": "NULL"
+           }
+          }
+         },
+         {
+          "fPhones": {
+           "primaryPhoneNumber": {
+            "ilike": ""
+           }
+          }
+         }
+        ]
+       },
+       {
+        "or": [
+         {
+          "fPhones": {
+           "additionalPhones": {
+            "is": "NULL"
+           }
+          }
+         },
+         {
+          "fPhones": {
+           "additionalPhones": {
+            "like": "[]"
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TWO"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 204
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_NOT_EMPTY",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "abb86259-2fb2-40aa-89e6-09e7323a5333",
+       "fieldMetadataId": "92173f46-496b-4539-94cc-501ccad84c60",
+       "operand": "IS_NOT_EMPTY",
+       "value": "",
+       "type": "PHONES",
+       "label": "fPhones"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "abb86259-2fb2-40aa-89e6-09e7323a5333",
+          "fieldMetadataId": "92173f46-496b-4539-94cc-501ccad84c60",
+          "operand": "IS_NOT_EMPTY",
+          "value": "",
+          "type": "PHONES",
+          "label": "fPhones"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "two",
+        "value": 107
+       },
+       {
+        "key": "Not Set",
+        "value": 12
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "two": "TWO"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "not": {
+       "and": [
+        {
+         "or": [
+          {
+           "fPhones": {
+            "primaryPhoneNumber": {
+             "is": "NULL"
+            }
+           }
+          },
+          {
+           "fPhones": {
+            "primaryPhoneNumber": {
+             "ilike": ""
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fPhones": {
+            "additionalPhones": {
+             "is": "NULL"
+            }
+           }
+          },
+          {
+           "fPhones": {
+            "additionalPhones": {
+             "like": "[]"
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TWO"
+      ],
+      "totalCount": 107
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 12
+     }
+    ]
+   },
+   "agrees": true
+  }
+ ]
+}

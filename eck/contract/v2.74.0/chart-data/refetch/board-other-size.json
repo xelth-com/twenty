@@ -1,0 +1,49 @@
+{
+ "case": "refetch/board-other-size",
+ "title": "The same page; somebody else changes the number that is summed",
+ "writeBy": "another session",
+ "watchedMs": 20000,
+ "page": "100 11,011 0",
+ "requests": [
+  {
+   "operation": "AggregateEckCdBoards",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 2123,
+   "msAfterItsAnswer": 2004,
+   "tookMs": 56,
+   "variables": {
+    "filter": {}
+   }
+  },
+  {
+   "operation": "EckCdBoardsGroupByAggregates",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 2123,
+   "msAfterItsAnswer": 2004,
+   "tookMs": 59,
+   "variables": {
+    "filter": {
+     "or": [
+      {
+       "kind": {
+        "is": "NULL"
+       }
+      },
+      {
+       "kind": {
+        "in": [
+         "ONE",
+         "TWO"
+        ]
+       }
+      }
+     ]
+    },
+    "groupBy": {
+     "kind": true
+    },
+    "limit": 3
+   }
+  }
+ ]
+}

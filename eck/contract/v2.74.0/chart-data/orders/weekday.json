@@ -1,0 +1,1957 @@
+{
+ "case": "orders/weekday",
+ "title": "The orders of opportunity.closeDate",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:02:32.326Z",
+ "steps": [
+  {
+   "step": "none",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY_OF_THE_WEEK",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Monday",
+        "id": 29
+       },
+       {
+        "closeDate": "Tuesday",
+        "id": 18
+       },
+       {
+        "closeDate": "Wednesday",
+        "id": 16
+       },
+       {
+        "closeDate": "Thursday",
+        "id": 19
+       },
+       {
+        "closeDate": "Friday",
+        "id": 25
+       },
+       {
+        "closeDate": "Saturday",
+        "id": 24
+       },
+       {
+        "closeDate": "Sunday",
+        "id": 19
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Monday": "Monday",
+       "Tuesday": "Tuesday",
+       "Wednesday": "Wednesday",
+       "Thursday": "Thursday",
+       "Friday": "Friday",
+       "Saturday": "Saturday",
+       "Sunday": "Sunday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY_OF_THE_WEEK"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     },
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "FIELD_ASC bar",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK",
+    "order": "FIELD_ASC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY_OF_THE_WEEK",
+       "primaryAxisOrderBy": "FIELD_ASC",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Monday",
+        "id": 29
+       },
+       {
+        "closeDate": "Tuesday",
+        "id": 18
+       },
+       {
+        "closeDate": "Wednesday",
+        "id": 16
+       },
+       {
+        "closeDate": "Thursday",
+        "id": 19
+       },
+       {
+        "closeDate": "Friday",
+        "id": 25
+       },
+       {
+        "closeDate": "Saturday",
+        "id": 24
+       },
+       {
+        "closeDate": "Sunday",
+        "id": 19
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Monday": "Monday",
+       "Tuesday": "Tuesday",
+       "Wednesday": "Wednesday",
+       "Thursday": "Thursday",
+       "Friday": "Friday",
+       "Saturday": "Saturday",
+       "Sunday": "Sunday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY_OF_THE_WEEK"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     },
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "FIELD_ASC pie",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK",
+    "order": "FIELD_ASC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "DAY_OF_THE_WEEK",
+       "orderBy": "FIELD_ASC"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Monday",
+        "value": 29
+       },
+       {
+        "key": "Tuesday",
+        "value": 18
+       },
+       {
+        "key": "Wednesday",
+        "value": 16
+       },
+       {
+        "key": "Thursday",
+        "value": 19
+       },
+       {
+        "key": "Friday",
+        "value": 25
+       },
+       {
+        "key": "Saturday",
+        "value": 24
+       },
+       {
+        "key": "Sunday",
+        "value": 19
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Monday": "Monday",
+       "Tuesday": "Tuesday",
+       "Wednesday": "Wednesday",
+       "Thursday": "Thursday",
+       "Friday": "Friday",
+       "Saturday": "Saturday",
+       "Sunday": "Sunday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY_OF_THE_WEEK"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     },
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "FIELD_DESC bar",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK",
+    "order": "FIELD_DESC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY_OF_THE_WEEK",
+       "primaryAxisOrderBy": "FIELD_DESC",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Sunday",
+        "id": 19
+       },
+       {
+        "closeDate": "Saturday",
+        "id": 24
+       },
+       {
+        "closeDate": "Friday",
+        "id": 25
+       },
+       {
+        "closeDate": "Thursday",
+        "id": 19
+       },
+       {
+        "closeDate": "Wednesday",
+        "id": 16
+       },
+       {
+        "closeDate": "Tuesday",
+        "id": 18
+       },
+       {
+        "closeDate": "Monday",
+        "id": 29
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Sunday": "Sunday",
+       "Saturday": "Saturday",
+       "Friday": "Friday",
+       "Thursday": "Thursday",
+       "Wednesday": "Wednesday",
+       "Tuesday": "Tuesday",
+       "Monday": "Monday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "DescNullsLast",
+        "granularity": "DAY_OF_THE_WEEK"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     },
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "FIELD_DESC pie",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK",
+    "order": "FIELD_DESC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "DAY_OF_THE_WEEK",
+       "orderBy": "FIELD_DESC"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Sunday",
+        "value": 19
+       },
+       {
+        "key": "Saturday",
+        "value": 24
+       },
+       {
+        "key": "Friday",
+        "value": 25
+       },
+       {
+        "key": "Thursday",
+        "value": 19
+       },
+       {
+        "key": "Wednesday",
+        "value": 16
+       },
+       {
+        "key": "Tuesday",
+        "value": 18
+       },
+       {
+        "key": "Monday",
+        "value": 29
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Sunday": "Sunday",
+       "Saturday": "Saturday",
+       "Friday": "Friday",
+       "Thursday": "Thursday",
+       "Wednesday": "Wednesday",
+       "Tuesday": "Tuesday",
+       "Monday": "Monday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "DescNullsLast",
+        "granularity": "DAY_OF_THE_WEEK"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     },
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "FIELD_POSITION_ASC bar",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK",
+    "order": "FIELD_POSITION_ASC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY_OF_THE_WEEK",
+       "primaryAxisOrderBy": "FIELD_POSITION_ASC",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Tuesday",
+        "id": 18
+       },
+       {
+        "closeDate": "Saturday",
+        "id": 24
+       },
+       {
+        "closeDate": "Thursday",
+        "id": 19
+       },
+       {
+        "closeDate": "Sunday",
+        "id": 19
+       },
+       {
+        "closeDate": "Friday",
+        "id": 25
+       },
+       {
+        "closeDate": "Wednesday",
+        "id": 16
+       },
+       {
+        "closeDate": "Monday",
+        "id": 29
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Tuesday": "Tuesday",
+       "Saturday": "Saturday",
+       "Thursday": "Thursday",
+       "Sunday": "Sunday",
+       "Friday": "Friday",
+       "Wednesday": "Wednesday",
+       "Monday": "Monday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     },
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "FIELD_POSITION_ASC pie",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK",
+    "order": "FIELD_POSITION_ASC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "DAY_OF_THE_WEEK",
+       "orderBy": "FIELD_POSITION_ASC"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Tuesday",
+        "value": 18
+       },
+       {
+        "key": "Saturday",
+        "value": 24
+       },
+       {
+        "key": "Thursday",
+        "value": 19
+       },
+       {
+        "key": "Sunday",
+        "value": 19
+       },
+       {
+        "key": "Friday",
+        "value": 25
+       },
+       {
+        "key": "Wednesday",
+        "value": 16
+       },
+       {
+        "key": "Monday",
+        "value": 29
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Tuesday": "Tuesday",
+       "Saturday": "Saturday",
+       "Thursday": "Thursday",
+       "Sunday": "Sunday",
+       "Friday": "Friday",
+       "Wednesday": "Wednesday",
+       "Monday": "Monday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     },
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "FIELD_POSITION_DESC bar",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK",
+    "order": "FIELD_POSITION_DESC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY_OF_THE_WEEK",
+       "primaryAxisOrderBy": "FIELD_POSITION_DESC",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Tuesday",
+        "id": 18
+       },
+       {
+        "closeDate": "Saturday",
+        "id": 24
+       },
+       {
+        "closeDate": "Thursday",
+        "id": 19
+       },
+       {
+        "closeDate": "Sunday",
+        "id": 19
+       },
+       {
+        "closeDate": "Friday",
+        "id": 25
+       },
+       {
+        "closeDate": "Wednesday",
+        "id": 16
+       },
+       {
+        "closeDate": "Monday",
+        "id": 29
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Tuesday": "Tuesday",
+       "Saturday": "Saturday",
+       "Thursday": "Thursday",
+       "Sunday": "Sunday",
+       "Friday": "Friday",
+       "Wednesday": "Wednesday",
+       "Monday": "Monday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     },
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "FIELD_POSITION_DESC pie",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK",
+    "order": "FIELD_POSITION_DESC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "DAY_OF_THE_WEEK",
+       "orderBy": "FIELD_POSITION_DESC"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Tuesday",
+        "value": 18
+       },
+       {
+        "key": "Saturday",
+        "value": 24
+       },
+       {
+        "key": "Thursday",
+        "value": 19
+       },
+       {
+        "key": "Sunday",
+        "value": 19
+       },
+       {
+        "key": "Friday",
+        "value": 25
+       },
+       {
+        "key": "Wednesday",
+        "value": 16
+       },
+       {
+        "key": "Monday",
+        "value": 29
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Tuesday": "Tuesday",
+       "Saturday": "Saturday",
+       "Thursday": "Thursday",
+       "Sunday": "Sunday",
+       "Friday": "Friday",
+       "Wednesday": "Wednesday",
+       "Monday": "Monday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     },
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "VALUE_ASC bar",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK",
+    "order": "VALUE_ASC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY_OF_THE_WEEK",
+       "primaryAxisOrderBy": "VALUE_ASC",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Wednesday",
+        "id": 16
+       },
+       {
+        "closeDate": "Tuesday",
+        "id": 18
+       },
+       {
+        "closeDate": "Sunday",
+        "id": 19
+       },
+       {
+        "closeDate": "Thursday",
+        "id": 19
+       },
+       {
+        "closeDate": "Saturday",
+        "id": 24
+       },
+       {
+        "closeDate": "Friday",
+        "id": 25
+       },
+       {
+        "closeDate": "Monday",
+        "id": 29
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Wednesday": "Wednesday",
+       "Tuesday": "Tuesday",
+       "Sunday": "Sunday",
+       "Thursday": "Thursday",
+       "Saturday": "Saturday",
+       "Friday": "Friday",
+       "Monday": "Monday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "aggregate": {
+        "totalCount": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     },
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "VALUE_ASC pie",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK",
+    "order": "VALUE_ASC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "DAY_OF_THE_WEEK",
+       "orderBy": "VALUE_ASC"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Wednesday",
+        "value": 16
+       },
+       {
+        "key": "Tuesday",
+        "value": 18
+       },
+       {
+        "key": "Sunday",
+        "value": 19
+       },
+       {
+        "key": "Thursday",
+        "value": 19
+       },
+       {
+        "key": "Saturday",
+        "value": 24
+       },
+       {
+        "key": "Friday",
+        "value": 25
+       },
+       {
+        "key": "Monday",
+        "value": 29
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Wednesday": "Wednesday",
+       "Tuesday": "Tuesday",
+       "Sunday": "Sunday",
+       "Thursday": "Thursday",
+       "Saturday": "Saturday",
+       "Friday": "Friday",
+       "Monday": "Monday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "aggregate": {
+        "totalCount": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     },
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "VALUE_DESC bar",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK",
+    "order": "VALUE_DESC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY_OF_THE_WEEK",
+       "primaryAxisOrderBy": "VALUE_DESC",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Monday",
+        "id": 29
+       },
+       {
+        "closeDate": "Friday",
+        "id": 25
+       },
+       {
+        "closeDate": "Saturday",
+        "id": 24
+       },
+       {
+        "closeDate": "Sunday",
+        "id": 19
+       },
+       {
+        "closeDate": "Thursday",
+        "id": 19
+       },
+       {
+        "closeDate": "Tuesday",
+        "id": 18
+       },
+       {
+        "closeDate": "Wednesday",
+        "id": 16
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Monday": "Monday",
+       "Friday": "Friday",
+       "Saturday": "Saturday",
+       "Sunday": "Sunday",
+       "Thursday": "Thursday",
+       "Tuesday": "Tuesday",
+       "Wednesday": "Wednesday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "aggregate": {
+        "totalCount": "DescNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "VALUE_DESC pie",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK",
+    "order": "VALUE_DESC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "DAY_OF_THE_WEEK",
+       "orderBy": "VALUE_DESC"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Monday",
+        "value": 29
+       },
+       {
+        "key": "Friday",
+        "value": 25
+       },
+       {
+        "key": "Saturday",
+        "value": 24
+       },
+       {
+        "key": "Sunday",
+        "value": 19
+       },
+       {
+        "key": "Thursday",
+        "value": 19
+       },
+       {
+        "key": "Tuesday",
+        "value": 18
+       },
+       {
+        "key": "Wednesday",
+        "value": 16
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Monday": "Monday",
+       "Friday": "Friday",
+       "Saturday": "Saturday",
+       "Sunday": "Sunday",
+       "Thursday": "Thursday",
+       "Tuesday": "Tuesday",
+       "Wednesday": "Wednesday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "aggregate": {
+        "totalCount": "DescNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     }
+    ]
+   },
+   "agrees": true
+  }
+ ]
+}

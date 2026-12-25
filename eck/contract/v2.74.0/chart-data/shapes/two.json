@@ -1,0 +1,1832 @@
+{
+ "case": "shapes/two",
+ "title": "Two axes: stacked, side by side, added up, lying",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:36:41.072Z",
+ "steps": [
+  {
+   "step": "no mode",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "MONTH",
+    "y": "stage",
+    "of": "amount",
+    "op": "SUM"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH",
+       "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "November 2026",
+        "New": 265000,
+        "Proposal": 3560000,
+        "Meeting": 9660000,
+        "Customer": 1535000,
+        "Screening": 1060000
+       },
+       {
+        "closeDate": "December 2026",
+        "New": 2155000,
+        "Proposal": 13210000,
+        "Meeting": 10970000,
+        "Customer": 2640000,
+        "Screening": 3620000
+       },
+       {
+        "closeDate": "January 2027",
+        "New": 9070000,
+        "Proposal": 6955000,
+        "Meeting": 9690000,
+        "Customer": 2130000,
+        "Screening": 5060000
+       },
+       {
+        "closeDate": "February 2027",
+        "New": 4920000,
+        "Proposal": 7400000,
+        "Meeting": 7480000,
+        "Customer": 1420000,
+        "Screening": 3370000
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "New",
+       "Proposal",
+       "Meeting",
+       "Customer",
+       "Screening"
+      ],
+      "series": [
+       {
+        "key": "New",
+        "label": "New"
+       },
+       {
+        "key": "Proposal",
+        "label": "Proposal"
+       },
+       {
+        "key": "Meeting",
+        "label": "Meeting"
+       },
+       {
+        "key": "Customer",
+        "label": "Customer"
+       },
+       {
+        "key": "Screening",
+        "label": "Screening"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Proposal": "PROPOSAL",
+       "Meeting": "MEETING",
+       "Customer": "CUSTOMER",
+       "Screening": "SCREENING",
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "MONTH",
+        "timeZone": "UTC"
+       }
+      },
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 20
+   },
+   "agrees": true
+  },
+  {
+   "step": "stacked",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "MONTH",
+    "y": "stage",
+    "of": "amount",
+    "op": "SUM",
+    "groupMode": "STACKED"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH",
+       "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "November 2026",
+        "New": 265000,
+        "Proposal": 3560000,
+        "Meeting": 9660000,
+        "Customer": 1535000,
+        "Screening": 1060000
+       },
+       {
+        "closeDate": "December 2026",
+        "New": 2155000,
+        "Proposal": 13210000,
+        "Meeting": 10970000,
+        "Customer": 2640000,
+        "Screening": 3620000
+       },
+       {
+        "closeDate": "January 2027",
+        "New": 9070000,
+        "Proposal": 6955000,
+        "Meeting": 9690000,
+        "Customer": 2130000,
+        "Screening": 5060000
+       },
+       {
+        "closeDate": "February 2027",
+        "New": 4920000,
+        "Proposal": 7400000,
+        "Meeting": 7480000,
+        "Customer": 1420000,
+        "Screening": 3370000
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "New",
+       "Proposal",
+       "Meeting",
+       "Customer",
+       "Screening"
+      ],
+      "series": [
+       {
+        "key": "New",
+        "label": "New"
+       },
+       {
+        "key": "Proposal",
+        "label": "Proposal"
+       },
+       {
+        "key": "Meeting",
+        "label": "Meeting"
+       },
+       {
+        "key": "Customer",
+        "label": "Customer"
+       },
+       {
+        "key": "Screening",
+        "label": "Screening"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Proposal": "PROPOSAL",
+       "Meeting": "MEETING",
+       "Customer": "CUSTOMER",
+       "Screening": "SCREENING",
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "MONTH",
+        "timeZone": "UTC"
+       }
+      },
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH"
+       }
+      }
+     ],
+     "limit": 5001
+    },
+    "groups": 20
+   },
+   "agrees": true
+  },
+  {
+   "step": "side by side",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "MONTH",
+    "y": "stage",
+    "of": "amount",
+    "op": "SUM",
+    "groupMode": "GROUPED"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH",
+       "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "groupMode": "GROUPED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "November 2026",
+        "New": 265000,
+        "Proposal": 3560000,
+        "Meeting": 9660000,
+        "Customer": 1535000,
+        "Screening": 1060000
+       },
+       {
+        "closeDate": "December 2026",
+        "New": 2155000,
+        "Proposal": 13210000,
+        "Meeting": 10970000,
+        "Customer": 2640000,
+        "Screening": 3620000
+       },
+       {
+        "closeDate": "January 2027",
+        "New": 9070000,
+        "Proposal": 6955000,
+        "Meeting": 9690000,
+        "Customer": 2130000,
+        "Screening": 5060000
+       },
+       {
+        "closeDate": "February 2027",
+        "New": 4920000,
+        "Proposal": 7400000,
+        "Meeting": 7480000,
+        "Customer": 1420000,
+        "Screening": 3370000
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "New",
+       "Proposal",
+       "Meeting",
+       "Customer",
+       "Screening"
+      ],
+      "series": [
+       {
+        "key": "New",
+        "label": "New"
+       },
+       {
+        "key": "Proposal",
+        "label": "Proposal"
+       },
+       {
+        "key": "Meeting",
+        "label": "Meeting"
+       },
+       {
+        "key": "Customer",
+        "label": "Customer"
+       },
+       {
+        "key": "Screening",
+        "label": "Screening"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Proposal": "PROPOSAL",
+       "Meeting": "MEETING",
+       "Customer": "CUSTOMER",
+       "Screening": "SCREENING",
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "MONTH",
+        "timeZone": "UTC"
+       }
+      },
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 20
+   },
+   "agrees": true
+  },
+  {
+   "step": "stacked and added up",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "MONTH",
+    "y": "stage",
+    "of": "amount",
+    "op": "SUM",
+    "groupMode": "STACKED",
+    "isCumulative": true
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH",
+       "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "groupMode": "STACKED",
+       "isCumulative": true
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "November 2026",
+        "New": 265000,
+        "Proposal": 3560000,
+        "Meeting": 9660000,
+        "Customer": 1535000,
+        "Screening": 1060000
+       },
+       {
+        "closeDate": "December 2026",
+        "New": 2420000,
+        "Proposal": 16770000,
+        "Meeting": 20630000,
+        "Customer": 4175000,
+        "Screening": 4680000
+       },
+       {
+        "closeDate": "January 2027",
+        "New": 11490000,
+        "Proposal": 23725000,
+        "Meeting": 30320000,
+        "Customer": 6305000,
+        "Screening": 9740000
+       },
+       {
+        "closeDate": "February 2027",
+        "New": 16410000,
+        "Proposal": 31125000,
+        "Meeting": 37800000,
+        "Customer": 7725000,
+        "Screening": 13110000
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "New",
+       "Proposal",
+       "Meeting",
+       "Customer",
+       "Screening"
+      ],
+      "series": [
+       {
+        "key": "New",
+        "label": "New"
+       },
+       {
+        "key": "Proposal",
+        "label": "Proposal"
+       },
+       {
+        "key": "Meeting",
+        "label": "Meeting"
+       },
+       {
+        "key": "Customer",
+        "label": "Customer"
+       },
+       {
+        "key": "Screening",
+        "label": "Screening"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Proposal": "PROPOSAL",
+       "Meeting": "MEETING",
+       "Customer": "CUSTOMER",
+       "Screening": "SCREENING",
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "MONTH",
+        "timeZone": "UTC"
+       }
+      },
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH"
+       }
+      }
+     ],
+     "limit": 5001
+    },
+    "groups": 20
+   },
+   "agrees": true
+  },
+  {
+   "step": "side by side and added up",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "MONTH",
+    "y": "stage",
+    "of": "amount",
+    "op": "SUM",
+    "groupMode": "GROUPED",
+    "isCumulative": true
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH",
+       "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "groupMode": "GROUPED",
+       "isCumulative": true
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "November 2026",
+        "New": 265000,
+        "Proposal": 3560000,
+        "Meeting": 9660000,
+        "Customer": 1535000,
+        "Screening": 1060000
+       },
+       {
+        "closeDate": "December 2026",
+        "New": 2420000,
+        "Proposal": 16770000,
+        "Meeting": 20630000,
+        "Customer": 4175000,
+        "Screening": 4680000
+       },
+       {
+        "closeDate": "January 2027",
+        "New": 11490000,
+        "Proposal": 23725000,
+        "Meeting": 30320000,
+        "Customer": 6305000,
+        "Screening": 9740000
+       },
+       {
+        "closeDate": "February 2027",
+        "New": 16410000,
+        "Proposal": 31125000,
+        "Meeting": 37800000,
+        "Customer": 7725000,
+        "Screening": 13110000
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "New",
+       "Proposal",
+       "Meeting",
+       "Customer",
+       "Screening"
+      ],
+      "series": [
+       {
+        "key": "New",
+        "label": "New"
+       },
+       {
+        "key": "Proposal",
+        "label": "Proposal"
+       },
+       {
+        "key": "Meeting",
+        "label": "Meeting"
+       },
+       {
+        "key": "Customer",
+        "label": "Customer"
+       },
+       {
+        "key": "Screening",
+        "label": "Screening"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Proposal": "PROPOSAL",
+       "Meeting": "MEETING",
+       "Customer": "CUSTOMER",
+       "Screening": "SCREENING",
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "MONTH",
+        "timeZone": "UTC"
+       }
+      },
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 20
+   },
+   "agrees": true
+  },
+  {
+   "step": "lying",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "MONTH",
+    "y": "stage",
+    "of": "amount",
+    "op": "SUM",
+    "layout": "HORIZONTAL"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH",
+       "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "HORIZONTAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "November 2026",
+        "New": 265000,
+        "Proposal": 3560000,
+        "Meeting": 9660000,
+        "Customer": 1535000,
+        "Screening": 1060000
+       },
+       {
+        "closeDate": "December 2026",
+        "New": 2155000,
+        "Proposal": 13210000,
+        "Meeting": 10970000,
+        "Customer": 2640000,
+        "Screening": 3620000
+       },
+       {
+        "closeDate": "January 2027",
+        "New": 9070000,
+        "Proposal": 6955000,
+        "Meeting": 9690000,
+        "Customer": 2130000,
+        "Screening": 5060000
+       },
+       {
+        "closeDate": "February 2027",
+        "New": 4920000,
+        "Proposal": 7400000,
+        "Meeting": 7480000,
+        "Customer": 1420000,
+        "Screening": 3370000
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "New",
+       "Proposal",
+       "Meeting",
+       "Customer",
+       "Screening"
+      ],
+      "series": [
+       {
+        "key": "New",
+        "label": "New"
+       },
+       {
+        "key": "Proposal",
+        "label": "Proposal"
+       },
+       {
+        "key": "Meeting",
+        "label": "Meeting"
+       },
+       {
+        "key": "Customer",
+        "label": "Customer"
+       },
+       {
+        "key": "Screening",
+        "label": "Screening"
+       }
+      ],
+      "xAxisLabel": "Sum of Amount",
+      "yAxisLabel": "Close date",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "HORIZONTAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Proposal": "PROPOSAL",
+       "Meeting": "MEETING",
+       "Customer": "CUSTOMER",
+       "Screening": "SCREENING",
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "MONTH",
+        "timeZone": "UTC"
+       }
+      },
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 20
+   },
+   "agrees": true
+  },
+  {
+   "step": "lines",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "MONTH",
+    "y": "stage",
+    "of": "amount",
+    "op": "SUM"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH",
+       "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_50251c475e6db7ab:New",
+        "label": "New",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 265000
+         },
+         {
+          "x": "December 2026",
+          "y": 2155000
+         },
+         {
+          "x": "January 2027",
+          "y": 9070000
+         },
+         {
+          "x": "February 2027",
+          "y": 4920000
+         }
+        ]
+       },
+       {
+        "key": "lc_50251c475e6db7ab:Proposal",
+        "label": "Proposal",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 3560000
+         },
+         {
+          "x": "December 2026",
+          "y": 13210000
+         },
+         {
+          "x": "January 2027",
+          "y": 6955000
+         },
+         {
+          "x": "February 2027",
+          "y": 7400000
+         }
+        ]
+       },
+       {
+        "key": "lc_50251c475e6db7ab:Meeting",
+        "label": "Meeting",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 9660000
+         },
+         {
+          "x": "December 2026",
+          "y": 10970000
+         },
+         {
+          "x": "January 2027",
+          "y": 9690000
+         },
+         {
+          "x": "February 2027",
+          "y": 7480000
+         }
+        ]
+       },
+       {
+        "key": "lc_50251c475e6db7ab:Customer",
+        "label": "Customer",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 1535000
+         },
+         {
+          "x": "December 2026",
+          "y": 2640000
+         },
+         {
+          "x": "January 2027",
+          "y": 2130000
+         },
+         {
+          "x": "February 2027",
+          "y": 1420000
+         }
+        ]
+       },
+       {
+        "key": "lc_50251c475e6db7ab:Screening",
+        "label": "Screening",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 1060000
+         },
+         {
+          "x": "December 2026",
+          "y": 3620000
+         },
+         {
+          "x": "January 2027",
+          "y": 5060000
+         },
+         {
+          "x": "February 2027",
+          "y": 3370000
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "lc_50251c475e6db7ab:New": "NEW",
+       "lc_50251c475e6db7ab:Proposal": "PROPOSAL",
+       "lc_50251c475e6db7ab:Meeting": "MEETING",
+       "lc_50251c475e6db7ab:Customer": "CUSTOMER",
+       "lc_50251c475e6db7ab:Screening": "SCREENING",
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "MONTH",
+        "timeZone": "UTC"
+       }
+      },
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH"
+       }
+      }
+     ],
+     "limit": 5001
+    },
+    "groups": 20
+   },
+   "agrees": true
+  },
+  {
+   "step": "lines, stacked",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "MONTH",
+    "y": "stage",
+    "of": "amount",
+    "op": "SUM",
+    "isStacked": true
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH",
+       "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "isStacked": true
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_73b2c72e5a9a5944:New",
+        "label": "New",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 265000
+         },
+         {
+          "x": "December 2026",
+          "y": 2155000
+         },
+         {
+          "x": "January 2027",
+          "y": 9070000
+         },
+         {
+          "x": "February 2027",
+          "y": 4920000
+         }
+        ]
+       },
+       {
+        "key": "lc_73b2c72e5a9a5944:Proposal",
+        "label": "Proposal",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 3560000
+         },
+         {
+          "x": "December 2026",
+          "y": 13210000
+         },
+         {
+          "x": "January 2027",
+          "y": 6955000
+         },
+         {
+          "x": "February 2027",
+          "y": 7400000
+         }
+        ]
+       },
+       {
+        "key": "lc_73b2c72e5a9a5944:Meeting",
+        "label": "Meeting",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 9660000
+         },
+         {
+          "x": "December 2026",
+          "y": 10970000
+         },
+         {
+          "x": "January 2027",
+          "y": 9690000
+         },
+         {
+          "x": "February 2027",
+          "y": 7480000
+         }
+        ]
+       },
+       {
+        "key": "lc_73b2c72e5a9a5944:Customer",
+        "label": "Customer",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 1535000
+         },
+         {
+          "x": "December 2026",
+          "y": 2640000
+         },
+         {
+          "x": "January 2027",
+          "y": 2130000
+         },
+         {
+          "x": "February 2027",
+          "y": 1420000
+         }
+        ]
+       },
+       {
+        "key": "lc_73b2c72e5a9a5944:Screening",
+        "label": "Screening",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 1060000
+         },
+         {
+          "x": "December 2026",
+          "y": 3620000
+         },
+         {
+          "x": "January 2027",
+          "y": 5060000
+         },
+         {
+          "x": "February 2027",
+          "y": 3370000
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "lc_73b2c72e5a9a5944:New": "NEW",
+       "lc_73b2c72e5a9a5944:Proposal": "PROPOSAL",
+       "lc_73b2c72e5a9a5944:Meeting": "MEETING",
+       "lc_73b2c72e5a9a5944:Customer": "CUSTOMER",
+       "lc_73b2c72e5a9a5944:Screening": "SCREENING",
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "MONTH",
+        "timeZone": "UTC"
+       }
+      },
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH"
+       }
+      }
+     ],
+     "limit": 5001
+    },
+    "groups": 20
+   },
+   "agrees": true
+  },
+  {
+   "step": "lines, added up",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "MONTH",
+    "y": "stage",
+    "of": "amount",
+    "op": "SUM",
+    "isCumulative": true
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH",
+       "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "isCumulative": true
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_71fd30aa12858c31:New",
+        "label": "New",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 265000
+         },
+         {
+          "x": "December 2026",
+          "y": 2420000
+         },
+         {
+          "x": "January 2027",
+          "y": 11490000
+         },
+         {
+          "x": "February 2027",
+          "y": 16410000
+         }
+        ]
+       },
+       {
+        "key": "lc_71fd30aa12858c31:Proposal",
+        "label": "Proposal",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 3560000
+         },
+         {
+          "x": "December 2026",
+          "y": 16770000
+         },
+         {
+          "x": "January 2027",
+          "y": 23725000
+         },
+         {
+          "x": "February 2027",
+          "y": 31125000
+         }
+        ]
+       },
+       {
+        "key": "lc_71fd30aa12858c31:Meeting",
+        "label": "Meeting",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 9660000
+         },
+         {
+          "x": "December 2026",
+          "y": 20630000
+         },
+         {
+          "x": "January 2027",
+          "y": 30320000
+         },
+         {
+          "x": "February 2027",
+          "y": 37800000
+         }
+        ]
+       },
+       {
+        "key": "lc_71fd30aa12858c31:Customer",
+        "label": "Customer",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 1535000
+         },
+         {
+          "x": "December 2026",
+          "y": 4175000
+         },
+         {
+          "x": "January 2027",
+          "y": 6305000
+         },
+         {
+          "x": "February 2027",
+          "y": 7725000
+         }
+        ]
+       },
+       {
+        "key": "lc_71fd30aa12858c31:Screening",
+        "label": "Screening",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 1060000
+         },
+         {
+          "x": "December 2026",
+          "y": 4680000
+         },
+         {
+          "x": "January 2027",
+          "y": 9740000
+         },
+         {
+          "x": "February 2027",
+          "y": 13110000
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "lc_71fd30aa12858c31:New": "NEW",
+       "lc_71fd30aa12858c31:Proposal": "PROPOSAL",
+       "lc_71fd30aa12858c31:Meeting": "MEETING",
+       "lc_71fd30aa12858c31:Customer": "CUSTOMER",
+       "lc_71fd30aa12858c31:Screening": "SCREENING",
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "MONTH",
+        "timeZone": "UTC"
+       }
+      },
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH"
+       }
+      }
+     ],
+     "limit": 5001
+    },
+    "groups": 20
+   },
+   "agrees": true
+  },
+  {
+   "step": "without the empty ones",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "MONTH",
+    "y": "stage",
+    "of": "amount",
+    "op": "SUM",
+    "groupMode": "STACKED",
+    "omitNullValues": true
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH",
+       "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "groupMode": "STACKED",
+       "omitNullValues": true
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "November 2026",
+        "New": 265000,
+        "Proposal": 3560000,
+        "Meeting": 9660000,
+        "Customer": 1535000,
+        "Screening": 1060000
+       },
+       {
+        "closeDate": "December 2026",
+        "Meeting": 10970000,
+        "New": 2155000,
+        "Customer": 2640000,
+        "Proposal": 13210000,
+        "Screening": 3620000
+       },
+       {
+        "closeDate": "January 2027",
+        "Meeting": 9690000,
+        "Proposal": 6955000,
+        "Customer": 2130000,
+        "Screening": 5060000,
+        "New": 9070000
+       },
+       {
+        "closeDate": "February 2027",
+        "Screening": 3370000,
+        "New": 4920000,
+        "Proposal": 7400000,
+        "Meeting": 7480000,
+        "Customer": 1420000
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "New",
+       "Proposal",
+       "Meeting",
+       "Customer",
+       "Screening"
+      ],
+      "series": [
+       {
+        "key": "New",
+        "label": "New"
+       },
+       {
+        "key": "Proposal",
+        "label": "Proposal"
+       },
+       {
+        "key": "Meeting",
+        "label": "Meeting"
+       },
+       {
+        "key": "Customer",
+        "label": "Customer"
+       },
+       {
+        "key": "Screening",
+        "label": "Screening"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Proposal": "PROPOSAL",
+       "Meeting": "MEETING",
+       "Customer": "CUSTOMER",
+       "Screening": "SCREENING",
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "MONTH",
+        "timeZone": "UTC"
+       }
+      },
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH"
+       }
+      }
+     ],
+     "limit": 5001
+    },
+    "groups": 20
+   },
+   "agrees": true
+  },
+  {
+   "step": "lines without the empty ones",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "MONTH",
+    "y": "stage",
+    "of": "amount",
+    "op": "SUM",
+    "omitNullValues": true
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH",
+       "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "omitNullValues": true
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_b8907177c0c131f7:New",
+        "label": "New",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 265000
+         },
+         {
+          "x": "December 2026",
+          "y": 2155000
+         },
+         {
+          "x": "January 2027",
+          "y": 9070000
+         },
+         {
+          "x": "February 2027",
+          "y": 4920000
+         }
+        ]
+       },
+       {
+        "key": "lc_b8907177c0c131f7:Proposal",
+        "label": "Proposal",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 3560000
+         },
+         {
+          "x": "December 2026",
+          "y": 13210000
+         },
+         {
+          "x": "January 2027",
+          "y": 6955000
+         },
+         {
+          "x": "February 2027",
+          "y": 7400000
+         }
+        ]
+       },
+       {
+        "key": "lc_b8907177c0c131f7:Meeting",
+        "label": "Meeting",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 9660000
+         },
+         {
+          "x": "December 2026",
+          "y": 10970000
+         },
+         {
+          "x": "January 2027",
+          "y": 9690000
+         },
+         {
+          "x": "February 2027",
+          "y": 7480000
+         }
+        ]
+       },
+       {
+        "key": "lc_b8907177c0c131f7:Customer",
+        "label": "Customer",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 1535000
+         },
+         {
+          "x": "December 2026",
+          "y": 2640000
+         },
+         {
+          "x": "January 2027",
+          "y": 2130000
+         },
+         {
+          "x": "February 2027",
+          "y": 1420000
+         }
+        ]
+       },
+       {
+        "key": "lc_b8907177c0c131f7:Screening",
+        "label": "Screening",
+        "data": [
+         {
+          "x": "November 2026",
+          "y": 1060000
+         },
+         {
+          "x": "December 2026",
+          "y": 3620000
+         },
+         {
+          "x": "January 2027",
+          "y": 5060000
+         },
+         {
+          "x": "February 2027",
+          "y": 3370000
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "lc_b8907177c0c131f7:New": "NEW",
+       "lc_b8907177c0c131f7:Proposal": "PROPOSAL",
+       "lc_b8907177c0c131f7:Meeting": "MEETING",
+       "lc_b8907177c0c131f7:Customer": "CUSTOMER",
+       "lc_b8907177c0c131f7:Screening": "SCREENING",
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "MONTH",
+        "timeZone": "UTC"
+       }
+      },
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH"
+       }
+      }
+     ],
+     "limit": 5001
+    },
+    "groups": 20
+   },
+   "agrees": true
+  }
+ ]
+}

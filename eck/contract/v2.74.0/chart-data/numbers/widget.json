@@ -1,0 +1,256 @@
+{
+ "case": "numbers/widget",
+ "title": "What the widget with one number asks: the list of the records, for its aggregates alone",
+ "at": "2026-12-25T22:03:33.555Z",
+ "steps": [
+  {
+   "step": "the amount of the deals",
+   "as": "admin",
+   "request": {
+    "route": "/graphql",
+    "document": "query AggregateOpportunities($filter: OpportunityFilterInput) { opportunities(filter: $filter) { totalCount countUniqueValuesAmount countEmptyAmount countNotEmptyAmount percentageEmptyAmount percentageNotEmptyAmount minAmountAmountMicros maxAmountAmountMicros avgAmountAmountMicros sumAmountAmountMicros } }",
+    "variables": {}
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "opportunities": {
+      "totalCount": 150,
+      "countUniqueValuesAmount": 45,
+      "countEmptyAmount": 0,
+      "countNotEmptyAmount": 150,
+      "percentageEmptyAmount": 0,
+      "percentageNotEmptyAmount": 1,
+      "minAmountAmountMicros": 45000000000,
+      "maxAmountAmountMicros": 3200000000000,
+      "avgAmountAmountMicros": 707800000000,
+      "sumAmountAmountMicros": 106170000000000
+     }
+    }
+   }
+  },
+  {
+   "step": "a number",
+   "as": "admin",
+   "request": {
+    "route": "/graphql",
+    "document": "query AggregateEckProbes($filter: EckProbeFilterInput) { eckProbes(filter: $filter) { totalCount countUniqueValuesFNumber countEmptyFNumber countNotEmptyFNumber percentageEmptyFNumber percentageNotEmptyFNumber minFNumber maxFNumber avgFNumber sumFNumber } }",
+    "variables": {}
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "eckProbes": {
+      "totalCount": 325,
+      "countUniqueValuesFNumber": 8,
+      "countEmptyFNumber": 207,
+      "countNotEmptyFNumber": 118,
+      "percentageEmptyFNumber": 0.6369230769230769,
+      "percentageNotEmptyFNumber": 0.3630769230769231,
+      "minFNumber": 0,
+      "maxFNumber": 1e+21,
+      "avgFNumber": 8474728935580589000,
+      "sumFNumber": 1.0000180143985095e+21
+     }
+    }
+   }
+  },
+  {
+   "step": "a yes or no",
+   "as": "admin",
+   "request": {
+    "route": "/graphql",
+    "document": "query AggregateEckProbes($filter: EckProbeFilterInput) { eckProbes(filter: $filter) { totalCount countUniqueValuesFBoolean countEmptyFBoolean countNotEmptyFBoolean percentageEmptyFBoolean percentageNotEmptyFBoolean countTrueFBoolean countFalseFBoolean } }",
+    "variables": {}
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "eckProbes": {
+      "totalCount": 325,
+      "countUniqueValuesFBoolean": 1,
+      "countEmptyFBoolean": 215,
+      "countNotEmptyFBoolean": 110,
+      "percentageEmptyFBoolean": 0.6615384615384615,
+      "percentageNotEmptyFBoolean": 0.3384615384615385,
+      "countTrueFBoolean": 110,
+      "countFalseFBoolean": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "a time",
+   "as": "admin",
+   "request": {
+    "route": "/graphql",
+    "document": "query AggregateOpportunities($filter: OpportunityFilterInput) { opportunities(filter: $filter) { minCloseDate maxCloseDate } }",
+    "variables": {}
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "opportunities": {
+      "minCloseDate": "2026-11-20T17:05:34.240Z",
+      "maxCloseDate": "2027-02-15T17:05:34.241Z"
+     }
+    }
+   }
+  },
+  {
+   "step": "with a filter",
+   "as": "admin",
+   "request": {
+    "route": "/graphql",
+    "document": "query AggregateOpportunities($filter: OpportunityFilterInput) { opportunities(filter: $filter) { totalCount sumAmountAmountMicros } }",
+    "variables": {
+     "filter": {
+      "stage": {
+       "in": [
+        "NEW"
+       ]
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "opportunities": {
+      "totalCount": 30,
+      "sumAmountAmountMicros": 16410000000000
+     }
+    }
+   }
+  },
+  {
+   "step": "none that fits",
+   "as": "admin",
+   "request": {
+    "route": "/graphql",
+    "document": "query AggregateOpportunities($filter: OpportunityFilterInput) { opportunities(filter: $filter) { totalCount sumAmountAmountMicros avgAmountAmountMicros minCloseDate percentageEmptyAmount } }",
+    "variables": {
+     "filter": {
+      "name": {
+       "eq": "zzzz"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "opportunities": {
+      "totalCount": 0,
+      "sumAmountAmountMicros": null,
+      "avgAmountAmountMicros": null,
+      "minCloseDate": null,
+      "percentageEmptyAmount": null
+     }
+    }
+   }
+  },
+  {
+   "step": "a ratio, the part",
+   "as": "admin",
+   "request": {
+    "route": "/graphql",
+    "document": "query AggregateOpportunities($filter: OpportunityFilterInput) { opportunities(filter: $filter) { totalCount } }",
+    "variables": {
+     "filter": {
+      "and": [
+       {},
+       {
+        "stage": {
+         "eq": "NEW"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "opportunities": {
+      "totalCount": 30
+     }
+    }
+   }
+  },
+  {
+   "step": "a ratio, the whole",
+   "as": "admin",
+   "request": {
+    "route": "/graphql",
+    "document": "query AggregateOpportunities($filter: OpportunityFilterInput) { opportunities(filter: $filter) { totalCount } }",
+    "variables": {
+     "filter": {}
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "opportunities": {
+      "totalCount": 150
+     }
+    }
+   }
+  },
+  {
+   "step": "a ratio of a list",
+   "as": "admin",
+   "request": {
+    "route": "/graphql",
+    "document": "query AggregatePets($filter: PetFilterInput) { pets(filter: $filter) { totalCount } }",
+    "variables": {
+     "filter": {
+      "and": [
+       {},
+       {
+        "traits": {
+         "containsAny": [
+          "CURIOUS"
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pets": {
+      "totalCount": 1
+     }
+    }
+   }
+  },
+  {
+   "step": "an object that may not be read",
+   "as": "demo",
+   "request": {
+    "route": "/graphql",
+    "document": "query AggregateRockets($filter: RocketFilterInput) { rockets(filter: $filter) { totalCount } }",
+    "variables": {}
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "rockets": null
+    },
+    "errors": [
+     {
+      "message": "Entity performing the request does not have permission",
+      "extensions": {
+       "userFriendlyMessage": "User does not have permission.",
+       "subCode": "PERMISSION_DENIED",
+       "code": "FORBIDDEN"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

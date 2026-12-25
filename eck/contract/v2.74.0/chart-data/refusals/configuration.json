@@ -1,0 +1,1899 @@
+{
+ "case": "refusals/configuration",
+ "title": "Configurations that do not fit",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:03:17.027Z",
+ "steps": [
+  {
+   "step": "of a pie for the bars",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "configurationType must be one of the following values: BAR_CHART, primaryAxisGroupByFieldMetadataId should not be empty, primaryAxisGroupByFieldMetadataId must be a UUID, layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "of bars for the pie",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "configurationType must be one of the following values: PIE_CHART, groupByFieldMetadataId should not be empty, groupByFieldMetadataId must be a UUID",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "of bars for the lines",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "configurationType must be one of the following values: LINE_CHART",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "none",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {}
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "<628 characters: configurationType should not be empty, c>",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "null",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": null
+     }
+    }
+   },
+   "status": 400,
+   "response": {
+    "errors": [
+     {
+      "message": "Expected non-nullable type \"JSON!\" not to be null.",
+      "extensions": {
+       "http": {
+        "status": 400
+       },
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "a text",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": "bars"
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "nested property configuration must be either object or array",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "without a type",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "configurationType should not be empty, configurationType must be one of the following values: BAR_CHART",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "without an axis",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "primaryAxisGroupByFieldMetadataId should not be empty, primaryAxisGroupByFieldMetadataId must be a UUID",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "without an aggregate field",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "aggregateFieldMetadataId should not be empty, aggregateFieldMetadataId must be a UUID",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "without an aggregate",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "aggregateOperation should not be empty, aggregateOperation must be one of the following values: MIN, MAX, AVG, SUM, COUNT, COUNT_UNIQUE_VALUES, COUNT_EMPTY, COUNT_NOT_EMPTY, COUNT_TRUE, COUNT_FALSE, PERCENTAGE_EMPTY, PERCENTAGE_NOT_EMPTY",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "without a layout",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "an unknown key and __typename",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "nothing": 1,
+       "__typename": "BarChartConfiguration"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "id": 30
+       },
+       {
+        "stage": "Screening",
+        "id": 24
+       },
+       {
+        "stage": "Meeting",
+        "id": 36
+       },
+       {
+        "stage": "Proposal",
+        "id": 39
+       },
+       {
+        "stage": "Customer",
+        "id": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "null for every option",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "primaryAxisOrderBy": null,
+       "secondaryAxisGroupByFieldMetadataId": null,
+       "omitNullValues": null,
+       "groupMode": null,
+       "isCumulative": null,
+       "timezone": null,
+       "firstDayOfTheWeek": null,
+       "filter": null,
+       "primaryAxisDateGranularity": null,
+       "splitMultiValueFields": null,
+       "primaryAxisManualSortOrder": null,
+       "rangeMin": null,
+       "numberFormat": null
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "id": 30
+       },
+       {
+        "stage": "Screening",
+        "id": 24
+       },
+       {
+        "stage": "Meeting",
+        "id": 36
+       },
+       {
+        "stage": "Proposal",
+        "id": 39
+       },
+       {
+        "stage": "Customer",
+        "id": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "an unknown aggregate",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "MEDIAN",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "aggregateOperation must be one of the following values: MIN, MAX, AVG, SUM, COUNT, COUNT_UNIQUE_VALUES, COUNT_EMPTY, COUNT_NOT_EMPTY, COUNT_TRUE, COUNT_FALSE, PERCENTAGE_EMPTY, PERCENTAGE_NOT_EMPTY",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "an unknown order",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "primaryAxisOrderBy": "SIDEWAYS"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "primaryAxisOrderBy must be one of the following values: FIELD_ASC, FIELD_DESC, FIELD_POSITION_ASC, FIELD_POSITION_DESC, VALUE_ASC, VALUE_DESC, MANUAL",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "an unknown granularity",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "primaryAxisDateGranularity": "HOUR"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "primaryAxisDateGranularity must be one of the following values: DAY, MONTH, QUARTER, YEAR, WEEK, DAY_OF_THE_WEEK, MONTH_OF_THE_YEAR, QUARTER_OF_THE_YEAR, NONE",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "an unknown mode",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "groupMode": "PILED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "groupMode must be one of the following values: STACKED, GROUPED",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "an unknown zone",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "timezone": "Mars/Phobos"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "timezone must be a valid IANA time-zone",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "an old name of a zone",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "Asia/Calcutta"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Nov 20, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 21, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Nov 22, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Nov 23, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Nov 24, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Nov 25, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Nov 26, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Nov 27, 2026",
+        "id": 5
+       },
+       {
+        "closeDate": "Nov 28, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 29, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 30, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 1, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 2, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 3, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 4, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 5, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 6, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 7, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 8, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 9, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 10, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 11, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 12, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 13, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 14, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 15, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 16, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Dec 17, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 18, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 19, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 20, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 21, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 22, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 23, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 24, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 25, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 26, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 27, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 28, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 29, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 30, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 31, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 1, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 2, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Jan 3, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Jan 4, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 5, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 6, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 7, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 8, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 9, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Jan 10, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Jan 11, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Jan 12, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 13, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Jan 14, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 15, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 16, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Jan 17, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 18, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 19, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 20, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 21, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 22, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 23, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 24, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 25, 2027",
+        "id": 5
+       },
+       {
+        "closeDate": "Jan 26, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 27, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Jan 28, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 29, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 30, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 31, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Feb 1, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Feb 2, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Feb 3, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Feb 4, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Feb 5, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Feb 6, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Feb 7, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Feb 8, 2027",
+        "id": 6
+       },
+       {
+        "closeDate": "Feb 9, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Feb 10, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Feb 11, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Feb 12, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Feb 13, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Feb 14, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Feb 15, 2027",
+        "id": 1
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 20, 2026": "2026-11-20",
+       "Nov 21, 2026": "2026-11-21",
+       "Nov 22, 2026": "2026-11-22",
+       "Nov 23, 2026": "2026-11-23",
+       "Nov 24, 2026": "2026-11-24",
+       "Nov 25, 2026": "2026-11-25",
+       "Nov 26, 2026": "2026-11-26",
+       "Nov 27, 2026": "2026-11-27",
+       "Nov 28, 2026": "2026-11-28",
+       "Nov 29, 2026": "2026-11-29",
+       "Nov 30, 2026": "2026-11-30",
+       "Dec 1, 2026": "2026-12-01",
+       "Dec 2, 2026": "2026-12-02",
+       "Dec 3, 2026": "2026-12-03",
+       "Dec 4, 2026": "2026-12-04",
+       "Dec 5, 2026": "2026-12-05",
+       "Dec 6, 2026": "2026-12-06",
+       "Dec 7, 2026": "2026-12-07",
+       "Dec 8, 2026": "2026-12-08",
+       "Dec 9, 2026": "2026-12-09",
+       "Dec 10, 2026": "2026-12-10",
+       "Dec 11, 2026": "2026-12-11",
+       "Dec 12, 2026": "2026-12-12",
+       "Dec 13, 2026": "2026-12-13",
+       "Dec 14, 2026": "2026-12-14",
+       "Dec 15, 2026": "2026-12-15",
+       "Dec 16, 2026": "2026-12-16",
+       "Dec 17, 2026": "2026-12-17",
+       "Dec 18, 2026": "2026-12-18",
+       "Dec 19, 2026": "2026-12-19",
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 22, 2026": "2026-12-22",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 25, 2026": "2026-12-25",
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27",
+       "Dec 28, 2026": "2026-12-28",
+       "Dec 29, 2026": "2026-12-29",
+       "Dec 30, 2026": "2026-12-30",
+       "Dec 31, 2026": "2026-12-31",
+       "Jan 1, 2027": "2027-01-01",
+       "Jan 2, 2027": "2027-01-02",
+       "Jan 3, 2027": "2027-01-03",
+       "Jan 4, 2027": "2027-01-04",
+       "Jan 5, 2027": "2027-01-05",
+       "Jan 6, 2027": "2027-01-06",
+       "Jan 7, 2027": "2027-01-07",
+       "Jan 8, 2027": "2027-01-08",
+       "Jan 9, 2027": "2027-01-09",
+       "Jan 10, 2027": "2027-01-10",
+       "Jan 11, 2027": "2027-01-11",
+       "Jan 12, 2027": "2027-01-12",
+       "Jan 13, 2027": "2027-01-13",
+       "Jan 14, 2027": "2027-01-14",
+       "Jan 15, 2027": "2027-01-15",
+       "Jan 16, 2027": "2027-01-16",
+       "Jan 17, 2027": "2027-01-17",
+       "Jan 18, 2027": "2027-01-18",
+       "Jan 19, 2027": "2027-01-19",
+       "Jan 20, 2027": "2027-01-20",
+       "Jan 21, 2027": "2027-01-21",
+       "Jan 22, 2027": "2027-01-22",
+       "Jan 23, 2027": "2027-01-23",
+       "Jan 24, 2027": "2027-01-24",
+       "Jan 25, 2027": "2027-01-25",
+       "Jan 26, 2027": "2027-01-26",
+       "Jan 27, 2027": "2027-01-27",
+       "Jan 28, 2027": "2027-01-28",
+       "Jan 29, 2027": "2027-01-29",
+       "Jan 30, 2027": "2027-01-30",
+       "Jan 31, 2027": "2027-01-31",
+       "Feb 1, 2027": "2027-02-01",
+       "Feb 2, 2027": "2027-02-02",
+       "Feb 3, 2027": "2027-02-03",
+       "Feb 4, 2027": "2027-02-04",
+       "Feb 5, 2027": "2027-02-05",
+       "Feb 6, 2027": "2027-02-06",
+       "Feb 7, 2027": "2027-02-07",
+       "Feb 8, 2027": "2027-02-08",
+       "Feb 9, 2027": "2027-02-09",
+       "Feb 10, 2027": "2027-02-10",
+       "Feb 11, 2027": "2027-02-11",
+       "Feb 12, 2027": "2027-02-12",
+       "Feb 13, 2027": "2027-02-13",
+       "Feb 14, 2027": "2027-02-14",
+       "Feb 15, 2027": "2027-02-15"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "a first day of 9",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "firstDayOfTheWeek": 9
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "firstDayOfTheWeek must not be greater than 7",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "a first day of 3",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "WEEK",
+       "layout": "VERTICAL",
+       "firstDayOfTheWeek": 3
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Query execution failed: Bar chart data retrieval failed: Didn't expect to get here.",
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "a field that does not exist",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "81e976fd-d87a-4775-838c-fe3d1f4a4b2e",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field metadata not found: 81e976fd-d87a-4775-838c-fe3d1f4a4b2e",
+      "extensions": {
+       "code": "NOT_FOUND",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "an aggregate field that does not exist",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "07446286-a09f-4619-88c0-771fbc78060d",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field metadata not found: 07446286-a09f-4619-88c0-771fbc78060d",
+      "extensions": {
+       "code": "NOT_FOUND",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "a second field that does not exist",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "secondaryAxisGroupByFieldMetadataId": "b54d4c88-accd-47b9-99a0-37d1db2d8484"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Field metadata not found: b54d4c88-accd-47b9-99a0-37d1db2d8484",
+      "extensions": {
+       "code": "NOT_FOUND",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "the axis of another object",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Unidentified field in groupBy: species",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "the aggregate of another object",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "age": 0
+       },
+       {
+        "stage": "Screening",
+        "age": 0
+       },
+       {
+        "stage": "Meeting",
+        "age": 0
+       },
+       {
+        "stage": "Proposal",
+        "age": 0
+       },
+       {
+        "stage": "Customer",
+        "age": 0
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "age"
+      ],
+      "series": [
+       {
+        "key": "age",
+        "label": "Age"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Sum of Age",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "the id of another object, counted",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "id": 30
+       },
+       {
+        "stage": "Screening",
+        "id": 24
+       },
+       {
+        "stage": "Meeting",
+        "id": 36
+       },
+       {
+        "stage": "Proposal",
+        "id": 39
+       },
+       {
+        "stage": "Customer",
+        "id": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "an object that does not exist",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "d9be30dd-8d36-4ce1-a2b6-b670d9365664",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "d9be30dd-8d36-4ce1-a2b6-b670d9365664",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Object metadata not found: d9be30dd-8d36-4ce1-a2b6-b670d9365664",
+      "extensions": {
+       "code": "NOT_FOUND",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "no uuid for the object",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "opportunity",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 400,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid UUID: 'opportunity'",
+      "extensions": {
+       "value": "opportunity",
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "http": {
+        "status": 400
+       },
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "the same axis twice",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "New": 30,
+        "Screening": 0,
+        "Meeting": 0,
+        "Proposal": 0,
+        "Customer": 0
+       },
+       {
+        "stage": "Screening",
+        "New": 0,
+        "Screening": 24,
+        "Meeting": 0,
+        "Proposal": 0,
+        "Customer": 0
+       },
+       {
+        "stage": "Meeting",
+        "New": 0,
+        "Screening": 0,
+        "Meeting": 36,
+        "Proposal": 0,
+        "Customer": 0
+       },
+       {
+        "stage": "Proposal",
+        "New": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "Proposal": 39,
+        "Customer": 0
+       },
+       {
+        "stage": "Customer",
+        "New": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "Proposal": 0,
+        "Customer": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "New",
+       "Screening",
+       "Meeting",
+       "Proposal",
+       "Customer"
+      ],
+      "series": [
+       {
+        "key": "New",
+        "label": "New"
+       },
+       {
+        "key": "Screening",
+        "label": "Screening"
+       },
+       {
+        "key": "Meeting",
+        "label": "Meeting"
+       },
+       {
+        "key": "Proposal",
+        "label": "Proposal"
+       },
+       {
+        "key": "Customer",
+        "label": "Customer"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "the same time twice",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "MONTH",
+       "secondaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "secondaryAxisGroupByDateGranularity": "DAY_OF_THE_WEEK",
+       "layout": "VERTICAL",
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "November 2026",
+        "Friday": 8,
+        "Sunday": 5,
+        "Monday": 5,
+        "Saturday": 4,
+        "Tuesday": 1,
+        "Wednesday": 0,
+        "Thursday": 0
+       },
+       {
+        "closeDate": "December 2026",
+        "Friday": 5,
+        "Sunday": 5,
+        "Monday": 7,
+        "Saturday": 6,
+        "Tuesday": 7,
+        "Wednesday": 7,
+        "Thursday": 9
+       },
+       {
+        "closeDate": "January 2027",
+        "Friday": 8,
+        "Sunday": 6,
+        "Monday": 8,
+        "Saturday": 10,
+        "Tuesday": 6,
+        "Wednesday": 6,
+        "Thursday": 5
+       },
+       {
+        "closeDate": "February 2027",
+        "Friday": 4,
+        "Sunday": 3,
+        "Monday": 9,
+        "Saturday": 4,
+        "Tuesday": 4,
+        "Wednesday": 3,
+        "Thursday": 5
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "Friday",
+       "Sunday",
+       "Monday",
+       "Saturday",
+       "Tuesday",
+       "Wednesday",
+       "Thursday"
+      ],
+      "series": [
+       {
+        "key": "Friday",
+        "label": "Friday"
+       },
+       {
+        "key": "Sunday",
+        "label": "Sunday"
+       },
+       {
+        "key": "Monday",
+        "label": "Monday"
+       },
+       {
+        "key": "Saturday",
+        "label": "Saturday"
+       },
+       {
+        "key": "Tuesday",
+        "label": "Tuesday"
+       },
+       {
+        "key": "Wednesday",
+        "label": "Wednesday"
+       },
+       {
+        "key": "Thursday",
+        "label": "Thursday"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Friday": "Friday",
+       "Sunday": "Sunday",
+       "Monday": "Monday",
+       "Saturday": "Saturday",
+       "Tuesday": "Tuesday",
+       "Wednesday": "Wednesday",
+       "Thursday": "Thursday",
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   }
+  }
+ ]
+}
