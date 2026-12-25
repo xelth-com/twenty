@@ -150,7 +150,7 @@ updating page layout with tabs", also for one.
 33. **Settings through `createPageLayoutWidget`** are checked more strictly, and otherwise (`refusals/configuration-plain`): the address of a frame must be a URL, every key of a chart has its rule
     (`aggregateFieldMetadataId must be a UUID`), and thirteen types are refused (`Timeline configuration is not supported yet`), while TASKS, CHAT, CHAT_THREADS, EMAIL_THREAD and CALL_RECORDING_SUMMARY pass.
 34. **An aggregate that does not exist is stored and only then refused**: INTERNAL_SERVER_ERROR `Enum "AggregateOperations" cannot represent value: "MEDIAN"`, with the row written, the hashes moved and the frames
-    sent (`refusals/configuration` 17). An engine should refuse it before it writes.
+    sent (`refusals/configuration` 17). An engine should refuse it before it writes. The same holds for an unknown order and an unknown granularity, and a "Save" sent without the widget repairs the page; what a "Save" takes of a chart and what the chart then answers, side by side: note 33, rules 41 to 47.
 35. **A view that does not exist is stored as `viewId: null`** (table and fields widget, 29, 30, `refusals/record-page` 0, 1). A fields widget needs a record page (`Fields widgets require a record page for the selected
     object.`) and a view of the page's object (`Choose a shared Fields widget view on the record page object.`); any type of view of that object will do (3).
 36. A field widget: the field must exist (`Widget "New": fieldMetadataId "…" not found.`) and its display must fit (`Field "name" supports these display modes: FIELD, EDITOR.`); **a field of another object is accepted**
@@ -229,7 +229,7 @@ A dashboard is two things: a record (`dashboard`: title, position, `pageLayoutId
 61. **Creating the record makes the layout, before the record and outside of its transaction.** `createDashboard` without `pageLayoutId`: layout "Dashboard Layout" with one tab "Tab 1" (GRID, no widget), then the record with its id
     (`dashboards/create` 0, 1); `createDashboards` makes one layout for each (5). With `pageLayoutId` nothing is made (3), and **the id is not checked**: a layout that does not exist is accepted (4). The title may be missing.
 62. **A create that is refused leaves its layout behind**: a taken id (`dashboards/create` 6), and a Guest or any caller who may not create dashboards (`duplicate/callers` 2, 6): FORBIDDEN, and an orphan layout with a tab, told to every stream. Nobody
-    clears them up. An engine should ask the right first; it then differs only in what is not left behind.
+    clears them up. Decided on 2026-12-25: the engine asks the right and looks at the id first, and leaves nothing behind; that is a named difference for the twin, and the only one here.
 63. Editing the title is an ordinary record update: no row of the layout, no hash, no frame of the metadata stream (`dashboards/create` 2). The name of the layout stays "Dashboard Layout".
 64. **Every write to the layout moves `updatedAt` of the dashboard record** (`dashboard-life/life` 3, `onlyUpdatedAt`), that of a deleted one too. No event tells it.
 65. Soft delete touches the record alone: the layout stays, can be read and saved (`dashboard-life/life` 0, 1, 3); restore brings the record back (4). Some seconds after the delete **a job removes the menu items and favorites that point at it**
@@ -275,7 +275,7 @@ The language is that of the caller's profile, for a key the header `x-locale`; n
 79. **"Save" by somebody who does not speak English renames the page for everybody.** The page sends the names as it read them, translated; they differ from the stored English ones, so each becomes an override: on the page of a person 8 tabs, 10 widgets and the
     name of the layout in one Save that changed nothing (`language/german` 3). An English reader is then shown "Startseite", "Zeitleiste", "Aufgaben" (5). The reset takes the titles back (19), not the name of the layout (rule 17). The same with one item of the command
     menu: pinning it in German stores its German short label (11, 13).
-    An engine that repeats this is exact; one that compares with the translation and drops equal names is friendlier and differs. **A decision to be made**, not an oversight to be copied unseen.
+    Decided on 2026-12-25: the engine repeats it exactly. Dropping names that equal the translation is an improvement to be offered to the owner later.
 80. Names a member gives are shown as given to everybody ("Startseite der Person", "Unsere": 8 to 10). **But an own name that happens to be an English word of the catalogue is translated**: an own tab "Notes" with a widget "Files" is "Notizen" with "Dateien" for a
     German reader (8, 10), and "Tab 1" of a new dashboard is "Registerkarte 1" (16, 17).
 81. What the server makes is stored in English: "Dashboard Layout", "Tab 1", and " (Copy)" of a duplicate (15, 18). "Dashboard Layout" is not in the catalogue and stays English.
