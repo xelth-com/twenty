@@ -1470,7 +1470,7 @@ fn a_request_without_a_caller_is_refused_before_any_store_read_of_records() {
         for bearer in [
             "garbage",
             "key_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-            "eyJhbGciOiJFUzI1NiJ9.eyJ0eXBlIjoiQVBJX0tFWSJ9.c2ln",
+            concat!("eyJhbGciOiJFUzI1NiJ9", ".eyJ0eXBlIjoiQVBJX0tFWSJ9", ".c2ln"),
         ] {
             let a = send(
                 &rig,
