@@ -227,6 +227,18 @@ impl StateServing {
         }
     }
 
+    /// The stored state itself, or why it may not be read (it is stale, or not there).
+    pub(crate) async fn fresh(&self) -> Result<Arc<State>, String> {
+        let (state, stale) = self.current().await.map_err(|e| e.to_string())?;
+        match stale {
+            Some(s) => Err(format!(
+                "the stored workspace state is stale since {}: {}",
+                s.at, s.reason
+            )),
+            None => Ok(state),
+        }
+    }
+
     /// The event streams the frames of a committed write are published to (set once; a second call changes nothing).
     pub fn attach_streams(&self, streams: Arc<Streams>) {
         let _ = self.streams.set(streams);

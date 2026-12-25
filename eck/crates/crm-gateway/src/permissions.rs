@@ -65,6 +65,16 @@ impl Permissions {
         self
     }
 
+    /// The same with nothing answered off: what the reference itself allows ([`Intrinsics::as_recorded`]).
+    pub(crate) fn as_recorded(&self) -> Permissions {
+        Permissions {
+            intrinsics: self.intrinsics.as_recorded(),
+            universal: self.universal.clone(),
+            #[cfg(feature = "test-hooks")]
+            fixed: self.fixed.clone(),
+        }
+    }
+
     /// The fixed permissions of a test, if any.
     #[cfg(feature = "test-hooks")]
     pub(crate) fn fixed(&self) -> Option<&Computed> {

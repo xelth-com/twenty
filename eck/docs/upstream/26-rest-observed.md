@@ -71,20 +71,22 @@ quarter or year needs a `timeZone`. Without `aggregate` nothing is counted. `inc
 
 ## 7. Where REST and GraphQL differ
 
+The GraphQL column is what the earlier observations (documents 01 to 25) and the ported source say; it was not asked again for this document.
+
 | | REST | GraphQL |
 | --- | --- | --- |
 | page size | 60, at most 200 | 60 or more by `first`, the same maximum |
 | relations | `depth`, two levels in all | the selection |
 | names | snake case for parameters, `<name>Id` for a to-one | the schema's |
 | JSON parts, group aggregates | as stored, texts | typed |
-| page size 0 | an empty page | an error |
+| page size 0 | an empty page | not looked at here |
 | system objects closed to the API, permission, filter and ordering errors | the same rules and sentences, 403 / 400 with the envelope | `errors[]` |
 
 ## 8. The other routes
 
 * `/rest/metadata/{objects,fields,views,viewFields,viewFilters,viewFilterGroups,viewGroups,viewSorts,pageLayouts,webhooks,apiKeys}`: pages of `limit`, `starting_after`, `ending_before`
-  (plain ids, not encoded). `objects` and `fields` wrap (`{"data":{"objects":[..]}}`, newest id first), the others answer `{"data":[..],"pageInfo","totalCount"}` by ascending id and one entity
-  without an envelope. `views` takes `objectMetadataId`, the children `viewId`. `pageLayoutTabs` and `pageLayoutWidgets` need their parent (`Page layout ID is required`).
+  (plain ids, not encoded). `objects` and `fields` wrap (`{"data":{"objects":[..]}}`, newest id first), the others answer `{"data":[..],"pageInfo","totalCount"}` and one entity
+  without an envelope. The order of those lists is no function of the rows: `viewFilters` and `viewSorts` came by id, `views`, `viewFields` and `viewGroups` by nothing the rows hold. `views` takes `objectMetadataId`, the children `viewId`. `pageLayoutTabs` and `pageLayoutWidgets` need their parent (`Page layout ID is required`).
   A cursor of a row that is not there gives an empty page, for `objects` and `fields` the rows after that id.
 * Every role reads objects, fields, views and page layouts; `webhooks` and `apiKeys` need the settings permission: 403 for Member, Guest and Impersonate-only. A missing webhook or key is 200 with an
   empty body.

@@ -267,6 +267,8 @@ struct Options {
     bridge: bool,
     https: bool,
     writes: bool,
+    /// `/rest` is served here: no reference is configured.
+    rest: bool,
     limits: ThrottleLimits,
 }
 
@@ -276,6 +278,7 @@ impl Default for Options {
             bridge: false,
             https: false,
             writes: false,
+            rest: false,
             limits: ThrottleLimits {
                 window_ms: 900_000,
                 max_per_account: 10,
@@ -460,7 +463,11 @@ async fn rig_on(
         counting.clone() as Arc<dyn Store>,
         ws,
         &["thing".to_string()],
-        Unserved::Forward,
+        if options.rest {
+            Unserved::Refuse
+        } else {
+            Unserved::Forward
+        },
         TextOrder::Refuse,
     )
     .unwrap();
@@ -524,7 +531,14 @@ async fn rig_on(
         upstream: upstream_url,
         connect_timeout: std::time::Duration::from_millis(5000),
     };
-    let router = app::router_with(&gateway_config, None, Some(Arc::new(native))).unwrap();
+    let extras = app::Extras {
+        no_upstream: options.rest,
+        ..app::Extras::default()
+    };
+    if options.rest {
+        native.set_rest(crm_gateway::rest::RestMetadata::new(&definitions()));
+    }
+    let router = app::router_full(&gateway_config, None, Some(Arc::new(native)), extras).unwrap();
     tokio::spawn(async move {
         axum::serve(
             listener,
@@ -2577,5 +2591,177 @@ fn track_analytics_before_sign_in_is_a_public_operation_that_keeps_nothing_and_i
             "{}",
             a.text
         );
+    });
+}
+
+// ---- /rest (WP-081) ------------------------------------------------------------------------------------------------------
+
+#[test]
+fn rest_asks_for_the_credential_first_and_words_its_refusals_as_the_reference_does() {
+    run(async {
+        let rig = new_rig(Options {
+            rest: true,
+            ..Options::default()
+        })
+        .await;
+        let reads = rig.counting.reads.load(Ordering::SeqCst);
+        for route in ["/rest/things", "/rest/nothing", "/rest/metadata/objects"] {
+            let a = send(&rig, "GET", route, &[], None).await;
+            assert_eq!(
+                (a.status, a.json),
+                (
+                    403,
+                    json!({"statusCode": 403, "messages": ["Missing authentication token"], "error": "FORBIDDEN_EXCEPTION"})
+                )
+            );
+            let bad = [("authorization", "Bearer abc".to_owned())];
+            let a = send(&rig, "GET", route, &bad, None).await;
+            assert_eq!(
+                (a.status, a.json),
+                (
+                    401,
+                    json!({"statusCode": 401, "messages": ["Token invalid."], "error": "UNAUTHENTICATED"})
+                )
+            );
+        }
+        assert_eq!(rig.counting.reads.load(Ordering::SeqCst), reads);
+        let a = send(&rig, "GET", "/rest", &[], None).await;
+        assert_eq!(a.status, 404);
+        assert_eq!(a.json["message"], "Cannot GET /rest");
+        assert_eq!(rig.upstream.count(), 0);
+    });
+}
+
+#[test]
+fn rest_reads_records_in_its_own_envelope_and_refuses_the_rest_by_name() {
+    run(async {
+        let rig = new_rig(Options {
+            rest: true,
+            writes: true,
+            ..Options::default()
+        })
+        .await;
+        let me = sign_in(&rig).await;
+        let bearer = [("authorization", format!("Bearer {}", me.access))];
+        let created = send(
+            &rig,
+            "POST",
+            "/graphql",
+            &bearer,
+            Some(json!({"query": CREATE})),
+        )
+        .await;
+        let id = created.json["data"]["createThing"]["id"].clone();
+        let get = |route: String| {
+            let (rig, bearer) = (&rig, &bearer);
+            async move { send(rig, "GET", &route, bearer, None).await }
+        };
+        let a = get("/rest/things?fields=name,createdBy".into()).await;
+        assert_eq!(a.status, 200, "{}", a.text);
+        assert_eq!(a.headers["x-eck-served"], "native");
+        assert_eq!(a.json["totalCount"], 1);
+        let record = &a.json["data"]["things"][0];
+        assert_eq!(record["id"], id);
+        assert!(record.get("position").is_none());
+        // the JSON parts have no names they do not hold
+        assert_eq!(record["createdBy"]["name"], "Ann Apple");
+        assert!(record["createdBy"]["context"]
+            .as_object()
+            .is_none_or(|c| c.is_empty()));
+        let a = get(format!("/rest/things/{}", id.as_str().unwrap())).await;
+        assert_eq!(a.json["data"]["thing"]["id"], id, "{}", a.text);
+
+        let a = get("/rest/things?limit=0".into()).await;
+        assert_eq!(a.json["data"]["things"], json!([]));
+        assert_eq!(
+            a.json["pageInfo"],
+            json!({"startCursor": null, "endCursor": null, "hasNextPage": true, "hasPreviousPage": false})
+        );
+
+        for (route, status, error, message) in [
+            (
+                "/rest/thing",
+                400,
+                "BadRequestException",
+                "object 'thing' not found. Did you mean 'things'?",
+            ),
+            (
+                "/rest/things/abc",
+                400,
+                "BadRequestException",
+                "'abc' is not a valid UUID",
+            ),
+            (
+                "/rest/things?limit=x",
+                400,
+                "BadRequestException",
+                "limit 'x' is invalid. Should be an integer",
+            ),
+            (
+                "/rest/things?depth=2",
+                400,
+                "BadRequestException",
+                "'depth=2' parameter invalid. Allowed values are 0, 1",
+            ),
+            (
+                "/rest/things?fields=nope",
+                400,
+                "BadRequestException",
+                "'fields' parameter invalid. Unknown or unreadable fields on 'thing': nope",
+            ),
+            (
+                "/rest/things/20202020-0000-4000-8000-0000000000ff",
+                404,
+                "NotFoundException",
+                "Record not found",
+            ),
+            (
+                "/rest/things?starting_after=x",
+                501,
+                "NotImplementedException",
+                "not served natively: the parameter `starting_after` (cursor pages)",
+            ),
+            (
+                "/rest/things?view_id=x",
+                501,
+                "NotImplementedException",
+                "not served natively: the parameter `view_id`",
+            ),
+            (
+                "/rest/open-api/core",
+                501,
+                "NotImplementedException",
+                "not served natively: the route `/rest/open-api`",
+            ),
+        ] {
+            let a = get(route.into()).await;
+            assert_eq!(a.status, status, "{route}: {}", a.text);
+            assert_eq!(a.json["error"], error, "{route}");
+            assert_eq!(a.json["messages"], json!([message]), "{route}");
+            assert_eq!(
+                a.json["code"] == "eck_unsupported",
+                status == 501,
+                "{route}"
+            );
+        }
+        // a write is refused by name and nothing is written
+        let applies = rig.counting.applies.load(Ordering::SeqCst);
+        for method in ["POST", "PATCH", "PUT", "DELETE"] {
+            let a = send(
+                &rig,
+                method,
+                "/rest/things",
+                &bearer,
+                Some(json!({"name": "x"})),
+            )
+            .await;
+            assert_eq!(
+                (a.status, &a.json["code"]),
+                (501, &json!("eck_unsupported")),
+                "{method}"
+            );
+        }
+        assert_eq!(rig.counting.applies.load(Ordering::SeqCst), applies);
+        assert_eq!(rig.upstream.count(), 0);
     });
 }

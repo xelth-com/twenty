@@ -540,10 +540,16 @@ mod tests {
         to_tsvector_simple(text).unwrap()
     }
 
-    // The answers of `select to_tsvector('simple', ...)` on postgres:16.
+    // The answers of `select to_tsvector('simple', ...)` on postgres:16. A larger file of text-search-golden.sh is read when
+    // `ECK_TEXT_SEARCH_GOLDEN` names it.
     #[test]
     fn the_recorded_vectors_of_postgres() {
-        let rows = include_str!("../data/text-search.jsonl");
+        let larger = std::env::var("ECK_TEXT_SEARCH_GOLDEN")
+            .ok()
+            .map(|path| std::fs::read_to_string(path).unwrap());
+        let rows = larger
+            .as_deref()
+            .unwrap_or(include_str!("../data/text-search.jsonl"));
         let mut wrong = Vec::new();
         let mut count = 0;
         for line in rows.lines() {
@@ -562,6 +568,7 @@ mod tests {
             }
         }
         assert!(count > 100, "{count} rows");
+        println!("{count} rows");
         assert!(
             wrong.is_empty(),
             "{} wrong\n{}",
