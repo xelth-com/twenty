@@ -52,6 +52,8 @@ on their own only after `cp $ECK_TARGET/debug/eck-crm $ECK_RUN/capture/writes/ec
 
 - `files.sh`, `files-browser.sh`: not part of the round. What stock Twenty does with files, observed on the clone on 3700, which they write to (`docs/upstream/28-files-observed.md`, section 12).
 - `fresh.sh`: not part of the round. How stock Twenty makes a workspace on an empty database, observed on the disposable stack on 3750, which it empties and fills (`docs/upstream/30-fresh-workspace-observed.md`).
+- `state-rights.sh`: not part of the round. Who may read which root of the workspace state, observed on the disposable stack on 3540, on which it makes roles, keys, a webhook
+  and an invitation and takes them back with `clean` (`docs/upstream/31-state-rights-observed.md`).
 
 Beside the round, `search` (WP-074); these run in a worker's tree (`$WT_TREE/src`, `$WT_TREE/target`):
 
