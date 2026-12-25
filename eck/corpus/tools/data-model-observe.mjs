@@ -436,7 +436,7 @@ const relatedObjects = async ({ morph = false } = {}) => {
   return { p, c, m2o, mm, make, up, del };
 };
 PARTS['relation-refusals'] = async () => {
-  const { p, c } = await relatedObjects(); const person = standard('person');
+  const { p, c } = await relatedObjects(); const company = standard('company'); const person = standard('person');
   const bad = (id, title, type, change) => [id, title, 'CreateOneFieldMetadataItem', { input: fieldInput(type, 'Eck Dm Wrong', p.id, change) }];
   await refusals([
     bad('no-payload', 'a relation without its payload', 'RELATION', {}), bad('target-missing', 'a target that does not exist', 'RELATION', { relationCreationPayload: relation('MANY_TO_ONE', '00000000-0000-4000-8000-000000000001', 'Nowhere') }),
