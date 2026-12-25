@@ -9,7 +9,7 @@ use crm_views::{Effects, Source};
 use serde_json::{Map, Value};
 
 use crate::config::Config;
-use crate::copies::{branch_field, listed};
+use crate::copies::{branch_fields, listed};
 use crate::definitions::MORPH_TAIL;
 use crate::navigation;
 use crate::norm::{EntityKey, RootKey, State};
@@ -175,11 +175,6 @@ impl State {
                     named(key)
                 )));
             }
-            if key.type_name == MORPH_TAIL {
-                let field = branch_field(&key.id, doc);
-                let field = field.ok_or_else(|| wrong(format!("{} has no name", named(key))))?;
-                next.entities.insert(field_of(key), field);
-            }
             let is_new = next.entities.insert(key.clone(), doc.clone()).is_none();
             if key.type_name == FIELD_GROUP && is_new {
                 let view = doc.get("viewId").and_then(Value::as_str);
@@ -187,6 +182,15 @@ impl State {
                 let groups = next.views.field_group_order.entry(view.into()).or_default();
                 groups.push(key.id.clone());
             }
+        }
+        let is_definition =
+            |key: &EntityKey| key.type_name == "Field" || key.type_name == MORPH_TAIL;
+        if edit.put_entities.iter().any(|(key, _)| is_definition(key)) {
+            let fields = branch_fields(&next).into_iter();
+            next.entities.extend(fields.map(|(id, field)| {
+                let type_name = "Field".into();
+                (EntityKey { type_name, id }, field)
+            }));
         }
         for key in &edit.remove_roots {
             if next.roots.remove(key).is_none() {
@@ -229,7 +233,7 @@ impl State {
         }
     }
 
-    /// The `Field` of a branch follows its [`MORPH_TAIL`]: nobody puts or removes it.
+    /// The `Field` of a branch follows its head: nobody puts or removes it.
     fn is_no_branch(&self, edit: &StateEdit, key: &EntityKey) -> Result<(), StateError> {
         let tail = EntityKey {
             type_name: MORPH_TAIL.into(),
@@ -239,7 +243,7 @@ impl State {
             && (self.entities.contains_key(&tail)
                 || edit.put_entities.iter().any(|(put, _)| *put == tail));
         if is_branch {
-            return Err(wrong(format!("{} is kept as its branch is", named(key))));
+            return Err(wrong(format!("{} is kept as its head is", named(key))));
         }
         Ok(())
     }

@@ -294,6 +294,7 @@ fn a_branch_is_referred_to_by_the_field_the_edit_keeps() {
             .map(|id| json!({ "sourceFieldMetadata": { "$ref": "Field", "id": id } }));
         let entries: Vec<Value> = entries.collect();
         let (key, mut doc) = object("a", "Alpha").remove(2);
+        doc.insert("name".into(), json!("target"));
         doc.insert("morphRelations".into(), json!(entries));
         (key, doc)
     };
@@ -306,15 +307,18 @@ fn a_branch_is_referred_to_by_the_field_the_edit_keeps() {
         ..StateEdit::default()
     };
     let after = before.edited(&config, &made, &mut Counted(0)).unwrap();
-    let field = json!({ "id": "t", "name": "targetA" });
+    // by the name of its head
+    let field = json!({ "id": "t", "name": "target" });
     assert_eq!(after.entity("Field", "t"), field.as_object());
 
+    let mut renamed_head = head(&["t"]);
+    renamed_head.1["name"] = json!("omega");
     let renamed = StateEdit {
-        put_entities: vec![tail("targetB")],
+        put_entities: vec![renamed_head, tail("omegaA")],
         ..StateEdit::default()
     };
     let after = after.edited(&config, &renamed, &mut Counted(0)).unwrap();
-    assert_eq!(after.entity("Field", "t").unwrap()["name"], "targetB");
+    assert_eq!(after.entity("Field", "t").unwrap()["name"], "omega");
 
     let by_hand = StateEdit {
         remove_entities: vec![key("Field", "t")],
@@ -322,7 +326,7 @@ fn a_branch_is_referred_to_by_the_field_the_edit_keeps() {
     };
     let error = after.edited(&config, &by_hand, &mut Counted(0)).err();
     let error = error.expect("the branch stays").to_string();
-    assert!(error.contains("kept as its branch is"), "{error}");
+    assert!(error.contains("kept as its head is"), "{error}");
     let forgotten = StateEdit {
         remove_entities: vec![key(MORPH_TAIL, "t")],
         ..StateEdit::default()

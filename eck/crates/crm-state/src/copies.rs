@@ -9,7 +9,7 @@
 //! * `MinimalObjectMetadata.color`, null where the object has a text; the `universalIdentifier` of a command menu item in the content,
 //!   null in the item itself.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use base64::engine::general_purpose::STANDARD;
@@ -302,12 +302,13 @@ impl<'s> Check<'s> {
                 }
             }
         }
-        for (id, tail) in state.of_type(MORPH_TAIL) {
+        let fields = branch_fields(state);
+        for (id, _) in state.of_type(MORPH_TAIL) {
             if !named.contains(id) {
                 self.flaw(MORPH_TAIL, id, "Field.morphRelations", "no head names it");
             }
-            if state.entity("Field", id) != branch_field(id, tail).as_ref() {
-                let why = "it is not the id and the name of its branch";
+            if state.entity("Field", id) != fields.get(id) {
+                let why = "it is not the id of the branch and the name of its head";
                 self.flaw("Field", id, format!("{MORPH_TAIL} {id}"), why);
             }
             self.tails.insert(id);
@@ -409,7 +410,7 @@ impl<'s> Check<'s> {
         let list = |key: &str| self.state.entity(type_name, id)?.get(key).cloned();
         let said = match field {
             "getPageLayoutTabs" => list("tabs"),
-            "getPageLayoutWidgets" => list("widgets"),
+            "getPageLayoutWidgets" => list("widgets").map(|widgets| self.as_created(widgets)),
             "getViewFieldGroups" => {
                 let groups = self.state.views.field_group_order.get(id);
                 let groups = groups.into_iter().flatten();
@@ -422,6 +423,20 @@ impl<'s> Check<'s> {
             _ => (arg == "id").then(|| refer(type_name, id)),
         };
         said.filter(|said| said.get("$variants").is_none())
+    }
+
+    /// The root has the widgets of a tab in the order they were made in, the tab in one of its own.
+    fn as_created(&self, widgets: Value) -> Value {
+        let Value::Array(mut widgets) = widgets else {
+            return widgets;
+        };
+        widgets.sort_by_cached_key(|widget| {
+            let id = widget.get("id").and_then(Value::as_str).unwrap_or_default();
+            let made = self.state.entity("PageLayoutWidget", id);
+            let made = made.and_then(|made| made.get("createdAt")?.as_str());
+            (made.map(str::to_owned), id.to_owned())
+        });
+        Value::Array(widgets)
     }
 
     fn minimal_objects(&mut self) {
@@ -612,11 +627,26 @@ fn values_of<'a>(key: &str, value: Option<&'a Value>, out: &mut Vec<&'a str>) {
     }
 }
 
-/// The `Field` a branch is referred to by. Nobody lists it: [`State::edited`] keeps it as its branch is.
-pub(crate) fn branch_field(id: &str, tail: &Map<String, Value>) -> Option<Map<String, Value>> {
-    let name = tail.get("name")?.clone();
-    Some(Map::from_iter([
-        ("id".to_owned(), Value::from(id)),
-        ("name".to_owned(), name),
-    ]))
+/// The `Field` each branch is referred to by, by its id: it bears the name of its head (`target`, where the branch itself is
+/// `targetPerson`). Nobody lists it: [`State::edited`] keeps it.
+pub(crate) fn branch_fields(state: &State) -> BTreeMap<String, Map<String, Value>> {
+    let mut fields = BTreeMap::new();
+    for (_, head) in state.of_type("Field") {
+        let Some(name) = head.get("name") else {
+            continue;
+        };
+        let entries = head.get("morphRelations").and_then(Value::as_array);
+        for entry in entries.into_iter().flatten() {
+            let id = entry.pointer("/sourceFieldMetadata/id");
+            let Some(id) = id.and_then(Value::as_str) else {
+                continue;
+            };
+            if state.entity(MORPH_TAIL, id).is_some() {
+                let field = [("id", Value::from(id)), ("name", name.clone())];
+                let field = field.map(|(key, value)| (key.to_owned(), value));
+                fields.insert(id.to_owned(), Map::from_iter(field));
+            }
+        }
+    }
+    fields
 }

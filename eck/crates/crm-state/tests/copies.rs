@@ -68,6 +68,27 @@ fn is_full(list: Option<&Value>) -> bool {
         .is_some_and(|list| !list.is_empty())
 }
 
+/// The first full list `list` of a `parent`: as the value, or in one of its variants (`getApiKeyRoles` says null for what a role lists).
+fn full_list<'s>(state: &'s mut State, parent: &str, list: &str) -> &'s mut Value {
+    let of_parent = state
+        .entities
+        .iter_mut()
+        .filter(|(key, _)| key.type_name == parent);
+    for value in of_parent.filter_map(|(_, doc)| doc.get_mut(list)) {
+        if is_full(Some(value)) {
+            return value;
+        }
+        if value.get("$variants").is_some() {
+            let variants = value["$variants"].as_array_mut().unwrap();
+            let full = variants.iter_mut().find(|v| is_full(v.get("value")));
+            if let Some(full) = full {
+                return &mut full["value"];
+            }
+        }
+    }
+    panic!("a {parent} with {list}")
+}
+
 fn shorten(list: &mut Value) {
     list.as_array_mut().unwrap().pop().unwrap();
 }
@@ -118,7 +139,7 @@ fn what_is_taken_out_of_a_list_is_found() {
         ("Role", "permissionFlags"),
     ] {
         let flaws = broken(&state, |state| {
-            shorten(&mut one(state, parent, |doc| is_full(doc.get(list)))[list]);
+            shorten(full_list(state, parent, list));
         });
         says(&flaws, &format!("{parent}.{list}"), "not listed");
     }
@@ -186,9 +207,13 @@ fn a_copy_that_says_something_else_is_found() {
     says(&flaws, ".labelPlural", "the copy says something else");
     says(&flaws, "`label`", "the line says something else");
     let flaws = broken(&state, |state| {
-        one(state, MORPH_TAIL, |_| true)["name"] = json!("targetOmega");
+        one(state, "Field", |doc| is_full(doc.get("morphRelations")))["name"] = json!("omega");
     });
-    says(&flaws, MORPH_TAIL, "not the id and the name of its branch");
+    says(
+        &flaws,
+        MORPH_TAIL,
+        "not the id of the branch and the name of its head",
+    );
     let flaws = broken(&state, |state| {
         one(state, "Field", is_listed)["objectMetadataId"] = json!("another");
     });
