@@ -61,17 +61,21 @@ permission flags, agents, applications, functions and marketplace entries are En
 - A default (INDEX) view keeps `All {objectLabelPlural}` as its name and gets the new one as an override. **An override is shown as written in every locale**, also when the
   view is renamed back to the very text it had: "Alle Dashboards" is "All Dashboards" for good, and the entry in `overrides` stays.
 - Event frames: a member's stream gets `before.name` and `after.name` translated in the member's language **with the placeholders left in** ("Tous
-  {objectLabelPlural}"), `diff` as typed. The streams of an API key got no frame. From source, not run: the language is taken once, when the stream is opened.
+  {objectLabelPlural}"), `diff` as typed. From source, not run: the language is taken once, when the stream is opened.
+- `stream.json`: a member's stream opens the same under every header (none, `en`, `de-DE`, an unknown one): an empty first frame, then it stays open. An API key
+  is refused at the opening ("This endpoint is not available to this caller", status 500), the same under every header.
 - Nothing else of a write depends on the language, and a write does the same under every locale.
 
 ## 4. Refusals
 
-`refusals.json`, `writes.json` `refused`: 22 refused reads and sign-ins and 18 refused writes, from validation, permissions, missing rows and values.
+`refusals.json`, `writes.json` `refused`: 39 cases (reads and sign-ins, five callers, four headers) and 18 refused writes, from validation, permissions, missing rows and values.
 
 - Only `extensions.userFriendlyMessage` is translated, at every depth (a validation refusal holds one per entry). `message` is always English.
 - Most are the general "An error occurred."; a message with a value keeps the value as it is (`Ungültiger Wert: "'nope'"`).
 - An error of the GraphQL layer itself (syntax, unknown field, wrong type) has no such text and is the same in every locale. A missing variable has one.
 - A guard's refusal (`Authentication required`, `Invalid token type`) holds the message's descriptor, an object with `id` and `message`, always English. `Missing
-  authentication token` on `/metadata`, a wrong password and an unknown user are translated by the header.
+  authentication token` on `/metadata`, a wrong password, an unknown user and a bad login token are translated by the header.
+- **A sign-in refused while a session is sent along is told in that member's language**: a wrong password and a bad login token as an English member with
+  `x-locale: de-DE` are in English, with an API key or nothing they are in German.
 - The texts are the server's message catalogs (`packages/twenty-server/src/engine/core-modules/i18n/locales`, AGPL). `locales/messages.json` holds the
   view names and the 175 messages the engine can say, taken by `derive-locale-messages.mjs`.

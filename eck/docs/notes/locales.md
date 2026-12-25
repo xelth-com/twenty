@@ -17,22 +17,32 @@ English text it stands for. The reader walks the English state and puts the text
 
 `STATE_FORMAT` stays 4. The locale rows have a number of their own (`LOCALE_FORMAT`, 1), the mark lists the locales held, and `named` is written only when there is one.
 A store of format 4 imported before this opens as it did, answers in English and refuses any other language until the state is imported again. An import replaces the
-locales in the transaction that replaces the state. No event says so: the client's language is not part of the live state.
+locales in the transaction that replaces the state, and with the state every view edit made here: it is not a way to add languages to a store in use. No event says so: the client's language is not part of the live state.
 
 The refusals' texts are not in the store: `contract/<release>/locales/messages.json` is compiled into the gateway, taken from the server's own catalogs by
 `corpus/tools/derive-locale-messages.mjs`. Nothing is translated by us.
 
+## A migrated store
+
+`crm-migrate` writes the upgraded seed's locale rows with the state, in one transaction: the texts belong to the new release's state. The check of the result reads them back and
+compares names, texts and `named` with what was meant. A live store that holds a locale the upgraded seed lacks is refused before the gate (`locale-lost`); one
+that holds none gets what the upgraded seed has, which the report lists (`locales`).
+
+A store of format 2 does not say which views were named here. `named` is therefore every view whose name or override in the result differs from the upgraded seed's, and what the
+live store's own list has. A view named here with exactly the text the import had cannot be told from an untouched one; it is shown as the untouched one is.
+
 ## Who speaks what
 
 `crm-gateway/src/locale.rs`: a session in the member's own locale (the `locale` of its `workspaceMember` record in our store), a key and nobody by the header, read as the
-reference reads it. An event stream keeps the language it was opened in. Without native identity a credential that is not a key's leaves the language open: English is
+reference reads it. That holds for a refused sign-in too: sent with a live session it is told in the member's language, otherwise in the header's.
+The header is compared by its bytes, letters A to Z without regard to case. An event stream keeps the language it was opened in. Without native identity a credential that is not a key's leaves the language open: English is
 answered as before, another language refused.
 
 ## Numbers (2026-12-25, the read clone 3590, Twenty v2.74.0)
 
 | what | run | result |
 |---|---|---|
-| import of the state in 35 locales over a copy of the pinned import | `corpus/round/locales-twin.sh import` | 2,396 requests in 582 s, 280 of them for the 34 other locales (8 each); 2,214 to 2,478 texts a locale, 0 not seen |
+| import of the state in 35 locales over a copy of the pinned import | `corpus/round/locales-twin.sh import` | 2,396 requests in 582 s, 272 of them for the 34 other locales (8 each); 2,214 to 2,478 texts a locale, 0 not seen |
 | the import asked again and compared | `... verify` | 4,093 entities, 1,126 roots, 866 view rows and 34 locales: 0 differences |
 | every state read in every locale | `... replay` | 35 locales x 90 reads (every distinct recorded read, and the full selection of every root): 73 equal, 17 refused, **0 different** in each; the 17 are the same in English (a part of the full selection that is never imported) |
 | the recorded reads as they were, English | `... replay corpus` | 92 of 92 equal |
@@ -44,7 +54,8 @@ Stored: 139 to 168 KB of text a locale, 5.1 MB for the 34. They are read when a 
 The refusals twin asks 39 things in each locale. In English 21 are equal, 12 refused by name (cursors, a depth, forms the engine never served) and 6 differ; the six are
 no matter of the language and are left out of the other locales, where the 21 stay equal and nothing differs. The two
 refused sign-ins are compared in 9 and 10 locales only: then the engine's own limit of attempts (`eck_throttled`, no text of the reference, English) ends them. For a session the header changes nothing in
-`getViews`, `objects` and `currentUser` on either side. The six, found here and not mended here:
+`getViews`, `objects` and `currentUser` on either side. The six, found here and not mended here
+(the first belongs to the hardening package):
 
 - **`getRoles` and `webhooks` for a member without the settings permission: the reference denies them, the engine answers them.**
 - A token that is not one of ours is told "Token invalid.", where the reference says "Invalid token type" (2 cases).
@@ -52,12 +63,15 @@ refused sign-ins are compared in 9 and 10 locales only: then the engine's own li
 
 ## Refused by name
 
-- Any state read, `currentUser` and event stream in a locale the store does not hold.
+- Any state read and `currentUser` in a locale the store does not hold, and an event stream at its opening. (Before, the stream opened and was closed at the first
+  frame of a view write. That second line stays, for an import that drops the locale while a stream is open.)
 - A text whose English form is no longer the imported one, other than a view's name; a text the import did not see in the locale.
 - A frame of a view write to a stream in another language, when the view's name is an override or an imported name the catalog does not explain: the stream is closed, as for any frame
   the engine cannot word.
 - A refusal of the engine that carries a text for the user which the table does not hold.
-- Another language than English for a credential whose member the engine does not know (native identity off).
+- A view whose override holds a placeholder (`{objectLabelSingular}`, `{objectLabelPlural}`): not observed.
+- On `/metadata`, another language than English for a credential whose member the engine does not know (native identity off). **On `/graphql` such a caller is answered**: records have
+  no language, and only the text of a refusal would. It is sent in English, with a line in the log.
 
 ## Left open
 
@@ -65,8 +79,8 @@ refused sign-ins are compared in 9 and 10 locales only: then the engine's own li
   are written down in `docs/upstream/27-locales-observed.md`.
 - `search` shows the translated label of an object too; the engine's search is another package's.
 - `Field.options` are not translated by the reference: a definition built from the stored state may take them as they are.
-- A member's change of language is a write of the member's record; the record is what the engine reads, so the next request follows. Not run in a twin: a session in another language than English is
-  shown by a test (`tests/identity.rs`), against recorded texts, because the demo members of 3590 are all English.
+- A member's change of language is a write of the member's record; the record is what the engine reads, so the next request follows. The demo members of 3590 are all
+  English, so a session in another language was compared with the reference's key under that header (the verification run), and by `tests/identity.rs` with recorded texts.
 - The language of a stream is fixed when it opens. Taken from the reference's source, not from a run.
 - An English frame of an imported standard view carries the name as shown ("All Companies"), where the reference sends the pattern (`All {objectLabelPlural}`); as before this package.
 - A new release needs `derive-locale-messages.mjs` run again, and an import with its locales.
