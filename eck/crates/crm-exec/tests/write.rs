@@ -4,7 +4,7 @@
 //! What the reference answers is taken from `eck/docs/upstream/08` and `eck/docs/notes/native-writes.md` (each a request
 //! that was sent to it, and the twin-write run that compares the two).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -140,10 +140,18 @@ fn definitions() -> Value {
     fields.push(field(PERSON, "bio", "RICH_TEXT", true, json!({})));
     fields.push(field(PERSON, "whatsapp", "PHONES", true, json!({})));
     let company_people_field = "20000000-0000-4000-8000-0000000fffff";
-    fields.push(field(PERSON, "company", "RELATION", true, json!({
-        "settings": {"onDelete": "SET_NULL", "relationType": "MANY_TO_ONE", "joinColumnName": "companyId"},
-        "relation": {"type": "MANY_TO_ONE", "targetObjectMetadata": {"id": COMPANY}, "targetFieldMetadata": {"id": company_people_field}},
-    })));
+    let mut company = field(
+        PERSON,
+        "company",
+        "RELATION",
+        true,
+        json!({
+            "settings": {"onDelete": "SET_NULL", "relationType": "MANY_TO_ONE", "joinColumnName": "companyId"},
+            "relation": {"type": "MANY_TO_ONE", "targetObjectMetadata": {"id": COMPANY}, "targetFieldMetadata": {"id": company_people_field}},
+        }),
+    );
+    company["id"] = json!("20000000-0000-4000-8000-0000000eeeee");
+    fields.push(company);
     fields.extend(system_fields(COMPANY));
     fields.push(field(COMPANY, "name", "TEXT", true, json!({})));
     // NOT NULL with a default of `''`, like company.tagline of the reference (WP-052)
@@ -1012,15 +1020,17 @@ fn relation_inputs_connect_by_id_disconnect_and_the_rest_is_refused() {
             .await
             .unwrap();
         assert_eq!(gone["data"]["updatePerson"]["companyId"], Value::Null);
+        // the other person of the company is in the answer of a write to it
         let many = rig
             .run(
-                "mutation($id: UUID!) { updateCompany(id: $id, data: {}) { people { id } } }",
+                "mutation($id: UUID!) { updateCompany(id: $id, data: {}) { people { totalCount edges { node { id } } } } }",
                 json!({"id": id(100)}),
             )
-            .await;
-        assert!(
-            many.is_err(),
-            "a to-many relation in the answer is refused by the read side's rules"
+            .await
+            .unwrap();
+        assert_eq!(
+            many["data"]["updateCompany"]["people"],
+            json!({"totalCount": 1, "edges": [{"node": {"id": id(2)}}]})
         );
     });
 }
@@ -1191,6 +1201,91 @@ fn a_clients_empty_text_is_stored_null_and_a_defaults_empty_text_is_stored_empty
             .clone();
         assert_eq!(data["city"], json!("Berlin"));
         assert_eq!(data["jobTitle"], Value::Null);
+    });
+}
+
+#[test]
+fn a_write_whose_answer_reaches_a_placeholder_is_refused_and_writes_nothing() {
+    run(async {
+        let mut rig = rig().await;
+        for (n, name) in [(1, "Acme"), (2, crm_core::select::WITHHELD_MARKER)] {
+            let q = "mutation($data: CompanyCreateInput!) { createCompany(data: $data) { id } }";
+            rig.run(q, json!({"data": {"id": id(n), "name": name}}))
+                .await
+                .unwrap();
+        }
+        for (n, company) in [(11, 1), (12, 2)] {
+            let q = "mutation($data: PersonCreateInput!) { createPerson(data: $data) { id } }";
+            let data = json!({"data": {"id": id(n), "jobTitle": "a", "companyId": id(company)}});
+            rig.run(q, data).await.unwrap();
+        }
+        rig.options.withheld = HashMap::from([
+            (
+                COMPANY.parse().unwrap(),
+                HashSet::from(["name".to_string()]),
+            ),
+            (
+                PERSON.parse().unwrap(),
+                HashSet::from(["jobTitle".to_string()]),
+            ),
+        ]);
+        let update = |selection: &str| {
+            format!("mutation($id: UUID!, $data: PersonUpdateInput!) {{ updatePerson(id: $id, data: $data) {{ {selection} }} }}")
+        };
+        let with_company = update("jobTitle company { name people { totalCount } }");
+        // person 11 reaches company 1, whose name is true
+        let served = rig
+            .run(
+                &with_company,
+                json!({"id": id(11), "data": {"jobTitle": "b"}}),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            served["data"]["updatePerson"],
+            json!({"jobTitle": "b", "company": {"name": "Acme", "people": {"totalCount": 1}}})
+        );
+        let (events, rows) = (rig.events().await.len(), rig.rows(PERSON).await);
+        let create = "mutation($data: PersonCreateInput!) { createPerson(data: $data) { company { name } } }";
+        for (query, variables, key) in [
+            (
+                with_company.as_str(),
+                json!({"id": id(12), "data": {"jobTitle": "b"}}),
+                "`name` of `company`",
+            ),
+            // reached only by what the write itself sets
+            (
+                &with_company,
+                json!({"id": id(11), "data": {"companyId": id(2)}}),
+                "`name` of `company`",
+            ),
+            (
+                create,
+                json!({"data": {"id": id(13), "companyId": id(2)}}),
+                "`name` of `company`",
+            ),
+            // the written object again, below the record: the store has its old state
+            (
+                &update("company { people { edges { node { jobTitle } } } }"),
+                json!({"id": id(11), "data": {"jobTitle": "c"}}),
+                "`jobTitle` of `person`",
+            ),
+        ] {
+            let why = rig.run(query, variables.clone()).await.unwrap_err();
+            assert!(
+                why.contains(key) && why.contains("placeholder"),
+                "{variables}: {why}"
+            );
+        }
+        assert_eq!(rig.events().await.len(), events);
+        assert_eq!(rig.rows(PERSON).await, rows);
+        // the same record, its placeholder not selected
+        rig.run(
+            &update("id company { id }"),
+            json!({"id": id(12), "data": {"jobTitle": "b"}}),
+        )
+        .await
+        .unwrap();
     });
 }
 

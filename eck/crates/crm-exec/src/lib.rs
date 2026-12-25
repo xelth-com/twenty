@@ -38,9 +38,10 @@ use crm_core::document::{datetime_to_shown, Data};
 use crm_core::filter;
 use crm_core::metadata::{ObjectMetadata, ResolverMethod, WorkspaceMetadata};
 use crm_core::order::{self, OrderOptions, Term, TextOrder};
-use crm_core::relation::Children;
+use crm_core::page::{self, Window};
+use crm_core::relation::{children_in_order, Children, NESTED_LIMIT};
 use crm_core::select::{
-    plan_connection, plan_node, relation_ids, shape_connection, shape_node, ConnectionPlan,
+    self, plan_connection, plan_node, relation_ids, shape_connection, shape_node, ConnectionPlan,
     NodeItem, NodePlan, PageData, PageRow, Place, Related, ToManyPlan,
 };
 use crm_core::{Binds, Rejection, Unsupported};
@@ -100,7 +101,8 @@ struct Batch {
 
 impl Batch {
     /// `SELECT <columns> FROM <table of object> WHERE data.<key> IN <ids>
-    /// <tail> LIMIT <limit>`.
+    /// <condition> <tail> LIMIT <limit>`.
+    #[allow(clippy::too_many_arguments)]
     fn add(
         &mut self,
         object: Uuid,
@@ -108,6 +110,7 @@ impl Batch {
         ids: Vec<String>,
         limit: u64,
         columns: &str,
+        condition: &str,
         tail: &str,
     ) {
         let n = self.count;
@@ -119,7 +122,7 @@ impl Batch {
         self.bindings
             .insert(format!("crm_n{n}"), Value::from(limit));
         self.text.push_str(&format!(
-            "SELECT {columns} FROM type::table($crm_t{n}) WHERE data.{key} IN $crm_ids{n}{tail} LIMIT $crm_n{n};\n"
+            "SELECT {columns} FROM type::table($crm_t{n}) WHERE data.{key} IN $crm_ids{n}{condition}{tail} LIMIT $crm_n{n};\n"
         ));
     }
 }
@@ -133,8 +136,9 @@ pub struct Options {
     pub text_order: TextOrder,
     /// Per object, the stored keys whose values the store does not hold
     /// truly (the importing key was shown the reference's placeholder for
-    /// some records: the import mark's `withheld`). A request that selects,
-    /// filters, orders or aggregates by one of them is refused by name.
+    /// some records: the import mark's `withheld`). A request that filters,
+    /// orders or aggregates by one of them is refused by name; one that selects
+    /// it is refused when a record of the answer holds the placeholder there.
     pub withheld: HashMap<Uuid, HashSet<String>>,
     /// The objects whose records depend on who asks (the import mark's
     /// `viewer_scoped`, WP-052): the store holds the rows one viewer saw, and
@@ -267,6 +271,12 @@ impl Prepared<'_> {
             Prepared::Group(p) => p.access.as_ref(),
         }
     }
+    fn cursor_rejection(&self) -> Option<&Rejection> {
+        match self {
+            Prepared::Many(p) => p.cursor_rejection.as_ref(),
+            _ => None,
+        }
+    }
     /// True when the reference answers the request with an error of its own before permission is looked at (validation).
     fn rejected(&self) -> bool {
         match self {
@@ -287,9 +297,21 @@ struct FindManyPlan<'w> {
     rejection: Option<Rejection>,
     terms: Vec<Term>,
     text_terms: Option<usize>,
-    page_size: u64,
-    offset: u64,
+    window: Window,
+    after: Option<After>,
+    /// The reference's error for the cursor: it comes when the statement is built, after the caller's right to the fields was
+    /// asked, where the other rejections come before.
+    cursor_rejection: Option<Rejection>,
     access: Option<Access>,
+}
+
+/// Where a cursor cuts the scan.
+struct After {
+    /// The condition on the terms the database orders (all of them, or those after the text terms).
+    condition: String,
+    tables: Vec<(String, Uuid)>,
+    /// The cursor's text values, for the terms sorted here.
+    text: Vec<Option<String>>,
 }
 
 struct FindOnePlan<'w> {
@@ -385,6 +407,15 @@ impl Executor<'_> {
                 "several root fields in one request, one of them refused or matching nothing: what the reference answers was never recorded",
             );
         }
+        if prepared
+            .iter()
+            .zip(&gated)
+            .any(|((_, p), gate)| p.cursor_rejection().is_some() && !matches!(gate, Gated::Open))
+        {
+            return unsupported(
+                "a cursor the reference rejects in a read the caller has no right to: which it answers first was never recorded",
+            );
+        }
         let mut data = Map::new();
         let mut errors = Vec::new();
         for ((record_operation, prepared), gate) in prepared.into_iter().zip(gated) {
@@ -468,7 +499,7 @@ impl Executor<'_> {
     async fn run_root(&self, prepared: Prepared<'_>) -> Result<Root, ExecError> {
         match prepared {
             Prepared::Many(plan) => {
-                if let Some(rejection) = plan.rejection.clone() {
+                if let Some(rejection) = plan.rejection.clone().or(plan.cursor_rejection.clone()) {
                     return Ok(Root::Rejected(rejection));
                 }
                 self.run_find_many(*plan).await
@@ -496,12 +527,13 @@ impl Executor<'_> {
                         "a filter that matches nothing in a read that also asks for aggregates: never recorded",
                     );
                 }
+                let (has_next_page, has_previous_page) = plan.window.flags(false);
                 let page = PageData {
                     rows: Vec::new(),
                     total_count: plan.plan.wants_total_count().then_some(0),
                     aggregates: HashMap::new(),
-                    has_next_page: false,
-                    has_previous_page: false,
+                    has_next_page,
+                    has_previous_page,
                 };
                 shaped(shape_connection(
                     self.workspace,
@@ -529,35 +561,10 @@ impl Executor<'_> {
                 return unsupported(format!("the argument `{name}` of `{}`", object.name_plural));
             }
         }
-        for name in ["last", "before", "after"] {
-            if arguments.get(name).is_some() {
-                return unsupported(format!(
-                    "the argument `{name}` of `{}` (cursor pagination is not served)",
-                    object.name_plural
-                ));
-            }
-        }
-        let page_size = match arguments.get("first") {
-            None => QUERY_MAX_RECORDS,
-            Some(first) => match first.as_u64() {
-                Some(n) if n >= 1 => n.min(QUERY_MAX_RECORDS),
-                _ => {
-                    return unsupported(format!(
-                        "`first: {first}` (only a whole number of 1 or more is served)"
-                    ))
-                }
-            },
-        };
-        let offset = match arguments.get("offset") {
-            None => 0,
-            Some(offset) => match offset.as_u64() {
-                Some(n) => n,
-                None => {
-                    return unsupported(format!(
-                        "`offset: {offset}` (only a whole number of 0 or more is served)"
-                    ))
-                }
-            },
+        let (window, window_rejection) = match page::window(&arguments.0) {
+            Ok(window) => (window, None),
+            Err(Unsupported(_, Some(rejection))) => (page::window(&Map::new())?, Some(rejection)),
+            Err(other) => return Err(other.into()),
         };
 
         let plan = plan_connection(self.workspace, object, &field.selection_set)?;
@@ -577,6 +584,8 @@ impl Executor<'_> {
         }
         let mut binds = Binds::new();
         let (filtered, rejection) = compile_filter(object, arguments.get("filter"), &mut binds)?;
+        // the arguments are looked at before the filter is
+        let rejection = window_rejection.or(rejection);
         let terms = order::compile_in(
             self.workspace,
             object,
@@ -612,6 +621,35 @@ impl Executor<'_> {
         } else {
             None
         };
+        let mut after = None;
+        let mut cursor_rejection = None;
+        if let Some(cursor) = &window.cursor {
+            match page::cursor_values(cursor, &terms) {
+                Ok(None) => {}
+                Ok(Some(values)) => {
+                    let scan = page::scan_terms(&terms, window.backward);
+                    let texts = text_terms.unwrap_or(0);
+                    let mut tables = Vec::new();
+                    let condition = page::keyset_sql(
+                        &scan[texts..],
+                        texts,
+                        &values[texts..],
+                        &mut binds,
+                        &mut tables,
+                    );
+                    after = Some(After {
+                        condition,
+                        tables,
+                        text: values[..texts]
+                            .iter()
+                            .map(|value| value.as_str().map(str::to_owned))
+                            .collect(),
+                    });
+                }
+                Err(Unsupported(_, Some(rejection))) => cursor_rejection = Some(rejection),
+                Err(other) => return Err(other.into()),
+            }
+        }
         let access = match self.gate {
             None => None,
             Some(_) => Some(self.read_access(
@@ -630,8 +668,9 @@ impl Executor<'_> {
             rejection,
             terms,
             text_terms,
-            page_size,
-            offset,
+            window,
+            after,
+            cursor_rejection,
             access,
         })))
     }
@@ -645,12 +684,14 @@ impl Executor<'_> {
             rejection: _,
             terms,
             text_terms,
-            page_size,
-            offset,
+            window,
+            after,
+            cursor_rejection: _,
             access: _,
         } = prepared;
-        let text_keys = text_terms.map(|n| order::text_keys_sql(&terms, n));
-        let ordering = order::to_sql(&terms);
+        let scan = page::scan_terms(&terms, window.backward);
+        let text_keys = text_terms.map(|n| order::text_keys_sql(&scan, n));
+        let ordering = order::to_sql(&scan);
         let (source, source_bindings) = object_source(object.id);
         let mut bindings: Bindings = binds.into_map();
         bindings.extend(source_bindings);
@@ -658,7 +699,8 @@ impl Executor<'_> {
             Some(keys) => &keys.bindings,
             None => &ordering.bindings,
         };
-        for (name, object_id) in ordering_bindings {
+        let cursor_tables = after.iter().flat_map(|after| &after.tables);
+        for (name, object_id) in ordering_bindings.iter().chain(cursor_tables) {
             bindings.insert(name.clone(), Value::from(table_of(*object_id)));
         }
 
@@ -691,16 +733,22 @@ impl Executor<'_> {
                 "crm_scan".into(),
                 Value::from(self.options.text_scan_max + 1),
             );
+            let past = after.as_ref().map_or(String::new(), |after| {
+                format!(", {} AS crm_after", after.condition)
+            });
             statements.push_str(&format!(
-                "SELECT data.id AS crm_id{} FROM {source} WHERE {} ORDER BY {} LIMIT $crm_scan;\n",
+                "SELECT data.id AS crm_id{}{past} FROM {source} WHERE {} ORDER BY {} LIMIT $crm_scan;\n",
                 keys.columns, filtered.condition, keys.order_by
             ));
             slots.push(Slot::TextKeys);
         } else if plan.wants_rows() {
-            bindings.insert("crm_limit".into(), Value::from(page_size + 1));
-            bindings.insert("crm_offset".into(), Value::from(offset));
+            bindings.insert("crm_limit".into(), Value::from(window.size + 1));
+            bindings.insert("crm_offset".into(), Value::from(window.offset));
+            let past = after
+                .as_ref()
+                .map_or(String::new(), |after| format!(" AND {}", after.condition));
             statements.push_str(&format!(
-                "SELECT data{} FROM {source} WHERE {} ORDER BY {} LIMIT $crm_limit START $crm_offset;\n",
+                "SELECT data{} FROM {source} WHERE {}{past} ORDER BY {} LIMIT $crm_limit START $crm_offset;\n",
                 ordering.extra_columns, filtered.condition, ordering.order_by
             ));
             slots.push(Slot::Rows);
@@ -756,34 +804,42 @@ impl Executor<'_> {
         };
 
         let mut stored_rows: Vec<Data> = Vec::new();
-        let mut has_next_page = false;
+        // the values of the terms through a relation, per row: the record does not hold them, its cursor does
+        let mut through: Vec<Vec<Value>> = Vec::new();
+        let mut more = false;
         let mut total: Option<u64> = None;
         let mut non_empty: Vec<u64> = vec![0; counted.len()];
         let mut aggregate_values: HashMap<String, Value> = HashMap::new();
         for (index, slot) in slots.iter().enumerate() {
             match slot {
                 Slot::Rows => {
-                    for row in rows_of(&results, index)? {
+                    let rows = rows_of(&results, index)?;
+                    more = rows.len() as u64 > window.size;
+                    for row in rows.iter().take(window.size as usize) {
                         stored_rows.push(data_of(row)?);
-                    }
-                    if stored_rows.len() as u64 > page_size {
-                        has_next_page = true;
-                        stored_rows.truncate(page_size as usize);
+                        through.push(related_values(&terms, 0, row));
                     }
                 }
                 Slot::TextKeys => {
                     let text_terms = text_terms.expect("a text ordering");
-                    let sorted = self.sort_text_keys(
-                        object,
-                        &terms[..text_terms],
-                        rows_of(&results, index)?,
-                    )?;
-                    let from = (offset as usize).min(sorted.len());
-                    let to = from.saturating_add(page_size as usize).min(sorted.len());
-                    has_next_page = sorted.len() > to;
-                    stored_rows = self
-                        .read_page(object, &source_only, &sorted[from..to])
-                        .await?;
+                    let rows = rows_of(&results, index)?;
+                    let cursor = after.as_ref().map(|after| after.text.as_slice());
+                    let sorted = self.sort_text_keys(object, &scan[..text_terms], rows, cursor)?;
+                    let from = (window.offset as usize).min(sorted.len());
+                    let to = from.saturating_add(window.size as usize).min(sorted.len());
+                    more = sorted.len() > to;
+                    let page = &sorted[from..to];
+                    stored_rows = self.read_page(object, &source_only, page).await?;
+                    if terms.iter().any(|term| term.via.is_some()) {
+                        let by_id: HashMap<&str, &Value> = rows
+                            .iter()
+                            .filter_map(|row| Some((row.get("crm_id")?.as_str()?, row)))
+                            .collect();
+                        for id in page {
+                            let row = by_id.get(id.as_str()).copied().unwrap_or(&Value::Null);
+                            through.push(related_values(&terms, text_terms, row));
+                        }
+                    }
                 }
                 Slot::Count => {
                     let rows = rows_of(&results, index)?;
@@ -852,16 +908,21 @@ impl Executor<'_> {
         }
 
         let mut rows = Vec::with_capacity(stored_rows.len());
+        let mut through = through.into_iter();
         for stored in stored_rows {
-            let cursor = cursor_of(&terms, &stored)?;
+            let cursor = cursor_of(&terms, &stored, through.next().as_deref())?;
             rows.push(PageRow { stored, cursor });
         }
+        if window.backward {
+            rows.reverse();
+        }
+        let (has_next_page, has_previous_page) = window.flags(more);
         let page = PageData {
             rows,
             total_count,
             aggregates: aggregate_values,
             has_next_page,
-            has_previous_page: false,
+            has_previous_page,
         };
         shaped(shape_connection(self.workspace, &plan, &page, &related))
     }
@@ -944,13 +1005,14 @@ impl Executor<'_> {
         }
     }
 
-    /// The ids of a text ordering's key read, sorted by the text terms (`terms`): refuses by
-    /// name when more records matched than the scan holds, or when a value is not text.
+    /// The ids of a text ordering's key read, sorted by the text terms (`terms`), those after the cursor when there is one:
+    /// refuses by name when more records matched than the scan holds, or when a value is not text.
     fn sort_text_keys(
         &self,
         object: &ObjectMetadata,
         terms: &[Term],
         rows: &[Value],
+        cursor: Option<&[Option<String>]>,
     ) -> Result<Vec<String>, ExecError> {
         if rows.len() as u64 > self.options.text_scan_max {
             return unsupported(format!(
@@ -984,7 +1046,15 @@ impl Executor<'_> {
             });
         }
         let directions: Vec<order::Direction> = terms.iter().map(|term| term.direction).collect();
-        let sorted = order::sort_by_text(&directions, keyed)?;
+        let mut sorted = order::sort_by_text(&directions, keyed)?;
+        if let Some(cursor) = cursor {
+            let rest_after: HashSet<String> = rows
+                .iter()
+                .filter(|row| row.get("crm_after") == Some(&Value::Bool(true)))
+                .filter_map(|row| Some(row.get("crm_id")?.as_str()?.to_owned()))
+                .collect();
+            sorted = order::after_text_cursor(&directions, sorted, cursor, &rest_after)?;
+        }
         Ok(sorted.into_iter().map(|row| row.id).collect())
     }
 
@@ -1036,12 +1106,7 @@ impl Executor<'_> {
             .get(&object.id)
             .is_some_and(|keys| keys.contains(key));
         if withheld {
-            return unsupported(format!(
-                "`{key}` of `{}`: the key that imported it was shown the reference's placeholder \
-                 (FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED) for some records, so the store \
-                 does not hold this field's true values",
-                object.name_singular
-            ));
+            return Err(select::withheld(object, key).into());
         }
         Ok(())
     }
@@ -1087,19 +1152,15 @@ impl Executor<'_> {
         Ok(())
     }
 
-    /// The keys a record plan reads, and the objects of its relations: a key
-    /// the store does not hold truly, or a relation to an object that is not
-    /// served (its table holds nothing: the relation would answer `null`) is
-    /// refused.
+    /// The relations of a record plan: one through a join column the store
+    /// does not hold truly, or to an object that is not served (its table holds
+    /// nothing: the relation would answer `null`) is refused.
     fn guard_node(&self, plan: &NodePlan) -> Result<(), ExecError> {
         let Some(object) = self.workspace.object_by_id(plan.object_id) else {
             return unsupported("an object that is not in the workspace's definitions");
         };
         for item in &plan.items {
             match item {
-                NodeItem::Value { stored_key, .. }
-                | NodeItem::Composite { stored_key, .. }
-                | NodeItem::Files { stored_key, .. } => self.guard_key(object, stored_key)?,
                 NodeItem::Relation {
                     join_key, target, ..
                 } => {
@@ -1147,7 +1208,12 @@ impl Executor<'_> {
                         self.guard_node(node)?;
                     }
                 }
-                NodeItem::Typename { .. } | NodeItem::Null { .. } => {}
+                // a value is judged record by record when it is shaped (`select::holds_marker`)
+                NodeItem::Value { .. }
+                | NodeItem::Composite { .. }
+                | NodeItem::Files { .. }
+                | NodeItem::Typename { .. }
+                | NodeItem::Null { .. } => {}
             }
         }
         Ok(())
@@ -1156,10 +1222,7 @@ impl Executor<'_> {
     /// Loads what the records of a page need beyond themselves, level by
     /// level: for each level one read, with one statement per relation (never
     /// one per parent), holding the targets of the to-one relations and the
-    /// records of the to-many relations. A level below a relation is loaded
-    /// only where the answer will show it: below a to-many relation, and
-    /// below a to-one relation whose selection names `deletedAt` (see
-    /// `crm_core::select::shape_node`).
+    /// records of the to-many relations.
     async fn load_around(
         &self,
         plan: &NodePlan,
@@ -1200,7 +1263,7 @@ impl Executor<'_> {
         let mut loads: Vec<Load> = Vec::new();
         for (object, ids) in &to_one {
             if !ids.is_empty() {
-                batch.add(*object, "id", ids.clone(), ids.len() as u64, "data", "");
+                batch.add(*object, "id", ids.clone(), ids.len() as u64, "data", "", "");
                 loads.push(Load::ToOne(*object));
             }
         }
@@ -1213,31 +1276,23 @@ impl Executor<'_> {
                 // to be an identifier when the plan was made.
                 let key = many.join_key.as_str();
                 let parents_n = parent_ids.len() as u64;
+                let live = live_condition(target);
                 if many.connection.wants_rows() {
-                    // One more than there are parents: more rows than parents
-                    // means some parent holds several, which is refused.
-                    batch.add(
-                        many.target,
-                        key,
-                        parent_ids.clone(),
-                        parents_n + 1,
-                        "data",
-                        "",
-                    );
+                    // one more than the answer can show: then the records are picked by their keys
+                    let limit = parents_n * NESTED_LIMIT + 1;
+                    let ids = parent_ids.clone();
+                    batch.add(many.target, key, ids, limit, "data", live, "");
                     loads.push(Load::Rows(index));
                 } else {
-                    let mut columns = format!("data.{key} AS k, count() AS n");
-                    if target.has_deleted_at() {
-                        columns.push_str(
-                            ", count(data.deletedAt != NONE AND data.deletedAt != NULL) AS d",
-                        );
-                    }
+                    let columns = format!("data.{key} AS k, count() AS n");
+                    let ids = parent_ids.clone();
                     batch.add(
                         many.target,
                         key,
-                        parent_ids.clone(),
+                        ids,
                         parents_n,
                         &columns,
+                        live,
                         " GROUP BY k",
                     );
                     loads.push(Load::Counts(index));
@@ -1267,59 +1322,38 @@ impl Executor<'_> {
                             "an object that is not in the workspace's definitions".into(),
                         )
                     })?;
-                    let mut rows = Vec::new();
-                    for row in rows_of(&results, slot)? {
-                        rows.push(data_of(row)?);
-                    }
-                    let deleted_key = target.has_deleted_at().then_some("deletedAt");
-                    related.insert_children(
-                        &many.path,
-                        Children::from_rows(&many.join_key, deleted_key, rows),
-                    );
+                    let read = rows_of(&results, slot)?;
+                    let children = if read.len() as u64 > parent_ids.len() as u64 * NESTED_LIMIT {
+                        self.pick_children(target, many, &parent_ids).await?
+                    } else {
+                        let rows = read.iter().map(data_of).collect::<Result<_, _>>()?;
+                        Children::from_rows(&many.join_key, many.first, rows)
+                    };
+                    related.insert_children(&many.path, children);
                     with_rows.push(many);
                 }
                 Load::Counts(index) => {
                     let many = to_many[*index];
-                    let mut counts: Vec<(String, u64, u64)> = Vec::new();
+                    let mut counts: Vec<(String, u64)> = Vec::new();
                     for row in rows_of(&results, slot)? {
                         let parent = row.get("k").and_then(Value::as_str).ok_or_else(|| {
                             ExecError::Store(StoreError::Unavailable(
                                 "a count of related records without its parent".into(),
                             ))
                         })?;
-                        let deleted = match row.get("d") {
-                            Some(_) => number_of(row, "d")?,
-                            None => 0,
-                        };
-                        counts.push((parent.to_string(), number_of(row, "n")?, deleted));
+                        counts.push((parent.to_string(), number_of(row, "n")?));
                     }
                     related.insert_children(
                         &many.path,
-                        Children::counted(counts.iter().map(|(p, n, d)| (p.as_str(), *n, *d))),
+                        Children::counted(counts.iter().map(|(p, n)| (p.as_str(), *n))),
                     );
                 }
             }
         }
 
-        // What shaping would refuse is refused before the levels below are read.
-        let parent_object = self
-            .workspace
-            .object_by_id(plan.object_id)
-            .map_or("?", |object| object.name_singular.as_str());
-        for many in &with_rows {
-            let children = related.children(&many.path).ok_or_else(|| {
-                ExecError::Unsupported(format!("`{}` was not loaded", many.field))
-            })?;
-            for parent in &parent_ids {
-                if let Err(why) = children.decide(parent, true) {
-                    return unsupported(why.describe(&many.field, parent_object));
-                }
-            }
-        }
-
-        // The levels below that the answer shows: the nodes of the to-many
-        // relations, and the targets of to-one relations that show
-        // `deletedAt`. A level with no relation of its own is not queued.
+        // The levels below: the nodes of the to-many relations, and the
+        // targets of the to-one relations. A level with no relation of its own
+        // is not queued.
         for many in &with_rows {
             let (Some(node), Some(children)) =
                 (many.connection.node_plan(), related.children(&many.path))
@@ -1330,15 +1364,11 @@ impl Executor<'_> {
             if rows.is_empty() || !node.has_relations() {
                 continue;
             }
-            // nodes are original records: their relations are in the answer
             queue.push((node, rows));
         }
         for item in &plan.items {
             let NodeItem::Relation {
-                join_key,
-                target,
-                shows_deleted: true,
-                ..
+                join_key, target, ..
             } = item
             else {
                 continue;
@@ -1367,6 +1397,65 @@ impl Executor<'_> {
             }
         }
         Ok(())
+    }
+}
+
+impl Executor<'_> {
+    /// The children of parents that have more than the answer shows: their keys first, then the documents of those shown.
+    async fn pick_children(
+        &self,
+        target: &ObjectMetadata,
+        many: &ToManyPlan,
+        parents: &[String],
+    ) -> Result<Children, ExecError> {
+        let (source, table) = object_source(target.id);
+        let mut bindings = table.clone();
+        bindings.insert("crm_parents".into(), Value::from(parents.to_vec()));
+        bindings.insert(
+            "crm_scan".into(),
+            Value::from(self.options.text_scan_max + 1),
+        );
+        let key = many.join_key.as_str();
+        let live = live_condition(target);
+        let statement = format!(
+            "SELECT data.id AS id, data.{key} AS k, data.createdAt AS c FROM {source} WHERE data.{key} IN $crm_parents{live} LIMIT $crm_scan;"
+        );
+        let results = self.store.read(&statement, bindings).await?;
+        let keys = rows_of(&results, 0)?;
+        if keys.len() as u64 > self.options.text_scan_max {
+            return unsupported(format!(
+                "`{}`: more than {} related records",
+                many.field, self.options.text_scan_max
+            ));
+        }
+        let text =
+            |row: &Value, name: &str| row.get(name).and_then(Value::as_str).map(str::to_owned);
+        let mut by_parent: HashMap<String, Vec<(Option<String>, String)>> = HashMap::new();
+        for row in keys {
+            if let (Some(parent), Some(id)) = (text(row, "k"), text(row, "id")) {
+                by_parent
+                    .entry(parent)
+                    .or_default()
+                    .push((text(row, "c"), id));
+            }
+        }
+        let mut groups = Vec::with_capacity(by_parent.len());
+        for (parent, children) in by_parent {
+            let count = children.len() as u64;
+            let shown = children_in_order(children, many.first, Clone::clone);
+            groups.push((parent, count, shown));
+        }
+        let ids: Vec<String> = groups
+            .iter()
+            .flat_map(|(_, _, shown)| shown.iter().map(|(_, id)| id.clone()))
+            .collect();
+        let mut documents = self.read_page(target, &table, &ids).await?.into_iter();
+        Ok(Children::from_groups(groups.into_iter().map(
+            |(parent, count, shown)| {
+                let rows = documents.by_ref().take(shown.len()).collect();
+                (parent, count, rows)
+            },
+        )))
     }
 }
 
@@ -1400,6 +1489,15 @@ fn data_of(row: &Value) -> Result<Data, ExecError> {
         })
 }
 
+/// What a statement adds to leave soft-deleted records out.
+fn live_condition(object: &ObjectMetadata) -> &'static str {
+    if object.has_deleted_at() {
+        " AND (data.deletedAt = NONE OR data.deletedAt = NULL)"
+    } else {
+        ""
+    }
+}
+
 fn number_of(row: &Value, key: &str) -> Result<u64, ExecError> {
     row.get(key).and_then(Value::as_u64).ok_or_else(|| {
         ExecError::Store(StoreError::Unavailable(format!(
@@ -1408,9 +1506,29 @@ fn number_of(row: &Value, key: &str) -> Result<u64, ExecError> {
     })
 }
 
+/// The values of the terms through a relation, as the columns of a row hold them (`texts`: how many terms were sorted here).
+fn related_values(terms: &[Term], texts: usize, row: &Value) -> Vec<Value> {
+    terms
+        .iter()
+        .enumerate()
+        .filter(|(_, term)| term.via.is_some())
+        .map(|(index, _)| {
+            let column = if index < texts { "t" } else { "v" };
+            let value = row.get(format!("crm_{column}{index}"));
+            value.cloned().unwrap_or(Value::Null)
+        })
+        .collect()
+}
+
 /// The cursor of a row: the values of the ordering's leaves as stored, and the
-/// id (upstream's `encodeCursor`).
-fn cursor_of(terms: &[Term], stored: &Data) -> Result<String, ExecError> {
+/// id (upstream's `encodeCursor`). `through` holds the values of the terms
+/// through a relation; without it the cursor leaves them out, as the
+/// reference's cursors of a group-by do.
+fn cursor_of(
+    terms: &[Term],
+    stored: &Data,
+    through: Option<&[Value]>,
+) -> Result<String, ExecError> {
     let id = match stored.get("id") {
         Some(Value::String(id)) => id.clone(),
         _ => {
@@ -1419,12 +1537,18 @@ fn cursor_of(terms: &[Term], stored: &Data) -> Result<String, ExecError> {
             )))
         }
     };
-    // (a term through a relation holds a value of another record: the cursor
-    // does not carry it)
+    let shows_related = through.is_some();
+    let mut through = through.unwrap_or_default().iter();
     let leaves: Vec<CursorLeaf> = terms
         .iter()
-        .filter(|term| term.via.is_none())
+        .filter(|term| shows_related || term.via.is_none())
         .map(|term| {
+            if term.via.is_some() {
+                return CursorLeaf {
+                    path: term.cursor_path(),
+                    value: through.next().cloned(),
+                };
+            }
             let mut value = stored.get(&term.leaf.path[0]);
             for segment in &term.leaf.path[1..] {
                 value = value.and_then(|v| v.get(segment));

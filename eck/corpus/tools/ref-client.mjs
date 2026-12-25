@@ -1,7 +1,7 @@
 // A paced, read-only client of the reference (Twenty v2.59.3 at 127.0.0.1:3411) for the WP-061 scripts.
 //
 // - `makeClient({ keyFile, perMinute })` -> { post(route, body, token), sleepPaced }: one POST, paced so that ALL requests of
-//   one client together stay at `perMinute` (default and ceiling 30).
+//   one client together stay at `perMinute` (default and ceiling 30; another ceiling only for a clone made for reads).
 // - `signIn(client, email, password)` -> the access token of a session, signed in the way the corpus recorder and
 //   viewer-scope.mjs do it (login token, then access token, both through /metadata). Sign-in is the only mutation these scripts
 //   send; it changes no record, no member and no password. The token is returned to the caller and is never printed or written.
@@ -17,9 +17,9 @@ export const ORIGIN = `http://${HOST}`;
 
 export const keyOf = (keyFile) => fs.readFileSync(keyFile, 'utf8').trim();
 
-export const makeClient = ({ reference = REFERENCE_URL, perMinute = 30 } = {}) => {
+export const makeClient = ({ reference = REFERENCE_URL, perMinute = 30, ceiling = 30 } = {}) => {
   const REF = new URL(reference);
-  const gap = Math.ceil(60000 / Math.min(30, perMinute));
+  const gap = Math.ceil(60000 / Math.min(ceiling, perMinute));
   let last = 0;
   /** One POST (JSON in, JSON out) to `route`, paced; resolves { status, body } (body is the parsed JSON, or { notJson } ). */
   const post = async (route, body, token, extraHeaders = {}) => {

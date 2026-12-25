@@ -130,12 +130,6 @@ pub enum NodeItem {
         key: String,
         join_key: String,
         target: Box<NodePlan>,
-        /// True when the selection of the target names `deletedAt`. The
-        /// reference assigns a to-one target as a copy made before the
-        /// relations below it are loaded, except when `deletedAt` is
-        /// selected: only then are the relations below it in the answer
-        /// (see [`shape_node`]).
-        shows_deleted: bool,
     },
     /// A one-to-many relation: a connection of the target's records.
     ToMany(Box<ToManyPlan>),
@@ -161,6 +155,8 @@ pub struct ToManyPlan {
     /// The relation's place in the selection, the response keys from the
     /// root joined with dots: what the records read for it are stored under.
     pub path: String,
+    /// The `first` argument.
+    pub first: Option<u64>,
 }
 
 /// Where a record sits in the selection.
@@ -251,6 +247,35 @@ impl NodePlan {
             .collect()
     }
 
+    /// The keys whose values the selection shows.
+    pub fn stored_keys(&self) -> impl Iterator<Item = &str> {
+        self.items.iter().filter_map(|item| match item {
+            NodeItem::Value { stored_key, .. }
+            | NodeItem::Composite { stored_key, .. }
+            | NodeItem::Files { stored_key, .. } => Some(stored_key.as_str()),
+            _ => None,
+        })
+    }
+
+    /// The records selected one relation further.
+    pub fn below(&self) -> Vec<&NodePlan> {
+        self.items
+            .iter()
+            .filter_map(|item| match item {
+                NodeItem::Relation { target, .. } => Some(target.as_ref()),
+                NodeItem::ToMany(plan) => plan.connection.node_plan(),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// True when records of `object` are selected somewhere below this one.
+    pub fn reaches_below(&self, object: Uuid) -> bool {
+        self.below()
+            .iter()
+            .any(|node| node.object_id == object || node.reaches_below(object))
+    }
+
     /// The many-to-one relations to load: the key that holds the id, and the
     /// target object.
     pub fn relations(&self) -> Vec<(&str, Uuid)> {
@@ -338,7 +363,7 @@ fn plain_fields<'a>(selection: &'a Sel, context: &str) -> Result<Vec<&'a Fld>, U
 }
 
 /// As [`plain_fields`], but a field for which `takes_arguments` is true may
-/// carry arguments (a to-many relation: the reference ignores them).
+/// carry arguments (a to-many relation).
 fn plain_fields_taking<'a>(
     selection: &'a Sel,
     context: &str,
@@ -561,8 +586,6 @@ pub fn plan_node(
     let entries = key_entries(object);
     let mut items = Vec::new();
     let mut seen: Vec<&str> = Vec::new();
-    // A to-many relation of the object may carry arguments: the reference
-    // accepts and ignores every argument there.
     let takes_arguments = |name: &str| object.field_by_name(name).is_some_and(is_to_many_field);
     for field in plain_fields_taking(selection, &context, &takes_arguments)? {
         let name = field.name.as_str();
@@ -734,14 +757,10 @@ fn plan_relation(
         &field.selection_set,
         &place.below(&field.name, false),
     )?;
-    let shows_deleted = plan.items.iter().any(
-        |item| matches!(item, NodeItem::Value { stored_key, .. } if stored_key == "deletedAt"),
-    );
     Ok(NodeItem::Relation {
         key: field.name.clone(),
         join_key,
         target: Box::new(plan),
-        shows_deleted,
     })
 }
 
@@ -767,6 +786,7 @@ fn plan_to_many(
             "the relation `{name}` of {context} selected without fields"
         )));
     }
+    let first = nested_first(field, context)?;
     let link = to_many_link(workspace, object, field_meta)?;
     let target = workspace.object_by_id(link.target).ok_or_else(|| {
         Unsupported::new(format!(
@@ -782,7 +802,31 @@ fn plan_to_many(
         join_key: link.join_key,
         connection,
         path: below.path,
+        first,
     })))
+}
+
+/// The `first` of a to-many relation's arguments. The reference takes `last`,
+/// `after` and `offset` and does nothing with them; it does apply `filter` and
+/// `orderBy`, which are not built.
+fn nested_first(field: &Fld, context: &str) -> Result<Option<u64>, Unsupported> {
+    use graphql_parser::query::Value as Argument;
+    let mut first = None;
+    for (name, value) in &field.arguments {
+        match (name.as_str(), value) {
+            ("last" | "after" | "offset", _) => {}
+            ("first", Argument::Int(n)) if n.as_i64().is_some_and(|n| n >= 0) => {
+                first = n.as_i64().map(i64::unsigned_abs);
+            }
+            _ => {
+                return Err(Unsupported::new(format!(
+                    "the argument `{name}` (or its value) of the relation `{}` of {context}",
+                    field.name
+                )))
+            }
+        }
+    }
+    Ok(first)
 }
 
 /// The sub-fields a JSON-object part allows, and the name GraphQL gives the
@@ -887,6 +931,31 @@ fn plan_parts(
     Ok(parts)
 }
 
+/// What the reference answers in place of a value the asker may not see
+/// (`FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED` of `twenty-shared`;
+/// calendar events and messages of other people's channels).
+pub const WITHHELD_MARKER: &str = "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED";
+
+/// Does the value hold the placeholder, at any depth?
+pub fn holds_marker(value: &Value) -> bool {
+    match value {
+        Value::String(text) => text == WITHHELD_MARKER,
+        Value::Array(items) => items.iter().any(holds_marker),
+        Value::Object(map) => map.values().any(holds_marker),
+        _ => false,
+    }
+}
+
+/// The refusal of a key whose value the store does not hold truly.
+pub fn withheld(object: &ObjectMetadata, key: &str) -> Unsupported {
+    Unsupported::new(format!(
+        "`{key}` of `{}`: the key that imported it was shown the reference's placeholder \
+         ({WITHHELD_MARKER}) for some records, so the store \
+         does not hold this field's true values",
+        object.name_singular
+    ))
+}
+
 /// The records loaded for the relations of a page: by target object, by id
 /// (the targets of to-one relations), and the records of each to-many
 /// relation, by the relation's key in the answer.
@@ -935,8 +1004,6 @@ pub struct PageData {
     /// The value of each aggregate field, by response key (`null` for none).
     pub aggregates: HashMap<String, Value>,
     pub has_next_page: bool,
-    /// `hasPreviousPage`: true only when an `after` cursor was given; cursors
-    /// are not served, so it is false.
     pub has_previous_page: bool,
 }
 
@@ -1044,14 +1111,7 @@ fn shape_connection_at(
                             EdgeItem::Node { key, plan } => {
                                 edge.insert(
                                     key.clone(),
-                                    shape_node_at(
-                                        workspace,
-                                        plan,
-                                        &row.stored,
-                                        related,
-                                        depth,
-                                        false,
-                                    )?,
+                                    shape_node_at(workspace, plan, &row.stored, related, depth)?,
                                 );
                             }
                         }
@@ -1108,7 +1168,7 @@ pub fn shape_node(
     stored: &Data,
     related: &Related,
 ) -> Result<Value, Unsupported> {
-    shape_node_at(workspace, plan, stored, related, 0, false)
+    shape_node_at(workspace, plan, stored, related, 0)
 }
 
 /// True when a loaded record is soft-deleted.
@@ -1117,15 +1177,6 @@ fn is_deleted(data: &Data) -> bool {
 }
 
 /// One record at `depth`, shaped as selected.
-///
-/// `copy` is true for the target of a to-one relation whose selection does
-/// not name `deletedAt`. The reference assigns such a target as a copy made
-/// *before* the relations below it are loaded, so the relations below it are
-/// not in the answer: a to-one is `null`, a to-many an empty connection, and
-/// a join column is what is stored. Where `deletedAt` is selected the record
-/// itself is assigned and its relations are there (found on the reference:
-/// `person { company { people { ... } } }` is empty, with `deletedAt` on the
-/// company it is not; the record page always selects `deletedAt`).
 ///
 /// A to-one target that is soft-deleted is `null`, and so is the join column
 /// that points at it, wherever that column is selected in the record (found
@@ -1137,7 +1188,6 @@ fn shape_node_at(
     stored: &Data,
     related: &Related,
     depth: usize,
-    copy: bool,
 ) -> Result<Value, Unsupported> {
     if depth >= CONNECTION_MAX_DEPTH {
         return Err(depth_error());
@@ -1148,27 +1198,33 @@ fn shape_node_at(
     let shown = present(object, stored);
     // Join columns that point at a soft-deleted target read as null.
     let mut nulled: Vec<&str> = Vec::new();
-    if !copy {
-        for item in &plan.items {
-            if let NodeItem::Relation {
-                join_key, target, ..
-            } = item
+    for item in &plan.items {
+        if let NodeItem::Relation {
+            join_key, target, ..
+        } = item
+        {
+            let id = match stored.get(join_key) {
+                Some(Value::String(id)) => Some(id.as_str()),
+                _ => None,
+            };
+            if id
+                .and_then(|id| related.get(target.object_id, id))
+                .is_some_and(is_deleted)
             {
-                let id = match stored.get(join_key) {
-                    Some(Value::String(id)) => Some(id.as_str()),
-                    _ => None,
-                };
-                if id
-                    .and_then(|id| related.get(target.object_id, id))
-                    .is_some_and(is_deleted)
-                {
-                    nulled.push(join_key.as_str());
-                }
+                nulled.push(join_key.as_str());
             }
         }
     }
     let mut out = Map::new();
     for item in &plan.items {
+        if let NodeItem::Value { stored_key, .. }
+        | NodeItem::Composite { stored_key, .. }
+        | NodeItem::Files { stored_key, .. } = item
+        {
+            if stored.get(stored_key).is_some_and(holds_marker) {
+                return Err(withheld(object, stored_key));
+            }
+        }
         match item {
             NodeItem::Typename { key, value } => {
                 out.insert(key.clone(), Value::String(value.clone()));
@@ -1209,43 +1265,18 @@ fn shape_node_at(
                 key,
                 join_key,
                 target,
-                shows_deleted,
             } => {
                 let id = match stored.get(join_key) {
                     Some(Value::String(id)) => Some(id.as_str()),
                     _ => None,
                 };
-                let value = if copy {
-                    // not in the copy the reference answers from
-                    Value::Null
-                } else {
-                    match id.and_then(|id| related.get(target.object_id, id)) {
-                        Some(data) if !is_deleted(data) => shape_node_at(
-                            workspace,
-                            target,
-                            data,
-                            related,
-                            depth + 1,
-                            !shows_deleted,
-                        )?,
-                        _ => Value::Null,
+                let value = match id.and_then(|id| related.get(target.object_id, id)) {
+                    Some(data) if !is_deleted(data) => {
+                        shape_node_at(workspace, target, data, related, depth + 1)?
                     }
+                    _ => Value::Null,
                 };
                 out.insert(key.clone(), value);
-            }
-            NodeItem::ToMany(plan) if copy => {
-                // not in the copy: an empty connection
-                let page = PageData {
-                    rows: Vec::new(),
-                    total_count: Some(0),
-                    aggregates: HashMap::new(),
-                    has_next_page: false,
-                    has_previous_page: false,
-                };
-                out.insert(
-                    plan.key.clone(),
-                    shape_connection_at(workspace, &plan.connection, &page, related, depth + 1)?,
-                );
             }
             NodeItem::ToMany(plan) => {
                 let parent = match stored.get("id") {
@@ -1265,9 +1296,7 @@ fn shape_node_at(
                         plan.field
                     )));
                 }
-                let (count, rows) = children.decide(parent, shows).map_err(|why| {
-                    Unsupported::new(why.describe(&plan.field, &object.name_singular))
-                })?;
+                let (count, rows) = children.of(parent);
                 let mut page_rows = Vec::with_capacity(rows.len());
                 for row in rows {
                     let id = match row.get("id") {
@@ -1576,7 +1605,7 @@ mod tests {
     #[test]
     fn a_to_many_relation_is_planned_with_its_target_and_join_key() {
         let plan = company_plan(
-            "{ companies { edges { node { id people(first: 3, orderBy: [{position: DescNullsLast}]) { __typename totalCount pageInfo { hasNextPage } edges { __typename cursor node { id company { id } } } } } } } }",
+            "{ companies { edges { node { id people(first: 3, last: 1, after: \"x\", offset: 5) { __typename totalCount pageInfo { hasNextPage } edges { __typename cursor node { id company { id } } } } } } } }",
         )
         .unwrap();
         let many = to_many_of(&plan);
@@ -1590,12 +1619,14 @@ mod tests {
         let node = many.connection.node_plan().unwrap();
         assert_eq!(node.object_id, Uuid::from_u128(PERSON_ID));
         assert_eq!(node.relations().len(), 1);
-        // arguments are accepted and ignored: the same plan without them
+        // `first` counts; `last`, `after` and `offset` are taken and ignored, as the reference does
+        assert_eq!(many.first, Some(3));
         let bare = company_plan(
             "{ companies { edges { node { id people { __typename totalCount pageInfo { hasNextPage } edges { __typename cursor node { id company { id } } } } } } } }",
         )
         .unwrap();
-        assert_eq!(plan, bare);
+        assert_eq!(to_many_of(&bare).first, None);
+        assert_eq!(many.connection, to_many_of(&bare).connection);
     }
 
     #[test]
@@ -1614,23 +1645,14 @@ mod tests {
     }
 
     #[test]
-    fn a_to_many_below_a_to_one_is_planned_and_knows_whether_it_shows_deleted_at() {
-        let with =
-            plan("{ people { edges { node { company { deletedAt people { totalCount } } } } } }")
-                .unwrap();
-        let without =
+    fn a_to_many_below_a_to_one_is_planned_under_its_path() {
+        let plan =
             plan("{ people { edges { node { company { people { totalCount } } } } } }").unwrap();
-        let shows = |plan: &ConnectionPlan| match &plan.node_plan().unwrap().items[0] {
-            NodeItem::Relation { shows_deleted, .. } => *shows_deleted,
-            other => panic!("{other:?}"),
-        };
-        assert!(shows(&with));
-        assert!(!shows(&without));
-        // the path of the to-many below the to-one
-        let NodeItem::Relation { target, .. } = &with.node_plan().unwrap().items[0] else {
-            panic!("a relation");
-        };
-        assert_eq!(target.to_many()[0].path, "company.people");
+        let company = plan.node_plan().unwrap().below()[0];
+        assert_eq!(company.to_many()[0].path, "company.people");
+        let person = plan.node_plan().unwrap();
+        assert!(person.reaches_below(Uuid::from_u128(COMPANY_ID)));
+        assert!(!person.reaches_below(Uuid::from_u128(PERSON_ID)));
     }
 
     #[test]
@@ -1660,6 +1682,22 @@ mod tests {
                 "{ companies { edges { node { id(first: 1) } } } }",
                 "argument",
             ),
+            (
+                "{ companies { edges { node { people(orderBy: [{position: AscNullsLast}]) { totalCount } } } } }",
+                "`orderBy`",
+            ),
+            (
+                "{ companies { edges { node { people(filter: {}) { totalCount } } } } }",
+                "`filter`",
+            ),
+            (
+                "{ companies { edges { node { people(first: -1) { totalCount } } } } }",
+                "`first`",
+            ),
+            (
+                "{ companies { edges { node { people(foo: 1) { totalCount } } } } }",
+                "`foo`",
+            ),
         ] {
             let m = company_plan(query).expect_err(query).0;
             assert!(m.contains(needle), "{query}: {m}");
@@ -1674,17 +1712,10 @@ mod tests {
         ));
     }
 
-    fn many_page(count: u64, rows: Vec<Value>) -> Related {
+    fn many_page(rows: Vec<Value>) -> Related {
         let mut related = Related::new();
-        related.insert_children(
-            "people",
-            Children::from_rows(
-                "companyId",
-                Some("deletedAt"),
-                rows.into_iter().map(data).collect(),
-            ),
-        );
-        let _ = count;
+        let rows = rows.into_iter().map(data).collect();
+        related.insert_children("people", Children::from_rows("companyId", None, rows));
         related
     }
 
@@ -1696,10 +1727,9 @@ mod tests {
         )
         .unwrap();
         let node = plan.node_plan().unwrap();
-        let related = many_page(
-            1,
-            vec![json!({"id": "p1", "companyId": "c1", "jobTitle": null, "deletedAt": null})],
-        );
+        let related = many_page(vec![
+            json!({"id": "p1", "companyId": "c1", "jobTitle": null, "deletedAt": null}),
+        ]);
         let shaped = shape_node(&ws, node, &data(json!({"id": "c1"})), &related).unwrap();
         let cursor = crate::cursor::encode_cursor(&[], "p1");
         assert_eq!(
@@ -1720,49 +1750,58 @@ mod tests {
                                 "startCursor": null, "endCursor": null},
                    "edges": []})
         );
-        // a parent with several, shown: refused; counted only: served
-        let several = many_page(
-            2,
-            vec![
-                json!({"id": "p1", "companyId": "c1"}),
-                json!({"id": "p2", "companyId": "c1"}),
-            ],
-        );
-        let m = shape_node(&ws, node, &data(json!({"id": "c1"})), &several)
-            .unwrap_err()
-            .0;
-        assert!(
-            m.contains("2 related records") && m.contains("no stated order"),
-            "{m}"
-        );
+        // a parent with several
+        let several = many_page(vec![
+            json!({"id": "p2", "companyId": "c1"}),
+            json!({"id": "p1", "companyId": "c1"}),
+        ]);
+        let shaped = shape_node(&ws, node, &data(json!({"id": "c1"})), &several).unwrap();
+        assert_eq!(shaped["people"]["totalCount"], 2);
+        assert_eq!(shaped["people"]["edges"][0]["node"]["id"], "p1");
+        assert_eq!(shaped["people"]["edges"][1]["node"]["id"], "p2");
     }
 
     #[test]
-    fn a_to_one_below_a_to_one_without_deleted_at_is_the_reference_copy() {
-        // person -> company (to-one) -> people (to-many): with `deletedAt` selected on the company the
-        // relation below is in the answer, without it the reference's copy has none
+    fn a_placeholder_is_refused_in_the_record_that_holds_it_only() {
+        let ws = workspace();
+        let node = |query: &str| plan(query).unwrap().node_plan().unwrap().clone();
+        let titled = node("{ people { edges { node { id jobTitle name { firstName } } } } }");
+        let held = data(json!({"id": "p1", "jobTitle": WITHHELD_MARKER}));
+        let nested =
+            data(json!({"id": "p1", "name": {"firstName": "a", "lastName": WITHHELD_MARKER}}));
+        let free = data(json!({"id": "p2", "jobTitle": "Engineer"}));
+        let none = Related::new();
+        assert!(shape_node(&ws, &titled, &free, &none).is_ok());
+        for (stored, key) in [
+            (&held, "`jobTitle` of `person`"),
+            (&nested, "`name` of `person`"),
+        ] {
+            let m = shape_node(&ws, &titled, stored, &none).unwrap_err().0;
+            assert!(m.contains(key) && m.contains(WITHHELD_MARKER), "{m}");
+        }
+        // not selected, not reached
+        let plain = node("{ people { edges { node { id } } } }");
+        assert!(shape_node(&ws, &plain, &held, &none).is_ok());
+    }
+
+    #[test]
+    fn a_relation_below_a_to_one_is_in_the_answer_whether_deleted_at_is_selected_or_not() {
+        // `relations.json`, `below a to-one, ...` (v2.59.3 left it out without `deletedAt`)
         let ws = workspace();
         let company = data(json!({"id": "c1", "name": "Acme", "deletedAt": null}));
         let mut related = Related::new();
         related.insert(Uuid::from_u128(COMPANY_ID), "c1".into(), company);
-        related.insert_children(
-            "company.people",
-            Children::from_rows(
-                "companyId",
-                Some("deletedAt"),
-                vec![data(json!({"id": "p1", "companyId": "c1"}))],
-            ),
-        );
         let person = data(json!({"id": "p1", "companyId": "c1"}));
-        let with =
-            plan("{ people { edges { node { company { deletedAt people { totalCount } } } } } }")
-                .unwrap();
-        let shaped = shape_node(&ws, with.node_plan().unwrap(), &person, &related).unwrap();
-        assert_eq!(shaped["company"]["people"], json!({"totalCount": 1}));
-        let without =
-            plan("{ people { edges { node { company { people { totalCount } } } } } }").unwrap();
-        let shaped = shape_node(&ws, without.node_plan().unwrap(), &person, &related).unwrap();
-        assert_eq!(shaped["company"]["people"], json!({"totalCount": 0}));
+        let children = Children::from_rows("companyId", None, vec![person.clone()]);
+        related.insert_children("company.people", children);
+        for query in [
+            "{ people { edges { node { company { deletedAt people { totalCount } } } } } }",
+            "{ people { edges { node { company { people { totalCount } } } } } }",
+        ] {
+            let plan = plan(query).unwrap();
+            let shaped = shape_node(&ws, plan.node_plan().unwrap(), &person, &related).unwrap();
+            assert_eq!(shaped["company"]["people"], json!({"totalCount": 1}));
+        }
     }
 
     #[test]
@@ -1794,8 +1833,8 @@ mod tests {
         let one = plan("{ people { edges { node { id } } } }").unwrap();
         let node = one.node_plan().unwrap();
         let person = data(json!({"id": "p1"}));
-        assert!(shape_node_at(&ws, node, &person, &Related::new(), 4, false).is_ok());
-        let error = shape_node_at(&ws, node, &person, &Related::new(), 5, false).unwrap_err();
+        assert!(shape_node_at(&ws, node, &person, &Related::new(), 4).is_ok());
+        let error = shape_node_at(&ws, node, &person, &Related::new(), 5).unwrap_err();
         let rejection = error.1.expect("the reference's own error");
         assert_eq!(
             rejection.to_json(),

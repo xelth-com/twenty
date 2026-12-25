@@ -860,6 +860,34 @@ impl Executor<'_> {
         }
     }
 
+    /// Refuses a write whose answer could not be given, before anything is written: the answer is made from the records as they
+    /// will be. Where the written object is selected again below the record, the store still holds its old state, so a field
+    /// that some records hold the placeholder in is refused there whatever this pass sees.
+    async fn answerable(
+        &self,
+        object: &ObjectMetadata,
+        plan: &NodePlan,
+        rows: &[Data],
+    ) -> Result<(), Fail> {
+        if plan.reaches_below(object.id) {
+            self.guard_values(plan)?;
+        }
+        self.answer(object, plan, rows.to_vec(), true).await?;
+        Ok(())
+    }
+
+    fn guard_values(&self, plan: &NodePlan) -> Result<(), Fail> {
+        let Some(object) = self.workspace.object_by_id(plan.object_id) else {
+            return unsupported("an object that is not in the workspace's definitions");
+        };
+        for key in plan.stored_keys() {
+            self.guard_key(object, key)?;
+        }
+        plan.below()
+            .into_iter()
+            .try_for_each(|node| self.guard_values(node))
+    }
+
     // ---- create -------------------------------------------------------------------------------------------------------------------
 
     async fn create(
@@ -942,6 +970,7 @@ impl Executor<'_> {
             }
             (prepared, _) => prepared?,
         };
+        self.answerable(object, plan, &docs).await?;
         let changes: Vec<Change> = docs
             .iter()
             .map(|doc| Change::Create {
@@ -1209,6 +1238,7 @@ impl Executor<'_> {
                     }
                 }
             }
+            self.answerable(object, plan, &after).await?;
             match self.apply(ctx, changes).await {
                 Ok(_) => return Ok(after),
                 Err(Fail::Store(StoreError::Conflict(conflicts)))

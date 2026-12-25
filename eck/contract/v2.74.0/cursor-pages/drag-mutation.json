@@ -1,0 +1,70 @@
+{
+ "mutation": "mutation UpdateOneOpportunity($idToUpdate: UUID!, $input: OpportunityUpdateInput!) {\n  updateOpportunity(id: $idToUpdate, data: $input) {\n    __typename\n    amount {\n      amountMicros\n      currencyCode\n      __typename\n    }\n    attachments {\n      edges {\n        node {\n          __typename\n          id\n          name\n        }\n        __typename\n      }\n      __typename\n    }\n    calendarEventTargets {\n      edges {\n        node {\n          __typename\n          calendarEvent {\n            __typename\n            id\n            title\n          }\n          id\n        }\n        __typename\n      }\n      __typename\n    }\n    callTargets {\n      edges {\n        node {\n          __typename\n          call {\n            __typename\n            id\n            title\n          }\n          id\n        }\n        __typename\n      }\n      __typename\n    }\n    closeDate\n    company {\n      __typename\n      domainName {\n        primaryLinkUrl\n        primaryLinkLabel\n        secondaryLinks {\n          label\n          url\n          __typename\n        }\n        __typename\n      }\n      id\n      name\n    }\n    companyId\n    createdAt\n    createdBy {\n      source\n      workspaceMemberId\n      name\n      context {\n        provider\n        applicationId\n        __typename\n      }\n      __typename\n    }\n    deletedAt\n    id\n    messageThreadTargets {\n      edges {\n        node {\n          __typename\n          id\n          messageThread {\n            __typename\n            id\n            subject\n          }\n        }\n        __typename\n      }\n      __typename\n    }\n    name\n    noteTargets {\n      edges {\n        node {\n          __typename\n          id\n          note {\n            __typename\n            id\n            title\n          }\n        }\n        __typename\n      }\n      __typename\n    }\n    owner {\n      __typename\n      avatarUrl\n      id\n      name {\n        firstName\n        lastName\n        __typename\n      }\n    }\n    ownerId\n    pointOfContact {\n      __typename\n      avatarFile {\n        fileId\n        label\n        extension\n        url\n        __typename\n      }\n      id\n      name {\n        firstName\n        lastName\n        __typename\n      }\n    }\n    pointOfContactId\n    position\n    stage\n    taskTargets {\n      edges {\n        node {\n          __typename\n          id\n          task {\n            __typename\n            id\n            title\n          }\n        }\n        __typename\n      }\n      __typename\n    }\n    timelineActivities {\n      edges {\n        node {\n          __typename\n          id\n          linkedRecordCachedName\n        }\n        __typename\n      }\n      __typename\n    }\n    updatedAt\n    updatedBy {\n      source\n      workspaceMemberId\n      name\n      context {\n        provider\n        applicationId\n        __typename\n      }\n      __typename\n    }\n  }\n}",
+ "reads": {
+  "equal": 16,
+  "refused": {
+   "not served natively: `title` of `calendarEvent`: the key that imported it was shown the reference's placeholder (FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED) for some records, so the store does not hold this field's true values": 8
+  },
+  "DIFFERENT": []
+ },
+ "steps": [
+  {
+   "name": "the drag",
+   "id": "50505050-0003-4e7c-8001-123456789abc",
+   "input": {
+    "stage": "SCREENING",
+    "position": 3.5
+   },
+   "relations": 59,
+   "answer": "equal",
+   "sets": {
+    "order": 0,
+    "choice": 0
+   },
+   "stage": [
+    "SCREENING",
+    "SCREENING"
+   ],
+   "updatedBy": [
+    "API",
+    "API"
+   ]
+  },
+  {
+   "name": "read back after the drag",
+   "equal": true
+  },
+  {
+   "name": "the drag back",
+   "id": "50505050-0003-4e7c-8001-123456789abc",
+   "input": {
+    "stage": "NEW",
+    "position": 3
+   },
+   "relations": 59,
+   "answer": "equal",
+   "sets": {
+    "order": 0,
+    "choice": 0
+   },
+   "stage": [
+    "NEW",
+    "NEW"
+   ],
+   "updatedBy": [
+    "API",
+    "API"
+   ]
+  },
+  {
+   "name": "read back after the drag back",
+   "equal": true
+  },
+  {
+   "name": "the drag of an opportunity that reaches a placeholder (ours only)",
+   "id": "50505050-0001-4e7c-8001-123456789abc",
+   "refused": "not served natively: `title` of `calendarEvent`: the key that imported it was shown the reference's placeholder (FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED) for some records, so the store does not hold this field's true values",
+   "kept": true
+  }
+ ]
+}

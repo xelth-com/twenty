@@ -14,17 +14,12 @@ use uuid::Uuid;
 
 use crm_core::document::Data;
 use crm_core::metadata::ObjectMetadata;
+use crm_core::select::holds_marker;
+pub use crm_core::select::WITHHELD_MARKER;
 use crm_store::{
     count_records, object_source, read_import_mark, Bindings, ImportMark, MarkedObject, Store,
     IMPORT_FORMAT,
 };
-
-/// What the reference answers in place of a field's value when the viewer
-/// may not see it (`FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED` of
-/// `twenty-shared`; record visibility of calendar events, messages and
-/// attachments). The importing key sees it for the records of other
-/// people's channels, the stock frontend's user does not.
-pub const WITHHELD_MARKER: &str = "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED";
 
 /// Rows read per statement when the store is scanned.
 const SCAN_PAGE: u64 = 1000;
@@ -46,16 +41,6 @@ pub fn origin_of(url: &str) -> Result<String> {
         bail!("`{url}` has no host");
     }
     Ok(format!("{}://{host}", scheme.to_ascii_lowercase()))
-}
-
-/// Does the value hold the placeholder, at any depth?
-fn holds_marker(value: &Value) -> bool {
-    match value {
-        Value::String(text) => text == WITHHELD_MARKER,
-        Value::Array(items) => items.iter().any(holds_marker),
-        Value::Object(map) => map.values().any(holds_marker),
-        _ => false,
-    }
 }
 
 /// The stored keys of a record that hold the placeholder.
