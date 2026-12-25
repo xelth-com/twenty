@@ -115,7 +115,7 @@ const fold = (r) => {
   return out;
 };
 /** A write, recorded with its effect on the whole state. `rows: true` keeps the rows of the first event of each kind. */
-const write = async (id, title, name, variables, { who = 'admin', query, route = '/metadata', note, rows = false, quiet = false, whole = false, deferred = false } = {}) => {
+const write = async (id, title, name, variables, { who = 'admin', query, route = '/metadata', note, rows = false, quiet = false, whole = false, deferred = false, verdict = false } = {}) => {
   await watch();
   state ??= await D.readState(await session('admin'));
   const before = state; const mark = stream.events.length;
@@ -125,6 +125,7 @@ const write = async (id, title, name, variables, { who = 'admin', query, route =
   while (!deferred && isDeferred(r)) { await sleep(1000); deferredMs += Date.now() - t0; t0 = Date.now(); r = await D.gql(await session(who), route, q, variables, name); }
   const answered = Date.now(); crowded(r);
   const refused = !!r.body?.errors;
+  if (verdict) id = `${refused ? 'refused' : 'accepted'}-${id}`;
   let effect; let frames = [];
   if (refused && !D.movedHashes(before.hashes, await D.readHashes(await session('admin'))).length) effect = { nothing: true };
   else {
@@ -230,13 +231,12 @@ const typesOf = async (id, title, object, who = 'admin') => {
   say(id, r);
 };
 const query = (id, title, q, variables = {}, more = {}) => read(id, title, undefined, variables, { route: '/graphql', query: q, ...more });
-/** Cases expected to be refused. One that is accepted is taken back at once, so that it does not colour the answers after it. */
+/** Cases tried for their refusal; the name of the recording says what came of it. One that is accepted is taken back at once, so that it does not colour the answers after it. */
 const refusals = async (list) => {
   for (const [id, title, name, variables, more] of list) {
-    const r = await write(id, title, name, variables, more);
+    const r = await write(id, title, name, variables, { ...more, verdict: true });
     const made = r.body?.errors ? null : r.body?.data;
     if (!made) continue;
-    console.log(`  ACCEPTED ${part}/${id}`);
     if (made.createOneObject) await silent('DeleteOneObjectMetadataItem', { idToDelete: made.createOneObject.id });
     if (made.createOneField) await silent('DeleteOneFieldMetadataItem', { idToDelete: made.createOneField.id });
   }
@@ -279,11 +279,18 @@ PARTS.object = async () => {
     await query(`records-by-${who}`, 'its records for this caller', 'query P { eckDmParcels(first: 10) { edges { node { id name } } } }', {}, { who });
     await query(`record-create-by-${who}`, 'a new record by this caller', `mutation C { createEckDmParcel(data: { name: "By ${who}" }) { id name } }`, {}, { who });
   }
+};
+// apart from the part above: each new object makes the server build its schema again, and its heap does not last for all of them
+PARTS['object-ways'] = async () => {
   await write('create-smallest', 'an object of the four required words only', 'CreateOneObjectMetadataItem', { input: { object: { nameSingular: 'eckDmSmall', namePlural: 'eckDmSmalls', labelSingular: 'eck dm small', labelPlural: 'eck dm smalls' } } });
   await write('create-without-name', 'an object without the name field', 'CreateOneObjectMetadataItem', { input: objectInput('Eck Dm Bare', 'Eck Dm Bares', { skipNameField: true }) });
   await query('without-name-record', 'a record of it', 'mutation C { createEckDmBare(data: {}) { id position } }');
   await write('create-own-names', 'names that do not follow the labels', 'CreateOneObjectMetadataItem', { input: objectInput('Eck Dm Freight', 'Eck Dm Freights', { nameSingular: 'eckDmCargo', namePlural: 'eckDmCargoes', isLabelSyncedWithName: false, icon: 'IconTruck', color: 'blue', shortcut: 'X' }) });
-  const bad = (id, title, change, more) => [`refused-${id}`, title, 'CreateOneObjectMetadataItem', { input: objectInput('Eck Dm Other', 'Eck Dm Others', { isLabelSyncedWithName: false, ...change }) }, more];
+  await write('create-labels-equal', 'one label for both numbers, the names apart', 'CreateOneObjectMetadataItem', { input: objectInput('Eck Dm Sheep', 'Eck Dm Sheep', { nameSingular: 'eckDmSheep', namePlural: 'eckDmSheeps', isLabelSyncedWithName: false }) });
+};
+PARTS['object-refusals'] = async () => {
+  await makeObject(...PARCEL);
+  const bad = (id, title, change, more) => [id, title, 'CreateOneObjectMetadataItem', { input: objectInput('Eck Dm Other', 'Eck Dm Others', { isLabelSyncedWithName: false, ...change }) }, more];
   await refusals([
     bad('same-again', 'the same object a second time', { ...objectInput(...PARCEL).object }, { whole: true }),
     bad('name-is-anothers-plural', 'a singular that is another object’s plural', { nameSingular: 'eckDmParcels' }),
@@ -304,7 +311,6 @@ PARTS.object = async () => {
     bad('missing-label', 'without a label', { labelPlural: undefined }),
     bad('two-faults', 'two faults at once', { nameSingular: 'Bad Name', namePlural: 'also bad' }),
   ]);
-  await write('create-labels-equal', 'one label for both numbers, the names apart', 'CreateOneObjectMetadataItem', { input: objectInput('Eck Dm Sheep', 'Eck Dm Sheep', { nameSingular: 'eckDmSheep', namePlural: 'eckDmSheeps', isLabelSyncedWithName: false }) });
 };
 
 // ---- 3. a field of every type -----------------------------------------------------------------------------------------------------------
@@ -322,13 +328,15 @@ PARTS.fields = async () => {
   const labels = { TEXT: 'Remark', NUMBER: 'Weight', BOOLEAN: 'Fragile', DATE: 'Due day', DATE_TIME: 'Due moment', SELECT: 'Stage', MULTI_SELECT: 'Marks', RATING: 'Score', CURRENCY: 'Price', LINKS: 'Web', EMAILS: 'Mail', PHONES: 'Call', ADDRESS: 'Place', FULL_NAME: 'Receiver', RICH_TEXT: 'Story', FILES: 'Papers', RAW_JSON: 'Extra', ARRAY: 'Words', UUID: 'Outside id', ACTOR: 'Handler' };
   for (const [type, label] of Object.entries(labels)) {
     const id = `create-${type.toLowerCase().replaceAll('_', '-')}`;
-    const r = await write(id, `a field of type ${type}, ${NOT_OFFERED[type] ? 'which the settings screen does not offer' : 'as its form sends it'}`, 'CreateOneFieldMetadataItem', { input: fieldInput(type, label, o.id) }, { rows: type === 'TEXT' });
+    const r = await write(id, `a field of type ${type}, ${NOT_OFFERED[type] ? 'which the settings screen does not offer' : 'as its form sends it'}`, 'CreateOneFieldMetadataItem', { input: fieldInput(type, label, o.id) }, { rows: ['TEXT', 'SELECT'].includes(type) });
     if (r.body?.data) made.push([type, camel(label)]);
   }
   await query('existing-records', 'what the records that were there before hold in the new fields', PARCELS(selection(made)));
   await query('new-record', 'a record made after, naming none of them', `mutation C { createEckDmParcel(data: { name: "New", position: 3 }) {\n        ${selection(made)}\n } }`);
   const kept = await recordId('Kept');
   await query('write-values', 'a value written to each', `mutation U($id: UUID!, $data: EckDmParcelUpdateInput!) { updateEckDmParcel(id: $id, data: $data) {\n        ${selection(made)}\n } }`, { id: kept, data: Object.fromEntries(made.map(([t, n]) => [n, (TYPES[t] ?? NOT_OFFERED[t]).value]).filter(([, v]) => v !== undefined)) });
+  await write('create-formula', 'a number computed from another, as the form’s formula editor sends it', 'CreateOneFieldMetadataItem', { input: fieldInput('NUMBER', 'Double weight', o.id, { formula: { expression: 'weight * 2' } }) });
+  await query('formula-records', 'the records with it', PARCELS('weight doubleWeight'));
   await typesOf('types', 'the types of the object after', 'eckDmParcel');
 };
 PARTS['field-defaults'] = async () => {
@@ -349,6 +357,12 @@ PARTS['field-defaults'] = async () => {
   for (const [type, label, more] of D1) { const r = await f(`default-${label.toLowerCase().replaceAll(' ', '-')}`, `${type} with the default ${JSON.stringify(more.defaultValue)}${more.isNullable === false ? ', not nullable' : ''}`, type, label, more); if (r.body?.data) withDefault.push([type, camel(label)]); }
   await query('default-existing-records', 'what the records that were there before hold in the fields with a default', PARCELS(selection(withDefault)), {}, { note: 'A value of `now` and `uuid` is not the same in two runs; see the comparison.' });
   await query('default-new-record', 'a record made after', `mutation C { createEckDmParcel(data: { name: "New with defaults", position: 4 }) {\n        ${selection(withDefault)}\n } }`);
+  // not nullable and no default, which the server does not refuse
+  await f('needed-without-default', 'a number that must be there, without a default, on an object with records', 'NUMBER', 'Bare number', { isNullable: false });
+  await query('needed-without-default-records', 'what the records hold in it', PARCELS('bareNumber'));
+  await query('needed-without-default-new-record', 'a record that does not name it', 'mutation C { createEckDmParcel(data: { name: "New without it" }) { bareNumber } }');
+  await f('needed-text-without-default', 'a text of the same kind', 'TEXT', 'Bare text', { isNullable: false });
+  await query('needed-text-without-default-records', 'what the records hold in it', PARCELS('bareText'));
   // uniqueness on create
   await f('unique-text', 'a unique text on an object whose records hold nothing in it', 'TEXT', 'Code', { isUnique: true });
   await f('unique-text-default', 'a unique text with a default, on an object with several records', 'TEXT', 'Code with default', { isUnique: true, defaultValue: "'same'" });
@@ -358,7 +372,7 @@ PARTS['field-defaults'] = async () => {
 };
 PARTS['field-refusals'] = async () => {
   const o = await makeObject(...PARCEL); await makeField('TEXT', 'Remark', o.id); await makeField('CURRENCY', 'Price', o.id); await loadState();
-  const bad = (id, title, type, change, more) => [`refused-${id}`, title, 'CreateOneFieldMetadataItem', { input: fieldInput(type, 'Eck Dm Wrong', o.id, change) }, more];
+  const bad = (id, title, type, change, more) => [id, title, 'CreateOneFieldMetadataItem', { input: fieldInput(type, 'Eck Dm Wrong', o.id, change) }, more];
   await refusals([
     bad('duplicate', 'a name the object has', 'TEXT', { label: 'Remark', name: 'remark' }), bad('duplicate-of-system', 'the name of a system field', 'TEXT', { label: 'Created at', name: 'createdAt' }),
     bad('reserved', 'a reserved name', 'TEXT', { label: 'Type', name: 'type' }), bad('reserved-composite-part', 'the column of a composite field’s part', 'TEXT', { label: 'Price currency code', name: 'priceCurrencyCode' }),
@@ -407,7 +421,7 @@ PARTS.relations = async () => {
   await query('record-from-the-other-side', 'the carrier with its parcels', 'query { eckDmCarriers(first: 5) { edges { node { name parcelsCarried(first: 5) { edges { node { name } } } reserveFor { id } reserveForId } } } }');
   await rel('create-with-records', 'a further relation when records exist', 'Second carrier', relation('MANY_TO_ONE', c.id, 'Second parcels'));
   await query('records-after', 'the records that were there before', 'query { eckDmParcels(first: 5) { edges { node { name carrierId secondCarrierId secondCarrier { id } } } } }');
-  const bad = (id, title, type, change) => [`refused-${id}`, title, 'CreateOneFieldMetadataItem', { input: fieldInput(type, 'Eck Dm Wrong', p.id, change) }];
+  const bad = (id, title, type, change) => [id, title, 'CreateOneFieldMetadataItem', { input: fieldInput(type, 'Eck Dm Wrong', p.id, change) }];
   await refusals([
     bad('no-payload', 'a relation without its payload', 'RELATION', {}), bad('target-missing', 'a target that does not exist', 'RELATION', { relationCreationPayload: relation('MANY_TO_ONE', '00000000-0000-4000-8000-000000000001', 'Nowhere') }),
     bad('target-no-label', 'without the target’s label', 'RELATION', { relationCreationPayload: { ...relation('MANY_TO_ONE', c.id, ''), targetFieldLabel: '' } }), bad('target-no-icon', 'without the target’s icon', 'RELATION', { relationCreationPayload: { type: 'MANY_TO_ONE', targetObjectMetadataId: c.id, targetFieldLabel: 'Wrongs' } }),
@@ -459,7 +473,7 @@ PARTS['object-update'] = async () => {
   await up('nothing', 'an empty change', {});
   await up('icon', 'the icon, with the value it has', { icon: 'IconListNumbers' });
   await up('icon-colour-description', 'icon, colour and description', { icon: 'IconTruck', color: 'blue', description: 'Changed' });
-  await up('labels-synced', 'the labels, the names following them', { labelSingular: 'Eck Dm Packet', labelPlural: 'Eck Dm Packets', nameSingular: 'eckDmPacket', namePlural: 'eckDmPackets' });
+  await up('labels-synced', 'the labels, the names following them', { labelSingular: 'Eck Dm Packet', labelPlural: 'Eck Dm Packets', nameSingular: 'eckDmPacket', namePlural: 'eckDmPackets' }, o.id, { rows: true });
   await query('renamed-records', 'its records under the new name', 'query { eckDmPackets(first: 5) { edges { node { name } } } }');
   await query('renamed-old-name', 'and under the old one', 'query { eckDmParcels(first: 5) { edges { node { name } } } }');
   await typesOf('renamed-types', 'its types after', 'eckDmPacket');
@@ -508,8 +522,8 @@ PARTS['object-off'] = async () => {
   await up('activate', 'active again', { isActive: true });
   await query('activated-records', 'its records after', 'query { eckDmParcels(first: 5) { edges { node { name addedWhileOff } } } }');
   await refusals([
-    ['refused-name-taken', 'the name of another object', { nameSingular: 'company', namePlural: 'companies' }], ['refused-reserved', 'a reserved name', { nameSingular: 'object', namePlural: 'objects' }], ['refused-same', 'one name for both', { nameSingular: 'eckDmParcels' }],
-    ['refused-label-empty', 'an empty label', { labelSingular: '' }], ['refused-key', 'a key the input does not have', { isRemote: true }], ['refused-colour', 'a colour that does not exist', { color: 'invisible' }],
+    ['name-taken', 'the name of another object', { nameSingular: 'company', namePlural: 'companies' }], ['reserved', 'a reserved name', { nameSingular: 'object', namePlural: 'objects' }], ['same', 'one name for both', { nameSingular: 'eckDmParcels' }],
+    ['label-empty', 'an empty label', { labelSingular: '' }], ['key', 'a key the input does not have', { isRemote: true }], ['colour', 'a colour that does not exist', { color: 'invisible' }],
   ].map(([id, title, payload]) => [id, title, 'UpdateOneObjectMetadataItem', updateObject(o.id, payload)]));
   await up('missing-object', 'an object that does not exist', { icon: 'IconX' }, '00000000-0000-4000-8000-000000000001');
 };
@@ -570,7 +584,7 @@ PARTS['field-update'] = async () => {
 PARTS['field-options'] = async () => {
   const o = await makeObject(...PARCEL); const sel = await makeField('SELECT', 'Stage', o.id); const multi = await makeField('MULTI_SELECT', 'Marks', o.id);
   for (const [name, stage, marks] of [['One', 'OPTION_1', ['OPTION_1', 'OPTION_2']], ['Two', 'OPTION_2', ['OPTION_2']], ['Three', 'OPTION_3', []]]) must(await records('mutation C($d: EckDmParcelCreateInput!) { createEckDmParcel(data: $d) { id } }', { d: { name, stage, marks } }), 'record');
-  const up = (id, title, field, payload) => write(id, title, 'UpdateOneFieldMetadataItem', updateField(field, payload));
+  const up = (id, title, field, payload, opts) => write(id, title, 'UpdateOneFieldMetadataItem', updateField(field, payload), opts);
   await up('unique', 'a select made unique', sel.id, { isUnique: true });
   await up('unique-off', 'no longer unique', sel.id, { isUnique: false });
   const O = sel.options; const M = multi.options;
@@ -580,7 +594,7 @@ PARTS['field-options'] = async () => {
   await up('option-value', 'an option’s value, its id kept', sel.id, { options: O.map((x, i) => (i ? x : { ...x, label: 'First stage', value: 'FIRST_STAGE' })) });
   await now('option-value-records', 'the records after');
   await up('option-reorder', 'the options in another order', sel.id, { options: [O[1], { ...O[0], label: 'First stage', value: 'FIRST_STAGE' }, O[2]].map((x, position) => ({ ...x, position })) });
-  await up('option-add', 'a fourth option', sel.id, { options: [O[1], { ...O[0], label: 'First stage', value: 'FIRST_STAGE' }, O[2], option('Option 4', 3, 'red')].map((x, position) => ({ ...x, position })) });
+  await up('option-add', 'a fourth option', sel.id, { options: [O[1], { ...O[0], label: 'First stage', value: 'FIRST_STAGE' }, O[2], option('Option 4', 3, 'red')].map((x, position) => ({ ...x, position })) }, { rows: true });
   await up('option-default', 'an option as the default', sel.id, { defaultValue: "'OPTION_2'" });
   await up('option-remove-default', 'the option that is the default removed', sel.id, { options: [{ ...O[0], label: 'First stage', value: 'FIRST_STAGE', position: 0 }, { ...O[2], position: 1 }] });
   await up('option-remove', 'an option records hold removed, no default', sel.id, { defaultValue: null, options: [{ ...O[0], label: 'First stage', value: 'FIRST_STAGE', position: 0 }, { ...O[2], position: 1 }] });
@@ -621,7 +635,7 @@ PARTS['field-system'] = async () => {
   await up('system-on', 'and active again', fieldOf(o.id, 'createdBy'), { isActive: true });
   await up('id-off', 'the id deactivated', fieldOf(o.id, 'id'), { isActive: false });
   await up('standard-relation-off', 'a relation every object gets deactivated', fieldOf(o.id, 'taskTargets'), { isActive: false });
-  const company = standard('company'); const employees = fieldOf(company, 'annualRecurringRevenue'); const was = state.rows.get(`field:${employees}`).row;
+  const company = standard('company'); const employees = fieldOf(company, 'employees'); const was = state.rows.get(`field:${employees}`).row;
   undo.push(() => silent('UpdateOneFieldMetadataItem', updateField(employees, { label: was.label, icon: was.icon, isActive: true })));
   await up('standard-label', 'label and icon of a standard field', employees, { label: 'Income', icon: 'IconTruck' });
   await up('standard-name', 'the name of a standard field', employees, { name: 'income' });
@@ -637,7 +651,7 @@ const useFields = async () => {
   const doc = async (name, variables) => silent(name, variables, VIEWS[name].query);
   const view = async (name, more) => doc('CreateView', { input: { id: crypto.randomUUID(), name, objectMetadataId: o.id, icon: 'IconList', type: 'TABLE', ...more } });
   await loadState();
-  const roleOf = (label) => [...state.rows.values()].find((e) => e.kind === 'role' && e.row.label === label).id;
+  const memberRole = [...state.rows.values()].find((e) => e.kind === 'role' && e.row.label === 'Member').id;
   const setUp = async (round) => {
     const table = await view(`Eck Dm Table ${round}`, {});
     await doc('CreateManyViewFields', { inputs: [text, sel, due, num].map((f, i) => ({ id: crypto.randomUUID(), viewId: table.id, fieldMetadataId: f.id, isVisible: true, position: 20 + i, size: 150, ...(f === num ? { aggregateOperation: 'SUM' } : {}) })) }).catch((e) => console.log(`  set-up: ${e.message.slice(0, 200)}`));
@@ -647,7 +661,7 @@ const useFields = async () => {
     await doc('CreateViewSort', { input: { id: crypto.randomUUID(), viewId: table.id, fieldMetadataId: num.id, direction: 'DESC' } });
     await view(`Eck Dm Board ${round}`, { type: 'KANBAN', mainGroupByFieldMetadataId: sel.id, kanbanAggregateOperation: 'SUM', kanbanAggregateOperationFieldMetadataId: num.id });
     await view(`Eck Dm Calendar ${round}`, { type: 'CALENDAR', calendarLayout: 'MONTH', calendarFieldMetadataId: due.id });
-    await silent('UpsertFieldPermissions', { input: { roleId: roleOf('Member'), fieldPermissions: [text, sel, num].map((f) => ({ objectMetadataId: o.id, fieldMetadataId: f.id, canReadFieldValue: false, canUpdateFieldValue: false })) } }, 'mutation UpsertFieldPermissions($input: UpsertFieldPermissionsInput!) { upsertFieldPermissions(upsertFieldPermissionsInput: $input) { id } }');
+    await silent('UpsertFieldPermissions', { input: { roleId: memberRole, fieldPermissions: [text, sel, num].map((f) => ({ objectMetadataId: o.id, fieldMetadataId: f.id, canReadFieldValue: false, canUpdateFieldValue: false })) } }, 'mutation UpsertFieldPermissions($input: UpsertFieldPermissionsInput!) { upsertFieldPermissions(upsertFieldPermissionsInput: $input) { id } }');
     await loadState();
   };
   await setUp('A');
@@ -659,7 +673,7 @@ const useFields = async () => {
     await widget('widget-number', 'a chart of the sum of the number', { configurationType: 'AGGREGATE_CHART', aggregateFieldMetadataId: num.id, aggregateOperation: 'SUM', displayDataLabel: true });
     await widget('widget-bars', 'a chart grouped by the select', { configurationType: 'BAR_CHART', aggregateFieldMetadataId: fieldOf(o.id, 'id'), aggregateOperation: 'COUNT', primaryAxisGroupByFieldMetadataId: sel.id, primaryAxisOrderBy: 'FIELD_ASC', axisNameDisplay: 'NONE', displayDataLabel: false, color: 'auto', layout: 'VERTICAL' });
   };
-  return { o, text, sel, due, num, roleOf, widgets };
+  return { o, text, sel, due, num, memberRole, widgets };
 };
 PARTS.uses = async () => {
   const { o, text, sel, due, num, widgets } = await useFields();
@@ -679,7 +693,7 @@ PARTS.uses = async () => {
   await up('activate-date', 'active again', due.id, { isActive: true });
 };
 PARTS['uses-deleted'] = async () => {
-  const { o, text, sel, due, num, roleOf, widgets } = await useFields();
+  const { o, text, sel, due, num, memberRole, widgets } = await useFields();
   await widgets();
   const del = (id, title, idToDelete) => write(id, title, 'DeleteOneFieldMetadataItem', { idToDelete });
   await del('delete-text', 'the field shown, filtered, sorted by and restricted, deleted', text.id);
@@ -687,7 +701,7 @@ PARTS['uses-deleted'] = async () => {
   await del('delete-select', 'the field a board and a chart are grouped by, deleted', sel.id);
   await del('delete-date', 'the field a calendar lies on, deleted', due.id);
   await write('favourite', 'a navigation menu item of a member to the object', 'CreateNavigationMenuItem', { input: { type: 'OBJECT', targetObjectMetadataId: o.id, position: 5, userWorkspaceId: null } }, { query: 'mutation CreateNavigationMenuItem($input: CreateNavigationMenuItemInput!) { createNavigationMenuItem(input: $input) { id type position } }' });
-  await write('object-permissions', 'an override of a role on the object', 'UpsertObjectPermissions', { input: { roleId: roleOf('Member'), objectPermissions: [{ objectMetadataId: o.id, canReadObjectRecords: true, canUpdateObjectRecords: false, canSoftDeleteObjectRecords: false, canDestroyObjectRecords: false }] } }, { query: 'mutation UpsertObjectPermissions($input: UpsertObjectPermissionsInput!) { upsertObjectPermissions(upsertObjectPermissionsInput: $input) { objectMetadataId canReadObjectRecords canUpdateObjectRecords } }' });
+  await write('object-permissions', 'an override of a role on the object', 'UpsertObjectPermissions', { input: { roleId: memberRole, objectPermissions: [{ objectMetadataId: o.id, canReadObjectRecords: true, canUpdateObjectRecords: false, canSoftDeleteObjectRecords: false, canDestroyObjectRecords: false }] } }, { query: 'mutation UpsertObjectPermissions($input: UpsertObjectPermissionsInput!) { upsertObjectPermissions(upsertObjectPermissionsInput: $input) { objectMetadataId canReadObjectRecords canUpdateObjectRecords } }' });
   await write('object-deactivate', 'the object with its views, items and permissions deactivated', 'UpdateOneObjectMetadataItem', updateObject(o.id, { isActive: false }));
   await write('object-delete', 'the deactivated object deleted', 'DeleteOneObjectMetadataItem', { idToDelete: o.id });
 };
@@ -713,10 +727,10 @@ PARTS.indexes = async () => {
   await c('refused-object-missing', 'on an object that does not exist', [{ fieldMetadataId: text.id }], { objectMetadataId: '00000000-0000-4000-8000-000000000001' });
   const idx = (r) => Object.values(r.body?.data ?? {})[0]?.id;
   const del = (id, title, idToDelete) => write(id, title, 'DeleteOneIndexMetadataItem', { idToDelete });
+  await del('delete', 'an index deleted', idx(one));
   await write('field-off', 'an indexed field deactivated', 'UpdateOneFieldMetadataItem', updateField(text.id, { isActive: false }));
   await write('field-on', 'active again', 'UpdateOneFieldMetadataItem', updateField(text.id, { isActive: true }));
   await write('field-renamed', 'an indexed field renamed', 'UpdateOneFieldMetadataItem', updateField(text.id, { label: 'Notice', name: 'notice' }));
-  if (idx(one)) await del('delete', 'an index deleted', idx(one));
   await del('delete-missing', 'an index that does not exist', '00000000-0000-4000-8000-000000000001');
   const unique = [...state.rows.values()].find((e) => e.kind === 'index' && e.parent === o.id && e.row.isUnique);
   await del('delete-unique', 'the index behind a unique field', unique.id);
@@ -751,7 +765,7 @@ PARTS.deletes = async () => {
   await del('refused-label-identifier', 'the label identifier', fieldOf(o.id, 'name'));
   await del('refused-system', 'a system field', fieldOf(o.id, 'createdAt'));
   await del('refused-standard-relation', 'a relation every object gets', fieldOf(o.id, 'taskTargets'));
-  await del('refused-standard', 'a field of a standard object', fieldOf(standard('company'), 'annualRecurringRevenue'));
+  await del('refused-standard', 'a field of a standard object', fieldOf(standard('company'), 'employees'));
   const drop = (id, title, idToDelete) => write(id, title, 'DeleteOneObjectMetadataItem', { idToDelete });
   await drop('refused-standard-object', 'a standard object', standard('company'));
   await drop('refused-system-object', 'a system object', standard('attachment'));
@@ -845,7 +859,7 @@ const run = async () => {
     fs.mkdirSync(path.join(OUT, p), { recursive: true });
     for (let attempt = 1; ; attempt += 1) {
       try { await wipe(); await PARTS[p](); await wipe(); break; } catch (e) {
-        if (!e.serverGone || attempt === 5) { console.log(`== ${p} FAILED: ${e.stack}`); failed.push(p); break; }
+        if (!e.serverGone || attempt === 8) { console.log(`== ${p} FAILED: ${e.stack}`); failed.push(p); break; }
         console.log(`== ${p}: the server went away (${e.message}); the part begins again`);
         Object.keys(written).filter((k) => k.startsWith(`${p}/`)).forEach((k) => { delete written[k]; });
         fs.rmSync(path.join(OUT, p), { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, p), { recursive: true });

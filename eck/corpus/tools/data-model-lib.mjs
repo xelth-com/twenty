@@ -194,9 +194,15 @@ export const openStream = async (token) => {
 
 // ---- two runs ---------------------------------------------------------------------------------------------------------------------------
 const TIME = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:?\d\d)/g;
-/** Two recordings as text with what may differ replaced: an id that is in both stays, any other becomes its order of appearance; instants; `timing` left out. */
+/**
+ * Two recordings as text with what may differ replaced: an id that is in both stays, any other becomes its order of appearance; instants;
+ * `timing` left out. The lists of an effect are put in an order that does not depend on ids first: two rows of one name have no other order.
+ */
 export const comparable = (a, b) => {
-  const strip = (x) => JSON.stringify({ ...x, timing: undefined }, null, 1);
+  const shared = new Set(JSON.stringify(a).match(UUID)); const both = new Set((JSON.stringify(b).match(UUID) ?? []).filter((u) => shared.has(u)));
+  const plain = (x) => JSON.stringify(x).replace(TIME, '').replace(UUID, (u) => (both.has(u) ? u : '-'));
+  const ordered = (x) => ({ ...x, names: undefined, ...(x.effect && !x.effect.nothing ? { effect: Object.fromEntries(Object.entries(x.effect).map(([k, v]) => [k, Array.isArray(v) ? [...v].sort((p, q) => byText(plain(p), plain(q))) : v])) } : {}) });
+  const strip = (x) => JSON.stringify({ ...ordered(x), timing: undefined }, null, 1);
   const [ta, tb] = [strip(a), strip(b)];
   const ia = new Set(ta.match(UUID)); const ib = new Set(tb.match(UUID));
   const canon = (t) => { const seen = new Map(); return t.replace(TIME, '<time>').replace(/\d+ deferred schema operation/g, '<n> deferred schema operation').replace(UUID, (u) => { if (ia.has(u) && ib.has(u)) return u; if (!seen.has(u)) seen.set(u, `<id ${seen.size + 1}>`); return seen.get(u); }); };
