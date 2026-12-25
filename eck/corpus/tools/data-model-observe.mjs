@@ -477,7 +477,7 @@ PARTS['relation-deletes'] = async () => {
   const { c, make, ship, up, del } = await relatedObjects();
   const o2m = await make('RELATION', 'Reserve carriers', { relationCreationPayload: relation('ONE_TO_MANY', c.id, 'Reserve for') });
   const second = (await make('RELATION', 'Second carrier', { relationCreationPayload: relation('MANY_TO_ONE', c.id, 'Second parcels') })).id;
-  must(await records('mutation U($c: UUID!) { updateEckDmParcels(data: { secondCarrierId: $c }, filter: { name: { eq: "Linked" } }) { id } }', { c: ship }), 'second carrier');
+  must(await records('mutation U($c: ID!) { updateEckDmParcels(data: { secondCarrierId: $c }, filter: { name: { eq: "Linked" } }) { id } }', { c: ship }), 'second carrier');
   await up('join-column', 'another join column', second, { settings: { relationType: 'MANY_TO_ONE', onDelete: 'SET_NULL', joinColumnName: 'otherId' } });
   await query('join-column-records', 'the record API after', 'query { eckDmParcels(first: 5) { edges { node { name secondCarrierId secondCarrier { name } } } } }');
   await up('turn-round', 'the other direction', second, { settings: { relationType: 'ONE_TO_MANY' } });
