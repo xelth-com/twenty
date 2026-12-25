@@ -7,6 +7,7 @@ use std::time::Duration;
 use anyhow::{bail, Context, Result};
 
 use crm_import::api::{HttpApi, RetryPolicy, Secret};
+use crm_import::check::{check_definitions, check_exit_code, check_report};
 use crm_import::hidden::{refuse_hidden_rows, refuse_hidden_rows_of_the_mark};
 use crm_import::identity::{
     identity_import_exit_code, identity_report, identity_verify_exit_code, identity_verify_report,
@@ -172,6 +173,11 @@ async fn run(config: Config) -> Result<i32> {
     }
     if config.record_seed {
         return record_seed(&config).await;
+    }
+    if config.check_definitions {
+        let check = check_definitions(&config.to).await?;
+        print!("{}", check_report(&check));
+        return Ok(check_exit_code(&check));
     }
     let key_file = config.key_file.as_ref().context("--key-file is required")?;
     let key = Secret::from_file(key_file)

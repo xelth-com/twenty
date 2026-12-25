@@ -8,6 +8,7 @@
 //! shows).
 
 pub mod api;
+pub mod check;
 pub mod empty_text;
 pub mod fetch;
 pub mod hidden;
@@ -70,6 +71,9 @@ pub struct Config {
     /// `--record-seed`: write the seed record of a store imported before there was one, after the fact, if the
     /// store proves that only an import ever wrote to it; calls no API.
     pub record_seed: bool,
+    /// `--check-definitions`: compare the `definitions.json` beside the store with the definitions its state holds
+    /// (WP-087); calls no API.
+    pub check_definitions: bool,
 }
 
 impl Config {
@@ -122,6 +126,7 @@ pub const USAGE: &str = "usage: crm-import --from <base url> --key-file <path> -
        crm-import --state-only --from <base url> --key-file <path> --to <store directory> [--rate 60] [--eck eck] [--verify]   (the workspace state only: definitions with labels, views, page layouts, navigation, applications; --state does it after the records)
        crm-import --identity --from <base url> --key-file <path> --to <store directory> [--rate 60] [--eck eck] [--verify [--limit 50]]   (the identity only: users, memberships and roles, never a password)
        crm-import --record-seed --to <store directory> [--release <name>] [--seed-label <text>] [--seed-dump-sha256 <hex>]   (no API call: the seed record of a store imported before there was one, written only if the store proves that nothing but an import wrote to it)
+       crm-import --check-definitions --to <store directory>   (no API call: the definitions.json beside the store against the definitions the stored state holds; opening a store writes to it, so give it a copy of one that must stay as it is)
        --seed-label, --seed-dump-sha256: what you say about the dump the import came from, written into the seed record (absent = unknown); every import step updates the record
        --viewer-scoped: the JSON file of the objects whose records depend on who asks (`viewer_scoped`: a list of object ids), written into the mark; `@release` is the file of the release (eck/contract/<release>/viewer-scope.json)
        --release: the release whose schema, full-selection queries and corpus the state import reads (eck/contract/<release>/, eck/corpus/<release>/); default: the one in eck/REFERENCE_VERSION";
@@ -145,6 +150,7 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
     let mut seed_label = None;
     let mut seed_dump_sha256 = None;
     let mut record_seed = false;
+    let mut check_definitions = false;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
         let mut value = |name: &str| {
@@ -190,6 +196,7 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
             "--seed-label" => seed_label = Some(value("--seed-label")?),
             "--seed-dump-sha256" => seed_dump_sha256 = Some(value("--seed-dump-sha256")?),
             "--record-seed" => record_seed = true,
+            "--check-definitions" => check_definitions = true,
             "--release" => {
                 let name = value("--release")?;
                 if !is_release_name(&name) {
@@ -221,6 +228,21 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
                 .into(),
         );
     }
+    if check_definitions
+        && (mark_only
+            || state
+            || state_only
+            || identity
+            || verify
+            || record_seed
+            || objects.is_some())
+    {
+        return Err(
+            "--check-definitions is a run of its own: it takes none of --mark-only, --state, --state-only, --identity, --verify, --record-seed, --objects"
+                .into(),
+        );
+    }
+    let offline = record_seed || check_definitions;
     let seed = crate::seed::SeedOptions::checked(seed_label, seed_dump_sha256)?;
     if mark_only && state {
         return Err("--mark-only and --state are two different runs".into());
@@ -237,11 +259,11 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
                     .into(),
             );
         }
-    } else if key_file.is_none() && !record_seed {
+    } else if key_file.is_none() && !offline {
         return Err("--key-file is required".into());
     }
     Ok(Config {
-        from: match (from, record_seed) {
+        from: match (from, offline) {
             (Some(from), _) => from,
             (None, true) => String::new(),
             (None, false) => return Err("--from is required".into()),
@@ -262,6 +284,7 @@ pub fn parse_args(args: &[String]) -> Result<Config, String> {
         release,
         seed,
         record_seed,
+        check_definitions,
     })
 }
 
@@ -773,5 +796,17 @@ mod seed_args_tests {
             parse_args(&args(&["--to", "s", "--key-file", "k"])).is_err(),
             "--from is required"
         );
+    }
+
+    #[test]
+    fn checking_the_definitions_needs_no_key_and_no_url_and_takes_no_other_run() {
+        let check = parse_args(&args(&["--check-definitions", "--to", "s"])).expect("parses");
+        assert!(check.check_definitions && check.key_file.is_none());
+        for other in ["--verify", "--state", "--identity", "--record-seed"] {
+            assert!(
+                parse_args(&args(&["--check-definitions", "--to", "s", other])).is_err(),
+                "{other}"
+            );
+        }
     }
 }

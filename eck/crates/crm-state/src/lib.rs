@@ -22,6 +22,7 @@
 #![forbid(unsafe_code)]
 
 pub mod config;
+pub mod definitions;
 pub mod norm;
 pub mod prune;
 pub mod query;
