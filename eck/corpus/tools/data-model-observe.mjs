@@ -433,7 +433,7 @@ const relatedObjects = async ({ morph = false } = {}) => {
   await loadState();
   const up = (id, title, field, payload) => write(id, title, 'UpdateOneFieldMetadataItem', updateField(field, payload));
   const del = (id, title, idToDelete) => write(id, title, 'DeleteOneFieldMetadataItem', { idToDelete });
-  return { p, c, m2o, mm, make, up, del };
+  return { p, c, m2o, mm, ship, make, up, del };
 };
 PARTS['relation-refusals'] = async () => {
   const { p, c } = await relatedObjects(); const company = standard('company'); const person = standard('person');
@@ -465,7 +465,7 @@ PARTS['relation-update'] = async () => {
   await del('delete-many-to-one', 'the relation deleted', m2o.id);
 };
 PARTS['relation-morph'] = async () => {
-  const { c, p, mm, make, up, del } = await relatedObjects({ morph: true });
+  const { c, mm, make, up, del } = await relatedObjects({ morph: true });
   const mo = await make('MORPH_RELATION', 'Watchers', { isLabelSyncedWithName: false, morphRelationsCreationPayload: [relation('ONE_TO_MANY', standard('company'), 'Watched parcel'), relation('ONE_TO_MANY', standard('person'), 'Watched parcel')] });
   await up('morph-add-target', 'a third target', mm.id, { morphRelationsUpdatePayload: [{ targetObjectMetadataId: c.id }] });
   await up('morph-rename', 'the morph relation renamed', mm.id, { label: 'Billed to', name: 'billedTo' });
@@ -474,11 +474,12 @@ PARTS['relation-morph'] = async () => {
   await del('delete-morph-active', 'an active morph relation deleted', mo.id);
 };
 PARTS['relation-deletes'] = async () => {
-  const { c, p, make, up, del } = await relatedObjects();
+  const { c, make, ship, up, del } = await relatedObjects();
   const o2m = await make('RELATION', 'Reserve carriers', { relationCreationPayload: relation('ONE_TO_MANY', c.id, 'Reserve for') });
   const second = (await make('RELATION', 'Second carrier', { relationCreationPayload: relation('MANY_TO_ONE', c.id, 'Second parcels') })).id;
+  must(await records('mutation U($c: UUID!) { updateEckDmParcels(data: { secondCarrierId: $c }, filter: { name: { eq: "Linked" } }) { id } }', { c: ship }), 'second carrier');
   await up('join-column', 'another join column', second, { settings: { relationType: 'MANY_TO_ONE', onDelete: 'SET_NULL', joinColumnName: 'otherId' } });
-  await query('join-column-records', 'the record API after', 'query { eckDmParcels(first: 5) { edges { node { name secondCarrierId } } } }');
+  await query('join-column-records', 'the record API after', 'query { eckDmParcels(first: 5) { edges { node { name secondCarrierId secondCarrier { name } } } } }');
   await up('turn-round', 'the other direction', second, { settings: { relationType: 'ONE_TO_MANY' } });
   await query('turn-round-records', 'the record API after', 'query { eckDmParcels(first: 5) { edges { node { name secondCarrier { edges { node { name } } } } } } }');
   await query('turn-round-other-records', 'the other object’s records after', 'query { eckDmCarriers(first: 5) { edges { node { name secondParcels(first: 1) { edges { node { name } } } } } } }');
