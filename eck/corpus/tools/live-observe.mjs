@@ -5,7 +5,7 @@
 //
 // Every part stands alone: it makes the records it needs (all named `eck-live ...`), destroys the ones an earlier run left before it begins and its own at
 // its end, closes its streams and signs its sessions out. What a part changes beyond records it says at its head and puts back. Finished parts are
-// marked in `<out>/.done` and skipped by `all`; naming a part runs it again. `life` (45 minutes) and `poison` are not in `all`.
+// marked in `<out>/.done` and skipped by `all`; naming a part runs it again. `life` (45 minutes), `poison` and `clean` are not in `all`.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -506,6 +506,18 @@ PARTS.state = async () => {
   writeJson(flag('name', 'counts'), { at: new Date().toISOString(), counts }); console.log(`  ${Object.values(counts).filter(Number.isFinite).reduce((a, b) => a + b, 0)} records of ${objects.length} objects`);
 };
 
+/** What the reference made by itself out of our writes: runs of the workflow of the seed that starts when a person is created. Destroys those since `--since`. */
+PARTS.clean = async () => {
+  const key = await as('key'); const filter = { and: [{ createdAt: { gte: flag('since', new Date().toISOString()) } }, { name: { ilike: '%' } }] }; const told = {};
+  for (;;) {
+    const found = (await ask(key, 'query Runs($filter: WorkflowRunFilterInput) { workflowRuns(filter: $filter, first: 60) { edges { node { id name createdAt } } } }', { filter })).workflowRuns.edges.map((e) => e.node); if (found.length === 0) break;
+    for (const r of found) { const n = r.name.replace(/\d+/g, 'n'); told[n] = (told[n] ?? 0) + 1; }
+    if (args.includes('--look')) { told.andMore = found.length === 60; break; }
+    await ask(key, manyDoc('destroy', 'workflowRun'), { filter: ids(found.map((r) => r.id)) });
+  }
+  console.log(`  ${args.includes('--look') ? 'there are' : 'destroyed'}: ${JSON.stringify(told)}`);
+};
+
 // ---- two runs side by side -------------------------------------------------------------------------------------------------------------
 
 const TIMES = /^(loadOfTheMachine|sentAt|answeredAt|at|tookMs|afterSentMs|afterAnswerMs|sinceLastWriteSeconds|writesTookMs|afterTheAnswer|seconds|attempt|ms|bytes|medianMs|sinceOpened)$/;
@@ -533,7 +545,7 @@ const compareRuns = (a, b) => {
 if (args[0] === '--compare') compareRuns(args[1], args[2]);
 else {
   const dir = flag('out', '/out'); const wanted = flag('part', ''); setOut(dir); setKey(flag('key-file'));
-  const all = wanted === 'all'; const list = all ? Object.keys(PARTS).filter((p) => !['life', 'poison'].includes(p)) : wanted.split(',');
+  const all = wanted === 'all'; const list = all ? Object.keys(PARTS).filter((p) => !['life', 'poison', 'clean'].includes(p)) : wanted.split(',');
   for (const p of list) if (!PARTS[p]) throw new Error(`no part ${p}: ${Object.keys(PARTS).join(', ')}`);
   process.on('SIGTERM', async () => { closeStreams(); await closeSessions(); process.exit(143); });
   fs.mkdirSync(path.join(dir, '.done'), { recursive: true }); await loadObjects(); let failed = 0;
