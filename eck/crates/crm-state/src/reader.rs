@@ -9,11 +9,12 @@
 //! not null; a field that differs by where it is reached, at a path it was not seen at.
 
 use std::borrow::Cow;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use serde_json::{Map, Value};
 
 use crate::config::{Config, DerivedOp};
+use crate::navigation::{self, Viewer};
 use crate::norm::State;
 use crate::query::{self, collect_aliased, collect_fields, field_key, resolve_args, OpKind, Sel};
 use crate::schema::{Kind, Schema, TypeRef};
@@ -36,6 +37,9 @@ pub struct Reader<'a> {
     pub schema: &'a Schema,
     pub config: &'a Config,
     pub state: &'a State,
+    viewer: Viewer,
+    /// Per navigation menu item, the identifier of its target record as the viewer is shown it.
+    identifiers: BTreeMap<String, Value>,
 }
 
 struct Ctx<'d> {
@@ -49,6 +53,17 @@ impl<'a> Reader<'a> {
             schema,
             config,
             state,
+            viewer: Viewer::Unknown,
+            identifiers: BTreeMap::new(),
+        }
+    }
+
+    /// For the navigation menu items: who asks, and what is read from the records for that caller.
+    pub fn shown_to(self, viewer: Viewer, identifiers: BTreeMap<String, Value>) -> Self {
+        Reader {
+            viewer,
+            identifiers,
+            ..self
         }
     }
 
@@ -155,6 +170,9 @@ impl<'a> Reader<'a> {
     /// The stored top of a root field asked with `args`: stored under exactly those arguments, or
     /// derived by a rule of the configuration from one that is.
     fn resolve_root(&self, field: &str, args: &Map<String, Value>) -> Result<Value, Refusal> {
+        if navigation::is_root(field) {
+            return self.state.navigation_top(field, args, &self.viewer);
+        }
         if let Some(v) = self.state.top(field, args) {
             return Ok(v);
         }
@@ -391,7 +409,21 @@ impl<'a> Reader<'a> {
             })?;
             let args = resolve_args(&c.field.arguments, &ctx.variables)?;
             let key = field_key(&c.name, &args);
+            let identifier = (concrete == navigation::TYPE && key == navigation::IDENTIFIER)
+                .then(|| self.identifiers.get(doc.get("id")?.as_str()?))
+                .flatten();
+            if let Some(identifier) = identifier {
+                let shown = self.project(ctx, &fdef.ty, &c.selections, identifier, path)?;
+                out.insert(c.key, shown);
+                continue;
+            }
             let raw = doc.get(&key).ok_or_else(|| {
+                if concrete == navigation::TYPE && key == navigation::IDENTIFIER {
+                    return Refusal::new(
+                        "record-derived",
+                        format!("{concrete}.{key} is read from the records for the one who asks, and nobody is known to be asking"),
+                    );
+                }
                 Refusal::new(
                     "not-imported",
                     format!("{concrete}.{key} is not in the imported state"),

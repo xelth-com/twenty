@@ -518,10 +518,11 @@ impl Startup {
         // the frames of a view write go to every stream of the session's workspace; the reference's frames follow the
         // subscription's selection, so `__typename` is sent where it was asked
         let typename = stream::selects_typename(&field.selections);
-        match self.streams.open_in(
+        match self.streams.open_as(
             id,
             session.id.as_str(),
             session.workspace_id.as_str(),
+            session.membership_id.as_str(),
             typename,
         ) {
             Ok(guard) => {

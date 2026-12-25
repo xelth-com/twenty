@@ -81,9 +81,12 @@ fn every_recorded_answer_round_trips_exactly() {
     // WP-064 stage 2a: the six view types and MinimalView are rows, not entities, and the roots that list them (getViews, getView,
     // getViewFields, ...) are derived from the rows. No answer changed: the loop above is the proof. The numbers are those of the
     // v2.74.0 answers (WP-071 stage 2a).
-    assert_eq!(entities, 5015, "entities (the workspace is one)");
-    assert_eq!(state.roots.len(), 74, "roots");
+    assert_eq!(entities, 4984, "entities (the workspace is one)");
+    assert_eq!(state.roots.len(), 71, "roots");
+    // the navigation menu items are rows since WP-075: 31 entities and three `navigationMenuItem(id)` less
+    assert_eq!(state.navigation_items().count(), 31);
     for t in [
+        "NavigationMenuItem",
         "View",
         "ViewField",
         "ViewFilter",

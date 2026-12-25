@@ -17,6 +17,8 @@ use axum::Json;
 use serde_json::json;
 use tracing::debug;
 
+use crm_state::navigation::Viewer;
+
 use crate::app::AppState;
 use crate::identity::{Authenticated, Endpoint, Gate, Identity, RequestCtx};
 use crate::native::{Verdict, SERVED_HEADER};
@@ -314,11 +316,9 @@ async fn metadata_authenticated(
             return response;
         }
     }
-    // who asks, for a view write: made only when there is one (native identity and native writes on)
+    // who asks: for the writes of the state, and for the reads of the navigation menu
     let native_caller = match (state.native.as_ref(), caller.as_ref()) {
-        (Some(native), Some(auth)) if native.writes_enabled() => {
-            Some(NativeCaller { native, auth })
-        }
+        (Some(native), Some(auth)) => Some(NativeCaller { native, auth }),
         _ => None,
     };
     let mut response = match serving
@@ -355,7 +355,7 @@ async fn metadata_authenticated(
     response
 }
 
-/// The caller of a `/metadata` request, for a view write (WP-064): the permissions are computed from the stored state, per
+/// The caller of a `/metadata` request (WP-064): the permissions are computed from the stored state, per
 /// request, as for the records.
 struct NativeCaller<'a> {
     native: &'a crate::native::Native,
@@ -366,6 +366,42 @@ struct NativeCaller<'a> {
 impl crate::state::Callers for NativeCaller<'_> {
     async fn view_caller(&self) -> Result<crate::state::ViewCaller, String> {
         self.native.view_caller(self.auth).await
+    }
+
+    fn writes(&self) -> bool {
+        self.native.writes_enabled()
+    }
+
+    async fn viewer(&self) -> Result<Viewer, String> {
+        Ok(match self.auth {
+            Authenticated::ApiKey { .. } => Viewer::Key,
+            Authenticated::Session { session, .. } => {
+                Viewer::User(session.membership_id.as_str().to_owned())
+            }
+        })
+    }
+
+    async fn records(
+        &self,
+        body: &serde_json::Value,
+        as_caller: bool,
+    ) -> Result<serde_json::Value, String> {
+        let bytes = body.to_string().into_bytes();
+        let verdict = if as_caller {
+            self.native.handle_authenticated(&bytes, self.auth).await
+        } else {
+            self.native.handle(&bytes).await
+        };
+        match verdict {
+            Verdict::Answer(body) => Ok(body),
+            Verdict::Refused(body) => Err(body["errors"][0]["message"]
+                .as_str()
+                .unwrap_or("a read of records was refused")
+                .to_owned()),
+            Verdict::Forward => Err(
+                "the records that navigation menu items point at are not served natively".into(),
+            ),
+        }
     }
 }
 

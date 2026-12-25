@@ -475,6 +475,15 @@ fn a_store_of_format_2_is_not_opened_for_native_state_and_the_message_names_the_
     );
 }
 
+#[test]
+fn a_store_of_format_4_is_not_opened_for_native_state_and_the_message_names_the_command() {
+    // its navigation menu items are answers, not rows
+    a_store_of_an_older_format_is_not_opened(
+        4,
+        "version: 2, format: 4, revision: 0, view_rows: 0, change: null",
+    );
+}
+
 fn a_store_of_an_older_format_is_not_opened(format: u32, mark_fields: &'static str) {
     run(async move {
         let dir = tempfile::tempdir().unwrap();
@@ -517,7 +526,7 @@ fn a_store_of_an_older_format_is_not_opened(format: u32, mark_fields: &'static s
         .unwrap();
         let refused = format!("{:#}", native.enable_state().await.unwrap_err());
         assert!(refused.contains(&format!("format {format}")), "{refused}");
-        assert!(refused.contains("reads format 4"), "{refused}");
+        assert!(refused.contains("reads format 5"), "{refused}");
         assert!(refused.contains("stage 2b"), "{refused}");
         assert!(
             refused.contains("crm-import --state-only"),

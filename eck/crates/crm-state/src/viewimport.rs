@@ -95,6 +95,8 @@ pub(crate) fn extract(
         }
     }
 
+    let navigation = st.take_navigation()?;
+
     // ---- take the entities out -----------------------------------------------------------------------------------------------
     let mut docs: BTreeMap<Kind, BTreeMap<String, Doc>> = BTreeMap::new();
     let mut minimal: BTreeMap<String, Doc> = BTreeMap::new();
@@ -120,6 +122,7 @@ pub(crate) fn extract(
     let have_rest = !rest.is_empty();
     if docs.is_empty() && minimal.is_empty() && !have_rest && minimal_seq.is_none() {
         drop_row_roots(st);
+        st.put_navigation(navigation)?;
         return dangling(st);
     }
     let views = docs.remove(&Kind::View).unwrap_or_default();
@@ -526,6 +529,7 @@ pub(crate) fn extract(
         }
     }
     drop_row_roots(st);
+    st.put_navigation(navigation)?;
     dangling(st)?;
     st.check_links()
 }

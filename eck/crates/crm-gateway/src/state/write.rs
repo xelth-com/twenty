@@ -1,5 +1,6 @@
 //! View writes (WP-064 stage 2b-2): a `POST /metadata` whose only root field is one of the seventeen view mutations of the
-//! frontend becomes a write of the stored workspace state.
+//! frontend becomes a write of the stored workspace state. The four mutations of the navigation menu (WP-075) go the same way, by
+//! the rule of `crm_views::navigation`; what is said of a view write below holds for them.
 //!
 //! The order is the one of the records: **identity** (the caller the gateway authenticated; with native identity or native
 //! writes off a view write is refused by name), the **caller's computed permissions** (`crm-perm`: the flags, per object
@@ -21,18 +22,20 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 use async_trait::async_trait;
+use crm_state::navigation::{Viewer, IDENTIFIER, TYPE as MENU_ITEM};
 use crm_state::norm::State;
-use crm_state::query::{collect_fields, parse, pick_operation, Sel};
+use crm_state::query::{collect_aliased, parse, pick_operation, Sel};
 use crm_state::schema::{Kind, TypeRef};
 use crm_state::viewstate::{StoredControl, StoredViewRow, Written};
-use crm_store::{StateChange, StateWriteError};
-use crm_views::{Caller, CallerKind, Context, Effects, Mutation, Rules, Source};
+use crm_store::{StateChange, StateChangeWritten, StateWriteError};
+use crm_views::{navigation, Caller, CallerKind, Context, Effects, Mutation, Rules, Source};
 use graphql_parser::query as gql;
 use serde_json::{json, Map, Value};
+use tokio::sync::OwnedMutexGuard;
 use tracing::{info, warn};
 use uuid::Uuid;
 
-use super::{StateServing, StateVerdict};
+use super::{identifiers, Current, StateServing, StateVerdict};
 use crate::native::refusal;
 
 /// The deepest selection below a view mutation that is served (WP-064 stage 5, part A): objects, fragments and inline fragments
@@ -67,13 +70,34 @@ pub struct ViewCaller {
 #[async_trait]
 pub trait Callers: Send + Sync {
     async fn view_caller(&self) -> Result<ViewCaller, String>;
+
+    /// Whether the writes of this caller are served at all.
+    fn writes(&self) -> bool {
+        true
+    }
+
+    /// Who the navigation menu is read for.
+    async fn viewer(&self) -> Result<Viewer, String> {
+        let who = self.view_caller().await?;
+        Ok(who.user_workspace_id.map_or(Viewer::Key, Viewer::User))
+    }
+
+    /// The answer to a read of records (the body of a `POST /graphql`): as this caller, or as nobody in particular.
+    async fn records(&self, _body: &Value, _as_caller: bool) -> Result<Value, String> {
+        Err("the records are not served natively".into())
+    }
 }
 
 /// Is `name` one of the seventeen mutations of the frontend, or one of the sixteen the rule names and refuses by name (decision 1:
 /// every `delete*`, the singular `createViewField` / `createViewGroup` / `updateViewGroup`, the view field groups,
 /// `upsertViewWidget`)? Either way the document is a view write: served, or refused by name, and never forwarded - the reference is
 /// not to learn of it, and a refusal that nothing changed is no reason to mark the stored state stale.
+///
+/// The mutations of the navigation menu too: the four, and the three of one item, which the frontend does not send.
 pub(super) fn is_view_mutation(name: &str) -> bool {
+    if is_navigation_mutation(name) || ONE_ITEM.contains(&name) {
+        return true;
+    }
     let rules = Rules::embedded();
     rules
         .str_list("frontend_mutations")
@@ -85,8 +109,29 @@ pub(super) fn is_view_mutation(name: &str) -> bool {
             .is_some_and(|m| m.contains_key(name))
 }
 
+const ONE_ITEM: [&str; 3] = [
+    "createNavigationMenuItem",
+    "updateNavigationMenuItem",
+    "deleteNavigationMenuItem",
+];
+
+fn is_navigation_mutation(name: &str) -> bool {
+    navigation::MUTATIONS.contains(&name)
+}
+
+fn rules_of(name: &str) -> &'static Rules {
+    if is_navigation_mutation(name) {
+        navigation::rules()
+    } else {
+        Rules::embedded()
+    }
+}
+
+/// The one alias of the recorded documents below a mutation: the fragment of the menu asks a field under its old name.
+const RECORDED_ALIAS: (&str, &str, &str) = (MENU_ITEM, "inboxChannelId", "agentChatChannelId");
+
 /// Ids, the time and hash tokens of a write: uuids and the clock.
-struct Made;
+pub(super) struct Made;
 
 impl Source for Made {
     fn id(&mut self) -> String {
@@ -149,7 +194,12 @@ impl StateServing {
                 top.join(", ")
             ));
         }
-        let Some(callers) = callers else {
+        if let Some(name) = top.iter().find(|n| ONE_ITEM.contains(&n.as_str())) {
+            return by_name(format!(
+                "{name} is not served: the frontend writes navigation menu items with the mutations of many"
+            ));
+        }
+        let Some(callers) = callers.filter(|c| c.writes()) else {
             return by_name(
                 "a view write needs native identity and native writes (ECK_CRM_NATIVE_IDENTITY=on, ECK_CRM_NATIVE_WRITES=on): without them nobody is known to be asking, and view writes are never served unchecked",
             );
@@ -179,7 +229,7 @@ impl StateServing {
             return by_name("the schema has no mutation type");
         };
         // only the document the recordings show is served; the rule receives the bound arguments, never the variable map
-        let (root, vars) = match observed_document(&doc, Rules::embedded(), variables) {
+        let (root, vars) = match observed_document(&doc, variables) {
             Ok(r) => r,
             Err(why) => return by_name(why),
         };
@@ -235,17 +285,21 @@ impl StateServing {
                 flags: who.flags.clone(),
             };
             let readable = |object: &str| who.readable_objects.contains(object);
-            let written = match current.state.write(
-                Rules::embedded(),
-                &caller,
-                &context,
-                &readable,
-                Mutation {
-                    name: &name,
-                    variables: &vars,
-                },
-                &mut Made,
-            ) {
+            let mutation = Mutation {
+                name: &name,
+                variables: &vars,
+            };
+            let rules = rules_of(&name);
+            let written = if is_navigation_mutation(&name) {
+                current
+                    .state
+                    .write_navigation(rules, &caller, &context, mutation, &mut Made)
+            } else {
+                current
+                    .state
+                    .write(rules, &caller, &context, &readable, mutation, &mut Made)
+            };
+            let written = match written {
                 Ok(w) => w,
                 Err(e) => {
                     return by_name(format!(
@@ -253,7 +307,7 @@ impl StateServing {
                     ))
                 }
             };
-            let (next, effects) = match written {
+            let (next, mut effects) = match written {
                 // the rule's words, as the reference answers; nothing is written, no store call
                 Written::Refused(r) => {
                     info!(mutation = %name, clause = %r.key, "a view write refused as the reference refuses it");
@@ -267,6 +321,11 @@ impl StateServing {
                 }
                 Written::Applied { state, effects } => (*state, effects),
             };
+            if is_navigation_mutation(&name) {
+                if let Err(why) = identify(&next, &mut effects, callers).await {
+                    return by_name(format!("{name}: {why}"));
+                }
+            }
             // the answer first: a selection the answer cannot satisfy is a refusal, never a write that cannot be answered
             let answer = match self.project(
                 &op.fragments,
@@ -292,41 +351,18 @@ impl StateServing {
                     current.revision + 1
                 ));
             }
-            let change = match change_of(&next, &effects, &current.generation, current.revision) {
+            let committed = match self
+                .commit(
+                    one_at_a_time,
+                    &current,
+                    next,
+                    effects,
+                    who.workspace_id.clone(),
+                )
+                .await
+            {
                 Ok(c) => c,
                 Err(why) => return by_name(format!("{name}: {why}")),
-            };
-            let this = self.clone();
-            let generation = current.generation.clone();
-            let workspace = who.workspace_id.clone();
-            let committed = tokio::spawn(async move {
-                let _held = one_at_a_time;
-                let written = this.store.write_state_change(change).await;
-                match &written {
-                    Ok(_) => {
-                        this.swap(&generation, next).await;
-                        this.publish(&workspace, &effects);
-                    }
-                    Err(StateWriteError::Unknown(_)) => {
-                        // nobody may keep a view of a state that may be wrong: the state in memory is dropped (the next
-                        // read loads it from the store) and every stream of the workspace is closed (its client reads again)
-                        *this.loaded.write().await = None;
-                        this.cuts.fetch_add(1, Ordering::SeqCst);
-                        if let Some(s) = this.streams.get() {
-                            s.close_workspace(&workspace);
-                        }
-                    }
-                    Err(_) => {}
-                }
-                written
-            })
-            .await;
-            let committed = match committed {
-                Ok(c) => c,
-                Err(e) => {
-                    warn!(error = %e, "a view write stopped unexpectedly");
-                    return by_name("the view write stopped unexpectedly; see the gateway's log");
-                }
             };
             match committed {
                 Ok(written) => {
@@ -359,6 +395,47 @@ impl StateServing {
         ))
     }
 
+    /// The store's write, the swap and the queueing of the frames, in a task of its own that holds the lock to its end. `Err`:
+    /// the change could not be made or its task stopped.
+    pub(super) async fn commit(
+        self: &Arc<Self>,
+        held: OwnedMutexGuard<()>,
+        current: &Current,
+        next: State,
+        effects: Effects,
+        workspace: String,
+    ) -> Result<Result<StateChangeWritten, StateWriteError>, String> {
+        let change = change_of(&next, &effects, &current.generation, current.revision)?;
+        let this = self.clone();
+        let generation = current.generation.clone();
+        tokio::spawn(async move {
+            let _held = held;
+            let written = this.store.write_state_change(change).await;
+            match &written {
+                Ok(_) => {
+                    this.swap(&generation, next).await;
+                    this.publish(&workspace, &effects);
+                }
+                Err(StateWriteError::Unknown(_)) => {
+                    // nobody may keep a view of a state that may be wrong: the state in memory is dropped (the next
+                    // read loads it from the store) and every stream of the workspace is closed (its client reads again)
+                    *this.loaded.write().await = None;
+                    this.cuts.fetch_add(1, Ordering::SeqCst);
+                    if let Some(s) = this.streams.get() {
+                        s.close_workspace(&workspace);
+                    }
+                }
+                Err(_) => {}
+            }
+            written
+        })
+        .await
+        .map_err(|e| {
+            warn!(error = %e, "a view write stopped unexpectedly");
+            "the write stopped unexpectedly; see the gateway's log".to_owned()
+        })
+    }
+
     /// The in-memory state after a committed write: the new one, unless an import (another generation) or a reload that
     /// already saw this revision has replaced it.
     async fn swap(&self, generation: &str, next: State) {
@@ -381,11 +458,6 @@ impl StateServing {
         let Some(streams) = self.streams.get() else {
             return;
         };
-        let frames: Vec<Value> = effects
-            .frames
-            .iter()
-            .map(|events| Value::Array(events.iter().map(|e| e.to_value()).collect()))
-            .collect();
         let queue = self.frames.get_or_init(|| {
             let (queue, mut queued) = tokio::sync::mpsc::unbounded_channel::<super::DueFrames>();
             let (streams, cuts) = (streams.clone(), self.cuts.clone());
@@ -395,7 +467,7 @@ impl StateServing {
                     if next.cut != cuts.load(Ordering::SeqCst) {
                         continue;
                     }
-                    let sent = streams.publish(&next.workspace, &next.frames);
+                    let sent = streams.publish_events(&next.workspace, &next.frames);
                     info!(
                         frames = next.frames.len(),
                         delivered = sent.delivered,
@@ -410,7 +482,7 @@ impl StateServing {
             due: tokio::time::Instant::now() + super::FRAME_DELAY,
             cut: self.cuts.load(Ordering::SeqCst),
             workspace: workspace.to_owned(),
-            frames,
+            frames: effects.frames.clone(),
         });
     }
 
@@ -496,7 +568,11 @@ impl StateServing {
         for item in &set.items {
             match item {
                 gql::Selection::Field(f) => {
-                    if f.alias.is_some() || !f.directives.is_empty() || !f.arguments.is_empty() {
+                    let recorded = f
+                        .alias
+                        .as_deref()
+                        .is_none_or(|alias| (name, alias, f.name.as_str()) == RECORDED_ALIAS);
+                    if !recorded || !f.directives.is_empty() || !f.arguments.is_empty() {
                         return Err(format!(
                             "{at}.{}: an alias, a directive or an argument was never observed below a view mutation",
                             f.name
@@ -612,12 +688,12 @@ impl StateServing {
                 let object = value
                     .as_object()
                     .ok_or_else(|| format!("an object of {name} is answered as something else"))?;
-                let collected = collect_fields(&self.schema, fragments, sels, name)
+                let collected = collect_aliased(&self.schema, fragments, sels, name)
                     .map_err(|r| r.to_string())?;
                 let mut out = Map::new();
                 for c in collected {
                     if c.name == "__typename" {
-                        out.insert("__typename".into(), Value::String(name.clone()));
+                        out.insert(c.key, Value::String(name.clone()));
                         continue;
                     }
                     let def = self
@@ -634,7 +710,7 @@ impl StateServing {
                         )
                     })?;
                     out.insert(
-                        c.name.clone(),
+                        c.key.clone(),
                         self.project(fragments, &def.ty, &c.selections, raw)?,
                     );
                 }
@@ -642,6 +718,45 @@ impl StateServing {
             }
         }
     }
+}
+
+/// Puts the identifiers of the target records into the answer, as the caller sees them, and into the events.
+async fn identify(
+    next: &State,
+    effects: &mut Effects,
+    callers: &dyn Callers,
+) -> Result<(), String> {
+    let of_item = |item: &Value| -> Option<identifiers::Target> {
+        let id = |key: &str| item[key].as_str().map(str::to_owned);
+        Some((id("targetObjectMetadataId")?, id("targetRecordId")?))
+    };
+    let answered: BTreeSet<_> = effects
+        .answer
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(of_item)
+        .collect();
+    let told: BTreeSet<_> = effects
+        .frames
+        .iter()
+        .flatten()
+        .filter_map(navigation::target_of)
+        .collect();
+    let shown = identifiers::read(next, answered, callers, true).await?;
+    let known = identifiers::read(next, told, callers, false).await?;
+    for item in effects.answer.as_array_mut().into_iter().flatten() {
+        item[IDENTIFIER] = of_item(item)
+            .and_then(|target| shown.get(&target).cloned())
+            .unwrap_or(Value::Null);
+    }
+    for event in effects.frames.iter_mut().flatten() {
+        let identifier = navigation::target_of(event).and_then(|t| known.get(&t).cloned());
+        if let (Some(identifier), Some(after)) = (identifier, event.after.as_mut()) {
+            after[IDENTIFIER] = identifier;
+        }
+    }
+    Ok(())
 }
 
 /// The view mutation of a document **in the shape the recordings show it** (WP-064 stage 3, part B), and the arguments of its
@@ -655,7 +770,6 @@ impl StateServing {
 /// `unsupported_mutations`) has no recorded shape and is left to the rule, which refuses it by name as before.
 fn observed_document<'d>(
     doc: &'d crm_state::query::Doc,
-    rules: &Rules,
     variables: &Value,
 ) -> Result<(&'d crm_state::query::Fld, Value), String> {
     use gql::{Definition, OperationDefinition, Selection};
@@ -680,6 +794,7 @@ fn observed_document<'d>(
         );
     };
     let name = root.name.as_str();
+    let rules = rules_of(name);
     let Some(shape) = rules.get(&format!("mutations.{name}.document")) else {
         if is_view_mutation(name)
             && !rules

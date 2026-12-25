@@ -20,10 +20,14 @@ pub struct PlannedState {
     pub merged: Merged,
 }
 
-/// The view rows of a stored state as flat JSON by (kind, id) with their places.
+/// The view rows of a stored state as flat JSON by (kind, id) with their places (the navigation menu items are not merged: the
+/// upgraded seed's are taken).
 pub fn rows_of(stored: &StoredState) -> Result<Rows, Refusal> {
     let mut rows = Rows::new();
     for row in &stored.view_rows {
+        if row.kind == Kind::NavigationMenuItem.name() {
+            continue;
+        }
         let kind = Kind::from_name(&row.kind)
             .filter(|kind| KINDS.contains(kind))
             .ok_or_else(|| {
@@ -103,6 +107,17 @@ pub fn plan_state(
                 absent,
             },
         );
+    }
+    let navigation = state.views.of_kind(Kind::NavigationMenuItem);
+    for held in navigation {
+        let held = Held {
+            ord: views.next_ord,
+            ..held.clone()
+        };
+        views.next_ord += 1;
+        views
+            .rows
+            .insert((Kind::NavigationMenuItem, held.row.id().to_owned()), held);
     }
     // a view the workspace destroyed takes its view field groups with it, as a native destroy does
     let gone: Vec<String> = views

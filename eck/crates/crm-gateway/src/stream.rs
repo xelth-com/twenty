@@ -24,6 +24,8 @@ use axum::body::Body;
 use axum::http::header::{self, HeaderValue};
 use axum::response::Response;
 use bytes::Bytes;
+use crm_views::navigation::frame_for;
+use crm_views::Event;
 use futures_util::stream;
 use serde_json::{json, Map, Value};
 use tokio::sync::mpsc;
@@ -94,6 +96,8 @@ struct Entry {
     session: String,
     /// The workspace of the session: the frames of a write go to every stream of it.
     workspace: String,
+    /// The user workspace of the session: an event of somebody's own navigation menu item goes to nobody else.
+    user: String,
     queries: HashSet<String>,
     /// Whether the subscription selected `__typename` (the reference's frames follow the selection).
     typename: bool,
@@ -160,6 +164,18 @@ impl Streams {
         workspace: &str,
         typename: bool,
     ) -> Result<Guard, Refused> {
+        self.open_as(stream_id, session, workspace, "", typename)
+    }
+
+    /// [`Streams::open_in`] for a user workspace.
+    pub fn open_as(
+        self: &Arc<Self>,
+        stream_id: &str,
+        session: &str,
+        workspace: &str,
+        user: &str,
+        typename: bool,
+    ) -> Result<Guard, Refused> {
         if !plain_id(stream_id) {
             return Err(Refused::BadId);
         }
@@ -188,6 +204,7 @@ impl Streams {
                 serial,
                 session: session.to_owned(),
                 workspace: workspace.to_owned(),
+                user: user.to_owned(),
                 queries: HashSet::new(),
                 typename,
                 tx,
@@ -238,6 +255,22 @@ impl Streams {
     /// nothing it had queued is sent; the client, which reconnects, reads the state again by the collection hashes. Nothing
     /// waits: a slow stream never holds a write back.
     pub fn publish(&self, workspace: &str, frames: &[Value]) -> Published {
+        self.deliver(workspace, |_| frames.to_vec())
+    }
+
+    /// [`Streams::publish`] for the events of a write: each stream is sent those its user may see, a frame of none is not sent.
+    pub fn publish_events(&self, workspace: &str, frames: &[Vec<Event>]) -> Published {
+        self.deliver(workspace, |user| {
+            frames
+                .iter()
+                .map(|frame| frame_for(frame, Some(user)))
+                .filter(|frame| !frame.is_empty())
+                .map(|frame| frame.iter().map(Event::to_value).collect())
+                .collect()
+        })
+    }
+
+    fn deliver(&self, workspace: &str, frames: impl Fn(&str) -> Vec<Value>) -> Published {
         let mut inner = self.lock();
         let mut out = Published::default();
         let mut closing: Vec<String> = Vec::new();
@@ -246,10 +279,10 @@ impl Streams {
                 continue;
             }
             let mut whole = true;
-            for events in frames {
+            for events in frames(&entry.user) {
                 if entry
                     .tx
-                    .try_send(frame_text(id, entry.typename, events))
+                    .try_send(frame_text(id, entry.typename, &events))
                     .is_err()
                 {
                     whole = false;
