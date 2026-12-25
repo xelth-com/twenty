@@ -452,7 +452,7 @@ pub fn record_answer(method: ResolverMethod) -> Answer {
         }
     } else if crm_exec::performs(method) {
         Answer::Partial {
-            condition: "no side effect of the write besides the record itself (WP-073); a value or a relation the engine does not know is refused by name".into(),
+            condition: "the cascades and timeline activities of the write are made with it, its other reactions (search column, webhooks, workflows) are not; a value, a relation or an effect the engine does not know is refused by name".into(),
         }
     } else {
         Answer::Refused {

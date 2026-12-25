@@ -533,25 +533,26 @@ impl Native {
             Some(resolver)
         };
         self.writes = Some(Writes { setup, resolver });
-        match &self.state {
-            Some(state) => {
-                let state = state
-                    .ask(EFFECT_STATE_QUERY)
-                    .await
-                    .map_err(|e| anyhow::anyhow!("native writes: what a write leaves behind: {e}"))?;
-                self.set_effects(&state)?;
-                let effects = self.writes.as_ref().and_then(|w| w.setup.effects());
-                if let Some((timeline, index)) = effects.and_then(|rules| rules.index()) {
-                    self.store
-                        .ensure_index(timeline, &index)
-                        .await
-                        .context("native writes: the index of the timeline")?;
-                }
-            }
-            None => warn!(
-                "ECK_CRM_NATIVE_STATE is off: what a write leaves behind (cascades, timeline activities) follows from the workspace \
-                 state, so every record write is refused by name"
-            ),
+        let answered = match &self.state {
+            Some(state) => state.ask(EFFECT_STATE_QUERY).await,
+            None => Err("ECK_CRM_NATIVE_STATE is off".into()),
+        };
+        // a gateway without the rules still reads: only its record writes are refused
+        if let Err(why) = answered.and_then(|state| {
+            self.set_effects(&state)
+                .map_err(|error| format!("{error:#}"))
+        }) {
+            warn!(
+                "what a write leaves behind (cascades, timeline activities) follows from the workspace state, which does not say it: \
+                 every record write is refused by name until a start that can read it: {why}"
+            );
+        }
+        let effects = self.writes.as_ref().and_then(|w| w.setup.effects());
+        if let Some((timeline, index)) = effects.and_then(|rules| rules.index()) {
+            self.store
+                .ensure_index(timeline, &index)
+                .await
+                .context("native writes: the index of the timeline")?;
         }
         Ok(())
     }
