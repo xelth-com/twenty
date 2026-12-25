@@ -3,14 +3,15 @@
 // same operations are asked of both: `GetCurrentUser` with the frontend's own query text (taken from the corpus) and with each full-selection part of
 // `currentUser`, the other caller operations, the sinks. Every session is signed out at the end.
 //
-//   node eck/corpus/tools/startup-twin.mjs [--records] --ours http://127.0.0.1:3480 --password-file <file> [--report <file.json>] [--callers demo,admin,guest,member]
+//   node eck/corpus/tools/startup-twin.mjs [--records] --ours http://127.0.0.1:3480 --password-file <file> [--report <file.json>] [--callers demo,admin,guest,member] [--per-minute 28]
 //
-// The password file holds the demo password (the seed's) - read inside the program, never printed. At most 10 failed sign-ins in all, at most 30 requests a
-// minute to the reference. The differences that are ours BY DESIGN are a named list (below); anything else is a difference.
+// The password file holds the demo password (the seed's) - read inside the program, never printed. At most 10 failed sign-ins in all, 28 requests a
+// minute to the reference unless --per-minute says more (a clone made for reads). The differences that are ours BY DESIGN are a named list (below); anything else is a difference.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ECK, CONTRACT_VERSION, CONTRACT_DIR, REFERENCE_URL, REFERENCE_HOST } from './lib.mjs';
 import { makeClient } from './ref-client.mjs';
+import { alignToMany } from './to-many-sets.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -29,7 +30,7 @@ const CALLERS = {
 if (CONTRACT_VERSION !== 'v2.59.3') CALLERS['impersonate-only'] = { email: 'scott.forstall@apple.dev', corpus: `corpus/${CONTRACT_VERSION}-callers/impersonate-only/01-navigation.jsonl`, role: 'Impersonate-only' };
 let failedSignIns = 0;
 // the reference is asked through the corpus tools' paced client (the Host and Origin the reference was told are its own)
-const refClient = makeClient({ reference: REF.href, perMinute: 28 });
+const refClient = makeClient({ reference: REF.href, perMinute: Number(opt('per-minute', '28')), ceiling: 1500 });
 
 const post = async (base, route, body, token) => {
   if (base === REF) {
@@ -113,6 +114,7 @@ const BY_DESIGN = [
   [/objectRecordsPermissions\/(calendarEvent|message)\/rowLevelRecordsPermissions$/, 'a rule over the channels of the caller, which this server does not have'],
   [/objectRecordsPermissions\/attachment\/rowLevelRecordsPermissions\/\*\/predicate(s|Groups) \(length\)$/, 'the rule names a field the metadata does not list'],
   [/^\/data\/.*\/(cursor|startCursor|endCursor)$/, 'cursor values come from our codec (corpus/ignore.toml)'],
+  [/^\/data \((order|choice) of to-many records\)$/, 'the reference gives the records of a relation in no stated order (an update of a row moves it); ours: createdAt, then id; compared as sets'],
   [/availableWorkspaces/, 'the one workspace of the caller; no login token is ever made by a read'],
 ];
 const byDesign = (p) => BY_DESIGN.find(([re]) => re.test(p))?.[1];
@@ -154,7 +156,9 @@ const compare = async (caller, name, body, tokens, route = '/metadata') => {
   if (b.body.errors?.[0]?.extensions?.code === 'eck_unsupported') {
     return note(caller, name, 'refused-by-name', { why: String(b.body.errors[0].message).slice(0, 200), reference: a.body.errors ? 'error' : 'answered' });
   }
+  const sets = RECORDS ? alignToMany(a.body, b.body) : {};
   const d = diff(a.body, b.body);
+  for (const [what, lists] of Object.entries(sets)) if (lists) d.push([`/data (${what} of to-many records)`, lists, lists]);
   const designed = d.filter(([p]) => byDesign(p));
   const different = d.filter(([p]) => !byDesign(p));
   if (different.length === 0) return note(caller, name, designed.length ? 'equal-but-by-design' : 'equal', { count: designed.length, by_design: [...new Set(designed.map(([p]) => byDesign(p)))] });

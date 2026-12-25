@@ -31,8 +31,8 @@ reason = "signed file URLs carry a token that is minted per call and expires; th
 
 # WP-036: cursors. A cursor is base64url of the sort values and the id (upstream's `encodeCursor`; our codec in
 # crm-core produces the same shape). The reference builds the values from the raw Postgres text of the row
-# (a timestamp as `2026-11-18 17:06:26.453582+00`), we from the stored document; cursor values are ours by design
-# and are never passed back in this version (a non-null `after` / `before` is refused).
+# (a timestamp as `2026-11-18 17:06:26.453582+00`), we from the stored document; cursor values are ours by design.
+# Each side reads its own cursors back: the pages they lead to are compared by corpus/tools/cursor-pages-twin.mjs (WP-072).
 [[ignore]]
 path = "/data/*/edges/*/cursor"
 reason = "cursor values come from our codec, from the stored document, not from the raw Postgres text of the row"
@@ -48,17 +48,17 @@ reason = "cursor values come from our codec, from the stored document, not from 
 # WP-049: the cursors of connections nested in a record (`company { people { edges { cursor } pageInfo { startCursor } } }`).
 # The reference builds a nested cursor from the order of the ROOT request, applied to the nested record's own loaded values
 # (`encodeCursor` with the parent's `order`): with the root ordered by `position`, a nested person's cursor holds its `position` if the
-# selection loaded it. We answer the codec's cursor of the record's id alone. Nested cursors are never passed back (a non-null
-# `after` / `before` is refused), so they are ours by design, like the root's above. (The edges themselves are compared: a nested
+# selection loaded it. We answer the codec's cursor of the record's id alone. Nested cursors are never read: the
+# reference ignores a relation's `after` and so do we. They are ours by design, like the root's above. (The edges themselves are compared: a nested
 # connection with a different number of records differs at its `edges`.)
 [[ignore]]
 path = "/data/**/edges/*/cursor"
-reason = "a nested connection's cursor is built from the root request's order and the nested record's loaded values; ours holds the id alone; never passed back"
+reason = "a nested connection's cursor is built from the root request's order and the nested record's loaded values; ours holds the id alone; the reference never reads it"
 
 [[ignore]]
 path = "/data/**/pageInfo/startCursor"
-reason = "a nested connection's cursor is built from the root request's order and the nested record's loaded values; ours holds the id alone; never passed back"
+reason = "a nested connection's cursor is built from the root request's order and the nested record's loaded values; ours holds the id alone; the reference never reads it"
 
 [[ignore]]
 path = "/data/**/pageInfo/endCursor"
-reason = "a nested connection's cursor is built from the root request's order and the nested record's loaded values; ours holds the id alone; never passed back"
+reason = "a nested connection's cursor is built from the root request's order and the nested record's loaded values; ours holds the id alone; the reference never reads it"

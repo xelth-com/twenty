@@ -239,7 +239,7 @@ refuses = ["orderBy with a text field after a field that is not text", "orderBy 
 [company.find_one]
 state = "on"
 corpus = "FindOneCompany: 11 requests, 3 answered natively and equal, 8 refused, 0 different (second run: 11 / 3 / 8 / 0)"
-refuses = ["a field whose stored values are the reference placeholder (withheld from the importing key)"]
+refuses = ["a selected field that holds the reference placeholder (withheld from the importing key) in a record of the answer (WP-072: judged per record)"]
 
 [company.aggregate]
 state = "on"
@@ -356,7 +356,6 @@ corpus = "no corpus request and no probe covers this kind of this object; served
 [messageList.find_many]
 state = "off"
 corpus = "FindManyMessageLists: 1 requests, 0 answered natively and equal, 1 refused, 0 different (second run: 1 / 0 / 1 / 0)"
-refuses = ["several records in a to-many relation, shown (the reference gives a parent's records in no stated order)"]
 
 [messageList.find_one]
 state = "off"
@@ -457,7 +456,7 @@ corpus = "no corpus request of this name; the generated probe of opportunity (al
 [opportunity.find_one]
 state = "off"
 corpus = "FindOneOpportunity: 9 requests, 0 answered natively and equal, 9 refused, 0 different (second run: 9 / 0 / 9 / 0)"
-refuses = ["a field whose stored values are the reference placeholder (withheld from the importing key)"]
+refuses = ["a selected field that holds the reference placeholder (withheld from the importing key) in a record of the answer (WP-072: judged per record)"]
 
 [opportunity.aggregate]
 state = "on"
@@ -471,7 +470,7 @@ refuses = ["orderBy with a text field after a field that is not text", "orderBy 
 [person.find_one]
 state = "on"
 corpus = "FindOnePerson: 34 requests, 20 answered natively and equal, 14 refused, 0 different (second run: 34 / 20 / 14 / 0)"
-refuses = ["a field whose stored values are the reference placeholder (withheld from the importing key)"]
+refuses = ["a selected field that holds the reference placeholder (withheld from the importing key) in a record of the answer (WP-072: judged per record)"]
 
 [person.aggregate]
 state = "on"
@@ -616,7 +615,6 @@ corpus = "no corpus request and no probe covers this kind of this object; served
 [workspaceMember.find_one]
 state = "off"
 corpus = "FindOneWorkspaceMember: 41 requests, 0 answered natively and equal, 41 refused, 0 different (second run: 41 / 0 / 41 / 0)"
-refuses = ["several records in a to-many relation, shown (the reference gives a parent's records in no stated order)"]
 
 [workspaceMember.aggregate]
 state = "off"

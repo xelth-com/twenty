@@ -1,5 +1,8 @@
 # To-many relations in a selection, and what they taught about the reference (WP-049)
 
+> v2.74.0 changed rules 1, 2, 3 and 5 below (`first` counts and `filter`/`orderBy` are honoured, `totalCount` is no longer capped, a relation below a
+> to-one is always there), and several records are now served in an order of ours: `record-reads-cursors-and-order.md` (WP-072) has the present rules.
+
 Everything below was run on 2026-11-19 against the reference (stock Twenty v2.59.3, seeded demo workspace) and a copy of the verified
 import (`native-store-049`, copied from `native-store-051`: 40,215 records in 39 objects, the import mark kept), with debug builds on the
 development machine, the gateway on port 3420. The reference answers the importing API key for the probe, the scan, the timings and the
