@@ -4,7 +4,11 @@
 //! The reference orders by the list the client sends plus a tie-break on the
 //! id: `{id: AscNullsLast}` (upstream's `DEFAULT_ID_ORDER_BY_TIEBREAKER`),
 //! left out when the list already orders by `id`. SurrealDB orders ascending
-//! as absent, null, then values, and descending as the exact reverse, so two
+//! as absent, null, then values, and descending as the exact reverse. Absent
+//! and null are one here, so a value that may be empty is ordered by a column
+//! that reads both as null (`crm_v<n>`): as two blocks they would break the
+//! tie by the id, and a cursor page, whose condition takes them as one, would
+//! lose rows. That leaves null, then values, and its reverse, so two
 //! of the four placements - `AscNullsLast` and `DescNullsFirst` - need a
 //! second sort key that says "is null" (`SELECT ..., (<null test>) AS
 //! crm_o<n>`), and the other two are the database's own order.
@@ -394,11 +398,12 @@ pub fn to_sql_from(terms: &[Term], start: usize) -> OrderSql {
         // ahead of the value.
         // The id is never null, so its placement is the database's order.
         let natural = term.direction.ascending() == term.direction.nulls_first() || term.is_id();
-        // `ORDER BY` takes a path or the name of a column, not an expression:
-        // the value of a term through a relation is a column of its own.
-        let value = if term.via.is_some() {
+        // `ORDER BY` takes a path or the name of a column, not an expression.
+        let value = if term.via.is_some() || (term.leaf.nullable && !term.is_id()) {
             let column = format!("crm_v{index}");
-            extra.push_str(&format!(", ({p}) AS {column}"));
+            extra.push_str(&format!(
+                ", (IF {p} = NONE THEN NULL ELSE {p} END) AS {column}"
+            ));
             column
         } else {
             p.clone()
@@ -589,6 +594,11 @@ mod tests {
         );
     }
 
+    /// The column that reads a value with absent and null as one.
+    fn column_of(value: &str, index: usize) -> String {
+        format!(", (IF {value} = NONE THEN NULL ELSE {value} END) AS crm_v{index}")
+    }
+
     fn terms(order_by: Value) -> Vec<(String, Direction)> {
         compile(&person(), Some(&order_by), &CODE_POINT)
             .unwrap()
@@ -634,47 +644,59 @@ mod tests {
         let sql = |dir: &str| {
             to_sql(&compile(&person(), Some(&json!([{"position": dir}])), &CODE_POINT).unwrap())
         };
+        let value = column_of("data.position", 0);
         let s = sql("AscNullsFirst");
-        assert_eq!(s.extra_columns, "");
-        assert_eq!(s.order_by, "data.position ASC, data.id ASC");
+        assert_eq!(s.extra_columns, value);
+        assert_eq!(s.order_by, "crm_v0 ASC, data.id ASC");
         let s = sql("DescNullsLast");
-        assert_eq!(s.extra_columns, "");
-        assert_eq!(s.order_by, "data.position DESC, data.id ASC");
+        assert_eq!(s.extra_columns, value);
+        assert_eq!(s.order_by, "crm_v0 DESC, data.id ASC");
         let s = sql("AscNullsLast");
         assert_eq!(
             s.extra_columns,
-            ", (data.position = NONE OR data.position = NULL) AS crm_o0"
+            format!("{value}, (data.position = NONE OR data.position = NULL) AS crm_o0")
         );
-        assert_eq!(s.order_by, "crm_o0 ASC, data.position ASC, data.id ASC");
+        assert_eq!(s.order_by, "crm_o0 ASC, crm_v0 ASC, data.id ASC");
         let s = sql("DescNullsFirst");
-        assert_eq!(s.order_by, "crm_o0 DESC, data.position DESC, data.id ASC");
+        assert_eq!(s.order_by, "crm_o0 DESC, crm_v0 DESC, data.id ASC");
+        // a field no record may leave empty needs no column
+        let mut object = person();
+        for field in &mut object.fields {
+            field.is_nullable = false;
+        }
+        let order = json!([{"position": "AscNullsFirst"}]);
+        let s = to_sql(&compile(&object, Some(&order), &CODE_POINT).unwrap());
+        assert_eq!(s.extra_columns, "");
+        assert_eq!(s.order_by, "data.position ASC, data.id ASC");
     }
 
     /// WP-052: only a null moves with `NULLS FIRST / LAST`; an empty text is the lowest text. The reference, on a column
     /// holding nulls, empty texts and values (`eck/contract/v2.59.3/empty-text/`, `mixed.order`): `AscNullsFirst` nulls, `''`,
     /// values; `AscNullsLast` `''`, values, nulls; `DescNullsFirst` nulls, values, `''`; `DescNullsLast` values, `''`, nulls.
-    /// The database's own order is absent, null, then the strings with `''` first, descending the reverse, so the first and
+    /// The database's own order is null, then the strings with `''` first, descending the reverse, so the first and
     /// last placements need nothing, and the other two a key that is true for a real null only - never for an `''`.
     #[test]
     fn an_empty_text_is_a_text_and_only_a_null_moves_with_the_null_placements() {
         let sql = |dir: &str| {
             to_sql(&compile(&person(), Some(&json!([{"jobTitle": dir}])), &CODE_POINT).unwrap())
         };
+        let value = column_of("data.jobTitle", 0);
         let s = sql("AscNullsFirst");
-        assert_eq!(s.extra_columns, "");
-        assert_eq!(s.order_by, "data.jobTitle ASC, data.id ASC");
+        assert_eq!(s.extra_columns, value);
+        assert_eq!(s.order_by, "crm_v0 ASC, data.id ASC");
         let s = sql("DescNullsLast");
-        assert_eq!(s.extra_columns, "");
-        assert_eq!(s.order_by, "data.jobTitle DESC, data.id ASC");
+        assert_eq!(s.extra_columns, value);
+        assert_eq!(s.order_by, "crm_v0 DESC, data.id ASC");
         for (dir, key) in [("AscNullsLast", "ASC"), ("DescNullsFirst", "DESC")] {
             let s = sql(dir);
             assert_eq!(
-                s.extra_columns, ", (data.jobTitle = NONE OR data.jobTitle = NULL) AS crm_o0",
+                s.extra_columns,
+                format!("{value}, (data.jobTitle = NONE OR data.jobTitle = NULL) AS crm_o0"),
                 "{dir}: the null test is for a null, not for an empty text"
             );
             assert_eq!(
                 s.order_by,
-                format!("crm_o0 {key}, data.jobTitle {key}, data.id ASC")
+                format!("crm_o0 {key}, crm_v0 {key}, data.id ASC")
             );
         }
     }
@@ -712,7 +734,10 @@ mod tests {
         // the value is a column of its own (ORDER BY takes no expression), then the null test on the expression
         assert_eq!(
             sql.extra_columns,
-            format!(", ({value}) AS crm_v0, ({value} = NONE OR {value} = NULL) AS crm_o0")
+            format!(
+                "{}, ({value} = NONE OR {value} = NULL) AS crm_o0",
+                column_of(&value, 0)
+            )
         );
         assert_eq!(sql.order_by, "crm_o0 ASC, crm_v0 ASC, data.id ASC");
         // an ordering by the related record's id is not the tie-break
@@ -872,9 +897,12 @@ mod tests {
         let sql = text_keys_sql(&t, 1);
         assert_eq!(
             sql.columns,
-            ", (data.jobTitle) AS crm_t0, (data.position = NONE OR data.position = NULL) AS crm_o1"
+            format!(
+                ", (data.jobTitle) AS crm_t0{}, (data.position = NONE OR data.position = NULL) AS crm_o1",
+                column_of("data.position", 1)
+            )
         );
-        assert_eq!(sql.order_by, "crm_o1 ASC, data.position ASC, data.id ASC");
+        assert_eq!(sql.order_by, "crm_o1 ASC, crm_v1 ASC, data.id ASC");
         assert!(sql.bindings.is_empty());
         // only the tie-break remains
         let t = collate_terms(json!([{"name": {"firstName": "AscNullsFirst"}}]));
@@ -906,7 +934,7 @@ mod tests {
             .columns
             .contains("type::record($crm_ot0, data.companyId)"));
         // the remaining terms are numbered after the text ones: no name is used twice
-        assert_eq!(sql.order_by, "data.position ASC, data.id ASC");
+        assert_eq!(sql.order_by, "crm_v1 ASC, data.id ASC");
     }
 
     #[test]

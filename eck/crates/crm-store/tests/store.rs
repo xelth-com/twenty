@@ -12,7 +12,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use crm_store::{
-    object_source, Applied, Bindings, Change, ConflictReason, Data, EventKind, IndexSpec,
+    object_source, Applied, Bindings, Change, ConflictReason, Data, EventKey, EventKind, IndexSpec,
     IndexState, Options, RecordKey, ReplaceKind, StandaloneStore, Store, StoreError, WriteBatch,
     KEY_PROJECTION,
 };
@@ -242,7 +242,7 @@ async fn create_and_read_back() {
     assert_eq!(events.len(), 1);
     let e = &events[0];
     assert_eq!(e.kind, EventKind::Created);
-    assert_eq!(e.key, k);
+    assert_eq!(e.key, k.into());
     assert_eq!(e.seq, 1);
     assert_eq!(e.origin, s.origin());
     assert_eq!(e.before, None);
@@ -295,6 +295,25 @@ async fn replace_row() {
     assert_eq!(events[1].before, Some(data(deleted)));
     assert_eq!(events[1].after, Some(data(restored)));
     assert_eq!(row(&s, &k).await.unwrap()["rev"], json!(4));
+}
+
+// WP-087: a key that is absent is a null, and a null no field owns is nothing
+async fn an_event_shows_no_empty_key_as_a_change() {
+    let s = store().await;
+    let k = key(1, 2, 3);
+    let old = json!({ "name": "a", "left": null, "kept": { "x": null }, "json": {}, "text": "" });
+    apply(&s, vec![create(k, old.clone())]).await;
+    let new = json!({ "name": "b", "new": null, "parts": { "x": null, "y": null }, "raw": {}, "none": "" });
+    apply(&s, vec![replace(k, new.clone(), 1, ReplaceKind::Updated)]).await;
+    assert_eq!(row(&s, &k).await.unwrap()["data"], new);
+    let event = &s.events_after(1, 100).await.unwrap()[0];
+    let before = json!({ "name": "a", "new": null, "parts": { "x": null, "y": null }, "json": {}, "text": "" });
+    assert_eq!(event.before, Some(data(before)));
+    assert_eq!(event.after, Some(data(new)));
+    // a record that goes is shown as it was stored
+    apply(&s, vec![Change::Remove { key: k, expect: 2 }]).await;
+    let event = &s.events_after(2, 100).await.unwrap()[0];
+    assert_eq!(event.before.as_ref().unwrap().len(), 5);
 }
 
 // 3
@@ -524,7 +543,7 @@ async fn sequence() {
     );
     // In change order: event n is for record n.
     for e in &events {
-        assert_eq!(e.key, key(1, 2, e.seq));
+        assert_eq!(e.key, key(1, 2, e.seq).into());
     }
     assert_eq!(events[1].batch, events[2].batch);
     assert_eq!(events[2].batch, events[3].batch);
@@ -568,7 +587,7 @@ async fn concurrency() {
         events.iter().map(|e| e.seq).collect::<Vec<_>>(),
         (1..=50).collect::<Vec<_>>()
     );
-    let mut keys: Vec<_> = events.iter().map(|e| e.key).collect();
+    let mut keys: Vec<_> = events.iter().map(|e| e.key.id).collect();
     keys.sort();
     keys.dedup();
     assert_eq!(keys.len(), 50);
@@ -1454,7 +1473,10 @@ async fn t4_a_batch_across_three_objects() {
         (1..=6).collect::<Vec<_>>()
     );
     // In change order, across the tables.
-    assert_eq!(events.iter().map(|e| e.key).collect::<Vec<_>>(), keys);
+    assert_eq!(
+        events.iter().map(|e| e.key).collect::<Vec<_>>(),
+        keys.map(EventKey::from)
+    );
     assert!(events.windows(2).all(|w| w[0].batch == w[1].batch));
 
     // A conflict in the third of three objects, two of them new: nothing is
@@ -1856,7 +1878,10 @@ async fn t10_large_batch_over_ten_objects() {
     let events = s.events_after(0, 5000).await.unwrap();
     assert_eq!(events.len(), 1000);
     for (i, e) in events.iter().enumerate() {
-        assert_eq!(e.key, key(1, 100 + (i as u64 + 1) % 10, i as u64 + 1));
+        assert_eq!(
+            e.key,
+            key(1, 100 + (i as u64 + 1) % 10, i as u64 + 1).into()
+        );
     }
 }
 
@@ -2268,6 +2293,7 @@ async fn index_build_state_and_reading_meanwhile() {
 tests!(
     create_and_read_back,
     replace_row,
+    an_event_shows_no_empty_key_as_a_change,
     remove,
     create_twice,
     stale_revision,

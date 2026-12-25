@@ -17,8 +17,9 @@ use crm_core::order::TextOrder;
 use crm_exec::effects::EffectRules;
 use crm_exec::{Caller, ExecError, Executed, Executor, Options, WriteSetup};
 use crm_store::{
-    Applied, Bindings, Conflict, ConflictReason, Event, EventKind, IndexSpec, IndexState,
-    Options as StoreOptions, StandaloneStore, Store, StoreError, WriteBatch,
+    Applied, Bindings, Change, Conflict, ConflictReason, Event, EventKind, IndexSpec, IndexState,
+    Options as StoreOptions, RecordKey, ReplaceKind, StandaloneStore, Store, StoreError,
+    WriteBatch,
 };
 use serde_json::{json, Value};
 use uuid::Uuid;
@@ -706,7 +707,7 @@ fn an_update_overlays_the_parts_sent_sets_updated_by_and_has_one_event() {
         assert_eq!(body["data"]["updatePerson"]["jobTitle"], "");
         let events = rig.events().await;
         assert_eq!(
-            events.iter().map(|e| e.kind).collect::<Vec<_>>(),
+            events.iter().map(|e| e.kind.clone()).collect::<Vec<_>>(),
             [EventKind::Created, EventKind::Updated, EventKind::Updated]
         );
         assert_eq!(
@@ -884,7 +885,7 @@ fn the_life_of_a_record_soft_delete_restore_destroy_and_what_each_answers() {
             rig.events()
                 .await
                 .iter()
-                .map(|e| e.kind)
+                .map(|e| e.kind.clone())
                 .collect::<Vec<_>>(),
             [
                 EventKind::Created,
@@ -954,7 +955,7 @@ fn bulk_mutations_match_by_filter_are_one_batch_and_need_a_filter() {
             3
         );
         assert!(rig.rows(THING).await.is_empty());
-        let kinds: Vec<_> = rig.events().await.iter().map(|e| e.kind).collect();
+        let kinds: Vec<_> = rig.events().await.iter().map(|e| e.kind.clone()).collect();
         assert_eq!(
             kinds.len(),
             3 + 2 + 2 + 1 + 3,
@@ -1230,6 +1231,91 @@ fn a_clients_empty_text_is_stored_null_and_a_defaults_empty_text_is_stored_empty
             .clone();
         assert_eq!(data["city"], json!("Berlin"));
         assert_eq!(data["jobTitle"], Value::Null);
+    });
+}
+
+/// WP-087: a field made after the record is in no document, a removed one leaves its null behind. Neither is a change.
+#[test]
+fn a_write_fills_the_keys_a_record_lacks_and_drops_a_null_no_field_owns() {
+    run(async {
+        let rig = rig().await;
+        rig.run(
+            CREATE_THING,
+            json!({"data": {"id": id(1), "name": "a", "needed": "n"}}),
+        )
+        .await
+        .unwrap();
+        let whole = rig.rows(THING).await[0]["data"].clone();
+        let mut rev = 1;
+        for (mutation, lacks) in [
+            (UPDATE_THING, "amount"),
+            (
+                "mutation($id: UUID!) { deleteThing(id: $id) { id } }",
+                "nothing",
+            ),
+            (
+                "mutation($id: UUID!) { restoreThing(id: $id) { id } }",
+                "nothing",
+            ),
+        ] {
+            let mut data = rig.rows(THING).await[0]["data"]
+                .as_object()
+                .unwrap()
+                .clone();
+            data.remove(lacks);
+            data.insert("targetGoneId".into(), Value::Null);
+            let key = RecordKey {
+                workspace: WORKSPACE.parse().unwrap(),
+                object: THING.parse().unwrap(),
+                id: id(1).parse().unwrap(),
+            };
+            let change = Change::Replace {
+                key,
+                data,
+                expect: rev,
+                kind: ReplaceKind::Updated,
+            };
+            let batch = WriteBatch::new("2026-12-25T00:00:00.000000Z", json!({}), vec![change]);
+            rig.store.apply(batch).await.unwrap();
+            let variables = json!({"id": id(1), "data": {"name": "b"}});
+            rig.run(mutation, variables).await.unwrap();
+            rev += 2;
+            let events = rig.events().await.into_iter();
+            let event = events.filter(|e| e.key == key.into()).next_back().unwrap();
+            let keys = |data: &Option<crm_store::Data>| -> HashSet<String> {
+                data.as_ref().unwrap().keys().cloned().collect()
+            };
+            assert_eq!(keys(&event.before), keys(&event.after), "{mutation}");
+            let stored = rig.rows(THING).await[0]["data"].clone();
+            assert_eq!(
+                stored.as_object().unwrap().keys().collect::<HashSet<_>>(),
+                whole.as_object().unwrap().keys().collect::<HashSet<_>>(),
+                "{mutation}"
+            );
+        }
+        // a value no field owns is not thrown away
+        let mut data = rig.rows(THING).await[0]["data"]
+            .as_object()
+            .unwrap()
+            .clone();
+        data.insert("targetGoneId".into(), json!(id(9)));
+        let change = Change::Replace {
+            key: RecordKey {
+                workspace: WORKSPACE.parse().unwrap(),
+                object: THING.parse().unwrap(),
+                id: id(1).parse().unwrap(),
+            },
+            data,
+            expect: rev,
+            kind: ReplaceKind::Updated,
+        };
+        let batch = WriteBatch::new("2026-12-25T00:00:00.000000Z", json!({}), vec![change]);
+        rig.store.apply(batch).await.unwrap();
+        let why = rig
+            .run(UPDATE_THING, json!({"id": id(1), "data": {"name": "c"}}))
+            .await
+            .unwrap_err();
+        assert!(why.contains("targetGoneId"), "{why}");
     });
 }
 

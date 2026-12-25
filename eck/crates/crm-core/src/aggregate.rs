@@ -240,6 +240,7 @@ impl Aggregate {
             display: column.join("."),
             kind: LeafKind::Other("an aggregated column"),
             null_equivalent_text: false,
+            nullable: true,
             options: Vec::new(),
         }
     }

@@ -272,28 +272,44 @@ pub struct Applied {
     pub last_seq: u64,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EventKind {
     Created,
     Updated,
     Deleted,
     Restored,
     Destroyed,
+    /// Many records of one object at once, by a change of the data model (WP-087, 3.7). It is no edit by a user: nobody is told of it.
+    Model(ModelEdit),
+}
+
+/// What a change of the data model did to the records of one object. The record after it is [`crm_core::model_edit::apply_rules`] of the
+/// record before it; where that is another document, the record's revision is one higher.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModelEdit {
+    /// The id of the change, as in the events of the state.
+    pub change: String,
+    pub rules: Vec<Rule>,
+    pub revision_before: u64,
+    pub revision_after: u64,
+    /// The number of records edited.
+    pub edited: u64,
 }
 
 impl EventKind {
     /// The name stored in `crm_event.kind`.
-    pub fn as_str(self) -> &'static str {
+    pub fn as_str(&self) -> &'static str {
         match self {
             EventKind::Created => "created",
             EventKind::Updated => "updated",
             EventKind::Deleted => "deleted",
             EventKind::Restored => "restored",
             EventKind::Destroyed => "destroyed",
+            EventKind::Model(_) => "model",
         }
     }
 
-    /// The inverse of [`EventKind::as_str`].
+    /// The inverse of [`EventKind::as_str`], for the kinds that are told by their name alone.
     pub fn parse(s: &str) -> Option<Self> {
         Some(match s {
             "created" => EventKind::Created,
@@ -316,13 +332,31 @@ impl From<ReplaceKind> for EventKind {
     }
 }
 
+/// What an event is about: a record, or an object with all its records ([`EventKind::Model`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct EventKey {
+    pub workspace: Uuid,
+    pub object: Uuid,
+    pub id: Option<Uuid>,
+}
+
+impl From<RecordKey> for EventKey {
+    fn from(key: RecordKey) -> Self {
+        EventKey {
+            workspace: key.workspace,
+            object: key.object,
+            id: Some(key.id),
+        }
+    }
+}
+
 /// One entry of the durable event log.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Event {
     pub origin: String,
     pub seq: u64,
     pub batch: String,
-    pub key: RecordKey,
+    pub key: EventKey,
     pub kind: EventKind,
     pub before: Option<Data>,
     pub after: Option<Data>,

@@ -5,6 +5,7 @@
 use std::collections::HashSet;
 use std::fmt;
 
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -21,9 +22,13 @@ pub struct RecordEdit {
     pub conditions: Vec<Condition>,
 }
 
+/// The form in which the log of the records keeps rules. A rule that changes its meaning, or a new one, is a new form.
+pub const RULES_VERSION: u64 = 1;
+
 /// Keys are stored keys, values are in stored form. "Empty" is absent, null, or an object with parts whose every part is empty; the `{}`
-/// of a RAW_JSON field is a value.
-#[derive(Debug, Clone, PartialEq)]
+/// of a RAW_JSON field is a value. As JSON it is the form [`RULES_VERSION`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "rule", rename_all = "camelCase", deny_unknown_fields)]
 pub enum Rule {
     /// Sets the key where it is empty.
     Fill {
@@ -275,7 +280,8 @@ fn same(a: &Data, b: &Data) -> bool {
     within(a, b) && within(b, a)
 }
 
-fn is_empty(value: Option<&Value>) -> bool {
+/// Absent, null, or an object with parts whose every part is empty. `{}` is a value.
+pub fn is_empty(value: Option<&Value>) -> bool {
     match value {
         None | Some(Value::Null) => true,
         Some(Value::Object(parts)) => {

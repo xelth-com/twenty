@@ -7,6 +7,8 @@ use std::sync::Mutex as StdMutex;
 use std::time::Duration;
 
 use async_trait::async_trait;
+use crm_core::model_edit::{is_empty, Rule, RULES_VERSION};
+use serde::{Deserialize, Serialize};
 use surrealdb::engine::local::{Db, Mem, SurrealKv};
 use surrealdb::types::{
     Number, Object, QueryError, RecordId, RecordIdKey, RecordIdKeyRange, SurrealValue, Value,
@@ -26,9 +28,10 @@ use crate::schema::{
     DATABASE, DEFINITIONS, META_DEFINITIONS, NAMESPACE, OBJECT_TABLES, SCHEMA_VERSION,
 };
 use crate::{
-    Applied, Bindings, Change, Conflict, ConflictReason, Data, Event, EventKind, ImportMark,
-    IndexSpec, IndexState, ModelStamp, RecordKey, SeedRecord, StateChange, StateChangeWritten,
-    StateImport, StateMark, StateWriteError, StateWritten, Store, StoreError, WriteBatch,
+    Applied, Bindings, Change, Conflict, ConflictReason, Data, Event, EventKey, EventKind,
+    ImportMark, IndexSpec, IndexState, ModelEdit, ModelStamp, RecordKey, SeedRecord, StateChange,
+    StateChangeWritten, StateImport, StateMark, StateWriteError, StateWritten, Store, StoreError,
+    WriteBatch,
 };
 
 const EVENT_TABLE: &str = "crm_event";
@@ -624,7 +627,7 @@ impl Store for StandaloneStore {
         for (index, change) in batch.changes.iter().enumerate() {
             let key = change.key();
             let seq = first_seq + index as u64;
-            let before = rows.get(&row_key(key)).map(|row| row.data.clone());
+            let mut before = rows.get(&row_key(key)).map(|row| row.data.clone());
             let (kind, after, rev) = match change {
                 Change::Create { key, data } => {
                     let Value::Object(mut row) = row_content(key, data, 1) else {
@@ -656,6 +659,9 @@ impl Store for StandaloneStore {
                 }
             };
             revisions.push(rev);
+            if let (Some(Value::Object(before)), Some(after)) = (&mut before, after) {
+                level(before, after);
+            }
 
             let id = event_id(&self.origin, seq);
             let mut event = Object::new();
@@ -768,7 +774,7 @@ impl Store for StandaloneStore {
         let query = self
             .db
             .query(
-                "SELECT origin, seq, batch, workspace, object, rid, kind, before, after, actor, at \
+                "SELECT origin, seq, batch, workspace, object, rid, kind, before, after, model, actor, at \
                  FROM $range ORDER BY seq LIMIT $limit",
             )
             .bind(("range", Value::RecordId(range)))
@@ -1571,12 +1577,63 @@ fn event_id(origin: &str, seq: u64) -> RecordId {
     RecordId::new(EVENT_TABLE, event_key(origin, seq))
 }
 
+/// An empty key that only one side of a change holds is no change: the event shows `before` with the empty keys of `after`.
+fn level(before: &mut Object, after: &Data) {
+    let given_up: Vec<String> = before
+        .iter()
+        .filter(|(key, value)| {
+            !after.contains_key(key.as_str()) && is_empty(Some(&(*value).clone().into_json_value()))
+        })
+        .map(|(key, _)| key.to_string())
+        .collect();
+    for key in given_up {
+        before.remove(key.as_str());
+    }
+    for (key, value) in after {
+        if before.get(key.as_str()).is_none() && is_empty(Some(value)) {
+            before.insert(key.clone(), value.clone().into_value());
+        }
+    }
+}
+
 fn row_content(key: &RecordKey, data: &Data, rev: u64) -> Value {
     let mut row = Object::new();
     row.insert("workspace", key.workspace.to_string());
     row.insert("data", serde_json::Value::Object(data.clone()).into_value());
     row.insert("rev", rev as i64);
     Value::Object(row)
+}
+
+/// `crm_event.model` as it is stored.
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct StoredModelEdit {
+    version: u64,
+    change: String,
+    rules: Vec<Rule>,
+    revision_before: u64,
+    revision_after: u64,
+    edited: u64,
+}
+
+fn model_edit_of(stored: Option<Value>) -> Result<ModelEdit, StoreError> {
+    let bad = |why: String| StoreError::Unavailable(format!("crm_event.model: {why}"));
+    let stored = stored.unwrap_or(Value::None).into_json_value();
+    let version = stored["version"].as_u64();
+    if version != Some(RULES_VERSION) {
+        return Err(bad(format!(
+            "the rules are in the form {}, this build reads the form {RULES_VERSION}",
+            stored["version"]
+        )));
+    }
+    let stored: StoredModelEdit = serde_json::from_value(stored).map_err(|e| bad(e.to_string()))?;
+    Ok(ModelEdit {
+        change: stored.change,
+        rules: stored.rules,
+        revision_before: stored.revision_before,
+        revision_after: stored.revision_after,
+        edited: stored.edited,
+    })
 }
 
 fn event_from_row(row: Value) -> Result<Event, StoreError> {
@@ -1588,14 +1645,21 @@ fn event_from_row(row: Value) -> Result<Event, StoreError> {
         Uuid::parse_str(&s)
             .map_err(|e| StoreError::Unavailable(format!("crm_event.{field} is not a UUID: {e}")))
     };
-    let key = RecordKey {
+    let kind_name = get_string(&row, "kind")?;
+    let kind = if kind_name == "model" {
+        EventKind::Model(model_edit_of(row.get("model").cloned())?)
+    } else {
+        EventKind::parse(&kind_name)
+            .ok_or_else(|| StoreError::Unavailable(format!("unknown event kind {kind_name:?}")))?
+    };
+    let key = EventKey {
         workspace: uuid("workspace")?,
         object: uuid("object")?,
-        id: uuid("rid")?,
+        id: match kind {
+            EventKind::Model(_) => None,
+            _ => Some(uuid("rid")?),
+        },
     };
-    let kind_name = get_string(&row, "kind")?;
-    let kind = EventKind::parse(&kind_name)
-        .ok_or_else(|| StoreError::Unavailable(format!("unknown event kind {kind_name:?}")))?;
     let data = |field: &str| -> Result<Option<Data>, StoreError> {
         match row
             .get(field)

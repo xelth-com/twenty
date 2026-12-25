@@ -46,6 +46,8 @@ pub struct Leaf {
     /// reference widens some comparisons with `OR f IS NULL` or the other way
     /// round (eck/docs/upstream/02, "Null-equivalent rule").
     pub null_equivalent_text: bool,
+    /// Whether a record may hold no value here: then absent and null are the same, which a statement must say.
+    pub nullable: bool,
     /// The values of a `Select` leaf, in the field's declared order; empty
     /// for every other kind.
     pub options: Vec<String>,
@@ -156,6 +158,7 @@ pub fn resolve_leaf(
                 display: entry.key.clone(),
                 kind: LeafKind::Uuid,
                 null_equivalent_text: false,
+                nullable: entry.field.is_nullable,
                 options: Vec::new(),
             })
         }
@@ -181,6 +184,7 @@ pub fn resolve_leaf(
                 display: entry.key.clone(),
                 kind,
                 null_equivalent_text,
+                nullable: entry.field.is_nullable,
                 options,
             })
         }
@@ -205,6 +209,7 @@ pub fn resolve_leaf(
                 display: format!("{key}.{part}"),
                 kind,
                 null_equivalent_text,
+                nullable: true,
                 options: Vec::new(),
             })
         }

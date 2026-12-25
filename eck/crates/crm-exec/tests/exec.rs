@@ -21,7 +21,7 @@ use crm_core::order::TextOrder;
 use crm_exec::{ExecError, Executor, Options};
 use crm_store::{
     Applied, Bindings, Change, Event, IndexSpec, IndexState, Options as StoreOptions, RecordKey,
-    StandaloneStore, Store, StoreError, WriteBatch,
+    ReplaceKind, StandaloneStore, Store, StoreError, WriteBatch,
 };
 use serde_json::{json, Map, Value};
 use uuid::Uuid;
@@ -1068,66 +1068,122 @@ fn people_with_ties(ws: &WorkspaceMetadata) -> Vec<Change> {
     ]
 }
 
+/// Takes every second null, a part of a composite one too, out of the stored records.
+async fn take_out_every_second_null(f: &Fixture) {
+    fn thin(data: &mut Map<String, Value>, nulls: &mut usize) {
+        data.retain(|_, value| match value {
+            Value::Null => {
+                *nulls += 1;
+                *nulls % 2 == 0
+            }
+            Value::Object(parts) => {
+                thin(parts, nulls);
+                true
+            }
+            _ => true,
+        });
+    }
+    let mut nulls = 0;
+    for object in [PERSON, COMPANY] {
+        let (source, bindings) = crm_store::object_source(Uuid::from_u128(object));
+        let read = format!("SELECT rev, data FROM {source} ORDER BY data.id");
+        let rows = f.store.inner.read(&read, bindings).await.unwrap();
+        let changes = rows[0].as_array().unwrap().iter().map(|row| {
+            let mut data = row["data"].as_object().unwrap().clone();
+            thin(&mut data, &mut nulls);
+            Change::Replace {
+                key: RecordKey {
+                    id: data["id"].as_str().unwrap().parse().unwrap(),
+                    ..key(object, 0)
+                },
+                data,
+                expect: row["rev"].as_u64().unwrap(),
+                kind: ReplaceKind::Updated,
+            }
+        });
+        let changes = changes.collect();
+        let batch = WriteBatch::new("2026-11-19T00:00:00.000000Z", json!({}), changes);
+        f.store.inner.apply(batch).await.unwrap();
+    }
+    assert!(nulls > 40, "{nulls}");
+}
+
 #[test]
 fn the_pages_of_a_list_are_the_list_both_ways_under_every_ordering() {
     run(async {
         let ws = workspace();
         let mut f = fixture_with(people_with_ties(&ws)).await;
         f.options.text_order = TextOrder::Collate;
-        let mut orders = vec![json!(null), json!([{"id": "DescNullsLast"}])];
-        for direction in [
-            "AscNullsFirst",
-            "AscNullsLast",
-            "DescNullsFirst",
-            "DescNullsLast",
-        ] {
-            orders.extend([
-                json!([{ "position": direction }]),
-                json!([{ "createdAt": direction }]),
-                json!([{ "vip": direction }]),
-                json!([{ "jobTitle": direction }]),
-                json!([{ "jobTitle": direction }, { "position": "DescNullsFirst" }]),
-                json!([{"name": {"firstName": direction}}, {"name": {"lastName": "DescNullsLast"}}]),
-                json!([{"company": {"name": direction}}]),
-                json!([{"company": {"position": direction}}, { "position": "AscNullsLast" }]),
-                json!([{"jobTitle": "AscNullsLast"}, {"company": {"position": direction}}]),
-            ]);
-        }
-        for order in orders {
-            let all = window(&f, json!({ "orderBy": order })).await.0;
-            assert_eq!(all.len(), 9, "{order}");
-            for size in [1usize, 2, 4] {
-                let (mut seen, mut after) = (Vec::new(), Value::Null);
-                loop {
-                    let ask = json!({"orderBy": order, "first": size, "after": after});
-                    let (ids, next, previous, _, end) = window(&f, ask).await;
-                    assert_eq!(previous, !after.is_null(), "{order}");
-                    seen.extend(ids);
-                    assert_eq!(next, seen.len() < all.len(), "{order} {size}: {seen:?}");
-                    if !next {
-                        break;
-                    }
-                    after = end;
-                }
-                assert_eq!(seen, all, "{order} by {size} forward");
-                let (mut back, mut before) = (Vec::new(), after);
-                let from = all.len() - 1 - (all.len() - 1) % size;
-                loop {
-                    let ask = json!({"orderBy": order, "last": size, "before": before});
-                    let (ids, next, previous, start, _) = window(&f, ask).await;
-                    assert!(next, "{order}");
-                    back.splice(0..0, ids);
-                    assert_eq!(previous, back.len() < from - 1, "{order} {size}: {back:?}");
-                    if !previous {
-                        break;
-                    }
-                    before = start;
-                }
-                // `before` the last forward cursor: everything ahead of the record it names
-                assert_eq!(back, all[..from - 1], "{order} by {size} backward");
-            }
-        }
+        let lists = the_pages_are_the_list(&f).await;
+        // a key that is absent is a null: the same lists, and the same pages
+        take_out_every_second_null(&f).await;
+        assert_eq!(the_pages_are_the_list(&f).await, lists);
+        f.options.text_order = TextOrder::CodePoint;
+        let lists = the_pages_are_the_list(&f).await;
+        let mut whole = fixture_with(people_with_ties(&ws)).await;
+        whole.options.text_order = TextOrder::CodePoint;
+        assert_eq!(the_pages_are_the_list(&whole).await, lists);
     });
+}
+
+/// Pages through the people under every ordering, forward and backward: each list, by its ordering.
+async fn the_pages_are_the_list(f: &Fixture) -> Vec<(Value, Vec<String>)> {
+    let mut lists = Vec::new();
+    let mut orders = vec![json!(null), json!([{"id": "DescNullsLast"}])];
+    for direction in [
+        "AscNullsFirst",
+        "AscNullsLast",
+        "DescNullsFirst",
+        "DescNullsLast",
+    ] {
+        orders.extend([
+            json!([{ "position": direction }]),
+            json!([{ "createdAt": direction }]),
+            json!([{ "vip": direction }]),
+            json!([{ "jobTitle": direction }]),
+            json!([{ "jobTitle": direction }, { "position": "DescNullsFirst" }]),
+            json!([{"name": {"firstName": direction}}, {"name": {"lastName": "DescNullsLast"}}]),
+            json!([{"company": {"name": direction}}]),
+            json!([{"company": {"position": direction}}, { "position": "AscNullsLast" }]),
+            json!([{"jobTitle": "AscNullsLast"}, {"company": {"position": direction}}]),
+        ]);
+    }
+    for order in orders {
+        let all = window(f, json!({ "orderBy": order })).await.0;
+        assert_eq!(all.len(), 9, "{order}");
+        for size in [1usize, 2, 4] {
+            let (mut seen, mut after) = (Vec::new(), Value::Null);
+            loop {
+                let ask = json!({"orderBy": order, "first": size, "after": after});
+                let (ids, next, previous, _, end) = window(f, ask).await;
+                assert_eq!(previous, !after.is_null(), "{order}");
+                seen.extend(ids);
+                assert_eq!(next, seen.len() < all.len(), "{order} {size}: {seen:?}");
+                if !next {
+                    break;
+                }
+                after = end;
+            }
+            assert_eq!(seen, all, "{order} by {size} forward");
+            let (mut back, mut before) = (Vec::new(), after);
+            let from = all.len() - 1 - (all.len() - 1) % size;
+            loop {
+                let ask = json!({"orderBy": order, "last": size, "before": before});
+                let (ids, next, previous, start, _) = window(f, ask).await;
+                assert!(next, "{order}");
+                back.splice(0..0, ids);
+                assert_eq!(previous, back.len() < from - 1, "{order} {size}: {back:?}");
+                if !previous {
+                    break;
+                }
+                before = start;
+            }
+            // `before` the last forward cursor: everything ahead of the record it names
+            assert_eq!(back, all[..from - 1], "{order} by {size} backward");
+        }
+        lists.push((order, all));
+    }
+    lists
 }
 
 test!(a_window_is_the_references, |f| {

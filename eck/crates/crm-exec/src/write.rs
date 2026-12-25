@@ -31,7 +31,7 @@ use crate::effects::EffectRules;
 use crate::phone::ProductionPhones;
 use crm_core::args::{to_json, variables_of};
 use crm_core::classify::{Document, RecordOperation, RecordRequest};
-use crm_core::document::{canonicalize, key_entries, unique_path, Data, KeyKind};
+use crm_core::document::{canonicalize, key_entries, stored_keys, unique_path, Data, KeyKind};
 use crm_core::filter;
 use crm_core::metadata::{
     composite_sub_fields, join_column_name, table_name, FieldMetadata, FieldType, ObjectMetadata,
@@ -2046,10 +2046,18 @@ fn contains_nul(value: &Value) -> bool {
 }
 
 /// The rows of a `SELECT record::id(id) AS id, rev, data` of `object`.
+/// The rows a write starts from. A null under a key no field owns, which a renamed or removed field left behind, is nothing: the
+/// write does not carry it on.
 fn rows_from(executor: &Executor<'_>, object: Uuid, rows: &[Value]) -> Result<Vec<Row>, Fail> {
+    let keys = executor
+        .workspace
+        .object_by_id(object)
+        .map(stored_keys)
+        .unwrap_or_default();
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
-        let before = data_of(row).map_err(Fail::from)?;
+        let mut before = data_of(row).map_err(Fail::from)?;
+        before.retain(|key, value| !value.is_null() || keys.contains(key));
         let Some(uuid) = row
             .get("id")
             .and_then(Value::as_str)

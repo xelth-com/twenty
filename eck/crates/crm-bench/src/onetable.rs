@@ -781,7 +781,7 @@ fn event_from_row(row: Value) -> Result<Event, StoreError> {
         origin: get_string(&row, "origin")?,
         seq: as_u64(row.get("seq").unwrap_or(&Value::None), "crm_event.seq")?,
         batch: get_string(&row, "batch")?,
-        key,
+        key: key.into(),
         kind,
         before: data("before")?,
         after: data("after")?,

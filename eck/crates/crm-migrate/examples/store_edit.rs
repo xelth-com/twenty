@@ -5,12 +5,16 @@
 //! * `drop-seed-record`: the seed record deleted (a store that was never recorded);
 //! * `stale-state-mark`: the state mark set stale (a forwarded `/metadata` mutation);
 //! * `make-view-list <view id>`: the stored row of a view the engine made turned into a view of type LIST (the engine refuses to make one).
+//! * `drop-nulls`: every second null key, a part of a composite field too, taken out of the stored records, with no event and no new
+//!   revision (WP-087: a field made here is in no older record, and nobody may tell).
 //!
 //! `<dir>` holds `store/` and `definitions.json`, as `crm-import` leaves them; the store must not be open anywhere.
 
 use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, bail, Context, Result};
+use crm_core::document::{key_entries, KeyKind};
+use crm_core::metadata::workspace_from_api_json;
 use crm_store::{
     Bindings, Change, Options, RecordKey, ReplaceKind, StandaloneStore, Store, WriteBatch,
 };
@@ -24,7 +28,7 @@ const AT: &str = "2026-12-03T09:00:00.000000Z";
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (Some(command), Some(flag), Some(dir)) = (args.first(), args.get(1), args.get(2)) else {
-        bail!("usage: store_edit <workflow-run-change|drop-seed-record|stale-state-mark|make-view-list <view id>> --store <dir>");
+        bail!("usage: store_edit <workflow-run-change|drop-seed-record|stale-state-mark|make-view-list <view id>|drop-nulls> --store <dir>");
     };
     let extra = args.get(3).cloned();
     if flag != "--store" {
@@ -43,6 +47,7 @@ fn main() -> Result<()> {
                 "workflow-run-change" => workflow_run_change(&dir).await,
                 "drop-seed-record" => drop_seed_record(&dir).await,
                 "stale-state-mark" => stale_state_mark(&dir).await,
+                "drop-nulls" => drop_nulls(&dir).await,
                 "make-view-list" => make_view_list(&dir, extra.as_deref()).await,
                 other => Err(anyhow!("no command {other}")),
             }
@@ -161,6 +166,60 @@ async fn make_view_list(dir: &Path, view: Option<&str>) -> Result<()> {
     drop(db);
     settle(dir).await?;
     println!("the view {view} is of type LIST");
+    Ok(())
+}
+
+async fn drop_nulls(dir: &Path) -> Result<()> {
+    let definitions: Value = serde_json::from_slice(&std::fs::read(dir.join("definitions.json"))?)?;
+    let workspace = workspace_from_api_json(&definitions).map_err(|e| anyhow!("{e}"))?;
+    let db = Surreal::new::<SurrealKv>(dir.join("store")).await?;
+    db.use_ns("eck").use_db("crm").await?;
+    let (mut nulls, mut taken, mut records) = (0u64, 0u64, 0u64);
+    let mut every_second = |value: &Value| {
+        nulls += u64::from(value.is_null());
+        let goes = value.is_null() && nulls % 2 == 1;
+        taken += u64::from(goes);
+        !goes
+    };
+    for object in workspace.objects() {
+        let composites: Vec<String> = key_entries(object)
+            .into_iter()
+            .filter(|entry| entry.kind == KeyKind::Composite)
+            .map(|entry| entry.key)
+            .collect();
+        let table = crm_store::table_of(object.id);
+        let mut answer = db
+            .query("SELECT record::id(id) AS id, data FROM type::table($t)")
+            .bind(("t", table.clone()))
+            .await?;
+        // an object that was not imported has no table
+        let Ok(rows) = answer.take::<Vec<Value>>(0) else {
+            continue;
+        };
+        let mut thinned = Vec::with_capacity(rows.len());
+        for mut row in rows {
+            if let Some(data) = row["data"].as_object_mut() {
+                data.retain(|_, value| every_second(value));
+                for key in &composites {
+                    if let Some(parts) = data.get_mut(key).and_then(Value::as_object_mut) {
+                        parts.retain(|_, value| every_second(value));
+                    }
+                }
+            }
+            thinned.push(row);
+        }
+        records += thinned.len() as u64;
+        for some in thinned.chunks(500) {
+            db.query("FOR $r IN $rows { UPDATE type::record($t, $r.id) SET data = $r.data RETURN NONE; }")
+                .bind(("t", table.clone()))
+                .bind(("rows", some.to_vec()))
+                .await?
+                .check()?;
+        }
+    }
+    drop(db);
+    settle(dir).await?;
+    println!("{taken} null keys taken out of {records} records");
     Ok(())
 }
 
