@@ -595,7 +595,7 @@ mod tests {
 
     fn mark() -> StateMark {
         StateMark {
-            format: 4,
+            format: crm_state::viewstate::STATE_FORMAT,
             revision: 3,
             view_rows: 756,
             generation: "g1".into(),

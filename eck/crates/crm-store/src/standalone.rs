@@ -1708,13 +1708,14 @@ fn classify_state_errors(
 
 /// The checks of a [`StateChange`] that need no database.
 fn check_state_change(change: &StateChange) -> Result<(), StoreError> {
-    const KINDS: [&str; 6] = [
+    const KINDS: [&str; 7] = [
         "view",
         "viewField",
         "viewFilter",
         "viewFilterGroup",
         "viewSort",
         "viewGroup",
+        "navigationMenuItem",
     ];
     let bad = |what: String| Err(StoreError::Invalid(what));
     if change.id.is_empty() || change.id.len() > 128 {

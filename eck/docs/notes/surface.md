@@ -64,7 +64,7 @@ always has such a sentence, and no field is `undecided`.
 
 1. Remove the field from `compat/surface-decisions.toml`: a served field with a decision fails a test.
 2. A field served in part names what it leaves out: where the package lifts a partial condition, or serves a new field in part, change the
-   condition where the router's table for it is (`served_in_part` in `startup.rs`, `VIEW_WRITE_CONDITION` in `state/write.rs`; of a state
+   condition where the router's table for it is (`served_in_part` in `startup.rs`, `VIEW_WRITE_CONDITION` and `MENU_WRITE_CONDITION` in `state/write.rs`, `MENU_READ_CONDITION` in `state.rs`; of a state
    read it follows from `compat/workspace-state.json`).
 3. Build, run `surface.sh write`, fetch this note back and commit it with the change.
 

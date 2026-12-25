@@ -106,7 +106,7 @@ pub fn served_in_part(name: &str) -> Option<&'static str> {
              role whose permissions cannot be computed",
         ),
         "onEventSubscription" => Some(
-            "the stream carries what view writes change; no record event and no queue job is ever sent (WP-079)",
+            "the stream carries what writes of views and of the navigation menu change; no record event and no queue job is ever sent (WP-079)",
         ),
         _ => None,
     }
@@ -574,10 +574,11 @@ impl Startup {
                 return reply(refusal(&format!("the event stream: {why}")), false);
             }
         }
-        match self.streams.open_in(
+        match self.streams.open_as(
             id,
             session.id.as_str(),
             session.workspace_id.as_str(),
+            session.membership_id.as_str(),
             typename,
             locale,
         ) {

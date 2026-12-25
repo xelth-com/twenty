@@ -16,6 +16,9 @@
 //! `crm-views`), kept once; the reader builds every answer about a view from that row, `MinimalMetadata.collectionHashes` is a
 //! list of stored tokens, and [`norm::State::apply_effects`] is the one way a view write changes the state (WP-064 stage 2a).
 //!
+//! The navigation menu items are rows too, written the same way; what a reader is shown of them depends on who asks
+//! ([`navigation`], WP-075).
+//!
 //! The crate does no I/O and does not link the database engine: the store, the importer and the
 //! gateway (WP-062 stage 2) are the callers.
 
@@ -23,6 +26,7 @@
 
 pub mod config;
 pub mod locale;
+pub mod navigation;
 pub mod norm;
 pub mod prune;
 pub mod query;

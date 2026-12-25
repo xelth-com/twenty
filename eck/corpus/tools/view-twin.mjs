@@ -372,7 +372,9 @@ const main = async () => {
     if (isEvent && stream && TABLE.events[c.case]) {
       ev.cases += 1;
       let last = -1;
-      for (let i = 0; i < 25; i++) { await sleep(120); if (stream.frames.length === last && i > 2) break; last = stream.frames.length; }
+      // the frames come some time after the answer: quiet counts once the recorded number is there, or a loaded server's come in the next case
+      const due = result.class === 'equal' ? before + TABLE.events[c.case].frames.length : before;
+      for (let i = 0; i < 25; i++) { await sleep(120); if (stream.frames.length === last && last >= due && i > 2) break; last = stream.frames.length; }
       const got = stream.frames.slice(before).map((f) => f.data?.onEventSubscription?.metadataEvents ?? []).filter((e) => e.length);
       const want = TABLE.events[c.case].frames;
       if (result.class === 'byName') { ev.notCompared += 1; }

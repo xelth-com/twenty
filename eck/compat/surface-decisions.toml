@@ -240,16 +240,6 @@ queries = [
 class = "planned"
 package = "WP-075"
 endpoint = "/metadata"
-reason = "navigation menu items (favorites) are read, not written"
-mutations = [
-    "createManyNavigationMenuItems", "createNavigationMenuItem", "updateManyNavigationMenuItems", "updateNavigationMenuItem",
-    "deleteManyNavigationMenuItems", "deleteNavigationMenuItem", "resetNavigationMenuHomeToDefault",
-]
-
-[[decision]]
-class = "planned"
-package = "WP-075"
-endpoint = "/metadata"
 reason = "page layouts, their tabs and widgets are read, not written"
 mutations = [
     "createPageLayout", "updatePageLayout", "destroyPageLayout", "updatePageLayoutWithTabsAndWidgets", "resetPageLayoutToDefault",
@@ -616,6 +606,14 @@ mutations = [
     "deleteView", "createViewField", "deleteViewField", "updateViewFieldGroup", "createViewFieldGroup", "createManyViewFieldGroups",
     "deleteViewFieldGroup", "destroyViewFieldGroup", "deleteViewFilterGroup", "deleteViewFilter", "createViewGroup", "updateViewGroup",
     "deleteViewGroup", "destroyViewGroup", "deleteViewSort",
+]
+
+[[decision]]
+class = "not-sent"
+endpoint = "/metadata"
+reason = "the stock frontend never sends it, and serving it was decided against (WP-075, after WP-064, decision 1)"
+mutations = [
+    "createNavigationMenuItem", "updateNavigationMenuItem", "deleteNavigationMenuItem",
 ]
 
 [[decision]]

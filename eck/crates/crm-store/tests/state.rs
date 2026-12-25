@@ -572,17 +572,13 @@ fn inspect_a_real_store() {
                 .map(|(_, d)| d)
                 .collect()
         };
-        let nav = docs("NavigationMenuItem");
-        let with_view = nav
-            .iter()
-            .filter(|d| matches!(d.get("viewId"), Some(serde_json::Value::String(_))))
-            .count();
-        let has_key = nav.iter().filter(|d| d.contains_key("viewId")).count();
         println!(
-            "NavigationMenuItem: {} entities, {} carry the key viewId, {} of them name a view",
-            nav.len(),
-            has_key,
-            with_view
+            "navigation menu items: {}, {} of them name a view",
+            state.navigation_items().count(),
+            state
+                .navigation_items()
+                .filter(|item| item.view_id.is_some())
+                .count()
         );
         let widgets = docs("PageLayoutWidget");
         let with_config = widgets

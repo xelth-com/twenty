@@ -25,17 +25,22 @@
 //! **The caller's language** (WP-083). The state is stored in English; what the reference shows differently in another locale is stored
 //! beside it and put in as the answer is made. A locale the store does not hold is not served.
 
+mod deleted_records;
+mod identifiers;
 mod write;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 use std::time::SystemTime;
 
 use anyhow::{bail, Context};
 use crm_state::config::Config as StateConfig;
 use crm_state::locale::{Language, LocaleTexts};
+use crm_state::navigation::{self, Viewer};
 use crm_state::norm::State;
-use crm_state::query::{collect_fields, parse, pick_operation, OpKind, Operation};
+use crm_state::query::{
+    collect_fields, effective_variables, parse, pick_operation, resolve_args, OpKind, Operation,
+};
 use crm_state::reader::{Outcome, Reader};
 use crm_state::schema::Schema;
 use crm_state::viewstate::STATE_FORMAT;
@@ -96,7 +101,7 @@ struct DueFrames {
     /// `StateServing::cuts` at the commit: after a cut the clients read the state again, and frames of before are not sent.
     cut: u64,
     workspace: String,
-    frames: Vec<Value>,
+    frames: Vec<Vec<crm_views::Event>>,
     /// The state before and after the write: what the frames say in another language than English.
     before: Current,
     after: Current,
@@ -638,17 +643,15 @@ impl StateServing {
                 }
             }
             OpKind::Query => {
-                let ours = match collect_fields(
+                let roots = collect_fields(
                     &self.schema,
                     &op.fragments,
                     &[op.selection],
                     &self.schema.query,
-                ) {
-                    Ok(roots) => {
-                        !roots.is_empty() && roots.iter().all(|c| self.config.is_served(&c.name))
-                    }
-                    Err(_) => false,
-                };
+                )
+                .unwrap_or_default();
+                let ours =
+                    !roots.is_empty() && roots.iter().all(|c| self.config.is_served(&c.name));
                 if !ours {
                     return StateVerdict::Forward;
                 }
@@ -656,17 +659,31 @@ impl StateServing {
                     Ok(locale) => *locale,
                     Err(why) => return self.unserved_verdict(why.clone()),
                 };
+                let menu = Menu {
+                    listed: roots.iter().any(|c| c.name == navigation::LIST),
+                    items: roots
+                        .iter()
+                        .filter(|c| c.name == navigation::ONE)
+                        .filter_map(|c| {
+                            let variables = effective_variables(&op, &variables).ok()?;
+                            let args = resolve_args(&c.field.arguments, &variables).ok()?;
+                            Some(args.get("id")?.as_str()?.to_owned())
+                        })
+                        .collect(),
+                    identified: query.contains(navigation::IDENTIFIER),
+                };
                 let started = std::time::Instant::now();
                 let mut current = match self.current_marked().await {
                     Ok(c) => c,
                     Err(e) => return self.unreadable(e),
                 };
-                let read = |current: Current| {
+                let read = |current: Current, (viewer, identifiers): MenuShown| {
                     let variables = &variables;
                     async move {
                         let texts = self.texts_of(&current, locale).await?;
                         Reader::new(&self.schema, &self.config, &current.state)
                             .in_language(language(texts.as_deref()))
+                            .shown_to(viewer, identifiers)
                             .read(query, operation_name, variables)
                     }
                 };
@@ -677,7 +694,11 @@ impl StateServing {
                     if let Some(s) = &current.stale {
                         return self.stale_since(s);
                     }
-                    let outcome = read(current.clone()).await;
+                    let shown = match menu.shown(&current.state, callers).await {
+                        Ok(shown) => shown,
+                        Err(why) => return self.unserved_verdict(why),
+                    };
+                    let outcome = read(current.clone(), shown).await;
                     #[cfg(feature = "test-hooks")]
                     self.at(ReadStage::Made).await;
                     match self.newer_than(&current).await {
@@ -699,7 +720,11 @@ impl StateServing {
                         if let Some(s) = &current.stale {
                             return self.stale_since(s);
                         }
-                        let outcome = read(current.clone()).await;
+                        let shown = match menu.shown(&current.state, callers).await {
+                            Ok(shown) => shown,
+                            Err(why) => return self.unserved_verdict(why),
+                        };
+                        let outcome = read(current.clone(), shown).await;
                         #[cfg(feature = "test-hooks")]
                         self.at(ReadStage::HeldBack).await;
                         break outcome;
@@ -746,6 +771,65 @@ fn language(texts: Option<&LocaleTexts>) -> Language<'_> {
     Language {
         catalog: locale::catalog(),
         texts,
+    }
+}
+
+/// What of a read of the menu is not served.
+pub(crate) const MENU_READ_CONDITION: &str = "not when `targetRecordIdentifier` is asked of an item that points at a calendar event, an inbox thread or a record with a stored picture";
+
+/// What a state read asks of the navigation menu.
+struct Menu {
+    listed: bool,
+    /// The items asked for by id.
+    items: Vec<String>,
+    /// Whether the identifiers of the target records are asked for.
+    identified: bool,
+}
+
+/// Who asks, and per item what its target record is shown as.
+type MenuShown = (Viewer, BTreeMap<String, Value>);
+
+impl Menu {
+    /// The part of the answer that depends on who asks. `Err`: it cannot be told, and the read is not served.
+    async fn shown(
+        &self,
+        state: &State,
+        callers: Option<&dyn Callers>,
+    ) -> Result<MenuShown, String> {
+        let (Some(callers), true) = (callers, self.listed || !self.items.is_empty()) else {
+            return Ok(Default::default());
+        };
+        let viewer = callers.viewer().await?;
+        let mut items: Vec<_> = self
+            .items
+            .iter()
+            .filter_map(|id| state.navigation_item(id))
+            .collect();
+        if self.listed {
+            items.extend(state.navigation_shown(&viewer).map_err(|r| r.to_string())?);
+        }
+        let targets: BTreeMap<&str, identifiers::Target> = items
+            .into_iter()
+            .filter_map(|item| {
+                let (object, record) = navigation::target(item)?;
+                Some((item.id.as_str(), (object.to_owned(), record.to_owned())))
+            })
+            .collect();
+        if !self.identified || targets.is_empty() {
+            return Ok((viewer, BTreeMap::new()));
+        }
+        let found = identifiers::read(
+            state,
+            targets.values().cloned().collect::<BTreeSet<_>>(),
+            callers,
+            true,
+        )
+        .await?;
+        let shown = targets
+            .into_iter()
+            .filter_map(|(id, target)| Some((id.to_owned(), found.get(&target)?.clone())))
+            .collect();
+        Ok((viewer, shown))
     }
 }
 

@@ -75,7 +75,7 @@ pub struct OrderContradiction {
 /// ([`crate::viewstate`]) - and the stored hash tokens and the revision.
 #[derive(Debug, Clone, Default)]
 pub struct State {
-    /// Every entity except the six view types and `MinimalView`, which are read from [`State::views`].
+    /// Every entity except the six view types, `MinimalView` and `NavigationMenuItem`, which are read from [`State::views`].
     pub entities: BTreeMap<EntityKey, Map<String, Value>>,
     /// Every root except the ones listing view rows, and `minimalMetadata` without its `views` and `collectionHashes`.
     pub roots: BTreeMap<RootKey, Value>,

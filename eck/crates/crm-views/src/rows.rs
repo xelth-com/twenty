@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 pub const ROWS_RELEASE: &str = "v2.74.0";
 use serde_json::{Map, Value};
 
-/// The kinds of rows a view holds. The names are the reference's `metadataName`.
+/// The kinds of stored rows: a view, what it holds, and the navigation menu items. The names are the reference's `metadataName`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Kind {
     View,
@@ -28,6 +28,8 @@ pub enum Kind {
     ViewSort,
     ViewGroup,
     ViewFieldGroup,
+    /// Not a row of a view: written by the rule of [`crate::navigation`] (WP-075).
+    NavigationMenuItem,
 }
 
 impl Kind {
@@ -41,6 +43,7 @@ impl Kind {
             Kind::ViewSort => "viewSort",
             Kind::ViewGroup => "viewGroup",
             Kind::ViewFieldGroup => "viewFieldGroup",
+            Kind::NavigationMenuItem => "navigationMenuItem",
         }
     }
 
@@ -53,6 +56,7 @@ impl Kind {
             Kind::ViewSort,
             Kind::ViewGroup,
             Kind::ViewFieldGroup,
+            Kind::NavigationMenuItem,
         ]
         .into_iter()
         .find(|k| k.name() == name)
@@ -294,6 +298,108 @@ pub struct ViewFieldGroupRef {
     pub rest: Map<String, Value>,
 }
 
+/// A navigation menu item, its keys in the order of the reference's events. The columns are the stored ones: what an item of an
+/// application shows is these with `overrides` applied ([`NavigationMenuItemRow::effective`]).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NavigationMenuItemRow {
+    #[serde(rename = "type")]
+    pub item_type: String,
+    #[serde(serialize_with = "ser_num")]
+    pub position: f64,
+    #[serde(default)]
+    pub parent_id: Option<String>,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub link: Option<String>,
+    #[serde(default)]
+    pub native_page_key: Option<String>,
+    #[serde(default)]
+    pub built_in_section_key: Option<String>,
+    #[serde(default)]
+    pub visible_item_limit: Option<i64>,
+    #[serde(default)]
+    pub conditional_availability: Option<Value>,
+    #[serde(default)]
+    pub icon: Option<String>,
+    #[serde(default)]
+    pub color: Option<String>,
+    #[serde(default)]
+    pub created_at: Option<String>,
+    #[serde(default)]
+    pub updated_at: Option<String>,
+    #[serde(default)]
+    pub view_id: Option<String>,
+    #[serde(default)]
+    pub user_workspace_id: Option<String>,
+    #[serde(default)]
+    pub target_record_id: Option<String>,
+    #[serde(default)]
+    pub target_object_metadata_id: Option<String>,
+    #[serde(default)]
+    pub page_layout_id: Option<String>,
+    #[serde(default)]
+    pub agent_chat_channel_id: Option<String>,
+    #[serde(default)]
+    pub workflow_id: Option<String>,
+    #[serde(default)]
+    pub agent_id: Option<String>,
+    #[serde(default = "yes")]
+    pub is_active: bool,
+    pub id: String,
+    #[serde(default)]
+    pub workspace_id: Option<String>,
+    #[serde(default)]
+    pub application_id: Option<String>,
+    #[serde(default)]
+    pub universal_identifier: Option<String>,
+    /// What the workspace changed of an item of an application, by the universal identifier of the custom application.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overrides: Option<Value>,
+}
+
+/// The properties of an item that `overrides` can hold.
+pub const NAVIGATION_OVERRIDABLE: [&str; 2] = ["conditionalAvailability", "isActive"];
+
+impl NavigationMenuItemRow {
+    /// The item as the reference shows it: the overrides applied, and no `overrides` key.
+    pub fn effective(&self) -> NavigationMenuItemRow {
+        let mut row = self.clone();
+        let entries = row.overrides.take();
+        for entry in entries
+            .iter()
+            .filter_map(Value::as_object)
+            .flat_map(Map::values)
+        {
+            if let Some(x) = entry.get("conditionalAvailability") {
+                row.conditional_availability = (!x.is_null()).then(|| x.clone());
+            }
+            if let Some(x) = entry.get("isActive").and_then(Value::as_bool) {
+                row.is_active = x;
+            }
+        }
+        row
+    }
+
+    /// The item in the shape of the GraphQL type (its two deprecated or renamed fields included).
+    pub fn answer(&self) -> Value {
+        let row = self.effective();
+        let mut v = serde_json::to_value(&row).unwrap_or(Value::Null);
+        if let Value::Object(m) = &mut v {
+            m.insert("folderId".into(), serde_json::json!(row.parent_id));
+            m.insert(
+                "inboxChannelId".into(),
+                serde_json::json!(row.agent_chat_channel_id),
+            );
+            if let Some(c) = row.conditional_availability {
+                m.insert("conditionalAvailability".into(), jsonb_order(c));
+            }
+        }
+        v
+    }
+}
+
 /// One stored row of any kind.
 #[derive(Clone, Debug, PartialEq)]
 #[allow(clippy::large_enum_variant)] // a view row is the largest by far (its two override keys); boxing it is a change of the row API of its own
@@ -304,6 +410,7 @@ pub enum Row {
     ViewFilterGroup(ViewFilterGroupRow),
     ViewSort(ViewSortRow),
     ViewGroup(ViewGroupRow),
+    NavigationMenuItem(NavigationMenuItemRow),
 }
 
 impl Row {
@@ -315,6 +422,7 @@ impl Row {
             Row::ViewFilterGroup(_) => Kind::ViewFilterGroup,
             Row::ViewSort(_) => Kind::ViewSort,
             Row::ViewGroup(_) => Kind::ViewGroup,
+            Row::NavigationMenuItem(_) => Kind::NavigationMenuItem,
         }
     }
 
@@ -326,6 +434,7 @@ impl Row {
             Row::ViewFilterGroup(r) => &r.id,
             Row::ViewSort(r) => &r.id,
             Row::ViewGroup(r) => &r.id,
+            Row::NavigationMenuItem(r) => &r.id,
         }
     }
 
@@ -338,6 +447,7 @@ impl Row {
             Row::ViewFilterGroup(r) => serde_json::to_value(r),
             Row::ViewSort(r) => serde_json::to_value(r),
             Row::ViewGroup(r) => serde_json::to_value(r),
+            Row::NavigationMenuItem(r) => serde_json::to_value(r),
         };
         v.unwrap_or(Value::Null)
     }
@@ -351,6 +461,7 @@ impl Row {
             Kind::ViewFilterGroup => Row::ViewFilterGroup(serde_json::from_value(v)?),
             Kind::ViewSort => Row::ViewSort(serde_json::from_value(v)?),
             Kind::ViewGroup => Row::ViewGroup(serde_json::from_value(v)?),
+            Kind::NavigationMenuItem => Row::NavigationMenuItem(serde_json::from_value(v)?),
             Kind::ViewFieldGroup => {
                 return Err(serde::de::Error::custom(
                     "view field groups are not rows of this rule",

@@ -24,6 +24,8 @@ use axum::body::Body;
 use axum::http::header::{self, HeaderValue};
 use axum::response::Response;
 use bytes::Bytes;
+use crm_views::navigation::frame_for;
+use crm_views::Event;
 use futures_util::stream;
 use serde_json::{json, Map, Value};
 use tokio::sync::mpsc;
@@ -96,6 +98,8 @@ struct Entry {
     session: String,
     /// The workspace of the session: the frames of a write go to every stream of it.
     workspace: String,
+    /// The user workspace of the session: an event of somebody's own navigation menu item goes to nobody else.
+    user: String,
     queries: HashSet<String>,
     /// Whether the subscription selected `__typename` (the reference's frames follow the selection).
     typename: bool,
@@ -165,6 +169,19 @@ impl Streams {
         typename: bool,
         locale: &str,
     ) -> Result<Guard, Refused> {
+        self.open_as(stream_id, session, workspace, "", typename, locale)
+    }
+
+    /// [`Streams::open_in`] for a user workspace.
+    pub fn open_as(
+        self: &Arc<Self>,
+        stream_id: &str,
+        session: &str,
+        workspace: &str,
+        user: &str,
+        typename: bool,
+        locale: &str,
+    ) -> Result<Guard, Refused> {
         if !plain_id(stream_id) {
             return Err(Refused::BadId);
         }
@@ -193,6 +210,7 @@ impl Streams {
                 serial,
                 session: session.to_owned(),
                 workspace: workspace.to_owned(),
+                user: user.to_owned(),
                 queries: HashSet::new(),
                 typename,
                 locale: locale.to_owned(),
@@ -244,7 +262,9 @@ impl Streams {
     /// nothing it had queued is sent; the client, which reconnects, reads the state again by the collection hashes. Nothing
     /// waits: a slow stream never holds a write back.
     pub fn publish(&self, workspace: &str, frames: &[Value]) -> Published {
-        self.publish_in(workspace, frames, &HashMap::new())
+        self.deliver(workspace, |entry| {
+            (entry.locale == SOURCE).then(|| frames.to_vec())
+        })
     }
 
     /// The languages besides English of the streams open for `workspace`.
@@ -257,13 +277,33 @@ impl Streams {
             .collect()
     }
 
-    /// [`Self::publish`], with the same frames in the other languages; a stream whose language is not among them is closed.
-    pub fn publish_in(
+    /// [`Streams::publish`] for the events of a write, `spoken` the same frames in the other languages: each stream is sent those
+    /// its user may see, a frame of none is not sent. A stream whose language is not among them is closed.
+    pub fn publish_events(
         &self,
         workspace: &str,
-        frames: &[Value],
-        spoken: &HashMap<String, Vec<Value>>,
+        frames: &[Vec<Event>],
+        spoken: &HashMap<String, Vec<Vec<Event>>>,
     ) -> Published {
+        self.deliver(workspace, |entry| {
+            let own = if entry.locale == SOURCE {
+                Some(frames)
+            } else {
+                spoken.get(&entry.locale).map(Vec::as_slice)
+            };
+            own.map(|frames| {
+                frames
+                    .iter()
+                    .map(|frame| frame_for(frame, Some(&entry.user)))
+                    .filter(|frame| !frame.is_empty())
+                    .map(|frame| frame.iter().map(Event::to_value).collect())
+                    .collect()
+            })
+        })
+    }
+
+    /// `frames`: what a stream is sent; `None` closes it.
+    fn deliver(&self, workspace: &str, frames: impl Fn(&Entry) -> Option<Vec<Value>>) -> Published {
         let mut inner = self.lock();
         let mut out = Published::default();
         let mut closing: Vec<String> = Vec::new();
@@ -271,16 +311,12 @@ impl Streams {
             if entry.workspace != workspace {
                 continue;
             }
-            let own = if entry.locale == SOURCE {
-                Some(frames)
-            } else {
-                spoken.get(&entry.locale).map(Vec::as_slice)
-            };
+            let own = frames(entry);
             let mut whole = own.is_some();
             for events in own.unwrap_or_default() {
                 if entry
                     .tx
-                    .try_send(frame_text(id, entry.typename, events))
+                    .try_send(frame_text(id, entry.typename, &events))
                     .is_err()
                 {
                     whole = false;

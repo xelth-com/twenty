@@ -5,7 +5,7 @@
 //! In this development mode the gateway does not check who is asking, so it
 //! starts native serving only on a loopback address.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::net::SocketAddr;
 use std::path::Path;
 use std::sync::Arc;
@@ -848,6 +848,66 @@ impl Native {
         Some(json!({"data": {}, "errors": [entry]}))
     }
 
+    /// The records of the objects a request deletes from (softly) that navigation menu items point at, and that are there.
+    async fn records_in_the_menu(
+        &self,
+        request: &crm_core::classify::RecordRequest,
+    ) -> BTreeSet<(String, String)> {
+        let objects: HashSet<String> = request
+            .operations
+            .iter()
+            .filter(|o| {
+                matches!(
+                    o.method,
+                    ResolverMethod::DeleteOne | ResolverMethod::DeleteMany
+                )
+            })
+            .map(|o| o.object_id.to_string())
+            .collect();
+        match &self.state {
+            Some(state) if !objects.is_empty() => {
+                let named = state
+                    .records_in_the_menu(|object| objects.contains(object))
+                    .await;
+                self.records_that(true, &named).await
+            }
+            _ => BTreeSet::new(),
+        }
+    }
+
+    /// Those of `records` that are there and not deleted, or those that are not; one that cannot be read is in neither.
+    async fn records_that(
+        &self,
+        are_there: bool,
+        records: &BTreeSet<(String, String)>,
+    ) -> BTreeSet<(String, String)> {
+        let mut found = BTreeSet::new();
+        for (object, record) in records {
+            let Ok(object_id) = object.parse::<Uuid>() else {
+                continue;
+            };
+            let mut bindings = crm_store::Bindings::new();
+            bindings.insert("t".into(), crm_store::table_of(object_id).into());
+            bindings.insert("id".into(), record.clone().into());
+            let Ok(answers) = self
+                .store
+                .read("SELECT data FROM type::record($t, $id)", bindings)
+                .await
+            else {
+                continue;
+            };
+            let row = answers
+                .first()
+                .and_then(Value::as_array)
+                .and_then(|a| a.first());
+            let there = row.is_some_and(|row| row["data"]["deletedAt"].is_null());
+            if there == are_there {
+                found.insert((object.clone(), record.clone()));
+            }
+        }
+        found
+    }
+
     /// A mutation of imported objects: performed here, or refused; with native writes on it is never forwarded.
     #[allow(clippy::too_many_arguments)]
     async fn handle_mutation(
@@ -899,12 +959,18 @@ impl Native {
                 return Verdict::Refused(refusal(&why));
             }
         };
+        let in_menu = self.records_in_the_menu(request).await;
         match self
             .executor_with(gate.as_ref())
             .execute_write(&writes.setup, request, document, variables, &caller)
             .await
         {
             Ok(executed) => {
+                if let (Some(state), false) = (&self.state, in_menu.is_empty()) {
+                    let gone = self.records_that(false, &in_menu).await;
+                    let gone = gone.into_iter().map(|(_, record)| record).collect();
+                    state.records_deleted(self.workspace.workspace_id().to_string(), gone);
+                }
                 info!(
                     operation = operation_name.unwrap_or(""),
                     roots = %label,

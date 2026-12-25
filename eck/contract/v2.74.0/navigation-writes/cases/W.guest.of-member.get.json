@@ -1,0 +1,49 @@
+{
+  "case": "W.guest.of-member.get",
+  "caller": "guest (Guest)",
+  "title": "navigationMenuItem(id) of a favorite of member",
+  "request": {
+    "operationName": "GetNavigationMenuItem",
+    "query": "query GetNavigationMenuItem($id: UUID!) {\n  navigationMenuItem(id: $id) {\n    ...NavigationMenuItemQueryFields\n    __typename\n  }\n}\n\nfragment NavigationMenuItemFields on NavigationMenuItem {\n  id\n  type\n  userWorkspaceId\n  targetRecordId\n  targetObjectMetadataId\n  viewId\n  parentId\n  name\n  link\n  nativePageKey\n  builtInSectionKey\n  visibleItemLimit\n  conditionalAvailability\n  icon\n  color\n  pageLayoutId\n  inboxChannelId: agentChatChannelId\n  workflowId\n  agentId\n  position\n  applicationId\n  universalIdentifier\n  isActive\n  createdAt\n  updatedAt\n  __typename\n}\n\nfragment NavigationMenuItemQueryFields on NavigationMenuItem {\n  ...NavigationMenuItemFields\n  targetRecordIdentifier {\n    id\n    labelIdentifier\n    imageIdentifier\n    __typename\n  }\n  __typename\n}",
+    "variables": {
+      "id": "0d5e2992-98f0-4e52-8649-756035a8856d"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "navigationMenuItem": {
+          "id": "0d5e2992-98f0-4e52-8649-756035a8856d",
+          "type": "VIEW",
+          "userWorkspaceId": "20202020-3957-4908-9c36-2929a23f8353",
+          "targetRecordId": null,
+          "targetObjectMetadataId": null,
+          "viewId": "23807da7-ca5e-4bb6-8ca8-bd08cf75eb98",
+          "parentId": null,
+          "name": null,
+          "link": null,
+          "nativePageKey": null,
+          "builtInSectionKey": null,
+          "visibleItemLimit": null,
+          "conditionalAvailability": null,
+          "icon": null,
+          "color": null,
+          "pageLayoutId": null,
+          "inboxChannelId": null,
+          "workflowId": null,
+          "agentId": null,
+          "position": 5,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "0d5e2992-98f0-4e52-8649-756035a8856d",
+          "isActive": true,
+          "createdAt": "2026-12-25T00:54:04.787Z",
+          "updatedAt": "2026-12-25T00:54:08.287Z",
+          "__typename": "NavigationMenuItem",
+          "targetRecordIdentifier": null
+        }
+      }
+    }
+  }
+}

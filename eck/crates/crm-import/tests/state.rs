@@ -516,11 +516,15 @@ fn rest_of(state: &crm_state::norm::State) -> std::collections::BTreeMap<String,
         by_route.entry(format!("{}s", kind.name())).or_default();
     }
     for r in state.to_stored().view_rows {
+        // the items of the menu are among the stored rows; their import asks no list of REST
+        let Some(rows) = by_route.get_mut(&format!("{}s", r.kind)) else {
+            continue;
+        };
         let mut row: Value = serde_json::from_str(&r.text).unwrap();
         // keys of the REST row that are not keys of the flat row (the id lists of the children)
         row["viewFieldIds"] = json!([]);
         row["navigationMenuItemIds"] = json!([]);
-        by_route.get_mut(&format!("{}s", r.kind)).unwrap().push(row);
+        rows.push(row);
     }
     for rows in by_route.values_mut() {
         rows.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));

@@ -12,6 +12,7 @@ use std::sync::OnceLock;
 use anyhow::{bail, ensure, Context};
 use crm_core::metadata::naming::ResolverMethod;
 use crm_state::config::Config as StateConfig;
+use crm_state::navigation;
 use crm_state::query::{parse, pick_operation, OpKind};
 use crm_state::schema::{InputValue, Schema};
 use crm_state::viewstate;
@@ -298,8 +299,8 @@ fn metadata_answer(schema: &Schema, config: &StateConfig, kind: OpKind, field: &
     }
     match kind {
         OpKind::Mutation => match state::view_mutation(field) {
-            Some(Ok(())) => Answer::Partial {
-                condition: state::VIEW_WRITE_CONDITION.into(),
+            Some(Ok(condition)) => Answer::Partial {
+                condition: condition.into(),
             },
             Some(Err(reason)) => Answer::Refused { reason },
             None => Answer::Generic,
@@ -355,7 +356,12 @@ fn state_answer(schema: &Schema, config: &StateConfig, field: &str) -> Answer {
     if id.is_some_and(|i| viewstate::is_row_type(&i.entity)) && !viewstate::is_row_root(field) {
         conditions.push("not for a view written on this server".to_owned());
     }
-    let left_out = fields_left_out(schema, config, def.ty.named());
+    let mut left_out = fields_left_out(schema, config, def.ty.named());
+    if navigation::is_root(field) {
+        // the identifier is not stored, but read from the records at each read
+        left_out.retain(|f| !f.contains(navigation::IDENTIFIER));
+        conditions.push(state::MENU_READ_CONDITION.to_owned());
+    }
     if !left_out.is_empty() {
         conditions.push(format!("not with {} selected", left_out.join(", ")));
     }

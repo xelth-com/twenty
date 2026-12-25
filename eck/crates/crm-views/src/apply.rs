@@ -3,6 +3,7 @@
 
 use serde_json::{json, Map, Value};
 
+use crate::address::is_js_whitespace;
 use crate::coerce;
 use crate::rows::{patched, Kind, Row, Stored, ViewFieldRow, ViewGroupRow, ViewRow};
 use crate::rules::{unsupported, Entry, Res, Rules, Stop};
@@ -163,11 +164,6 @@ enum TargetError {
 }
 
 const LABEL_MAX_UTF16: usize = 63;
-
-/// JavaScript's `\s`: Rust's white space without U+0085 and with U+FEFF.
-fn is_js_whitespace(c: char) -> bool {
-    c == '\u{feff}' || (c != '\u{85}' && c.is_whitespace())
-}
 
 fn normalized_label(label: &str) -> Option<String> {
     let words: Vec<&str> = label
@@ -393,6 +389,7 @@ impl Run<'_> {
             }
             Row::ViewSort(r) => replace(&mut self.cur.view_sorts, r.clone(), |x| &x.id),
             Row::ViewGroup(r) => replace(&mut self.cur.view_groups, r.clone(), |x| &x.id),
+            Row::NavigationMenuItem(_) => return,
         }
         self.puts
             .retain(|p| !(p.kind() == row.kind() && p.id() == row.id()));
@@ -408,6 +405,7 @@ impl Run<'_> {
             Kind::ViewSort => self.cur.view_sorts.retain(|x| x.id != id),
             Kind::ViewGroup => self.cur.view_groups.retain(|x| x.id != id),
             Kind::ViewFieldGroup => self.cur.view_field_groups.retain(|x| x.id != id),
+            Kind::NavigationMenuItem => return,
         }
         self.removes.push((kind, id.to_string()));
     }
