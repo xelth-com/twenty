@@ -1,0 +1,33 @@
+{
+ "case": "browser/board-move",
+ "title": "The key moves the card to another column",
+ "address": "/objects/opportunities?viewId=0b3e87fd-9cf5-4526-926d-48bade0bd848",
+ "stream": [],
+ "otherOperations": [
+  {
+   "ms": 4185,
+   "operation": "AggregateOpportunities",
+   "filter": {}
+  },
+  {
+   "ms": 4185,
+   "operation": "OpportunitiesGroupByAggregates",
+   "filter": {
+    "stage": {
+     "in": [
+      "NEW",
+      "SCREENING",
+      "MEETING",
+      "PROPOSAL",
+      "CUSTOMER"
+     ]
+    }
+   }
+  }
+ ],
+ "write": {
+  "answerAfterMs": 485,
+  "thePageShowsIt": true,
+  "msAfterTheAnswer": 757
+ }
+}

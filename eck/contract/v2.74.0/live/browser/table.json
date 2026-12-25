@@ -1,0 +1,145 @@
+{
+ "case": "browser/table",
+ "title": "And back to the table of all companies",
+ "address": "/objects/companies?viewId=0518aa36-ec53-455d-bd81-6cf258992b58",
+ "stream": [
+  {
+   "ms": 20,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "220ccf53-d3c9-444c-97f4-4e4b57a0b0c4",
+     "queryId": "record-table-virtualized-person",
+     "operationSignature": {
+      "objectNameSingular": "person",
+      "variables": {
+       "filter": {},
+       "orderBy": [
+        {
+         "position": "AscNullsFirst"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 3026,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "220ccf53-d3c9-444c-97f4-4e4b57a0b0c4",
+     "queryId": "record-table-empty-company",
+     "operationSignature": {
+      "objectNameSingular": "company",
+      "variables": {
+       "filter": {},
+       "orderBy": [
+        {
+         "position": "AscNullsFirst"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 3321,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "220ccf53-d3c9-444c-97f4-4e4b57a0b0c4",
+     "queryId": "record-table-virtualized-company",
+     "operationSignature": {
+      "objectNameSingular": "company",
+      "variables": {
+       "filter": {},
+       "orderBy": [
+        {
+         "position": "AscNullsFirst"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 3342,
+   "operation": "RemoveQueryFromEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "220ccf53-d3c9-444c-97f4-4e4b57a0b0c4",
+     "queryId": "record-table-empty-person"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "removeQueryFromEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 3357,
+   "operation": "RemoveQueryFromEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "220ccf53-d3c9-444c-97f4-4e4b57a0b0c4",
+     "queryId": "record-table-virtualized-person"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "removeQueryFromEventStream": true
+    }
+   }
+  }
+ ],
+ "otherOperations": [
+  {
+   "ms": 25,
+   "operation": "AggregatePeople",
+   "filter": {}
+  },
+  {
+   "ms": 3019,
+   "operation": "GetAgentChatChannels"
+  },
+  {
+   "ms": 3025,
+   "operation": "GetAgentChatChannelSummaries"
+  },
+  {
+   "ms": 3026,
+   "operation": "AggregateCompanies",
+   "filter": {}
+  },
+  {
+   "ms": 3032,
+   "operation": "AggregateCompanies",
+   "filter": {}
+  }
+ ]
+}

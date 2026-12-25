@@ -1,0 +1,197 @@
+{
+ "case": "register/subscribe",
+ "title": "Opening a stream: without a session, as the API key, under an id in use, with wrong variables",
+ "streams": [
+  {
+   "stream": "first",
+   "of": "demo (Object-restricted)",
+   "id": "89072d76-6b03-47aa-bc65-6e12794ec34a",
+   "queries": {},
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [],
+ "frames": [],
+ "tried": {
+  "nobody": {
+   "status": 200,
+   "contentType": "text/event-stream",
+   "answer": "a stream",
+   "frames": [
+    {
+     "event": "next",
+     "data": {
+      "errors": [
+       {
+        "message": "Missing authentication token",
+        "locations": [
+         {
+          "line": 2,
+          "column": 3
+         }
+        ],
+        "path": [
+         "onEventSubscription"
+        ],
+        "extensions": {
+         "subCode": "UNAUTHENTICATED",
+         "userFriendlyMessage": {
+          "id": "z+7x/s",
+          "message": "You must be authenticated to perform this action."
+         },
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "event": "complete"
+    }
+   ],
+   "endedByServer": true
+  },
+  "the API key": {
+   "status": 500,
+   "contentType": "text/event-stream",
+   "answer": "a stream",
+   "frames": [
+    {
+     "event": "next",
+     "data": {
+      "errors": [
+       {
+        "message": "This endpoint is not available to this caller",
+        "locations": [
+         {
+          "line": 2,
+          "column": 3
+         }
+        ],
+        "path": [
+         "onEventSubscription"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "event": "complete"
+    }
+   ],
+   "endedByServer": true
+  },
+  "the id of a stream of another user": {
+   "status": 200,
+   "contentType": "text/event-stream",
+   "answer": "a stream",
+   "frames": [
+    {
+     "event": "next",
+     "data": {
+      "errors": [
+       {
+        "message": "Event stream already exists",
+        "locations": [
+         {
+          "line": 2,
+          "column": 3
+         }
+        ],
+        "path": [
+         "onEventSubscription"
+        ],
+        "extensions": {
+         "subCode": "EVENT_STREAM_ALREADY_EXISTS",
+         "userFriendlyMessage": {
+          "id": "ruD0s1",
+          "message": "Failed to receive real time updates."
+         },
+         "code": "FORBIDDEN"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "event": "complete"
+    }
+   ],
+   "endedByServer": true
+  },
+  "no id": {
+   "status": 400,
+   "contentType": "text/event-stream",
+   "answer": "a stream",
+   "frames": [
+    {
+     "event": "next",
+     "data": {
+      "errors": [
+       {
+        "message": "Variable \"$eventStreamId\" of required type \"String!\" was not provided.",
+        "locations": [
+         {
+          "line": 1,
+          "column": 34
+         }
+        ],
+        "extensions": {
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "event": "complete"
+    }
+   ],
+   "endedByServer": true
+  },
+  "an id that is no uuid": {
+   "status": 200,
+   "contentType": "text/event-stream",
+   "answer": "a stream",
+   "frames": [],
+   "endedByServer": false
+  },
+  "an empty id": {
+   "status": 200,
+   "contentType": "text/event-stream",
+   "answer": "a stream",
+   "frames": [],
+   "endedByServer": false
+  },
+  "no such field": {
+   "status": 200,
+   "contentType": "text/event-stream",
+   "answer": "a stream",
+   "frames": [
+    {
+     "event": "next",
+     "data": {
+      "errors": [
+       {
+        "message": "Cannot query field \"nothing\" on type \"EventSubscription\".",
+        "locations": [
+         {
+          "line": 3,
+          "column": 19
+         }
+        ],
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "event": "complete"
+    }
+   ],
+   "endedByServer": true
+  }
+ }
+}
