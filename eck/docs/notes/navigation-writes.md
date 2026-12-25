@@ -18,7 +18,7 @@ the forms of a refusal, and every write of either kind goes through one path of 
 
 **Stored.** An item is a view row of a seventh kind, `navigationMenuItem`, with its place (`ord`) and its base values; changes to items of
 applications are in `overrides`. The store's `StateChange` is as it was: only the list of kinds of `check_state_change` has one more name. The state
-format is 5. A gateway refuses a store of format 4 and names the command that imports it again (`crm-import --state-only`).
+format is 5. A gateway refuses a store of format 4 and names the commands that import it again (`crm-import --state-only`) or fill it (`--fill-definitions`).
 `crm-migrate` takes the items of the upgraded seed and does not merge those of the live store.
 
 **Read.** `navigationMenuItems` is the items of the workspace and the reader's own, by position. If items of users are stored and nobody is

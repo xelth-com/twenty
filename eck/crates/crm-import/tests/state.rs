@@ -2,16 +2,24 @@
 //! answers (document 11), and a real embedded store: the requests asked, what is left out, what the
 //! store holds, `--verify`, and a second import that changes nothing.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 use async_trait::async_trait;
 use crm_import::api::{ApiError, Endpoint, TwentyApi};
+use crm_import::fill::{fill_definitions, fill_exit_code, fill_report};
 use crm_import::state::{fetch_state, import_state, verify_state, StateFiles};
 use crm_import::{parse_args, Locales};
 use crm_state::locale::LocaleTexts;
-use crm_state::query::{collect_fields, parse, pick_operation};
-use crm_store::{read_state_locale, read_state_mark, read_state_rows, Options, StandaloneStore};
+use crm_state::query::{collect_fields, parse, pick_operation, FragDef, Sel};
+use crm_state::schema::{Schema, TypeRef};
+use crm_store::{
+    read_state, read_state_locale, read_state_locales, read_state_mark, read_state_rows, Options,
+    StandaloneStore,
+};
 use serde_json::{json, Value};
+use surrealdb::engine::local::SurrealKv;
+use surrealdb::Surreal;
 
 fn eck() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -50,6 +58,56 @@ struct Recorded {
     schema: crm_state::schema::Schema,
     /// The frontend's own `ObjectMetadataItems` with the answer recorded for it.
     frontend: (String, Value),
+    /// What the paged `fields` query answers: the listed fields and the branches of the morph relations.
+    fields: Vec<Value>,
+}
+
+/// The nodes of `FIELDS_QUERY` that fit a recorded listing. The branches are in no recording: what their head does not
+/// say of them is made up.
+fn paged_fields(listing: &Value) -> Vec<Value> {
+    let ends = |value: &Value, names: &[&str]| {
+        if value.is_null() {
+            return Value::Null;
+        }
+        let mut out = json!({ "type": value["type"] });
+        for name in names {
+            out[*name] = json!({ "id": value[*name]["id"] });
+        }
+        out
+    };
+    const TARGET: [&str; 2] = ["targetObjectMetadata", "targetFieldMetadata"];
+    const SOURCE: [&str; 3] = ["sourceFieldMetadata", TARGET[0], TARGET[1]];
+    let mut out = Vec::new();
+    for edge in listing["data"]["objects"]["edges"].as_array().unwrap() {
+        let object = &edge["node"];
+        for field in object["fieldsList"].as_array().unwrap() {
+            let entries = field["morphRelations"].as_array();
+            let node = |id: &Value, name: &Value, settings: &Value| {
+                json!({ "id": id, "universalIdentifier": id, "name": name, "type": field["type"],
+                    "isNullable": field["isNullable"], "isUnique": field["isUnique"],
+                    "isActive": field["isActive"], "isSystem": field["isSystem"],
+                    "defaultValue": field["defaultValue"], "options": field["options"],
+                    "settings": settings, "morphId": field["morphId"], "objectMetadataId": object["id"],
+                    "relation": null, "morphRelations": null })
+            };
+            let mut listed = node(&field["id"], &field["name"], &field["settings"]);
+            listed["universalIdentifier"] = field["universalIdentifier"].clone();
+            listed["relation"] = ends(&field["relation"], &TARGET);
+            listed["morphRelations"] = entries.map_or(field["morphRelations"].clone(), |entries| {
+                entries.iter().map(|entry| ends(entry, &SOURCE)).collect()
+            });
+            out.push(listed);
+            for entry in entries.into_iter().flatten() {
+                let name = json!(format!("branch{}", out.len()));
+                let settings = json!({ "relationType": entry["type"] });
+                let mut tail = node(&entry["sourceFieldMetadata"]["id"], &name, &settings);
+                tail["relation"] = ends(entry, &TARGET);
+                out.push(tail);
+            }
+        }
+    }
+    out.sort_by_key(|field| std::cmp::Reverse(field["id"].as_str().unwrap().to_owned()));
+    out
 }
 
 impl Recorded {
@@ -68,10 +126,87 @@ impl Recorded {
             .as_str()
             .unwrap()
             .to_string();
+        let answer = record["response"]["body"].clone();
         Recorded {
             schema,
-            frontend: (query, record["response"]["body"].clone()),
+            fields: paged_fields(&answer),
+            frontend: (query, answer),
         }
+    }
+}
+
+/// `answer`, the frontend's, with every key `selections` ask: one the frontend does not ask is as in `known`, or null.
+fn complete(
+    schema: &Schema,
+    fragments: &HashMap<&str, &FragDef>,
+    ty: &TypeRef,
+    selections: &[&Sel],
+    answer: Option<&Value>,
+    known: Option<&Value>,
+) -> Value {
+    let Some(value) = answer.or(known).filter(|value| !value.is_null()) else {
+        return Value::Null;
+    };
+    match ty {
+        TypeRef::NonNull(ty) => complete(schema, fragments, ty, selections, answer, known),
+        TypeRef::List(ty) => {
+            let id = |item: &Value| item.pointer("/node/id").or(item.get("id")).cloned();
+            let known: Vec<&Value> = known
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .collect();
+            let items = value.as_array().unwrap().iter().map(|item| {
+                let same = known
+                    .iter()
+                    .find(|other| id(item).is_some() && id(other) == id(item));
+                complete(schema, fragments, ty, selections, Some(item), same.copied())
+            });
+            items.collect()
+        }
+        TypeRef::Named(name) if schema.kind(name).unwrap().is_composite() => {
+            let concrete = value["__typename"].as_str().unwrap_or(name);
+            let mut out = serde_json::Map::new();
+            for field in collect_fields(schema, fragments, selections, concrete).unwrap() {
+                let inner = match schema.field(concrete, &field.name) {
+                    Some(definition) => complete(
+                        schema,
+                        fragments,
+                        &definition.ty,
+                        &field.selections,
+                        answer.and_then(|value| value.get(&field.name)),
+                        known.and_then(|value| value.get(&field.name)),
+                    ),
+                    None => json!(concrete),
+                };
+                out.insert(field.name, inner);
+            }
+            Value::Object(out)
+        }
+        TypeRef::Named(_) => value.clone(),
+    }
+}
+
+/// What `complete` left null of an object or a field that `known` has elsewhere: the reference never says two things of one.
+fn tell(value: &mut Value, known: &HashMap<&str, &Value>) {
+    match value {
+        Value::Array(items) => items.iter_mut().for_each(|item| tell(item, known)),
+        Value::Object(map) => {
+            let node = map
+                .get("id")
+                .and_then(Value::as_str)
+                .and_then(|id| known.get(id));
+            for (key, value) in map.iter_mut() {
+                if !value.is_null() {
+                    tell(value, known);
+                } else if let Some(told) = node.and_then(|node| node.get(key)) {
+                    if !matches!(key.as_str(), "relation" | "morphRelations") {
+                        *value = told.clone();
+                    }
+                }
+            }
+        }
+        _ => {}
     }
 }
 
@@ -87,6 +222,18 @@ impl TwentyApi for Recorded {
         if query == self.frontend.0 {
             return Ok(self.frontend.1.clone());
         }
+        if query == crm_core::metadata::FIELDS_QUERY {
+            let from = variables["after"]
+                .as_str()
+                .map_or(0, |cursor| cursor.parse::<usize>().unwrap());
+            let to = (from + 200).min(self.fields.len());
+            let edges: Vec<Value> = self.fields[from..to]
+                .iter()
+                .map(|node| json!({ "node": node }))
+                .collect();
+            return Ok(json!({ "data": { "fields": { "edges": edges, "pageInfo": {
+                "hasNextPage": to < self.fields.len(), "endCursor": to.to_string() } } } }));
+        }
         let doc = parse(query).unwrap();
         let op = pick_operation(&doc, None).unwrap();
         let roots = collect_fields(
@@ -98,6 +245,31 @@ impl TwentyApi for Recorded {
         .unwrap();
         assert_eq!(roots.len(), 1, "one root field per request");
         let field = roots[0].name.clone();
+        // the page of 1000 is recorded in the frontend's selection only; the plain form is a page of 10
+        if field == "objects" && !roots[0].field.arguments.is_empty() {
+            let path = format!("contract/{}/non-record-state/objects.key.json", release());
+            let plain: Value =
+                serde_json::from_str(&std::fs::read_to_string(eck().join(path)).unwrap()).unwrap();
+            let mut all = complete(
+                &self.schema,
+                &op.fragments,
+                &self.schema.field(&self.schema.query, "objects").unwrap().ty,
+                &roots[0].selections,
+                Some(&self.frontend.1["data"]["objects"]),
+                Some(&plain["data"]["objects"]),
+            );
+            let nodes = self.frontend.1["data"]["objects"]["edges"]
+                .as_array()
+                .unwrap();
+            let known = nodes
+                .iter()
+                .map(|edge| &edge["node"])
+                .chain(&self.fields)
+                .map(|node| (node["id"].as_str().unwrap(), node))
+                .collect();
+            tell(&mut all, &known);
+            return Ok(json!({ "data": { "objects": all } }));
+        }
         let file = match variables
             .as_object()
             .and_then(|m| m.values().next())
@@ -204,7 +376,14 @@ fn the_state_is_imported_verified_and_imported_again_without_change() {
                 + files.config.forms.len()
                 + ids
                 + files.config.frontend_queries.len()
+                + 5
         );
+        assert_eq!(
+            done.fetch.per_field.get("(paged) fields"),
+            Some(&5),
+            "944 fields in pages of 200, the branches of the morph relations among them"
+        );
+        assert_eq!(done.fetch.state.entity_counts().get("MorphTail"), Some(&82));
         assert_eq!(
             done.fetch.per_field.get("objects"),
             Some(&2),
@@ -632,5 +811,273 @@ fn a_disagreement_is_a_conflict_a_row_only_rest_has_stops_the_import_and_so_does
             Ok(_) => panic!("the import must stop"),
         };
         assert!(why.contains("totalCount"), "{why}");
+    });
+}
+
+/// The `definitions.json` a records import of the mock would have written.
+fn definitions(state: &crm_state::norm::State, api: &Recorded) -> Value {
+    let mut file = state.definitions_document().unwrap();
+    file["fields"] = json!(api.fields);
+    file
+}
+
+/// A store whose state is of format 4 or 5: what an import of today writes, without the branches, and in format 4 with the navigation
+/// menu items as entities.
+async fn store_of_format(format: u32, path: &std::path::Path, mut import: crm_store::StateImport) {
+    if format == 4 {
+        items_as_entities(&mut import);
+    }
+    let store = StandaloneStore::open(path, Options::default())
+        .await
+        .unwrap();
+    crm_store::Store::replace_state(&store, import)
+        .await
+        .unwrap();
+    drop(store);
+    crm_store::wait_until_closed(path).await.unwrap();
+    {
+        let db = Surreal::new::<SurrealKv>(path.to_path_buf()).await.unwrap();
+        db.use_ns("eck").use_db("crm").await.unwrap();
+        db.query(format!(
+            "LET $tails = (SELECT count() FROM crm_state_entity WHERE type_name = 'MorphTail' GROUP ALL)[0].count; \
+             DELETE crm_state_entity WHERE type_name = 'MorphTail'; \
+             UPDATE crm_state_mark:current SET data.format = {format}, data.revision = 7, data.entities -= $tails;",
+        ))
+        .await
+        .unwrap()
+        .check()
+        .unwrap();
+    }
+    crm_store::wait_until_closed(path).await.unwrap();
+}
+
+fn items_as_entities(import: &mut crm_store::StateImport) {
+    let (mut items, others): (Vec<_>, _) = std::mem::take(&mut import.view_rows)
+        .into_iter()
+        .partition(|row| row.kind == "navigationMenuItem");
+    import.view_rows = others;
+    items.sort_by_key(|row| row.ord);
+    import.control.next_ord -= items.len() as u64;
+    let refer = |id: &str| json!({ "$ref": "NavigationMenuItem", "id": id });
+    import
+        .roots
+        .retain(|(field, _, _)| field != "navigationMenuItems");
+    if let Some(first) = items.first() {
+        let list: Vec<Value> = items.iter().map(|row| refer(&row.id)).collect();
+        for (field, args, answer) in [
+            ("navigationMenuItems", json!({}), json!(list)),
+            (
+                "navigationMenuItem",
+                json!({ "id": first.id }),
+                refer(&first.id),
+            ),
+        ] {
+            import
+                .roots
+                .push((field.into(), args.to_string(), answer.to_string()));
+        }
+    }
+    import.entities.extend(
+        items
+            .into_iter()
+            .map(|row| ("NavigationMenuItem".to_string(), row.id, row.text)),
+    );
+}
+
+#[test]
+fn a_state_of_format_4_is_filled_from_the_file_and_its_menu_items_become_rows() {
+    a_state_is_filled_from_the_file(4);
+}
+
+#[test]
+fn a_state_of_format_5_is_filled_from_the_file() {
+    a_state_is_filled_from_the_file(5);
+}
+
+fn a_state_is_filled_from_the_file(format: u32) {
+    run(async {
+        let files = StateFiles::load(&eck(), &release()).unwrap();
+        let api = Recorded::new(files.schema.clone());
+        let fetched = fetch_state(&api, &files, false).await.unwrap().state;
+        let file = definitions(&fetched, &api);
+        let import = crm_store::StateImport::from_stored(
+            fetched.to_stored(),
+            "Twenty test".into(),
+            "http://127.0.0.1:3411".into(),
+            "2026-11-20T10:00:00.000000Z".into(),
+            vec!["Webhook.secret".into()],
+        )
+        .with_locales(vec![("de-DE".into(), LocaleTexts::default().to_text())]);
+        let items = import
+            .view_rows
+            .iter()
+            .filter(|row| row.kind == "navigationMenuItem")
+            .count();
+        assert!(items > 0);
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("store");
+        store_of_format(format, &path, import).await;
+        let store = StandaloneStore::open_existing(&path, Options::default())
+            .await
+            .unwrap();
+        let before = read_state(&store).await.unwrap();
+        assert_eq!((before.0.format, before.1.format), (format, format));
+        let locales = read_state_locales(&store).await.unwrap();
+        assert_eq!(locales.len(), 1);
+        let refused = crm_state::norm::State::from_stored(before.1.clone())
+            .unwrap_err()
+            .to_string();
+        assert!(refused.contains("--fill-definitions"), "{refused}");
+
+        // a file that says something else: named, and nothing is written
+        let mut other = file.clone();
+        let changed = other["fields"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|field| field["type"] == "TEXT")
+            .unwrap();
+        changed["settings"] = json!({ "changed": true });
+        let at = "2026-12-25T10:00:00.000000Z";
+        let filled = fill_definitions(&store, &other, at).await.unwrap();
+        assert!(filled.written.is_none());
+        assert_eq!(fill_exit_code(&filled), 1);
+        let report = fill_report(&filled);
+        assert!(
+            report.contains(".settings: file {\"changed\":true}")
+                && report.contains("nothing written"),
+            "{report}"
+        );
+        let mut short = file.clone();
+        short["fields"].as_array_mut().unwrap().remove(0);
+        let why = fill_definitions(&store, &short, at).await.unwrap_err();
+        assert!(why.to_string().contains("does not hold the field"), "{why}");
+        assert_eq!(read_state(&store).await.unwrap(), before);
+
+        let filled = fill_definitions(&store, &file, at).await.unwrap();
+        assert_eq!(fill_exit_code(&filled), 0, "{}", fill_report(&filled));
+        let written = filled.written.unwrap();
+        // format 4: the items change their place, the list and the counter change, the one item asked by its id goes
+        let (moved, updated, removed) = if format == 4 {
+            (items, 2, items + 1)
+        } else {
+            (0, 0, 0)
+        };
+        assert_eq!(
+            (written.created, written.updated, written.removed),
+            (82 + moved, updated, removed)
+        );
+        assert_eq!(
+            written.last_seq - written.first_seq + 1,
+            (82 + moved + updated + removed) as u64,
+            "an event for each change, none else"
+        );
+        let (mark, mut rows) = read_state(&store).await.unwrap();
+        assert_eq!(
+            (mark.format, mark.revision),
+            (crm_state::viewstate::STATE_FORMAT, 7)
+        );
+        assert_eq!(mark.entities, before.0.entities + 82 - moved as u64);
+        assert_eq!(read_state_locales(&store).await.unwrap(), locales);
+        assert_eq!(
+            (&mark.source, &mark.left_out),
+            (&before.0.source, &before.0.left_out)
+        );
+        assert_eq!(mark.at, at);
+        let state = crm_state::norm::State::from_stored(rows.clone()).unwrap();
+        assert_eq!(
+            state.definitions_document().unwrap().to_string(),
+            file.to_string()
+        );
+        let mut imported = fetched.to_stored();
+        imported.control.revision = 7;
+        for stored in [&mut rows, &mut imported] {
+            stored.entities.sort();
+            stored.roots.sort();
+            stored
+                .view_rows
+                .sort_by(|a, b| (&a.kind, &a.id).cmp(&(&b.kind, &b.id)));
+        }
+        assert_eq!(rows, imported, "what an import of today would hold");
+
+        // once more: nothing to do, nothing written
+        let again = fill_definitions(&store, &file, at).await.unwrap();
+        assert!(again.written.is_none() && fill_exit_code(&again) == 0);
+        assert!(fill_report(&again).contains("already"));
+        assert_eq!(read_state(&store).await.unwrap().0, mark);
+    });
+}
+
+#[test]
+fn a_stale_a_damaged_and_an_older_state_are_not_filled() {
+    run(async {
+        let import = |entities| crm_store::StateImport {
+            format: crm_state::viewstate::STATE_FORMAT,
+            entities,
+            roots: vec![],
+            view_rows: vec![crm_state::viewstate::StoredViewRow {
+                kind: "view".into(),
+                id: "v1".into(),
+                ord: 0,
+                text: "{}".into(),
+            }],
+            hashes: vec![],
+            control: crm_state::viewstate::StoredControl {
+                next_ord: 1,
+                ..Default::default()
+            },
+            reference: "Twenty test".into(),
+            source: "http://127.0.0.1:3411".into(),
+            at: "2026-11-20T10:00:00.000000Z".into(),
+            left_out: vec![],
+            locales: vec![],
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("store");
+        store_of_format(
+            5,
+            &path,
+            import(vec![("MorphTail".into(), "t".into(), "{}".into())]),
+        )
+        .await;
+        let store = StandaloneStore::open_existing(&path, Options::default())
+            .await
+            .unwrap();
+        crm_store::Store::mark_state_stale(&store, "2026-11-21T10:00:00.000000Z", "a mutation")
+            .await
+            .unwrap();
+        let at = "2026-12-25T10:00:00.000000Z";
+        let why = fill_definitions(&store, &json!({}), at).await.unwrap_err();
+        assert!(why.to_string().contains("stale since"), "{why}");
+        assert!(read_state_mark(&store)
+            .await
+            .unwrap()
+            .unwrap()
+            .stale
+            .is_some());
+        drop(store);
+        for (change, said) in [
+            (
+                "UPDATE crm_state_mark:current SET data.stale = NULL; DELETE crm_state_control",
+                "no control record",
+            ),
+            (
+                "UPDATE crm_state_mark:current SET data.format = 2",
+                "only formats 4 and 5 are filled",
+            ),
+        ] {
+            crm_store::wait_until_closed(&path).await.unwrap();
+            {
+                let db = Surreal::new::<SurrealKv>(path.clone()).await.unwrap();
+                db.use_ns("eck").use_db("crm").await.unwrap();
+                db.query(change).await.unwrap().check().unwrap();
+            }
+            crm_store::wait_until_closed(&path).await.unwrap();
+            let store = StandaloneStore::open_existing(&path, Options::default())
+                .await
+                .unwrap();
+            let why = fill_definitions(&store, &json!({}), at).await.unwrap_err();
+            assert!(why.to_string().contains(said), "{why}");
+        }
     });
 }

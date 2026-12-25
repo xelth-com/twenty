@@ -359,6 +359,10 @@ while it was built (tests in `crates/crm-store/tests/store.rs`):
   definition refuses the commit and the table is not there afterwards. So
   `apply` defines the tables it addresses inside its own transaction: a batch
   that fails leaves no table behind (`t4_a_batch_across_three_objects`).
+- **So does `REMOVE TABLE`** (`removing_a_table_takes_part_in_the_transaction`,
+  on Mem and on SurrealKV). Inside the transaction the table is gone at once;
+  `cancel()`, or a commit refused for another statement, leaves it with its
+  rows and indexes; `commit()` removes it, and the name can be defined again.
 - **One `INSERT` per table in one statement**: `FOR $g IN $groups { LET $tb =
   $g.t; INSERT INTO $tb $g.rows RETURN NONE; }` writes each group into its
   table (`apply`; 1,000 creates over 10 objects in one batch took 2.9-3.9 s alone

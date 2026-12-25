@@ -1,10 +1,10 @@
-//! `crm-migrate`: a store of state format 2 (the engine on v2.59.3) becomes a store of format 5 (v2.74.0), by **substituting
+//! `crm-migrate`: a store of state format 2 (the engine on v2.59.3) becomes a store of format 6 (v2.74.0), by **substituting
 //! the reference-owned part and carrying the native part** (WP-071 stage 2b-2; the record of the decision is
 //! `eck/collab/wp-071/state.md`, "Framing round 2").
 //!
 //! Inputs, all three directories as `crm-import` leaves them (`store/` and `definitions.json`), copied before they are
 //! opened: the **live** store (format 2), the **seed** import it started from (format 2) and the **upgraded seed**'s import
-//! (format 5: the same dump upgraded by the release's own image and imported). The output is a new directory, built beside
+//! (format 6: the same dump upgraded by the release's own image and imported). The output is a new directory, built beside
 //! the requested name and renamed to it when complete and validated; the live directory is never opened.
 //!
 //! In this order, each refusal named and raised before anything is written to the output: the seed records

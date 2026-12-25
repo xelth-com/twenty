@@ -15,7 +15,10 @@ English text it stands for. The reader walks the English state and puts the text
   the view's object. The state lists the views named since the import (`named` in the control text), and for them the reader does the same, in English
   too. A name that became an override (a renamed INDEX view) is shown as written.
 
-`STATE_FORMAT` stays 4. The locale rows have a number of their own (`LOCALE_FORMAT`, 1), the mark lists the locales held, and `named` is written only when there is one.
+A navigation menu item's name goes through the catalog whoever gave it (`menu_names` in `messages.json`, five names): the recorded reads show the shipped ones so in
+three locales, and the reference has one resolver for all of them, with no override. A name in a **frame** was not observed: a stream in another language is closed.
+
+`STATE_FORMAT` does not change for this. The locale rows have a number of their own (`LOCALE_FORMAT`, 1), the mark lists the locales held, and `named` is written only when there is one.
 A store of format 4 imported before this opens as it did, answers in English and refuses any other language until the state is imported again. An import replaces the
 locales in the transaction that replaces the state, and with the state every view edit made here: it is not a way to add languages to a store in use. No event says so: the client's language is not part of the live state.
 

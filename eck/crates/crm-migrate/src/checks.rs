@@ -37,8 +37,13 @@ pub fn check_seeds(live: &Input, seed: &Input, upgraded: &Input) -> Result<(), R
             return Err(Refusal::new(
                 "format-not-expected",
                 format!(
-                    "{what} has state format {}, this migration reads format {expected}",
-                    input.state_mark.format
+                    "{what} has state format {}, this migration reads format {expected}{}",
+                    input.state_mark.format,
+                    if expected == STATE_FORMAT && matches!(input.state_mark.format, 4 | 5) {
+                        " (crm-import --fill-definitions makes it so)"
+                    } else {
+                        ""
+                    }
                 ),
             ));
         }

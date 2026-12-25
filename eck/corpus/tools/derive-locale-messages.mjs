@@ -5,6 +5,7 @@
 // Reads `packages/twenty-server/src/engine/core-modules/i18n/locales/`: `en.po` (the English text and the id of every message) and
 // `generated/<locale>.ts` (what the server loads), and writes `contract/<release>/locales/messages.json`:
 //   names:    the messages of the names a view can have (context `view.name`): the engine translates the name a client gave;
+//   menu_names: the same for the navigation menu items (context `navigationMenuItem.name`);
 //   messages: the messages without a context whose text the engine's sources or data files hold: what a refusal can say.
 // A message is a list of parts, a text or [name of a value]; a locale whose text is the English one is left out.
 import fs from 'node:fs';
@@ -56,10 +57,11 @@ const said = (english) => {
   const longest = texts.reduce((a, b) => (b.length > a.length ? b : a), '');
   return longest.trim().length >= 8 && texts.every((t) => held.includes(t));
 };
-const names = {}; const messages = {};
+const names = {}; const menu_names = {}; const messages = {};
+const NAMED = { 'view.name': names, 'navigationMenuItem.name': menu_names };
 let plural = 0;
 for (const { id, context, text } of entries) {
-  if (context !== null && context !== 'view.name') continue;
+  if (context !== null && !NAMED[context]) continue;
   const english = parts(compiled.en[id] ?? text);
   const plain = english.every((p) => typeof p === 'string' || (Array.isArray(p) && p.length === 1));
   if (!context && !said(english)) continue;
@@ -69,15 +71,15 @@ for (const { id, context, text } of entries) {
     const there = parts(compiled[locale][id] ?? english);
     if (JSON.stringify(there) !== JSON.stringify(english)) translated[locale] = there;
   }
-  (context ? names : messages)[text] = { english, translated };
+  (context ? NAMED[context] : messages)[text] = { english, translated };
 }
 const table = {
   reference: `Twenty ${CONTRACT_VERSION}`,
   derived_by: 'eck/corpus/tools/derive-locale-messages.mjs (WP-083): do not edit, run it again',
   source: 'packages/twenty-server/src/engine/core-modules/i18n/locales/ (AGPL-3.0, no Enterprise marker)',
-  locales, names, messages,
+  locales, names, menu_names, messages,
 };
 const text = `${JSON.stringify(table, null, 1).replace(/\n {4,}/g, '').replace(/\n {3}\}/g, '}')}\n`;
 JSON.parse(text);
 if (args.includes('--check')) { if (fs.readFileSync(OUT, 'utf8').replaceAll('\r\n', '\n') !== text) { console.log('DIFFERS: run it again'); process.exit(1); } console.log('OK'); } else { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, text); }
-console.log(`${locales.length} locales, ${Object.keys(names).length} view names, ${Object.keys(messages).length} messages of ${entries.filter((e) => e.context === null).length} without a context, ${plural} left out, ${text.length} bytes`);
+console.log(`${locales.length} locales, ${Object.keys(names).length} view names, ${Object.keys(menu_names).length} menu names, ${Object.keys(messages).length} messages of ${entries.filter((e) => e.context === null).length} without a context, ${plural} left out, ${text.length} bytes`);

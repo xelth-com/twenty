@@ -16,6 +16,7 @@ use crm_views::rows::{Kind, Row};
 use serde_json::{json, Value};
 
 use crate::config::Config;
+use crate::navigation;
 use crate::norm::State;
 use crate::{Refusal, StateError};
 
@@ -120,13 +121,7 @@ impl LocaleTexts {
         if english.is_empty() {
             return Ok(english);
         }
-        if let Some(pair) = self
-            .at
-            .get(type_name)
-            .and_then(|t| t.get(id))
-            .and_then(|f| f.get(field))
-        {
-            let (from, to) = &self.pairs[*pair];
+        if let Some((from, to)) = self.pair(type_name, id, field) {
             if from != english {
                 return refused("changed after it was imported");
             }
@@ -141,6 +136,12 @@ impl LocaleTexts {
             return refused("was not imported");
         }
         Ok(english)
+    }
+
+    /// The English text and the translated one, where the import showed two.
+    fn pair(&self, type_name: &str, id: &str, field: &str) -> Option<&(String, String)> {
+        let pair = self.at.get(type_name)?.get(id)?.get(field)?;
+        Some(&self.pairs[*pair])
     }
 
     /// The JSON text the store keeps.
@@ -213,6 +214,8 @@ pub struct Catalog {
     locales: Vec<String>,
     /// English name of a view -> locale -> message.
     names: BTreeMap<String, BTreeMap<String, Message>>,
+    /// English name of a navigation menu item -> locale -> message.
+    menu_names: BTreeMap<String, BTreeMap<String, Message>>,
     /// What a refusal can say: (English, locale -> message), the texts without a value first.
     plain: BTreeMap<String, BTreeMap<String, Message>>,
     templates: Vec<(Message, BTreeMap<String, Message>)>,
@@ -262,6 +265,9 @@ impl Catalog {
                 })
                 .collect()
         };
+        let by_name = |name: &str| -> Result<BTreeMap<_, _>, StateError> {
+            Ok(table(name)?.into_iter().map(|(t, _, m)| (t, m)).collect())
+        };
         let mut out = Catalog {
             locales: v
                 .get("locales")
@@ -270,10 +276,8 @@ impl Catalog {
                 .iter()
                 .filter_map(|l| l.as_str().map(str::to_string))
                 .collect(),
-            names: table("names")?
-                .into_iter()
-                .map(|(t, _, m)| (t, m))
-                .collect(),
+            names: by_name("names")?,
+            menu_names: by_name("menu_names")?,
             ..Catalog::default()
         };
         for (text, english, translated) in table("messages")? {
@@ -305,10 +309,12 @@ impl Catalog {
     /// The name a client gave a view, as the reference shows it in `locale`: a name of the catalog is translated, any other stays.
     /// The placeholders of the object's labels are left as written.
     pub fn view_name(&self, locale: &str, name: &str) -> String {
-        match self.names.get(name).and_then(|m| m.get(locale)) {
-            Some(message) => filled(message, &BTreeMap::new()),
-            None => name.to_string(),
-        }
+        named(&self.names, locale, name)
+    }
+
+    /// The name of a navigation menu item, in the same way.
+    pub fn menu_name(&self, locale: &str, name: &str) -> String {
+        named(&self.menu_names, locale, name)
     }
 
     /// The text of a refusal in `locale`; `None` when it is no message of the table.
@@ -326,6 +332,13 @@ impl Catalog {
                 None => text.to_string(),
             })
         })
+    }
+}
+
+fn named(names: &BTreeMap<String, BTreeMap<String, Message>>, locale: &str, name: &str) -> String {
+    match names.get(name).and_then(|m| m.get(locale)) {
+        Some(message) => filled(message, &BTreeMap::new()),
+        None => name.to_string(),
     }
 }
 
@@ -414,6 +427,8 @@ impl<'a> Language<'a> {
         let shown = if matches!(type_name, "View" | "MinimalView") && state.views.named.contains(id)
         {
             self.view_name(state, id, stored)?
+        } else if type_name == navigation::TYPE {
+            self.menu_name(id, stored)?
         } else {
             match self.texts {
                 Some(texts) => texts.text(type_name, id, field, stored)?.to_string(),
@@ -421,6 +436,26 @@ impl<'a> Language<'a> {
             }
         };
         Ok((shown != *stored).then_some(Value::String(shown)))
+    }
+
+    /// The name of a navigation menu item: by the catalog whoever gave it, since the reference lets nothing override it. An imported name
+    /// that the import showed otherwise is refused.
+    fn menu_name(&self, id: &str, name: &str) -> Result<String, Refusal> {
+        let shown = self.catalog.menu_name(self.locale(), name);
+        let imported = self
+            .texts
+            .and_then(|t| t.pair(navigation::TYPE, id, "name"))
+            .filter(|(from, _)| from == name);
+        match imported {
+            Some((_, to)) if *to != shown => Err(Refusal::new(
+                "locale",
+                format!(
+                    "the name of the navigation menu item {id} is {to:?} in the locale {} and not by the catalog",
+                    self.locale()
+                ),
+            )),
+            _ => Ok(shown),
+        }
     }
 
     /// The name of a view that was named by a write here (`name`, what the client gave), its object's labels filled in.
@@ -591,6 +626,9 @@ mod tests {
                         "english": ["All ", ["objectLabelPlural"]],
                         "translated": { "de-DE": ["Alle ", ["objectLabelPlural"]] } }
                 },
+                "menu_names": {
+                    "Home": { "english": ["Home"], "translated": { "de-DE": ["Startseite"] } }
+                },
                 "messages": {
                     "Wrong": { "english": ["Wrong"], "translated": { "de-DE": ["Falsch"] } },
                     "Invalid value: \"{v}\"": {
@@ -632,5 +670,30 @@ mod tests {
             c.view_name("de-DE", "All {objectLabelPlural}"),
             "Alle {objectLabelPlural}"
         );
+    }
+
+    #[test]
+    fn a_menu_item_is_named_by_the_catalog_whoever_named_it() {
+        let c = catalog();
+        let item = |id, name| (navigation::TYPE, id, "name", Some(name));
+        let english = seen(&[item("shipped", "Home"), item("odd", "Chats")]);
+        let german = seen(&[item("shipped", "Startseite"), item("odd", "Plausch")]);
+        let texts = LocaleTexts::from_passes("de-DE", &english, &german);
+        let language = Language {
+            catalog: &c,
+            texts: Some(&texts),
+        };
+        let named = |id, name| language.menu_name(id, name);
+        assert_eq!(named("shipped", "Home").unwrap(), "Startseite");
+        assert_eq!(named("shipped", "Renamed").unwrap(), "Renamed");
+        assert_eq!(named("made here", "Home").unwrap(), "Startseite");
+        assert_eq!(named("made here", "Open").unwrap(), "Open");
+        let refused = named("odd", "Chats").unwrap_err();
+        assert!(refused.message.contains("not by the catalog"), "{refused}");
+        let english = Language {
+            catalog: &c,
+            texts: None,
+        };
+        assert_eq!(english.menu_name("shipped", "Home").unwrap(), "Home");
     }
 }

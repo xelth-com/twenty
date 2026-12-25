@@ -22,6 +22,9 @@ there (`logs/fin-control.json`, `capture/browser/shell.sh`). Base stores (`store
 `evidence.sh` and `refusals.sh` open in place) stay under `ECK_W`: do not run those two scripts twice at once. A round without `ECK_RUN` of its own
 ends its gateways by process name, another run's too.
 
+The base stores were imported with state format 4. Every script fills its copy (`eck_fill` in `env.sh`, `crm-import --fill-definitions`: format 6, WP-075 and WP-087), so
+the bases stay as they are for trees that still read format 4; a base imported afresh is of format 6 and is only compared.
+
 From a tree (`wt.sh` sets `WT_TREE`), one oracle, after a build:
 
 ```bash

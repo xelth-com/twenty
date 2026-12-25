@@ -45,3 +45,9 @@ if [ "$ECK_RUN" != "$ECK_W" ]; then
   done
 fi
 eck_pids() { if [ -z "$ECK_OURS" ]; then pgrep -x "$1"; else pgrep -f "^$ECK_OURS$1\$"; fi; }
+# eck_fill <directory of a copied store>: a base store of state format 4 gets what formats 5 and 6 add, from its definitions.json;
+# one of format 6 is only compared, nothing is written. Never on a base store itself: other trees copy it as it is.
+eck_fill() {
+  "$ECK_TARGET/debug/crm-import" --fill-definitions --to "$1/store" > "$ECK_RUN/logs/fill-$(basename "$1").log" 2>&1 ||
+    { echo "eck_fill $1 failed:"; tail -5 "$ECK_RUN/logs/fill-$(basename "$1").log"; return 1; }
+}

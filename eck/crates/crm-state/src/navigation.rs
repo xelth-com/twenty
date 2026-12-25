@@ -13,7 +13,7 @@ use crm_views::{Caller, Context, Effects, Mutation, Outcome, Rules, Source};
 use serde_json::{json, Map, Value};
 
 use crate::norm::{EntityKey, RootKey, State};
-use crate::viewstate::{Held, Written};
+use crate::viewstate::{Held, StoredState, Written};
 use crate::{Refusal, StateError};
 
 pub const LIST: &str = "navigationMenuItems";
@@ -43,6 +43,29 @@ fn list_key() -> RootKey {
         field: LIST.into(),
         args: "{}".into(),
     }
+}
+
+/// A stored state of format 4, which held the items as entities, with its items as rows, as an import of today makes them. Nothing
+/// else of it is touched.
+pub fn items_into_rows(stored: &mut StoredState) -> Result<(), StateError> {
+    let (entities, others): (Vec<_>, _) = std::mem::take(&mut stored.entities)
+        .into_iter()
+        .partition(|(type_name, _, _)| type_name == TYPE);
+    stored.entities = others;
+    let (roots, others): (Vec<_>, _) = std::mem::take(&mut stored.roots)
+        .into_iter()
+        .partition(|(field, _, _)| is_root(field));
+    stored.roots = others;
+    let mut state = State::from_rows(entities, roots)?;
+    state.views.custom_application_id = stored.control.custom_application_id.clone();
+    state.views.next_ord = stored.control.next_ord;
+    let items = state.take_navigation()?;
+    state.put_navigation(items)?;
+    let made = state.to_stored();
+    stored.roots.extend(made.roots);
+    stored.view_rows.extend(made.view_rows);
+    stored.control.next_ord = made.control.next_ord;
+    Ok(())
 }
 
 /// The object and the record an item names, when it names both.

@@ -25,9 +25,10 @@ use crate::StateError;
 /// The format of the stored state. Format 1 (no number was stored) kept the six view types as entities and
 /// `collectionHashes` inside the `minimalMetadata` root; it is not read any more. Format 2 held the view rows of v2.59.3 (`visibility`,
 /// `deletedAt`); format 3 held those of v2.65.1, on a branch that was never deployed; format 4 holds those of v2.74.0 (`crm_views::rows`); format 5
-/// holds the navigation menu items as rows too, before they were entities ([`crate::navigation`]). A store of
-/// another format is not read: it is imported again, or a store of format 2 is migrated (`crm-migrate`, WP-071 stage 2b).
-pub const STATE_FORMAT: u32 = 5;
+/// holds the navigation menu items as rows too, before they were entities ([`crate::navigation`]); format 6 adds the branch fields of the
+/// morph relations ([`crate::definitions::MORPH_TAIL`]). A store of another format is not read: it is imported again, one of format 4 or 5
+/// is filled (`crm-import --fill-definitions`), one of format 2 migrated (`crm-migrate`).
+pub const STATE_FORMAT: u32 = 6;
 
 /// The fields of a `MinimalView`, each the view row's own.
 const MINIMAL_VIEW: [&str; 10] = [
@@ -877,7 +878,7 @@ impl State {
     pub fn from_stored(stored: StoredState) -> Result<State, StateError> {
         if stored.format != STATE_FORMAT {
             return Err(StateError::Stored(format!(
-                "the stored state is of format {}, this build reads format {STATE_FORMAT}: import the state again (crm-import --state-only) from a {} reference; the migration of a store in place is not built yet (WP-071 stage 2b)",
+                "the stored state is of format {}, this build reads format {STATE_FORMAT}: import the state again (crm-import --state-only) from a {} reference, or, if it is of format 4 or 5, fill it (crm-import --fill-definitions)",
                 stored.format, crm_views::rows::ROWS_RELEASE
             )));
         }

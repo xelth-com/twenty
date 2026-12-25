@@ -2,7 +2,7 @@
 # writes.sh <name> <port> <twin-write args>: the v2.74.0 gateway over a fresh copy of the import, twin-write.mjs against stack-2740 (3480)
 . "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 W=$ECK_W; L=$ECK_RUN/logs; N=$1; PORT=$2; shift 2; R=$ECK_RUN/stores/writes/$N; B=$ECK_RUN/capture/writes/eck-crm-$N; rm -f $L/writes-$N.exit; rm -rf $R
-cp -r $W/stores/wp071-2740 $R; cp $ECK_TARGET/debug/eck-crm $B; umask 077
+cp -r $W/stores/wp071-2740 $R; eck_fill $R || exit 1; cp $ECK_TARGET/debug/eck-crm $B; umask 077
 $B key issue --store $R/store --name "My api key" --role 3e5532cc-55e1-4040-88b7-40980616bd60 > $W/private/w-$N$ECK_TAG.out 2>$L/writes-$N-key.log || { cat $L/writes-$N-key.log; exit 1; }
 awk "\$1==\"secret\"{printf \"%s\", \$2}" $W/private/w-$N$ECK_TAG.out > $W/private/w-$N$ECK_TAG.txt
 printf "%s\n" "$(cat $W/private/demo-pw.txt)" | $B user set-password --store $R/store --email tim@apple.dev > /dev/null 2>&1; printf "%s\n" "$(cat $W/private/demo-pw.txt)" | $B user set-password --store $R/store --email scott.forstall@apple.dev >/dev/null 2>&1

@@ -225,7 +225,7 @@ fn the_rows_as_the_store_keeps_them() {
     old.format = 2;
     let e = State::from_stored(old).unwrap_err().to_string();
     assert!(
-        e.contains("format 2") && e.contains("format 5") && e.contains("import the state again"),
+        e.contains("format 2") && e.contains("format 6") && e.contains("import the state again"),
         "{e}"
     );
     // rows that do not fit are refused, never filled in
