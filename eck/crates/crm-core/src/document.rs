@@ -79,6 +79,17 @@ pub fn key_entries(object: &ObjectMetadata) -> Vec<KeyEntry<'_>> {
     entries
 }
 
+/// Where a unique field holds the value no other record may have; `None` for a type whose index is not known.
+pub fn unique_path(field: &FieldMetadata) -> Option<Vec<&str>> {
+    let name = field.name.as_str();
+    match field.field_type {
+        FieldType::Emails => Some(vec![name, "primaryEmail"]),
+        FieldType::Links => Some(vec![name, "primaryLinkUrl"]),
+        FieldType::Text => Some(vec![name]),
+        _ => None,
+    }
+}
+
 /// The keys of `data` for this object, in the order of `object.fields`.
 pub fn stored_keys(object: &ObjectMetadata) -> Vec<String> {
     key_entries(object)

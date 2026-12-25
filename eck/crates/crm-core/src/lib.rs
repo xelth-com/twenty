@@ -14,6 +14,7 @@ pub mod filter;
 pub mod group_by;
 pub mod leaf;
 pub mod metadata;
+pub mod model_edit;
 pub mod order;
 pub mod page;
 pub mod relation;

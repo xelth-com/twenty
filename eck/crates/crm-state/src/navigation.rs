@@ -268,7 +268,7 @@ impl State {
     }
 
     /// A collection is listed from its first token on, at its place in the order of the reference.
-    fn list_collection(&mut self, collection: &str, order: &[String]) {
+    pub(crate) fn list_collection(&mut self, collection: &str, order: &[String]) {
         if self.hashes.iter().any(|(c, _)| c == collection) {
             return;
         }

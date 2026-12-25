@@ -31,7 +31,7 @@ use crate::effects::EffectRules;
 use crate::phone::ProductionPhones;
 use crm_core::args::{to_json, variables_of};
 use crm_core::classify::{Document, RecordOperation, RecordRequest};
-use crm_core::document::{canonicalize, key_entries, Data, KeyKind};
+use crm_core::document::{canonicalize, key_entries, unique_path, Data, KeyKind};
 use crm_core::filter;
 use crm_core::metadata::{
     composite_sub_fields, join_column_name, table_name, FieldMetadata, FieldType, ObjectMetadata,
@@ -1752,17 +1752,15 @@ impl Executor<'_> {
             let Some(field) = object.fields.iter().find(|f| &f.name == name) else {
                 continue;
             };
-            let (path, value): (Vec<&str>, Option<&Value>) = match field.field_type {
-                FieldType::Emails => (vec![name.as_str(), "primaryEmail"], doc.get(name).and_then(|d| d.get("primaryEmail"))),
-                FieldType::Links => (vec![name.as_str(), "primaryLinkUrl"], doc.get(name).and_then(|d| d.get("primaryLinkUrl"))),
-                FieldType::Text => (vec![name.as_str()], doc.get(name)),
-                _ => {
-                    return unsupported(format!(
-                        "a write to the unique field `{name}` of `{}` (its type is not one whose index is known)",
-                        object.name_singular
-                    ))
-                }
+            let Some(path) = unique_path(field) else {
+                return unsupported(format!(
+                    "a write to the unique field `{name}` of `{}` (its type is not one whose index is known)",
+                    object.name_singular
+                ));
             };
+            let value = path[1..].iter().fold(doc.get(path[0]), |held, part| {
+                held.and_then(|held| held.get(part))
+            });
             let Some(value) = value.filter(|v| !is_unset(v)) else {
                 continue;
             };

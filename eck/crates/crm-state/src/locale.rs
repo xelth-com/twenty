@@ -16,6 +16,7 @@ use crm_views::rows::{Kind, Row};
 use serde_json::{json, Value};
 
 use crate::config::Config;
+use crate::edit::{Shown, StateEdit};
 use crate::navigation;
 use crate::norm::State;
 use crate::{Refusal, StateError};
@@ -136,6 +137,117 @@ impl LocaleTexts {
             return refused("was not imported");
         }
         Ok(english)
+    }
+
+    /// The texts after an edit of `before`. A translated text that is new or another than before needs a word on what it reads here
+    /// ([`StateEdit::texts`]); without one the edit is an error.
+    pub fn edited(
+        &self,
+        config: &Config,
+        before: &State,
+        edit: &StateEdit,
+    ) -> Result<LocaleTexts, StateError> {
+        let said: BTreeMap<(&str, &str, &str), &Shown> = edit
+            .texts
+            .iter()
+            .map(|t| {
+                let of = (t.type_name.as_str(), t.id.as_str(), t.field.as_str());
+                (of, &t.shown)
+            })
+            .collect();
+        let mut next = self.clone();
+        for key in &edit.remove_entities {
+            if let Some(ids) = next.at.get_mut(&key.type_name) {
+                ids.remove(&key.id);
+            }
+            if let Some(ids) = next.unseen.get_mut(&key.type_name) {
+                ids.remove(&key.id);
+            }
+        }
+        for (key, doc) in &edit.put_entities {
+            let (type_name, id) = (key.type_name.as_str(), key.id.as_str());
+            let old = before.entity(type_name, id);
+            for (field, value) in doc {
+                if !config.is_translated(type_name, field) {
+                    continue;
+                }
+                let english = value.as_str().filter(|text| !text.is_empty());
+                let said = said.get(&(type_name, id, field.as_str()));
+                if said.is_none() && old.and_then(|old| old.get(field)) == Some(value) {
+                    continue;
+                }
+                next.forget(type_name, id, field);
+                let Some(english) = english else { continue };
+                match said {
+                    Some(Shown::AsWritten) => {}
+                    Some(Shown::NotKnown) => {
+                        let ids = next.unseen.entry(type_name.into()).or_default();
+                        ids.entry(id.into()).or_default().insert(field.clone());
+                    }
+                    Some(Shown::In(by_locale)) if by_locale.contains_key(&self.locale) => {
+                        let shown = &by_locale[&self.locale];
+                        if shown != english {
+                            let pair = next.pair_of(english, shown);
+                            let ids = next.at.entry(type_name.into()).or_default();
+                            ids.entry(id.into())
+                                .or_default()
+                                .insert(field.clone(), pair);
+                        }
+                    }
+                    _ => {
+                        return Err(StateError::Stored(format!(
+                        "edit: nobody says what {type_name}.{field} of {id} reads in the locale {}",
+                        self.locale
+                    )))
+                    }
+                }
+            }
+        }
+        next.leave_out_unused();
+        Ok(next)
+    }
+
+    fn forget(&mut self, type_name: &str, id: &str, field: &str) {
+        if let Some(fields) = self.at.get_mut(type_name).and_then(|ids| ids.get_mut(id)) {
+            fields.remove(field);
+        }
+        let unseen = self.unseen.get_mut(type_name);
+        if let Some(fields) = unseen.and_then(|ids| ids.get_mut(id)) {
+            fields.remove(field);
+        }
+    }
+
+    fn pair_of(&mut self, english: &str, shown: &str) -> usize {
+        let held = self
+            .pairs
+            .iter()
+            .position(|(from, to)| from == english && to == shown);
+        held.unwrap_or_else(|| {
+            self.pairs.push((english.to_string(), shown.to_string()));
+            self.pairs.len() - 1
+        })
+    }
+
+    fn leave_out_unused(&mut self) {
+        for ids in self.at.values_mut() {
+            ids.retain(|_, fields| !fields.is_empty());
+        }
+        self.at.retain(|_, ids| !ids.is_empty());
+        for ids in self.unseen.values_mut() {
+            ids.retain(|_, fields| !fields.is_empty());
+        }
+        self.unseen.retain(|_, ids| !ids.is_empty());
+        let held = std::mem::take(&mut self.pairs);
+        let mut places: BTreeMap<usize, usize> = BTreeMap::new();
+        let ids = self.at.values_mut().flat_map(BTreeMap::values_mut);
+        for pair in ids.flat_map(BTreeMap::values_mut) {
+            let next = places.len();
+            let place = *places.entry(*pair).or_insert(next);
+            if place == next {
+                self.pairs.push(held[*pair].clone());
+            }
+            *pair = place;
+        }
     }
 
     /// The English text and the translated one, where the import showed two.

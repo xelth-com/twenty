@@ -1,6 +1,6 @@
 # WP-087 - one source of the definitions at run time: the stored state
 
-Status: **revision 3** (2026-12-25), accepted; steps 3, 4 and 7a are being built. Steps 1 and 2 are built and merged (`wave-1`, `f0cb002079`). It takes in the packages merged beside it (WP-072 to 075, 081, 083)
+Status: **revision 3** (2026-12-25), accepted; steps 3, 4 and 7a are written, not yet compiled. Steps 1 and 2 are built and merged (`wave-1`, `f0cb002079`). It takes in the packages merged beside it (WP-072 to 075, 081, 083)
 and answers the observed data-model writes; what changed against revision 2 is the table at the end. Revision 2 with the council's 30 findings in full: `git show f0cb002079:eck/docs/wp/WP-087-definitions-from-state.md`.
 Reason for the package: finding F03-2 of the council's plan review; WP-076 (data model), WP-077 (roles) and WP-082 (a workspace without a reference) build on it. **WP-076 codes against section 3.**
 
@@ -191,8 +191,9 @@ pub enum ModelRefusal {                                   // `ids`: up to 100, b
     TooLarge { object: Uuid, records: u64, limit: u64 },
 }
 
-// crm-state/src/edit.rs (new). `State::edited(&self, &StateEdit) -> Result<State, StateError>` makes the next state, and the
-// rows the store writes are taken from it: what is served and what is stored cannot differ.
+// crm-state/src/edit.rs. `State::edited(&self, &StateEdit, &mut dyn Source) -> Result<State, StateError>` makes the next state, and
+// the rows the store writes are taken from it: what is served and what is stored cannot differ. `LocaleTexts::edited(&self, &Config,
+// before: &State, &StateEdit)` does the same for the texts of each locale.
 pub struct StateEdit {
     pub put_entities: Vec<(EntityKey, Map<String, Value>)>,    // whole documents in the stored form ({"$ref": "Object", "id": ..})
     pub remove_entities: Vec<EntityKey>,
@@ -200,7 +201,7 @@ pub struct StateEdit {
     pub remove_roots: Vec<RootKey>,
     pub put_rows: Vec<Row>,                                    // views and menu items; a new one goes behind the last, a stored one keeps its place
     pub remove_rows: Vec<(Kind, String)>,
-    pub moved: Vec<String>,                                    // collections whose hash moves; the tokens are made here
+    pub moved: Vec<String>,                                    // collections whose hash moves; `edited` makes the tokens, the method puts them into the frames
     pub texts: Vec<ShownText>,                                 // see "Other languages"
 }
 ```
@@ -214,7 +215,7 @@ pub struct StateEdit {
 
 1. every kind is one of 2.4, every kind of rule and condition one of 3.3; an object has at most one `RecordEdit`; no entity, root or row is both put and removed;
 2. a put entity has every key that **all** stored entities of its type have: one that lacks a key would make every list with it answer "was not imported";
-3. every `$ref` in what is put points at an entity of the next state, and nothing that stays names an entity that is removed;
+3. every `$ref` in what is put points at an entity of the next state, and nothing that stays names an entity that is removed: by a `$ref` anywhere, or in a row by any key ending in `Id`. A plain id inside an entity is not looked at (a chart may name a field that is gone, 3.4);
 4. the next snapshot can be built, all parts of 2.1 (that is where a definition the engine cannot serve is found, and where an object without search metadata would stop the search of all objects);
 5. no rule names a key a store index is over (`Store::indexes`; today only `createdAt` of the timeline).
 
@@ -226,14 +227,14 @@ pub struct StateEdit {
 - *The collections that moved.* No fixed list: R53 saw 26 and 28 for the same change. One the state holds no token for yet is listed from then on, at its place.
 - *The record edits*, also in other objects, and the *frames*. `crm_views::Event` knows the kinds of rows only (`crm-views/src/lib.rs:111`); WP-076 adds the collections of definitions.
 - *Other languages.* The texts of a locale are kept beside the state (`locale.rs`): a label that is not the one they were imported for is refused, and **with it every list it is in**, for every caller in that language; a label they do not know is shown in English, which would be a guess for an object made here. So for each put entity whose translated field
-  (`compat/workspace-state.json`, `translated`) is new or has another English text, the caller gives a `ShownText {type_name, id, field, shown}`, `shown` being `AsWritten`, `In(locale -> text)` or `NotKnown` (refused in other languages, by name). One that is missing is a refusal where the store holds other locales. What the reference shows for a custom object's labels, and for the "Created at" of its fields, was not observed **[U9]**.
+  (`compat/workspace-state.json`, `translated`) is new or has another English text, the caller gives a `ShownText {type_name, id, field, shown}`, `shown` being `Shown::AsWritten`, `In(locale -> text)` or `NotKnown` (refused in other languages, by name). One that is missing is a refusal where the store holds other locales. What the reference shows for a custom object's labels, and for the "Created at" of its fields, was not observed **[U9]**.
 
 **The store's method**, `Store::change_model(ModelChange) -> Result<ModelChanged, ModelError>`, in `crm-store`, part of the trait, so the second implementation (D10) owes it and `ModelMoved` too. One transaction under `apply_lock`, in this order: the mark (generation, revision, format, stale); the counts of 3.6; the tables; per object the rules, then the conditions; the
 `model` events; the state rows with their events, the texts, the control row, the row of 3.5, the mark with the change's id. `ModelError` is `Moved`, `Refused(ModelRefusal)`, `Fault`, `Unknown`, as `StateWriteError` is today. Tables are told to `known_tables` after the commit, removed ones forgotten.
 
 ### 3.3 Rules and conditions
 
-`RecordEdit { object: Uuid, rules: Vec<Rule>, conditions: Vec<Condition> }` in `crm-core/src/model_edit.rs` (new), with the function that applies the rules to one document. **A rule is a pure function of the stored record**: from the record and the rule alone anyone gets the same new record. The store, the tests and every reader of the log use that one function.
+`RecordEdit { object: Uuid, rules: Vec<Rule>, conditions: Vec<Condition> }` in `crm-core/src/model_edit.rs`, with `ModelRefusal` and `apply_rules(&Data, &[Rule]) -> Result<Applied, Occupied>`, the function that applies the rules to one document. **A rule is a pure function of the stored record**: from the record and the rule alone anyone gets the same new record. The store, the tests and every reader of the log use that one function.
 A `key` is a stored key (`String`), a `path` its segments (`Vec<String>`), `pairs` are `Vec<(String, Option<String>)>`, a `value` is JSON in the stored form.
 
 Every record of the object, soft-deleted ones too. The rules run in the order given, each on the outcome of the one before. A record is **edited** when its document differs at the end, where a key that is absent and a key that is null are the same; its revision then rises by one, once, and `updatedAt` stays (R55). A record that is not edited is not written.

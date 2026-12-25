@@ -26,6 +26,7 @@
 
 pub mod config;
 pub mod definitions;
+pub mod edit;
 pub mod locale;
 pub mod navigation;
 pub mod norm;
