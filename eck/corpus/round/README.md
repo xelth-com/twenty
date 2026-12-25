@@ -14,4 +14,10 @@ stacks on 3460 (pinned), 3480 (a clone, written to) and 3520 (edited, then upgra
   It opens the hidden channels there first: an import refuses a reference that hides rows from the key. `row-rule.sh ask` runs beside every round, once
   the build is there: its report is in the manifest, so a round without it fails at the finish.
 
+Beside the round, `search` (WP-074); these run in a worker's tree (`$WT_TREE/src`, `$WT_TREE/target`):
+
+- `search-observe.sh`: the reference's answers; `search-golden.sh`, `search-letters.sh`, `search-words.sh`: what its Postgres answers (SELECT only).
+- `search-twin.sh`: every case, or with `--generated` a few thousand made of the store's words, as each caller, on both servers.
+- `search-records.sh`: the record replay of `records.sh`; `search-bench.sh`: the time of one search by the number of records.
+
 `sources_sha256` in `round.json` ties the build to the commit; `round-manifest.mjs` says how to make it from a checkout.
