@@ -430,6 +430,12 @@ impl<'a> Language<'a> {
         };
         if state.name_is_override(id) {
             // the reference shows a name that is an override as it was written, in every locale
+            if OBJECT_LABELS.iter().any(|(p, _)| name.contains(p)) {
+                return Err(Refusal::new(
+                    "not-observed",
+                    format!("the view {id} is named {name:?} by an override: what the reference shows for a placeholder there was not observed"),
+                ));
+            }
             return Ok(name.to_string());
         }
         let mut shown = self.catalog.view_name(self.locale(), name);

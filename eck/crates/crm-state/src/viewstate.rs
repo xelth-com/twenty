@@ -327,6 +327,18 @@ impl State {
         Some((v.name.as_str(), entry))
     }
 
+    /// The views of this state whose name is not the one `other` holds, as it was written there: those a client named, when `other` is
+    /// the import this state came from.
+    pub fn views_named_otherwise(&self, other: &State) -> BTreeSet<String> {
+        self.views
+            .of_kind(Kind::View)
+            .iter()
+            .map(|h| h.row.id())
+            .filter(|id| self.view_name_written(id) != other.view_name_written(id))
+            .map(str::to_owned)
+            .collect()
+    }
+
     /// Whether the name a view shows is an override of the workspace, not its base value.
     pub fn name_is_override(&self, id: &str) -> bool {
         self.view_name_written(id)

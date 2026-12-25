@@ -7,9 +7,11 @@ use std::time::Duration;
 
 use anyhow::{anyhow, bail, Context, Result};
 use crm_state::norm::State;
+use crm_state::viewstate::{StoredState, StoredViewRow};
 use crm_store::seed::SeedRecord;
 use crm_store::{
-    read_import_mark, read_seed_record, read_state, ImportMark, StandaloneStore, StateImport,
+    read_import_mark, read_seed_record, read_state, read_state_locales, ImportMark,
+    StandaloneStore, StateImport,
 };
 use serde_json::Value;
 use surrealdb::engine::local::{Db, SurrealKv};
@@ -211,6 +213,52 @@ pub struct Validated {
     pub other_tables: Vec<String>,
 }
 
+/// The first part of a stored state that is not what was meant to be written.
+fn other_than_meant(
+    revision: u64,
+    stored: &StoredState,
+    locales: &[(String, String)],
+    want: &StateImport,
+) -> Option<&'static str> {
+    fn sorted<T: Ord + Clone>(rows: &[T]) -> Vec<T> {
+        let mut rows = rows.to_vec();
+        rows.sort();
+        rows
+    }
+    let by_key = |rows: &[StoredViewRow]| {
+        let mut rows = rows.to_vec();
+        rows.sort_by_key(|row| (row.kind.clone(), row.id.clone()));
+        rows
+    };
+    let (got, meant) = (&stored.control, &want.control);
+    [
+        (
+            "the entities",
+            sorted(&stored.entities) == sorted(&want.entities),
+        ),
+        ("the roots", sorted(&stored.roots) == sorted(&want.roots)),
+        (
+            "the view rows",
+            by_key(&stored.view_rows) == by_key(&want.view_rows),
+        ),
+        ("the collection tokens", stored.hashes == want.hashes),
+        (
+            "the control",
+            got.next_ord == meant.next_ord
+                && got.custom_application_id == meant.custom_application_id
+                && got.field_group_order == meant.field_group_order
+                && revision == meant.revision,
+        ),
+        ("the views a client named", got.named == meant.named),
+        (
+            "the texts of the other languages",
+            sorted(locales) == sorted(&want.locales),
+        ),
+    ]
+    .into_iter()
+    .find_map(|(part, same)| (!same).then_some(part))
+}
+
 /// The result as the gateway opens it, checked against what was meant.
 pub async fn validate(
     store: &StandaloneStore,
@@ -225,30 +273,14 @@ pub async fn validate(
             mark.format, mark.stale
         )));
     }
-    let mut want = StateImport::clone(&expected.state);
-    let (mut got_entities, mut want_entities) = (stored.entities.clone(), want.entities.clone());
-    got_entities.sort();
-    want_entities.sort();
-    let (mut got_roots, mut want_roots) = (stored.roots.clone(), want.roots.clone());
-    got_roots.sort();
-    want_roots.sort();
-    let key = |row: &crm_state::viewstate::StoredViewRow| (row.kind.clone(), row.id.clone());
-    let (mut got_rows, mut want_rows) = (
-        stored.view_rows.clone(),
-        std::mem::take(&mut want.view_rows),
-    );
-    got_rows.sort_by_key(key);
-    want_rows.sort_by_key(key);
-    if got_entities != want_entities
-        || got_roots != want_roots
-        || got_rows != want_rows
-        || stored.hashes != want.hashes
-        || stored.control.next_ord != want.control.next_ord
-        || stored.control.custom_application_id != want.control.custom_application_id
-        || stored.control.field_group_order != want.control.field_group_order
-        || mark.revision != want.control.revision
-    {
-        return Err(invalid("the stored state is not the state that was meant"));
+    // read with the mark's list, and refused when the two differ
+    let locales = read_state_locales(store)
+        .await
+        .map_err(|e| invalid(format!("the locales do not read: {e}")))?;
+    if let Some(part) = other_than_meant(mark.revision, &stored, &locales, &expected.state) {
+        return Err(invalid(format!(
+            "the stored state is not the state that was meant: {part}"
+        )));
     }
     State::from_stored(stored).map_err(|e| invalid(format!("the state does not load: {e}")))?;
 
@@ -318,4 +350,55 @@ pub async fn validate(
         record_tables,
         other_tables,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crm_state::viewstate::StoredControl;
+
+    #[test]
+    fn a_result_with_other_texts_or_other_named_views_is_not_the_one_that_was_meant() {
+        let control = StoredControl {
+            revision: 3,
+            next_ord: 1,
+            custom_application_id: None,
+            field_group_order: vec![],
+            named: vec!["v1".into()],
+        };
+        let stored = StoredState {
+            format: crm_state::viewstate::STATE_FORMAT,
+            entities: vec![("Object".into(), "o1".into(), "{}".into())],
+            roots: vec![],
+            view_rows: vec![],
+            hashes: vec![],
+            control,
+        };
+        let row = |locale: &str, text: &str| (locale.to_owned(), text.to_owned());
+        let want = StateImport::from_stored(
+            stored.clone(),
+            String::new(),
+            String::new(),
+            String::new(),
+            vec![],
+        )
+        .with_locales(vec![row("fr-FR", "f"), row("de-DE", "d")]);
+        let texts = [row("de-DE", "d"), row("fr-FR", "f")];
+        assert_eq!(other_than_meant(3, &stored, &texts, &want), None);
+        let languages = Some("the texts of the other languages");
+        assert_eq!(other_than_meant(3, &stored, &[], &want), languages);
+        assert_eq!(other_than_meant(3, &stored, &texts[..1], &want), languages);
+        let changed = [row("de-DE", "d"), row("fr-FR", "g")];
+        assert_eq!(other_than_meant(3, &stored, &changed, &want), languages);
+        let mut unnamed = stored.clone();
+        unnamed.control.named.clear();
+        assert_eq!(
+            other_than_meant(3, &unnamed, &texts, &want),
+            Some("the views a client named")
+        );
+        assert_eq!(
+            other_than_meant(4, &stored, &texts, &want),
+            Some("the control")
+        );
+    }
 }

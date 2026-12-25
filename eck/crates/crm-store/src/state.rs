@@ -355,6 +355,38 @@ pub async fn read_state_locale(
     }
 }
 
+/// The stored texts of every locale as (locale, text), as [`StateImport::locales`] takes them, in the order of their names. The rows and
+/// the mark's list are one: a row the mark does not list, or a listed one that is not there, is a damaged state.
+pub async fn read_state_locales(store: &dyn Store) -> Result<Vec<(String, String)>, StoreError> {
+    let results = store
+        .read(
+            "SELECT data FROM crm_state_mark:current; SELECT locale, text FROM crm_state_locale",
+            Bindings::new(),
+        )
+        .await?;
+    let mut listed = mark_of(results.first())?
+        .map(|m| m.locales)
+        .unwrap_or_default();
+    let mut rows = Vec::new();
+    for row in results
+        .get(1)
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        rows.push((row_text(row, "locale")?, row_text(row, "text")?));
+    }
+    listed.sort();
+    rows.sort();
+    if !rows.iter().map(|(l, _)| l).eq(listed.iter()) {
+        return Err(StoreError::Unavailable(format!(
+            "the state mark lists the locales {listed:?} and the stored texts are those of {:?}: the state is damaged; import it again",
+            rows.iter().map(|(l, _)| l).collect::<Vec<_>>()
+        )));
+    }
+    Ok(rows)
+}
+
 /// The stored state as `crm_state::State::from_stored` takes it: every entity as (type, id, text), every root as
 /// (field, canonical arguments, text), every view row, the hash tokens and the control, with the format and the
 /// revision of the mark. A store of format 1 gives its entities and roots, **no** view rows and the format 1:
