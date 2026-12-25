@@ -20,6 +20,7 @@ mod access;
 pub mod effects;
 mod group_by;
 mod phone;
+mod timeline_read;
 mod write;
 mod zones;
 
@@ -848,6 +849,7 @@ impl Executor<'_> {
 
         let mut related = Related::new();
         if let Some(node) = plan.node_plan() {
+            self.show_timeline(node, &mut stored_rows).await?;
             let refs: Vec<&Data> = stored_rows.iter().collect();
             self.load_around(node, &refs, &mut related).await?;
         }
@@ -933,10 +935,11 @@ impl Executor<'_> {
         match rows.len() {
             0 => Ok(Root::NotFound),
             1 => {
-                let stored = data_of(&rows[0])?;
+                let mut stored = [data_of(&rows[0])?];
+                self.show_timeline(&plan, &mut stored).await?;
                 let mut related = Related::new();
-                self.load_around(&plan, &[&stored], &mut related).await?;
-                shaped(shape_node(self.workspace, &plan, &stored, &related))
+                self.load_around(&plan, &[&stored[0]], &mut related).await?;
+                shaped(shape_node(self.workspace, &plan, &stored[0], &related))
             }
             _ => unsupported(format!(
                 "the filter of `{}` matches several records (which one the reference answers is not stated)",
@@ -1075,6 +1078,14 @@ impl Executor<'_> {
                 for (key, inner) in map {
                     self.guard_key(object, key)?;
                     self.guard_viewer_scope(object, key)?;
+                    if key == "properties"
+                        && self.is_timeline(object.id).is_some()
+                        && self.is_restricted()
+                    {
+                        return unsupported(
+                            "`properties` of a timeline activity in a filter or an ordering, by a caller who may not read everything: they hold values of other records",
+                        );
+                    }
                     self.guard_arguments(object, inner)?;
                 }
             }
@@ -1254,8 +1265,18 @@ impl Executor<'_> {
         for (slot, load) in loads.iter().enumerate() {
             match load {
                 Load::ToOne(object) => {
+                    let mut rows = Vec::new();
                     for row in rows_of(&results, slot)? {
-                        let data = data_of(row)?;
+                        rows.push(data_of(row)?);
+                    }
+                    for item in &plan.items {
+                        if let NodeItem::Relation { target, .. } = item {
+                            if target.object_id == *object {
+                                self.show_timeline(target, &mut rows).await?;
+                            }
+                        }
+                    }
+                    for data in rows {
                         if let Some(Value::String(id)) = data.get("id") {
                             related.insert(*object, id.clone(), data.clone());
                         }
@@ -1271,6 +1292,9 @@ impl Executor<'_> {
                     let mut rows = Vec::new();
                     for row in rows_of(&results, slot)? {
                         rows.push(data_of(row)?);
+                    }
+                    if let Some(node) = many.connection.node_plan() {
+                        self.show_timeline(node, &mut rows).await?;
                     }
                     let deleted_key = target.has_deleted_at().then_some("deletedAt");
                     related.insert_children(

@@ -147,7 +147,7 @@ impl CallerResolver {
                     .ok_or_else(|| {
                         CallerError::Reference("the key's name was not answered".into())
                     })?;
-                Caller::api_key(name)
+                Caller::api_key(id, name)
             }
             "ACCESS" => {
                 let answer = self
