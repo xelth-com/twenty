@@ -295,9 +295,9 @@ the refusals by name above (a key on a blocklist write is one of them). There is
    | find-one, update, soft-delete, restore, destroy of those five objects and `messageListMember` on the reference's fixture row | 150 | `Record not found` | answered (the reference's fixture row exists) | **not compared**: the row the cell needs is one this engine refuses to create, so our true `NOT_FOUND` and the reference's answer about a row say nothing of each other; `perm-twin.mjs` counts such a cell apart (`notCompared`), never as equal and never as refused |
 
    The cost of the last two rows: creating a record of those objects with its parent missing is refused by name, where the reference stores it; with the parent present it is unchanged.
-4. **`Permissions::fixed_for_tests`** and its `fixed` field and branch in `computed_of` are behind the cargo feature `test-hooks` (the crate's own tests enable it through a dev-dependency on itself; no
+4. **`Permissions::fixed_for_tests`** (since WP-087 step 4 `ModelConfig::fixed_for_tests`) and its `fixed` field and branch in `computed_of` are behind the cargo feature `test-hooks` (the crate's own tests enable it through a dev-dependency on itself; no
    binary has it). `Gate::audit` stays (it only records).
-5. **`gate_of`** returns `Result<Option<Gate>, String>`: a caller whose permissions were computed and a missing table is a refusal (`the permission table is not set up`), never an ungated run. A WARN at
+5. **`gate_of`** returns `Result<Option<Gate>, String>`: a caller whose permissions were computed and a missing table is a refusal (`the permission table is not set up`), never an ungated run (since WP-087 step 4 the table is a part of the model every request has, so there is no such case left). A WARN at
    start-up says that records are served with native identity off (who asks is not checked, permissions are not enforced).
 6. **`read_access_with`**: an ordering term with an empty `leaf.path` is refused by name (`an ordering term that names no field`), no longer skipped. (The compilers make a path from a key, so no request has one.)
 7. **The two workflow runs on the reference (+2).** `1bd58b91-3efb-4d44-8232-c51e2981cf93` (created 2026-11-22T01:03:02Z, run #666) and `1d772930-3871-4e64-bc9b-755475ba307d` (01:04:56Z, run #689), both "Create company when

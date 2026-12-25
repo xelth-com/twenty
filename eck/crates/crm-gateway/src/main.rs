@@ -77,7 +77,7 @@ async fn run() -> anyhow::Result<()> {
                 );
             }
             if config::native_state_from_env()? {
-                native.enable_state().await?;
+                native.enable_state();
             } else {
                 tracing::warn!(
                     "{} is off: reads of workspace state on /metadata are not answered here, they go to the reference (development only). The state is loaded all the same: the definitions, the permissions and what a write leaves behind come from it.",
@@ -144,9 +144,7 @@ async fn run() -> anyhow::Result<()> {
             std::env::var(name).ok()
         })?)?);
         // the frames of a view write go to the streams this layer opens
-        if let Some(state) = native_ref.state() {
-            state.attach_streams(startup.streams().clone());
-        }
+        native_ref.state().attach_streams(startup.streams().clone());
         // a session that is signed out gets nothing more: its streams are closed at once (WP-064 stage 3, part G)
         if let Some(identity) = native_ref.identity() {
             let streams = startup.streams().clone();

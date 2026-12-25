@@ -12,13 +12,11 @@ use crm_auth::{
     ThrottleLimits, Timestamp, UserId, WorkspaceId,
 };
 use crm_core::metadata::naming::{resolver_name, ResolverMethod};
-use crm_core::metadata::workspace_from_api_json;
-use crm_core::order::TextOrder;
 use crm_gateway::app::{self, Extras};
 use crm_gateway::config::{Config, Unserved};
 use crm_gateway::identity::{Identity, IdentityConfig};
 use crm_gateway::native::{Native, SERVED_HEADER, UNSUPPORTED_CODE};
-use crm_gateway::permissions::Permissions;
+use crm_gateway::snapshot::Models;
 use crm_gateway::startup::{Startup, StartupConfig};
 use crm_gateway::surface::{record_answer, root_fields, Answer, Class, Decisions, ENDPOINTS};
 use crm_state::norm::Normaliser;
@@ -172,6 +170,10 @@ async fn seeded(now: Timestamp) -> Arc<StandaloneStore> {
     .unwrap();
     assert!(store.set_password(&change).await.unwrap());
     store
+        .set_import_mark(&common::mark_of(&definitions()))
+        .await
+        .unwrap();
+    store
         .replace_state(state_import("timelineActivityTypes"))
         .await
         .unwrap();
@@ -276,39 +278,16 @@ impl Rig {
 async fn rig() -> Rig {
     let now = Timestamp(1_800_000_000_000);
     let store = seeded(now).await;
-    let workspace = workspace_from_api_json(&definitions()).unwrap();
-    let allowed = crm_perm::Computed {
-        permission_flags: vec!["VIEWS".into()],
-        objects: workspace
-            .objects()
-            .iter()
-            .map(|o| crm_perm::ObjectPermissions {
-                object_id: o.id.to_string(),
-                can_create: true,
-                can_read: true,
-                can_read_some: true,
-                can_update: true,
-                can_soft_delete: true,
-                can_destroy: true,
-                unreadable_fields: Vec::new(),
-                uneditable_fields: Vec::new(),
-                rule: None,
-            })
-            .collect(),
-    };
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let gateway = listener.local_addr().unwrap();
     let origin = format!("http://127.0.0.1:{}", gateway.port());
-    let mut native = Native::new(
-        store.clone() as Arc<dyn Store>,
-        workspace,
-        &["thing".to_string()],
-        Unserved::Refuse,
-        TextOrder::Refuse,
-    )
-    .unwrap();
+    let allowed = common::everything(&definitions(), vec!["VIEWS".into()]);
+    let models = Models::OfState(common::serving(&["thing"]).fixed_for_tests(allowed));
+    let mut native = Native::over(store.clone() as Arc<dyn Store>, models, Unserved::Refuse)
+        .await
+        .unwrap();
     native.ensure_objects().await.unwrap();
-    native.enable_state().await.unwrap();
+    native.enable_state();
     native.set_identity(Arc::new(
         Identity::from_parts(
             store as Arc<dyn AuthStore>,
@@ -329,13 +308,7 @@ async fn rig() -> Rig {
         )
         .unwrap(),
     ));
-    native.set_permissions(
-        Permissions::new(&definitions())
-            .unwrap()
-            .fixed_for_tests(allowed),
-    );
     let nowhere = "http://127.0.0.1:9";
-    native.set_definitions(definitions());
     native.enable_writes(nowhere).await.unwrap();
     let extras = Extras {
         startup: Some(Arc::new(Startup::new(StartupConfig::default()).unwrap())),

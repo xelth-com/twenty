@@ -17,7 +17,8 @@ use crm_core::metadata::{FieldType, RelationType};
 use crm_core::order::TextOrder;
 use crm_gateway::app;
 use crm_gateway::config::{Config, NativeConfig, Unserved};
-use crm_gateway::native::{Native, SERVED_HEADER, UNSUPPORTED_CODE};
+use crm_gateway::native::{Native, Verdict, SERVED_HEADER, UNSUPPORTED_CODE};
+use crm_gateway::snapshot::Models;
 use crm_store::{Change, Options as StoreOptions, RecordKey, StandaloneStore, Store, WriteBatch};
 use serde_json::{json, Value};
 use tokio::net::TcpListener;
@@ -132,6 +133,10 @@ async fn store_with_three_people(ws: &WorkspaceMetadata) -> Arc<dyn Store> {
         })
         .await
         .unwrap();
+    store
+        .replace_state(common::import_of(&crm_state::norm::State::default()))
+        .await
+        .unwrap();
     Arc::new(store)
 }
 
@@ -173,7 +178,9 @@ async fn rig(objects: &[&str], unserved: Unserved) -> Rig {
     let ws = workspace();
     let store = store_with_three_people(&ws).await;
     let objects: Vec<String> = objects.iter().map(|s| s.to_string()).collect();
-    let native = Native::new(store, ws, &objects, unserved, TextOrder::Refuse).unwrap();
+    let native = Native::new(store, ws, &objects, unserved, TextOrder::Refuse)
+        .await
+        .unwrap();
     native.ensure_objects().await.unwrap();
     let upstream = Upstream::default();
     let upstream_addr = serve(
@@ -908,6 +915,44 @@ fn a_viewer_scoped_object_of_the_mark_is_refused_by_name_and_the_others_are_serv
     });
 }
 
+/// State and records imported again while the gateway runs: the next request is answered by the model of that import.
+#[test]
+fn a_state_imported_again_is_served_by_its_own_model() {
+    run(async {
+        let definitions = definitions_json(WORKSPACE);
+        let store = Arc::new(
+            StandaloneStore::in_memory(StoreOptions::default())
+                .await
+                .unwrap(),
+        );
+        common::hold_model(&store, &definitions).await;
+        let models = Models::OfState(common::serving(&["person"]));
+        let native = Native::over(store.clone(), models, Unserved::Refuse)
+            .await
+            .unwrap();
+        native.ensure_objects().await.unwrap();
+        let counted = |plural: &str| {
+            let text = format!("query Q {{ {plural} {{ totalCount }} }}");
+            serde_json::to_vec(&json!({ "query": text })).unwrap()
+        };
+        let answer = json!({"data": {"people": {"totalCount": 0}}});
+        assert_eq!(
+            native.handle(&counted("people")).await,
+            Verdict::Answer(answer)
+        );
+        assert_eq!(native.handle(&counted("folk")).await, Verdict::Forward);
+
+        let renamed = definitions.to_string().replace("\"people\"", "\"folk\"");
+        common::hold_model(&store, &serde_json::from_str(&renamed).unwrap()).await;
+        let answer = json!({"data": {"folk": {"totalCount": 0}}});
+        assert_eq!(
+            native.handle(&counted("folk")).await,
+            Verdict::Answer(answer)
+        );
+        assert_eq!(native.handle(&counted("people")).await, Verdict::Forward);
+    });
+}
+
 #[test]
 fn an_object_named_but_unknown_is_a_start_up_error() {
     run(async {
@@ -920,6 +965,7 @@ fn an_object_named_but_unknown_is_a_start_up_error() {
             Unserved::Refuse,
             TextOrder::Refuse,
         )
+        .await
         .err()
         .unwrap();
         assert!(format!("{err:#}").contains("rocket"), "{err:#}");

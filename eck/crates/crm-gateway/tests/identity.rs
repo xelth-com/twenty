@@ -6,6 +6,8 @@
 //! tests can say what the development-mode bridge sends and, as important, what it never does: our cookie, our
 //! tokens and our keys never reach it; the reference's session never reaches the client.
 
+mod common;
+
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -19,13 +21,12 @@ use crm_auth::{
     issue_api_key, revoke_api_key, set_password, Argon2Hasher, MembershipId, Password, Policy,
     RngCoreAdapter, RoleId, StoredMembership, ThrottleLimits, Timestamp, UserId, WorkspaceId,
 };
-use crm_core::metadata::workspace_from_api_json;
-use crm_core::order::TextOrder;
 use crm_gateway::app;
 use crm_gateway::bridge::{Bridge, UNKNOWN_REFERENCE_SESSION};
 use crm_gateway::config::{Config, Unserved};
 use crm_gateway::identity::{Identity, IdentityConfig};
 use crm_gateway::native::Native;
+use crm_gateway::snapshot::Models;
 use crm_store::{
     Applied, AuthStore, Bindings, Change, Event, IdentityImport, ImportedUser, IndexSpec,
     IndexState, MembershipRecord, Options as StoreOptions, RecordKey, StandaloneStore, Store,
@@ -109,22 +110,6 @@ fn definitions() -> Value {
         "fields": fields,
         "applications": [],
     })
-}
-
-/// The part of the workspace state the rule of what a write leaves behind is made from, with no timeline activity types.
-fn effect_state(definitions: &Value) -> Value {
-    let node = |object: &Value| {
-        json!({"node": {"id": object["id"], "universalIdentifier": object["universalIdentifier"], "nameSingular": object["nameSingular"],
-                        "isSystem": object["isSystem"], "isAuditLogged": true, "labelIdentifierFieldMetadataId": null,
-                        "fieldsList": [], "indexMetadataList": []}})
-    };
-    let edges: Vec<Value> = definitions["objects"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(node)
-        .collect();
-    json!({"objects": {"edges": edges}, "timelineActivityTypes": [], "navigationMenuItems": []})
 }
 
 fn run<F>(future: F)
@@ -415,6 +400,7 @@ async fn seed(store: &Arc<StandaloneStore>) {
         })
         .await
         .unwrap();
+    common::hold_model(store, &definitions()).await;
 }
 
 async fn new_rig(options: Options) -> Rig {
@@ -439,44 +425,22 @@ async fn rig_on(
     now_ms: Arc<AtomicI64>,
     upstream: Upstream,
 ) -> Rig {
-    let ws = workspace_from_api_json(&definitions()).unwrap();
-    // what a role allows is WP-067's own test (`tests/permissions.rs`); here every caller may do everything
-    let allow_everything = crm_perm::Computed {
-        permission_flags: Vec::new(),
-        objects: ws
-            .objects()
-            .iter()
-            .map(|o| crm_perm::ObjectPermissions {
-                object_id: o.id.to_string(),
-                can_create: true,
-                can_read: true,
-                can_read_some: true,
-                can_update: true,
-                can_soft_delete: true,
-                can_destroy: true,
-                unreadable_fields: Vec::new(),
-                uneditable_fields: Vec::new(),
-                rule: None,
-            })
-            .collect(),
-    };
     let counting = Arc::new(Counting {
         inner: auth.clone(),
         reads: AtomicUsize::new(0),
         applies: AtomicUsize::new(0),
     });
-    let mut native = Native::new(
-        counting.clone() as Arc<dyn Store>,
-        ws,
-        &["thing".to_string()],
-        if options.rest {
-            Unserved::Refuse
-        } else {
-            Unserved::Forward
-        },
-        TextOrder::Refuse,
-    )
-    .unwrap();
+    // what a role allows has tests of its own (WP-067); here every caller may do everything
+    let allowed = common::everything(&definitions(), Vec::new());
+    let models = Models::OfState(common::serving(&["thing"]).fixed_for_tests(allowed));
+    let unserved = if options.rest {
+        Unserved::Refuse
+    } else {
+        Unserved::Forward
+    };
+    let mut native = Native::over(counting.clone() as Arc<dyn Store>, models, unserved)
+        .await
+        .unwrap();
     native.ensure_objects().await.unwrap();
     let upstream_addr = serve(
         TcpListener::bind("127.0.0.1:0").await.unwrap(),
@@ -513,15 +477,8 @@ async fn rig_on(
     )
     .unwrap();
     native.set_identity(Arc::new(identity));
-    native.set_permissions(
-        crm_gateway::permissions::Permissions::new(&definitions())
-            .unwrap()
-            .fixed_for_tests(allow_everything),
-    );
     if options.writes {
-        native.set_definitions(definitions());
         native.enable_writes(&upstream_url).await.unwrap();
-        native.set_effects(&effect_state(&definitions())).unwrap();
     }
     let gateway_config = Config {
         listen: gateway,
@@ -532,9 +489,6 @@ async fn rig_on(
         no_upstream: options.rest,
         ..app::Extras::default()
     };
-    if options.rest {
-        native.set_rest(crm_gateway::rest::RestMetadata::new(&definitions()));
-    }
     let router = app::router_full(&gateway_config, None, Some(Arc::new(native)), extras).unwrap();
     tokio::spawn(async move {
         axum::serve(

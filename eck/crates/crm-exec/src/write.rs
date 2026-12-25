@@ -22,7 +22,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 mod side_effects;
@@ -121,32 +121,32 @@ fn actor_map(source: &str, name: &str, member: Value) -> Map<String, Value> {
 }
 
 /// What the write path needs besides the store: upstream's flat metadata for `data_arg_processor`, the select options
-/// per field, the unique fields, the phone-number library.
+/// per field, the unique fields, what a write leaves behind.
 pub struct WriteSetup {
     workspace_id: String,
     tail: TailMetadata,
     options_by_field: HashMap<String, Vec<String>>,
     /// Per object, the names of its unique fields (`isUnique` of the definitions).
     unique_fields: HashMap<Uuid, Vec<String>>,
-    phones: ProductionPhones,
-    phone_tables: PhoneCountryTables,
-    /// What a write leaves behind. `None`: every write is refused by name.
-    effects: Option<EffectRules>,
+    /// What a write leaves behind. `Err`: every write is refused by name, with it.
+    pub effects: Result<EffectRules, String>,
+}
+
+/// The phone-number library and its country tables follow from no definition: made once in a process.
+fn phones() -> &'static (ProductionPhones, PhoneCountryTables) {
+    static PHONES: OnceLock<(ProductionPhones, PhoneCountryTables)> = OnceLock::new();
+    PHONES.get_or_init(|| {
+        let library = ProductionPhones::new();
+        let tables = PhoneCountryTables::from_library(&library);
+        (library, tables)
+    })
 }
 
 impl WriteSetup {
-    pub fn effects(&self) -> Option<&EffectRules> {
-        self.effects.as_ref()
-    }
-
-    pub fn set_effects(&mut self, rules: EffectRules) {
-        self.effects = Some(rules);
-    }
-
-    /// From the definitions document (`definitions.json`, the API's nodes) and a phone-number library.
+    /// From the definitions document (`definitions.json`, the API's nodes) and the rule of what a write leaves behind.
     pub fn from_definitions(
         definitions: &Value,
-        phones: ProductionPhones,
+        effects: Result<EffectRules, String>,
     ) -> Result<WriteSetup, String> {
         let workspace_id = definitions
             .get("workspaceId")
@@ -210,15 +210,12 @@ impl WriteSetup {
             }
             flat_fields.push(flat);
         }
-        let phone_tables = PhoneCountryTables::from_library(&phones);
         Ok(WriteSetup {
             workspace_id,
             tail: TailMetadata::from_flat(&flat_objects, &flat_fields),
             options_by_field,
             unique_fields,
-            phones,
-            phone_tables,
-            effects: None,
+            effects,
         })
     }
 }
@@ -1412,13 +1409,14 @@ impl Executor<'_> {
         let markdown = NoMarkdown::default();
         let urls = SafeUrls;
         let renderer = TipTapMarkdown;
+        let (library, tables) = phones();
         let guarded = GuardedPhones {
-            inner: &setup.phones,
+            inner: library,
             refused: RefCell::new(None),
         };
         let phones = LibraryPhonesTransform {
             library: &guarded,
-            tables: &setup.phone_tables,
+            tables,
         };
         let context = DataArgContext {
             workspace_id: Some(&setup.workspace_id),

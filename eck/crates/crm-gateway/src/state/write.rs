@@ -70,7 +70,8 @@ pub struct ViewCaller {
 /// refuses...): the write is refused by name with it.
 #[async_trait]
 pub trait Callers: Send + Sync {
-    async fn view_caller(&self) -> Result<ViewCaller, String>;
+    /// By the state the answer is made from: a view write asks again in every attempt.
+    async fn view_caller(&self, current: &Current) -> Result<ViewCaller, String>;
 
     /// Whether the writes of this caller are served at all.
     fn writes(&self) -> bool {
@@ -78,13 +79,18 @@ pub trait Callers: Send + Sync {
     }
 
     /// Who the navigation menu is read for.
-    async fn viewer(&self) -> Result<Viewer, String> {
-        let who = self.view_caller().await?;
+    async fn viewer(&self, current: &Current) -> Result<Viewer, String> {
+        let who = self.view_caller(current).await?;
         Ok(who.user_workspace_id.map_or(Viewer::Key, Viewer::User))
     }
 
     /// The answer to a read of records (the body of a `POST /graphql`): as this caller, or as nobody in particular.
-    async fn records(&self, _body: &Value, _as_caller: bool) -> Result<Value, String> {
+    async fn records(
+        &self,
+        _current: &Current,
+        _body: &Value,
+        _as_caller: bool,
+    ) -> Result<Value, String> {
         Err("the records are not served natively".into())
     }
 }
@@ -242,8 +248,8 @@ impl StateServing {
             .await
     }
 
-    /// The write, attempt by attempt. Each attempt takes the lock, then computes **who asks** (the caller's permissions are
-    /// those of this moment, never of an earlier attempt: WP-064 stage 3, part E), reads the state and applies the rule; the
+    /// The write, attempt by attempt. Each attempt takes the lock, then reads the state, computes **who asks** from it (the
+    /// caller's permissions are those of this moment, never of an earlier attempt: WP-064 stage 3, part E) and applies the rule; the
     /// commit, the swap and the queueing of the frames run in a task of their own that holds the lock to its end, so a client that goes away
     /// after the commit does not leave it unannounced, and before it leaves nothing behind.
     async fn run_view_write(
@@ -287,24 +293,21 @@ impl StateServing {
 
         for attempt in 1..=MAX_ATTEMPTS {
             let one_at_a_time = self.writing.clone().lock_owned().await;
-            let who = match callers.view_caller().await {
-                Ok(w) => w,
-                Err(why) => {
-                    return by_name(format!("view writes are refused to this caller: {why}"))
-                }
-            };
-            let current = match self.current_marked().await {
+            let current = match self.current().await {
                 Ok(c) => c,
                 Err(e) => {
                     return by_name(format!("the stored workspace state cannot be read: {e}"))
                 }
             };
-            if let Some(s) = &current.stale {
-                return by_name(format!(
-                    "the stored workspace state is stale since {}: {}",
-                    s.at, s.reason
-                ));
+            if let Err(why) = current.fresh() {
+                return by_name(why);
             }
+            let who = match callers.view_caller(&current).await {
+                Ok(w) => w,
+                Err(why) => {
+                    return by_name(format!("view writes are refused to this caller: {why}"))
+                }
+            };
             let Some(application_id) = current.state.views.custom_application_id.clone() else {
                 return by_name(
                     "the stored state does not know the workspace's own application, which a new view is made under",
@@ -357,7 +360,7 @@ impl StateServing {
                 Written::Applied { state, effects } => (*state, effects),
             };
             if is_navigation_mutation(&name) {
-                if let Err(why) = identify(&next, &mut effects, callers).await {
+                if let Err(why) = identify(&current, &next, &mut effects, callers).await {
                     return by_name(format!("{name}: {why}"));
                 }
             }
@@ -456,6 +459,7 @@ impl StateServing {
             generation: current.generation.clone(),
             revision: next.revision,
             state: Arc::new(next),
+            snapshot: current.snapshot.clone(),
             stale: None,
         };
         tokio::spawn(async move {
@@ -463,7 +467,7 @@ impl StateServing {
             let written = this.store.write_state_change(change).await;
             match &written {
                 Ok(_) => {
-                    this.swap(&after).await;
+                    this.swap(before.revision, &after).await;
                     this.publish(&workspace, &effects, before, after);
                 }
                 Err(StateWriteError::Unknown(_)) => {
@@ -486,19 +490,16 @@ impl StateServing {
         })
     }
 
-    /// The in-memory state after a committed write: the new one, unless an import (another generation) or a reload that
-    /// already saw this revision has replaced it.
-    async fn swap(&self, next: &Current) {
+    /// The in-memory state after a committed write: the new one in the place of the one it was made from. Another one there is an
+    /// import's or a reload's that saw this write; an empty place was emptied so that the store is read.
+    async fn swap(&self, made_from: u64, next: &Current) {
         let mut loaded = self.loaded.write().await;
-        let newer = loaded
-            .as_ref()
-            .is_none_or(|l| l.generation == next.generation && l.revision < next.revision);
-        if newer {
-            *loaded = Some(super::Loaded {
-                generation: next.generation.clone(),
-                revision: next.revision,
-                state: next.state.clone(),
-            });
+        if let Some(held) = loaded.as_mut() {
+            if held.generation == next.generation && held.revision == made_from {
+                held.revision = next.revision;
+                held.state = next.state.clone();
+                held.snapshot = next.snapshot.clone();
+            }
         }
     }
 
@@ -885,6 +886,7 @@ impl StateServing {
 
 /// Puts the identifiers of the target records into the answer, as the caller sees them, and into the events.
 async fn identify(
+    current: &Current,
     next: &State,
     effects: &mut Effects,
     callers: &dyn Callers,
@@ -906,8 +908,8 @@ async fn identify(
         .flatten()
         .filter_map(navigation::target_of)
         .collect();
-    let shown = identifiers::read(next, answered, callers, true).await?;
-    let known = identifiers::read(next, told, callers, false).await?;
+    let shown = identifiers::read(current, next, answered, callers, true).await?;
+    let known = identifiers::read(current, next, told, callers, false).await?;
     for item in effects.answer.as_array_mut().into_iter().flatten() {
         item[IDENTIFIER] = of_item(item)
             .and_then(|target| shown.get(&target).cloned())

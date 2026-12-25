@@ -25,7 +25,7 @@ use crate::identity::{Authenticated, Endpoint, Gate, Identity, RequestCtx};
 use crate::locale;
 use crate::native::{Native, Verdict, SERVED_HEADER};
 use crate::startup::Handled;
-use crate::state::StateVerdict;
+use crate::state::{Current, StateVerdict};
 
 /// Timeout of the gateway's own `GET /healthz` probe to the Node server.
 const HEALTH_PROBE_TIMEOUT: Duration = Duration::from_secs(2);
@@ -271,8 +271,7 @@ pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
         .native
         .as_ref()
         .filter(|n| n.serves_state())
-        .and_then(|n| n.state())
-        .cloned();
+        .map(|n| n.state().clone());
     if req.method() != axum::http::Method::POST {
         // no mutation ever runs on a GET (WP-065 review, decision 1)
         if let Some(identity) = &identity {
@@ -429,8 +428,8 @@ async fn metadata_authenticated(
     response
 }
 
-/// The caller of a `/metadata` request (WP-064): the permissions are computed from the stored state, per
-/// request, as for the records.
+/// The caller of a `/metadata` request (WP-064): the permissions are computed from the stored state the answer
+/// is made from, as for the records.
 struct NativeCaller<'a> {
     native: &'a crate::native::Native,
     auth: &'a Authenticated,
@@ -438,15 +437,15 @@ struct NativeCaller<'a> {
 
 #[async_trait::async_trait]
 impl crate::state::Callers for NativeCaller<'_> {
-    async fn view_caller(&self) -> Result<crate::state::ViewCaller, String> {
-        self.native.view_caller(self.auth).await
+    async fn view_caller(&self, current: &Current) -> Result<crate::state::ViewCaller, String> {
+        self.native.view_caller(current, self.auth).await
     }
 
     fn writes(&self) -> bool {
         self.native.writes_enabled()
     }
 
-    async fn viewer(&self) -> Result<Viewer, String> {
+    async fn viewer(&self, _current: &Current) -> Result<Viewer, String> {
         Ok(match self.auth {
             Authenticated::ApiKey { .. } => Viewer::Key,
             Authenticated::Session { session, .. } => {
@@ -457,15 +456,13 @@ impl crate::state::Callers for NativeCaller<'_> {
 
     async fn records(
         &self,
+        current: &Current,
         body: &serde_json::Value,
         as_caller: bool,
     ) -> Result<serde_json::Value, String> {
         let bytes = body.to_string().into_bytes();
-        let verdict = if as_caller {
-            self.native.handle_authenticated(&bytes, self.auth).await
-        } else {
-            self.native.handle(&bytes).await
-        };
+        let caller = as_caller.then_some(self.auth);
+        let verdict = self.native.handle_by(current, &bytes, caller).await;
         match verdict {
             Verdict::Answer(body) => Ok(body),
             Verdict::Refused(body) => Err(body["errors"][0]["message"]

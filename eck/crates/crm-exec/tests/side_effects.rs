@@ -10,7 +10,7 @@ use crm_core::classify::{
 use crm_core::metadata::{workspace_from_api_json, WorkspaceMetadata};
 use crm_core::order::TextOrder;
 use crm_exec::effects::EffectRules;
-use crm_exec::{Caller, ExecError, Executor, Options, ProductionPhones, WriteSetup};
+use crm_exec::{Caller, ExecError, Executor, Options, WriteSetup};
 use crm_store::{
     object_source, Change, IndexState, Options as StoreOptions, RecordKey, StandaloneStore, Store,
     WriteBatch,
@@ -50,9 +50,8 @@ impl Rig {
             store.ensure_object(id, object.id).await.unwrap();
         }
         let state = recorded("state.json");
-        let mut setup =
-            WriteSetup::from_definitions(&definitions, ProductionPhones::new()).unwrap();
-        setup.set_effects(EffectRules::new(&workspace, &state).unwrap());
+        let effects = EffectRules::new(&workspace, &state);
+        let setup = WriteSetup::from_definitions(&definitions, effects).unwrap();
         Rig {
             options: Options {
                 served: workspace.objects().iter().map(|o| o.id).collect(),
@@ -224,7 +223,7 @@ fn the_look_at_the_recent_activities_does_not_scan_the_timeline() {
     run(async {
         let rig = Rig::new().await;
         rig.linked_note().await;
-        let (timeline, index) = rig.setup.effects().unwrap().index().unwrap();
+        let (timeline, index) = rig.setup.effects.as_ref().unwrap().index().unwrap();
         while rig.store.ensure_index(timeline, &index).await.unwrap() != IndexState::Ready {
             tokio::time::sleep(std::time::Duration::from_millis(50)).await;
         }
@@ -382,8 +381,7 @@ fn what_cannot_be_derived_is_refused_before_anything_is_written() {
             let refused = refused.expect_err(&mutation);
             assert!(refused.contains(why), "{mutation}: {refused}");
         }
-        let definitions = recorded("definitions.json");
-        rig.setup = WriteSetup::from_definitions(&definitions, ProductionPhones::new()).unwrap();
+        rig.setup.effects = Err("no timeline activity types".into());
         let refused = rig
             .run(r#"mutation { createCompany(data: {name: "x"}) { id } }"#)
             .await;

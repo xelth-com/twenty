@@ -2,6 +2,8 @@
 //! store, and a mock upstream standing for the reference. The upstream tells who is calling (development mode) and
 //! counts what reaches `/graphql`: with writes on, a mutation of an imported object must never be among it.
 
+mod common;
+
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
 
@@ -10,11 +12,10 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::any;
 use axum::Router;
 use base64::Engine;
-use crm_core::metadata::workspace_from_api_json;
-use crm_core::order::TextOrder;
 use crm_gateway::app;
 use crm_gateway::config::{Config, Unserved};
 use crm_gateway::native::{Native, SERVED_HEADER, UNSUPPORTED_CODE};
+use crm_gateway::snapshot::Models;
 use crm_store::{Options as StoreOptions, StandaloneStore, Store};
 use serde_json::{json, Value};
 use tokio::net::TcpListener;
@@ -46,22 +47,6 @@ fn definitions() -> Value {
         ],
         "applications": [],
     })
-}
-
-/// The part of the workspace state the rule of what a write leaves behind is made from, with no timeline activity types.
-fn effect_state(definitions: &Value) -> Value {
-    let node = |object: &Value| {
-        json!({"node": {"id": object["id"], "universalIdentifier": object["universalIdentifier"], "nameSingular": object["nameSingular"],
-                        "isSystem": object["isSystem"], "isAuditLogged": true, "labelIdentifierFieldMetadataId": null,
-                        "fieldsList": [], "indexMetadataList": []}})
-    };
-    let edges: Vec<Value> = definitions["objects"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(node)
-        .collect();
-    json!({"objects": {"edges": edges}, "timelineActivityTypes": [], "navigationMenuItems": []})
 }
 
 fn run<F>(future: F)
@@ -134,24 +119,19 @@ async fn rig(writes: bool, unserved: Unserved) -> Rig {
 
 /// `viewer_scoped`: the object is one whose records depend on who asks (the import mark's list, WP-052).
 async fn rig_scoped(writes: bool, unserved: Unserved, viewer_scoped: bool) -> Rig {
-    let defs = definitions();
-    let ws = workspace_from_api_json(&defs).unwrap();
-    let store: Arc<dyn Store> = Arc::new(
-        StandaloneStore::in_memory(StoreOptions::default())
-            .await
-            .unwrap(),
-    );
-    let mut native = Native::new(
-        store,
-        ws,
-        &["thing".to_string()],
-        unserved,
-        TextOrder::Refuse,
-    )
-    .unwrap();
+    let store = StandaloneStore::in_memory(StoreOptions::default())
+        .await
+        .unwrap();
+    common::hold_model(&store, &definitions()).await;
     if viewer_scoped {
-        native.set_viewer_scoped(std::collections::HashSet::from([THING.parse().unwrap()]));
+        let mut mark = common::mark_of(&definitions());
+        mark.viewer_scoped = vec![THING.parse().unwrap()];
+        store.set_import_mark(&mark).await.unwrap();
     }
+    let models = Models::OfState(common::serving(&["thing"]));
+    let mut native = Native::over(Arc::new(store), models, unserved)
+        .await
+        .unwrap();
     native.ensure_objects().await.unwrap();
     let upstream = Upstream::default();
     let upstream_addr = serve(
@@ -161,12 +141,10 @@ async fn rig_scoped(writes: bool, unserved: Unserved, viewer_scoped: bool) -> Ri
     )
     .await;
     if writes {
-        native.set_definitions(defs);
         native
             .enable_writes(&format!("http://{upstream_addr}"))
             .await
             .unwrap();
-        native.set_effects(&effect_state(&definitions())).unwrap();
     }
     let gateway_config = Config {
         listen: "127.0.0.1:0".parse().unwrap(),
@@ -310,22 +288,14 @@ fn with_writes_off_a_mutation_goes_the_way_every_unserved_request_goes() {
 #[test]
 fn native_writes_refuse_to_start_without_a_reachable_reference() {
     run(async {
-        let defs = definitions();
-        let ws = workspace_from_api_json(&defs).unwrap();
-        let store: Arc<dyn Store> = Arc::new(
-            StandaloneStore::in_memory(StoreOptions::default())
-                .await
-                .unwrap(),
-        );
-        let mut native = Native::new(
-            store,
-            ws,
-            &["thing".to_string()],
-            Unserved::Refuse,
-            TextOrder::Refuse,
-        )
-        .unwrap();
-        native.set_definitions(defs);
+        let store = StandaloneStore::in_memory(StoreOptions::default())
+            .await
+            .unwrap();
+        common::hold_model(&store, &definitions()).await;
+        let models = Models::OfState(common::serving(&["thing"]));
+        let mut native = Native::over(Arc::new(store), models, Unserved::Refuse)
+            .await
+            .unwrap();
         let error = native
             .enable_writes("http://127.0.0.1:1")
             .await

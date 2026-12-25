@@ -1,6 +1,6 @@
 //! `/rest` (WP-081, stage 1: the reads). A request is authenticated as the reference's REST middleware does it, its arguments are read by
 //! the ported parsers (`crm-port`), and the read runs as the GraphQL record request it amounts to, under the caller's own permissions
-//! (`Native::handle_authenticated`); what comes back is put into the REST envelope. What was observed: `docs/upstream/26-rest-observed.md`.
+//! (`Native::handle_by`); what comes back is put into the REST envelope. What was observed: `docs/upstream/26-rest-observed.md`.
 //! Whatever is not served is refused by name in the same envelope with `code: eck_unsupported`.
 
 use std::collections::{HashMap, HashSet};
@@ -36,8 +36,10 @@ use serde_json::{json, Map, Value};
 
 use crate::identity::reply::Reply;
 use crate::identity::Authenticated;
+use crate::locale::SOURCE;
 use crate::native::{Native, Verdict, SERVED_HEADER};
-use crate::state::StateServing;
+use crate::permissions::Table;
+use crate::state::{Current, StateServing};
 
 mod metadata;
 
@@ -62,7 +64,7 @@ const SEARCH_FIELDS_QUERY: &str =
      { fieldMetadataId position } } } } }";
 
 /// The workspace's definitions as the ported functions read them.
-pub struct RestMetadata {
+pub(crate) struct RestMetadata {
     metadata: TailMetadata,
     by_plural: HashMap<String, String>,
     /// The universal identifier of each application by its id.
@@ -70,8 +72,8 @@ pub struct RestMetadata {
 }
 
 impl RestMetadata {
-    /// From `definitions.json`.
-    pub fn new(definitions: &Value) -> RestMetadata {
+    /// From the definitions document.
+    pub(crate) fn new(definitions: &Value) -> RestMetadata {
         let list = |key: &str| {
             definitions[key]
                 .as_array()
@@ -360,9 +362,6 @@ async fn route(
     caller: &Authenticated,
     request: &RestRequest<'_>,
 ) -> Result<Value, Failure> {
-    let rest = native
-        .rest()
-        .ok_or_else(|| unserved("the definitions of the workspace are not loaded for `/rest`"))?;
     let segments: Vec<&str> = request.path["/rest".len()..]
         .split('/')
         .filter(|s| !s.is_empty())
@@ -378,8 +377,18 @@ async fn route(
             (method, _) => unserved(format!("a REST write ({method}): stage 2 of WP-081")),
         });
     }
+    let current = native
+        .state()
+        .current()
+        .await
+        .map_err(|e| unserved(format!("the stored workspace state cannot be read: {e}")))?;
+    let read = Read {
+        native,
+        current: &current,
+        caller,
+    };
     if first == "metadata" && segments.len() > 1 {
-        if let Some(answered) = metadata::answer(native, rest, &segments[1..], &query).await {
+        if let Some(answered) = metadata::answer(&current, &segments[1..], &query) {
             return answered;
         }
     }
@@ -395,11 +404,24 @@ async fn route(
     let path = parse_core_path(Some("GET"), request.path)?;
     let last = segments.last().copied().unwrap_or_default();
     if segments.len() > 1 && last.eq_ignore_ascii_case("groupBy") {
-        return group_by(native, rest, caller, &path.object, &query).await;
+        return group_by(&read, &path.object, &query).await;
     }
     match path.id {
-        Some(id) => find_one(native, rest, caller, &path.object, &id, &query).await,
-        None => find_many(native, rest, caller, &path.object, &query).await,
+        Some(id) => find_one(&read, &path.object, &id, &query).await,
+        None => find_many(&read, &path.object, &query).await,
+    }
+}
+
+/// One read: who asks, and the state and the model every part of it is answered by.
+struct Read<'a> {
+    native: &'a Native,
+    current: &'a Current,
+    caller: &'a Authenticated,
+}
+
+impl<'a> Read<'a> {
+    fn rest(&self) -> &'a RestMetadata {
+        &self.current.snapshot.rest
     }
 }
 
@@ -544,13 +566,13 @@ fn selected_fields(
 /// The search fields of every object, in the order of their positions.
 type SearchFields = HashMap<String, Vec<SearchField>>;
 
-async fn search_fields(
-    state: Option<&std::sync::Arc<StateServing>>,
-    metadata: &TailMetadata,
-) -> Result<SearchFields, Failure> {
+async fn search_fields(state: &StateServing, current: &Current) -> Result<SearchFields, Failure> {
+    let metadata = &current.snapshot.rest.metadata;
     let why = |e: String| unserved(format!("`{SEARCH_VECTOR}`: {e}"));
-    let state = state.ok_or_else(|| why("the stored state is not on".into()))?;
-    let answer = state.ask(SEARCH_FIELDS_QUERY).await.map_err(why)?;
+    let answer = state
+        .ask_of(current, SEARCH_FIELDS_QUERY, SOURCE)
+        .await
+        .map_err(why)?;
     let mut out = SearchFields::new();
     for edge in answer["objects"]["edges"].as_array().into_iter().flatten() {
         let node = &edge["node"];
@@ -780,18 +802,21 @@ impl<'a> Level<'a> {
 
 /// What a record answer needs of the request besides its own arguments.
 async fn level_of<'a>(
-    native: &Native,
-    rest: &'a RestMetadata,
-    caller: &Authenticated,
+    read: &Read<'a>,
     object: &'a TailObject,
     depth: f64,
     requested: Option<&[String]>,
 ) -> Result<Level<'a>, Failure> {
-    let computed = native.computed_of_caller(caller).await.map_err(unserved)?;
+    let rest = read.rest();
+    let allowed = |table| {
+        read.native
+            .computed_of_caller(read.current, read.caller, table)
+    };
+    let computed = allowed(Table::Served).await.map_err(unserved)?;
     let readable = readable_of(&computed, object, depth);
     let selected = selected_fields(rest, object, &readable, depth, requested)?;
     if depth > 0.0 {
-        let recorded = native.recorded_of_caller(caller).await.map_err(unserved)?;
+        let recorded = allowed(Table::Recorded).await.map_err(unserved)?;
         let shown = readable_of(&recorded, object, depth).objects;
         for field in rest.metadata.fields_of(object) {
             let hidden = field
@@ -813,7 +838,7 @@ async fn level_of<'a>(
             .values()
             .any(|r| r.as_object().is_some_and(vector));
     let search = if wanted {
-        Some(search_fields(native.state(), &rest.metadata).await?)
+        Some(search_fields(read.native.state(), read.current).await?)
     } else {
         None
     };
@@ -822,14 +847,17 @@ async fn level_of<'a>(
 
 /// Runs the GraphQL request a REST read amounts to and gives the value of its root.
 async fn run(
-    native: &Native,
-    caller: &Authenticated,
+    read: &Read<'_>,
     root: &str,
     query: String,
     variables: Value,
 ) -> Result<Value, Failure> {
     let body = json!({"query": query, "variables": variables}).to_string();
-    let (mut body, answered) = match native.handle_authenticated(body.as_bytes(), caller).await {
+    let verdict = read
+        .native
+        .handle_by(read.current, body.as_bytes(), Some(read.caller))
+        .await;
+    let (mut body, answered) = match verdict {
         Verdict::Answer(body) => (body, true),
         Verdict::Refused(body) => (body, false),
         Verdict::Forward => return Err(unserved(format!("the records of `{root}`"))),
@@ -871,19 +899,12 @@ fn refuse_cursors(query: &Value) -> Result<(), Failure> {
     Ok(())
 }
 
-async fn find_many(
-    native: &Native,
-    rest: &RestMetadata,
-    caller: &Authenticated,
-    plural: &str,
-    query: &Value,
-) -> Result<Value, Failure> {
+async fn find_many(read: &Read<'_>, plural: &str, query: &Value) -> Result<Value, Failure> {
+    let rest = read.rest();
     let arguments: RestRequestArgs = parse_request_args(query)?;
     let object = rest.object(plural)?;
     let level = level_of(
-        native,
-        rest,
-        caller,
+        read,
         object,
         arguments.depth,
         arguments.requested_fields.as_deref(),
@@ -937,7 +958,7 @@ async fn find_many(
         "query {declared} {{ {plural}({given}) {{ totalCount pageInfo {{ startCursor endCursor hasNextPage hasPreviousPage }} \
          edges {{ node {{ {selection} }} }} }} }}"
     );
-    let mut page = run(native, caller, plural, document, variables.into()).await?;
+    let mut page = run(read, plural, document, variables.into()).await?;
     if let Some(name) = by_relation {
         return Err(unserved(format!(
             "an ordering by the relation `{name}`: the cursors of the page do not hold its keys"
@@ -974,33 +995,26 @@ fn order_by_relation(rest: &RestMetadata, object: &TailObject, order_by: &Value)
 }
 
 async fn find_one(
-    native: &Native,
-    rest: &RestMetadata,
-    caller: &Authenticated,
+    read: &Read<'_>,
     plural: &str,
     id: &str,
     query: &Value,
 ) -> Result<Value, Failure> {
     let depth = parse_depth_rest_request(query.get("depth"))?;
     let requested = parse_fields_rest_request(query.get("fields"))?;
-    let object = rest.object(plural)?;
-    let level = level_of(native, rest, caller, object, depth, requested.as_deref()).await?;
+    let object = read.rest().object(plural)?;
+    let level = level_of(read, object, depth, requested.as_deref()).await?;
     let mut selection = String::new();
     level.write(&mut selection);
     let root = object.name_singular.as_str();
     let document = format!("query ($filter: JSON) {{ {root}(filter: $filter) {{ {selection} }} }}");
     let variables = json!({"filter": {"id": {"eq": id}}});
-    let record = run(native, caller, root, document, variables).await?;
+    let record = run(read, root, document, variables).await?;
     Ok(json!({"data": {root: level.shape(record)?}}))
 }
 
-async fn group_by(
-    native: &Native,
-    rest: &RestMetadata,
-    caller: &Authenticated,
-    plural: &str,
-    query: &Value,
-) -> Result<Value, Failure> {
+async fn group_by(read: &Read<'_>, plural: &str, query: &Value) -> Result<Value, Failure> {
+    let rest = read.rest();
     let object = rest.object(plural)?;
     let order_by = parse_order_by_with_group_by_rest_request(query.get("order_by"))?;
     parse_order_by_with_group_by_rest_request(query.get("order_by_for_records"))?;
@@ -1054,7 +1068,7 @@ async fn group_by(
         "query ({declared}) {{ {root}({given}) {{ groupByDimensionValues {} }} }}",
         aggregates.join(" ")
     );
-    let mut groups = run(native, caller, &root, document, variables)
+    let mut groups = run(read, &root, document, variables)
         .await
         .map_err(order_failure)?;
     let micros: HashSet<String> = rest

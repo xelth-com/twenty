@@ -5,9 +5,8 @@
 //! In this development mode the gateway does not check who is asking, so it
 //! starts native serving only on a loopback address.
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeSet, HashSet};
 use std::net::SocketAddr;
-use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -19,16 +18,10 @@ use crm_core::classify::{
     StaticRequest, DEFAULT_MAX_ROOT_FIELDS,
 };
 use crm_core::metadata::compare::{check_report, compare_definitions};
-use crm_core::metadata::{
-    workspace_from_api_json, OperationLookup, ResolverMethod, WorkspaceMetadata,
-};
+use crm_core::metadata::{OperationLookup, ResolverMethod, WorkspaceMetadata};
 use crm_core::order::TextOrder;
-use crm_exec::effects::{EffectRules, EFFECT_STATE_QUERY};
-use crm_exec::{ExecError, Executor, Options, ProductionPhones, SearchDefinitions, WriteSetup};
-use crm_store::{
-    read_workspace, ImportMark, Options as StoreOptions, StandaloneStore, Store,
-    MIN_NATIVE_IMPORT_FORMAT,
-};
+use crm_exec::{ExecError, Executor};
+use crm_store::{read_workspace, Options as StoreOptions, StandaloneStore, Store};
 use serde_json::{json, Map, Value};
 use tracing::{info, warn};
 use uuid::Uuid;
@@ -41,9 +34,9 @@ use crate::caller::CallerResolver;
 use crate::config::{NativeConfig, Unserved};
 use crate::identity::{Authenticated, Identity, IdentityConfig};
 use crate::locale::{self, Spoken};
-use crate::permissions::Permissions;
-use crate::rest::RestMetadata;
-use crate::state::StateServing;
+use crate::permissions::Table;
+use crate::snapshot::{served_mark, ModelConfig, Models, WorkspaceSnapshot};
+use crate::state::{Current, StateServing};
 
 /// The header of a natively answered response.
 pub const SERVED_HEADER: &str = "x-eck-served";
@@ -72,10 +65,9 @@ pub enum Verdict {
     Forward,
 }
 
-/// Native writes (WP-037): the write definitions and the development-mode caller resolution (none when
-/// native identity is on: the caller is then the one the gateway authenticated).
+/// Native writes (WP-037): the development-mode caller resolution (none when native identity is on: the caller is then the one the
+/// gateway authenticated).
 struct Writes {
-    setup: WriteSetup,
     resolver: Option<CallerResolver>,
 }
 
@@ -92,27 +84,18 @@ enum CallerSource<'a> {
 
 pub struct Native {
     store: Arc<dyn Store>,
-    workspace: WorkspaceMetadata,
-    options: Options,
     unserved: Unserved,
     /// `None` unless `ECK_CRM_NATIVE_WRITES=on`.
     writes: Option<Writes>,
-    /// Native serving of workspace state on `/metadata` (WP-062); `None` unless
-    /// a state was loaded (always by [`Native::open`]).
-    state: Option<Arc<StateServing>>,
-    /// Whether `/metadata` reads of workspace state are answered from it (`ECK_CRM_NATIVE_STATE=on`).
+    /// The stored workspace state and the model made from it, which every request is answered by.
+    state: Arc<StateServing>,
+    /// Whether `/metadata` reads of workspace state are answered from it (`ECK_CRM_NATIVE_STATE=on`, WP-062).
     serves_state: bool,
     /// The store as the interface of identity; set by [`Native::open`].
     auth_handle: Option<Arc<dyn AuthStore>>,
-    /// Native identity (WP-065b); `None` unless `ECK_CRM_NATIVE_IDENTITY=on`.
+    /// Native identity (WP-065b); `None` unless `ECK_CRM_NATIVE_IDENTITY=on`. With it on, a record request is served only under the
+    /// caller's permissions (WP-067): without them it is refused, never served unchecked.
     identity: Option<Arc<Identity>>,
-    /// The permission table and the objects' identifiers (WP-067). With native identity on, a record request of an
-    /// authenticated caller is served only under them: without them it is refused, never served unchecked.
-    permissions: Option<Arc<Permissions>>,
-    /// The definitions as `/rest` reads them (WP-081); set by [`Native::open`].
-    rest: Option<Arc<RestMetadata>>,
-    /// The definitions document of the stored state (WP-087); set by [`Native::open`].
-    definitions: Option<Value>,
 }
 
 impl Native {
@@ -166,30 +149,18 @@ impl Native {
         })?;
         served_mark(stored.import.as_ref(), &config.store)?;
         let store = Arc::new(store);
-        let state = StateServing::of(store.clone(), config.unserved, stored.state)
-            .with_context(|| format!("the store at {}", config.store.display()))?;
-        let definitions = state.definitions().await?;
-        same_definitions(&file, &definitions, config)?;
-        let workspace = workspace_from_api_json(&definitions)
-            .map_err(|e| anyhow::anyhow!("the definitions do not load: {e}"))?;
-        let auth_handle: Arc<dyn AuthStore> = store.clone();
-        let mut native = Native::from_mark(
-            store,
-            workspace,
-            stored.import.as_ref(),
-            config.objects.as_deref(),
-            config.unserved,
+        let models = Models::OfState(ModelConfig::new(
+            config.objects.clone(),
             config.text_order,
             &config.store,
-        )?;
+        ));
+        let state = StateServing::of(store.clone(), config.unserved, models, stored)
+            .with_context(|| format!("the store at {}", config.store.display()))?;
+        let current = state.current().await?;
+        same_definitions(&file, &current.state.definitions_document()?, config)?;
+        let auth_handle: Arc<dyn AuthStore> = store.clone();
+        let mut native = Native::from_state(store, state, config.unserved);
         native.auth_handle = Some(auth_handle);
-        native.state = Some(Arc::new(state));
-        native.permissions =
-            Some(Arc::new(Permissions::new(&definitions).map_err(|e| {
-                anyhow::anyhow!("the permission table does not load: {e}")
-            })?));
-        native.rest = Some(Arc::new(RestMetadata::new(&definitions)));
-        native.definitions = Some(definitions);
         if config.text_order == TextOrder::CodePoint {
             warn!(
                 "ECK_CRM_TEXT_ORDER=code-point: text columns are ordered by code point, which is NOT the                  reference's order (Postgres collation). For measuring that difference only."
@@ -206,131 +177,44 @@ impl Native {
         }
         info!(
             store = %config.store.display(),
-            objects = native.options.served.len(),
+            objects = current.snapshot.options.served.len(),
             "native serving is on"
         );
         Ok(native)
     }
 
-    /// Builds the serving state from an opened store and its import mark,
-    /// refusing a store that is not the import of these definitions: no mark
-    /// (an empty directory, a store imported before the mark existed, an
-    /// import that did not end clean), the mark of another workspace, a
-    /// marked object the definitions do not have, or an object asked for
-    /// that is not in the mark. Every object of the mark is served unless
-    /// `objects` names some (by singular or plural name).
-    pub fn from_mark(
+    /// Native serving over a store that holds a workspace state.
+    pub async fn over(
         store: Arc<dyn Store>,
-        workspace: WorkspaceMetadata,
-        mark: Option<&ImportMark>,
-        objects: Option<&[String]>,
+        models: Models,
         unserved: Unserved,
-        text_order: TextOrder,
-        store_path: &Path,
     ) -> anyhow::Result<Native> {
-        let at = store_path.display();
-        let mark = served_mark(mark, store_path)?;
-        if mark.workspace != workspace.workspace_id() {
-            bail!(
-                "native serving: the store at {at} is the import of workspace {}, but the \
-                 definitions are of workspace {}. Point ECK_CRM_NATIVE_DEFINITIONS at the \
-                 definitions.json that was written beside this store",
-                mark.workspace,
-                workspace.workspace_id()
-            );
-        }
-        for marked in &mark.objects {
-            if workspace.object_by_id(marked.id).is_none() {
-                bail!(
-                    "native serving: the import mark of the store at {at} lists the object `{}` \
-                     ({}), which the definitions do not have: they are not the definitions this \
-                     store was imported with. Point ECK_CRM_NATIVE_DEFINITIONS at the \
-                     definitions.json written beside the store",
-                    marked.name,
-                    marked.id
-                );
-            }
-        }
-        let mut served = HashSet::new();
-        match objects {
-            None => served.extend(mark.objects.iter().map(|marked| marked.id)),
-            Some(names) => {
-                for name in names {
-                    let object = workspace
-                        .object_by_name_singular(name)
-                        .or_else(|| workspace.object_by_name_plural(name))
-                        .with_context(|| format!("native serving: no object named {name:?}"))?;
-                    if mark.object(object.id).is_none() {
-                        bail!(
-                            "native serving: the object {name:?} is not in the import mark of \
-                             the store at {at} (it was not imported: the key could not read it, \
-                             or it was left out of the import). Marked: {}. Name one of those, \
-                             or leave ECK_CRM_NATIVE_OBJECTS unset to serve them all",
-                            mark.objects
-                                .iter()
-                                .map(|marked| marked.name.as_str())
-                                .collect::<Vec<_>>()
-                                .join(", ")
-                        );
-                    }
-                    served.insert(object.id);
-                }
-            }
-        }
-        if served.is_empty() {
-            bail!("native serving: the import mark of the store at {at} lists no object");
-        }
-        let withheld: HashMap<Uuid, HashSet<String>> = mark
-            .objects
-            .iter()
-            .filter(|marked| !marked.withheld.is_empty())
-            .map(|marked| (marked.id, marked.withheld.iter().cloned().collect()))
-            .collect();
-        // The objects whose records depend on who asks (WP-052). An id the definitions do not have is a mark of other
-        // definitions, like a marked object they do not have.
-        let mut viewer_scoped = HashSet::new();
-        for id in &mark.viewer_scoped {
-            if workspace.object_by_id(*id).is_none() {
-                bail!(
-                    "native serving: the import mark of the store at {at} lists the viewer-scoped object {id},                      which the definitions do not have: they are not the definitions this store was imported                      with. Point ECK_CRM_NATIVE_DEFINITIONS at the definitions.json written beside the store"
-                );
-            }
-            viewer_scoped.insert(*id);
-        }
-        let mut native = Native::assemble(store, workspace, served, withheld, unserved, text_order);
-        native.options.viewer_scoped = viewer_scoped;
-        Ok(native)
+        let state = StateServing::open(store.clone(), unserved, models).await?;
+        Ok(Native::from_state(store, state, unserved))
     }
 
-    fn assemble(
+    /// The same by a model from parts ([`WorkspaceSnapshot::from_parts`]), **with no import mark check** - for tests. The store
+    /// holds a workspace state all the same.
+    pub async fn new(
         store: Arc<dyn Store>,
         workspace: WorkspaceMetadata,
-        served: HashSet<Uuid>,
-        withheld: HashMap<Uuid, HashSet<String>>,
+        objects: &[String],
         unserved: Unserved,
         text_order: TextOrder,
-    ) -> Native {
+    ) -> anyhow::Result<Native> {
+        let model = WorkspaceSnapshot::from_parts(workspace, objects, text_order)?;
+        Native::over(store, Models::Given(Arc::new(model)), unserved).await
+    }
+
+    fn from_state(store: Arc<dyn Store>, state: StateServing, unserved: Unserved) -> Native {
         Native {
             store,
-            workspace,
-            options: Options {
-                served,
-                text_order,
-                withheld,
-                viewer_scoped: HashSet::new(),
-                text_scan_max: crm_exec::TEXT_ORDER_SCAN_MAX,
-                search_scan_max: crm_exec::SEARCH_SCAN_MAX,
-                group_by_bytes_max: crm_exec::GROUP_BY_BYTES_MAX,
-            },
             unserved,
             writes: None,
-            state: None,
+            state: Arc::new(state),
             serves_state: false,
             auth_handle: None,
             identity: None,
-            permissions: None,
-            rest: None,
-            definitions: None,
         }
     }
 
@@ -346,7 +230,8 @@ impl Native {
             .auth_handle
             .clone()
             .context("native identity needs the store opened by Native::open")?;
-        let workspace = self.workspace.workspace_id().to_string();
+        let current = self.state.current().await?;
+        let workspace = current.snapshot.workspace.workspace_id().to_string();
         let identity = Identity::open(auth, config, &workspace, listen).await?;
         info!(
             bridge = identity.bridge().is_some(),
@@ -363,88 +248,51 @@ impl Native {
         Ok(())
     }
 
-    /// The permission table with this store's fields.
-    pub fn permission_table(&self) -> Option<&crm_perm::Intrinsics> {
-        self.permissions.as_deref().map(|p| &p.intrinsics)
-    }
-
-    /// The definitions as `/rest` reads them.
-    pub(crate) fn rest(&self) -> Option<&RestMetadata> {
-        self.rest.as_deref()
-    }
-
-    /// Tests: the definitions `/rest` reads.
-    pub fn set_rest(&mut self, rest: RestMetadata) {
-        self.rest = Some(Arc::new(rest));
-    }
-
     /// The computed permissions of an authenticated caller, or why they are not known.
     pub(crate) async fn computed_of_caller(
         &self,
+        current: &Current,
         caller: &Authenticated,
-    ) -> Result<Computed, String> {
-        self.computed_of(&CallerSource::Authenticated(caller))
-            .await?
+        table: Table,
+    ) -> Result<Arc<Computed>, String> {
+        self.computed_by(current, table, caller)
+            .await
             .map(|(computed, _)| computed)
-            .ok_or_else(|| "what the caller may do is not known".to_owned())
     }
 
-    /// The same as the reference has it, with what this server does not serve (the chats) included.
-    pub(crate) async fn recorded_of_caller(
-        &self,
-        caller: &Authenticated,
-    ) -> Result<Computed, String> {
-        let table = self.permissions.as_ref().map(|p| p.as_recorded());
-        self.computed_by(table.as_ref(), &CallerSource::Authenticated(caller))
-            .await?
-            .map(|(computed, _)| computed)
-            .ok_or_else(|| "what the caller may do is not known".to_owned())
-    }
-
-    /// The permission table from parts (tests; `open` sets it from the definitions).
-    pub fn set_permissions(&mut self, permissions: Permissions) {
-        self.permissions = Some(Arc::new(permissions));
-    }
-
-    /// What a request is asked of: the caller's computed permissions, **per request** from the stored state; `None` when no caller was
+    /// What a request is asked of: the caller's computed permissions; `None` when no caller was
     /// authenticated (development mode without native identity, which does not check who asks and serves loopback only). An
     /// authenticated caller whose role is not found, is refused by `compute`, or whose permissions cannot be computed gets the
     /// reason, and every record request is refused with it.
     async fn computed_of(
         &self,
+        current: &Current,
         source: &CallerSource<'_>,
-    ) -> Result<Option<(Computed, CallerKind)>, String> {
-        self.computed_by(self.permissions.as_deref(), source).await
+    ) -> Result<Option<(Arc<Computed>, CallerKind)>, String> {
+        match source {
+            CallerSource::Reference { .. } => Ok(None),
+            CallerSource::Authenticated(auth) => self
+                .computed_by(current, Table::Served, auth)
+                .await
+                .map(Some),
+        }
     }
 
     async fn computed_by(
         &self,
-        permissions: Option<&Permissions>,
-        source: &CallerSource<'_>,
-    ) -> Result<Option<(Computed, CallerKind)>, String> {
-        let CallerSource::Authenticated(auth) = source else {
-            return Ok(None);
-        };
-        let permissions = permissions
-            .ok_or("the permission table is not set up, so what the caller may do is not known")?;
-        #[cfg(feature = "test-hooks")]
-        if let Some(fixed) = permissions.fixed() {
-            return Ok(Some((
-                fixed.clone(),
-                match auth {
-                    Authenticated::ApiKey { .. } => CallerKind::Key,
-                    Authenticated::Session { .. } => CallerKind::Session,
-                },
-            )));
-        }
-        let state = self
-            .state
-            .as_ref()
-            .ok_or("native state is not on, so what the caller's role allows cannot be computed")?;
+        current: &Current,
+        table: Table,
+        auth: &Authenticated,
+    ) -> Result<(Arc<Computed>, CallerKind), String> {
         let kind = match auth {
             Authenticated::ApiKey { .. } => CallerKind::Key,
             Authenticated::Session { .. } => CallerKind::Session,
         };
+        #[cfg(feature = "test-hooks")]
+        if let Some(fixed) = current.snapshot.fixed() {
+            return Ok((fixed, kind));
+        }
+        current.fresh()?;
         let role_id = match auth {
             Authenticated::ApiKey { key } => key.role_id.as_str().to_owned(),
             Authenticated::Session { session, .. } => {
@@ -461,10 +309,7 @@ impl Native {
                     .to_owned()
             }
         };
-        permissions
-            .computed_for_role(state, &role_id)
-            .await
-            .map(|computed| Some((computed, kind)))
+        Ok((current.snapshot.computed(table, &role_id)?, kind))
     }
 
     /// Whether native writes are on (`ECK_CRM_NATIVE_WRITES=on`): a view write is served only then, and only with native
@@ -474,17 +319,17 @@ impl Native {
     }
 
     /// Who asks, as a view write needs to know it (WP-064): the caller's permission flags and the objects it may read, from
-    /// its role as `crm-perm` computes them **per request** from the stored state; the user workspace of a session (here the
+    /// its role as `crm-perm` computes them from the stored state `current`; the user workspace of a session (here the
     /// membership's id, which is the workspace member's id) or none for a key. A caller whose permissions cannot be
     /// computed gets the reason, and the write is refused by name with it.
     pub async fn view_caller(
         &self,
+        current: &Current,
         auth: &Authenticated,
     ) -> Result<crate::state::ViewCaller, String> {
-        let (computed, _) = self
-            .computed_of(&CallerSource::Authenticated(auth))
-            .await?
-            .ok_or("nobody is known to be asking")?;
+        let computed = self
+            .computed_of_caller(current, auth, Table::Served)
+            .await?;
         let (user_workspace_id, workspace_id, kind) = match auth {
             Authenticated::ApiKey { key } => (
                 None,
@@ -513,11 +358,26 @@ impl Native {
 
     /// The locale of an authenticated caller ([`crate::locale`]): a member's own, a key's from the request.
     pub async fn locale_of(&self, auth: &Authenticated, headers: &HeaderMap) -> Spoken {
+        if let Authenticated::ApiKey { .. } = auth {
+            return Ok(locale::of_header(headers));
+        }
+        match self.state.current().await {
+            Ok(current) => self.locale_by(&current, auth, headers).await,
+            Err(e) => locale::unless_asked(locale::of_header(headers), &e.to_string()),
+        }
+    }
+
+    async fn locale_by(
+        &self,
+        current: &Current,
+        auth: &Authenticated,
+        headers: &HeaderMap,
+    ) -> Spoken {
         let asked = locale::of_header(headers);
         let Authenticated::Session { session, .. } = auth else {
             return Ok(asked);
         };
-        let row = match self.member_row(session).await {
+        let row = match self.member_row(current, session).await {
             Ok((_, row)) => row,
             Err(why) => return locale::unless_asked(asked, &why),
         };
@@ -528,7 +388,11 @@ impl Native {
     }
 
     /// The id and the row of the member a session is of; the row is null when the store does not hold it.
-    async fn member_row(&self, session: &StoredSession) -> Result<(String, Value), String> {
+    async fn member_row(
+        &self,
+        current: &Current,
+        session: &StoredSession,
+    ) -> Result<(String, Value), String> {
         let identity = self.identity.as_ref().ok_or("native identity is not on")?;
         let membership = identity
             .store()
@@ -536,7 +400,8 @@ impl Native {
             .await
             .map_err(|e| e.to_string())?
             .ok_or("the session's membership is gone")?;
-        let object = self
+        let object = current
+            .snapshot
             .workspace
             .object_by_name_singular("workspaceMember")
             .ok_or("the workspace has no workspaceMember object")?;
@@ -567,16 +432,9 @@ impl Native {
         self.identity = Some(identity);
     }
 
-    /// Turns the answering of `/metadata` reads from the workspace state on (`ECK_CRM_NATIVE_STATE=on`). [`Native::open`] has
-    /// loaded the state; it is loaded here for a `Native` made from parts.
-    pub async fn enable_state(&mut self) -> anyhow::Result<()> {
-        if self.state.is_none() {
-            self.state = Some(Arc::new(
-                StateServing::open(self.store.clone(), self.unserved).await?,
-            ));
-        }
+    /// Turns the answering of `/metadata` reads from the workspace state on (`ECK_CRM_NATIVE_STATE=on`).
+    pub fn enable_state(&mut self) {
         self.serves_state = true;
-        Ok(())
     }
 
     /// Whether `/metadata` reads of workspace state are answered here.
@@ -584,27 +442,18 @@ impl Native {
         self.serves_state
     }
 
-    /// Tests: the definitions [`Native::enable_writes`] reads.
-    pub fn set_definitions(&mut self, definitions: Value) {
-        self.definitions = Some(definitions);
-    }
-
-    /// The stored workspace state, when it is loaded.
-    pub fn state(&self) -> Option<&Arc<StateServing>> {
-        self.state.as_ref()
+    /// The stored workspace state.
+    pub fn state(&self) -> &Arc<StateServing> {
+        &self.state
     }
 
     /// Turns native writes on (`ECK_CRM_NATIVE_WRITES=on`): the reference - which tells who is calling, in development mode -
     /// has to be reachable.
     pub async fn enable_writes(&mut self, upstream: &str) -> anyhow::Result<()> {
-        let definitions = self
-            .definitions
-            .as_ref()
-            .context("native writes: no definitions are loaded")?;
-        let setup =
-            WriteSetup::from_definitions(definitions, ProductionPhones::new()).map_err(|e| {
-                anyhow::anyhow!("native writes: the definitions do not serve writes: {e}")
-            })?;
+        let current = self.state.current().await?;
+        let setup = current.snapshot.setup.as_ref().map_err(|e| {
+            anyhow::anyhow!("native writes: the definitions do not serve writes: {e}")
+        })?;
         let client = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .no_proxy()
@@ -632,23 +481,8 @@ impl Native {
             );
             Some(resolver)
         };
-        self.writes = Some(Writes { setup, resolver });
-        let answered = match &self.state {
-            Some(state) => state.ask(EFFECT_STATE_QUERY).await,
-            None => Err("no workspace state is loaded".into()),
-        };
-        // a gateway without the rules still reads: only its record writes are refused
-        if let Err(why) = answered.and_then(|state| {
-            self.set_effects(&state)
-                .map_err(|error| format!("{error:#}"))
-        }) {
-            warn!(
-                "what a write leaves behind (cascades, timeline activities) follows from the workspace state, which does not say it: \
-                 every record write is refused by name until a start that can read it: {why}"
-            );
-        }
-        let effects = self.writes.as_ref().and_then(|w| w.setup.effects());
-        if let Some((timeline, index)) = effects.and_then(|rules| rules.index()) {
+        self.writes = Some(Writes { resolver });
+        if let Some((timeline, index)) = setup.effects.as_ref().ok().and_then(|r| r.index()) {
             self.store
                 .ensure_index(timeline, &index)
                 .await
@@ -657,97 +491,27 @@ impl Native {
         Ok(())
     }
 
-    /// Makes the rule of what a write leaves behind (WP-073) from the answer of [`EFFECT_STATE_QUERY`]. After `enable_writes`,
-    /// which does it itself where the workspace state is stored.
-    pub fn set_effects(&mut self, state: &Value) -> anyhow::Result<()> {
-        let rules = EffectRules::new(&self.workspace, state)
-            .map_err(|e| anyhow::anyhow!("native writes: what a write leaves behind: {e}"))?;
-        if let Some(writes) = &mut self.writes {
-            writes.setup.set_effects(rules);
-        }
-        Ok(())
-    }
-
-    /// Builds the serving state from an opened store **with no import mark
-    /// check** - for tests over a store built in memory. The names are
-    /// objects' singular or plural names; one that names no object is an
-    /// error. [`Native::from_mark`] is what a gateway uses.
-    pub fn new(
-        store: Arc<dyn Store>,
-        workspace: WorkspaceMetadata,
-        objects: &[String],
-        unserved: Unserved,
-        text_order: TextOrder,
-    ) -> anyhow::Result<Native> {
-        let mut served = HashSet::new();
-        for name in objects {
-            let object = workspace
-                .object_by_name_singular(name)
-                .or_else(|| workspace.object_by_name_plural(name))
-                .with_context(|| format!("native serving: no object named {name:?}"))?;
-            if !object.is_active {
-                bail!("native serving: the object {name:?} is not active");
-            }
-            served.insert(object.id);
-        }
-        Ok(Native::assemble(
-            store,
-            workspace,
-            served,
-            HashMap::new(),
-            unserved,
-            text_order,
-        ))
-    }
-
-    /// Marks the objects whose records depend on who asks (WP-052). [`Native::from_mark`] takes them from the import
-    /// mark; this is for a state built without one (tests).
-    pub fn set_viewer_scoped(&mut self, objects: HashSet<Uuid>) {
-        self.options.viewer_scoped = objects;
-    }
-
     /// Defines the table of every object at start-up.
     pub async fn ensure_objects(&self) -> anyhow::Result<()> {
-        self.executor()
-            .ensure_objects()
+        let current = self.state.current().await?;
+        current
+            .snapshot
+            .ensure_objects(self.store.as_ref())
             .await
             .context("defining the object tables")
     }
 
-    fn executor(&self) -> Executor<'_> {
-        self.executor_with(None)
-    }
-
-    fn executor_with<'a>(&'a self, gate: Option<&'a Gate<'a>>) -> Executor<'a> {
+    fn executor_with<'a>(
+        &'a self,
+        current: &'a Current,
+        gate: Option<&'a Gate<'a>>,
+    ) -> Executor<'a> {
         Executor {
             store: self.store.as_ref(),
-            workspace: &self.workspace,
-            options: &self.options,
+            workspace: &current.snapshot.workspace,
+            options: &current.snapshot.options,
             gate,
         }
-    }
-
-    /// The gate of one request: the caller's computed permissions with the enforcement table.
-    ///
-    /// A caller whose permissions were computed never gets no gate: without the table the request is refused, not run unchecked.
-    fn gate_of<'a>(
-        &'a self,
-        computed: Option<&'a (Computed, CallerKind)>,
-    ) -> Result<Option<Gate<'a>>, String> {
-        let Some((computed, caller)) = computed else {
-            return Ok(None);
-        };
-        let permissions = self
-            .permissions
-            .as_ref()
-            .ok_or("the permission table is not set up, so what the caller may do is not known")?;
-        Ok(Some(Gate {
-            computed,
-            enforcement: permissions.intrinsics.enforcement(),
-            universal: &permissions.universal,
-            caller: *caller,
-            audit: None,
-        }))
     }
 
     fn unserved_verdict(&self, why: String) -> Verdict {
@@ -761,6 +525,24 @@ impl Native {
                 Verdict::Refused(refusal(&why))
             }
         }
+    }
+
+    /// Decides one body of `POST /graphql` that this gateway asks itself for an answer made from `current`: as `caller`, or as nobody
+    /// in particular.
+    pub(crate) async fn handle_by(
+        &self,
+        current: &Current,
+        body: &[u8],
+        caller: Option<&Authenticated>,
+    ) -> Verdict {
+        let source = match caller {
+            Some(caller) => CallerSource::Authenticated(caller),
+            None => CallerSource::Reference {
+                authorization: None,
+                host: None,
+            },
+        };
+        self.handle_in(current, body, source, None).await
     }
 
     /// Decides one request body of `POST /graphql` (no credential: a mutation cannot be performed).
@@ -787,13 +569,6 @@ impl Native {
         .await
     }
 
-    /// Decides one request body of `POST /graphql` for a caller native identity has authenticated: a mutation
-    /// is performed as that member (or key).
-    pub async fn handle_authenticated(&self, body: &[u8], caller: &Authenticated) -> Verdict {
-        self.handle_from(body, CallerSource::Authenticated(caller), None)
-            .await
-    }
-
     /// Decides one request of `POST /graphql` as it came in; `caller` is who native identity has authenticated, where it is on.
     pub async fn handle_request(
         &self,
@@ -814,6 +589,26 @@ impl Native {
 
     async fn handle_from(
         &self,
+        body: &[u8],
+        source: CallerSource<'_>,
+        headers: Option<&HeaderMap>,
+    ) -> Verdict {
+        match self.state.current().await {
+            Ok(current) => self.handle_in(&current, body, source, headers).await,
+            // never forwarded: it may be a mutation
+            Err(error) => {
+                warn!(%error, "refused: the workspace state cannot be read");
+                Verdict::Refused(refusal(&format!(
+                    "the stored workspace state cannot be read: {error}"
+                )))
+            }
+        }
+    }
+
+    /// The function under every entry: `current` is the state and the model the whole request is answered by.
+    async fn handle_in(
+        &self,
+        current: &Current,
         body: &[u8],
         source: CallerSource<'_>,
         headers: Option<&HeaderMap>,
@@ -842,12 +637,17 @@ impl Native {
             max_root_fields: DEFAULT_MAX_ROOT_FIELDS,
             record_derived_static_fields: RECORD_DERIVED_STATIC_FIELDS,
         };
-        let request = match classify(&document, operation_name, &self.workspace, &options) {
+        let request = match classify(
+            &document,
+            operation_name,
+            &current.snapshot.workspace,
+            &options,
+        ) {
             Classification::Forward => return Verdict::Forward,
             Classification::Refuse(reason) => {
                 // the same group-by root twice: the reference's own sentence (`validate.dup.root`), `data` empty
                 if let RefuseReason::DuplicateRootField(name) = &reason {
-                    if let Some(body) = self.duplicate_group_by_root(name) {
+                    if let Some(body) = duplicate_group_by_root(&current.snapshot.workspace, name) {
                         info!(root = %name, "answered natively: a group-by root twice");
                         return Verdict::Answer(body);
                     }
@@ -863,7 +663,9 @@ impl Native {
             }
             Classification::RecordDerived(request) => {
                 return self
-                    .handle_search(&request, &document, &variables, &source, headers, started)
+                    .handle_search(
+                        current, &request, &document, &variables, &source, headers, started,
+                    )
                     .await;
             }
             Classification::Records(request) => request,
@@ -871,6 +673,7 @@ impl Native {
         if request.kind == OperationKind::Mutation {
             return self
                 .handle_mutation(
+                    current,
                     &request,
                     &document,
                     &variables,
@@ -895,7 +698,7 @@ impl Native {
             .collect::<Vec<_>>()
             .join(",");
         let permissions_started = Instant::now();
-        let computed = match self.computed_of(&source).await {
+        let computed = match self.computed_of(current, &source).await {
             Ok(computed) => computed,
             Err(why) => {
                 info!(%why, "refused: the caller's permissions are not known");
@@ -906,15 +709,9 @@ impl Native {
             permissions_us = permissions_started.elapsed().as_micros() as u64,
             "the caller's permissions were computed"
         );
-        let gate = match self.gate_of(computed.as_ref()) {
-            Ok(gate) => gate,
-            Err(why) => {
-                info!(%why, "refused: no permission table");
-                return Verdict::Refused(refusal(&why));
-            }
-        };
+        let gate = gate_of(current, computed.as_ref());
         match self
-            .executor_with(gate.as_ref())
+            .executor_with(current, gate.as_ref())
             .execute(&request, &document, &variables)
             .await
         {
@@ -940,8 +737,10 @@ impl Native {
 
 impl Native {
     /// `search`: answered from the store, with what the stored state says about searching each object.
+    #[allow(clippy::too_many_arguments)]
     async fn handle_search(
         &self,
+        current: &Current,
         request: &StaticRequest,
         document: &Document,
         variables: &Map<String, Value>,
@@ -949,14 +748,9 @@ impl Native {
         headers: Option<&HeaderMap>,
         started: Instant,
     ) -> Verdict {
-        let Some(state) = &self.state else {
-            return self.unserved_verdict(
-                "`search` without the stored workspace state, which says what is searched".into(),
-            );
-        };
         let spoken = match (source, headers) {
             (CallerSource::Authenticated(auth), Some(headers)) => {
-                self.locale_of(auth, headers).await
+                self.locale_by(current, auth, headers).await
             }
             (CallerSource::Reference { .. }, Some(headers)) => locale::of_unauthenticated(headers),
             (_, None) => Ok(locale::SOURCE),
@@ -965,31 +759,21 @@ impl Native {
             Ok(spoken) => spoken,
             Err(why) => return self.unserved_verdict(why),
         };
-        let computed = match self.computed_of(source).await {
+        let computed = match self.computed_of(current, source).await {
             Ok(computed) => computed,
             Err(why) => {
                 info!(%why, "refused: the caller's permissions are not known");
                 return Verdict::Refused(refusal(&why));
             }
         };
-        let gate = match self.gate_of(computed.as_ref()) {
-            Ok(gate) => gate,
-            Err(why) => {
-                info!(%why, "refused: no permission table");
-                return Verdict::Refused(refusal(&why));
-            }
-        };
-        let definitions = match state.ask_in(SearchDefinitions::QUERY, spoken).await {
-            Ok(answer) => SearchDefinitions::from_answer(&answer),
-            Err(why) => Err(why),
-        };
-        let definitions = match definitions {
+        let gate = gate_of(current, computed.as_ref());
+        let definitions = match self.state.searched(current, spoken).await {
             Ok(definitions) => definitions,
             Err(why) => return self.unserved_verdict(format!("`search`: {why}")),
         };
         let prepared = started.elapsed();
         match self
-            .executor_with(gate.as_ref())
+            .executor_with(current, gate.as_ref())
             .execute_search(&definitions, request, document, variables)
             .await
         {
@@ -1012,22 +796,10 @@ impl Native {
         }
     }
 
-    /// The answer to a document that holds the same group-by root field twice: the reference refuses it before any root runs, with
-    /// `data` empty (decision 5; the sentence is in the data file). Recorded for a group-by root only: for any other root the
-    /// document stays refused by name.
-    fn duplicate_group_by_root(&self, name: &str) -> Option<Value> {
-        let OperationLookup::Found(_, ResolverMethod::GroupBy) =
-            self.workspace.lookup_operation(name)
-        else {
-            return None;
-        };
-        let entry = crm_core::group_by::refusal_entry("duplicate_root", &[("root", name)]).ok()?;
-        Some(json!({"data": {}, "errors": [entry]}))
-    }
-
     /// The records of the objects a request deletes from (softly) that navigation menu items point at, and that are there.
     async fn records_in_the_menu(
         &self,
+        current: &Current,
         request: &crm_core::classify::RecordRequest,
     ) -> BTreeSet<(String, String)> {
         let objects: HashSet<String> = request
@@ -1041,15 +813,11 @@ impl Native {
             })
             .map(|o| o.object_id.to_string())
             .collect();
-        match &self.state {
-            Some(state) if !objects.is_empty() => {
-                let named = state
-                    .records_in_the_menu(|object| objects.contains(object))
-                    .await;
-                self.records_that(true, &named).await
-            }
-            _ => BTreeSet::new(),
+        if objects.is_empty() {
+            return BTreeSet::new();
         }
+        let named = current.records_in_the_menu(|object| objects.contains(object));
+        self.records_that(true, &named).await
     }
 
     /// Those of `records` that are there and not deleted, or those that are not; one that cannot be read is in neither.
@@ -1089,6 +857,7 @@ impl Native {
     #[allow(clippy::too_many_arguments)]
     async fn handle_mutation(
         &self,
+        current: &Current,
         request: &crm_core::classify::RecordRequest,
         document: &crm_core::classify::Document,
         variables: &Map<String, Value>,
@@ -1109,7 +878,15 @@ impl Native {
                 first.method, first.field_name
             ));
         };
-        let caller = match self.caller_of(writes, source).await {
+        let setup = match &current.snapshot.setup {
+            Ok(setup) => setup,
+            Err(why) => {
+                let why = format!("a record write: the definitions do not serve writes: {why}");
+                info!(%why, "refused: a mutation, not served natively and never forwarded");
+                return Verdict::Refused(refusal(&why));
+            }
+        };
+        let caller = match self.caller_of(current, writes, source).await {
             Ok(caller) => caller,
             Err(error) => {
                 warn!(%error, "refused: the caller could not be resolved");
@@ -1122,31 +899,26 @@ impl Native {
                 }));
             }
         };
-        let computed = match self.computed_of(source).await {
+        let computed = match self.computed_of(current, source).await {
             Ok(computed) => computed,
             Err(why) => {
                 info!(%why, "refused: the caller's permissions are not known");
                 return Verdict::Refused(refusal(&why));
             }
         };
-        let gate = match self.gate_of(computed.as_ref()) {
-            Ok(gate) => gate,
-            Err(why) => {
-                info!(%why, "refused: no permission table");
-                return Verdict::Refused(refusal(&why));
-            }
-        };
-        let in_menu = self.records_in_the_menu(request).await;
+        let gate = gate_of(current, computed.as_ref());
+        let in_menu = self.records_in_the_menu(current, request).await;
         match self
-            .executor_with(gate.as_ref())
-            .execute_write(&writes.setup, request, document, variables, &caller)
+            .executor_with(current, gate.as_ref())
+            .execute_write(setup, request, document, variables, &caller)
             .await
         {
             Ok(executed) => {
-                if let (Some(state), false) = (&self.state, in_menu.is_empty()) {
+                if !in_menu.is_empty() {
                     let gone = self.records_that(false, &in_menu).await;
                     let gone = gone.into_iter().map(|(_, record)| record).collect();
-                    state.records_deleted(self.workspace.workspace_id().to_string(), gone);
+                    let workspace = current.snapshot.workspace.workspace_id().to_string();
+                    self.state.records_deleted(workspace, gone);
                 }
                 info!(
                     operation = operation_name.unwrap_or(""),
@@ -1175,6 +947,7 @@ impl Native {
     /// mode without identity - whoever the reference says.
     async fn caller_of(
         &self,
+        current: &Current,
         writes: &Writes,
         source: &CallerSource<'_>,
     ) -> Result<Caller, String> {
@@ -1195,7 +968,7 @@ impl Native {
                 Ok(Caller::api_key(key.id.as_str(), &key.name))
             }
             CallerSource::Authenticated(Authenticated::Session { session, .. }) => {
-                let (member_id, row) = self.member_row(session).await?;
+                let (member_id, row) = self.member_row(current, session).await?;
                 let name = |part: &str| {
                     row.pointer(&format!("/data/name/{part}"))
                         .and_then(Value::as_str)
@@ -1210,34 +983,32 @@ impl Native {
     }
 }
 
-/// The import mark of a store that may be served, or what to do about one that has none or is of an older format.
-fn served_mark<'a>(
-    mark: Option<&'a ImportMark>,
-    store_path: &Path,
-) -> anyhow::Result<&'a ImportMark> {
-    let at = store_path.display();
-    let Some(mark) = mark else {
-        bail!(
-            "native serving: the store at {at} has no import mark, so it is not known to be \
-             a whole import: it is empty, or was imported before marks existed, \
-             or its last import did not end clean. Run `crm-import --verify` against the \
-             reference (it writes the mark when the store is complete), or, for a store that \
-             was verified before, `crm-import --mark-only --objects ...`; or point \
-             ECK_CRM_NATIVE_STORE at the store directory itself, not above it"
-        );
+/// The gate of one request: the caller's computed permissions with the enforcement table.
+fn gate_of<'a>(
+    current: &'a Current,
+    computed: Option<&'a (Arc<Computed>, CallerKind)>,
+) -> Option<Gate<'a>> {
+    let (computed, caller) = computed?;
+    let permissions = &current.snapshot.permissions;
+    Some(Gate {
+        computed,
+        enforcement: permissions.intrinsics.enforcement(),
+        universal: &permissions.universal,
+        caller: *caller,
+        audit: None,
+    })
+}
+
+/// The answer to a document that holds the same group-by root field twice: the reference refuses it before any root runs, with
+/// `data` empty (decision 5; the sentence is in the data file). Recorded for a group-by root only: for any other root the
+/// document stays refused by name.
+fn duplicate_group_by_root(workspace: &WorkspaceMetadata, name: &str) -> Option<Value> {
+    let OperationLookup::Found(_, ResolverMethod::GroupBy) = workspace.lookup_operation(name)
+    else {
+        return None;
     };
-    if mark.format < MIN_NATIVE_IMPORT_FORMAT {
-        bail!(
-            "native serving: the store at {at} is import format {}, and this code needs format {} or newer: \
-             a store imported before WP-052 holds null where the reference holds an empty text, so some \
-             filters (`in: [\"\"]`, `ilike \"%%\"`, `is: NOT_NULL`) would answer wrongly. Import again \
-             (`crm-import --from <reference> --key-file <key> --to <store directory>`, then `--verify`, which \
-             writes the mark), and point ECK_CRM_NATIVE_STORE at the new store",
-            mark.format,
-            MIN_NATIVE_IMPORT_FORMAT
-        );
-    }
-    Ok(mark)
+    let entry = crm_core::group_by::refusal_entry("duplicate_root", &[("root", name)]).ok()?;
+    Some(json!({"data": {}, "errors": [entry]}))
 }
 
 /// Refuses a definitions file that is not what the stored state holds: records and state would be of two models.

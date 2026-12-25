@@ -170,8 +170,9 @@ async fn rig(unserved: Unserved) -> Rig {
         unserved,
         TextOrder::Refuse,
     )
+    .await
     .unwrap();
-    native.enable_state().await.unwrap();
+    native.enable_state();
     let upstream = Upstream::default();
     let upstream_addr = serve(
         Router::new()
@@ -567,15 +568,17 @@ fn a_store_of_an_older_format_is_not_opened(format: u32, mark_fields: &'static s
                 .await
                 .unwrap(),
         );
-        let mut native = Native::new(
-            store.clone(),
-            workspace(),
-            &["person".to_string()],
-            Unserved::Refuse,
-            TextOrder::Refuse,
-        )
-        .unwrap();
-        let refused = format!("{:#}", native.enable_state().await.unwrap_err());
+        let person = ["person".to_string()];
+        let opened = || {
+            Native::new(
+                store.clone(),
+                workspace(),
+                &person,
+                Unserved::Refuse,
+                TextOrder::Refuse,
+            )
+        };
+        let refused = format!("{:#}", opened().await.err().unwrap());
         assert!(refused.contains(&format!("format {format}")), "{refused}");
         assert!(refused.contains("reads format 6"), "{refused}");
         assert!(refused.contains("--fill-definitions"), "{refused}");
@@ -585,6 +588,6 @@ fn a_store_of_an_older_format_is_not_opened(format: u32, mark_fields: &'static s
         );
         // after the import of the current format the same store opens
         store.replace_state(import_of(&ROOTS)).await.unwrap();
-        native.enable_state().await.unwrap();
+        opened().await.map(|_| ()).unwrap();
     });
 }

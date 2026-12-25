@@ -76,10 +76,13 @@ impl Executor<'_> {
         changes: Vec<Change>,
         before: &[Option<Data>],
     ) -> Result<Settled, Fail> {
-        let Some(rules) = &ctx.setup.effects else {
-            return unsupported(
-                "a record write without the stored workspace state: what it leaves behind (cascades, timeline activities) is not known (ECK_CRM_NATIVE_STATE=on)",
-            );
+        let rules = match &ctx.setup.effects {
+            Ok(rules) => rules,
+            Err(why) => {
+                return unsupported(format!(
+                    "a record write: the stored workspace state does not say what it leaves behind (cascades, timeline activities): {why}"
+                ))
+            }
         };
         let Some(first) = changes.first() else {
             return Ok(Settled {
@@ -510,7 +513,7 @@ impl Executor<'_> {
         object: &ObjectMetadata,
         changes: &[Change],
     ) -> Result<(), Fail> {
-        let Some(rules) = &ctx.setup.effects else {
+        let Ok(rules) = &ctx.setup.effects else {
             return Ok(());
         };
         match self.taken_index(rules, object, changes).await? {

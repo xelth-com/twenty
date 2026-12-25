@@ -4,10 +4,13 @@
 
 use std::collections::BTreeSet;
 
+use crm_core::order::TextOrder;
+use crm_gateway::snapshot::{ModelConfig, Models};
+use crm_perm::{Computed, ObjectPermissions};
 use crm_state::config::Config as StateConfig;
 use crm_state::definitions::MORPH_TAIL;
 use crm_state::norm::{EntityKey, RootKey, State};
-use crm_store::StateImport;
+use crm_store::{ImportMark, MarkedObject, StandaloneStore, StateImport, Store, IMPORT_FORMAT};
 use serde_json::{json, Map, Value};
 
 fn reference(type_name: &str, id: &Value) -> Value {
@@ -138,4 +141,78 @@ pub fn import_of(state: &State) -> StateImport {
         "2026-11-20T10:00:00.000000Z".into(),
         Vec::new(),
     )
+}
+
+/// The import mark of a store that holds every object of `definitions`.
+pub fn mark_of(definitions: &Value) -> ImportMark {
+    let id = |value: &Value| value.as_str().unwrap().parse().unwrap();
+    ImportMark {
+        workspace: id(&definitions["workspaceId"]),
+        source: "http://127.0.0.1:3411".into(),
+        at: "2026-11-20T10:00:00.000000Z".into(),
+        objects: definitions["objects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|object| MarkedObject {
+                id: id(&object["id"]),
+                name: object["nameSingular"].as_str().unwrap().into(),
+                records: 0,
+                withheld: Vec::new(),
+            })
+            .collect(),
+        viewer_scoped: Vec::new(),
+        format: IMPORT_FORMAT,
+    }
+}
+
+/// Makes a store one a gateway can serve `definitions` from.
+pub async fn hold_model(store: &StandaloneStore, definitions: &Value) {
+    store.set_import_mark(&mark_of(definitions)).await.unwrap();
+    store
+        .replace_state(import_of(&state_of(definitions)))
+        .await
+        .unwrap();
+}
+
+/// The configuration of a model that serves `objects`.
+pub fn serving(objects: &[&str]) -> ModelConfig {
+    let objects = objects.iter().map(|name| name.to_string()).collect();
+    ModelConfig::new(
+        Some(objects),
+        TextOrder::Refuse,
+        std::path::Path::new("memory"),
+    )
+}
+
+/// Everything allowed on every object of `definitions`.
+pub fn everything(definitions: &Value, permission_flags: Vec<String>) -> Computed {
+    Computed {
+        permission_flags,
+        objects: definitions["objects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|object| ObjectPermissions {
+                object_id: object["id"].as_str().unwrap().into(),
+                can_create: true,
+                can_read: true,
+                can_read_some: true,
+                can_update: true,
+                can_soft_delete: true,
+                can_destroy: true,
+                unreadable_fields: Vec::new(),
+                uneditable_fields: Vec::new(),
+                rule: None,
+            })
+            .collect(),
+    }
+}
+
+/// A model of no object, for tests of the state alone.
+pub fn no_model() -> Models {
+    let workspace = crm_core::metadata::WorkspaceMetadata::new(uuid::Uuid::nil(), Vec::new());
+    let model =
+        crm_gateway::snapshot::WorkspaceSnapshot::from_parts(workspace, &[], TextOrder::Refuse);
+    Models::Given(std::sync::Arc::new(model.unwrap()))
 }

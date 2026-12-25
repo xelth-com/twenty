@@ -15,7 +15,7 @@ use crm_core::classify::{
 use crm_core::metadata::workspace_from_api_json;
 use crm_core::order::TextOrder;
 use crm_exec::effects::EffectRules;
-use crm_exec::{Caller, ExecError, Executor, Options, ProductionPhones, WriteSetup};
+use crm_exec::{Caller, ExecError, Executor, Options, WriteSetup};
 use crm_store::{
     Applied, Bindings, Conflict, ConflictReason, Event, EventKind, IndexSpec, IndexState,
     Options as StoreOptions, StandaloneStore, Store, StoreError, WriteBatch,
@@ -263,8 +263,8 @@ async fn rig_with_definitions(
             .await
             .unwrap();
     }
-    let mut setup = WriteSetup::from_definitions(&defs, ProductionPhones::new()).unwrap();
-    setup.set_effects(EffectRules::new(&workspace, &effect_state(&defs)).unwrap());
+    let effects = EffectRules::new(&workspace, &effect_state(&defs));
+    let setup = WriteSetup::from_definitions(&defs, effects).unwrap();
     Rig {
         store,
         workspace,

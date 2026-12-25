@@ -16,7 +16,7 @@ use std::time::Duration;
 use anyhow::bail;
 use axum::response::Response;
 use crm_auth::StoredSession;
-use crm_perm::{compute, FlagDef, Intrinsics, ObjectDef, RoleDef};
+use crm_perm::Intrinsics;
 use crm_state::query::{collect_fields, effective_variables, pick_operation, resolve_args, OpKind};
 use crm_state::schema::Schema;
 use crm_state::validate;
@@ -29,6 +29,7 @@ use crate::identity::Authenticated;
 use crate::locale::{Spoken, SOURCE};
 use crate::native::{refusal, Native, Verdict};
 use crate::release::contract_text;
+use crate::state::Current;
 use crate::stream::{self, Caps, Streams};
 
 /// The root fields this layer decides: a request with one of them is never forwarded and never reaches the state's reader.
@@ -566,11 +567,7 @@ impl Startup {
         };
         // its first frame of a view write could not be told, and would close it
         if locale != SOURCE {
-            let held = match native.state() {
-                Some(state) => state.speaks(locale).await,
-                None => Err("native state is not on".into()),
-            };
-            if let Err(why) = held {
+            if let Err(why) = native.state().speaks(locale).await {
                 return reply(refusal(&format!("the event stream: {why}")), false);
             }
         }
@@ -621,7 +618,9 @@ impl Startup {
         locale: &str,
     ) -> Result<Value, String> {
         let identity = native.identity().ok_or("native identity is not on")?;
-        let state = native.state().ok_or("native state is not on")?;
+        let state = native.state();
+        let current = state.current().await.map_err(|e| e.to_string())?;
+        current.fresh()?;
         let store = identity.store();
         let user = store
             .user_by_id(&session.user_id)
@@ -639,33 +638,20 @@ impl Startup {
             .ok_or("the caller's membership has no role, so what the caller may do is not known")?;
 
         // the permissions: the role's definition, computed (crm-perm)
-        let roles = state.ask(ROLES_QUERY).await?;
-        let role_json = roles["getRoles"]
-            .as_array()
-            .and_then(|all| {
-                all.iter()
-                    .find(|r| r["id"].as_str() == Some(role_id.as_str()))
-            })
-            .ok_or("the caller's role is not in the stored state")?;
-        let role = RoleDef::from_json(role_json).map_err(|r| r.to_string())?;
-        let catalogue: Vec<FlagDef> = state.ask(FLAGS_QUERY).await?["getPermissionFlags"]
-            .as_array()
-            .ok_or("the flag catalogue is not in the stored state")?
-            .iter()
-            .map(|f| FlagDef::from_json(f).map_err(|r| r.to_string()))
-            .collect::<Result<_, _>>()?;
-        let objects: Vec<ObjectDef> = state.ask(OBJECTS_QUERY).await?["objects"]["edges"]
-            .as_array()
-            .ok_or("the object list is not in the stored state")?
-            .iter()
-            .map(|e| ObjectDef::from_json(&e["node"]).map_err(|r| r.to_string()))
-            .collect::<Result<_, _>>()?;
+        let snapshot = &current.snapshot;
+        let roles = snapshot.roles.as_ref().map_err(String::clone)?;
+        let role_json = roles.role(role_id.as_str())?;
+        let computed = roles.computed(
+            &snapshot.permissions.intrinsics,
+            role_id.as_str(),
+            "GetCurrentUser is refused for this caller",
+        )?;
 
         // the workspace: the stored parts, joined
         let mut workspace = Map::new();
         for (part, query) in &self.parts {
             let data = state
-                .ask_in(query, locale)
+                .ask_of(&current, query, locale)
                 .await
                 .map_err(|e| format!("currentWorkspace.{part}: {e}"))?;
             let Some(Value::Object(fields)) = data.get("currentWorkspace").cloned() else {
@@ -677,10 +663,6 @@ impl Startup {
                 workspace.insert(k, v);
             }
         }
-        let feature_flags = flag_map(workspace.get("featureFlags"));
-        let intrinsics = native.permission_table().unwrap_or(&self.intrinsics);
-        let computed = compute(intrinsics, &role, &objects, &catalogue, &feature_flags)
-            .map_err(|r| format!("GetCurrentUser is refused for this caller: {r}"))?;
         // what this server does not serve is answered off (WP-067 decision 6): named differences, data of the permission table
         self.intrinsics
             .not_served()
@@ -690,6 +672,7 @@ impl Startup {
         let own_member = self
             .member(
                 native,
+                &current,
                 auth,
                 &format!(
                     "filter: {{id: {{eq: {}}}}}, first: 1",
@@ -713,6 +696,7 @@ impl Startup {
             let page = self
                 .member(
                     native,
+                    &current,
                     auth,
                     &format!(
                         "first: {MEMBERS_PAGE}, offset: {offset}, orderBy: [{{createdAt: AscNullsFirst}}, {{id: AscNullsFirst}}]"
@@ -736,6 +720,7 @@ impl Startup {
         let deleted: Vec<Value> = self
             .member(
                 native,
+                &current,
                 auth,
                 "filter: {deletedAt: {is: NOT_NULL}}, first: 200",
                 "id name { firstName lastName } avatarUrl userEmail",
@@ -810,6 +795,7 @@ impl Startup {
     async fn member(
         &self,
         native: &Native,
+        current: &Current,
         auth: &Authenticated,
         arguments: &str,
         fields: &str,
@@ -817,7 +803,8 @@ impl Startup {
         let query =
             format!("{{ workspaceMembers({arguments}) {{ edges {{ node {{ {fields} }} }} }} }}");
         let body = json!({ "query": query }).to_string();
-        match native.handle_authenticated(body.as_bytes(), auth).await {
+        let verdict = native.handle_by(current, body.as_bytes(), Some(auth)).await;
+        match verdict {
             Verdict::Answer(v) => v["data"]["workspaceMembers"]["edges"]
                 .as_array()
                 .map(|edges| edges.iter().map(|e| e["node"].clone()).collect())
@@ -864,15 +851,6 @@ fn text<'a>(input: &'a Map<String, Value>, name: &str) -> Result<&'a str, String
         .get(name)
         .and_then(Value::as_str)
         .ok_or_else(|| format!("the registration needs {name} as text"))
-}
-
-fn flag_map(flags: Option<&Value>) -> std::collections::BTreeMap<String, bool> {
-    flags
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(|f| Some((f["key"].as_str()?.to_owned(), f["value"].as_bool()?)))
-        .collect()
 }
 
 /// The user-workspace id is ours: the membership's id, which is the workspace member's id.
