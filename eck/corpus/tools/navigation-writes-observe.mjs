@@ -14,6 +14,9 @@
 // Rules: an id a mutation names must be of an item this run made, or be made up. Records and views that must go away it makes itself.
 // The one exception is the part `standard`, which `--part all` leaves out: it hides, edits and deletes items of the applications and runs the
 // reset, which deletes the workspace's own items. It is for a disposable stack, the last of all parts, and puts back what the API can put back.
+// `locale`, left out by `all` too and run alone: what a name is in the answer, the reads and the frames by language. Its cases are kept apart, in
+// `locale/`: the rule and the twins read `cases/` as answers in English. `--german <caller>` sets that user's profile to de-DE as the settings page
+// does, for the stream, and back to what it was: a user's language is that of the profile, not of the request, and a key has no stream.
 // The run ends with the clean-up and a comparison of the start-up reads before and after.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,10 +36,11 @@ L.setPerMinute(Number(opt('per-minute', '45')));
 const KEY = L.keyOf(KEY_FILE);
 L.registerSecret(KEY);
 const USERS = ['admin', 'member', 'guest', 'demo'];
+if (PARTS.includes('locale') && PARTS.length > 1) throw new Error('the part locale is run alone');
 const TARGET = { url: REFERENCE_URL, host: L.HOST };
 const sess = {};
 const token = (who) => (who === 'key' ? KEY : sess[who].token);
-const meta = (who, query, variables, operationName) => L.gql(token(who), query, variables, { route: '/metadata', operationName });
+const meta = (who, query, variables, operationName, locale) => L.gql(token(who), query, variables, { route: '/metadata', operationName, ...(locale ? { headers: { 'x-locale': locale } } : {}) });
 const data = (who, query, variables) => L.gql(token(who), query, variables, { route: '/graphql' });
 const must = (r, field) => { const v = r.body?.data?.[field]; if (v === undefined || v === null || r.body.errors) throw new Error(`${field}: ${JSON.stringify(r.body?.errors ?? r.body).slice(0, 400)}`); return v; };
 const write = (file, value) => { const f = path.join(OUT, file); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, `${JSON.stringify(value, null, 1)}\n`); };
@@ -123,6 +127,20 @@ const putBack = async (id) => {
 };
 
 const uw = {}; // the user workspace of each user
+let turned = null; // the user whose profile the part `locale` set to German, with what it was
+const memberOf = async (who) => must(await data('key', `{ workspaceMembers(filter: { userEmail: { eq: "${L.CALLERS[who].email}" } }) { edges { node { id locale updatedAt } } } }`, {}), 'workspaceMembers').edges[0].node;
+const setLocale = async (who, locale) => must(await meta(who, 'mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) { updateWorkspaceMemberSettings(input: $input) }',
+  { input: { workspaceMemberId: (await memberOf(who)).id, update: { locale } } }, 'UpdateWorkspaceMemberSettings'), 'updateWorkspaceMemberSettings');
+/** Sets the profile back and writes down what the change left behind. */
+const turnBack = async () => {
+  await setLocale(turned.who, turned.locale);
+  await sleep(8000);
+  const profile = must(await meta(turned.who, '{ currentUser { currentUserWorkspace { locale } } }', {}), 'currentUser').currentUserWorkspace.locale;
+  const after = await memberOf(turned.who);
+  const timeline = must(await data('key', `{ timelineActivities(first: 60, filter: { createdAt: { gte: "${turned.started}" } }) { edges { node { id name createdAt properties } } } }`, {}), 'timelineActivities').edges.map((e) => e.node);
+  write('locale/profile.json', { run: RUN, ...turned, profileAfter: profile, after, timeline });
+  if (profile !== turned.locale || after.locale !== turned.locale) throw new Error(`the profile of ${turned.who} is ${profile}, not ${turned.locale}`);
+};
 let world = {}; // objects, views, records
 
 // ---- the parts ------------------------------------------------------------------------------------------------------------------------------
@@ -531,6 +549,64 @@ const parts = {
     await sweep();
     await putBack('S.back.4');
   },
+
+  // a folder whose name is a word of the catalog, by the language of the caller, of the reader and of the stream
+  async locale() {
+    L.setOutDir(path.join(OUT, 'locale/cases'));
+    const german = opt('german', '');
+    if (german && !USERS.slice(1).includes(german)) throw new Error('--german names member, guest or demo');
+    const readers = [['key', 'de-DE'], ['key', 'fr-FR'], ['key', 'en'], ['admin', 'de-DE'], ['admin', 'en'], ['member', 'de-DE'], ['member', 'en'], ...(german ? [[german, 'en']] : [])];
+    const listeners = [['admin', 'de-DE'], ['admin', 'en'], ['member', 'de-DE'], ['member', 'en'], ...USERS.filter((u) => !['admin', 'member'].includes(u)).map((u) => [u, 'en'])];
+    const at = ([who, locale]) => `${who} ${locale}`;
+    const profileOf = async (who) => must(await meta(who, '{ currentUser { currentUserWorkspace { locale } } }', {}), 'currentUser').currentUserWorkspace.locale;
+    const profiles = {};
+    for (const who of USERS) profiles[who] = await profileOf(who);
+    if (german) {
+      const found = { who: german, locale: profiles[german], started: new Date().toISOString(), before: await memberOf(german) };
+      if (found.locale === 'de-DE') throw new Error(`the profile of ${german} is de-DE already: another run did not put it back`);
+      turned = found;
+      await setLocale(german, 'de-DE');
+      profiles[german] = await profileOf(german);
+      if (profiles[german] !== 'de-DE') throw new Error(`the profile of ${german} is ${profiles[german]}`);
+    }
+    const list = async ([who, locale]) => must(await meta(who, FIND_MANY, {}, 'FindManyNavigationMenuItems', locale), 'navigationMenuItems');
+    const found = {};
+    for (const r of readers) found[at(r)] = Object.fromEntries((await list(r)).filter((x) => x.name !== null).map((x) => [x.id, x.name]));
+    const ofKey = await openStream(TARGET, KEY, 'de-DE').then((s) => { s.close(); return 'opened'; }, (e) => ({ status: e.status, frames: e.frames }));
+    write('locale/names-found.json', { run: RUN, profiles, names: found, streamOfTheKey: ofKey });
+    for (const l of listeners) streams[at(l)] = await openStream(TARGET, token(l[0]), l[1]);
+    if (german) { listeners.push([german, 'opened before']); streams[`${german} opened before`] = streams[german]; }
+    const ask = async (id, title, who, locale, operation, variables) => {
+      guard(variables);
+      for (const x of variables.inputs ?? []) if (!x.update) mine.add(x.id);
+      const ids = variables.ids ?? variables.inputs.map((x) => x.id);
+      const from = Object.fromEntries(listeners.map((l) => [at(l), streams[at(l)].frames.length]));
+      const r = await meta(who, DOCS[operation], variables, operation, locale);
+      const reads = {};
+      for (const reader of readers) reads[at(reader)] = Object.fromEntries((await list(reader)).filter((x) => mine.has(x.id)).map((x) => [x.id, x.name]));
+      await sleep(2500);
+      const frames = Object.fromEntries(listeners.map((l) => [at(l), navigationFrames(streams[at(l)], from[at(l)])]).filter(([, f]) => f.length));
+      L.record(id, who, title, { operationName: operation, variables, headers: { 'x-locale': locale } }, r, undefined, { run: RUN, profile: profiles[who] ?? null, reads, frames });
+      const answer = r.body?.data?.[FIELD[operation]];
+      const named = (e) => ['before', 'after'].map((k) => e.properties?.[k]?.name).map((n) => (n === undefined ? '-' : n)).join(' > ');
+      cases.push({ id, who, locale, operation, ids, status: r.status, errors: r.body?.errors?.map((e) => e.message), answer: answer?.map((x) => x.name),
+        reads: Object.fromEntries(Object.entries(reads).map(([k, v]) => [k, Object.values(v)])), frames: Object.fromEntries(Object.entries(frames).map(([k, f]) => [k, f.flat().map((e) => `${e.type} ${named(e)}${e.properties?.diff ? ` ${JSON.stringify(e.properties.diff)}` : ''}`)])) });
+    };
+    const series = async (name, who, locale, owner) => {
+      const [home, open] = [uuid(), uuid()];
+      const folder = (id, n, position) => ({ inputs: [{ id, type: 'FOLDER', name: n, position, ...owner }] });
+      await ask(`L.${name}.create-home`, 'a folder named Home', who, locale, 'CreateManyNavigationMenuItems', folder(home, 'Home', 70001));
+      await ask(`L.${name}.create-open`, 'a folder named Open', who, locale, 'CreateManyNavigationMenuItems', folder(open, 'Open', 70002));
+      await ask(`L.${name}.rename-chats`, 'the second one renamed to Chats', who, locale, 'UpdateManyNavigationMenuItems', { inputs: [{ id: open, update: { name: 'Chats' } }] });
+      await ask(`L.${name}.rename-automations`, 'the first one renamed to Automations, a word that differs in German', who, locale, 'UpdateManyNavigationMenuItems', { inputs: [{ id: home, update: { name: 'Automations' } }] });
+      await ask(`L.${name}.delete`, 'both deleted', who, locale, 'DeleteManyNavigationMenuItems', { ids: [home, open] });
+    };
+    await series('key-de', 'key', 'de-DE', {});
+    await series('admin-en', 'admin', 'en', {});
+    await series('member-en', 'member', 'en', { userWorkspaceId: uw.member });
+    if (german) await series(`${german}-profile-de`, german, 'en', { userWorkspaceId: uw[german] });
+    for (const l of listeners) if (streams[at(l)].closed) problems.push(`the stream of ${at(l)} ended during the run`);
+  },
 };
 const CONDITION = { type: 'COMPARISON', operator: 'EQUAL', left: { type: 'VARIABLE', path: 'device' }, right: { type: 'LITERAL', value: 'DESKTOP' } };
 
@@ -575,21 +651,22 @@ const main = async () => {
       baseline = { ...baseline, rows: new Map(JSON.parse(fs.readFileSync(path.join(OUT, 'state/baseline.json'), 'utf8')).rows.map((r) => [r.id, r])) };
     }
     for (const who of USERS) streams[who] = await openStream(TARGET, sess[who].token);
-    for (const [name, part] of Object.entries(parts)) if ((PARTS.includes('all') && name !== 'standard') || PARTS.includes(name)) { const n = cases.length; await part(); console.log(`${name}: ${cases.length - n} cases, ${L.stats.requests} requests so far`); }
+    for (const [name, part] of Object.entries(parts)) if ((PARTS.includes('all') && !['standard', 'locale'].includes(name)) || PARTS.includes(name)) { const n = cases.length; await part(); console.log(`${name}: ${cases.length - n} cases, ${L.stats.requests} requests so far`); }
     for (const who of USERS) if (streams[who].closed) problems.push(`the stream of ${who} ended during the run`);
     await sweep();
     const after = await snapshot('key');
     const proof = {};
     for (const slot of Object.keys(before)) { const d = diffPaths(before[slot], after[slot], 200); if (d.n) proof[slot] = d.paths.map((p) => p.slice(0, 200)); }
-    write(`state/${RUN}.proof.json`, { run: RUN, parts: PARTS, leftOfThisRun: [...state.rows.keys()].filter((id) => mine.has(id)), differences: proof });
+    write(`${PARTS.includes('locale') ? 'locale' : 'state'}/${RUN}.proof.json`, { run: RUN, parts: PARTS, leftOfThisRun: [...state.rows.keys()].filter((id) => mine.has(id)), differences: proof });
   } catch (e) { problems.push(String(e.stack ?? e)); } finally {
     for (const s of Object.values(streams)) s.close?.();
     try { if (baseline) await sweep(); if (found) { await putBack('S.back.end'); write('state/standard-after.json', { run: RUN, rows: [...state.rows.values()].filter((x) => !x.userWorkspaceId), seen: state.seen }); } } catch (e) { problems.push(`clean-up: ${e.message}`); }
+    if (turned) try { await turnBack(); } catch (e) { problems.push(`the profile of ${turned.who}: ${e.stack}`); }
     for (const [object, id] of world.madeRecords ?? []) { const n = object[0].toUpperCase() + object.slice(1); await data('admin', `mutation M($id: UUID!) { destroy${n}(id: $id) { id } }`, { id }); }
     for (const id of world.madeViews ?? []) await meta('admin', 'mutation M($id: String!) { destroyView(id: $id) }', { id });
     for (const [who, s] of Object.entries(sess)) if (s.token && !(await L.signOut(s))) problems.push(`sign-out of ${who}`);
   }
-  write(`summary.${PARTS.join('-')}.json`, { run: RUN, reference: 'v2.74.0', cases, problems });
+  write(PARTS.includes('locale') ? 'locale/summary.json' : `summary.${PARTS.join('-')}.json`, { run: RUN, reference: 'v2.74.0', cases, problems });
   console.log(JSON.stringify({ run: RUN, cases: cases.length, requests: L.stats.requests, retries: L.stats.retries, problems }, null, 1));
   process.exit(problems.length ? 1 : 0);
 };
