@@ -141,6 +141,42 @@ pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
     response
 }
 
+/// `/rest` with native identity on and no reference configured (WP-081): the credential first, then `rest.rs`.
+pub async fn rest(State(state): State<AppState>, req: Request) -> Response {
+    let native = state.native.clone();
+    let Some((native, identity)) = native.and_then(|n| n.identity().cloned().map(|i| (n, i)))
+    else {
+        return forward(State(state), req).await;
+    };
+    let cors = identity.cors_for(req.headers());
+    let method = req.method().as_str();
+    let path = req.uri().path();
+    let mut response = if matches!(path, "/rest" | "/rest/") {
+        crate::rest::root_not_found(method, path)
+    } else {
+        let ctx = RequestCtx {
+            method,
+            headers: req.headers(),
+            peer: None,
+            endpoint: Endpoint::Rest,
+        };
+        match identity.authenticate(&ctx).await {
+            Err(reply) => crate::rest::credential_refused(reply),
+            Ok(None) => crate::rest::no_credential(),
+            Ok(Some(caller)) => {
+                let request = crate::rest::RestRequest {
+                    method,
+                    path,
+                    query: req.uri().query(),
+                };
+                crate::rest::answer(&native, &caller, &request).await
+            }
+        }
+    };
+    crate::identity::reply::apply_cors(response.headers_mut(), &cors);
+    response
+}
+
 /// What the gate of native identity decided, with a reply already turned into the HTTP response.
 enum Gated {
     Respond(Response),

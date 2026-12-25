@@ -17,6 +17,7 @@ pub mod permissions;
 pub mod proxy;
 pub mod record;
 pub mod release;
+pub mod rest;
 pub mod startup;
 pub mod state;
 pub mod stream;

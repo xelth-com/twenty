@@ -189,6 +189,8 @@ impl IdentityConfig {
 pub enum Endpoint {
     Graphql,
     Metadata,
+    /// `/rest`: its refusals are worded by `rest.rs`.
+    Rest,
 }
 
 /// What the gateway knows of one request when it asks who is calling.
@@ -528,7 +530,7 @@ impl Identity {
     fn no_credential(&self, endpoint: Endpoint, accepts: bool) -> Reply {
         match endpoint {
             Endpoint::Graphql => reply::authentication_required(),
-            Endpoint::Metadata => reply::missing_token(accepts),
+            Endpoint::Metadata | Endpoint::Rest => reply::missing_token(accepts),
         }
     }
 

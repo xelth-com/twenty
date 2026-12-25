@@ -41,6 +41,7 @@ use crate::config::{NativeConfig, Unserved};
 use crate::identity::{Authenticated, Identity, IdentityConfig};
 use crate::locale::{self, Spoken};
 use crate::permissions::Permissions;
+use crate::rest::RestMetadata;
 use crate::state::StateServing;
 
 /// The header of a natively answered response.
@@ -105,6 +106,8 @@ pub struct Native {
     /// The permission table and the objects' identifiers (WP-067). With native identity on, a record request of an
     /// authenticated caller is served only under them: without them it is refused, never served unchecked.
     permissions: Option<Arc<Permissions>>,
+    /// The definitions as `/rest` reads them (WP-081); set by [`Native::open`].
+    rest: Option<Arc<RestMetadata>>,
 }
 
 impl Native {
@@ -170,6 +173,7 @@ impl Native {
             Some(Arc::new(Permissions::new(&definitions).map_err(|e| {
                 anyhow::anyhow!("the permission table does not load: {e}")
             })?));
+        native.rest = Some(Arc::new(RestMetadata::new(&definitions)));
         if config.text_order == TextOrder::CodePoint {
             warn!(
                 "ECK_CRM_TEXT_ORDER=code-point: text columns are ordered by code point, which is NOT the                  reference's order (Postgres collation). For measuring that difference only."
@@ -328,6 +332,7 @@ impl Native {
             auth_handle: None,
             identity: None,
             permissions: None,
+            rest: None,
         }
     }
 
@@ -360,12 +365,45 @@ impl Native {
         Ok(())
     }
 
-    /// The permission table from parts (tests; `open` sets it from the definitions).
     /// The permission table with this store's fields.
     pub fn permission_table(&self) -> Option<&crm_perm::Intrinsics> {
         self.permissions.as_deref().map(|p| &p.intrinsics)
     }
 
+    /// The definitions as `/rest` reads them.
+    pub(crate) fn rest(&self) -> Option<&RestMetadata> {
+        self.rest.as_deref()
+    }
+
+    /// Tests: the definitions `/rest` reads.
+    pub fn set_rest(&mut self, rest: RestMetadata) {
+        self.rest = Some(Arc::new(rest));
+    }
+
+    /// The computed permissions of an authenticated caller, or why they are not known.
+    pub(crate) async fn computed_of_caller(
+        &self,
+        caller: &Authenticated,
+    ) -> Result<Computed, String> {
+        self.computed_of(&CallerSource::Authenticated(caller))
+            .await?
+            .map(|(computed, _)| computed)
+            .ok_or_else(|| "what the caller may do is not known".to_owned())
+    }
+
+    /// The same as the reference has it, with what this server does not serve (the chats) included.
+    pub(crate) async fn recorded_of_caller(
+        &self,
+        caller: &Authenticated,
+    ) -> Result<Computed, String> {
+        let table = self.permissions.as_ref().map(|p| p.as_recorded());
+        self.computed_by(table.as_ref(), &CallerSource::Authenticated(caller))
+            .await?
+            .map(|(computed, _)| computed)
+            .ok_or_else(|| "what the caller may do is not known".to_owned())
+    }
+
+    /// The permission table from parts (tests; `open` sets it from the definitions).
     pub fn set_permissions(&mut self, permissions: Permissions) {
         self.permissions = Some(Arc::new(permissions));
     }
@@ -378,12 +416,18 @@ impl Native {
         &self,
         source: &CallerSource<'_>,
     ) -> Result<Option<(Computed, CallerKind)>, String> {
+        self.computed_by(self.permissions.as_deref(), source).await
+    }
+
+    async fn computed_by(
+        &self,
+        permissions: Option<&Permissions>,
+        source: &CallerSource<'_>,
+    ) -> Result<Option<(Computed, CallerKind)>, String> {
         let CallerSource::Authenticated(auth) = source else {
             return Ok(None);
         };
-        let permissions = self
-            .permissions
-            .as_ref()
+        let permissions = permissions
             .ok_or("the permission table is not set up, so what the caller may do is not known")?;
         #[cfg(feature = "test-hooks")]
         if let Some(fixed) = permissions.fixed() {
