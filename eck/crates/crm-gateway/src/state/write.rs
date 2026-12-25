@@ -609,8 +609,8 @@ impl StateServing {
         Ok(())
     }
 
-    /// The frames of a write in another language than English: the name of a view as the reference's frames show it - translated, its
-    /// placeholders left as written. What no run showed is an `Err`.
+    /// The frames of a write in another language than English, as the reference's show them: `before.name` and `after.name` of a view (its
+    /// placeholders left as written) and of a menu item are translated, `diff` is not. What no run showed is an `Err`.
     async fn frames_in(
         &self,
         due: &super::DueFrames,
@@ -637,7 +637,12 @@ impl StateServing {
                             .frame_name(state, &event.record_id, name)
                             .map_err(|r| r.to_string())?;
                     }
-                    crm_views::Kind::ViewFieldGroup | crm_views::Kind::NavigationMenuItem => {
+                    crm_views::Kind::NavigationMenuItem => {
+                        *name = language
+                            .menu_name(&event.record_id, name)
+                            .map_err(|r| r.to_string())?;
+                    }
+                    crm_views::Kind::ViewFieldGroup => {
                         return Err(format!(
                             "the name of a {} in a frame was not observed",
                             event.kind.name()

@@ -30,14 +30,14 @@ export const MINIMAL = START_UP_READS.find((r) => r.name === 'FindMinimalMetadat
 export const GET_ONE = `query GetNavigationMenuItem($id: UUID!) {\n  navigationMenuItem(id: $id) {\n    ...NavigationMenuItemQueryFields\n    __typename\n  }\n}${fragments}`;
 
 /** One target (the reference or our gateway): requests, sign-ins and event streams. `client` is `perm-lib.mjs` or an object of its shape. */
-export const openStream = async (target, token) => {
+export const openStream = async (target, token, locale = 'en') => {
   const streamId = uuid();
   const payload = JSON.stringify({ operationName: 'OnEventSubscription', query: SUBSCRIPTION, variables: { eventStreamId: streamId } });
   const st = { frames: [], status: null, closed: false, opened: Date.now() };
   let buf = '';
   const url = new URL(target.url);
   const req = http.request({ host: url.hostname, port: url.port, path: '/metadata', method: 'POST', agent: false,
-    headers: { host: target.host, origin: `http://${target.host}`, accept: 'text/event-stream', 'content-type': 'application/json', 'x-locale': 'en', authorization: `Bearer ${token}`, 'content-length': Buffer.byteLength(payload) } }, (res) => {
+    headers: { host: target.host, origin: `http://${target.host}`, accept: 'text/event-stream', 'content-type': 'application/json', 'x-locale': locale, authorization: `Bearer ${token}`, 'content-length': Buffer.byteLength(payload) } }, (res) => {
     st.status = res.statusCode;
     res.setEncoding('utf8');
     res.on('data', (chunk) => {
@@ -54,7 +54,7 @@ export const openStream = async (target, token) => {
   req.end(payload);
   st.close = () => req.destroy();
   for (let i = 0; i < 100 && !st.frames.length; i++) await sleep(100);
-  if (st.status !== 200 || !st.frames.length) throw new Error(`a stream did not open: ${st.status}`);
+  if (st.status !== 200 || !st.frames.length) throw Object.assign(new Error(`a stream did not open: ${st.status}`), { status: st.status, frames: st.frames.map((f) => f.data) });
   return st;
 };
 /** The frames after `from` that hold a metadata event about navigation items, each as its list of events. */

@@ -1,0 +1,11 @@
+{
+ "definitions": [
+  {"resourceType":"ALL","limitKind":"quota","allowedOperations":[{"operationType":"ALL","allowedUnits":["CREDIT"]}],"allowedSpenderTypes":["application"],"operatorOnlyScopes":[]},
+  {"resourceType":"AI","limitKind":"quota","allowedOperations":[{"operationType":"ALL","allowedUnits":["CREDIT"]},{"operationType":"AI_CHAT_TOKEN","allowedUnits":["CREDIT","TOKEN"]},{"operationType":"AI_WORKFLOW_TOKEN","allowedUnits":["CREDIT","TOKEN"]},{"operationType":"WEB_SEARCH","allowedUnits":["CREDIT","INVOCATION"]},{"operationType":"AI_WORKFLOW_WEB_SEARCH","allowedUnits":["CREDIT","INVOCATION"]}],"allowedSpenderTypes":["workspace","userWorkspace","apiKey","application"],"operatorOnlyScopes":[{"operationType":"ALL","spenderType":"userWorkspace","unit":"USER_CREDIT","periodUnit":"week"}]},
+  {"resourceType":"WORKFLOW","limitKind":"quota","allowedOperations":[{"operationType":"WORKFLOW_EXECUTION","allowedUnits":["CREDIT","INVOCATION"]}],"allowedSpenderTypes":["workspace","application"],"operatorOnlyScopes":[]},
+  {"resourceType":"LOGIC_FUNCTION","limitKind":"quota","allowedOperations":[{"operationType":"CODE_EXECUTION","allowedUnits":["CREDIT","INVOCATION"]}],"allowedSpenderTypes":["workspace","application","logicFunction"],"operatorOnlyScopes":[]},
+  {"resourceType":"EMAIL","limitKind":"quota","allowedOperations":[{"operationType":"EMAIL_SEND","allowedUnits":["CREDIT","INVOCATION"]}],"allowedSpenderTypes":["workspace","userWorkspace"],"operatorOnlyScopes":[{"operationType":"EMAIL_SEND","spenderType":"workspace","unit":"INVOCATION","periodUnit":"day"}]}
+ ],
+ "isIntraWorkspaceLimitEntitled": false,
+ "hasAllowancePeriod": false
+}

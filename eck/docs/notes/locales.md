@@ -16,7 +16,7 @@ English text it stands for. The reader walks the English state and puts the text
   too. A name that became an override (a renamed INDEX view) is shown as written.
 
 A navigation menu item's name goes through the catalog whoever gave it (`menu_names` in `messages.json`, five names): the recorded reads show the shipped ones so in
-three locales, and the reference has one resolver for all of them, with no override. A name in a **frame** was not observed: a stream in another language is closed.
+three locales, and the reference has one resolver for all of them, with no override. In a **frame** `before.name` and `after.name` are in the language of the stream and `diff` is not (`23-navigation-writes-observed.md`, section 9).
 
 `STATE_FORMAT` does not change for this. The locale rows have a number of their own (`LOCALE_FORMAT`, 1), the mark lists the locales held, and `named` is written only when there is one.
 A store of format 4 imported before this opens as it did, answers in English and refuses any other language until the state is imported again. An import replaces the

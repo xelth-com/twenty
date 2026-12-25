@@ -51,6 +51,7 @@ on their own only after `cp $ECK_TARGET/debug/eck-crm $ECK_RUN/capture/writes/ec
   (`surface.sh write` puts them there). Asks no reference and starts no gateway.
 
 - `files.sh`, `files-browser.sh`: not part of the round. What stock Twenty does with files, observed on the clone on 3700, which they write to (`docs/upstream/28-files-observed.md`, section 12).
+- `fresh.sh`: not part of the round. How stock Twenty makes a workspace on an empty database, observed on the disposable stack on 3750, which it empties and fills (`docs/upstream/30-fresh-workspace-observed.md`).
 
 Beside the round, `search` (WP-074); these run in a worker's tree (`$WT_TREE/src`, `$WT_TREE/target`):
 

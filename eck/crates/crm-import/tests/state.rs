@@ -895,7 +895,7 @@ fn a_state_of_format_5_is_filled_from_the_file() {
 }
 
 fn a_state_is_filled_from_the_file(format: u32) {
-    run(async {
+    run(async move {
         let files = StateFiles::load(&eck(), &release()).unwrap();
         let api = Recorded::new(files.schema.clone());
         let fetched = fetch_state(&api, &files, false).await.unwrap().state;
