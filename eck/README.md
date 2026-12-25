@@ -38,10 +38,21 @@ fork-allowlist.txt       upstream paths we are allowed to change (empty)
 scripts/                 check-fork-diff.sh and, later, contract and stack scripts
 docs/                    architecture, work plan, work packages, upstream facts
 crates/                  the Rust workspace (from WP-001)
+patches/                 what we change in the database engine (applied by scripts/engine.sh)
 stack/                   the reference stack (from WP-003)
 contract/, corpus/, compat/   generated and recorded test material
 wms-app/, ts-modules/    later phases
 ```
+
+## Building
+
+```bash
+bash eck/scripts/engine.sh       # once, and again when a file under patches/ changes
+cd eck && cargo build --workspace
+```
+
+`engine.sh` fetches the published `surrealdb-core`, checks its checksum and applies our patch to it (`patches/`). As published it now and then
+loses rows of a large read without an error: `docs/notes/surrealdb-4.0.1.md`, "Short reads".
 
 ## Rules
 

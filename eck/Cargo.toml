@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["crates/*"]
+exclude = ["vendor"]
 
 [workspace.package]
 version = "0.1.0"
@@ -41,6 +42,14 @@ bcrypt = { version = "0.18", default-features = false, features = ["alloc", "zer
 subtle = { version = "2.6", default-features = false }
 zeroize = { version = "1" }
 rand_core = { version = "0.6", default-features = false }
+
+# A whole-range read beside others lost the rest of its rows without an error (surrealdb#7765): made by `scripts/engine.sh`, see patches/.
+[patch.crates-io]
+surrealdb-core = { path = "vendor/surrealdb-core" }
+
+# A package from a path is built incrementally, which takes 5 GB for this one; as a published package it was not.
+[profile.dev.package.surrealdb-core]
+incremental = false
 
 # WP-065b: sign-in runs Argon2id (19 MiB, 2 passes) on every attempt; unoptimised, that is seconds in a debug build, and the
 # gateway's executed tests and the twin runs sign in dozens of times. The hash functions are optimised in the dev profile; no

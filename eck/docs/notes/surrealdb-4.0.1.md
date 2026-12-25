@@ -282,3 +282,27 @@ Release build, on disk (SurrealDB 4.0.1, surrealkv 1.3.0); the probe and its num
 - `SINCE <cursor>` is inclusive. The rule: the first set must be the cursor's own and is skipped; if it is missing,
   the cursor was pruned. `cursor + 1` can never notice a gap.
 - Write cost of a feed: about +32 % for single-row transactions, about +100 % per row inside 20-row transactions.
+
+## Short reads (WP-101, 2026-12-25)
+
+A read of a whole range on SurrealKV, without `LIMIT`, sometimes returned only the first rows, with no error, when other reads were open in the
+same process: 256 of 4,061 state entities in a test under load. Known upstream as surrealdb#7765 (open; 4.0.1, 4.0.2, 4.1.x and the main branch).
+
+**Cause** (`surrealdb-core/src/exec/vm/read_ahead.rs`). After its first chunk a scan may leave the reading to a task of its own while at most half
+as many scans are open as there are cores. That task asks again before each page and, when no core is spare any more, hands the page it holds back
+with the mark "read on yourself". `ChunkSource::for_each` honours the mark. `ChunkSource::direct`, which had just started the task itself, dropped
+it: an empty page became a chunk of 0 rows, and a chunk of 0 rows is the end of a range. So a scan can end at any border of a chunk: 256, 756, 3256.
+
+**Mend** (`patches/surrealdb-core-4.0.1.patch`): the task is started in `for_each`, before the branch that honours the mark. No setting avoids the
+fault: `scan_read_ahead` is fixed to `true` for SurrealKV.
+
+**Measured** with `crates/crm-store/tests/short_read.rs` (4,000 rows read whole, beside six tasks that read a table of 5 rows, debug build, three cores):
+
+| engine | whole reads | short |
+|---|---|---|
+| as published | 166 | 17 |
+| patched | 428 | 0 |
+
+Before the patch only the reads of the state were safe: `read_state` compares the rows with the counts of the mark and refuses. A list, a sum or a
+group-by that read a whole table could have been short without a sign. When the engine's version is raised: look whether the issue is closed, and run
+the test on the engine as published before the patch is dropped.
