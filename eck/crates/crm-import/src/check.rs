@@ -1,8 +1,10 @@
 //! `--check-definitions`: is the `definitions.json` beside a store what its state holds? (WP-087, section 5.)
 //!
 //! The document built from the state ([`State::definitions_document`]) against the file
-//! ([`crm_core::metadata::compare`]).
+//! ([`crm_core::metadata::compare`]), and the state against itself ([`State::flaws`]).
 
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write;
 use std::path::Path;
 use std::time::Duration;
 
@@ -10,6 +12,8 @@ use anyhow::{anyhow, Context, Result};
 use serde_json::Value;
 
 pub use crm_core::metadata::compare::{check_exit_code, check_report, DefinitionsCheck};
+use crm_state::config::Config as StateConfig;
+use crm_state::copies::Flaw;
 use crm_state::norm::State;
 use crm_store::{read_state_rows, Options, StandaloneStore};
 
@@ -23,7 +27,7 @@ pub fn read_definitions(to: &Path) -> Result<Value> {
 }
 
 /// Opens the store at `to` (which writes to it: the engine does so on opening) and compares.
-pub async fn check_definitions(to: &Path) -> Result<DefinitionsCheck> {
+pub async fn check_definitions(to: &Path) -> Result<(DefinitionsCheck, BTreeSet<Flaw>)> {
     let file = read_definitions(to)?;
     let store = StandaloneStore::open_existing(
         to,
@@ -38,7 +42,26 @@ pub async fn check_definitions(to: &Path) -> Result<DefinitionsCheck> {
         .map_err(|e| anyhow!("reading the stored state: {e}"))?;
     let state = State::from_stored(rows).map_err(|e| anyhow!("{e}"))?;
     let built = state.definitions_document().map_err(|e| anyhow!("{e}"))?;
-    compare_definitions(&file, &built)
+    let config = StateConfig::parse(include_str!("../../../compat/workspace-state.json"))
+        .map_err(|e| anyhow!("{e}"))?;
+    Ok((compare_definitions(&file, &built)?, state.flaws(&config)))
+}
+
+/// The places where a state does not agree with itself, one of each kind with how many there are.
+pub fn flaws_report(flaws: &BTreeSet<Flaw>) -> String {
+    let mut kinds: BTreeMap<(&str, &str, &str), (usize, &Flaw)> = BTreeMap::new();
+    for flaw in flaws {
+        let entity = flaw.entity.split(' ').next().unwrap_or_default();
+        let place = flaw.place.split('(').next().unwrap_or_default();
+        let place = place.rsplit('.').next().unwrap_or_default();
+        let kind = (entity, place, flaw.why.as_str());
+        kinds.entry(kind).or_insert((0, flaw)).0 += 1;
+    }
+    let mut out = format!("{} flaws of the state in itself\n", flaws.len());
+    for (count, first) in kinds.values() {
+        let _ = writeln!(out, "  {count}: {first}");
+    }
+    out
 }
 
 /// `file` against `built`, both `{workspaceId, objects, fields, applications}`.
