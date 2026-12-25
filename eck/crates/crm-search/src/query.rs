@@ -295,8 +295,7 @@ impl Reader {
             return self.push(Item::Stop);
         }
         let mut place = 0;
-        let mut count = 0;
-        for (lexeme, position) in words {
+        for (count, (lexeme, position)) in words.into_iter().enumerate() {
             while place > 0 && place + 1 < position {
                 self.push(Item::Stop)?;
                 self.push_operator(Operator::Phrase(1))?;
@@ -311,7 +310,6 @@ impl Reader {
             if count > 0 {
                 self.push_operator(Operator::Phrase(1))?;
             }
-            count += 1;
         }
         Ok(())
     }

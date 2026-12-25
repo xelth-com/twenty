@@ -115,26 +115,25 @@ Release v2.74.0. The gateway as the product runs it: native records, state, iden
 | favorites and navigation | 5 |  | 1 |  |  |  |  |  |  | 4 |  |  |
 | data model settings (objects, fields, indexes, validation) | 21 | 2 |  | 8 |  |  |  |  |  | 11 |  |  |
 | files, attachments, import and export | 3 |  |  |  |  |  |  |  |  | 3 |  |  |
-| search, timeline and activities | 4 | 1 |  |  |  |  |  |  |  | 3 |  |  |
+| search, timeline and activities | 4 | 1 | 1 |  |  |  |  |  |  | 2 |  |  |
 | lab, feature flags and analytics | 2 | 1 |  |  |  |  |  |  |  | 1 |  |  |
-| **total** | 500 | 35 | 38 | 39 | 28 | 14 | 7 | 17 |  | 322 |  |  |
+| **total** | 500 | 35 | 39 | 39 | 28 | 14 | 7 | 17 |  | 321 |  |  |
 
 **Root fields, by endpoint** (`/metadata`: all of the released schema; the other two: upstream's resolvers and the frontend's operations).
 
 | endpoint | fields | native | partial | enterprise | billing | cloud | outside-service | node-admin | not-sent | planned | undecided | unknown |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `/metadata` | 500 | 49 | 41 | 32 | 23 | 9 | 9 |  | 16 | 321 |  |  |
-| `/graphql` | 55 |  |  |  |  | 3 |  |  |  | 52 |  |  |
+| `/graphql` | 55 |  | 1 |  |  | 3 |  |  |  | 51 |  |  |
 | `/admin-panel` | 64 |  |  | 11 | 6 | 1 |  | 17 |  | 29 |  |  |
-| **total** | 619 | 49 | 41 | 43 | 29 | 13 | 9 | 17 | 16 | 402 |  |  |
+| **total** | 619 | 49 | 42 | 43 | 29 | 13 | 9 | 17 | 16 | 401 |  |  |
 
-Of the 529 fields that are not served, 29 are refused by a sentence of their own, the others by the general one with the decision.
+Of the 528 fields that are not served, 28 are refused by a sentence of their own, the others by the general one with the decision.
 
 **Planned, by package.**
 
 | package | operations | root fields |
 |---|---:|---:|
-| WP-074 | 1 | 1 |
 | WP-075 | 12 | 23 |
 | WP-076 | 10 | 13 |
 | WP-077 | 43 | 44 |
@@ -174,6 +173,7 @@ Of the 529 fields that are not served, 29 are refused by a sentence of their own
 
 **Served in part: what is refused.**
 
+- `search`: alone in its document, in the language of the stored state; more than 50000 records in its scope, a signed picture or a filter the engine does not know is refused by name
 - `currentWorkspace`: as it was imported, not as `currentUser` composes it; not with ApplicationVariable.isSecret, ApplicationVariable.value, FrontComponent.applicationTokenPair, Role.workspaceMembers, Workspace.databaseSchema selected
 - `createView`, `updateView`, `destroyView`, `updateViewField`, `createManyViewFields`, `destroyViewField`, `createViewSort`, `updateViewSort`, `destroyViewSort`, `createViewFilterGroup`, `updateViewFilterGroup`, `destroyViewFilterGroup`, `createViewFilter`, `updateViewFilter`, `destroyViewFilter`, `createManyViewGroups`, `updateManyViewGroups`: in the shapes the reference was recorded in, one per document, on a table or board view of the workspace; anything else is refused by name
 - `getViewFieldGroups`: not for a view written on this server
