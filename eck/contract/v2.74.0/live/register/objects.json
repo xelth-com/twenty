@@ -1,0 +1,166 @@
+{
+ "case": "register/objects",
+ "title": "Objects the caller may not read, objects that do not exist",
+ "streams": [
+  {
+   "stream": "demo",
+   "of": "demo (Object-restricted)",
+   "id": "39eb55dd-1b82-4735-b269-51568694dfac",
+   "queries": {},
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "rocket: demo may read nothing of it",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "o-rocket",
+      "operationSignature": {
+       "objectNameSingular": "rocket",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:41.714Z",
+   "answeredAt": "2026-12-25T09:31:41.777Z",
+   "tookMs": 63,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "addQueryToEventStream": true
+     }
+    }
+   }
+  },
+  {
+   "step": "agentTurn: nobody may read it",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "o-agentTurn",
+      "operationSignature": {
+       "objectNameSingular": "agentTurn",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:41.777Z",
+   "answeredAt": "2026-12-25T09:31:41.827Z",
+   "tookMs": 50,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "addQueryToEventStream": true
+     }
+    }
+   }
+  },
+  {
+   "step": "nothing: no such object",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "o-nothing",
+      "operationSignature": {
+       "objectNameSingular": "nothing",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:41.827Z",
+   "answeredAt": "2026-12-25T09:31:41.945Z",
+   "tookMs": 118,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "addQueryToEventStream": true
+     }
+    }
+   }
+  },
+  {
+   "step": "companies: the plural",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "o-companies",
+      "operationSignature": {
+       "objectNameSingular": "companies",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:41.945Z",
+   "answeredAt": "2026-12-25T09:31:41.975Z",
+   "tookMs": 30,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "addQueryToEventStream": true
+     }
+    }
+   }
+  },
+  {
+   "step": "\"\": an empty name",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "o-",
+      "operationSignature": {
+       "objectNameSingular": "",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:41.975Z",
+   "answeredAt": "2026-12-25T09:31:42.013Z",
+   "tookMs": 38,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "addQueryToEventStream": true
+     }
+    }
+   }
+  }
+ ],
+ "frames": []
+}

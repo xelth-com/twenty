@@ -1,0 +1,193 @@
+{
+ "case": "life/older-than-its-token",
+ "title": "A stream held for 36 minutes, a write every three",
+ "streams": [
+  {
+   "stream": "old",
+   "of": "member (Member)",
+   "id": "c5ce713e-6450-46e6-9ebc-c6b30a75c6f5",
+   "queries": {
+    "companies": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "name": {
+        "ilike": "%eck-live%"
+       }
+      }
+     }
+    }
+   },
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "register with the token of the stream",
+   "as": "member (Member)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "c5ce713e-6450-46e6-9ebc-c6b30a75c6f5",
+      "queryId": "late",
+      "operationSignature": {
+       "objectNameSingular": "company",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T16:12:35.981Z",
+   "answeredAt": "2026-12-25T16:12:35.988Z",
+   "tookMs": 7,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Token has expired.",
+       "extensions": {
+        "userFriendlyMessage": {
+         "id": "z+7x/s",
+         "message": "You must be authenticated to perform this action."
+        },
+        "subCode": "UNAUTHENTICATED",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": "register with a new session of the same member",
+   "as": "member (Member)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "c5ce713e-6450-46e6-9ebc-c6b30a75c6f5",
+      "queryId": "late",
+      "operationSignature": {
+       "objectNameSingular": "company",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T16:12:36.434Z",
+   "answeredAt": "2026-12-25T16:12:36.451Z",
+   "tookMs": 17,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "addQueryToEventStream": true
+     }
+    }
+   }
+  }
+ ],
+ "frames": [],
+ "writes": [
+  {
+   "minute": 3,
+   "frame": 2286,
+   "endedByServer": false
+  },
+  {
+   "minute": 6,
+   "frame": 672,
+   "endedByServer": false
+  },
+  {
+   "minute": 9,
+   "frame": 609,
+   "endedByServer": false
+  },
+  {
+   "minute": 12,
+   "frame": 1979,
+   "endedByServer": false
+  },
+  {
+   "minute": 15,
+   "frame": 762,
+   "endedByServer": false
+  },
+  {
+   "minute": 18,
+   "frame": 649,
+   "endedByServer": false
+  },
+  {
+   "minute": 21,
+   "frame": 626,
+   "endedByServer": false
+  },
+  {
+   "minute": 24,
+   "frame": 843,
+   "endedByServer": false
+  },
+  {
+   "minute": 27,
+   "frame": 863,
+   "endedByServer": false
+  },
+  {
+   "minute": 30,
+   "frame": 1927,
+   "endedByServer": false
+  },
+  {
+   "minute": 33,
+   "frame": 600,
+   "endedByServer": false
+  },
+  {
+   "minute": 36,
+   "frame": 747,
+   "endedByServer": false
+  }
+ ],
+ "comments": {
+  "count": 181,
+  "lowestGapMs": 11998,
+  "medianGapMs": 12000,
+  "highestGapMs": 12004
+ },
+ "heartbeats": {
+  "count": 73,
+  "lowestGapMs": 29998,
+  "medianGapMs": 30000,
+  "highestGapMs": 30006
+ },
+ "registering": {
+  "withTheOldToken": {
+   "errors": [
+    {
+     "message": "Token has expired.",
+     "extensions": {
+      "userFriendlyMessage": {
+       "id": "z+7x/s",
+       "message": "You must be authenticated to perform this action."
+      },
+      "subCode": "UNAUTHENTICATED",
+      "code": "UNAUTHENTICATED"
+     }
+    }
+   ]
+  },
+  "withANewSession": {
+   "data": {
+    "addQueryToEventStream": true
+   }
+  }
+ }
+}

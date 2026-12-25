@@ -1,0 +1,867 @@
+{
+ "case": "rows/event-update",
+ "title": "A calendar event of the seed is renamed, whose title only the callers of its channel may read, and named back",
+ "streams": [
+  {
+   "stream": "admin",
+   "of": "admin (Admin)",
+   "id": "d1df8eb0-1df2-4773-a5de-229946000e01",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "member",
+   "of": "member (Member)",
+   "id": "cca91574-c9db-45b4-9572-5199809d5b07",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "guest",
+   "of": "guest (Guest)",
+   "id": "4997c7c7-f30c-4c83-9b83-3504a4099487",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "demo",
+   "of": "demo (Object-restricted)",
+   "id": "7de6bb31-cea2-477b-b856-57b7c118b997",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 2
+  },
+  {
+   "stream": "impersonate",
+   "of": "impersonate (Impersonate-only)",
+   "id": "bd99f6c4-04e6-4cf4-9289-ebbb4bd9e8f5",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "update the calendarEvent",
+   "as": "key (the API key)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOneCalendarEvent($idToUpdate: UUID!, $input: CalendarEventUpdateInput!) { updateCalendarEvent(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "20202020-0001-4e7c-8001-123456789cde",
+     "input": {
+      "title": "eck-live event"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T12:34:12.927Z",
+   "answeredAt": "2026-12-25T12:34:13.130Z",
+   "tookMs": 203,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCalendarEvent": {
+       "id": "20202020-0001-4e7c-8001-123456789cde"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "update the calendarEvent",
+   "as": "key (the API key)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOneCalendarEvent($idToUpdate: UUID!, $input: CalendarEventUpdateInput!) { updateCalendarEvent(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "20202020-0001-4e7c-8001-123456789cde",
+     "input": {
+      "title": "Team Standup"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T12:34:38.634Z",
+   "answeredAt": "2026-12-25T12:34:39.190Z",
+   "tookMs": 556,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCalendarEvent": {
+       "id": "20202020-0001-4e7c-8001-123456789cde"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 39
+ },
+ "frames": [
+  {
+   "frame": "demo#1",
+   "at": "2026-12-25T12:34:18.515Z",
+   "afterSentMs": 5588,
+   "afterAnswerMs": 5385,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "7de6bb31-cea2-477b-b856-57b7c118b997",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "UPDATED",
+         "objectNameSingular": "calendarEvent",
+         "recordId": "20202020-0001-4e7c-8001-123456789cde",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": [
+           "title"
+          ],
+          "before": {
+           "endsAt": "2026-06-25T16:30:00.000Z",
+           "id": "20202020-0001-4e7c-8001-123456789cde",
+           "createdAt": "2026-11-18T17:06:26.453Z",
+           "updatedAt": "2026-12-25T12:27:34.674Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "updatedBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "position": 0,
+           "searchVector": "'standup':2 'team':1",
+           "title": "Team Standup",
+           "isCanceled": false,
+           "isFullDay": false,
+           "startsAt": "2026-06-25T16:00:00.000Z",
+           "externalCreatedAt": "2026-06-20T18:39:35.660Z",
+           "externalUpdatedAt": "2026-06-24T20:59:12.507Z",
+           "description": "Daily team synchronization meeting to discuss progress and blockers.",
+           "location": "Zoom",
+           "iCalUid": "event1@calendar.twentycrm.com",
+           "conferenceSolution": "Zoom",
+           "conferenceLink": {
+            "primaryLinkLabel": "https://zoom.com/j/3965179724",
+            "primaryLinkUrl": "https://zoom.com/j/3965179724",
+            "secondaryLinks": []
+           },
+           "calendarChannelEventAssociations": [
+            {
+             "id": "20202020-0001-4e7c-8001-123456789abc",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde"
+            }
+           ],
+           "calendarEventParticipants": [
+            {
+             "id": "20202020-0001-4e7c-8001-123456789def",
+             "handle": "robert.taylor@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": null,
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "person": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "eck-live event"
+             }
+            },
+            {
+             "id": "20202020-0002-4e7c-8001-123456789def",
+             "handle": "maria.garcia@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": null,
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "person": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "eck-live event"
+             }
+            },
+            {
+             "id": "20202020-0003-4e7c-8001-123456789def",
+             "handle": "person755@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "person": {
+              "id": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+              "name": {
+               "firstName": "Stephanie",
+               "lastName": "Porter"
+              },
+              "avatarFile": null
+             },
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "eck-live event"
+             }
+            },
+            {
+             "id": "20202020-0004-4e7c-8001-123456789def",
+             "handle": "lisa.anderson@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": null,
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "person": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "eck-live event"
+             }
+            }
+           ],
+           "calendarEventTargets": [
+            {
+             "id": "20202020-0001-4e7c-8001-face56789abc",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "targetPersonId": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+             "targetCompanyId": null,
+             "targetOpportunityId": null,
+             "targetPerson": {
+              "id": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+              "name": {
+               "firstName": "Stephanie",
+               "lastName": "Porter"
+              },
+              "avatarFile": null
+             },
+             "targetOpportunity": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "eck-live event"
+             },
+             "targetCompany": null
+            },
+            {
+             "id": "20202020-0002-4e7c-8001-face56789abc",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "targetPersonId": null,
+             "targetCompanyId": "20202020-a631-44bd-a507-f4c972e97797",
+             "targetOpportunityId": null,
+             "targetPerson": null,
+             "targetOpportunity": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "eck-live event"
+             },
+             "targetCompany": {
+              "id": "20202020-a631-44bd-a507-f4c972e97797",
+              "name": "Waitr",
+              "domainName": {
+               "primaryLinkLabel": "",
+               "primaryLinkUrl": "waitrapp.com",
+               "secondaryLinks": []
+              }
+             }
+            }
+           ],
+           "callRecordings": []
+          },
+          "after": {
+           "endsAt": "2026-06-25T16:30:00.000Z",
+           "id": "20202020-0001-4e7c-8001-123456789cde",
+           "createdAt": "2026-11-18T17:06:26.453Z",
+           "updatedAt": "2026-12-25T12:34:12.985Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "updatedBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "position": 0,
+           "searchVector": "'eck':2 'eck-live':1 'event':4 'live':3",
+           "title": "eck-live event",
+           "isCanceled": false,
+           "isFullDay": false,
+           "startsAt": "2026-06-25T16:00:00.000Z",
+           "externalCreatedAt": "2026-06-20T18:39:35.660Z",
+           "externalUpdatedAt": "2026-06-24T20:59:12.507Z",
+           "description": "Daily team synchronization meeting to discuss progress and blockers.",
+           "location": "Zoom",
+           "iCalUid": "event1@calendar.twentycrm.com",
+           "conferenceSolution": "Zoom",
+           "conferenceLink": {
+            "primaryLinkLabel": "https://zoom.com/j/3965179724",
+            "primaryLinkUrl": "https://zoom.com/j/3965179724",
+            "secondaryLinks": []
+           },
+           "calendarChannelEventAssociations": [
+            {
+             "id": "20202020-0001-4e7c-8001-123456789abc",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde"
+            }
+           ],
+           "calendarEventParticipants": [
+            {
+             "id": "20202020-0001-4e7c-8001-123456789def",
+             "handle": "robert.taylor@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": null,
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "person": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "eck-live event"
+             }
+            },
+            {
+             "id": "20202020-0002-4e7c-8001-123456789def",
+             "handle": "maria.garcia@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": null,
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "person": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "eck-live event"
+             }
+            },
+            {
+             "id": "20202020-0003-4e7c-8001-123456789def",
+             "handle": "person755@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "person": {
+              "id": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+              "name": {
+               "firstName": "Stephanie",
+               "lastName": "Porter"
+              },
+              "avatarFile": null
+             },
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "eck-live event"
+             }
+            },
+            {
+             "id": "20202020-0004-4e7c-8001-123456789def",
+             "handle": "lisa.anderson@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": null,
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "person": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "eck-live event"
+             }
+            }
+           ],
+           "calendarEventTargets": [
+            {
+             "id": "20202020-0001-4e7c-8001-face56789abc",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "targetPersonId": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+             "targetCompanyId": null,
+             "targetOpportunityId": null,
+             "targetPerson": {
+              "id": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+              "name": {
+               "firstName": "Stephanie",
+               "lastName": "Porter"
+              },
+              "avatarFile": null
+             },
+             "targetOpportunity": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "eck-live event"
+             },
+             "targetCompany": null
+            },
+            {
+             "id": "20202020-0002-4e7c-8001-face56789abc",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "targetPersonId": null,
+             "targetCompanyId": "20202020-a631-44bd-a507-f4c972e97797",
+             "targetOpportunityId": null,
+             "targetPerson": null,
+             "targetOpportunity": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "eck-live event"
+             },
+             "targetCompany": {
+              "id": "20202020-a631-44bd-a507-f4c972e97797",
+              "name": "Waitr",
+              "domainName": {
+               "primaryLinkLabel": "",
+               "primaryLinkUrl": "waitrapp.com",
+               "secondaryLinks": []
+              }
+             }
+            }
+           ],
+           "callRecordings": []
+          },
+          "diff": {
+           "title": {
+            "before": "Team Standup",
+            "after": "eck-live event"
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "every:calendarEvent"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "demo#2",
+   "at": "2026-12-25T12:34:48.277Z",
+   "afterSentMs": 9643,
+   "afterAnswerMs": 9087,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "7de6bb31-cea2-477b-b856-57b7c118b997",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "UPDATED",
+         "objectNameSingular": "calendarEvent",
+         "recordId": "20202020-0001-4e7c-8001-123456789cde",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": [
+           "title"
+          ],
+          "before": {
+           "endsAt": "2026-06-25T16:30:00.000Z",
+           "id": "20202020-0001-4e7c-8001-123456789cde",
+           "createdAt": "2026-11-18T17:06:26.453Z",
+           "updatedAt": "2026-12-25T12:34:12.985Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "updatedBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "position": 0,
+           "searchVector": "'eck':2 'eck-live':1 'event':4 'live':3",
+           "title": "eck-live event",
+           "isCanceled": false,
+           "isFullDay": false,
+           "startsAt": "2026-06-25T16:00:00.000Z",
+           "externalCreatedAt": "2026-06-20T18:39:35.660Z",
+           "externalUpdatedAt": "2026-06-24T20:59:12.507Z",
+           "description": "Daily team synchronization meeting to discuss progress and blockers.",
+           "location": "Zoom",
+           "iCalUid": "event1@calendar.twentycrm.com",
+           "conferenceSolution": "Zoom",
+           "conferenceLink": {
+            "primaryLinkLabel": "https://zoom.com/j/3965179724",
+            "primaryLinkUrl": "https://zoom.com/j/3965179724",
+            "secondaryLinks": []
+           },
+           "calendarChannelEventAssociations": [
+            {
+             "id": "20202020-0001-4e7c-8001-123456789abc",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde"
+            }
+           ],
+           "calendarEventTargets": [
+            {
+             "id": "20202020-0001-4e7c-8001-face56789abc",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "targetPersonId": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+             "targetCompanyId": null,
+             "targetOpportunityId": null,
+             "targetPerson": {
+              "id": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+              "name": {
+               "firstName": "Stephanie",
+               "lastName": "Porter"
+              },
+              "avatarFile": null
+             },
+             "targetOpportunity": null,
+             "targetCompany": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "Team Standup"
+             }
+            },
+            {
+             "id": "20202020-0002-4e7c-8001-face56789abc",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "targetPersonId": null,
+             "targetCompanyId": "20202020-a631-44bd-a507-f4c972e97797",
+             "targetOpportunityId": null,
+             "targetPerson": null,
+             "targetOpportunity": null,
+             "targetCompany": {
+              "id": "20202020-a631-44bd-a507-f4c972e97797",
+              "name": "Waitr",
+              "domainName": {
+               "primaryLinkLabel": "",
+               "primaryLinkUrl": "waitrapp.com",
+               "secondaryLinks": []
+              }
+             },
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "Team Standup"
+             }
+            }
+           ],
+           "calendarEventParticipants": [
+            {
+             "id": "20202020-0001-4e7c-8001-123456789def",
+             "handle": "robert.taylor@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": null,
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "Team Standup"
+             },
+             "person": null
+            },
+            {
+             "id": "20202020-0002-4e7c-8001-123456789def",
+             "handle": "maria.garcia@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": null,
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "Team Standup"
+             },
+             "person": null
+            },
+            {
+             "id": "20202020-0003-4e7c-8001-123456789def",
+             "handle": "person755@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "Team Standup"
+             },
+             "person": {
+              "id": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+              "name": {
+               "firstName": "Stephanie",
+               "lastName": "Porter"
+              },
+              "avatarFile": null
+             }
+            },
+            {
+             "id": "20202020-0004-4e7c-8001-123456789def",
+             "handle": "lisa.anderson@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": null,
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "Team Standup"
+             },
+             "person": null
+            }
+           ],
+           "callRecordings": []
+          },
+          "after": {
+           "endsAt": "2026-06-25T16:30:00.000Z",
+           "id": "20202020-0001-4e7c-8001-123456789cde",
+           "createdAt": "2026-11-18T17:06:26.453Z",
+           "updatedAt": "2026-12-25T12:34:38.920Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "updatedBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "position": 0,
+           "searchVector": "'standup':2 'team':1",
+           "title": "Team Standup",
+           "isCanceled": false,
+           "isFullDay": false,
+           "startsAt": "2026-06-25T16:00:00.000Z",
+           "externalCreatedAt": "2026-06-20T18:39:35.660Z",
+           "externalUpdatedAt": "2026-06-24T20:59:12.507Z",
+           "description": "Daily team synchronization meeting to discuss progress and blockers.",
+           "location": "Zoom",
+           "iCalUid": "event1@calendar.twentycrm.com",
+           "conferenceSolution": "Zoom",
+           "conferenceLink": {
+            "primaryLinkLabel": "https://zoom.com/j/3965179724",
+            "primaryLinkUrl": "https://zoom.com/j/3965179724",
+            "secondaryLinks": []
+           },
+           "calendarChannelEventAssociations": [
+            {
+             "id": "20202020-0001-4e7c-8001-123456789abc",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde"
+            }
+           ],
+           "calendarEventTargets": [
+            {
+             "id": "20202020-0001-4e7c-8001-face56789abc",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "targetPersonId": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+             "targetCompanyId": null,
+             "targetOpportunityId": null,
+             "targetPerson": {
+              "id": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+              "name": {
+               "firstName": "Stephanie",
+               "lastName": "Porter"
+              },
+              "avatarFile": null
+             },
+             "targetOpportunity": null,
+             "targetCompany": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "Team Standup"
+             }
+            },
+            {
+             "id": "20202020-0002-4e7c-8001-face56789abc",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "targetPersonId": null,
+             "targetCompanyId": "20202020-a631-44bd-a507-f4c972e97797",
+             "targetOpportunityId": null,
+             "targetPerson": null,
+             "targetOpportunity": null,
+             "targetCompany": {
+              "id": "20202020-a631-44bd-a507-f4c972e97797",
+              "name": "Waitr",
+              "domainName": {
+               "primaryLinkLabel": "",
+               "primaryLinkUrl": "waitrapp.com",
+               "secondaryLinks": []
+              }
+             },
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "Team Standup"
+             }
+            }
+           ],
+           "calendarEventParticipants": [
+            {
+             "id": "20202020-0001-4e7c-8001-123456789def",
+             "handle": "robert.taylor@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": null,
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "Team Standup"
+             },
+             "person": null
+            },
+            {
+             "id": "20202020-0002-4e7c-8001-123456789def",
+             "handle": "maria.garcia@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": null,
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "Team Standup"
+             },
+             "person": null
+            },
+            {
+             "id": "20202020-0003-4e7c-8001-123456789def",
+             "handle": "person755@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "Team Standup"
+             },
+             "person": {
+              "id": "20202020-bb1e-451b-aa7e-28b1b0173f2d",
+              "name": {
+               "firstName": "Stephanie",
+               "lastName": "Porter"
+              },
+              "avatarFile": null
+             }
+            },
+            {
+             "id": "20202020-0004-4e7c-8001-123456789def",
+             "handle": "lisa.anderson@company.com",
+             "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+             "personId": null,
+             "workspaceMemberId": null,
+             "workspaceMember": null,
+             "calendarEvent": {
+              "id": "20202020-0001-4e7c-8001-123456789cde",
+              "title": "Team Standup"
+             },
+             "person": null
+            }
+           ],
+           "callRecordings": []
+          },
+          "diff": {
+           "title": {
+            "before": "eck-live event",
+            "after": "Team Standup"
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "every:calendarEvent"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "comparedWithARead": {
+  "calendarEvent": {
+   "admin": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "keys": 24
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   },
+   "member": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "keys": 24
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   },
+   "guest": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "keys": 24
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   },
+   "demo": {
+    "frames": 2,
+    "queryIds": [
+     "every:calendarEvent"
+    ],
+    "read": {
+     "keys": 24
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": [
+     "title"
+    ]
+   },
+   "impersonate": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "keys": 24
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   }
+  }
+ },
+ "received": {
+  "admin": [],
+  "member": [],
+  "guest": [],
+  "demo": [
+   "UPDATED calendarEvent",
+   "UPDATED calendarEvent"
+  ],
+  "impersonate": []
+ },
+ "names": {
+  "20202020-0001-4e7c-8001-123456789cde": "a calendar event of the seed"
+ }
+}

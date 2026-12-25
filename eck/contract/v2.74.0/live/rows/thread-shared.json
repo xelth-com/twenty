@@ -1,0 +1,538 @@
+{
+ "case": "rows/thread-shared",
+ "title": "demo adds the member jony to the thread",
+ "streams": [
+  {
+   "stream": "admin",
+   "of": "admin (Admin)",
+   "id": "d1df8eb0-1df2-4773-a5de-229946000e01",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "member",
+   "of": "member (Member)",
+   "id": "cca91574-c9db-45b4-9572-5199809d5b07",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 2
+  },
+  {
+   "stream": "guest",
+   "of": "guest (Guest)",
+   "id": "4997c7c7-f30c-4c83-9b83-3504a4099487",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "demo",
+   "of": "demo (Object-restricted)",
+   "id": "7de6bb31-cea2-477b-b856-57b7c118b997",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "impersonate",
+   "of": "impersonate (Impersonate-only)",
+   "id": "bd99f6c4-04e6-4cf4-9289-ebbb4bd9e8f5",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "add a participant",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddParticipants($input: AddAgentChatThreadParticipantsInput!) { addAgentChatThreadParticipants(input: $input) }",
+    "variables": {
+     "input": {
+      "threadId": "758a3b4c-d102-476c-8c03-568822e614b7",
+      "workspaceMemberIds": [
+       "20202020-77d5-4cb6-b60a-f4a835a85d61"
+      ]
+     }
+    }
+   },
+   "sentAt": "2026-12-25T12:37:23.260Z",
+   "answeredAt": "2026-12-25T12:37:27.211Z",
+   "tookMs": 3951,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "addAgentChatThreadParticipants": [
+       "20202020-77d5-4cb6-b60a-f4a835a85d61"
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 41
+ },
+ "frames": [
+  {
+   "frame": "member#1",
+   "at": "2026-12-25T12:37:27.451Z",
+   "afterSentMs": 4191,
+   "afterAnswerMs": 240,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "cca91574-c9db-45b4-9572-5199809d5b07",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "CREATED",
+         "objectNameSingular": "inboxThreadParticipant",
+         "recordId": "7e0b9851-e34f-4627-9308-7e6bd5f7004b",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": null,
+          "before": null,
+          "after": {
+           "id": "7e0b9851-e34f-4627-9308-7e6bd5f7004b",
+           "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+           "threadId": "758a3b4c-d102-476c-8c03-568822e614b7",
+           "lastReadAt": null,
+           "archivedAt": null,
+           "snoozedUntil": null,
+           "isSubscribed": true,
+           "lastMentionedAt": null,
+           "mentionsResolvedAt": null,
+           "updatedAt": "2026-12-25T12:37:23.456Z",
+           "workspaceMember": {
+            "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+            "name": {
+             "firstName": "Jony",
+             "lastName": "Ive"
+            },
+            "avatarUrl": ""
+           },
+           "thread": {
+            "id": "758a3b4c-d102-476c-8c03-568822e614b7",
+            "title": "eck-live private thread"
+           }
+          },
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:inboxThreadParticipant"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "member#2",
+   "at": "2026-12-25T12:37:31.520Z",
+   "afterSentMs": 8260,
+   "afterAnswerMs": 4309,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "cca91574-c9db-45b4-9572-5199809d5b07",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "UPDATED",
+         "objectNameSingular": "inboxThread",
+         "recordId": "758a3b4c-d102-476c-8c03-568822e614b7",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": [
+           "writerWorkspaceMemberIds"
+          ],
+          "before": {
+           "id": "758a3b4c-d102-476c-8c03-568822e614b7",
+           "title": "eck-live private thread",
+           "conversationType": "STANDARD",
+           "directMessageFirstWorkspaceMemberId": null,
+           "directMessageSecondWorkspaceMemberId": null,
+           "isAssistantParticipant": true,
+           "totalInputTokens": 0,
+           "totalOutputTokens": 0,
+           "contextWindowTokens": null,
+           "conversationSize": 0,
+           "totalInputCredits": "0",
+           "totalOutputCredits": "0",
+           "totalCacheReadTokens": "0",
+           "totalCacheCreationTokens": "0",
+           "activeStreamId": "",
+           "pendingQuestionMessageId": null,
+           "deletedAt": null,
+           "archivedAt": null,
+           "lastActivityAt": "2026-12-25T12:35:58.118Z",
+           "lastMessageText": "",
+           "lastMessageSenderWorkspaceMemberId": null,
+           "writerWorkspaceMemberIds": [],
+           "createdAt": "2026-12-25T12:35:56.848Z",
+           "updatedAt": "2026-12-25T12:36:39.144Z",
+           "channelId": null,
+           "channelArchivedAt": null,
+           "channelSnoozedUntil": null,
+           "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+           "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+           "assignee": {
+            "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": {
+             "firstName": "Tim",
+             "lastName": "Apple"
+            },
+            "avatarUrl": ""
+           },
+           "workspaceMember": {
+            "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": {
+             "firstName": "Tim",
+             "lastName": "Apple"
+            },
+            "avatarUrl": ""
+           },
+           "recordTargets": [],
+           "attachments": [],
+           "participants": [
+            {
+             "id": "7e0b9851-e34f-4627-9308-7e6bd5f7004b",
+             "threadId": "758a3b4c-d102-476c-8c03-568822e614b7"
+            }
+           ]
+          },
+          "after": {
+           "id": "758a3b4c-d102-476c-8c03-568822e614b7",
+           "title": "eck-live private thread",
+           "conversationType": "STANDARD",
+           "directMessageFirstWorkspaceMemberId": null,
+           "directMessageSecondWorkspaceMemberId": null,
+           "isAssistantParticipant": true,
+           "totalInputTokens": 0,
+           "totalOutputTokens": 0,
+           "contextWindowTokens": null,
+           "conversationSize": 0,
+           "totalInputCredits": "0",
+           "totalOutputCredits": "0",
+           "totalCacheReadTokens": "0",
+           "totalCacheCreationTokens": "0",
+           "activeStreamId": "",
+           "pendingQuestionMessageId": null,
+           "deletedAt": null,
+           "archivedAt": null,
+           "lastActivityAt": "2026-12-25T12:35:58.118Z",
+           "lastMessageText": "",
+           "lastMessageSenderWorkspaceMemberId": null,
+           "writerWorkspaceMemberIds": [
+            "20202020-77d5-4cb6-b60a-f4a835a85d61"
+           ],
+           "createdAt": "2026-12-25T12:35:56.848Z",
+           "updatedAt": "2026-12-25T12:37:26.742Z",
+           "channelId": null,
+           "channelArchivedAt": null,
+           "channelSnoozedUntil": null,
+           "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+           "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+           "assignee": {
+            "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": {
+             "firstName": "Tim",
+             "lastName": "Apple"
+            },
+            "avatarUrl": ""
+           },
+           "workspaceMember": {
+            "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": {
+             "firstName": "Tim",
+             "lastName": "Apple"
+            },
+            "avatarUrl": ""
+           },
+           "recordTargets": [],
+           "attachments": [],
+           "participants": [
+            {
+             "id": "7e0b9851-e34f-4627-9308-7e6bd5f7004b",
+             "threadId": "758a3b4c-d102-476c-8c03-568822e614b7"
+            }
+           ]
+          },
+          "diff": {
+           "writerWorkspaceMemberIds": {
+            "before": [],
+            "after": [
+             "20202020-77d5-4cb6-b60a-f4a835a85d61"
+            ]
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "every:inboxThread"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "demo#1",
+   "at": "2026-12-25T12:37:37.621Z",
+   "afterSentMs": 14361,
+   "afterAnswerMs": 10410,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "7de6bb31-cea2-477b-b856-57b7c118b997",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "UPDATED",
+         "objectNameSingular": "inboxThread",
+         "recordId": "758a3b4c-d102-476c-8c03-568822e614b7",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": [
+           "writerWorkspaceMemberIds"
+          ],
+          "before": {
+           "id": "758a3b4c-d102-476c-8c03-568822e614b7",
+           "title": "eck-live private thread",
+           "conversationType": "STANDARD",
+           "directMessageFirstWorkspaceMemberId": null,
+           "directMessageSecondWorkspaceMemberId": null,
+           "isAssistantParticipant": true,
+           "totalInputTokens": 0,
+           "totalOutputTokens": 0,
+           "contextWindowTokens": null,
+           "conversationSize": 0,
+           "totalInputCredits": "0",
+           "totalOutputCredits": "0",
+           "totalCacheReadTokens": "0",
+           "totalCacheCreationTokens": "0",
+           "activeStreamId": "",
+           "pendingQuestionMessageId": null,
+           "deletedAt": null,
+           "archivedAt": null,
+           "lastActivityAt": "2026-12-25T12:35:58.118Z",
+           "lastMessageText": "",
+           "lastMessageSenderWorkspaceMemberId": null,
+           "writerWorkspaceMemberIds": [],
+           "createdAt": "2026-12-25T12:35:56.848Z",
+           "updatedAt": "2026-12-25T12:36:39.144Z",
+           "channelId": null,
+           "channelArchivedAt": null,
+           "channelSnoozedUntil": null,
+           "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+           "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+           "assignee": {
+            "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": {
+             "firstName": "Tim",
+             "lastName": "Apple"
+            },
+            "avatarUrl": ""
+           },
+           "workspaceMember": {
+            "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": {
+             "firstName": "Tim",
+             "lastName": "Apple"
+            },
+            "avatarUrl": ""
+           },
+           "recordTargets": [],
+           "attachments": [],
+           "participants": [
+            {
+             "id": "ee462768-63ef-468c-b042-af4289011e5b",
+             "threadId": "758a3b4c-d102-476c-8c03-568822e614b7"
+            }
+           ]
+          },
+          "after": {
+           "id": "758a3b4c-d102-476c-8c03-568822e614b7",
+           "title": "eck-live private thread",
+           "conversationType": "STANDARD",
+           "directMessageFirstWorkspaceMemberId": null,
+           "directMessageSecondWorkspaceMemberId": null,
+           "isAssistantParticipant": true,
+           "totalInputTokens": 0,
+           "totalOutputTokens": 0,
+           "contextWindowTokens": null,
+           "conversationSize": 0,
+           "totalInputCredits": "0",
+           "totalOutputCredits": "0",
+           "totalCacheReadTokens": "0",
+           "totalCacheCreationTokens": "0",
+           "activeStreamId": "",
+           "pendingQuestionMessageId": null,
+           "deletedAt": null,
+           "archivedAt": null,
+           "lastActivityAt": "2026-12-25T12:35:58.118Z",
+           "lastMessageText": "",
+           "lastMessageSenderWorkspaceMemberId": null,
+           "writerWorkspaceMemberIds": [
+            "20202020-77d5-4cb6-b60a-f4a835a85d61"
+           ],
+           "createdAt": "2026-12-25T12:35:56.848Z",
+           "updatedAt": "2026-12-25T12:37:26.742Z",
+           "channelId": null,
+           "channelArchivedAt": null,
+           "channelSnoozedUntil": null,
+           "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+           "assigneeId": "20202020-0687-4c41-b707-ed1bfca972a7",
+           "assignee": {
+            "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": {
+             "firstName": "Tim",
+             "lastName": "Apple"
+            },
+            "avatarUrl": ""
+           },
+           "workspaceMember": {
+            "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+            "name": {
+             "firstName": "Tim",
+             "lastName": "Apple"
+            },
+            "avatarUrl": ""
+           },
+           "recordTargets": [],
+           "attachments": [],
+           "participants": [
+            {
+             "id": "ee462768-63ef-468c-b042-af4289011e5b",
+             "threadId": "758a3b4c-d102-476c-8c03-568822e614b7"
+            }
+           ]
+          },
+          "diff": {
+           "writerWorkspaceMemberIds": {
+            "before": [],
+            "after": [
+             "20202020-77d5-4cb6-b60a-f4a835a85d61"
+            ]
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "every:inboxThread"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "comparedWithARead": {
+  "inboxThread": {
+   "admin": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "refused": 404,
+     "code": "NotFoundException",
+     "message": "Record not found"
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   },
+   "member": {
+    "frames": 1,
+    "queryIds": [
+     "every:inboxThread"
+    ],
+    "read": {
+     "keys": 34
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": [
+     "writerWorkspaceMemberIds"
+    ]
+   },
+   "guest": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "refused": 403,
+     "code": "PERMISSION_DENIED",
+     "message": "Entity performing the request does not have permission"
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   },
+   "demo": {
+    "frames": 1,
+    "queryIds": [
+     "every:inboxThread"
+    ],
+    "read": {
+     "keys": 34
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": [
+     "writerWorkspaceMemberIds"
+    ]
+   },
+   "impersonate": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "refused": 403,
+     "code": "PERMISSION_DENIED",
+     "message": "Entity performing the request does not have permission"
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   }
+  }
+ },
+ "received": {
+  "admin": [],
+  "member": [
+   "CREATED inboxThreadParticipant",
+   "UPDATED inboxThread"
+  ],
+  "guest": [],
+  "demo": [
+   "UPDATED inboxThread"
+  ],
+  "impersonate": []
+ },
+ "names": {
+  "20202020-0687-4c41-b707-ed1bfca972a7": "the member of demo",
+  "20202020-77d5-4cb6-b60a-f4a835a85d61": "the member of member",
+  "758a3b4c-d102-476c-8c03-568822e614b7": "the thread"
+ }
+}

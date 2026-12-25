@@ -1,0 +1,217 @@
+{
+ "case": "browser/person-page",
+ "title": "The page of a person",
+ "address": "/object/person/acc8a932-1e60-41d8-a206-4522c03ec7c5",
+ "stream": [
+  {
+   "ms": 688,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "a20e8b28-5290-4827-9e95-1987aa98b5cb",
+     "queryId": "record-show-person-acc8a932-1e60-41d8-a206-4522c03ec7c5-c89a943a-8852-433f-972e-b91d53916c8a",
+     "operationSignature": {
+      "objectNameSingular": "person",
+      "variables": {
+       "filter": {
+        "id": {
+         "eq": "acc8a932-1e60-41d8-a206-4522c03ec7c5"
+        }
+       },
+       "limit": 1
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 4245,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "a20e8b28-5290-4827-9e95-1987aa98b5cb",
+     "queryId": "timeline-activities-person-acc8a932-1e60-41d8-a206-4522c03ec7c5",
+     "operationSignature": {
+      "objectNameSingular": "timelineActivity",
+      "variables": {
+       "filter": {
+        "targetPersonId": {
+         "eq": "acc8a932-1e60-41d8-a206-4522c03ec7c5"
+        }
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 4415,
+   "operation": "RemoveQueryFromEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "a20e8b28-5290-4827-9e95-1987aa98b5cb",
+     "queryId": "timeline-activities-company-b538c074-4725-4c5a-a47b-e8e129849da3"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "removeQueryFromEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 4424,
+   "operation": "RemoveQueryFromEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "a20e8b28-5290-4827-9e95-1987aa98b5cb",
+     "queryId": "record-show-company-b538c074-4725-4c5a-a47b-e8e129849da3-360735f7-afad-4718-a3c9-4927e5aa6669"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "removeQueryFromEventStream": true
+    }
+   }
+  }
+ ],
+ "otherOperations": [
+  {
+   "ms": 636,
+   "operation": "GetAgentChatChannels"
+  },
+  {
+   "ms": 638,
+   "operation": "GetAgentChatChannelSummaries"
+  },
+  {
+   "ms": 638,
+   "operation": "FindManyViews"
+  },
+  {
+   "ms": 638,
+   "operation": "FindOnePerson"
+  },
+  {
+   "ms": 639,
+   "operation": "FindManyPeople",
+   "filter": {
+    "and": [
+     {
+      "id": {
+       "eq": "acc8a932-1e60-41d8-a206-4522c03ec7c5"
+      }
+     },
+     {
+      "or": [
+       {
+        "deletedAt": {
+         "is": "NULL"
+        }
+       },
+       {
+        "deletedAt": {
+         "is": "NOT_NULL"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "ms": 640,
+   "operation": "FindOnePerson"
+  },
+  {
+   "ms": 653,
+   "operation": "AggregateOpportunities",
+   "filter": {
+    "pointOfContactId": {
+     "in": [
+      "acc8a932-1e60-41d8-a206-4522c03ec7c5"
+     ]
+    }
+   }
+  },
+  {
+   "ms": 656,
+   "operation": "FindManyTimelineActivityTypes"
+  },
+  {
+   "ms": 657,
+   "operation": "FindOnePerson"
+  },
+  {
+   "ms": 659,
+   "operation": "MyConnectedAccounts"
+  },
+  {
+   "ms": 659,
+   "operation": "MyMessageChannels"
+  },
+  {
+   "ms": 660,
+   "operation": "MyCalendarChannels"
+  },
+  {
+   "ms": 684,
+   "operation": "FindManyTimelineActivities",
+   "filter": {
+    "targetPersonId": {
+     "eq": "acc8a932-1e60-41d8-a206-4522c03ec7c5"
+    }
+   }
+  },
+  {
+   "ms": 1948,
+   "operation": "FindManyPeople",
+   "filter": {
+    "or": [
+     {
+      "position": {
+       "lt": 0
+      }
+     },
+     {
+      "and": [
+       {
+        "position": {
+         "eq": 0
+        }
+       },
+       {
+        "id": {
+         "lt": "acc8a932-1e60-41d8-a206-4522c03ec7c5"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "ms": 1951,
+   "operation": "FindManyPeople",
+   "filter": {}
+  },
+  {
+   "ms": 4218,
+   "operation": "FindManyTimelineActivityTypes"
+  }
+ ]
+}

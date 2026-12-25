@@ -1,0 +1,212 @@
+{
+ "case": "browser/gap-cut",
+ "title": "The page of a company is open, only the stream is broken off, the company is renamed at once",
+ "address": "/object/company/ca920cdd-786f-4f4e-9269-9b7852f3f1fe",
+ "stream": [
+  {
+   "ms": 84208,
+   "operation": "OnEventSubscription",
+   "variables": {
+    "eventStreamId": "079ccc97-4206-44d9-8c13-2a95dbcbbe8a"
+   },
+   "status": 200
+  },
+  {
+   "ms": 84272,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "079ccc97-4206-44d9-8c13-2a95dbcbbe8a",
+     "queryId": "inbox-thread-participant-operations",
+     "operationSignature": {
+      "objectNameSingular": "inboxThreadParticipant",
+      "variables": {
+       "filter": {
+        "workspaceMemberId": {
+         "eq": "20202020-0687-4c41-b707-ed1bfca972a7"
+        }
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 86444,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "079ccc97-4206-44d9-8c13-2a95dbcbbe8a",
+     "queryId": "inbox-thread-record-operations",
+     "operationSignature": {
+      "objectNameSingular": "inboxThread",
+      "variables": {}
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 87230,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "079ccc97-4206-44d9-8c13-2a95dbcbbe8a",
+     "queryId": "timeline-activities-company-ca920cdd-786f-4f4e-9269-9b7852f3f1fe",
+     "operationSignature": {
+      "objectNameSingular": "timelineActivity",
+      "variables": {
+       "filter": {
+        "targetCompanyId": {
+         "eq": "ca920cdd-786f-4f4e-9269-9b7852f3f1fe"
+        }
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 87290,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "079ccc97-4206-44d9-8c13-2a95dbcbbe8a",
+     "queryId": "record-show-company-ca920cdd-786f-4f4e-9269-9b7852f3f1fe-85e37909-9a40-4f22-8c17-056b4f4ec6d1",
+     "operationSignature": {
+      "objectNameSingular": "company",
+      "variables": {
+       "filter": {
+        "id": {
+         "eq": "ca920cdd-786f-4f4e-9269-9b7852f3f1fe"
+        }
+       },
+       "limit": 1
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  }
+ ],
+ "framesOfThePage": [],
+ "otherOperations": [
+  {
+   "ms": 24392,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  },
+  {
+   "ms": 54414,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  },
+  {
+   "ms": 84272,
+   "operation": "FindManyApplications"
+  },
+  {
+   "ms": 84272,
+   "operation": "FindManyInboxThreads",
+   "filter": {
+    "conversationType": {
+     "eq": "STANDARD"
+    }
+   }
+  },
+  {
+   "ms": 84272,
+   "operation": "FindManyInboxThreads",
+   "filter": {
+    "conversationType": {
+     "eq": "DIRECT_MESSAGE"
+    }
+   }
+  },
+  {
+   "ms": 84450,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  },
+  {
+   "ms": 85369,
+   "operation": "GetInboxAttention"
+  },
+  {
+   "ms": 85370,
+   "operation": "FindManyInboxThreads",
+   "filter": {
+    "or": [
+     {
+      "deletedAt": {
+       "is": "NULL"
+      }
+     },
+     {
+      "deletedAt": {
+       "is": "NOT_NULL"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "ms": 85380,
+   "operation": "FindMinimalMetadata"
+  },
+  {
+   "ms": 85403,
+   "operation": "GetAgentChatChannels"
+  },
+  {
+   "ms": 85412,
+   "operation": "GetAgentChatChannelSummaries"
+  },
+  {
+   "ms": 87220,
+   "operation": "GetRecordPermissions"
+  },
+  {
+   "ms": 88323,
+   "operation": "GetInboxAttention"
+  },
+  {
+   "ms": 88323,
+   "operation": "GetAgentChatChannelSummaries"
+  }
+ ],
+ "gap": {
+  "lostMs": 22,
+  "backMs": 558,
+  "registeredAgainMs": 84272,
+  "attempts": [
+   {
+    "ms": 84208,
+    "status": 200
+   }
+  ],
+  "theChangeMadeInTheGap": {
+   "theServerHasIt": true,
+   "thePageShowsItAfterwards": false
+  }
+ }
+}

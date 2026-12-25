@@ -1,0 +1,153 @@
+{
+ "case": "rows/recording-becomes-bound",
+ "title": "The free one is given an event: the row leaves what the rule shows",
+ "streams": [
+  {
+   "stream": "admin",
+   "of": "admin (Admin)",
+   "id": "d1df8eb0-1df2-4773-a5de-229946000e01",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "member",
+   "of": "member (Member)",
+   "id": "cca91574-c9db-45b4-9572-5199809d5b07",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "guest",
+   "of": "guest (Guest)",
+   "id": "4997c7c7-f30c-4c83-9b83-3504a4099487",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "demo",
+   "of": "demo (Object-restricted)",
+   "id": "7de6bb31-cea2-477b-b856-57b7c118b997",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "impersonate",
+   "of": "impersonate (Impersonate-only)",
+   "id": "bd99f6c4-04e6-4cf4-9289-ebbb4bd9e8f5",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "update the callRecording",
+   "as": "key (the API key)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOneCallRecording($idToUpdate: UUID!, $input: CallRecordingUpdateInput!) { updateCallRecording(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "35291fa4-f9f8-4e2a-95b0-64f83c103a26",
+     "input": {
+      "calendarEventId": "20202020-0001-4e7c-8001-123456789cde"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T12:29:16.286Z",
+   "answeredAt": "2026-12-25T12:29:16.812Z",
+   "tookMs": 526,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCallRecording": null
+     },
+     "errors": [
+      {
+       "message": "Updated record does not satisfy row-level security constraints of your current role",
+       "extensions": {
+        "userFriendlyMessage": "Record does not satisfy security constraints.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 30
+ },
+ "frames": [],
+ "comparedWithARead": {
+  "callRecording": {
+   "admin": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "keys": 24
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   },
+   "member": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "keys": 24
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   },
+   "guest": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "keys": 24
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   },
+   "demo": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "keys": 24
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   },
+   "impersonate": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "keys": 24
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   }
+  }
+ },
+ "received": {
+  "admin": [],
+  "member": [],
+  "guest": [],
+  "demo": [],
+  "impersonate": []
+ },
+ "names": {
+  "20202020-0001-4e7c-8001-123456789cde": "a calendar event of the seed",
+  "35291fa4-f9f8-4e2a-95b0-64f83c103a26": "the recording without an event"
+ }
+}

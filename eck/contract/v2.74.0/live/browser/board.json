@@ -1,0 +1,120 @@
+{
+ "case": "browser/board",
+ "title": "The board of the opportunities by stage",
+ "address": "/objects/opportunities?viewId=0b3e87fd-9cf5-4526-926d-48bade0bd848",
+ "stream": [
+  {
+   "ms": 1700,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "a20e8b28-5290-4827-9e95-1987aa98b5cb",
+     "queryId": "record-board-opportunities-0b3e87fd-9cf5-4526-926d-48bade0bd848-c89a943a-8852-433f-972e-b91d53916c8a",
+     "operationSignature": {
+      "objectNameSingular": "opportunity",
+      "variables": {
+       "filter": {
+        "stage": {
+         "in": [
+          "NEW",
+          "SCREENING",
+          "MEETING",
+          "PROPOSAL",
+          "CUSTOMER"
+         ]
+        }
+       },
+       "orderBy": [
+        {
+         "position": "AscNullsFirst"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  }
+ ],
+ "otherOperations": [
+  {
+   "ms": 563,
+   "operation": "GetAgentChatChannels"
+  },
+  {
+   "ms": 564,
+   "operation": "GetAgentChatChannelSummaries"
+  },
+  {
+   "ms": 568,
+   "operation": "FindManyViews"
+  },
+  {
+   "ms": 1694,
+   "operation": "MyConnectedAccounts"
+  },
+  {
+   "ms": 1699,
+   "operation": "MyMessageChannels"
+  },
+  {
+   "ms": 1699,
+   "operation": "MyCalendarChannels"
+  },
+  {
+   "ms": 1699,
+   "operation": "AggregateOpportunities",
+   "filter": {}
+  },
+  {
+   "ms": 1700,
+   "operation": "OpportunitiesGroupByRecords",
+   "filter": {
+    "stage": {
+     "in": [
+      "NEW",
+      "SCREENING",
+      "MEETING",
+      "PROPOSAL",
+      "CUSTOMER"
+     ]
+    }
+   }
+  },
+  {
+   "ms": 1700,
+   "operation": "OpportunitiesGroupByAggregates",
+   "filter": {
+    "stage": {
+     "in": [
+      "NEW",
+      "SCREENING",
+      "MEETING",
+      "PROPOSAL",
+      "CUSTOMER"
+     ]
+    }
+   }
+  },
+  {
+   "ms": 3680,
+   "operation": "OpportunitiesGroupByRecords",
+   "filter": {
+    "stage": {
+     "in": [
+      "NEW",
+      "SCREENING",
+      "MEETING",
+      "PROPOSAL",
+      "CUSTOMER"
+     ]
+    }
+   }
+  }
+ ]
+}

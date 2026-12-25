@@ -1,0 +1,170 @@
+{
+ "case": "worker/company-destroy",
+ "title": "And destroyed",
+ "streams": [
+  {
+   "stream": "page",
+   "of": "admin (Admin)",
+   "id": "99509543-6f94-43c8-bd72-45b397dfa277",
+   "queries": {
+    "timeline of the company": {
+     "objectNameSingular": "timelineActivity",
+     "variables": {
+      "filter": {
+       "targetCompanyId": {
+        "eq": "27e46baa-84fb-42d4-845a-4150d0904c7c"
+       }
+      }
+     }
+    },
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "destroy the company",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation DestroyOneCompany($id: UUID!) { destroyCompany(id: $id) { id } }",
+    "variables": {
+     "id": "27e46baa-84fb-42d4-845a-4150d0904c7c"
+    }
+   },
+   "sentAt": "2026-12-25T14:00:39.923Z",
+   "answeredAt": "2026-12-25T14:00:42.833Z",
+   "tookMs": 2910,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyCompany": {
+       "id": "27e46baa-84fb-42d4-845a-4150d0904c7c"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 40,
+  "sinceLastWriteSeconds": 41
+ },
+ "frames": [
+  {
+   "frame": "page#1",
+   "at": "2026-12-25T14:00:44.113Z",
+   "afterSentMs": 4190,
+   "afterAnswerMs": 1280,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "99509543-6f94-43c8-bd72-45b397dfa277",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "DESTROYED",
+         "objectNameSingular": "company",
+         "recordId": "27e46baa-84fb-42d4-845a-4150d0904c7c",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": null,
+          "before": {
+           "id": "27e46baa-84fb-42d4-845a-4150d0904c7c",
+           "createdAt": "2026-12-25T13:52:32.131Z",
+           "updatedAt": "2026-12-25T13:59:54.973Z",
+           "deletedAt": null,
+           "name": "eck-live worker",
+           "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+           },
+           "position": 0,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+            "name": "Jony Ive",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'worker':4",
+           "accountOwnerId": null,
+           "employees": 2,
+           "tagline": "y",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "workPolicy": [],
+           "visaSponsorship": false,
+           "accountOwner": null,
+           "people": [],
+           "opportunities": [],
+           "calendarEventTargets": [],
+           "messageThreadTargets": [],
+           "attachments": [],
+           "eckprobesmorphcompany": [],
+           "devices": [],
+           "taskTargets": [],
+           "noteTargets": [],
+           "previousEmployees": [],
+           "caredForPets": [],
+           "eckprobes": [],
+           "callTargets": [],
+           "inboxThreadTargets": []
+          },
+          "after": null,
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:company"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "received": [
+  "DESTROYED company (every:company)"
+ ],
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "27e46baa-84fb-42d4-845a-4150d0904c7c": "the company"
+ }
+}

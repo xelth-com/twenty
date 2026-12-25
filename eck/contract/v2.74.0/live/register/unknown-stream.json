@@ -1,0 +1,102 @@
+{
+ "case": "register/unknown-stream",
+ "title": "A stream nobody opened",
+ "streams": [
+  {
+   "stream": "demo",
+   "of": "demo (Object-restricted)",
+   "id": "39eb55dd-1b82-4735-b269-51568694dfac",
+   "queries": {},
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "add",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "f237bc59-344b-40b8-9bcf-e4f76dee071d",
+      "queryId": "q1",
+      "operationSignature": {
+       "objectNameSingular": "company",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:39.870Z",
+   "answeredAt": "2026-12-25T09:31:39.924Z",
+   "tookMs": 54,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "addQueryToEventStream": false
+     }
+    }
+   }
+  },
+  {
+   "step": "remove",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) { removeQueryFromEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "baa38010-a7e0-4ebf-b1a9-ab6cf73ef45f",
+      "queryId": "q1"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:39.924Z",
+   "answeredAt": "2026-12-25T09:31:39.990Z",
+   "tookMs": 66,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "removeQueryFromEventStream": false
+     }
+    }
+   }
+  },
+  {
+   "step": "add, the id is no uuid",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "nothing",
+      "queryId": "q1",
+      "operationSignature": {
+       "objectNameSingular": "company",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:39.990Z",
+   "answeredAt": "2026-12-25T09:31:40.059Z",
+   "tookMs": 69,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "addQueryToEventStream": false
+     }
+    }
+   }
+  }
+ ],
+ "frames": []
+}

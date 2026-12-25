@@ -1,0 +1,129 @@
+{
+ "case": "role/make-rules",
+ "title": "A role that may read the companies whose name contains \"visible\", and may not read their tagline",
+ "attempt": 4,
+ "streams": [],
+ "steps": [
+  {
+   "step": "the rule on the rows",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation UpsertRowLevelPermissionRules($input: UpsertRowLevelPermissionRulesInput!) { upsertRowLevelPermissionRules(input: $input) { rules { id objectMetadataId canReadRecords } predicates { id fieldMetadataId operand value } } }",
+    "variables": {
+     "input": {
+      "roleId": "01a2ad37-0927-76a9-be3a-b6c58ea35a5b",
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "rules": [
+       {
+        "canReadRecords": true,
+        "canCreateRecords": true,
+        "canUpdateRecords": true,
+        "canSoftDeleteRecords": true,
+        "canDestroyRecords": true,
+        "predicates": [
+         {
+          "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+          "operand": "CONTAINS",
+          "value": "visible"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "sentAt": "2026-12-25T12:42:33.868Z",
+   "answeredAt": "2026-12-25T12:42:37.594Z",
+   "tookMs": 3726,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Row level permission predicate feature is disabled",
+       "extensions": {
+        "subCode": "ROW_LEVEL_PERMISSION_FEATURE_DISABLED",
+        "userFriendlyMessage": "Row level permission predicate feature is disabled.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  },
+  {
+   "step": "the rule on the field",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation UpsertFieldPermissions($input: UpsertFieldPermissionsInput!) { upsertFieldPermissions(upsertFieldPermissionsInput: $input) { id fieldMetadataId canReadFieldValue canUpdateFieldValue } }",
+    "variables": {
+     "input": {
+      "roleId": "01a2ad37-0927-76a9-be3a-b6c58ea35a5b",
+      "fieldPermissions": [
+       {
+        "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+        "fieldMetadataId": "62685479-f1b6-49c9-90f3-133c23ab0591",
+        "canReadFieldValue": false,
+        "canUpdateFieldValue": false
+       }
+      ]
+     }
+    }
+   },
+   "sentAt": "2026-12-25T12:42:37.595Z",
+   "answeredAt": "2026-12-25T12:43:02.248Z",
+   "tookMs": 24653,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "upsertFieldPermissions": [
+       {
+        "id": "01a2ad38-a587-747a-9263-c3559e601ad1",
+        "fieldMetadataId": "62685479-f1b6-49c9-90f3-133c23ab0591",
+        "canReadFieldValue": false,
+        "canUpdateFieldValue": false
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "step": "the role is given to scott",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation UpdateWorkspaceMemberRole($workspaceMemberId: UUID!, $roleId: UUID!) { updateWorkspaceMemberRole(workspaceMemberId: $workspaceMemberId, roleId: $roleId) { id } }",
+    "variables": {
+     "workspaceMemberId": "20202020-1111-4a01-8001-000000000003",
+     "roleId": "01a2ad37-0927-76a9-be3a-b6c58ea35a5b"
+    }
+   },
+   "sentAt": "2026-12-25T12:43:02.248Z",
+   "answeredAt": "2026-12-25T12:43:07.089Z",
+   "tookMs": 4841,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWorkspaceMemberRole": {
+       "id": "20202020-1111-4a01-8001-000000000003"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "frames": [],
+ "names": {
+  "01a2ad37-0927-76a9-be3a-b6c58ea35a5b": "the role of the tool",
+  "20202020-1111-4a01-8001-000000000003": "the member scott"
+ }
+}

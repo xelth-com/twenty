@@ -1,0 +1,5505 @@
+{
+ "case": "page-filters/matching",
+ "title": "The record \"matching\" is changed in a field no filter names, with 200 filters of the page registered",
+ "streams": [
+  {
+   "stream": "page",
+   "of": "admin (Admin)",
+   "id": "3dc68852-6023-4cd2-91bc-4886d19ab525",
+   "queries": {
+    "no filter": {
+     "objectNameSingular": "eckProbe",
+     "variables": {}
+    },
+    "TEXT CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fText": {
+        "ilike": "%fish%"
+       }
+      }
+     }
+    },
+    "TEXT DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fText": {
+         "ilike": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "TEXT IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fText": {
+        "eq": "fish"
+       }
+      }
+     }
+    },
+    "TEXT IS_NOT": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fText": {
+          "neq": "fish"
+         }
+        },
+        {
+         "fText": {
+          "is": "NULL"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "TEXT IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fText": {
+          "ilike": ""
+         }
+        },
+        {
+         "fText": {
+          "is": "NULL"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "TEXT IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fText": {
+           "ilike": ""
+          }
+         },
+         {
+          "fText": {
+           "is": "NULL"
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "EMAILS CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fEmails": {
+          "primaryEmail": {
+           "ilike": "%fish%"
+          }
+         }
+        },
+        {
+         "fEmails": {
+          "additionalEmails": {
+           "ilike": "%fish%"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "EMAILS DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "not": {
+          "fEmails": {
+           "primaryEmail": {
+            "ilike": "%fish%"
+           }
+          }
+         }
+        },
+        {
+         "or": [
+          {
+           "not": {
+            "fEmails": {
+             "additionalEmails": {
+              "ilike": "%fish%"
+             }
+            }
+           }
+          },
+          {
+           "fEmails": {
+            "additionalEmails": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "EMAILS IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "or": [
+          {
+           "fEmails": {
+            "primaryEmail": {
+             "eq": ""
+            }
+           }
+          },
+          {
+           "fEmails": {
+            "primaryEmail": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fEmails": {
+            "additionalEmails": {
+             "is": "NULL"
+            }
+           }
+          },
+          {
+           "fEmails": {
+            "additionalEmails": {
+             "like": "[]"
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "EMAILS IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "and": [
+         {
+          "or": [
+           {
+            "fEmails": {
+             "primaryEmail": {
+              "eq": ""
+             }
+            }
+           },
+           {
+            "fEmails": {
+             "primaryEmail": {
+              "is": "NULL"
+             }
+            }
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "fEmails": {
+             "additionalEmails": {
+              "is": "NULL"
+             }
+            }
+           },
+           {
+            "fEmails": {
+             "additionalEmails": {
+              "like": "[]"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "EMAILS.primaryEmail CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fEmails": {
+        "primaryEmail": {
+         "ilike": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "EMAILS.primaryEmail DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fEmails": {
+         "primaryEmail": {
+          "ilike": "%fish%"
+         }
+        }
+       }
+      }
+     }
+    },
+    "EMAILS.primaryEmail IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fEmails": {
+          "primaryEmail": {
+           "eq": ""
+          }
+         }
+        },
+        {
+         "fEmails": {
+          "primaryEmail": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "EMAILS.primaryEmail IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fEmails": {
+           "primaryEmail": {
+            "eq": ""
+           }
+          }
+         },
+         {
+          "fEmails": {
+           "primaryEmail": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "EMAILS.additionalEmails CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fEmails": {
+        "additionalEmails": {
+         "ilike": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "EMAILS.additionalEmails DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fEmails": {
+           "additionalEmails": {
+            "ilike": "%fish%"
+           }
+          }
+         }
+        },
+        {
+         "fEmails": {
+          "additionalEmails": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "EMAILS.additionalEmails IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fEmails": {
+          "additionalEmails": {
+           "is": "NULL"
+          }
+         }
+        },
+        {
+         "fEmails": {
+          "additionalEmails": {
+           "like": "[]"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "EMAILS.additionalEmails IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fEmails": {
+           "additionalEmails": {
+            "is": "NULL"
+           }
+          }
+         },
+         {
+          "fEmails": {
+           "additionalEmails": {
+            "like": "[]"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "FULL_NAME CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fFullName": {
+          "firstName": {
+           "ilike": "%fish%"
+          }
+         }
+        },
+        {
+         "fFullName": {
+          "lastName": {
+           "ilike": "%fish%"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "FULL_NAME DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "not": {
+          "fFullName": {
+           "firstName": {
+            "ilike": "%fish%"
+           }
+          }
+         }
+        },
+        {
+         "not": {
+          "fFullName": {
+           "lastName": {
+            "ilike": "%fish%"
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "FULL_NAME IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "or": [
+          {
+           "fFullName": {
+            "firstName": {
+             "is": "NULL"
+            }
+           }
+          },
+          {
+           "fFullName": {
+            "firstName": {
+             "ilike": ""
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fFullName": {
+            "lastName": {
+             "is": "NULL"
+            }
+           }
+          },
+          {
+           "fFullName": {
+            "lastName": {
+             "ilike": ""
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "FULL_NAME IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "and": [
+         {
+          "or": [
+           {
+            "fFullName": {
+             "firstName": {
+              "is": "NULL"
+             }
+            }
+           },
+           {
+            "fFullName": {
+             "firstName": {
+              "ilike": ""
+             }
+            }
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "fFullName": {
+             "lastName": {
+              "is": "NULL"
+             }
+            }
+           },
+           {
+            "fFullName": {
+             "lastName": {
+              "ilike": ""
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "FULL_NAME.firstName CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fFullName": {
+        "firstName": {
+         "ilike": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "FULL_NAME.firstName DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fFullName": {
+         "firstName": {
+          "ilike": "%fish%"
+         }
+        }
+       }
+      }
+     }
+    },
+    "FULL_NAME.firstName IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fFullName": {
+          "firstName": {
+           "ilike": ""
+          }
+         }
+        },
+        {
+         "fFullName": {
+          "firstName": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "FULL_NAME.firstName IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fFullName": {
+           "firstName": {
+            "ilike": ""
+           }
+          }
+         },
+         {
+          "fFullName": {
+           "firstName": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "FULL_NAME.lastName CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fFullName": {
+        "lastName": {
+         "ilike": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "FULL_NAME.lastName DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fFullName": {
+         "lastName": {
+          "ilike": "%fish%"
+         }
+        }
+       }
+      }
+     }
+    },
+    "FULL_NAME.lastName IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fFullName": {
+          "lastName": {
+           "ilike": ""
+          }
+         }
+        },
+        {
+         "fFullName": {
+          "lastName": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "FULL_NAME.lastName IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fFullName": {
+           "lastName": {
+            "ilike": ""
+           }
+          }
+         },
+         {
+          "fFullName": {
+           "lastName": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "ADDRESS CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fAddress": {
+          "addressStreet1": {
+           "ilike": "%fish%"
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressStreet2": {
+           "ilike": "%fish%"
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressCity": {
+           "ilike": "%fish%"
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressState": {
+           "ilike": "%fish%"
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressCountry": {
+           "ilike": "%fish%"
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressPostcode": {
+           "ilike": "%fish%"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "or": [
+          {
+           "not": {
+            "fAddress": {
+             "addressStreet1": {
+              "ilike": "%fish%"
+             }
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressStreet1": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "not": {
+            "fAddress": {
+             "addressStreet2": {
+              "ilike": "%fish%"
+             }
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressStreet2": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "not": {
+            "fAddress": {
+             "addressCity": {
+              "ilike": "%fish%"
+             }
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressCity": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "not": {
+            "fAddress": {
+             "addressState": {
+              "ilike": "%fish%"
+             }
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressState": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "not": {
+            "fAddress": {
+             "addressPostcode": {
+              "ilike": "%fish%"
+             }
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressPostcode": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "not": {
+            "fAddress": {
+             "addressCountry": {
+              "ilike": "%fish%"
+             }
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressCountry": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "or": [
+          {
+           "fAddress": {
+            "addressStreet1": {
+             "ilike": ""
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressStreet1": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fAddress": {
+            "addressStreet2": {
+             "ilike": ""
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressStreet2": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fAddress": {
+            "addressCity": {
+             "ilike": ""
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressCity": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fAddress": {
+            "addressState": {
+             "ilike": ""
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressState": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fAddress": {
+            "addressCountry": {
+             "ilike": ""
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressCountry": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fAddress": {
+            "addressPostcode": {
+             "ilike": ""
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressPostcode": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "and": [
+         {
+          "or": [
+           {
+            "fAddress": {
+             "addressStreet1": {
+              "ilike": ""
+             }
+            }
+           },
+           {
+            "fAddress": {
+             "addressStreet1": {
+              "is": "NULL"
+             }
+            }
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "fAddress": {
+             "addressStreet2": {
+              "ilike": ""
+             }
+            }
+           },
+           {
+            "fAddress": {
+             "addressStreet2": {
+              "is": "NULL"
+             }
+            }
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "fAddress": {
+             "addressCity": {
+              "ilike": ""
+             }
+            }
+           },
+           {
+            "fAddress": {
+             "addressCity": {
+              "is": "NULL"
+             }
+            }
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "fAddress": {
+             "addressState": {
+              "ilike": ""
+             }
+            }
+           },
+           {
+            "fAddress": {
+             "addressState": {
+              "is": "NULL"
+             }
+            }
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "fAddress": {
+             "addressCountry": {
+              "ilike": ""
+             }
+            }
+           },
+           {
+            "fAddress": {
+             "addressCountry": {
+              "is": "NULL"
+             }
+            }
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "fAddress": {
+             "addressPostcode": {
+              "ilike": ""
+             }
+            }
+           },
+           {
+            "fAddress": {
+             "addressPostcode": {
+              "is": "NULL"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "ADDRESS.addressStreet1 CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fAddress": {
+        "addressStreet1": {
+         "ilike": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "ADDRESS.addressStreet1 DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fAddress": {
+           "addressStreet1": {
+            "ilike": "%fish%"
+           }
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressStreet1": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS.addressStreet1 IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fAddress": {
+          "addressStreet1": {
+           "ilike": ""
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressStreet1": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS.addressStreet1 IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fAddress": {
+           "addressStreet1": {
+            "ilike": ""
+           }
+          }
+         },
+         {
+          "fAddress": {
+           "addressStreet1": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "ADDRESS.addressStreet2 CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fAddress": {
+        "addressStreet2": {
+         "ilike": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "ADDRESS.addressStreet2 DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fAddress": {
+           "addressStreet2": {
+            "ilike": "%fish%"
+           }
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressStreet2": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS.addressStreet2 IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fAddress": {
+          "addressStreet2": {
+           "ilike": ""
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressStreet2": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS.addressStreet2 IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fAddress": {
+           "addressStreet2": {
+            "ilike": ""
+           }
+          }
+         },
+         {
+          "fAddress": {
+           "addressStreet2": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "ADDRESS.addressCity CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fAddress": {
+        "addressCity": {
+         "ilike": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "ADDRESS.addressCity DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fAddress": {
+           "addressCity": {
+            "ilike": "%fish%"
+           }
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressCity": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS.addressCity IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fAddress": {
+          "addressCity": {
+           "ilike": ""
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressCity": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS.addressCity IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fAddress": {
+           "addressCity": {
+            "ilike": ""
+           }
+          }
+         },
+         {
+          "fAddress": {
+           "addressCity": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "ADDRESS.addressState CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fAddress": {
+        "addressState": {
+         "ilike": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "ADDRESS.addressState DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fAddress": {
+           "addressState": {
+            "ilike": "%fish%"
+           }
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressState": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS.addressState IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fAddress": {
+          "addressState": {
+           "ilike": ""
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressState": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS.addressState IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fAddress": {
+           "addressState": {
+            "ilike": ""
+           }
+          }
+         },
+         {
+          "fAddress": {
+           "addressState": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "ADDRESS.addressPostcode CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fAddress": {
+        "addressPostcode": {
+         "ilike": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "ADDRESS.addressPostcode DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fAddress": {
+           "addressPostcode": {
+            "ilike": "%fish%"
+           }
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressPostcode": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS.addressPostcode IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fAddress": {
+          "addressPostcode": {
+           "ilike": ""
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressPostcode": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS.addressPostcode IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fAddress": {
+           "addressPostcode": {
+            "ilike": ""
+           }
+          }
+         },
+         {
+          "fAddress": {
+           "addressPostcode": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "ADDRESS.addressCountry CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fAddress": {
+        "addressCountry": {
+         "in": [
+          "France"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "ADDRESS.addressCountry DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fAddress": {
+           "addressCountry": {
+            "in": [
+             "France"
+            ]
+           }
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressCountry": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS.addressCountry IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fAddress": {
+          "addressCountry": {
+           "ilike": ""
+          }
+         }
+        },
+        {
+         "fAddress": {
+          "addressCountry": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ADDRESS.addressCountry IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fAddress": {
+           "addressCountry": {
+            "ilike": ""
+           }
+          }
+         },
+         {
+          "fAddress": {
+           "addressCountry": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "LINKS CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fLinks": {
+          "primaryLinkUrl": {
+           "ilike": "%fish%"
+          }
+         }
+        },
+        {
+         "fLinks": {
+          "primaryLinkLabel": {
+           "ilike": "%fish%"
+          }
+         }
+        },
+        {
+         "fLinks": {
+          "secondaryLinks": {
+           "like": "%fish%"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "LINKS DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "not": {
+          "fLinks": {
+           "primaryLinkLabel": {
+            "ilike": "%fish%"
+           }
+          }
+         }
+        },
+        {
+         "not": {
+          "fLinks": {
+           "primaryLinkUrl": {
+            "ilike": "%fish%"
+           }
+          }
+         }
+        },
+        {
+         "or": [
+          {
+           "not": {
+            "fLinks": {
+             "secondaryLinks": {
+              "like": "%fish%"
+             }
+            }
+           }
+          },
+          {
+           "fLinks": {
+            "secondaryLinks": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "LINKS IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "or": [
+          {
+           "fLinks": {
+            "primaryLinkLabel": {
+             "eq": ""
+            }
+           }
+          },
+          {
+           "fLinks": {
+            "primaryLinkLabel": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fLinks": {
+            "primaryLinkUrl": {
+             "eq": ""
+            }
+           }
+          },
+          {
+           "fLinks": {
+            "primaryLinkUrl": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fLinks": {
+            "secondaryLinks": {
+             "is": "NULL"
+            }
+           }
+          },
+          {
+           "fLinks": {
+            "secondaryLinks": {
+             "like": "[]"
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "LINKS IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "and": [
+         {
+          "or": [
+           {
+            "fLinks": {
+             "primaryLinkLabel": {
+              "eq": ""
+             }
+            }
+           },
+           {
+            "fLinks": {
+             "primaryLinkLabel": {
+              "is": "NULL"
+             }
+            }
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "fLinks": {
+             "primaryLinkUrl": {
+              "eq": ""
+             }
+            }
+           },
+           {
+            "fLinks": {
+             "primaryLinkUrl": {
+              "is": "NULL"
+             }
+            }
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "fLinks": {
+             "secondaryLinks": {
+              "is": "NULL"
+             }
+            }
+           },
+           {
+            "fLinks": {
+             "secondaryLinks": {
+              "like": "[]"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "LINKS.primaryLinkLabel CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fLinks": {
+        "primaryLinkLabel": {
+         "ilike": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "LINKS.primaryLinkLabel DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fLinks": {
+         "primaryLinkLabel": {
+          "ilike": "%fish%"
+         }
+        }
+       }
+      }
+     }
+    },
+    "LINKS.primaryLinkLabel IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fLinks": {
+          "primaryLinkLabel": {
+           "eq": ""
+          }
+         }
+        },
+        {
+         "fLinks": {
+          "primaryLinkLabel": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "LINKS.primaryLinkLabel IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fLinks": {
+           "primaryLinkLabel": {
+            "eq": ""
+           }
+          }
+         },
+         {
+          "fLinks": {
+           "primaryLinkLabel": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "LINKS.primaryLinkUrl CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fLinks": {
+        "primaryLinkUrl": {
+         "ilike": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "LINKS.primaryLinkUrl DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fLinks": {
+         "primaryLinkUrl": {
+          "ilike": "%fish%"
+         }
+        }
+       }
+      }
+     }
+    },
+    "LINKS.primaryLinkUrl IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fLinks": {
+          "primaryLinkUrl": {
+           "eq": ""
+          }
+         }
+        },
+        {
+         "fLinks": {
+          "primaryLinkUrl": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "LINKS.primaryLinkUrl IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fLinks": {
+           "primaryLinkUrl": {
+            "eq": ""
+           }
+          }
+         },
+         {
+          "fLinks": {
+           "primaryLinkUrl": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "LINKS.secondaryLinks CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fLinks": {
+        "secondaryLinks": {
+         "like": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "LINKS.secondaryLinks DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fLinks": {
+           "secondaryLinks": {
+            "like": "%fish%"
+           }
+          }
+         }
+        },
+        {
+         "fLinks": {
+          "secondaryLinks": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "LINKS.secondaryLinks IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fLinks": {
+          "secondaryLinks": {
+           "is": "NULL"
+          }
+         }
+        },
+        {
+         "fLinks": {
+          "secondaryLinks": {
+           "like": "[]"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "LINKS.secondaryLinks IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fLinks": {
+           "secondaryLinks": {
+            "is": "NULL"
+           }
+          }
+         },
+         {
+          "fLinks": {
+           "secondaryLinks": {
+            "like": "[]"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "PHONES CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fPhones": {
+          "primaryPhoneNumber": {
+           "ilike": "%612%"
+          }
+         }
+        },
+        {
+         "fPhones": {
+          "primaryPhoneCallingCode": {
+           "ilike": "%612%"
+          }
+         }
+        },
+        {
+         "fPhones": {
+          "additionalPhones": {
+           "like": "%612%"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "PHONES DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "not": {
+          "fPhones": {
+           "primaryPhoneNumber": {
+            "ilike": "%612%"
+           }
+          }
+         }
+        },
+        {
+         "not": {
+          "fPhones": {
+           "primaryPhoneCallingCode": {
+            "ilike": "%612%"
+           }
+          }
+         }
+        },
+        {
+         "or": [
+          {
+           "not": {
+            "fPhones": {
+             "additionalPhones": {
+              "like": "%612%"
+             }
+            }
+           }
+          },
+          {
+           "fPhones": {
+            "additionalPhones": {
+             "is": "NULL"
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "PHONES IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "or": [
+          {
+           "fPhones": {
+            "primaryPhoneNumber": {
+             "is": "NULL"
+            }
+           }
+          },
+          {
+           "fPhones": {
+            "primaryPhoneNumber": {
+             "ilike": ""
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fPhones": {
+            "additionalPhones": {
+             "is": "NULL"
+            }
+           }
+          },
+          {
+           "fPhones": {
+            "additionalPhones": {
+             "like": "[]"
+            }
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "PHONES IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "and": [
+         {
+          "or": [
+           {
+            "fPhones": {
+             "primaryPhoneNumber": {
+              "is": "NULL"
+             }
+            }
+           },
+           {
+            "fPhones": {
+             "primaryPhoneNumber": {
+              "ilike": ""
+             }
+            }
+           }
+          ]
+         },
+         {
+          "or": [
+           {
+            "fPhones": {
+             "additionalPhones": {
+              "is": "NULL"
+             }
+            }
+           },
+           {
+            "fPhones": {
+             "additionalPhones": {
+              "like": "[]"
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "PHONES.primaryPhoneNumber CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fPhones": {
+        "primaryPhoneNumber": {
+         "ilike": "%612%"
+        }
+       }
+      }
+     }
+    },
+    "PHONES.primaryPhoneNumber DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fPhones": {
+         "primaryPhoneNumber": {
+          "ilike": "%612%"
+         }
+        }
+       }
+      }
+     }
+    },
+    "PHONES.primaryPhoneNumber IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fPhones": {
+          "primaryPhoneNumber": {
+           "is": "NULL"
+          }
+         }
+        },
+        {
+         "fPhones": {
+          "primaryPhoneNumber": {
+           "ilike": ""
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "PHONES.primaryPhoneNumber IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fPhones": {
+           "primaryPhoneNumber": {
+            "is": "NULL"
+           }
+          }
+         },
+         {
+          "fPhones": {
+           "primaryPhoneNumber": {
+            "ilike": ""
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "PHONES.primaryPhoneCallingCode CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fPhones": {
+        "primaryPhoneCallingCode": {
+         "ilike": "%+33%"
+        }
+       }
+      }
+     }
+    },
+    "PHONES.primaryPhoneCallingCode DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fPhones": {
+         "primaryPhoneCallingCode": {
+          "ilike": "%+33%"
+         }
+        }
+       }
+      }
+     }
+    },
+    "PHONES.primaryPhoneCallingCode IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fPhones": {
+          "primaryPhoneCallingCode": {
+           "is": "NULL"
+          }
+         }
+        },
+        {
+         "fPhones": {
+          "primaryPhoneCallingCode": {
+           "ilike": ""
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "PHONES.primaryPhoneCallingCode IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fPhones": {
+           "primaryPhoneCallingCode": {
+            "is": "NULL"
+           }
+          }
+         },
+         {
+          "fPhones": {
+           "primaryPhoneCallingCode": {
+            "ilike": ""
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "PHONES.additionalPhones CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fPhones": {
+          "additionalPhones": {
+           "like": "%612%"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "PHONES.additionalPhones DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fPhones": {
+           "additionalPhones": {
+            "like": "%612%"
+           }
+          }
+         }
+        },
+        {
+         "fPhones": {
+          "additionalPhones": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "PHONES.additionalPhones IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fPhones": {
+          "additionalPhones": {
+           "is": "NULL"
+          }
+         }
+        },
+        {
+         "fPhones": {
+          "additionalPhones": {
+           "like": "[]"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "PHONES.additionalPhones IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fPhones": {
+           "additionalPhones": {
+            "is": "NULL"
+           }
+          }
+         },
+         {
+          "fPhones": {
+           "additionalPhones": {
+            "like": "[]"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "CURRENCY GREATER_THAN_OR_EQUAL": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fCurrency": {
+        "amountMicros": {
+         "gte": 5000000
+        }
+       }
+      }
+     }
+    },
+    "CURRENCY LESS_THAN_OR_EQUAL": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fCurrency": {
+        "amountMicros": {
+         "lte": 5000000
+        }
+       }
+      }
+     }
+    },
+    "CURRENCY IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fCurrency": {
+        "amountMicros": {
+         "eq": 5000000
+        }
+       }
+      }
+     }
+    },
+    "CURRENCY IS_NOT": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fCurrency": {
+        "amountMicros": {
+         "neq": 5000000
+        }
+       }
+      }
+     }
+    },
+    "CURRENCY IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fCurrency": {
+          "amountMicros": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "CURRENCY IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fCurrency": {
+           "amountMicros": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "CURRENCY.amountMicros GREATER_THAN_OR_EQUAL": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fCurrency": {
+        "amountMicros": {
+         "gte": 5000000
+        }
+       }
+      }
+     }
+    },
+    "CURRENCY.amountMicros LESS_THAN_OR_EQUAL": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fCurrency": {
+        "amountMicros": {
+         "lte": 5000000
+        }
+       }
+      }
+     }
+    },
+    "CURRENCY.amountMicros IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fCurrency": {
+        "amountMicros": {
+         "eq": 5000000
+        }
+       }
+      }
+     }
+    },
+    "CURRENCY.amountMicros IS_NOT": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fCurrency": {
+        "amountMicros": {
+         "neq": 5000000
+        }
+       }
+      }
+     }
+    },
+    "CURRENCY.amountMicros IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fCurrency": {
+          "amountMicros": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "CURRENCY.amountMicros IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fCurrency": {
+           "amountMicros": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "CURRENCY.currencyCode IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fCurrency": {
+        "currencyCode": {
+         "in": [
+          "EUR"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "CURRENCY.currencyCode IS_NOT": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fCurrency": {
+         "currencyCode": {
+          "in": [
+           "EUR"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "CURRENCY.currencyCode IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fCurrency": {
+          "currencyCode": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "CURRENCY.currencyCode IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fCurrency": {
+           "currencyCode": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "NUMBER IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fNumber": {
+        "eq": 5
+       }
+      }
+     }
+    },
+    "NUMBER IS_NOT": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fNumber": {
+        "neq": 5
+       }
+      }
+     }
+    },
+    "NUMBER GREATER_THAN_OR_EQUAL": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fNumber": {
+        "gte": 5
+       }
+      }
+     }
+    },
+    "NUMBER LESS_THAN_OR_EQUAL": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fNumber": {
+        "lte": 5
+       }
+      }
+     }
+    },
+    "NUMBER IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fNumber": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "NUMBER IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fNumber": {
+         "is": "NULL"
+        }
+       }
+      }
+     }
+    },
+    "RAW_JSON CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fRawJson": {
+        "ilike": "%fish%"
+       }
+      }
+     }
+    },
+    "RAW_JSON DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fRawJson": {
+           "ilike": "%fish%"
+          }
+         }
+        },
+        {
+         "fRawJson": {
+          "is": "NULL"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "RAW_JSON IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fRawJson": {
+          "is": "NULL"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "RAW_JSON IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fRawJson": {
+           "is": "NULL"
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "DATE_TIME IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "fDateTime": {
+          "gte": "2020-02-02T23:00:00Z"
+         }
+        },
+        {
+         "fDateTime": {
+          "lt": "2020-02-03T23:00:00Z"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "DATE_TIME IS_RELATIVE": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "fDateTime": {
+          "gte": "2026-12-18T00:00:00Z"
+         }
+        },
+        {
+         "fDateTime": {
+          "lt": "2026-12-25T00:00:00Z"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "DATE_TIME IS_IN_PAST": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fDateTime": {
+        "lt": "2026-12-25T15:13:00Z"
+       }
+      }
+     }
+    },
+    "DATE_TIME IS_IN_FUTURE": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fDateTime": {
+        "gt": "2026-12-25T15:13:00Z"
+       }
+      }
+     }
+    },
+    "DATE_TIME IS_TODAY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "fDateTime": {
+          "gte": "2026-12-24T23:00:00Z"
+         }
+        },
+        {
+         "fDateTime": {
+          "lt": "2026-12-25T23:00:00Z"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "DATE_TIME IS_BEFORE": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fDateTime": {
+        "lt": "2020-02-03T10:00:00Z"
+       }
+      }
+     }
+    },
+    "DATE_TIME IS_AFTER": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fDateTime": {
+        "gte": "2020-02-03T10:00:00Z"
+       }
+      }
+     }
+    },
+    "DATE_TIME IS_BETWEEN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "fDateTime": {
+          "gte": "2020-01-31T23:00:00Z"
+         }
+        },
+        {
+         "fDateTime": {
+          "lt": "2020-02-05T23:00:00Z"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "DATE_TIME IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fDateTime": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "DATE_TIME IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fDateTime": {
+         "is": "NULL"
+        }
+       }
+      }
+     }
+    },
+    "DATE IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fDate": {
+        "eq": "2020-02-03"
+       }
+      }
+     }
+    },
+    "DATE IS_RELATIVE": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "fDate": {
+          "gte": "2026-12-18"
+         }
+        },
+        {
+         "fDate": {
+          "lt": "2026-12-25"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "DATE IS_IN_PAST": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fDate": {
+        "lt": "2026-12-25"
+       }
+      }
+     }
+    },
+    "DATE IS_IN_FUTURE": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fDate": {
+        "gte": "2026-12-25"
+       }
+      }
+     }
+    },
+    "DATE IS_TODAY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fDate": {
+        "eq": "2026-12-25"
+       }
+      }
+     }
+    },
+    "DATE IS_BEFORE": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fDate": {
+        "lt": "2020-02-03"
+       }
+      }
+     }
+    },
+    "DATE IS_AFTER": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fDate": {
+        "gte": "2020-02-03"
+       }
+      }
+     }
+    },
+    "DATE IS_BETWEEN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "fDate": {
+          "gte": "2020-02-01"
+         }
+        },
+        {
+         "fDate": {
+          "lt": "2020-02-06"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "DATE IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fDate": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "DATE IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fDate": {
+         "is": "NULL"
+        }
+       }
+      }
+     }
+    },
+    "RATING IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fRating": {
+        "eq": "RATING_3"
+       }
+      }
+     }
+    },
+    "RATING IS_NOT": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fRating": {
+         "eq": "RATING_3"
+        }
+       }
+      }
+     }
+    },
+    "RATING GREATER_THAN_OR_EQUAL": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fRating": {
+        "in": [
+         "RATING_3",
+         "RATING_4",
+         "RATING_5"
+        ]
+       }
+      }
+     }
+    },
+    "RATING LESS_THAN_OR_EQUAL": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fRating": {
+        "in": [
+         "RATING_1",
+         "RATING_2",
+         "RATING_3"
+        ]
+       }
+      }
+     }
+    },
+    "RATING IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fRating": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "RATING IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fRating": {
+         "is": "NULL"
+        }
+       }
+      }
+     }
+    },
+    "RELATION IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fRelationId": {
+        "in": [
+         "96a44819-18a0-48d4-b780-5da27968eb9b"
+        ]
+       }
+      }
+     }
+    },
+    "RELATION IS_NOT": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fRelationId": {
+           "in": [
+            "96a44819-18a0-48d4-b780-5da27968eb9b"
+           ]
+          }
+         }
+        },
+        {
+         "fRelationId": {
+          "is": "NULL"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "RELATION IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fRelationId": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "RELATION IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fRelationId": {
+         "is": "NULL"
+        }
+       }
+      }
+     }
+    },
+    "MORPH_RELATION IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fMorphRelationCompanyId": {
+        "in": [
+         "96a44819-18a0-48d4-b780-5da27968eb9b"
+        ]
+       }
+      }
+     }
+    },
+    "MORPH_RELATION IS_NOT": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fMorphRelationCompanyId": {
+           "in": [
+            "96a44819-18a0-48d4-b780-5da27968eb9b"
+           ]
+          }
+         }
+        },
+        {
+         "fMorphRelationCompanyId": {
+          "is": "NULL"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "MORPH_RELATION IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "fMorphRelationCompanyId": {
+          "is": "NULL"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "MORPH_RELATION IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "and": [
+         {
+          "fMorphRelationCompanyId": {
+           "is": "NULL"
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "MULTI_SELECT CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fMultiSelect": {
+        "containsAny": [
+         "ONE"
+        ]
+       }
+      }
+     }
+    },
+    "MULTI_SELECT DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fMultiSelect": {
+           "containsAny": [
+            "ONE"
+           ]
+          }
+         }
+        },
+        {
+         "fMultiSelect": {
+          "isEmptyArray": true
+         }
+        },
+        {
+         "fMultiSelect": {
+          "is": "NULL"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "MULTI_SELECT IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fMultiSelect": {
+          "is": "NULL"
+         }
+        },
+        {
+         "fMultiSelect": {
+          "isEmptyArray": true
+         }
+        }
+       ]
+      }
+     }
+    },
+    "MULTI_SELECT IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fMultiSelect": {
+           "is": "NULL"
+          }
+         },
+         {
+          "fMultiSelect": {
+           "isEmptyArray": true
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "SELECT IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fSelect": {
+        "in": [
+         "ONE"
+        ]
+       }
+      }
+     }
+    },
+    "SELECT IS_NOT": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fSelect": {
+         "in": [
+          "ONE"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "SELECT IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fSelect": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "SELECT IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fSelect": {
+         "is": "NULL"
+        }
+       }
+      }
+     }
+    },
+    "ACTOR CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fActor": {
+          "name": {
+           "ilike": "%fish%"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ACTOR DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "not": {
+          "fActor": {
+           "name": {
+            "ilike": "%fish%"
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ACTOR IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fActor": {
+          "name": {
+           "ilike": ""
+          }
+         }
+        },
+        {
+         "fActor": {
+          "name": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ACTOR IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fActor": {
+           "name": {
+            "ilike": ""
+           }
+          }
+         },
+         {
+          "fActor": {
+           "name": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "ACTOR.name CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fActor": {
+          "name": {
+           "ilike": "%fish%"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ACTOR.name DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "not": {
+          "fActor": {
+           "name": {
+            "ilike": "%fish%"
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ACTOR.name IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fActor": {
+          "name": {
+           "ilike": ""
+          }
+         }
+        },
+        {
+         "fActor": {
+          "name": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ACTOR.name IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fActor": {
+           "name": {
+            "ilike": ""
+           }
+          }
+         },
+         {
+          "fActor": {
+           "name": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "ACTOR.source IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fActor": {
+        "source": {
+         "in": [
+          "MANUAL"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "ACTOR.source IS_NOT": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fActor": {
+         "source": {
+          "in": [
+           "MANUAL"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "ACTOR.source IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fActor": {
+          "name": {
+           "ilike": ""
+          }
+         }
+        },
+        {
+         "fActor": {
+          "name": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ACTOR.source IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fActor": {
+           "name": {
+            "ilike": ""
+           }
+          }
+         },
+         {
+          "fActor": {
+           "name": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "ACTOR.workspaceMemberId IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fActor": {
+        "workspaceMemberId": {
+         "in": [
+          "20202020-463f-435b-828c-107e007a2711"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "ACTOR.workspaceMemberId IS_NOT": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "not": {
+          "fActor": {
+           "workspaceMemberId": {
+            "in": [
+             "20202020-463f-435b-828c-107e007a2711"
+            ]
+           }
+          }
+         }
+        },
+        {
+         "fActor": {
+          "workspaceMemberId": {
+           "is": "NULL"
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ACTOR.workspaceMemberId IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fActor": {
+        "workspaceMemberId": {
+         "is": "NULL"
+        }
+       }
+      }
+     }
+    },
+    "ACTOR.workspaceMemberId IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fActor": {
+         "workspaceMemberId": {
+          "is": "NULL"
+         }
+        }
+       }
+      }
+     }
+    },
+    "ARRAY CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fArray": {
+        "containsIlike": "%fish%"
+       }
+      }
+     }
+    },
+    "ARRAY DOES_NOT_CONTAIN": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fArray": {
+         "containsIlike": "%fish%"
+        }
+       }
+      }
+     }
+    },
+    "ARRAY IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fArray": {
+          "is": "NULL"
+         }
+        },
+        {
+         "fArray": {
+          "isEmptyArray": true
+         }
+        }
+       ]
+      }
+     }
+    },
+    "ARRAY IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "or": [
+         {
+          "fArray": {
+           "is": "NULL"
+          }
+         },
+         {
+          "fArray": {
+           "isEmptyArray": true
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "BOOLEAN IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fBoolean": {
+        "eq": true
+       }
+      }
+     }
+    },
+    "TS_VECTOR VECTOR_SEARCH": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "searchVector": {
+        "search": "fish"
+       }
+      }
+     }
+    },
+    "UUID IS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fUuid": {
+        "in": [
+         "96a44819-18a0-48d4-b780-5da27968eb9b"
+        ]
+       }
+      }
+     }
+    },
+    "UUID IS_NOT": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fUuid": {
+         "in": [
+          "96a44819-18a0-48d4-b780-5da27968eb9b"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "UUID IS_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fUuid": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "UUID IS_NOT_EMPTY": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "fUuid": {
+         "is": "NULL"
+        }
+       }
+      }
+     }
+    },
+    "DATE_TIME IS (createdAt)": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "createdAt": {
+          "gte": "2020-02-02T23:00:00Z"
+         }
+        },
+        {
+         "createdAt": {
+          "lt": "2020-02-03T23:00:00Z"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "DATE_TIME IS_RELATIVE (createdAt)": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "createdAt": {
+          "gte": "2026-12-18T00:00:00Z"
+         }
+        },
+        {
+         "createdAt": {
+          "lt": "2026-12-25T00:00:00Z"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "DATE_TIME IS_IN_PAST (createdAt)": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "createdAt": {
+        "lt": "2026-12-25T15:13:00Z"
+       }
+      }
+     }
+    },
+    "DATE_TIME IS_IN_FUTURE (createdAt)": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "createdAt": {
+        "gt": "2026-12-25T15:13:00Z"
+       }
+      }
+     }
+    },
+    "DATE_TIME IS_TODAY (createdAt)": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "createdAt": {
+          "gte": "2026-12-24T23:00:00Z"
+         }
+        },
+        {
+         "createdAt": {
+          "lt": "2026-12-25T23:00:00Z"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "DATE_TIME IS_BEFORE (createdAt)": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "createdAt": {
+        "lt": "2020-02-03T10:00:00Z"
+       }
+      }
+     }
+    },
+    "DATE_TIME IS_AFTER (createdAt)": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "createdAt": {
+        "gte": "2020-02-03T10:00:00Z"
+       }
+      }
+     }
+    },
+    "DATE_TIME IS_BETWEEN (createdAt)": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "createdAt": {
+          "gte": "2020-01-31T23:00:00Z"
+         }
+        },
+        {
+         "createdAt": {
+          "lt": "2020-02-05T23:00:00Z"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "DATE_TIME IS_EMPTY (createdAt)": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "createdAt": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "DATE_TIME IS_NOT_EMPTY (createdAt)": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "not": {
+        "createdAt": {
+         "is": "NULL"
+        }
+       }
+      }
+     }
+    },
+    "a field of the related record CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fRelation": {
+        "name": {
+         "ilike": "%eck-live%"
+        }
+       }
+      }
+     }
+    },
+    "any field CONTAINS": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "fText": {
+          "ilike": "%fish%"
+         }
+        },
+        {
+         "or": [
+          {
+           "fEmails": {
+            "primaryEmail": {
+             "ilike": "%fish%"
+            }
+           }
+          },
+          {
+           "fEmails": {
+            "additionalEmails": {
+             "ilike": "%fish%"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fFullName": {
+            "firstName": {
+             "ilike": "%fish%"
+            }
+           }
+          },
+          {
+           "fFullName": {
+            "lastName": {
+             "ilike": "%fish%"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fAddress": {
+            "addressStreet1": {
+             "ilike": "%fish%"
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressStreet2": {
+             "ilike": "%fish%"
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressCity": {
+             "ilike": "%fish%"
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressState": {
+             "ilike": "%fish%"
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressCountry": {
+             "ilike": "%fish%"
+            }
+           }
+          },
+          {
+           "fAddress": {
+            "addressPostcode": {
+             "ilike": "%fish%"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fLinks": {
+            "primaryLinkUrl": {
+             "ilike": "%fish%"
+            }
+           }
+          },
+          {
+           "fLinks": {
+            "primaryLinkLabel": {
+             "ilike": "%fish%"
+            }
+           }
+          },
+          {
+           "fLinks": {
+            "secondaryLinks": {
+             "like": "%fish%"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "or": [
+          {
+           "fActor": {
+            "name": {
+             "ilike": "%fish%"
+            }
+           }
+          }
+         ]
+        },
+        {
+         "fArray": {
+          "containsIlike": "%fish%"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "column of a board": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fSelect": {
+        "in": [
+         "ONE"
+        ]
+       }
+      }
+     }
+    },
+    "column of a board, no value": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "fSelect": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "one record": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "id": {
+        "eq": "2f7c1e3a-8210-4e49-9bcb-7a73a220834f"
+       }
+      }
+     }
+    },
+    "the trash": {
+     "objectNameSingular": "eckProbe",
+     "variables": {
+      "filter": {
+       "deletedAt": {
+        "is": "NOT_NULL"
+       }
+      }
+     }
+    }
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "update the eckProbe",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOneEckProbe($idToUpdate: UUID!, $input: EckProbeUpdateInput!) { updateEckProbe(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "2f7c1e3a-8210-4e49-9bcb-7a73a220834f",
+     "input": {
+      "fDefText": "turn 7"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T15:16:52.640Z",
+   "answeredAt": "2026-12-25T15:16:52.829Z",
+   "tookMs": 189,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateEckProbe": {
+       "id": "2f7c1e3a-8210-4e49-9bcb-7a73a220834f"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 32
+ },
+ "frames": [
+  {
+   "frame": "page#1",
+   "at": "2026-12-25T15:16:54.547Z",
+   "afterSentMs": 1907,
+   "afterAnswerMs": 1718,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "3dc68852-6023-4cd2-91bc-4886d19ab525",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "UPDATED",
+         "objectNameSingular": "eckProbe",
+         "recordId": "2f7c1e3a-8210-4e49-9bcb-7a73a220834f",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": [
+           "fDefText"
+          ],
+          "before": {
+           "fNumber": 5,
+           "deletedAt": null,
+           "position": -318,
+           "updatedAt": "2026-12-25T15:16:27.684Z",
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'matching':4",
+           "fText": "fish",
+           "fBoolean": true,
+           "fRating": "RATING_3",
+           "fEmails": {
+            "primaryEmail": "fish@eck-live.example",
+            "additionalEmails": [
+             "fish2@eck-live.example"
+            ],
+            "categories": null
+           },
+           "fPhones": {
+            "primaryPhoneNumber": "612345678",
+            "primaryPhoneCountryCode": "FR",
+            "primaryPhoneCallingCode": "+33",
+            "primaryPhoneCategory": null,
+            "additionalPhones": [
+             {
+              "number": "612345679",
+              "callingCode": "+33",
+              "countryCode": "FR"
+             }
+            ]
+           },
+           "fLinks": {
+            "primaryLinkLabel": "fish",
+            "primaryLinkUrl": "https://fish.example",
+            "secondaryLinks": [
+             {
+              "url": "https://fish2.example",
+              "label": "fish"
+             }
+            ]
+           },
+           "fArray": [
+            "fish"
+           ],
+           "fUuid": "96a44819-18a0-48d4-b780-5da27968eb9b",
+           "fActor": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "fish",
+            "context": null
+           },
+           "fDate": "2020-02-03",
+           "fSelect": "ONE",
+           "fMorphRelationCompanyId": "96a44819-18a0-48d4-b780-5da27968eb9b",
+           "name": "eck-live matching",
+           "id": "2f7c1e3a-8210-4e49-9bcb-7a73a220834f",
+           "createdAt": "2026-12-25T15:12:47.420Z",
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "fMultiSelect": [
+            "ONE"
+           ],
+           "fCurrency": {
+            "amountMicros": 5000000,
+            "currencyCode": "EUR"
+           },
+           "fAddress": {
+            "addressStreet1": "fish",
+            "addressStreet2": "fish",
+            "addressCity": "fish",
+            "addressPostcode": "fish",
+            "addressState": "fish",
+            "addressCountry": "France",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "fRichText": {
+            "blocknote": null,
+            "markdown": "",
+            "tiptap": null,
+            "files": null
+           },
+           "fFiles": [
+            {
+             "label": "fish.txt",
+             "fileId": "3643f906-9bc8-4ff4-9ed7-ec7cc0a33fbc",
+             "extension": ".txt"
+            }
+           ],
+           "fRelationId": "96a44819-18a0-48d4-b780-5da27968eb9b",
+           "fDateTime": "2020-02-03T10:00:00.000Z",
+           "fFullName": {
+            "firstName": "fish",
+            "lastName": "fish"
+           },
+           "fRawJson": {
+            "is": "fish"
+           },
+           "fOrdSelect": null,
+           "fDefText": "turn 6",
+           "fDefNumber": 7,
+           "fDefSelect": "TWO",
+           "fReqDefText": "rd",
+           "fReqDefNumber": 7,
+           "fMorphRelationCompany": {
+            "id": "96a44819-18a0-48d4-b780-5da27968eb9b",
+            "name": "eck-live of the probes",
+            "domainName": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            }
+           },
+           "fRelation": {
+            "id": "96a44819-18a0-48d4-b780-5da27968eb9b",
+            "name": "eck-live of the probes",
+            "domainName": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            }
+           },
+           "taskTargets": [],
+           "noteTargets": [],
+           "attachments": [],
+           "inboxThreadTargets": []
+          },
+          "after": {
+           "fNumber": 5,
+           "deletedAt": null,
+           "position": -318,
+           "updatedAt": "2026-12-25T15:16:52.677Z",
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'matching':4",
+           "fText": "fish",
+           "fBoolean": true,
+           "fRating": "RATING_3",
+           "fEmails": {
+            "primaryEmail": "fish@eck-live.example",
+            "additionalEmails": [
+             "fish2@eck-live.example"
+            ],
+            "categories": null
+           },
+           "fPhones": {
+            "primaryPhoneNumber": "612345678",
+            "primaryPhoneCountryCode": "FR",
+            "primaryPhoneCallingCode": "+33",
+            "primaryPhoneCategory": null,
+            "additionalPhones": [
+             {
+              "number": "612345679",
+              "callingCode": "+33",
+              "countryCode": "FR"
+             }
+            ]
+           },
+           "fLinks": {
+            "primaryLinkLabel": "fish",
+            "primaryLinkUrl": "https://fish.example",
+            "secondaryLinks": [
+             {
+              "url": "https://fish2.example",
+              "label": "fish"
+             }
+            ]
+           },
+           "fArray": [
+            "fish"
+           ],
+           "fUuid": "96a44819-18a0-48d4-b780-5da27968eb9b",
+           "fActor": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "fish",
+            "context": null
+           },
+           "fDate": "2020-02-03",
+           "fSelect": "ONE",
+           "fMorphRelationCompanyId": "96a44819-18a0-48d4-b780-5da27968eb9b",
+           "name": "eck-live matching",
+           "id": "2f7c1e3a-8210-4e49-9bcb-7a73a220834f",
+           "createdAt": "2026-12-25T15:12:47.420Z",
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "fMultiSelect": [
+            "ONE"
+           ],
+           "fCurrency": {
+            "amountMicros": 5000000,
+            "currencyCode": "EUR"
+           },
+           "fAddress": {
+            "addressStreet1": "fish",
+            "addressStreet2": "fish",
+            "addressCity": "fish",
+            "addressPostcode": "fish",
+            "addressState": "fish",
+            "addressCountry": "France",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "fRichText": {
+            "blocknote": null,
+            "markdown": "",
+            "tiptap": null,
+            "files": null
+           },
+           "fFiles": [
+            {
+             "label": "fish.txt",
+             "fileId": "3643f906-9bc8-4ff4-9ed7-ec7cc0a33fbc",
+             "extension": ".txt"
+            }
+           ],
+           "fRelationId": "96a44819-18a0-48d4-b780-5da27968eb9b",
+           "fDateTime": "2020-02-03T10:00:00.000Z",
+           "fFullName": {
+            "firstName": "fish",
+            "lastName": "fish"
+           },
+           "fRawJson": {
+            "is": "fish"
+           },
+           "fOrdSelect": null,
+           "fDefText": "turn 7",
+           "fDefNumber": 7,
+           "fDefSelect": "TWO",
+           "fReqDefText": "rd",
+           "fReqDefNumber": 7,
+           "fMorphRelationCompany": {
+            "id": "96a44819-18a0-48d4-b780-5da27968eb9b",
+            "name": "eck-live of the probes",
+            "domainName": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            }
+           },
+           "fRelation": {
+            "id": "96a44819-18a0-48d4-b780-5da27968eb9b",
+            "name": "eck-live of the probes",
+            "domainName": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            }
+           },
+           "taskTargets": [],
+           "noteTargets": [],
+           "attachments": [],
+           "inboxThreadTargets": []
+          },
+          "diff": {
+           "fDefText": {
+            "before": "turn 6",
+            "after": "turn 7"
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "no filter",
+         "TEXT CONTAINS",
+         "TEXT IS",
+         "TEXT IS_NOT_EMPTY",
+         "EMAILS CONTAINS",
+         "EMAILS IS_NOT_EMPTY",
+         "EMAILS.primaryEmail CONTAINS",
+         "EMAILS.primaryEmail IS_NOT_EMPTY",
+         "EMAILS.additionalEmails CONTAINS",
+         "EMAILS.additionalEmails IS_NOT_EMPTY",
+         "FULL_NAME CONTAINS",
+         "FULL_NAME IS_NOT_EMPTY",
+         "FULL_NAME.firstName CONTAINS",
+         "FULL_NAME.firstName IS_NOT_EMPTY",
+         "FULL_NAME.lastName CONTAINS",
+         "FULL_NAME.lastName IS_NOT_EMPTY",
+         "ADDRESS CONTAINS",
+         "ADDRESS IS_NOT_EMPTY",
+         "ADDRESS.addressStreet1 CONTAINS",
+         "ADDRESS.addressStreet1 IS_NOT_EMPTY",
+         "ADDRESS.addressStreet2 CONTAINS",
+         "ADDRESS.addressStreet2 IS_NOT_EMPTY",
+         "ADDRESS.addressCity CONTAINS",
+         "ADDRESS.addressCity IS_NOT_EMPTY",
+         "ADDRESS.addressState CONTAINS",
+         "ADDRESS.addressState IS_NOT_EMPTY",
+         "ADDRESS.addressPostcode CONTAINS",
+         "ADDRESS.addressPostcode IS_NOT_EMPTY",
+         "ADDRESS.addressCountry CONTAINS",
+         "ADDRESS.addressCountry IS_NOT_EMPTY",
+         "LINKS CONTAINS",
+         "LINKS IS_NOT_EMPTY",
+         "LINKS.primaryLinkLabel CONTAINS",
+         "LINKS.primaryLinkLabel IS_NOT_EMPTY",
+         "LINKS.primaryLinkUrl CONTAINS",
+         "LINKS.primaryLinkUrl IS_NOT_EMPTY",
+         "LINKS.secondaryLinks CONTAINS",
+         "LINKS.secondaryLinks IS_NOT_EMPTY",
+         "PHONES CONTAINS",
+         "PHONES IS_NOT_EMPTY",
+         "PHONES.primaryPhoneNumber CONTAINS",
+         "PHONES.primaryPhoneNumber IS_NOT_EMPTY",
+         "PHONES.primaryPhoneCallingCode CONTAINS",
+         "PHONES.primaryPhoneCallingCode IS_NOT_EMPTY",
+         "PHONES.additionalPhones CONTAINS",
+         "PHONES.additionalPhones IS_NOT_EMPTY",
+         "CURRENCY GREATER_THAN_OR_EQUAL",
+         "CURRENCY LESS_THAN_OR_EQUAL",
+         "CURRENCY IS",
+         "CURRENCY IS_NOT_EMPTY",
+         "CURRENCY.amountMicros GREATER_THAN_OR_EQUAL",
+         "CURRENCY.amountMicros LESS_THAN_OR_EQUAL",
+         "CURRENCY.amountMicros IS",
+         "CURRENCY.amountMicros IS_NOT_EMPTY",
+         "CURRENCY.currencyCode IS",
+         "CURRENCY.currencyCode IS_NOT_EMPTY",
+         "NUMBER IS",
+         "NUMBER GREATER_THAN_OR_EQUAL",
+         "NUMBER LESS_THAN_OR_EQUAL",
+         "NUMBER IS_NOT_EMPTY",
+         "RAW_JSON CONTAINS",
+         "RAW_JSON IS_NOT_EMPTY",
+         "DATE_TIME IS",
+         "DATE_TIME IS_IN_PAST",
+         "DATE_TIME IS_AFTER",
+         "DATE_TIME IS_BETWEEN",
+         "DATE_TIME IS_NOT_EMPTY",
+         "DATE IS",
+         "DATE IS_IN_PAST",
+         "DATE IS_AFTER",
+         "DATE IS_BETWEEN",
+         "DATE IS_NOT_EMPTY",
+         "RATING IS",
+         "RATING GREATER_THAN_OR_EQUAL",
+         "RATING LESS_THAN_OR_EQUAL",
+         "RATING IS_NOT_EMPTY",
+         "RELATION IS",
+         "RELATION IS_NOT_EMPTY",
+         "MORPH_RELATION IS",
+         "MORPH_RELATION IS_NOT_EMPTY",
+         "MULTI_SELECT CONTAINS",
+         "MULTI_SELECT IS_NOT_EMPTY",
+         "SELECT IS",
+         "SELECT IS_NOT_EMPTY",
+         "ACTOR CONTAINS",
+         "ACTOR IS_NOT_EMPTY",
+         "ACTOR.name CONTAINS",
+         "ACTOR.name IS_NOT_EMPTY",
+         "ACTOR.source IS",
+         "ACTOR.source IS_NOT_EMPTY",
+         "ACTOR.workspaceMemberId IS",
+         "ACTOR.workspaceMemberId IS_NOT_EMPTY",
+         "ARRAY CONTAINS",
+         "ARRAY IS_NOT_EMPTY",
+         "BOOLEAN IS",
+         "UUID IS",
+         "UUID IS_NOT_EMPTY",
+         "DATE_TIME IS_IN_PAST (createdAt)",
+         "DATE_TIME IS_TODAY (createdAt)",
+         "DATE_TIME IS_AFTER (createdAt)",
+         "DATE_TIME IS_NOT_EMPTY (createdAt)",
+         "any field CONTAINS",
+         "column of a board",
+         "one record"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "silencing": {
+  "FILES CONTAINS": {
+   "filter": {
+    "fFiles": {
+     "ilike": "%fish%"
+    }
+   },
+   "frame": "none within 32 s, alone on a stream beside a query without a filter",
+   "read": true
+  },
+  "FILES DOES_NOT_CONTAIN": {
+   "filter": {
+    "or": [
+     {
+      "not": {
+       "fFiles": {
+        "ilike": "%fish%"
+       }
+      }
+     },
+     {
+      "fFiles": {
+       "is": "NULL"
+      }
+     }
+    ]
+   },
+   "frame": "none within 32 s, alone on a stream beside a query without a filter",
+   "read": false
+  },
+  "FILES IS_EMPTY": {
+   "filter": {
+    "or": [
+     {
+      "fFiles": {
+       "is": "NULL"
+      }
+     }
+    ]
+   },
+   "frame": "none within 32 s, alone on a stream beside a query without a filter",
+   "read": false
+  },
+  "FILES IS_NOT_EMPTY": {
+   "filter": {
+    "not": {
+     "or": [
+      {
+       "fFiles": {
+        "is": "NULL"
+       }
+      }
+     ]
+    }
+   },
+   "frame": "none within 32 s, alone on a stream beside a query without a filter",
+   "read": true
+  }
+ },
+ "events": 1,
+ "disagree": [
+  "TS_VECTOR VECTOR_SEARCH",
+  "a field of the related record CONTAINS"
+ ],
+ "verdict": {
+  "TEXT CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "TEXT DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "TEXT IS": {
+   "frame": true,
+   "read": true
+  },
+  "TEXT IS_NOT": {
+   "frame": false,
+   "read": false
+  },
+  "TEXT IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "TEXT IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "EMAILS CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "EMAILS DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "EMAILS IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "EMAILS IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "EMAILS.primaryEmail CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "EMAILS.primaryEmail DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "EMAILS.primaryEmail IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "EMAILS.primaryEmail IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "EMAILS.additionalEmails CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "EMAILS.additionalEmails DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "EMAILS.additionalEmails IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "EMAILS.additionalEmails IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "FULL_NAME CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "FULL_NAME DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "FULL_NAME IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "FULL_NAME IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "FULL_NAME.firstName CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "FULL_NAME.firstName DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "FULL_NAME.firstName IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "FULL_NAME.firstName IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "FULL_NAME.lastName CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "FULL_NAME.lastName DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "FULL_NAME.lastName IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "FULL_NAME.lastName IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS.addressStreet1 CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS.addressStreet1 DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS.addressStreet1 IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS.addressStreet1 IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS.addressStreet2 CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS.addressStreet2 DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS.addressStreet2 IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS.addressStreet2 IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS.addressCity CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS.addressCity DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS.addressCity IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS.addressCity IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS.addressState CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS.addressState DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS.addressState IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS.addressState IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS.addressPostcode CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS.addressPostcode DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS.addressPostcode IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS.addressPostcode IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS.addressCountry CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "ADDRESS.addressCountry DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS.addressCountry IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "ADDRESS.addressCountry IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "LINKS CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "LINKS DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "LINKS IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "LINKS IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "LINKS.primaryLinkLabel CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "LINKS.primaryLinkLabel DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "LINKS.primaryLinkLabel IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "LINKS.primaryLinkLabel IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "LINKS.primaryLinkUrl CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "LINKS.primaryLinkUrl DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "LINKS.primaryLinkUrl IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "LINKS.primaryLinkUrl IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "LINKS.secondaryLinks CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "LINKS.secondaryLinks DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "LINKS.secondaryLinks IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "LINKS.secondaryLinks IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "PHONES CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "PHONES DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "PHONES IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "PHONES IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "PHONES.primaryPhoneNumber CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "PHONES.primaryPhoneNumber DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "PHONES.primaryPhoneNumber IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "PHONES.primaryPhoneNumber IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "PHONES.primaryPhoneCallingCode CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "PHONES.primaryPhoneCallingCode DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "PHONES.primaryPhoneCallingCode IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "PHONES.primaryPhoneCallingCode IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "PHONES.additionalPhones CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "PHONES.additionalPhones DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "PHONES.additionalPhones IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "PHONES.additionalPhones IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "CURRENCY GREATER_THAN_OR_EQUAL": {
+   "frame": true,
+   "read": true
+  },
+  "CURRENCY LESS_THAN_OR_EQUAL": {
+   "frame": true,
+   "read": true
+  },
+  "CURRENCY IS": {
+   "frame": true,
+   "read": true
+  },
+  "CURRENCY IS_NOT": {
+   "frame": false,
+   "read": false
+  },
+  "CURRENCY IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "CURRENCY IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "CURRENCY.amountMicros GREATER_THAN_OR_EQUAL": {
+   "frame": true,
+   "read": true
+  },
+  "CURRENCY.amountMicros LESS_THAN_OR_EQUAL": {
+   "frame": true,
+   "read": true
+  },
+  "CURRENCY.amountMicros IS": {
+   "frame": true,
+   "read": true
+  },
+  "CURRENCY.amountMicros IS_NOT": {
+   "frame": false,
+   "read": false
+  },
+  "CURRENCY.amountMicros IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "CURRENCY.amountMicros IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "CURRENCY.currencyCode IS": {
+   "frame": true,
+   "read": true
+  },
+  "CURRENCY.currencyCode IS_NOT": {
+   "frame": false,
+   "read": false
+  },
+  "CURRENCY.currencyCode IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "CURRENCY.currencyCode IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "NUMBER IS": {
+   "frame": true,
+   "read": true
+  },
+  "NUMBER IS_NOT": {
+   "frame": false,
+   "read": false
+  },
+  "NUMBER GREATER_THAN_OR_EQUAL": {
+   "frame": true,
+   "read": true
+  },
+  "NUMBER LESS_THAN_OR_EQUAL": {
+   "frame": true,
+   "read": true
+  },
+  "NUMBER IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "NUMBER IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "RAW_JSON CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "RAW_JSON DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "RAW_JSON IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "RAW_JSON IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "DATE_TIME IS": {
+   "frame": true,
+   "read": true
+  },
+  "DATE_TIME IS_RELATIVE": {
+   "frame": false,
+   "read": false
+  },
+  "DATE_TIME IS_IN_PAST": {
+   "frame": true,
+   "read": true
+  },
+  "DATE_TIME IS_IN_FUTURE": {
+   "frame": false,
+   "read": false
+  },
+  "DATE_TIME IS_TODAY": {
+   "frame": false,
+   "read": false
+  },
+  "DATE_TIME IS_BEFORE": {
+   "frame": false,
+   "read": false
+  },
+  "DATE_TIME IS_AFTER": {
+   "frame": true,
+   "read": true
+  },
+  "DATE_TIME IS_BETWEEN": {
+   "frame": true,
+   "read": true
+  },
+  "DATE_TIME IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "DATE_TIME IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "DATE IS": {
+   "frame": true,
+   "read": true
+  },
+  "DATE IS_RELATIVE": {
+   "frame": false,
+   "read": false
+  },
+  "DATE IS_IN_PAST": {
+   "frame": true,
+   "read": true
+  },
+  "DATE IS_IN_FUTURE": {
+   "frame": false,
+   "read": false
+  },
+  "DATE IS_TODAY": {
+   "frame": false,
+   "read": false
+  },
+  "DATE IS_BEFORE": {
+   "frame": false,
+   "read": false
+  },
+  "DATE IS_AFTER": {
+   "frame": true,
+   "read": true
+  },
+  "DATE IS_BETWEEN": {
+   "frame": true,
+   "read": true
+  },
+  "DATE IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "DATE IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "RATING IS": {
+   "frame": true,
+   "read": true
+  },
+  "RATING IS_NOT": {
+   "frame": false,
+   "read": false
+  },
+  "RATING GREATER_THAN_OR_EQUAL": {
+   "frame": true,
+   "read": true
+  },
+  "RATING LESS_THAN_OR_EQUAL": {
+   "frame": true,
+   "read": true
+  },
+  "RATING IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "RATING IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "RELATION IS": {
+   "frame": true,
+   "read": true
+  },
+  "RELATION IS_NOT": {
+   "frame": false,
+   "read": false
+  },
+  "RELATION IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "RELATION IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "MORPH_RELATION IS": {
+   "frame": true,
+   "read": true
+  },
+  "MORPH_RELATION IS_NOT": {
+   "frame": false,
+   "read": false
+  },
+  "MORPH_RELATION IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "MORPH_RELATION IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "MULTI_SELECT CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "MULTI_SELECT DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "MULTI_SELECT IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "MULTI_SELECT IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "SELECT IS": {
+   "frame": true,
+   "read": true
+  },
+  "SELECT IS_NOT": {
+   "frame": false,
+   "read": false
+  },
+  "SELECT IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "SELECT IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "ACTOR CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "ACTOR DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "ACTOR IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "ACTOR IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "ACTOR.name CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "ACTOR.name DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "ACTOR.name IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "ACTOR.name IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "ACTOR.source IS": {
+   "frame": true,
+   "read": true
+  },
+  "ACTOR.source IS_NOT": {
+   "frame": false,
+   "read": false
+  },
+  "ACTOR.source IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "ACTOR.source IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "ACTOR.workspaceMemberId IS": {
+   "frame": true,
+   "read": true
+  },
+  "ACTOR.workspaceMemberId IS_NOT": {
+   "frame": false,
+   "read": false
+  },
+  "ACTOR.workspaceMemberId IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "ACTOR.workspaceMemberId IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "ARRAY CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "ARRAY DOES_NOT_CONTAIN": {
+   "frame": false,
+   "read": false
+  },
+  "ARRAY IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "ARRAY IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "BOOLEAN IS": {
+   "frame": true,
+   "read": true
+  },
+  "TS_VECTOR VECTOR_SEARCH": {
+   "frame": false,
+   "read": "refused: Operator \"search\" is not valid for field \"searchVector\" of type TS_VECTOR - Allowed operators: eq, neq, is"
+  },
+  "UUID IS": {
+   "frame": true,
+   "read": true
+  },
+  "UUID IS_NOT": {
+   "frame": false,
+   "read": false
+  },
+  "UUID IS_EMPTY": {
+   "frame": false,
+   "read": false
+  },
+  "UUID IS_NOT_EMPTY": {
+   "frame": true,
+   "read": true
+  },
+  "DATE_TIME IS (createdAt)": {
+   "frame": false,
+   "read": false
+  },
+  "DATE_TIME IS_RELATIVE (createdAt)": {
+   "frame": false,
+   "read": false
+  },
+  "DATE_TIME IS_IN_PAST (createdAt)": {
+   "frame": true,
+   "read": true
+  },
+  "DATE_TIME IS_IN_FUTURE (createdAt)": {
+   "frame": false,
+   "read": false
+  },
+  "DATE_TIME IS_TODAY (createdAt)": {
+   "frame": true,
+   "read": true
+  },
+  "DATE_TIME IS_BEFORE (createdAt)": {
+   "frame": false,
+   "read": false
+  },
+  "DATE_TIME IS_AFTER (createdAt)": {
+   "frame": true,
+   "read": true
+  },
+  "DATE_TIME IS_BETWEEN (createdAt)": {
+   "frame": false,
+   "read": false
+  },
+  "DATE_TIME IS_EMPTY (createdAt)": {
+   "frame": false,
+   "read": false
+  },
+  "DATE_TIME IS_NOT_EMPTY (createdAt)": {
+   "frame": true,
+   "read": true
+  },
+  "a field of the related record CONTAINS": {
+   "frame": false,
+   "read": true
+  },
+  "any field CONTAINS": {
+   "frame": true,
+   "read": true
+  },
+  "column of a board": {
+   "frame": true,
+   "read": true
+  },
+  "column of a board, no value": {
+   "frame": false,
+   "read": false
+  },
+  "one record": {
+   "frame": true,
+   "read": true
+  },
+  "the trash": {
+   "frame": false,
+   "read": false
+  }
+ },
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "96a44819-18a0-48d4-b780-5da27968eb9b": "the company",
+  "2f7c1e3a-8210-4e49-9bcb-7a73a220834f": "the record \"matching\""
+ }
+}

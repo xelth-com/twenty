@@ -1,0 +1,281 @@
+{
+ "case": "order/one-request-60-records",
+ "title": "60 companies created, updated and destroyed by one request each",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)",
+   "id": "2546214c-04fe-4c87-94a3-3dd52776fd08",
+   "queries": {
+    "all companies": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "name": {
+        "ilike": "%eck-live%"
+       }
+      }
+     }
+    }
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)",
+   "id": "8a5d2d0a-9ea3-4590-9991-0e870bbfe3e5",
+   "queries": {
+    "all companies": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "name": {
+        "ilike": "%eck-live%"
+       }
+      }
+     }
+    }
+   },
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [],
+ "waited": {
+  "silenceSeconds": 20,
+  "sinceLastWriteSeconds": 73
+ },
+ "frames": [],
+ "framesOfEachRequest": {
+  "create": {
+   "tookMs": 228,
+   "frames": 1,
+   "events": [
+    60
+   ],
+   "bytes": [
+    100053
+   ],
+   "afterAnswerMs": [
+    2741
+   ],
+   "placesInTheRequest": [
+    [
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59
+    ]
+   ]
+  },
+  "update": {
+   "tookMs": 215,
+   "frames": 1,
+   "events": [
+    60
+   ],
+   "bytes": [
+    182284
+   ],
+   "afterAnswerMs": [
+    2439
+   ],
+   "placesInTheRequest": [
+    [
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59
+    ]
+   ]
+  },
+  "destroy": {
+   "tookMs": 173,
+   "frames": 1,
+   "events": [
+    60
+   ],
+   "bytes": [
+    99993
+   ],
+   "afterAnswerMs": [
+    2133
+   ],
+   "placesInTheRequest": [
+    [
+     26,
+     27,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     28,
+     29,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59
+    ]
+   ]
+  }
+ }
+}

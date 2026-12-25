@@ -1,0 +1,216 @@
+{
+ "case": "poison/and-removed",
+ "title": "The one in the middle takes the query back, another attachment with a file is made",
+ "streams": [
+  {
+   "stream": "before",
+   "of": "admin (Admin)",
+   "id": "183bd1f5-43fd-4248-895f-d0bc37c56219",
+   "queries": {
+    "attachments": {
+     "objectNameSingular": "attachment",
+     "variables": {}
+    }
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "middle",
+   "of": "demo (Object-restricted)",
+   "id": "b7e4c05f-d7c5-4310-9887-fff9c15c8250",
+   "queries": {
+    "attachments": {
+     "objectNameSingular": "attachment",
+     "variables": {}
+    }
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "after",
+   "of": "admin (Admin)",
+   "id": "88952c69-ece3-4b48-bd6d-b362f1eb720c",
+   "queries": {
+    "attachments": {
+     "objectNameSingular": "attachment",
+     "variables": {}
+    }
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "create a attachment",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation CreateOneAttachment($input: AttachmentCreateInput!, $upsert: Boolean) { createAttachment(data: $input, upsert: $upsert) { id } }",
+    "variables": {
+     "input": {
+      "id": "62dac02d-824a-4ead-825a-28bc997efb19",
+      "name": "eck-live poison.txt",
+      "targetTaskId": "48403a18-3023-4559-8622-170ed62c73b8",
+      "file": [
+       {
+        "fileId": "c80925a5-0bcb-4ad2-aed8-16741ab5f5f0",
+        "label": "fish.txt"
+       }
+      ]
+     }
+    }
+   },
+   "sentAt": "2026-12-25T15:01:55.559Z",
+   "answeredAt": "2026-12-25T15:01:58.214Z",
+   "tookMs": 2655,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createAttachment": {
+       "id": "62dac02d-824a-4ead-825a-28bc997efb19"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 32,
+  "sinceLastWriteSeconds": 33
+ },
+ "frames": [
+  {
+   "frame": "before#1",
+   "at": "2026-12-25T15:01:58.394Z",
+   "afterSentMs": 2835,
+   "afterAnswerMs": 180,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "183bd1f5-43fd-4248-895f-d0bc37c56219",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "CREATED",
+         "objectNameSingular": "attachment",
+         "recordId": "62dac02d-824a-4ead-825a-28bc997efb19",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": null,
+          "before": null,
+          "after": {
+           "id": "62dac02d-824a-4ead-825a-28bc997efb19",
+           "createdAt": "2026-12-25T15:01:55.606Z",
+           "updatedAt": "2026-12-25T15:01:55.606Z",
+           "deletedAt": null,
+           "name": "eck-live poison.txt",
+           "file": [
+            {
+             "label": "fish.txt",
+             "fileId": "c80925a5-0bcb-4ad2-aed8-16741ab5f5f0",
+             "extension": ".txt"
+            }
+           ],
+           "fullPath": "",
+           "fileCategory": "OTHER",
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "position": -3,
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'poison.txt':4",
+           "targetTaskId": "48403a18-3023-4559-8622-170ed62c73b8",
+           "targetNoteId": null,
+           "targetPersonId": null,
+           "targetCompanyId": null,
+           "targetOpportunityId": null,
+           "targetDashboardId": null,
+           "targetMessageId": null,
+           "targetRocketId": null,
+           "targetPetId": null,
+           "targetSurveyResultId": null,
+           "targetEmploymentHistoryId": null,
+           "targetPetCareAgreementId": null,
+           "targetEckProbeId": null,
+           "targetDeviceId": null,
+           "targetEckProbeReqId": null,
+           "targetInboxThreadId": null,
+           "targetNote": null,
+           "targetPerson": null,
+           "targetCompany": null,
+           "targetOpportunity": null,
+           "targetDashboard": null,
+           "targetMessage": null,
+           "targetRocket": null,
+           "targetPet": null,
+           "targetSurveyResult": null,
+           "targetEmploymentHistory": null,
+           "targetPetCareAgreement": null,
+           "targetEckProbe": null,
+           "targetDevice": null,
+           "targetEckProbeReq": null,
+           "targetInboxThread": null,
+           "targetTask": {
+            "id": "48403a18-3023-4559-8622-170ed62c73b8",
+            "title": "eck-live poison"
+           }
+          },
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "attachments"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "middle#1",
+   "at": "2026-12-25T15:01:58.571Z",
+   "afterSentMs": 3012,
+   "afterAnswerMs": 357,
+   "event": "next",
+   "sameAs": "before#1"
+  },
+  {
+   "frame": "after#1",
+   "at": "2026-12-25T15:01:58.634Z",
+   "afterSentMs": 3075,
+   "afterAnswerMs": 420,
+   "event": "next",
+   "sameAs": "before#1"
+  }
+ ],
+ "removed": {
+  "data": {
+   "removeQueryFromEventStream": true
+  }
+ },
+ "events": {
+  "before": 1,
+  "middle": 1,
+  "after": 1
+ },
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "48403a18-3023-4559-8622-170ed62c73b8": "the task",
+  "62dac02d-824a-4ead-825a-28bc997efb19": "the attachment"
+ }
+}

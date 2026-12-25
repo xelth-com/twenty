@@ -1,0 +1,296 @@
+{
+ "case": "browser/sign-in",
+ "title": "The first page after signing in",
+ "address": "/objects/companies?viewId=0518aa36-ec53-455d-bd81-6cf258992b58",
+ "stream": [
+  {
+   "ms": 40058,
+   "operation": "OnEventSubscription",
+   "variables": {
+    "eventStreamId": "220ccf53-d3c9-444c-97f4-4e4b57a0b0c4"
+   },
+   "status": 200
+  },
+  {
+   "ms": 41060,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "220ccf53-d3c9-444c-97f4-4e4b57a0b0c4",
+     "queryId": "inbox-thread-participant-operations",
+     "operationSignature": {
+      "objectNameSingular": "inboxThreadParticipant",
+      "variables": {
+       "filter": {
+        "workspaceMemberId": {
+         "eq": "20202020-0687-4c41-b707-ed1bfca972a7"
+        }
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 41764,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "220ccf53-d3c9-444c-97f4-4e4b57a0b0c4",
+     "queryId": "inbox-thread-record-operations",
+     "operationSignature": {
+      "objectNameSingular": "inboxThread",
+      "variables": {}
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 42782,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "220ccf53-d3c9-444c-97f4-4e4b57a0b0c4",
+     "queryId": "record-table-empty-company",
+     "operationSignature": {
+      "objectNameSingular": "company",
+      "variables": {
+       "filter": {},
+       "orderBy": [
+        {
+         "position": "AscNullsFirst"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 46231,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "220ccf53-d3c9-444c-97f4-4e4b57a0b0c4",
+     "queryId": "record-table-virtualized-company",
+     "operationSignature": {
+      "objectNameSingular": "company",
+      "variables": {
+       "filter": {},
+       "orderBy": [
+        {
+         "position": "AscNullsFirst"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  }
+ ],
+ "otherOperations": [
+  {
+   "ms": 26132,
+   "operation": "GetPublicWorkspaceDataByDomain"
+  },
+  {
+   "ms": 27329,
+   "operation": "CheckUserExists"
+  },
+  {
+   "ms": 27920,
+   "operation": "GetLoginTokenFromCredentials"
+  },
+  {
+   "ms": 28061,
+   "operation": "getAuthTokensFromLoginToken"
+  },
+  {
+   "ms": 28174,
+   "operation": "GetCurrentUser"
+  },
+  {
+   "ms": 32274,
+   "operation": "GetInboxAttention"
+  },
+  {
+   "ms": 32355,
+   "operation": "GetAgentChatChannels"
+  },
+  {
+   "ms": 32356,
+   "operation": "GetAgentChatChannelSummaries"
+  },
+  {
+   "ms": 32439,
+   "operation": "MyConnectedAccounts"
+  },
+  {
+   "ms": 32440,
+   "operation": "FindMinimalMetadata"
+  },
+  {
+   "ms": 32442,
+   "operation": "FindManyApplications"
+  },
+  {
+   "ms": 32965,
+   "operation": "ObjectMetadataItems"
+  },
+  {
+   "ms": 32976,
+   "operation": "FindAllRecordPageLayouts"
+  },
+  {
+   "ms": 32978,
+   "operation": "FindAllRecordFormPageLayouts"
+  },
+  {
+   "ms": 32979,
+   "operation": "FindManyLogicFunctions"
+  },
+  {
+   "ms": 32981,
+   "operation": "FindManyNavigationMenuItems"
+  },
+  {
+   "ms": 32981,
+   "operation": "FindManyCommandMenuItems"
+  },
+  {
+   "ms": 32981,
+   "operation": "FindManyFrontComponents"
+  },
+  {
+   "ms": 33305,
+   "operation": "GetInboxAttention"
+  },
+  {
+   "ms": 33305,
+   "operation": "GetAgentChatChannelSummaries"
+  },
+  {
+   "ms": 37894,
+   "operation": "FindManyInboxThreads",
+   "filter": {
+    "or": [
+     {
+      "deletedAt": {
+       "is": "NULL"
+      }
+     },
+     {
+      "deletedAt": {
+       "is": "NOT_NULL"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "ms": 37915,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  },
+  {
+   "ms": 40058,
+   "operation": "GetAgentChatChannels"
+  },
+  {
+   "ms": 40059,
+   "operation": "GetAgentChatChannelSummaries"
+  },
+  {
+   "ms": 40060,
+   "operation": "GetInboxAttention"
+  },
+  {
+   "ms": 40060,
+   "operation": "FindManyInboxThreads",
+   "filter": {
+    "conversationType": {
+     "eq": "STANDARD"
+    }
+   }
+  },
+  {
+   "ms": 40063,
+   "operation": "FindManyInboxThreads",
+   "filter": {
+    "conversationType": {
+     "eq": "DIRECT_MESSAGE"
+    }
+   }
+  },
+  {
+   "ms": 40077,
+   "operation": "FindManyViews"
+  },
+  {
+   "ms": 40966,
+   "operation": "GetRecordPermissions"
+  },
+  {
+   "ms": 41593,
+   "operation": "GetInboxAttention"
+  },
+  {
+   "ms": 42775,
+   "operation": "MyConnectedAccounts"
+  },
+  {
+   "ms": 42775,
+   "operation": "MyMessageChannels"
+  },
+  {
+   "ms": 42776,
+   "operation": "MyCalendarChannels"
+  },
+  {
+   "ms": 42781,
+   "operation": "AggregateCompanies",
+   "filter": {}
+  },
+  {
+   "ms": 42781,
+   "operation": "FindManyCompanies",
+   "filter": {}
+  },
+  {
+   "ms": 43468,
+   "operation": "GetInboxAttention"
+  },
+  {
+   "ms": 43474,
+   "operation": "GetAgentChatChannelSummaries"
+  },
+  {
+   "ms": 46231,
+   "operation": "AggregateCompanies",
+   "filter": {}
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "case": "browser/settings",
+ "title": "From the page of the person to the settings: what is taken back",
+ "address": "/settings/profile",
+ "stream": [
+  {
+   "ms": 557,
+   "operation": "RemoveQueryFromEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "a20e8b28-5290-4827-9e95-1987aa98b5cb",
+     "queryId": "record-show-person-acc8a932-1e60-41d8-a206-4522c03ec7c5-c89a943a-8852-433f-972e-b91d53916c8a"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "removeQueryFromEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 713,
+   "operation": "RemoveQueryFromEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "a20e8b28-5290-4827-9e95-1987aa98b5cb",
+     "queryId": "timeline-activities-person-acc8a932-1e60-41d8-a206-4522c03ec7c5"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "removeQueryFromEventStream": true
+    }
+   }
+  }
+ ],
+ "otherOperations": [
+  {
+   "ms": 360,
+   "operation": "GetAgentChatChannels"
+  },
+  {
+   "ms": 360,
+   "operation": "GetAgentChatChannelSummaries"
+  },
+  {
+   "ms": 517,
+   "operation": "MyConnectedAccounts"
+  },
+  {
+   "ms": 519,
+   "operation": "MyMessageChannels"
+  },
+  {
+   "ms": 520,
+   "operation": "MyCalendarChannels"
+  },
+  {
+   "ms": 520,
+   "operation": "CurrentUserSessions"
+  },
+  {
+   "ms": 522,
+   "operation": "CurrentUserApplicationAuthorizations"
+  }
+ ]
+}

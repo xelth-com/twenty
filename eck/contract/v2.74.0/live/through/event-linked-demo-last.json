@@ -1,0 +1,630 @@
+{
+ "case": "through/event-linked-demo-last",
+ "title": "demo's event is linked to a company; the streams were opened admin, member, guest, impersonate, demo",
+ "note": "`related`: what the frame holds under the relation, and what a read of the same record as the same caller holds there.",
+ "streams": [
+  {
+   "stream": "admin",
+   "of": "admin (Admin)",
+   "id": "70d19d9c-9b6f-446f-b6f2-9457a05fcbe4",
+   "queries": {
+    "calendarEventTarget": {
+     "objectNameSingular": "calendarEventTarget",
+     "variables": {}
+    },
+    "inboxThreadTarget": {
+     "objectNameSingular": "inboxThreadTarget",
+     "variables": {}
+    },
+    "company": {
+     "objectNameSingular": "company",
+     "variables": {}
+    },
+    "calendarEvent": {
+     "objectNameSingular": "calendarEvent",
+     "variables": {}
+    },
+    "inboxThread": {
+     "objectNameSingular": "inboxThread",
+     "variables": {}
+    }
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "member",
+   "of": "member (Member)",
+   "id": "2422784d-1399-43a2-9513-c203d82eace5",
+   "queries": {
+    "calendarEventTarget": {
+     "objectNameSingular": "calendarEventTarget",
+     "variables": {}
+    },
+    "inboxThreadTarget": {
+     "objectNameSingular": "inboxThreadTarget",
+     "variables": {}
+    },
+    "company": {
+     "objectNameSingular": "company",
+     "variables": {}
+    },
+    "calendarEvent": {
+     "objectNameSingular": "calendarEvent",
+     "variables": {}
+    },
+    "inboxThread": {
+     "objectNameSingular": "inboxThread",
+     "variables": {}
+    }
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "guest",
+   "of": "guest (Guest)",
+   "id": "c3c9490b-12c8-487a-8839-c9f039344149",
+   "queries": {
+    "calendarEventTarget": {
+     "objectNameSingular": "calendarEventTarget",
+     "variables": {}
+    },
+    "inboxThreadTarget": {
+     "objectNameSingular": "inboxThreadTarget",
+     "variables": {}
+    },
+    "company": {
+     "objectNameSingular": "company",
+     "variables": {}
+    },
+    "calendarEvent": {
+     "objectNameSingular": "calendarEvent",
+     "variables": {}
+    },
+    "inboxThread": {
+     "objectNameSingular": "inboxThread",
+     "variables": {}
+    }
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "impersonate",
+   "of": "impersonate (Impersonate-only)",
+   "id": "c5a06033-5af2-4ef5-8a33-9014c85b418f",
+   "queries": {
+    "calendarEventTarget": {
+     "objectNameSingular": "calendarEventTarget",
+     "variables": {}
+    },
+    "inboxThreadTarget": {
+     "objectNameSingular": "inboxThreadTarget",
+     "variables": {}
+    },
+    "company": {
+     "objectNameSingular": "company",
+     "variables": {}
+    },
+    "calendarEvent": {
+     "objectNameSingular": "calendarEvent",
+     "variables": {}
+    },
+    "inboxThread": {
+     "objectNameSingular": "inboxThread",
+     "variables": {}
+    }
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "demo",
+   "of": "demo (Object-restricted)",
+   "id": "ae7a3fa8-b4b7-4c25-b8f8-d9ffad90f27f",
+   "queries": {
+    "calendarEventTarget": {
+     "objectNameSingular": "calendarEventTarget",
+     "variables": {}
+    },
+    "inboxThreadTarget": {
+     "objectNameSingular": "inboxThreadTarget",
+     "variables": {}
+    },
+    "company": {
+     "objectNameSingular": "company",
+     "variables": {}
+    },
+    "calendarEvent": {
+     "objectNameSingular": "calendarEvent",
+     "variables": {}
+    },
+    "inboxThread": {
+     "objectNameSingular": "inboxThread",
+     "variables": {}
+    }
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "create a calendarEventTarget",
+   "as": "key (the API key)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation CreateOneCalendarEventTarget($input: CalendarEventTargetCreateInput!, $upsert: Boolean) { createCalendarEventTarget(data: $input, upsert: $upsert) { id } }",
+    "variables": {
+     "input": {
+      "id": "f41026cd-3deb-429c-9be8-0717ea4d6a62",
+      "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+      "targetCompanyId": "564a58bd-7ed4-4093-afe9-202da646dc76"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T14:38:24.609Z",
+   "answeredAt": "2026-12-25T14:38:24.819Z",
+   "tookMs": 210,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createCalendarEventTarget": {
+       "id": "f41026cd-3deb-429c-9be8-0717ea4d6a62"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 30
+ },
+ "frames": [
+  {
+   "frame": "admin#1",
+   "at": "2026-12-25T14:38:24.893Z",
+   "afterSentMs": 284,
+   "afterAnswerMs": 74,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "70d19d9c-9b6f-446f-b6f2-9457a05fcbe4",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "CREATED",
+         "objectNameSingular": "calendarEventTarget",
+         "recordId": "f41026cd-3deb-429c-9be8-0717ea4d6a62",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": null,
+          "before": null,
+          "after": {
+           "id": "f41026cd-3deb-429c-9be8-0717ea4d6a62",
+           "createdAt": "2026-12-25T14:38:24.636Z",
+           "updatedAt": "2026-12-25T14:38:24.636Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "updatedBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "position": -1,
+           "searchVector": "'0717ea4d6a62':6 '3deb':3 '429c':4 '9be8':5 'f41026cd':2 'f41026cd-3deb-429c-9be8-0717ea4d6a62':1",
+           "isAutomaticallyAssigned": false,
+           "isManuallyAssigned": true,
+           "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+           "targetPersonId": null,
+           "targetCompanyId": "564a58bd-7ed4-4093-afe9-202da646dc76",
+           "targetOpportunityId": null,
+           "targetPerson": null,
+           "targetOpportunity": null,
+           "targetCompany": {
+            "id": "564a58bd-7ed4-4093-afe9-202da646dc76",
+            "name": "eck-live through thread demo-first",
+            "domainName": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            }
+           },
+           "calendarEvent": {
+            "id": "20202020-0001-4e7c-8001-123456789cde",
+            "title": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED"
+           }
+          },
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "calendarEventTarget"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "member#1",
+   "at": "2026-12-25T14:38:24.947Z",
+   "afterSentMs": 338,
+   "afterAnswerMs": 128,
+   "event": "next",
+   "sameAs": "admin#1"
+  },
+  {
+   "frame": "guest#1",
+   "at": "2026-12-25T14:38:25.002Z",
+   "afterSentMs": 393,
+   "afterAnswerMs": 183,
+   "event": "next",
+   "sameAs": "admin#1"
+  },
+  {
+   "frame": "impersonate#1",
+   "at": "2026-12-25T14:38:25.089Z",
+   "afterSentMs": 480,
+   "afterAnswerMs": 270,
+   "event": "next",
+   "sameAs": "admin#1"
+  },
+  {
+   "frame": "demo#1",
+   "at": "2026-12-25T14:38:25.138Z",
+   "afterSentMs": 529,
+   "afterAnswerMs": 319,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "ae7a3fa8-b4b7-4c25-b8f8-d9ffad90f27f",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "CREATED",
+         "objectNameSingular": "calendarEventTarget",
+         "recordId": "f41026cd-3deb-429c-9be8-0717ea4d6a62",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": null,
+          "before": null,
+          "after": {
+           "id": "f41026cd-3deb-429c-9be8-0717ea4d6a62",
+           "createdAt": "2026-12-25T14:38:24.636Z",
+           "updatedAt": "2026-12-25T14:38:24.636Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "updatedBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "position": -1,
+           "searchVector": "'0717ea4d6a62':6 '3deb':3 '429c':4 '9be8':5 'f41026cd':2 'f41026cd-3deb-429c-9be8-0717ea4d6a62':1",
+           "isAutomaticallyAssigned": false,
+           "isManuallyAssigned": true,
+           "calendarEventId": "20202020-0001-4e7c-8001-123456789cde",
+           "targetPersonId": null,
+           "targetCompanyId": "564a58bd-7ed4-4093-afe9-202da646dc76",
+           "targetOpportunityId": null,
+           "targetPerson": null,
+           "targetOpportunity": null,
+           "targetCompany": {
+            "id": "564a58bd-7ed4-4093-afe9-202da646dc76",
+            "name": "eck-live through thread demo-first",
+            "domainName": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            }
+           },
+           "calendarEvent": {
+            "id": "20202020-0001-4e7c-8001-123456789cde",
+            "title": "Team Standup"
+           }
+          },
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "calendarEventTarget"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "related": {
+  "admin": {
+   "events": [
+    {
+     "event": "CREATED calendarEventTarget",
+     "calendarEvent": {
+      "id": "20202020-0001-4e7c-8001-123456789cde",
+      "title": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED"
+     }
+    }
+   ],
+   "read": {
+    "calendarEvent": {
+     "id": "20202020-0001-4e7c-8001-123456789cde",
+     "endsAt": "2026-06-25T16:30:00.000Z",
+     "createdAt": "2026-11-18T17:06:26.453Z",
+     "updatedAt": "2026-12-25T12:34:38.920Z",
+     "deletedAt": null,
+     "createdBy": {
+      "source": "MANUAL",
+      "workspaceMemberId": null,
+      "name": "System",
+      "context": null
+     },
+     "updatedBy": {
+      "source": "API",
+      "workspaceMemberId": null,
+      "name": "My api key",
+      "context": {
+       "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+      }
+     },
+     "position": 0,
+     "searchVector": "'standup':2 'team':1",
+     "title": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED",
+     "isCanceled": false,
+     "isFullDay": false,
+     "startsAt": "2026-06-25T16:00:00.000Z",
+     "externalCreatedAt": "2026-06-20T18:39:35.660Z",
+     "externalUpdatedAt": "2026-06-24T20:59:12.507Z",
+     "description": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED",
+     "location": "Zoom",
+     "iCalUid": "event1@calendar.twentycrm.com",
+     "conferenceSolution": "Zoom",
+     "conferenceLink": {
+      "primaryLinkLabel": "https://zoom.com/j/3965179724",
+      "primaryLinkUrl": "https://zoom.com/j/3965179724",
+      "secondaryLinks": []
+     }
+    }
+   }
+  },
+  "member": {
+   "events": [
+    {
+     "event": "CREATED calendarEventTarget",
+     "calendarEvent": {
+      "id": "20202020-0001-4e7c-8001-123456789cde",
+      "title": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED"
+     }
+    }
+   ],
+   "read": {
+    "calendarEvent": {
+     "id": "20202020-0001-4e7c-8001-123456789cde",
+     "endsAt": "2026-06-25T16:30:00.000Z",
+     "createdAt": "2026-11-18T17:06:26.453Z",
+     "updatedAt": "2026-12-25T12:34:38.920Z",
+     "deletedAt": null,
+     "createdBy": {
+      "source": "MANUAL",
+      "workspaceMemberId": null,
+      "name": "System",
+      "context": null
+     },
+     "updatedBy": {
+      "source": "API",
+      "workspaceMemberId": null,
+      "name": "My api key",
+      "context": {
+       "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+      }
+     },
+     "position": 0,
+     "searchVector": "'standup':2 'team':1",
+     "title": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED",
+     "isCanceled": false,
+     "isFullDay": false,
+     "startsAt": "2026-06-25T16:00:00.000Z",
+     "externalCreatedAt": "2026-06-20T18:39:35.660Z",
+     "externalUpdatedAt": "2026-06-24T20:59:12.507Z",
+     "description": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED",
+     "location": "Zoom",
+     "iCalUid": "event1@calendar.twentycrm.com",
+     "conferenceSolution": "Zoom",
+     "conferenceLink": {
+      "primaryLinkLabel": "https://zoom.com/j/3965179724",
+      "primaryLinkUrl": "https://zoom.com/j/3965179724",
+      "secondaryLinks": []
+     }
+    }
+   }
+  },
+  "guest": {
+   "events": [
+    {
+     "event": "CREATED calendarEventTarget",
+     "calendarEvent": {
+      "id": "20202020-0001-4e7c-8001-123456789cde",
+      "title": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED"
+     }
+    }
+   ],
+   "read": {
+    "calendarEvent": {
+     "id": "20202020-0001-4e7c-8001-123456789cde",
+     "endsAt": "2026-06-25T16:30:00.000Z",
+     "createdAt": "2026-11-18T17:06:26.453Z",
+     "updatedAt": "2026-12-25T12:34:38.920Z",
+     "deletedAt": null,
+     "createdBy": {
+      "source": "MANUAL",
+      "workspaceMemberId": null,
+      "name": "System",
+      "context": null
+     },
+     "updatedBy": {
+      "source": "API",
+      "workspaceMemberId": null,
+      "name": "My api key",
+      "context": {
+       "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+      }
+     },
+     "position": 0,
+     "searchVector": "'standup':2 'team':1",
+     "title": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED",
+     "isCanceled": false,
+     "isFullDay": false,
+     "startsAt": "2026-06-25T16:00:00.000Z",
+     "externalCreatedAt": "2026-06-20T18:39:35.660Z",
+     "externalUpdatedAt": "2026-06-24T20:59:12.507Z",
+     "description": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED",
+     "location": "Zoom",
+     "iCalUid": "event1@calendar.twentycrm.com",
+     "conferenceSolution": "Zoom",
+     "conferenceLink": {
+      "primaryLinkLabel": "https://zoom.com/j/3965179724",
+      "primaryLinkUrl": "https://zoom.com/j/3965179724",
+      "secondaryLinks": []
+     }
+    }
+   }
+  },
+  "impersonate": {
+   "events": [
+    {
+     "event": "CREATED calendarEventTarget",
+     "calendarEvent": {
+      "id": "20202020-0001-4e7c-8001-123456789cde",
+      "title": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED"
+     }
+    }
+   ],
+   "read": {
+    "calendarEvent": {
+     "id": "20202020-0001-4e7c-8001-123456789cde",
+     "endsAt": "2026-06-25T16:30:00.000Z",
+     "createdAt": "2026-11-18T17:06:26.453Z",
+     "updatedAt": "2026-12-25T12:34:38.920Z",
+     "deletedAt": null,
+     "createdBy": {
+      "source": "MANUAL",
+      "workspaceMemberId": null,
+      "name": "System",
+      "context": null
+     },
+     "updatedBy": {
+      "source": "API",
+      "workspaceMemberId": null,
+      "name": "My api key",
+      "context": {
+       "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+      }
+     },
+     "position": 0,
+     "searchVector": "'standup':2 'team':1",
+     "title": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED",
+     "isCanceled": false,
+     "isFullDay": false,
+     "startsAt": "2026-06-25T16:00:00.000Z",
+     "externalCreatedAt": "2026-06-20T18:39:35.660Z",
+     "externalUpdatedAt": "2026-06-24T20:59:12.507Z",
+     "description": "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED",
+     "location": "Zoom",
+     "iCalUid": "event1@calendar.twentycrm.com",
+     "conferenceSolution": "Zoom",
+     "conferenceLink": {
+      "primaryLinkLabel": "https://zoom.com/j/3965179724",
+      "primaryLinkUrl": "https://zoom.com/j/3965179724",
+      "secondaryLinks": []
+     }
+    }
+   }
+  },
+  "demo": {
+   "events": [
+    {
+     "event": "CREATED calendarEventTarget",
+     "calendarEvent": {
+      "id": "20202020-0001-4e7c-8001-123456789cde",
+      "title": "Team Standup"
+     }
+    }
+   ],
+   "read": {
+    "calendarEvent": {
+     "id": "20202020-0001-4e7c-8001-123456789cde",
+     "endsAt": "2026-06-25T16:30:00.000Z",
+     "createdAt": "2026-11-18T17:06:26.453Z",
+     "updatedAt": "2026-12-25T12:34:38.920Z",
+     "deletedAt": null,
+     "createdBy": {
+      "source": "MANUAL",
+      "workspaceMemberId": null,
+      "name": "System",
+      "context": null
+     },
+     "updatedBy": {
+      "source": "API",
+      "workspaceMemberId": null,
+      "name": "My api key",
+      "context": {
+       "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+      }
+     },
+     "position": 0,
+     "searchVector": "'standup':2 'team':1",
+     "title": "Team Standup",
+     "isCanceled": false,
+     "isFullDay": false,
+     "startsAt": "2026-06-25T16:00:00.000Z",
+     "externalCreatedAt": "2026-06-20T18:39:35.660Z",
+     "externalUpdatedAt": "2026-06-24T20:59:12.507Z",
+     "description": "Daily team synchronization meeting to discuss progress and blockers.",
+     "location": "Zoom",
+     "iCalUid": "event1@calendar.twentycrm.com",
+     "conferenceSolution": "Zoom",
+     "conferenceLink": {
+      "primaryLinkLabel": "https://zoom.com/j/3965179724",
+      "primaryLinkUrl": "https://zoom.com/j/3965179724",
+      "secondaryLinks": []
+     }
+    }
+   }
+  }
+ },
+ "names": {
+  "20202020-0001-4e7c-8001-123456789cde": "a calendar event of the seed",
+  "564a58bd-7ed4-4093-afe9-202da646dc76": "the company",
+  "f41026cd-3deb-429c-9be8-0717ea4d6a62": "the link to the event (demo-last)"
+ }
+}

@@ -1,0 +1,1885 @@
+{
+ "case": "operators/operators-company-update",
+ "title": "The same after an update of a field no filter names",
+ "streams": [
+  {
+   "stream": "operators",
+   "of": "admin (Admin)",
+   "id": "00a873c9-b6ea-49fe-92d4-af2c5ee56256",
+   "queries": {
+    "text eq": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "eq": "Some Tagline"
+       }
+      }
+     }
+    },
+    "text eq, other case": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "eq": "some tagline"
+       }
+      }
+     }
+    },
+    "text neq": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "neq": "x"
+       }
+      }
+     }
+    },
+    "text in": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "in": [
+         "x",
+         "Some Tagline"
+        ]
+       }
+      }
+     }
+    },
+    "text in, empty list": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "in": []
+       }
+      }
+     }
+    },
+    "text ilike": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "ilike": "%tagLINE%"
+       }
+      }
+     }
+    },
+    "text ilike without %": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "ilike": "tagline"
+       }
+      }
+     }
+    },
+    "text ilike _": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "ilike": "some_tagline"
+       }
+      }
+     }
+    },
+    "text ilike umlaut": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "name": {
+        "ilike": "%äB%"
+       }
+      }
+     }
+    },
+    "text ilike without the umlaut": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "name": {
+        "ilike": "%Abc%"
+       }
+      }
+     }
+    },
+    "text like": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "like": "%Tag%"
+       }
+      }
+     }
+    },
+    "text like, other case": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "like": "%tag%"
+       }
+      }
+     }
+    },
+    "text startsWith": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "startsWith": "Some"
+       }
+      }
+     }
+    },
+    "text regex": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "regex": "^Some"
+       }
+      }
+     }
+    },
+    "text iregex": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "iregex": "^some"
+       }
+      }
+     }
+    },
+    "text gt": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "gt": "A"
+       }
+      }
+     }
+    },
+    "text is NULL": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "text is NOT_NULL": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "is": "NOT_NULL"
+       }
+      }
+     }
+    },
+    "number eq": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "employees": {
+        "eq": 10
+       }
+      }
+     }
+    },
+    "number gte": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "employees": {
+        "gte": 10
+       }
+      }
+     }
+    },
+    "number gt": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "employees": {
+        "gt": 10
+       }
+      }
+     }
+    },
+    "number lt": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "employees": {
+        "lt": 11
+       }
+      }
+     }
+    },
+    "number in": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "employees": {
+        "in": [
+         1,
+         10
+        ]
+       }
+      }
+     }
+    },
+    "number neq": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "employees": {
+        "neq": 10
+       }
+      }
+     }
+    },
+    "number is NULL": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "employees": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "number eq as text": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "employees": {
+        "eq": "10"
+       }
+      }
+     }
+    },
+    "boolean eq": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "visaSponsorship": {
+        "eq": true
+       }
+      }
+     }
+    },
+    "boolean eq false": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "visaSponsorship": {
+        "eq": false
+       }
+      }
+     }
+    },
+    "list containsAny": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "workPolicy": {
+        "containsAny": [
+         "HYBRID"
+        ]
+       }
+      }
+     }
+    },
+    "list containsAny, none": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "workPolicy": {
+        "containsAny": [
+         "REMOTE_WORK"
+        ]
+       }
+      }
+     }
+    },
+    "list isEmptyArray": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "workPolicy": {
+        "isEmptyArray": true
+       }
+      }
+     }
+    },
+    "list is NOT_NULL": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "workPolicy": {
+        "is": "NOT_NULL"
+       }
+      }
+     }
+    },
+    "link ilike": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "domainName": {
+        "primaryLinkUrl": {
+         "ilike": "%op.eck%"
+        }
+       }
+      }
+     }
+    },
+    "link label eq": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "domainName": {
+        "primaryLinkLabel": {
+         "eq": "Op"
+        }
+       }
+      }
+     }
+    },
+    "link secondary is NULL": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "domainName": {
+        "secondaryLinks": {
+         "is": "NULL"
+        }
+       }
+      }
+     }
+    },
+    "link secondary like": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "domainName": {
+        "secondaryLinks": {
+         "like": "%x%"
+        }
+       }
+      }
+     }
+    },
+    "two parts of one field": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "domainName": {
+        "primaryLinkUrl": {
+         "ilike": "%op.eck%"
+        },
+        "primaryLinkLabel": {
+         "eq": "x"
+        }
+       }
+      }
+     }
+    },
+    "address city": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "address": {
+        "addressCity": {
+         "ilike": "%par%"
+        }
+       }
+      }
+     }
+    },
+    "address in": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "address": {
+        "addressCountry": {
+         "in": [
+          "France"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "money gte": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "annualRevenue": {
+        "amountMicros": {
+         "gte": 5000000
+        }
+       }
+      }
+     }
+    },
+    "money gt": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "annualRevenue": {
+        "amountMicros": {
+         "gt": 5000000
+        }
+       }
+      }
+     }
+    },
+    "money as text": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "annualRevenue": {
+        "amountMicros": {
+         "gte": "5000000"
+        }
+       }
+      }
+     }
+    },
+    "currency in": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "annualRevenue": {
+        "currencyCode": {
+         "in": [
+          "EUR"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "relation id eq": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "accountOwnerId": {
+        "eq": "20202020-463f-435b-828c-107e007a2711"
+       }
+      }
+     }
+    },
+    "relation id in": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "accountOwnerId": {
+        "in": [
+         "20202020-463f-435b-828c-107e007a2711"
+        ]
+       }
+      }
+     }
+    },
+    "relation id is NULL": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "accountOwnerId": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "field of the relation": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "accountOwner": {
+        "name": {
+         "firstName": {
+          "ilike": "%jane%"
+         }
+        }
+       }
+      }
+     }
+    },
+    "field of the relation, other": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "accountOwner": {
+        "name": {
+         "firstName": {
+          "ilike": "%tim%"
+         }
+        }
+       }
+      }
+     }
+    },
+    "id of the relation": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "accountOwner": {
+        "id": {
+         "eq": "20202020-463f-435b-828c-107e007a2711"
+        }
+       }
+      }
+     }
+    },
+    "actor source": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "createdBy": {
+        "source": {
+         "eq": "MANUAL"
+        }
+       }
+      }
+     }
+    },
+    "actor source in": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "createdBy": {
+        "source": {
+         "in": [
+          "MANUAL",
+          "API"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "actor name": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "createdBy": {
+        "name": {
+         "ilike": "%jane%"
+        }
+       }
+      }
+     }
+    },
+    "actor member": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "createdBy": {
+        "workspaceMemberId": {
+         "eq": "20202020-463f-435b-828c-107e007a2711"
+        }
+       }
+      }
+     }
+    },
+    "date gte": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "createdAt": {
+        "gte": "2020-01-01T00:00:00.000Z"
+       }
+      }
+     }
+    },
+    "date lt": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "createdAt": {
+        "lt": "2020-01-01T00:00:00.000Z"
+       }
+      }
+     }
+    },
+    "date with an offset": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "createdAt": {
+        "gte": "2020-01-01T00:00:00+02:00"
+       }
+      }
+     }
+    },
+    "date in": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "createdAt": {
+        "in": [
+         "2020-01-01T00:00:00.000Z"
+        ]
+       }
+      }
+     }
+    },
+    "search vector": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "searchVector": {
+        "search": "tagline"
+       }
+      }
+     }
+    },
+    "search vector, by name": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "searchVector": {
+        "search": "eck-live"
+       }
+      }
+     }
+    },
+    "two fields": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "tagline": {
+        "eq": "Some Tagline"
+       },
+       "employees": {
+        "eq": 11
+       }
+      }
+     }
+    },
+    "two operators": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "employees": {
+        "gte": 10,
+        "lt": 10
+       }
+      }
+     }
+    },
+    "and": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "employees": {
+          "eq": 10
+         }
+        },
+        {
+         "tagline": {
+          "eq": "x"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "and, empty": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "and": []
+      }
+     }
+    },
+    "or": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "or": [
+        {
+         "employees": {
+          "eq": 10
+         }
+        },
+        {
+         "tagline": {
+          "eq": "x"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "or, empty": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "or": []
+      }
+     }
+    },
+    "not": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "not": {
+        "employees": {
+         "eq": 10
+        }
+       }
+      }
+     }
+    },
+    "not, other": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "not": {
+        "employees": {
+         "eq": 11
+        }
+       }
+      }
+     }
+    },
+    "nested": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "or": [
+          {
+           "employees": {
+            "eq": 1
+           }
+          },
+          {
+           "and": [
+            {
+             "employees": {
+              "eq": 10
+             }
+            },
+            {
+             "not": {
+              "tagline": {
+               "is": "NULL"
+              }
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "field and or": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "employees": {
+        "eq": 11
+       },
+       "or": [
+        {
+         "tagline": {
+          "eq": "Some Tagline"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "an empty group inside": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "and": [
+        {}
+       ]
+      }
+     }
+    }
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "update the company",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOneCompany($idToUpdate: UUID!, $input: CompanyUpdateInput!) { updateCompany(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "00590073-0b1c-47b2-83e8-dbecfe723fc2",
+     "input": {
+      "introVideo": {
+       "primaryLinkUrl": "https://video.example",
+       "primaryLinkLabel": ""
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T15:23:16.370Z",
+   "answeredAt": "2026-12-25T15:23:16.503Z",
+   "tookMs": 133,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCompany": {
+       "id": "00590073-0b1c-47b2-83e8-dbecfe723fc2"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 32
+ },
+ "frames": [
+  {
+   "frame": "operators#1",
+   "at": "2026-12-25T15:23:18.275Z",
+   "afterSentMs": 1905,
+   "afterAnswerMs": 1772,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "00a873c9-b6ea-49fe-92d4-af2c5ee56256",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "UPDATED",
+         "objectNameSingular": "company",
+         "recordId": "00590073-0b1c-47b2-83e8-dbecfe723fc2",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": [
+           "introVideo"
+          ],
+          "before": {
+           "id": "00590073-0b1c-47b2-83e8-dbecfe723fc2",
+           "createdAt": "2026-12-25T15:22:38.228Z",
+           "updatedAt": "2026-12-25T15:22:38.228Z",
+           "deletedAt": null,
+           "name": "eck-live Op Äbc",
+           "domainName": {
+            "primaryLinkLabel": "Op",
+            "primaryLinkUrl": "op.eck-live.example",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "Paris",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "France",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "annualRevenue": {
+            "amountMicros": 5000000,
+            "currencyCode": "EUR"
+           },
+           "position": 0,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'abc':5 'eck':2 'eck-live':1 'live':3 'op':4,6 'op.eck-live.example':7",
+           "accountOwnerId": "20202020-463f-435b-828c-107e007a2711",
+           "employees": 10,
+           "tagline": "Some Tagline",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "workPolicy": [
+            "HYBRID",
+            "ON_SITE"
+           ],
+           "visaSponsorship": true,
+           "accountOwner": {
+            "id": "20202020-463f-435b-828c-107e007a2711",
+            "name": {
+             "firstName": "Jane",
+             "lastName": "Austen"
+            },
+            "avatarUrl": ""
+           },
+           "people": [],
+           "calendarEventTargets": [],
+           "opportunities": [],
+           "attachments": [],
+           "messageThreadTargets": [],
+           "eckprobesmorphcompany": [],
+           "eckprobes": [],
+           "noteTargets": [],
+           "taskTargets": [],
+           "caredForPets": [],
+           "previousEmployees": [],
+           "devices": [],
+           "callTargets": [],
+           "inboxThreadTargets": []
+          },
+          "after": {
+           "id": "00590073-0b1c-47b2-83e8-dbecfe723fc2",
+           "createdAt": "2026-12-25T15:22:38.228Z",
+           "updatedAt": "2026-12-25T15:23:16.390Z",
+           "deletedAt": null,
+           "name": "eck-live Op Äbc",
+           "domainName": {
+            "primaryLinkLabel": "Op",
+            "primaryLinkUrl": "op.eck-live.example",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "Paris",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "France",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "annualRevenue": {
+            "amountMicros": 5000000,
+            "currencyCode": "EUR"
+           },
+           "position": 0,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'abc':5 'eck':2 'eck-live':1 'live':3 'op':4,6 'op.eck-live.example':7",
+           "accountOwnerId": "20202020-463f-435b-828c-107e007a2711",
+           "employees": 10,
+           "tagline": "Some Tagline",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "https://video.example",
+            "secondaryLinks": []
+           },
+           "workPolicy": [
+            "HYBRID",
+            "ON_SITE"
+           ],
+           "visaSponsorship": true,
+           "accountOwner": {
+            "id": "20202020-463f-435b-828c-107e007a2711",
+            "name": {
+             "firstName": "Jane",
+             "lastName": "Austen"
+            },
+            "avatarUrl": ""
+           },
+           "people": [],
+           "calendarEventTargets": [],
+           "opportunities": [],
+           "attachments": [],
+           "messageThreadTargets": [],
+           "eckprobesmorphcompany": [],
+           "eckprobes": [],
+           "noteTargets": [],
+           "taskTargets": [],
+           "caredForPets": [],
+           "previousEmployees": [],
+           "devices": [],
+           "callTargets": [],
+           "inboxThreadTargets": []
+          },
+          "diff": {
+           "introVideo": {
+            "before": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            },
+            "after": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "https://video.example",
+             "secondaryLinks": []
+            }
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "text eq",
+         "text neq",
+         "text in",
+         "text ilike",
+         "text ilike _",
+         "text ilike umlaut",
+         "text like",
+         "text startsWith",
+         "text regex",
+         "text iregex",
+         "text gt",
+         "text is NOT_NULL",
+         "number eq",
+         "number gte",
+         "number lt",
+         "number in",
+         "boolean eq",
+         "list containsAny",
+         "list is NOT_NULL",
+         "link ilike",
+         "link label eq",
+         "address city",
+         "address in",
+         "money gte",
+         "money as text",
+         "currency in",
+         "relation id eq",
+         "relation id in",
+         "actor source",
+         "actor source in",
+         "actor name",
+         "actor member",
+         "date gte",
+         "date with an offset",
+         "search vector, by name",
+         "two operators",
+         "and, empty",
+         "or",
+         "or, empty",
+         "not, other",
+         "nested",
+         "an empty group inside"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "verdict": {
+  "text eq": {
+   "filter": {
+    "tagline": {
+     "eq": "Some Tagline"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "text eq, other case": {
+   "filter": {
+    "tagline": {
+     "eq": "some tagline"
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "text neq": {
+   "filter": {
+    "tagline": {
+     "neq": "x"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "text in": {
+   "filter": {
+    "tagline": {
+     "in": [
+      "x",
+      "Some Tagline"
+     ]
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "text in, empty list": {
+   "filter": {
+    "tagline": {
+     "in": []
+    }
+   },
+   "frame": false,
+   "read": "refused: Invalid filter value for field tagline. Expected non-empty array"
+  },
+  "text ilike": {
+   "filter": {
+    "tagline": {
+     "ilike": "%tagLINE%"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "text ilike without %": {
+   "filter": {
+    "tagline": {
+     "ilike": "tagline"
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "text ilike _": {
+   "filter": {
+    "tagline": {
+     "ilike": "some_tagline"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "text ilike umlaut": {
+   "filter": {
+    "name": {
+     "ilike": "%äB%"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "text ilike without the umlaut": {
+   "filter": {
+    "name": {
+     "ilike": "%Abc%"
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "text like": {
+   "filter": {
+    "tagline": {
+     "like": "%Tag%"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "text like, other case": {
+   "filter": {
+    "tagline": {
+     "like": "%tag%"
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "text startsWith": {
+   "filter": {
+    "tagline": {
+     "startsWith": "Some"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "text regex": {
+   "filter": {
+    "tagline": {
+     "regex": "^Some"
+    }
+   },
+   "frame": true,
+   "read": "refused: Operator \"regex\" is not valid for field \"tagline\" of type TEXT - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, like, ilike, startsWith, endsWith"
+  },
+  "text iregex": {
+   "filter": {
+    "tagline": {
+     "iregex": "^some"
+    }
+   },
+   "frame": true,
+   "read": "refused: Operator \"iregex\" is not valid for field \"tagline\" of type TEXT - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, like, ilike, startsWith, endsWith"
+  },
+  "text gt": {
+   "filter": {
+    "tagline": {
+     "gt": "A"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "text is NULL": {
+   "filter": {
+    "tagline": {
+     "is": "NULL"
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "text is NOT_NULL": {
+   "filter": {
+    "tagline": {
+     "is": "NOT_NULL"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "number eq": {
+   "filter": {
+    "employees": {
+     "eq": 10
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "number gte": {
+   "filter": {
+    "employees": {
+     "gte": 10
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "number gt": {
+   "filter": {
+    "employees": {
+     "gt": 10
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "number lt": {
+   "filter": {
+    "employees": {
+     "lt": 11
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "number in": {
+   "filter": {
+    "employees": {
+     "in": [
+      1,
+      10
+     ]
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "number neq": {
+   "filter": {
+    "employees": {
+     "neq": 10
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "number is NULL": {
+   "filter": {
+    "employees": {
+     "is": "NULL"
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "number eq as text": {
+   "filter": {
+    "employees": {
+     "eq": "10"
+    }
+   },
+   "frame": false,
+   "read": true
+  },
+  "boolean eq": {
+   "filter": {
+    "visaSponsorship": {
+     "eq": true
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "boolean eq false": {
+   "filter": {
+    "visaSponsorship": {
+     "eq": false
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "list containsAny": {
+   "filter": {
+    "workPolicy": {
+     "containsAny": [
+      "HYBRID"
+     ]
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "list containsAny, none": {
+   "filter": {
+    "workPolicy": {
+     "containsAny": [
+      "REMOTE_WORK"
+     ]
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "list isEmptyArray": {
+   "filter": {
+    "workPolicy": {
+     "isEmptyArray": true
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "list is NOT_NULL": {
+   "filter": {
+    "workPolicy": {
+     "is": "NOT_NULL"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "link ilike": {
+   "filter": {
+    "domainName": {
+     "primaryLinkUrl": {
+      "ilike": "%op.eck%"
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "link label eq": {
+   "filter": {
+    "domainName": {
+     "primaryLinkLabel": {
+      "eq": "Op"
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "link secondary is NULL": {
+   "filter": {
+    "domainName": {
+     "secondaryLinks": {
+      "is": "NULL"
+     }
+    }
+   },
+   "frame": false,
+   "read": true
+  },
+  "link secondary like": {
+   "filter": {
+    "domainName": {
+     "secondaryLinks": {
+      "like": "%x%"
+     }
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "two parts of one field": {
+   "filter": {
+    "domainName": {
+     "primaryLinkUrl": {
+      "ilike": "%op.eck%"
+     },
+     "primaryLinkLabel": {
+      "eq": "x"
+     }
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "address city": {
+   "filter": {
+    "address": {
+     "addressCity": {
+      "ilike": "%par%"
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "address in": {
+   "filter": {
+    "address": {
+     "addressCountry": {
+      "in": [
+       "France"
+      ]
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "money gte": {
+   "filter": {
+    "annualRevenue": {
+     "amountMicros": {
+      "gte": 5000000
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "money gt": {
+   "filter": {
+    "annualRevenue": {
+     "amountMicros": {
+      "gt": 5000000
+     }
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "money as text": {
+   "filter": {
+    "annualRevenue": {
+     "amountMicros": {
+      "gte": "5000000"
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "currency in": {
+   "filter": {
+    "annualRevenue": {
+     "currencyCode": {
+      "in": [
+       "EUR"
+      ]
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "relation id eq": {
+   "filter": {
+    "accountOwnerId": {
+     "eq": "20202020-463f-435b-828c-107e007a2711"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "relation id in": {
+   "filter": {
+    "accountOwnerId": {
+     "in": [
+      "20202020-463f-435b-828c-107e007a2711"
+     ]
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "relation id is NULL": {
+   "filter": {
+    "accountOwnerId": {
+     "is": "NULL"
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "field of the relation": {
+   "filter": {
+    "accountOwner": {
+     "name": {
+      "firstName": {
+       "ilike": "%jane%"
+      }
+     }
+    }
+   },
+   "frame": false,
+   "read": true
+  },
+  "field of the relation, other": {
+   "filter": {
+    "accountOwner": {
+     "name": {
+      "firstName": {
+       "ilike": "%tim%"
+      }
+     }
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "id of the relation": {
+   "filter": {
+    "accountOwner": {
+     "id": {
+      "eq": "20202020-463f-435b-828c-107e007a2711"
+     }
+    }
+   },
+   "frame": false,
+   "read": true
+  },
+  "actor source": {
+   "filter": {
+    "createdBy": {
+     "source": {
+      "eq": "MANUAL"
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "actor source in": {
+   "filter": {
+    "createdBy": {
+     "source": {
+      "in": [
+       "MANUAL",
+       "API"
+      ]
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "actor name": {
+   "filter": {
+    "createdBy": {
+     "name": {
+      "ilike": "%jane%"
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "actor member": {
+   "filter": {
+    "createdBy": {
+     "workspaceMemberId": {
+      "eq": "20202020-463f-435b-828c-107e007a2711"
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "date gte": {
+   "filter": {
+    "createdAt": {
+     "gte": "2020-01-01T00:00:00.000Z"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "date lt": {
+   "filter": {
+    "createdAt": {
+     "lt": "2020-01-01T00:00:00.000Z"
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "date with an offset": {
+   "filter": {
+    "createdAt": {
+     "gte": "2020-01-01T00:00:00+02:00"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "date in": {
+   "filter": {
+    "createdAt": {
+     "in": [
+      "2020-01-01T00:00:00.000Z"
+     ]
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "search vector": {
+   "filter": {
+    "searchVector": {
+     "search": "tagline"
+    }
+   },
+   "frame": false,
+   "read": "refused: Operator \"search\" is not valid for field \"searchVector\" of type TS_VECTOR - Allowed operators: eq, neq, is"
+  },
+  "search vector, by name": {
+   "filter": {
+    "searchVector": {
+     "search": "eck-live"
+    }
+   },
+   "frame": true,
+   "read": "refused: Operator \"search\" is not valid for field \"searchVector\" of type TS_VECTOR - Allowed operators: eq, neq, is"
+  },
+  "two fields": {
+   "filter": {
+    "tagline": {
+     "eq": "Some Tagline"
+    },
+    "employees": {
+     "eq": 11
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "two operators": {
+   "filter": {
+    "employees": {
+     "gte": 10,
+     "lt": 10
+    }
+   },
+   "frame": true,
+   "read": "refused: Filter for field \"employees\" must have exactly one operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }]."
+  },
+  "and": {
+   "filter": {
+    "and": [
+     {
+      "employees": {
+       "eq": 10
+      }
+     },
+     {
+      "tagline": {
+       "eq": "x"
+      }
+     }
+    ]
+   },
+   "frame": false,
+   "read": false
+  },
+  "and, empty": {
+   "filter": {
+    "and": []
+   },
+   "frame": true,
+   "read": true
+  },
+  "or": {
+   "filter": {
+    "or": [
+     {
+      "employees": {
+       "eq": 10
+      }
+     },
+     {
+      "tagline": {
+       "eq": "x"
+      }
+     }
+    ]
+   },
+   "frame": true,
+   "read": true
+  },
+  "or, empty": {
+   "filter": {
+    "or": []
+   },
+   "frame": true,
+   "read": true
+  },
+  "not": {
+   "filter": {
+    "not": {
+     "employees": {
+      "eq": 10
+     }
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "not, other": {
+   "filter": {
+    "not": {
+     "employees": {
+      "eq": 11
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "nested": {
+   "filter": {
+    "and": [
+     {
+      "or": [
+       {
+        "employees": {
+         "eq": 1
+        }
+       },
+       {
+        "and": [
+         {
+          "employees": {
+           "eq": 10
+          }
+         },
+         {
+          "not": {
+           "tagline": {
+            "is": "NULL"
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "frame": true,
+   "read": true
+  },
+  "field and or": {
+   "filter": {
+    "employees": {
+     "eq": 11
+    },
+    "or": [
+     {
+      "tagline": {
+       "eq": "Some Tagline"
+      }
+     }
+    ]
+   },
+   "frame": false,
+   "read": false
+  },
+  "an empty group inside": {
+   "filter": {
+    "and": [
+     {}
+    ]
+   },
+   "frame": true,
+   "read": true
+  }
+ },
+ "disagree": [
+  "text in, empty list",
+  "text regex",
+  "text iregex",
+  "number eq as text",
+  "link secondary is NULL",
+  "field of the relation",
+  "id of the relation",
+  "search vector",
+  "search vector, by name",
+  "two operators"
+ ],
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "00590073-0b1c-47b2-83e8-dbecfe723fc2": "the company"
+ }
+}

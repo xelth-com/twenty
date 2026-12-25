@@ -1,0 +1,75 @@
+{
+ "case": "browser/people",
+ "title": "From the table of the companies, where the sign-in ends, to the table of the people",
+ "address": "/objects/people?viewId=1958193d-ff2e-4b10-941d-8b47e6791189",
+ "stream": [
+  {
+   "ms": 1454,
+   "operation": "RemoveQueryFromEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "220ccf53-d3c9-444c-97f4-4e4b57a0b0c4",
+     "queryId": "record-table-empty-company"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "removeQueryFromEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 5946,
+   "operation": "RemoveQueryFromEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "220ccf53-d3c9-444c-97f4-4e4b57a0b0c4",
+     "queryId": "record-table-virtualized-company"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "removeQueryFromEventStream": true
+    }
+   }
+  }
+ ],
+ "otherOperations": [
+  {
+   "ms": 1343,
+   "operation": "GetAgentChatChannels"
+  },
+  {
+   "ms": 1343,
+   "operation": "GetAgentChatChannelSummaries"
+  },
+  {
+   "ms": 1344,
+   "operation": "FindManyViews"
+  },
+  {
+   "ms": 5363,
+   "operation": "MyConnectedAccounts"
+  },
+  {
+   "ms": 5363,
+   "operation": "MyMessageChannels"
+  },
+  {
+   "ms": 5366,
+   "operation": "MyCalendarChannels"
+  },
+  {
+   "ms": 5366,
+   "operation": "AggregatePeople",
+   "filter": {}
+  },
+  {
+   "ms": 5382,
+   "operation": "FindManyPeople",
+   "filter": {}
+  }
+ ]
+}

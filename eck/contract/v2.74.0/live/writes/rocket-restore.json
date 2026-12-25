@@ -1,0 +1,496 @@
+{
+ "case": "writes/rocket-restore",
+ "title": "Restore one rocket",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)",
+   "id": "57e8e615-3bd7-4c5e-85ae-1888e4fddcf3",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 2
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)",
+   "id": "5e16d2fd-1d73-4cff-8eeb-6144e13f6d01",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 2
+  },
+  {
+   "stream": "unregistered",
+   "of": "guest (Guest)",
+   "id": "9dc15f7d-5ac9-46be-8583-6a51591b7c0d",
+   "queries": {},
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "restore the rocket",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation RestoreOneRocket($id: UUID!) { restoreRocket(id: $id) { id } }",
+    "variables": {
+     "id": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab"
+    }
+   },
+   "sentAt": "2026-12-25T09:46:39.602Z",
+   "answeredAt": "2026-12-25T09:46:39.945Z",
+   "tookMs": 343,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "restoreRocket": {
+       "id": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 41
+ },
+ "frames": [
+  {
+   "frame": "writer#1",
+   "at": "2026-12-25T09:46:43.856Z",
+   "afterSentMs": 4254,
+   "afterAnswerMs": 3911,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "57e8e615-3bd7-4c5e-85ae-1888e4fddcf3",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "CREATED",
+         "objectNameSingular": "timelineActivity",
+         "recordId": "546f6a93-b06e-426f-bcfb-95386dde5295",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": null,
+          "before": null,
+          "after": {
+           "id": "546f6a93-b06e-426f-bcfb-95386dde5295",
+           "createdAt": "2026-12-25T09:46:39.969Z",
+           "updatedAt": "2026-12-25T09:46:39.969Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "position": 0,
+           "happensAt": "2026-12-25T09:46:39.715Z",
+           "timelineActivityTypeId": "02d568a5-b5ed-4d81-a736-ca62f188b358",
+           "timelineActivityTypeSnapshot": {
+            "id": "02d568a5-b5ed-4d81-a736-ca62f188b358",
+            "icon": "IconRestore",
+            "name": "recordRestored",
+            "label": "was restored by",
+            "action": "restored",
+            "universalIdentifier": "20202020-0d1a-4f0e-8a55-1c0a2f0a2c04",
+            "objectUniversalIdentifier": null,
+            "frontComponentUniversalIdentifier": null
+           },
+           "properties": {},
+           "linkedRecordCachedName": "",
+           "linkedRecordId": null,
+           "linkedObjectMetadataId": null,
+           "searchVector": "",
+           "targetCompanyId": null,
+           "targetDashboardId": null,
+           "targetMessageCampaignId": null,
+           "targetMessageListId": null,
+           "targetNoteId": null,
+           "targetOpportunityId": null,
+           "targetPersonId": null,
+           "targetTaskId": null,
+           "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+           "targetWorkflowRunId": null,
+           "targetRocketId": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+           "targetPetId": null,
+           "targetSurveyResultId": null,
+           "targetEmploymentHistoryId": null,
+           "targetPetCareAgreementId": null,
+           "targetEckProbeId": null,
+           "targetDeviceId": null,
+           "targetEckProbeReqId": null,
+           "targetCompany": null,
+           "targetDashboard": null,
+           "targetMessageCampaign": null,
+           "targetMessageList": null,
+           "targetNote": null,
+           "targetOpportunity": null,
+           "targetPerson": null,
+           "targetTask": null,
+           "targetWorkflowRun": null,
+           "targetPet": null,
+           "targetSurveyResult": null,
+           "targetEmploymentHistory": null,
+           "targetPetCareAgreement": null,
+           "targetEckProbe": null,
+           "targetDevice": null,
+           "targetEckProbeReq": null,
+           "workspaceMember": {
+            "id": "20202020-463f-435b-828c-107e007a2711",
+            "name": {
+             "firstName": "Jane",
+             "lastName": "Austen"
+            },
+            "avatarUrl": ""
+           },
+           "targetRocket": {
+            "id": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+            "name": "eck-live one, renamed"
+           }
+          },
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:timelineActivity"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "other#1",
+   "at": "2026-12-25T09:46:43.856Z",
+   "afterSentMs": 4254,
+   "afterAnswerMs": 3911,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "5e16d2fd-1d73-4cff-8eeb-6144e13f6d01",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "CREATED",
+         "objectNameSingular": "timelineActivity",
+         "recordId": "546f6a93-b06e-426f-bcfb-95386dde5295",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": null,
+          "before": null,
+          "after": {
+           "id": "546f6a93-b06e-426f-bcfb-95386dde5295",
+           "createdAt": "2026-12-25T09:46:39.969Z",
+           "updatedAt": "2026-12-25T09:46:39.969Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "position": 0,
+           "happensAt": "2026-12-25T09:46:39.715Z",
+           "timelineActivityTypeId": "02d568a5-b5ed-4d81-a736-ca62f188b358",
+           "timelineActivityTypeSnapshot": {
+            "id": "02d568a5-b5ed-4d81-a736-ca62f188b358",
+            "icon": "IconRestore",
+            "name": "recordRestored",
+            "label": "was restored by",
+            "action": "restored",
+            "universalIdentifier": "20202020-0d1a-4f0e-8a55-1c0a2f0a2c04",
+            "objectUniversalIdentifier": null,
+            "frontComponentUniversalIdentifier": null
+           },
+           "properties": {},
+           "linkedRecordCachedName": "",
+           "linkedRecordId": null,
+           "linkedObjectMetadataId": null,
+           "searchVector": "",
+           "targetCompanyId": null,
+           "targetDashboardId": null,
+           "targetMessageCampaignId": null,
+           "targetMessageListId": null,
+           "targetNoteId": null,
+           "targetOpportunityId": null,
+           "targetPersonId": null,
+           "targetTaskId": null,
+           "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+           "targetWorkflowRunId": null,
+           "targetRocketId": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+           "targetPetId": null,
+           "targetSurveyResultId": null,
+           "targetEmploymentHistoryId": null,
+           "targetPetCareAgreementId": null,
+           "targetEckProbeId": null,
+           "targetDeviceId": null,
+           "targetEckProbeReqId": null,
+           "targetCompany": null,
+           "targetDashboard": null,
+           "targetMessageCampaign": null,
+           "targetMessageList": null,
+           "targetNote": null,
+           "targetOpportunity": null,
+           "targetPerson": null,
+           "targetTask": null,
+           "targetPet": null,
+           "targetSurveyResult": null,
+           "targetEmploymentHistory": null,
+           "targetPetCareAgreement": null,
+           "targetEckProbe": null,
+           "targetDevice": null,
+           "targetEckProbeReq": null,
+           "workspaceMember": {
+            "id": "20202020-463f-435b-828c-107e007a2711",
+            "name": {
+             "firstName": "Jane",
+             "lastName": "Austen"
+            },
+            "avatarUrl": ""
+           },
+           "targetRocket": {
+            "id": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+            "name": "eck-live one, renamed"
+           }
+          },
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:timelineActivity"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "writer#2",
+   "at": "2026-12-25T09:46:46.631Z",
+   "afterSentMs": 7029,
+   "afterAnswerMs": 6686,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "57e8e615-3bd7-4c5e-85ae-1888e4fddcf3",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "RESTORED",
+         "objectNameSingular": "rocket",
+         "recordId": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": [
+           "deletedAt"
+          ],
+          "before": {
+           "name": "eck-live one, renamed",
+           "id": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+           "createdAt": "2026-12-25T09:43:43.864Z",
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "deletedAt": "2026-12-25T09:45:52.774Z",
+           "position": -1,
+           "updatedAt": "2026-12-25T09:45:52.774Z",
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'one':4 'renamed':5",
+           "helpedPetsId": null,
+           "helpedPets": null,
+           "noteTargets": [],
+           "taskTargets": [],
+           "ownedPets": [],
+           "attachments": [],
+           "inboxThreadTargets": []
+          },
+          "after": {
+           "name": "eck-live one, renamed",
+           "id": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+           "createdAt": "2026-12-25T09:43:43.864Z",
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "deletedAt": null,
+           "position": -1,
+           "updatedAt": "2026-12-25T09:46:39.715Z",
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'one':4 'renamed':5",
+           "helpedPetsId": null,
+           "helpedPets": null,
+           "noteTargets": [],
+           "taskTargets": [],
+           "ownedPets": [],
+           "attachments": [],
+           "inboxThreadTargets": []
+          },
+          "diff": {
+           "deletedAt": {
+            "before": "2026-12-25T09:45:52.774Z",
+            "after": null
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "every:rocket"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "other#2",
+   "at": "2026-12-25T09:46:51.222Z",
+   "afterSentMs": 11620,
+   "afterAnswerMs": 11277,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "5e16d2fd-1d73-4cff-8eeb-6144e13f6d01",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "RESTORED",
+         "objectNameSingular": "rocket",
+         "recordId": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": [
+           "deletedAt"
+          ],
+          "before": {
+           "name": "eck-live one, renamed",
+           "id": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+           "createdAt": "2026-12-25T09:43:43.864Z",
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "deletedAt": "2026-12-25T09:45:52.774Z",
+           "position": -1,
+           "updatedAt": "2026-12-25T09:45:52.774Z",
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'one':4 'renamed':5",
+           "helpedPetsId": null,
+           "helpedPets": null,
+           "noteTargets": [],
+           "taskTargets": [],
+           "ownedPets": [],
+           "attachments": [],
+           "inboxThreadTargets": []
+          },
+          "after": {
+           "name": "eck-live one, renamed",
+           "id": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+           "createdAt": "2026-12-25T09:43:43.864Z",
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "deletedAt": null,
+           "position": -1,
+           "updatedAt": "2026-12-25T09:46:39.715Z",
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'one':4 'renamed':5",
+           "helpedPetsId": null,
+           "helpedPets": null,
+           "noteTargets": [],
+           "taskTargets": [],
+           "ownedPets": [],
+           "attachments": [],
+           "inboxThreadTargets": []
+          },
+          "diff": {
+           "deletedAt": {
+            "before": "2026-12-25T09:45:52.774Z",
+            "after": null
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "every:rocket",
+         "match"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab": "the rocket"
+ }
+}

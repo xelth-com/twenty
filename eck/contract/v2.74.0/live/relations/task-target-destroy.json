@@ -1,0 +1,144 @@
+{
+ "case": "relations/task-target-destroy",
+ "title": "The target of the task is destroyed",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)",
+   "id": "434b422b-ce59-4775-a406-7595563e2a65",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "destroy the taskTarget",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation DestroyOneTaskTarget($id: UUID!) { destroyTaskTarget(id: $id) { id } }",
+    "variables": {
+     "id": "db294281-8385-4830-96ba-764648ea003e"
+    }
+   },
+   "sentAt": "2026-12-25T11:09:29.157Z",
+   "answeredAt": "2026-12-25T11:09:29.464Z",
+   "tookMs": 307,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyTaskTarget": {
+       "id": "db294281-8385-4830-96ba-764648ea003e"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 30
+ },
+ "frames": [
+  {
+   "frame": "writer#1",
+   "at": "2026-12-25T11:09:29.512Z",
+   "afterSentMs": 355,
+   "afterAnswerMs": 48,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "434b422b-ce59-4775-a406-7595563e2a65",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "DESTROYED",
+         "objectNameSingular": "taskTarget",
+         "recordId": "db294281-8385-4830-96ba-764648ea003e",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": null,
+          "before": {
+           "id": "db294281-8385-4830-96ba-764648ea003e",
+           "createdAt": "2026-12-25T11:08:21.531Z",
+           "updatedAt": "2026-12-25T11:08:21.531Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "position": -1,
+           "searchVector": "'-4830':3 '-8385':2 '-96':4 '764648ea003e':7 'ba':6 'ba-764648ea003e':5 'db294281':1",
+           "targetCompanyId": "11672d35-94ff-4a23-9c16-5bb27e7ea0ce",
+           "targetOpportunityId": null,
+           "targetPersonId": null,
+           "taskId": "e98124ee-25ee-47d6-85bd-b8a8aa4f9e89",
+           "targetRocketId": null,
+           "targetPetId": null,
+           "targetSurveyResultId": null,
+           "targetEmploymentHistoryId": null,
+           "targetPetCareAgreementId": null,
+           "targetEckProbeId": null,
+           "targetDeviceId": null,
+           "targetEckProbeReqId": null,
+           "targetOpportunity": null,
+           "targetPerson": null,
+           "targetRocket": null,
+           "targetPet": null,
+           "targetSurveyResult": null,
+           "targetEmploymentHistory": null,
+           "targetPetCareAgreement": null,
+           "targetEckProbe": null,
+           "targetDevice": null,
+           "targetEckProbeReq": null,
+           "targetCompany": {
+            "id": "11672d35-94ff-4a23-9c16-5bb27e7ea0ce",
+            "name": "eck-live B",
+            "domainName": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            }
+           },
+           "task": {
+            "id": "e98124ee-25ee-47d6-85bd-b8a8aa4f9e89",
+            "title": "eck-live task"
+           }
+          },
+          "after": null,
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:taskTarget"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "11672d35-94ff-4a23-9c16-5bb27e7ea0ce": "company B",
+  "e98124ee-25ee-47d6-85bd-b8a8aa4f9e89": "the task",
+  "db294281-8385-4830-96ba-764648ea003e": "the target of the task"
+ }
+}

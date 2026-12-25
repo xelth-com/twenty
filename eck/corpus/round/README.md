@@ -64,4 +64,7 @@ Beside the round, `search` (WP-074); these run in a worker's tree (`$WT_TREE/src
 - `search-twin.sh`: every case, or with `--generated` a few thousand made of the store's words, as each caller, on both servers.
 - `search-records.sh`: the record replay of `records.sh`; `search-bench.sh`: the time of one search by the number of records.
 
+- `live.sh`, `live-browser.sh`: not part of the round. What stock Twenty sends on its event stream when records are written, observed on the clone on 3740, which they write to
+  (`docs/upstream/29-live-updates-observed.md`, section 15).
+
 `sources_sha256` in `round.json` ties the build to the commit; `round-manifest.mjs` says how to make it from a checkout.
