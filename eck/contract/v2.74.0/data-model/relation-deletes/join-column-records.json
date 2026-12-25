@@ -1,0 +1,32 @@
+{
+  "case": "join-column-records",
+  "caller": "admin (Admin)",
+  "title": "the record API after",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmParcels(first: 5) { edges { node { name secondCarrierId secondCarrier { name } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "name": "Linked",
+                "secondCarrierId": "36c60db4-4967-42d0-9218-8e522de7f6fb",
+                "secondCarrier": {
+                  "name": "Ship"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

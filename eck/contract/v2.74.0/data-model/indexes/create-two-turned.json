@@ -1,0 +1,147 @@
+{
+  "case": "create-two-turned",
+  "caller": "admin (Admin)",
+  "title": "of the same two the other way round",
+  "effect": {
+    "created": [
+      {
+        "kind": "index",
+        "name": "index eckDmParcel[weight,remark]",
+        "row": {
+          "id": "01a2abdd-455a-7275-84be-7c64c03798de",
+          "createdAt": "2026-12-25T06:22:14.862Z",
+          "updatedAt": "2026-12-25T06:22:14.862Z",
+          "name": "IDX_5beb73255e4a09226d764908220",
+          "indexWhereClause": null,
+          "indexType": "BTREE",
+          "isUnique": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": false
+        }
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[weight,remark] part 0",
+        "row": {
+          "id": "01a2abdd-4643-727b-aa34-23720224ef3e",
+          "fieldMetadataId": "01a2abdc-83e8-7592-b617-2c725e4c708f",
+          "subFieldName": null,
+          "createdAt": "2026-12-25T06:22:15.107Z",
+          "updatedAt": "2026-12-25T06:22:15.107Z",
+          "order": 0
+        }
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[weight,remark] part 1",
+        "row": {
+          "id": "01a2abdd-4643-727b-aa34-27e42f5e293d",
+          "fieldMetadataId": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+          "subFieldName": null,
+          "createdAt": "2026-12-25T06:22:15.107Z",
+          "updatedAt": "2026-12-25T06:22:15.107Z",
+          "order": 1
+        }
+      }
+    ],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "index",
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "CREATED",
+        "metadataName": "index",
+        "recordId": "01a2abdd-455a-7275-84be-7c64c03798de",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 12
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "index": true
+    }
+  },
+  "names": {
+    "01a2abdb-e8d1-7368-a618-b751b8565cf4": "eckDmParcel",
+    "01a2abdc-83e8-7592-b617-2c725e4c708f": "eckDmParcel.weight",
+    "01a2abdc-68f7-75db-98f1-61c8f1370a5f": "eckDmParcel.remark",
+    "01a2abdd-455a-7275-84be-7c64c03798de": "index eckDmParcel[weight,remark]",
+    "01a2abdd-4643-727b-aa34-23720224ef3e": "index eckDmParcel[weight,remark] part 0",
+    "01a2abdd-4643-727b-aa34-27e42f5e293d": "index eckDmParcel[weight,remark] part 1"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 2610,
+    "lastEventAfterAnswerMs": 132,
+    "frames": [
+      "index: CREATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneIndexMetadataItem",
+    "document": "documents.json: CreateOneIndexMetadataItem",
+    "variables": {
+      "input": {
+        "index": {
+          "objectMetadataId": "01a2abdb-e8d1-7368-a618-b751b8565cf4",
+          "fields": [
+            {
+              "fieldMetadataId": "01a2abdc-83e8-7592-b617-2c725e4c708f"
+            },
+            {
+              "fieldMetadataId": "01a2abdc-68f7-75db-98f1-61c8f1370a5f"
+            }
+          ],
+          "indexType": "BTREE"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createOneIndex": {
+          "id": "01a2abdd-455a-7275-84be-7c64c03798de",
+          "name": "IDX_5beb73255e4a09226d764908220",
+          "indexType": "BTREE",
+          "isUnique": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": false,
+          "indexWhereClause": null,
+          "createdAt": "2026-12-25T06:22:14.862Z",
+          "updatedAt": "2026-12-25T06:22:14.862Z",
+          "indexFieldMetadataList": [
+            {
+              "id": "01a2abdd-4643-727b-aa34-23720224ef3e",
+              "fieldMetadataId": "01a2abdc-83e8-7592-b617-2c725e4c708f",
+              "subFieldName": null,
+              "createdAt": "2026-12-25T06:22:15.107Z",
+              "updatedAt": "2026-12-25T06:22:15.107Z",
+              "order": 0,
+              "__typename": "IndexField"
+            },
+            {
+              "id": "01a2abdd-4643-727b-aa34-27e42f5e293d",
+              "fieldMetadataId": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+              "subFieldName": null,
+              "createdAt": "2026-12-25T06:22:15.107Z",
+              "updatedAt": "2026-12-25T06:22:15.107Z",
+              "order": 1,
+              "__typename": "IndexField"
+            }
+          ],
+          "__typename": "Index"
+        }
+      }
+    }
+  }
+}

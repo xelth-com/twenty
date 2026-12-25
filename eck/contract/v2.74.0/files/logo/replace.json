@@ -1,0 +1,221 @@
+{
+  "case": "logo/replace",
+  "title": "A second logo",
+  "steps": [
+    {
+      "step": "second logo: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "logo2.png",
+            "size": 1691,
+            "fileFolder": "CorePicture"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "64bf3317-6226-4487-98f6-ab6f12903a71",
+              "uploadUrl": "http://localhost:3700/file-upload/64bf3317-6226-4487-98f6-ab6f12903a71?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:04:17.239Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "second logo: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/64bf3317-6226-4487-98f6-ab6f12903a71?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1691,
+          "sha256": "8b16d0fa13b21a53cda1d8d9e7f0f63d1790adc30c3adaa90f2e16c26d58c7b2"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "second logo: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteWorkspaceLogoUpload",
+          "query": "mutation CompleteWorkspaceLogoUpload($fileId: String!) { completeWorkspaceLogoUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "64bf3317-6226-4487-98f6-ab6f12903a71"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeWorkspaceLogoUpload": {
+              "id": "64bf3317-6226-4487-98f6-ab6f12903a71",
+              "path": "core-picture/64bf3317-6226-4487-98f6-ab6f12903a71.png",
+              "size": 1691,
+              "createdAt": "2026-12-25T07:49:17.151Z",
+              "url": "http://localhost:3700/file/core-picture/64bf3317-6226-4487-98f6-ab6f12903a71?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the replaced logo",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/core-picture/a4184198-aeb5-45d6-9672-c81623ee830b?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "64bf3317-6226-4487-98f6-ab6f12903a71",
+          "path": "core-picture/64bf3317-6226-4487-98f6-ab6f12903a71.png",
+          "size": 1691,
+          "mimeType": "image/png",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": false
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": [
+        {
+          "id": "a4184198-aeb5-45d6-9672-c81623ee830b",
+          "path": "core-picture/a4184198-aeb5-45d6-9672-c81623ee830b.png"
+        }
+      ]
+    },
+    "storage": {
+      "added": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/64bf3317-6226-4487-98f6-ab6f12903a71.png (1691 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/.pending/64bf3317-6226-4487-98f6-ab6f12903a71/ (empty folder)"
+      ],
+      "removed": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/a4184198-aeb5-45d6-9672-c81623ee830b.png (1693 bytes)"
+      ]
+    },
+    "stored": {
+      "workspace": {
+        "before": [
+          {
+            "logo": "https://twentyhq.github.io/placeholder-images/workspaces/apple-logo.png",
+            "logoFileId": "a4184198-aeb5-45d6-9672-c81623ee830b"
+          }
+        ],
+        "after": [
+          {
+            "logo": "https://twentyhq.github.io/placeholder-images/workspaces/apple-logo.png",
+            "logoFileId": "64bf3317-6226-4487-98f6-ab6f12903a71"
+          }
+        ]
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 8
+  },
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "64bf3317-6226-4487-98f6-ab6f12903a71",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "64bf3317-6226-4487-98f6-ab6f12903a71",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "a4184198-aeb5-45d6-9672-c81623ee830b",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "a4184198-aeb5-45d6-9672-c81623ee830b": "the file logo",
+    "64bf3317-6226-4487-98f6-ab6f12903a71": "the file second logo"
+  }
+}

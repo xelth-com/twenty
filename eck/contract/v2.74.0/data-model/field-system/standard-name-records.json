@@ -1,0 +1,44 @@
+{
+  "case": "standard-name-records",
+  "caller": "admin (Admin)",
+  "title": "the values of the field under the new name",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { companies(first: 3, orderBy: [{ name: AscNullsLast }]) { edges { node { name income employees } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": {
+          "edges": [
+            {
+              "node": {
+                "name": "2020",
+                "income": null,
+                "employees": null
+              }
+            },
+            {
+              "node": {
+                "name": "[24]7.ai",
+                "income": null,
+                "employees": null
+              }
+            },
+            {
+              "node": {
+                "name": "3Pillar Global",
+                "income": null,
+                "employees": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

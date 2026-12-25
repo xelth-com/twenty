@@ -1,0 +1,101 @@
+{
+  "case": "option-twice",
+  "caller": "admin (Admin)",
+  "title": "one value twice",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abb5-0a63-714f-ba18-93900173e795": "eckDmParcel.stage"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 490,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb5-0a63-714f-ba18-93900173e795",
+      "updatePayload": {
+        "options": [
+          {
+            "color": "green",
+            "id": "bb7d1d8e-4a07-4302-a464-db4696a102b1",
+            "label": "First stage",
+            "position": 0,
+            "value": "FIRST_STAGE"
+          },
+          {
+            "color": "green",
+            "id": "aa1bc52b-3ed7-4052-93b9-10eeb980f9e3",
+            "label": "Other",
+            "position": 1,
+            "value": "FIRST_STAGE"
+          }
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating field",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_INPUT",
+                      "message": "Duplicated option value",
+                      "userFriendlyMessage": "Duplicated option value",
+                      "value": [
+                        {
+                          "color": "green",
+                          "id": "bb7d1d8e-4a07-4302-a464-db4696a102b1",
+                          "label": "First stage",
+                          "position": 0,
+                          "value": "FIRST_STAGE"
+                        },
+                        {
+                          "color": "green",
+                          "id": "aa1bc52b-3ed7-4052-93b9-10eeb980f9e3",
+                          "label": "Other",
+                          "position": 1,
+                          "value": "FIRST_STAGE"
+                        }
+                      ]
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "f96dba26-067c-4521-94b9-658d1b88212f",
+                    "name": "stage",
+                    "objectMetadataUniversalIdentifier": "7ff0a3ee-66cc-40dd-8192-a9da3116220e"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "fieldMetadata": 1
+            },
+            "userFriendlyMessage": "Duplicated option value",
+            "message": "Validation failed for 1 fieldMetadata"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

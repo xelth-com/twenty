@@ -1,0 +1,85 @@
+{
+  "case": "refused-target-no-icon",
+  "caller": "admin (Admin)",
+  "title": "without the target’s icon",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab9a-b977-742c-a1c7-52fd65717f4e": "eckDmParcel",
+    "01a2ab9b-90a9-72e8-8430-c59d040ed559": "eckDmCarrier"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 34,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconUsers",
+          "label": "Eck Dm Wrong",
+          "name": "eckDmWrong",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab9a-b977-742c-a1c7-52fd65717f4e",
+          "type": "RELATION",
+          "relationCreationPayload": {
+            "type": "MANY_TO_ONE",
+            "targetObjectMetadataId": "01a2ab9b-90a9-72e8-8430-c59d040ed559",
+            "targetFieldLabel": "Wrongs"
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating field",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "errors": [
+                    {
+                      "code": "FIELD_METADATA_RELATION_MALFORMED",
+                      "message": "Relation creation payload is invalid: targetFieldIcon must be a string",
+                      "userFriendlyMessage": "Invalid relation creation payload",
+                      "value": {
+                        "type": "MANY_TO_ONE",
+                        "targetObjectMetadataId": "01a2ab9b-90a9-72e8-8430-c59d040ed559",
+                        "targetFieldLabel": "Wrongs"
+                      }
+                    }
+                  ],
+                  "type": "create",
+                  "metadataName": "fieldMetadata",
+                  "flatEntityMinimalInformation": {
+                    "id": ""
+                  }
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "fieldMetadata": 1
+            },
+            "userFriendlyMessage": "Invalid relation creation payload",
+            "message": "Validation failed for 1 fieldMetadata"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

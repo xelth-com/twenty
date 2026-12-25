@@ -1,0 +1,134 @@
+{
+  "case": "refused-standard-object",
+  "caller": "admin (Admin)",
+  "title": "a standard object",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f": "company"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 612,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneObjectMetadataItem",
+    "document": "documents.json: DeleteOneObjectMetadataItem",
+    "variables": {
+      "idToDelete": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while deleting object",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "FIELD_MUTATION_NOT_ALLOWED",
+                      "message": "Cannot delete, please update the label identifier field first",
+                      "userFriendlyMessage": "Cannot delete, please update the label identifier field first"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "20202020-4d99-4e2e-a84c-4a27837b1ece",
+                    "name": "name",
+                    "objectMetadataUniversalIdentifier": "20202020-b374-4779-a561-80086cb2e17f"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "delete"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "FIELD_MUTATION_NOT_ALLOWED",
+                      "message": "System fields cannot be deleted",
+                      "userFriendlyMessage": "System fields cannot be deleted"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "ca0547a7-a55a-51f7-b5d7-f3a03e266c39",
+                    "name": "id",
+                    "objectMetadataUniversalIdentifier": "20202020-b374-4779-a561-80086cb2e17f"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "delete"
+                },
+                {
+                  "theSameErrorsFor": 7,
+                  "names": [
+                    "createdAt",
+                    "updatedAt",
+                    "deletedAt",
+                    "position",
+                    "createdBy",
+                    "updatedBy",
+                    "searchVector"
+                  ]
+                }
+              ],
+              "objectMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_OBJECT_INPUT",
+                      "message": "Standard objects cannot be deleted",
+                      "userFriendlyMessage": "Standard objects cannot be deleted"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "20202020-b374-4779-a561-80086cb2e17f",
+                    "namePlural": "companies",
+                    "nameSingular": "company"
+                  },
+                  "metadataName": "objectMetadata",
+                  "type": "delete"
+                }
+              ],
+              "view": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Cannot delete the only view for this object",
+                      "userFriendlyMessage": "Cannot delete the only view for this object"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "eb92fc36-9465-5a96-84c0-d9406526ae6d"
+                  },
+                  "metadataName": "view",
+                  "type": "delete"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 11,
+              "fieldMetadata": 9,
+              "objectMetadata": 1,
+              "view": 1
+            },
+            "userFriendlyMessage": "Many validation errors",
+            "message": "Validation failed for 9 fieldMetadata, 1 objectMetadata, 1 view"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

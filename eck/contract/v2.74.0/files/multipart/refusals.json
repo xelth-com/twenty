@@ -1,0 +1,279 @@
+{
+  "case": "multipart/refusals",
+  "title": "What it refuses",
+  "note": "uploadWorkspaceLogo and the two mutations for a new workspace were left out: they are the same form.",
+  "steps": [
+    {
+      "step": "over five megabytes",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "headers": {
+          "content-type": "multipart/form-data; boundary=eckfilesboundary",
+          "origin": "http://localhost:3700",
+          "accept": "application/json"
+        },
+        "body": {
+          "parts": [
+            "operations",
+            "map",
+            "0; filename=large.txt; text/plain; 5242881 bytes"
+          ],
+          "operations": {
+            "query": "mutation ($file: Upload!, $fieldMetadataUniversalIdentifier: String!) { uploadFilesFieldFileByUniversalIdentifier(file: $file, fieldMetadataUniversalIdentifier: $fieldMetadataUniversalIdentifier) { id path size createdAt url } }",
+            "variables": {
+              "fieldMetadataUniversalIdentifier": "a52aefd2-a712-4361-9779-1f236c5b5bea",
+              "file": null
+            }
+          },
+          "map": {
+            "0": [
+              "variables.file"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "http://localhost:3700",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "180"
+        },
+        "body": {
+          "errors": [
+            {
+              "message": "Stream exceeds maximum allowed size of 5242880 bytes",
+              "extensions": {
+                "code": "INTERNAL_SERVER_ERROR",
+                "userFriendlyMessage": "An error occurred."
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "no such field",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "headers": {
+          "content-type": "multipart/form-data; boundary=eckfilesboundary",
+          "origin": "http://localhost:3700",
+          "accept": "application/json"
+        },
+        "body": {
+          "parts": [
+            "operations",
+            "map",
+            "0; filename=a.txt; text/plain; 52 bytes"
+          ],
+          "operations": {
+            "query": "mutation ($file: Upload!, $fieldMetadataUniversalIdentifier: String!) { uploadFilesFieldFileByUniversalIdentifier(file: $file, fieldMetadataUniversalIdentifier: $fieldMetadataUniversalIdentifier) { id path size createdAt url } }",
+            "variables": {
+              "fieldMetadataUniversalIdentifier": "00000000-0000-4000-8000-000000000001",
+              "file": null
+            }
+          },
+          "map": {
+            "0": [
+              "variables.file"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "http://localhost:3700",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "475"
+        },
+        "body": {
+          "errors": [
+            {
+              "message": "Could not find any entity of type \"FieldMetadataEntity\" matching: {\n    \"select\": [\n        \"applicationId\",\n        \"universalIdentifier\",\n        \"type\"\n    ],\n    \"where\": {\n        \"workspaceId\": \"20202020-1c25-4d02-bf25-6aeccf7ea419\",\n        \"universalIdentifier\": \"00000000-0000-4000-8000-000000000001\"\n    }\n}",
+              "extensions": {
+                "code": "INTERNAL_SERVER_ERROR",
+                "userFriendlyMessage": "An error occurred."
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "a text as a picture",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "headers": {
+          "content-type": "multipart/form-data; boundary=eckfilesboundary",
+          "origin": "http://localhost:3700",
+          "accept": "application/json"
+        },
+        "body": {
+          "parts": [
+            "operations",
+            "map",
+            "0; filename=a.txt; text/plain; 52 bytes"
+          ],
+          "operations": {
+            "query": "mutation ($file: Upload!) { uploadWorkspaceMemberProfilePicture(file: $file) { id path size createdAt url } }",
+            "variables": {
+              "file": null
+            }
+          },
+          "map": {
+            "0": [
+              "variables.file"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "http://localhost:3700",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "742"
+        },
+        "body": {
+          "data": {
+            "uploadWorkspaceMemberProfilePicture": {
+              "id": "04039aa7-f8ea-44ff-80cd-97e1eb18eed7",
+              "path": "core-picture/04039aa7-f8ea-44ff-80cd-97e1eb18eed7.txt",
+              "size": 52,
+              "createdAt": "2026-12-25T07:56:01.566Z",
+              "url": "http://localhost:3700/file/core-picture/04039aa7-f8ea-44ff-80cd-97e1eb18eed7?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "a guest",
+      "as": "guest (Guest)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "headers": {
+          "content-type": "multipart/form-data; boundary=eckfilesboundary",
+          "origin": "http://localhost:3700",
+          "accept": "application/json"
+        },
+        "body": {
+          "parts": [
+            "operations",
+            "map",
+            "0; filename=a.txt; text/plain; 52 bytes"
+          ],
+          "operations": {
+            "query": "mutation ($file: Upload!, $fieldMetadataUniversalIdentifier: String!) { uploadFilesFieldFileByUniversalIdentifier(file: $file, fieldMetadataUniversalIdentifier: $fieldMetadataUniversalIdentifier) { id path size createdAt url } }",
+            "variables": {
+              "fieldMetadataUniversalIdentifier": "a52aefd2-a712-4361-9779-1f236c5b5bea",
+              "file": null
+            }
+          },
+          "map": {
+            "0": [
+              "variables.file"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "http://localhost:3700",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "212"
+        },
+        "body": {
+          "errors": [
+            {
+              "message": "Entity performing the request does not have permission",
+              "extensions": {
+                "userFriendlyMessage": "User does not have permission.",
+                "subCode": "PERMISSION_DENIED",
+                "code": "FORBIDDEN"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "04039aa7-f8ea-44ff-80cd-97e1eb18eed7",
+          "path": "core-picture/04039aa7-f8ea-44ff-80cd-97e1eb18eed7.txt",
+          "size": 52,
+          "mimeType": "text/plain",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": false
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": "a6a96180041597a0c597ae351ea7682afac8b462d948ee0bb390ec071253a2dd",
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/04039aa7-f8ea-44ff-80cd-97e1eb18eed7.txt (52 bytes)"
+      ],
+      "removed": []
+    }
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "04039aa7-f8ea-44ff-80cd-97e1eb18eed7",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "a52aefd2-a712-4361-9779-1f236c5b5bea": "the universal identifier of the field eckProbe.fFiles",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "04039aa7-f8ea-44ff-80cd-97e1eb18eed7": "the file a text as a picture"
+  }
+}

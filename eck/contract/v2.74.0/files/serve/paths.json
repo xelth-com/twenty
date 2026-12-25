@@ -1,0 +1,356 @@
+{
+  "case": "serve/paths",
+  "title": "Other paths with the right token",
+  "steps": [
+    {
+      "step": "another folder",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/core-picture/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    },
+    {
+      "step": "a folder that exists",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/workflow/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    },
+    {
+      "step": "no such folder",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/nothing/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "folder in capitals",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/Files-Field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "file id in capitals",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120CD3-E1AC-4C70-8BED-35C90940FD45?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "with an extension",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45.png?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "a name behind the id",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45/served.png?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "578",
+          "etag": "W/\"242-XHvd4BemDVyasSeqlIqGP+9IWpY\""
+        },
+        "body": {
+          "message": "Cannot GET /file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45/served.png?token=<redacted:jwt:444 characters>",
+          "error": "Not Found",
+          "statusCode": 404
+        }
+      }
+    },
+    {
+      "step": "a slash at the end",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45/?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/png",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1691,
+          "sha256": "3d8b12a02947fb7abcdf926fe8b24d806a81abd05b8f85a99f8a00e188347db1"
+        }
+      }
+    },
+    {
+      "step": "no uuid",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/nothing?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "climbing",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/..%2F..%2Fpackage.json?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "only the folder",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "530",
+          "etag": "W/\"212-Xk09z9biCDhuZmuH8qIxlYhBJ1k\""
+        },
+        "body": {
+          "message": "Cannot GET /file/files-field?token=<redacted:jwt:444 characters>",
+          "error": "Not Found",
+          "statusCode": 404
+        }
+      }
+    },
+    {
+      "step": "more in the query",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=<redacted:jwt:444 characters>&download=1",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/png",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1691,
+          "sha256": "3d8b12a02947fb7abcdf926fe8b24d806a81abd05b8f85a99f8a00e188347db1"
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "12120cd3-e1ac-4c70-8bed-35c90940fd45",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "12120cd3-e1ac-4c70-8bed-35c90940fd45": "the file served"
+  }
+}

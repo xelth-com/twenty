@@ -1,0 +1,30 @@
+{
+  "case": "record-create",
+  "caller": "admin (Admin)",
+  "title": "its first record",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "mutation C { createEckDmParcel(data: { name: \"First\" }) { id name position createdBy { source workspaceMemberId name } searchVector } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createEckDmParcel": {
+          "id": "39106d7d-9fa9-40bf-aa23-97bb8d57db84",
+          "name": "First",
+          "position": 0,
+          "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen"
+          },
+          "searchVector": "'first':1"
+        }
+      }
+    }
+  }
+}

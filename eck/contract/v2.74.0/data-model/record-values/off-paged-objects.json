@@ -1,0 +1,33 @@
+{
+  "case": "off-paged-objects",
+  "caller": "admin (Admin)",
+  "title": "the paged list of objects with the deactivated one",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {
+    "01a2abe6-f2ec-70c1-bb40-333b207da851": "eckDmPacket"
+  },
+  "request": {
+    "route": "/metadata",
+    "query": "query O { objects(paging: { first: 1000 }) { edges { node { id nameSingular isActive } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "objects": {
+          "edges": [
+            {
+              "node": {
+                "id": "01a2abe6-f2ec-70c1-bb40-333b207da851",
+                "nameSingular": "eckDmPacket",
+                "isActive": false
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

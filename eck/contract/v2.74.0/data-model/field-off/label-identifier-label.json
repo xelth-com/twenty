@@ -1,0 +1,126 @@
+{
+  "case": "label-identifier-label",
+  "caller": "admin (Admin)",
+  "title": "the label of the label identifier",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.title",
+        "id": "01a2abb8-1181-767b-b321-e1d6f12a10ca",
+        "changes": {
+          "name": {
+            "before": "name",
+            "after": "title"
+          },
+          "label": {
+            "before": "Name",
+            "after": "Title"
+          },
+          "updatedAt": {
+            "before": "2026-12-25T05:41:36.360Z",
+            "after": "2026-12-25T05:43:32.082Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abb8-1181-767b-b322-001fd523139a",
+        "updatedFields": [],
+        "diff": {},
+        "before": 29,
+        "after": 29
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abb8-1181-767b-b321-e1d6f12a10ca",
+        "updatedFields": [
+          "label",
+          "name"
+        ],
+        "diff": {
+          "label": {
+            "before": "Name",
+            "after": "Title"
+          },
+          "name": {
+            "before": "name",
+            "after": "title"
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2abb8-1181-767b-b321-e1d6f12a10ca": "eckDmParcel.title",
+    "01a2abb8-0fe7-751a-8a27-6f8cc7364d18": "eckDmParcel",
+    "01a2abb8-1181-767b-b322-001fd523139a": "eckDmParcel.searchVector"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 5848,
+    "lastEventAfterAnswerMs": 6,
+    "frames": [
+      "fieldMetadata: UPDATED UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb8-1181-767b-b321-e1d6f12a10ca",
+      "updatePayload": {
+        "label": "Title",
+        "name": "title"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abb8-1181-767b-b321-e1d6f12a10ca",
+          "type": "TEXT",
+          "name": "title",
+          "label": "Title",
+          "description": "Name",
+          "icon": "IconAbc",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": true,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:41:36.360Z",
+          "updatedAt": "2026-12-25T05:43:32.082Z",
+          "settings": null,
+          "formula": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abb8-0fe7-751a-8a27-6f8cc7364d18",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "case": "not-searchable-search",
+  "caller": "admin (Admin)",
+  "title": "the search after",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query Search { search(searchInput: \"Kept\", limit: 20, includedObjectNameSingulars: [\"eckDmParcel\"]) { edges { node { recordId objectNameSingular label } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "search": {
+          "edges": [
+            {
+              "node": {
+                "recordId": "c2f455f2-a0c3-4d6c-8efb-a80c45182495",
+                "objectNameSingular": "eckDmParcel",
+                "label": "Kept"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

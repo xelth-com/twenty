@@ -1,0 +1,31 @@
+{
+  "case": "records-after",
+  "caller": "admin (Admin)",
+  "title": "the records that were there before",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmParcels(first: 5) { edges { node { name carrierId secondCarrierId secondCarrier { id } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "name": "Linked",
+                "carrierId": "bd0cfb86-7968-433d-b559-21820a4db056",
+                "secondCarrierId": null,
+                "secondCarrier": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

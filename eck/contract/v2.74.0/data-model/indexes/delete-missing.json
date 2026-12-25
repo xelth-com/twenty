@@ -1,0 +1,40 @@
+{
+  "case": "delete-missing",
+  "caller": "admin (Admin)",
+  "title": "an index that does not exist",
+  "effect": {
+    "nothing": true
+  },
+  "names": {},
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 8,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneIndexMetadataItem",
+    "document": "documents.json: DeleteOneIndexMetadataItem",
+    "variables": {
+      "idToDelete": "00000000-0000-4000-8000-000000000001"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Index 00000000-0000-4000-8000-000000000001 not found",
+          "extensions": {
+            "subCode": "INDEX_NOT_FOUND",
+            "userFriendlyMessage": "This index does not exist or has already been deleted.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

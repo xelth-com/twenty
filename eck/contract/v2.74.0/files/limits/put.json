@@ -1,0 +1,666 @@
+{
+  "case": "limits/put",
+  "title": "The request with the bytes",
+  "steps": [
+    {
+      "step": "one: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "a77cb781-3e71-4612-89bc-bb299869a1c2",
+              "uploadUrl": "http://localhost:3700/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:20.622Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "one byte more than declared: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 53,
+          "sha256": "f4b7978db3c9bb3121aa080c78586dec00b36fdc33581b973b402c855f9920cc",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\nx"
+        }
+      },
+      "response": {
+        "status": 413,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "114",
+          "etag": "W/\"72-M3QdIg8obJrMf9gECfvs+kq8pOw\""
+        },
+        "body": {
+          "statusCode": 413,
+          "error": "Error",
+          "messages": [
+            "Upload exceeds declared size of 52 bytes"
+          ],
+          "code": "FILE_TOO_LARGE"
+        }
+      }
+    },
+    {
+      "step": "one byte less: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 51,
+          "sha256": "5385bd8393772eb6891f5f9c3e90845c141fa5bb8e298bc80d8544a5c883a686",
+          "text": "enerated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "116",
+          "etag": "W/\"74-QFk0iqINXm/LEEPJSAwckIv+vhU\""
+        },
+        "body": {
+          "statusCode": 400,
+          "error": "Error",
+          "messages": [
+            "Uploaded 51 bytes but 52 were declared"
+          ],
+          "code": "FILE_SIZE_MISMATCH"
+        }
+      }
+    },
+    {
+      "step": "nothing: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "115",
+          "etag": "W/\"73-WvkgsqsOIvi31TwS6A2BDHaPBxE\""
+        },
+        "body": {
+          "statusCode": 400,
+          "error": "Error",
+          "messages": [
+            "Uploaded 0 bytes but 52 were declared"
+          ],
+          "code": "FILE_SIZE_MISMATCH"
+        }
+      }
+    },
+    {
+      "step": "without a token: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "9530b074aa70f521de500caceae05fda6ce3fa90ef93f3c9ec0ca05990de5282",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "with nonsense for a token: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=nonsense",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "9530b074aa70f521de500caceae05fda6ce3fa90ef93f3c9ec0ca05990de5282",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "two: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "b.txt",
+            "size": 52,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "cc8a8d79-ce2a-4ee3-88fc-058c675845a5",
+              "uploadUrl": "http://localhost:3700/file-upload/cc8a8d79-ce2a-4ee3-88fc-058c675845a5?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:48:21.049Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "with the token of the other upload: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "9530b074aa70f521de500caceae05fda6ce3fa90ef93f3c9ec0ca05990de5282",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "by POST: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "POST",
+        "path": "/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "9530b074aa70f521de500caceae05fda6ce3fa90ef93f3c9ec0ca05990de5282",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "573",
+          "etag": "W/\"23d-SFzfm0r2Hil4yRZyJSMxXyD1XVE\""
+        },
+        "body": {
+          "message": "Cannot POST /file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:454 characters>",
+          "error": "Not Found",
+          "statusCode": 404
+        }
+      }
+    },
+    {
+      "step": "without a content type: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": ""
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "9530b074aa70f521de500caceae05fda6ce3fa90ef93f3c9ec0ca05990de5282",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "as text/plain: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "text/plain"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "9530b074aa70f521de500caceae05fda6ce3fa90ef93f3c9ec0ca05990de5282",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "115",
+          "etag": "W/\"73-WvkgsqsOIvi31TwS6A2BDHaPBxE\""
+        },
+        "body": {
+          "statusCode": 400,
+          "error": "Error",
+          "messages": [
+            "Uploaded 0 bytes but 52 were declared"
+          ],
+          "code": "FILE_SIZE_MISMATCH"
+        }
+      }
+    },
+    {
+      "step": "as JSON: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "9530b074aa70f521de500caceae05fda6ce3fa90ef93f3c9ec0ca05990de5282",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "110",
+          "etag": "W/\"6e-sXztcQLJ5tGmu3hzNmxuja4KXzM\""
+        },
+        "body": {
+          "message": "Unexpected token 'g', \"generated \"... is not valid JSON",
+          "error": "Bad Request",
+          "statusCode": 400
+        }
+      }
+    },
+    {
+      "step": "in chunks, without a length: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "9530b074aa70f521de500caceae05fda6ce3fa90ef93f3c9ec0ca05990de5282",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "a second time, other bytes of the same length: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "0b6c1dfc546712a5374c2662510ff07c663f894b1d682a367c9335324b97538a",
+          "text": "GENERATED TEXT 81, LINE 1\nGENERATED TEXT 81, LINE 2\n"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "one: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "a77cb781-3e71-4612-89bc-bb299869a1c2"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "a77cb781-3e71-4612-89bc-bb299869a1c2",
+              "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/a77cb781-3e71-4612-89bc-bb299869a1c2.txt",
+              "size": 52,
+              "createdAt": "2026-12-25T08:33:20.611Z",
+              "url": "http://localhost:3700/file/files-field/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "which bytes were kept",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "text/plain",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "0b6c1dfc546712a5374c2662510ff07c663f894b1d682a367c9335324b97538a",
+          "isTheUploadedFile": true,
+          "text": "GENERATED TEXT 81, LINE 1\nGENERATED TEXT 81, LINE 2\n"
+        }
+      }
+    },
+    {
+      "step": "after the completion: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/a77cb781-3e71-4612-89bc-bb299869a1c2?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 52,
+          "sha256": "9530b074aa70f521de500caceae05fda6ce3fa90ef93f3c9ec0ca05990de5282",
+          "text": "generated text 81, line 1\ngenerated text 81, line 2\n"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "138",
+          "etag": "W/\"8a-GqEQZJPTq3zvX51EPlou62gxIwE\""
+        },
+        "body": {
+          "statusCode": 400,
+          "error": "Error",
+          "messages": [
+            "File a77cb781-3e71-4612-89bc-bb299869a1c2 is not awaiting an upload"
+          ],
+          "code": "BAD_REQUEST"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "cc8a8d79-ce2a-4ee3-88fc-058c675845a5",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/cc8a8d79-ce2a-4ee3-88fc-058c675845a5.txt",
+          "size": 52,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        },
+        {
+          "id": "a77cb781-3e71-4612-89bc-bb299869a1c2",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/a77cb781-3e71-4612-89bc-bb299869a1c2.txt",
+          "size": 52,
+          "mimeType": "text/plain",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/files-field/.pending/a77cb781-3e71-4612-89bc-bb299869a1c2/a52aefd2-a712-4361-9779-1f236c5b5bea/ (empty folder)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/a77cb781-3e71-4612-89bc-bb299869a1c2.txt (52 bytes)"
+      ],
+      "removed": []
+    }
+  },
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "a77cb781-3e71-4612-89bc-bb299869a1c2",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "cc8a8d79-ce2a-4ee3-88fc-058c675845a5",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "a77cb781-3e71-4612-89bc-bb299869a1c2",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc": "the field eckProbe.fFiles",
+    "a52aefd2-a712-4361-9779-1f236c5b5bea": "the universal identifier of the field eckProbe.fFiles",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "a77cb781-3e71-4612-89bc-bb299869a1c2": "the file one",
+    "cc8a8d79-ce2a-4ee3-88fc-058c675845a5": "the file two"
+  }
+}

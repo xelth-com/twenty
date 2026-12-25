@@ -1,0 +1,90 @@
+{
+  "case": "refused-unique-currency",
+  "caller": "admin (Admin)",
+  "title": "a unique currency",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab42-e9ef-728e-8cf8-5d9dc990497c": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 1002,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconCurrencyDollar",
+          "label": "Eck Dm Wrong",
+          "name": "eckDmWrong",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab42-e9ef-728e-8cf8-5d9dc990497c",
+          "type": "CURRENCY",
+          "defaultValue": {
+            "amountMicros": null,
+            "currencyCode": "'USD'"
+          },
+          "settings": {
+            "format": "short",
+            "decimals": 0
+          },
+          "isUnique": true
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating fields",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "index": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INDEX_FIELD_INVALID_DEFAULT_VALUE",
+                      "message": "Unique index cannot be created for field eckDmWrong of type CURRENCY",
+                      "userFriendlyMessage": "CURRENCY fields cannot have a default value."
+                    },
+                    {
+                      "code": "INDEX_FIELD_INVALID_TYPE_FOR_UNIQUE",
+                      "message": "Unique index cannot be created for field eckDmWrong of type CURRENCY",
+                      "userFriendlyMessage": "CURRENCY fields cannot be unique."
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "71d93fa1-724b-51c9-9ac5-4d77e0ddac42",
+                    "name": "IDX_UNIQUE_6073a0dc211b89889a3916a475e"
+                  },
+                  "metadataName": "index",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "index": 1
+            },
+            "userFriendlyMessage": "CURRENCY fields cannot have a default value.",
+            "message": "Validation failed for 1 index"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

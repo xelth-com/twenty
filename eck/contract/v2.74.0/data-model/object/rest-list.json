@@ -1,0 +1,48 @@
+{
+  "case": "rest-list",
+  "caller": "admin (Admin)",
+  "title": "its records over REST",
+  "names": {},
+  "request": {
+    "method": "GET",
+    "route": "/rest/eckDmParcels?limit=5"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "eckDmParcels": [
+          {
+            "id": "39106d7d-9fa9-40bf-aa23-97bb8d57db84",
+            "name": "First",
+            "createdAt": "2026-12-25T03:02:38.590Z",
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "deletedAt": null,
+            "position": 0,
+            "updatedAt": "2026-12-25T03:02:38.590Z",
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {}
+            },
+            "searchVector": "'first':1"
+          }
+        ]
+      },
+      "totalCount": 1,
+      "pageInfo": {
+        "startCursor": "<jwt>",
+        "endCursor": "<jwt>",
+        "hasNextPage": false,
+        "hasPreviousPage": false
+      }
+    }
+  }
+}

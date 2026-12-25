@@ -1,0 +1,123 @@
+{
+  "case": "refused-default-text-unquoted",
+  "caller": "admin (Admin)",
+  "title": "a text default without quotes",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption",
+      "fieldPermission",
+      "objectMetadata",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "rowLevelPermissionPredicate",
+      "searchFieldMetadata",
+      "view",
+      "viewField",
+      "viewFieldGroup",
+      "viewFilter",
+      "viewSort"
+    ],
+    "events": [],
+    "lastEventHashIsTheHash": {}
+  },
+  "names": {
+    "01a2ab42-e9ef-728e-8cf8-5d9dc990497c": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 34260,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconAbc",
+          "label": "Eck Dm Wrong",
+          "name": "eckDmWrong",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab42-e9ef-728e-8cf8-5d9dc990497c",
+          "type": "TEXT",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "isUnique": false,
+          "defaultValue": "hello"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'create' for 'fieldMetadata' (universalIdentifier: f85962dd-ba33-4868-a1b4-9ba3b2d8c030) failed: [workspaceSchema] Invalid string default value \"hello\" should be single quoted",
+          "extensions": {
+            "code": "APPLICATION_INSTALLATION_FAILED",
+            "action": {
+              "type": "create",
+              "metadataName": "fieldMetadata",
+              "flatEntities": [
+                {
+                  "description": null,
+                  "icon": "IconAbc",
+                  "isActive": true,
+                  "isLabelSyncedWithName": true,
+                  "isNullable": true,
+                  "isSystem": false,
+                  "isSystemSideEffect": false,
+                  "isUnique": false,
+                  "isSearchable": false,
+                  "isAuditLogged": true,
+                  "label": "Eck Dm Wrong",
+                  "name": "eckDmWrong",
+                  "overrides": null,
+                  "type": "TEXT",
+                  "universalIdentifier": "f85962dd-ba33-4868-a1b4-9ba3b2d8c030",
+                  "options": null,
+                  "defaultValue": "hello",
+                  "createdAt": "2026-12-25T03:36:26.457Z",
+                  "updatedAt": "2026-12-25T03:36:26.457Z",
+                  "isUIEditable": true,
+                  "disabledFieldPermissionActions": null,
+                  "morphId": null,
+                  "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                  "objectMetadataUniversalIdentifier": "b437762b-1626-4ccc-8c7f-dbf832094877",
+                  "relationTargetObjectMetadataUniversalIdentifier": null,
+                  "relationTargetFieldMetadataUniversalIdentifier": null,
+                  "universalSettings": {
+                    "displayedMaxRows": 0
+                  },
+                  "formula": null
+                }
+              ],
+              "createdEntityIdByUniversalIdentifier": {
+                "f85962dd-ba33-4868-a1b4-9ba3b2d8c030": "01a2ab45-7a13-71dd-8f51-ddf24cc940b2"
+              }
+            },
+            "errors": {
+              "workspaceSchema": {
+                "message": "Invalid string default value \"hello\" should be single quoted",
+                "code": "INVALID_FIELD_INPUT"
+              }
+            },
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

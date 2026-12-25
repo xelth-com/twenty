@@ -1,0 +1,165 @@
+{
+  "case": "field-off",
+  "caller": "admin (Admin)",
+  "title": "a field deactivated",
+  "effect": {
+    "created": [],
+    "deleted": [
+      {
+        "kind": "pageLayoutWidget",
+        "name": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmPacket",
+        "id": "01a2abe7-af4e-727a-b2df-a99ef8a8438f"
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmPacket.notice in view \"All Eck Dm Packets\" TABLE of eckDmPacket",
+        "id": "01a2abe7-af4e-727a-b2df-a177bc2c86f6"
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmPacket.notice in view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmPacket",
+        "id": "01a2abe7-af4e-727a-b2df-a734359d8c1c"
+      }
+    ],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmPacket.notice",
+        "id": "01a2abe7-af4e-727a-b2df-9b2c06adeed0",
+        "changes": {
+          "isActive": {
+            "before": true,
+            "after": false
+          },
+          "updatedAt": {
+            "before": "2026-12-25T06:33:56.404Z",
+            "after": "2026-12-25T06:35:02.775Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "objectMetadata",
+      "pageLayoutFilterBinding",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "view",
+      "viewField",
+      "viewFieldGroup"
+    ],
+    "events": [
+      {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2abe7-af4e-727a-b2df-a99ef8a8438f",
+        "updatedFields": null,
+        "diff": null,
+        "before": 19,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "viewField",
+        "recordId": "01a2abe7-af4e-727a-b2df-a177bc2c86f6",
+        "updatedFields": null,
+        "diff": null,
+        "before": 22,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "viewField",
+        "recordId": "01a2abe7-af4e-727a-b2df-a734359d8c1c",
+        "updatedFields": null,
+        "diff": null,
+        "before": 22,
+        "after": null
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abe7-af4e-727a-b2df-9b2c06adeed0",
+        "updatedFields": [
+          "isActive"
+        ],
+        "diff": {
+          "isActive": {
+            "before": true,
+            "after": false
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "pageLayoutWidget": true,
+      "viewField": true
+    }
+  },
+  "names": {
+    "01a2abe7-af4e-727a-b2df-9b2c06adeed0": "eckDmPacket.notice",
+    "01a2abe6-f2ec-70c1-bb40-333b207da851": "eckDmPacket",
+    "01a2abe7-af4e-727a-b2df-a99ef8a8438f": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmPacket",
+    "01a2abe7-af4e-727a-b2df-a177bc2c86f6": "viewField eckDmPacket.notice in view \"All Eck Dm Packets\" TABLE of eckDmPacket",
+    "01a2abe7-af4e-727a-b2df-a734359d8c1c": "viewField eckDmPacket.notice in view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmPacket"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 3944,
+    "lastEventAfterAnswerMs": 232,
+    "frames": [
+      "pageLayoutWidget: DELETED",
+      "viewField: DELETED DELETED",
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abe7-af4e-727a-b2df-9b2c06adeed0",
+      "updatePayload": {
+        "isActive": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abe7-af4e-727a-b2df-9b2c06adeed0",
+          "type": "TEXT",
+          "name": "notice",
+          "label": "Notice",
+          "description": "",
+          "icon": "IconAbc",
+          "isActive": false,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T06:33:36.960Z",
+          "updatedAt": "2026-12-25T06:35:02.775Z",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abe6-f2ec-70c1-bb40-333b207da851",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

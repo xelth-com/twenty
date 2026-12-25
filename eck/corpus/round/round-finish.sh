@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # round-finish.sh: which cases are served, and the manifest of the round
-W=$HOME/eck-build; L=$W/logs; cd $W; O=capture/round; rm -rf $O; mkdir -p $O/served
-D="sudo -n docker run --rm --network none --user $(id -u):$(id -g) -e ECK_CONTRACT_VERSION=v2.74.0 -v $W/sync-src:/w:ro -v $W:/b:ro -v $W/$O:/o -w /w --entrypoint node twentycrm/twenty:v2.74.0"
+. "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+W=$ECK_W; L=$ECK_RUN/logs; cd $ECK_RUN; O=capture/round; rm -rf $O; mkdir -p $O/served
+# the baselines of the round before stay with the shared inputs
+OLD=/b/capture/old; OLD_MOUNT=; [ "$ECK_RUN" = "$W" ] || { OLD=/old; OLD_MOUNT="-v $W/capture/old:/old:ro"; }
+D="sudo -n docker run --rm --network none --user $(id -u):$(id -g) -e ECK_CONTRACT_VERSION=v2.74.0 -v $ECK_SRC:/w:ro -v $ECK_RUN:/b:ro -v $ECK_RUN/$O:/o $OLD_MOUNT -w /w --entrypoint node twentycrm/twenty:v2.74.0"
 R=eck/contract/v2.74.0/served
 s(){ local k=$1 n=$2 old=$3 new=$4; shift 4; $D eck/corpus/tools/served-cases.mjs --kind $k --old $old --new $new --report /o/served/$n.json "$@" > $O/served/$n.log 2>&1; echo $? > $L/served-$n.exit; echo "$n exit $(cat $L/served-$n.exit)"; }
 s group-by group-by eck/contract/v2.59.3/group-by/twin-baseline.json /b/logs/gb-all.json
-s views views /b/capture/old/view/view-twin-cases.json /b/capture/vtw/rec2/view-twin-cases.json --reasons $R/views.reasons.json
-s records records /b/capture/old/records-report.json /b/logs/records-report.json
-s writes writes-main /b/capture/old/writes-main.json /b/logs/writes-main.json
-s writes writes-recorded /b/capture/old/writes-recorded.json /b/logs/writes-recorded.json
-s permissions permissions /b/capture/old/perm /b/capture/ptwin --reasons $R/permissions.reasons.json
+s views views $OLD/view/view-twin-cases.json /b/capture/vtw/rec2/view-twin-cases.json --reasons $R/views.reasons.json
+s records records $OLD/records-report.json /b/logs/records-report.json
+s writes writes-main $OLD/writes-main.json /b/logs/writes-main.json
+s writes writes-recorded $OLD/writes-recorded.json /b/logs/writes-recorded.json
+s permissions permissions $OLD/perm /b/capture/ptwin --reasons $R/permissions.reasons.json
 V=$(ls -t capture/vtw/live2/view-live-twin.*.json | head -1); cp $V $O/live-twin.json
 grep "answered.*equal to the recording\|wrong\|cases" $L/vt-net.log | cut -c1-600 > $O/store-calls.txt
 grep -E "^test result|Running|Doc-tests" $L/full-tests.log > $O/tests.txt; echo "clippy exit $(cat $L/full-clippy.exit); fmt exit $(cat $L/full-fmt.exit)" >> $O/tests.txt

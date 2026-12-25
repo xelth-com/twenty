@@ -1,0 +1,45 @@
+{
+  "case": "impersonate-only-update-field",
+  "caller": "impersonate-only (Impersonate-only)",
+  "title": "a field’s description",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abea-8a47-74f2-a5fa-5b9568ebc2d6": "eckDmParcel.remark"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 19,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abea-8a47-74f2-a5fa-5b9568ebc2d6",
+      "updatePayload": {
+        "description": "by impersonate-only"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

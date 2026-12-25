@@ -1,0 +1,85 @@
+{
+  "case": "option-remove-default",
+  "caller": "admin (Admin)",
+  "title": "the option that is the default removed",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abb5-0a63-714f-ba18-93900173e795": "eckDmParcel.stage"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 547,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb5-0a63-714f-ba18-93900173e795",
+      "updatePayload": {
+        "options": [
+          {
+            "id": "e5688bb0-267f-44bb-948d-eeb7d3f54cbb",
+            "value": "FIRST_STAGE",
+            "label": "First stage",
+            "position": 0,
+            "color": "green"
+          },
+          {
+            "id": "5b5ce70b-d615-4ca0-af38-1c975a56cfd4",
+            "value": "OPTION_3",
+            "label": "Option 3",
+            "position": 1,
+            "color": "sky"
+          }
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating field",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_INPUT",
+                      "message": "Default value \"'OPTION_2'\" must be one of the option values",
+                      "userFriendlyMessage": "Default value \"'OPTION_2'\" must be one of the option values",
+                      "value": "'OPTION_2'"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "f96dba26-067c-4521-94b9-658d1b88212f",
+                    "name": "stage",
+                    "objectMetadataUniversalIdentifier": "7ff0a3ee-66cc-40dd-8192-a9da3116220e"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "fieldMetadata": 1
+            },
+            "userFriendlyMessage": "Default value \"'OPTION_2'\" must be one of the option values",
+            "message": "Validation failed for 1 fieldMetadata"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

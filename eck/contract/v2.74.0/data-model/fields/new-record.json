@@ -1,0 +1,78 @@
+{
+  "case": "new-record",
+  "caller": "admin (Admin)",
+  "title": "a record made after, naming none of them",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "mutation C { createEckDmParcel(data: { name: \"New\", position: 3 }) {\n        remark \n        weight \n        fragile \n        dueDay \n        dueMoment \n        stage \n        marks \n        score \n        price { amountMicros currencyCode }\n        web { primaryLinkUrl primaryLinkLabel secondaryLinks }\n        mail { primaryEmail additionalEmails categories }\n        call { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones primaryPhoneCategory }\n        place { addressStreet1 addressStreet2 addressCity addressState addressPostcode addressCountry addressLat addressLng }\n        receiver { firstName lastName }\n        story { blocknote markdown }\n        papers { fileId label }\n        extra \n        words \n        outsideId \n        handler { source workspaceMemberId name context }\n } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createEckDmParcel": {
+          "remark": "",
+          "weight": null,
+          "fragile": true,
+          "dueDay": null,
+          "dueMoment": null,
+          "stage": null,
+          "marks": [],
+          "score": null,
+          "price": {
+            "amountMicros": null,
+            "currencyCode": "USD"
+          },
+          "web": {
+            "primaryLinkUrl": "",
+            "primaryLinkLabel": "",
+            "secondaryLinks": []
+          },
+          "mail": {
+            "primaryEmail": "",
+            "additionalEmails": [],
+            "categories": null
+          },
+          "call": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "",
+            "primaryPhoneCallingCode": "",
+            "additionalPhones": [],
+            "primaryPhoneCategory": null
+          },
+          "place": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressState": "",
+            "addressPostcode": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+          },
+          "receiver": {
+            "firstName": "",
+            "lastName": ""
+          },
+          "story": {
+            "blocknote": null,
+            "markdown": ""
+          },
+          "papers": null,
+          "extra": null,
+          "words": [],
+          "outsideId": null,
+          "handler": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+          }
+        }
+      }
+    }
+  }
+}

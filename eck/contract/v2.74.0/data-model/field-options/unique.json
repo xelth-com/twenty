@@ -1,0 +1,145 @@
+{
+  "case": "unique",
+  "caller": "admin (Admin)",
+  "title": "a select made unique",
+  "effect": {
+    "created": [
+      {
+        "kind": "index",
+        "name": "index eckDmParcel[stage]",
+        "row": {
+          "id": "01a2abb5-6e6a-7208-9db0-f1e8cab26a02",
+          "createdAt": "2026-12-25T05:38:43.119Z",
+          "updatedAt": "2026-12-25T05:38:43.119Z",
+          "name": "IDX_UNIQUE_7cf2cbc04f1c92b985b7a38bf4f",
+          "indexWhereClause": "\"deletedAt\" IS NULL",
+          "indexType": "BTREE",
+          "isUnique": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": true
+        }
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[stage] part 0",
+        "row": {
+          "id": "01a2abb5-80a5-77a8-bb34-5f5ff5b30131",
+          "fieldMetadataId": "01a2abb5-0a63-714f-ba18-93900173e795",
+          "subFieldName": null,
+          "createdAt": "2026-12-25T05:38:48.613Z",
+          "updatedAt": "2026-12-25T05:38:48.613Z",
+          "order": 0
+        }
+      }
+    ],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.stage",
+        "id": "01a2abb5-0a63-714f-ba18-93900173e795",
+        "changes": {
+          "isUnique": {
+            "before": false,
+            "after": true
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "index",
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "CREATED",
+        "metadataName": "index",
+        "recordId": "01a2abb5-6e6a-7208-9db0-f1e8cab26a02",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 12
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abb5-0a63-714f-ba18-93900173e795",
+        "updatedFields": [
+          "isUnique"
+        ],
+        "diff": {
+          "isUnique": {
+            "before": false,
+            "after": true
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "index": true
+    }
+  },
+  "names": {
+    "01a2abb5-0a63-714f-ba18-93900173e795": "eckDmParcel.stage",
+    "01a2abb4-6fee-712c-be32-4c391d12d4e6": "eckDmParcel",
+    "01a2abb5-6e6a-7208-9db0-f1e8cab26a02": "index eckDmParcel[stage]",
+    "01a2abb5-80a5-77a8-bb34-5f5ff5b30131": "index eckDmParcel[stage] part 0"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 12477,
+    "lastEventAfterAnswerMs": 24,
+    "frames": [
+      "index: CREATED",
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb5-0a63-714f-ba18-93900173e795",
+      "updatePayload": {
+        "isUnique": true
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abb5-0a63-714f-ba18-93900173e795",
+          "type": "SELECT",
+          "name": "stage",
+          "label": "Stage",
+          "description": "",
+          "icon": "IconTag",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": true,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:38:17.826Z",
+          "updatedAt": "2026-12-25T05:38:17.826Z",
+          "settings": null,
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abb4-6fee-712c-be32-4c391d12d4e6",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

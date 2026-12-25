@@ -1,0 +1,143 @@
+{
+  "case": "refused-option-colour",
+  "caller": "admin (Admin)",
+  "title": "a colour that does not exist",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab42-e9ef-728e-8cf8-5d9dc990497c": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 699,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconTag",
+          "label": "Eck Dm Wrong",
+          "name": "eckDmWrong",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab42-e9ef-728e-8cf8-5d9dc990497c",
+          "type": "SELECT",
+          "defaultValue": null,
+          "options": [
+            {
+              "color": "invisible",
+              "id": "461cfebc-21cd-4923-8f9a-9f602770b465",
+              "label": "Option 1",
+              "position": 0,
+              "value": "OPTION_1"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating fields",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_INPUT",
+                      "message": "Option \"Option 1\" color \"invisible\" is not supported. Supported colors: red, ruby, crimson, tomato, orange, amber, yellow, lime, grass, green, jade, mint, turquoise, cyan, sky, blue, iris, violet, purple, plum, pink, bronze, gold, brown, gray",
+                      "userFriendlyMessage": "Option \"Option 1\" has an unsupported color",
+                      "value": "invisible"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "fa1260f6-8ebb-49ae-9bf8-7fa12018f602",
+                    "name": "eckDmWrong",
+                    "objectMetadataUniversalIdentifier": "b437762b-1626-4ccc-8c7f-dbf832094877"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "create"
+                }
+              ],
+              "fieldMetadataOption": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_METADATA_OPTION_INPUT",
+                      "message": "Field option field not found",
+                      "userFriendlyMessage": "Field option field not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "461cfebc-21cd-4923-8f9a-9f602770b465"
+                  },
+                  "metadataName": "fieldMetadataOption",
+                  "type": "create"
+                }
+              ],
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Field metadata not found",
+                      "userFriendlyMessage": "Field metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "38a1f0dd-a475-5650-b682-53f96f30ed76",
+                    "viewUniversalIdentifier": "f46d817a-d5e9-566c-8c61-453f509c2269",
+                    "fieldMetadataUniversalIdentifier": "fa1260f6-8ebb-49ae-9bf8-7fa12018f602"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Field metadata not found",
+                      "userFriendlyMessage": "Field metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "021ed624-b324-5b3c-887f-5929394eef6e",
+                    "viewUniversalIdentifier": "f86f09c6-fe0a-555e-984a-6dbbbaf2decc",
+                    "fieldMetadataUniversalIdentifier": "fa1260f6-8ebb-49ae-9bf8-7fa12018f602"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 4,
+              "fieldMetadata": 1,
+              "fieldMetadataOption": 1,
+              "viewField": 2
+            },
+            "userFriendlyMessage": "Many validation errors",
+            "message": "Validation failed for 1 fieldMetadata, 1 fieldMetadataOption, 2 viewFields"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

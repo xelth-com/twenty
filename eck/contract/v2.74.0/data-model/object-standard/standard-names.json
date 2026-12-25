@@ -1,0 +1,46 @@
+{
+  "case": "standard-names",
+  "caller": "admin (Admin)",
+  "title": "the names of a standard object",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f": "company"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 17,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "updatePayload": {
+        "nameSingular": "eckDmFirm",
+        "namePlural": "eckDmFirms"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Cannot edit standard object metadata properties: namePlural, nameSingular",
+          "extensions": {
+            "subCode": "INVALID_OBJECT_INPUT",
+            "userFriendlyMessage": "Invalid object input.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "case": "expiry/upload-address",
+  "title": "An upload address after its fifteen minutes",
+  "note": "This upload cannot be finished any more: its row stays PENDING until the hourly job finds it older than a day.",
+  "steps": [
+    {
+      "step": "late: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "late.txt",
+            "size": 1111,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "9813304d-e0a2-48f4-8c74-b6282562b5a3",
+              "uploadUrl": "http://localhost:3700/file-upload/9813304d-e0a2-48f4-8c74-b6282562b5a3?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:18:40.726Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "seconds from the answer to expiresAt",
+      "observed": 900
+    },
+    {
+      "step": "late: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/9813304d-e0a2-48f4-8c74-b6282562b5a3?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1111,
+          "sha256": "c41f4d1099c9300702a4cd0173b30d6c301f90bd4f6b1ff7651b36ebb39b33d6"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "late: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "9813304d-e0a2-48f4-8c74-b6282562b5a3"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "File \"files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/9813304d-e0a2-48f4-8c74-b6282562b5a3.txt\" has not been uploaded to storage yet.",
+              "extensions": {
+                "subCode": "FILE_NOT_UPLOADED",
+                "userFriendlyMessage": "The file has not been uploaded yet. Please upload it before confirming.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    },
+    {
+      "step": "a completion of bytes that came late",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "9813304d-e0a2-48f4-8c74-b6282562b5a3"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "errors": [
+            {
+              "message": "File \"files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/9813304d-e0a2-48f4-8c74-b6282562b5a3.txt\" has not been uploaded to storage yet.",
+              "extensions": {
+                "subCode": "FILE_NOT_UPLOADED",
+                "userFriendlyMessage": "The file has not been uploaded yet. Please upload it before confirming.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ],
+          "data": null
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "9813304d-e0a2-48f4-8c74-b6282562b5a3",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/9813304d-e0a2-48f4-8c74-b6282562b5a3.txt",
+          "size": 1111,
+          "mimeType": "application/octet-stream",
+          "status": "PENDING",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": true
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    }
+  },
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "9813304d-e0a2-48f4-8c74-b6282562b5a3",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc": "the field eckProbe.fFiles",
+    "a52aefd2-a712-4361-9779-1f236c5b5bea": "the universal identifier of the field eckProbe.fFiles",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "9813304d-e0a2-48f4-8c74-b6282562b5a3": "the file late"
+  }
+}

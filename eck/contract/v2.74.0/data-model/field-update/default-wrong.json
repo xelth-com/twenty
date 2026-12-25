@@ -1,0 +1,148 @@
+{
+  "case": "default-wrong",
+  "caller": "admin (Admin)",
+  "title": "a default without quotes",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [],
+    "lastEventHashIsTheHash": {}
+  },
+  "names": {
+    "01a2abb0-49fc-7718-996f-c0388bfad74c": "eckDmParcel.notice",
+    "01a2abaf-ab91-722c-be2b-32a8c9177917": "eckDmParcel",
+    "01a2abb0-49fc-7718-996f-ca898ebe41cd": "viewField eckDmParcel.notice in view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+    "01a2abb0-49fc-7718-996f-cce981736a46": "viewField eckDmParcel.notice in view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 2587,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb0-49fc-7718-996f-c0388bfad74c",
+      "updatePayload": {
+        "defaultValue": "later"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'update' for 'fieldMetadata' (universalIdentifier: 2498f592-caee-4da1-b560-cbaab18ba234) failed: [workspaceSchema] Invalid string default value \"later\" should be single quoted",
+          "extensions": {
+            "code": "APPLICATION_INSTALLATION_FAILED",
+            "action": {
+              "type": "update",
+              "metadataName": "fieldMetadata",
+              "universalIdentifier": "2498f592-caee-4da1-b560-cbaab18ba234",
+              "update": {
+                "defaultValue": "later"
+              },
+              "flatEntity": {
+                "id": "01a2abb0-49fc-7718-996f-c0388bfad74c",
+                "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                "universalIdentifier": "2498f592-caee-4da1-b560-cbaab18ba234",
+                "isSystemSideEffect": false,
+                "defaultValue": "later",
+                "description": "Changed",
+                "icon": "IconTruck",
+                "isActive": true,
+                "isLabelSyncedWithName": false,
+                "isUnique": false,
+                "isSearchable": false,
+                "isAuditLogged": true,
+                "label": "Any words",
+                "name": "notice",
+                "options": null,
+                "overrides": null,
+                "settings": {
+                  "displayedMaxRows": 5
+                },
+                "formula": null,
+                "objectMetadataId": "01a2abaf-ab91-722c-be2b-32a8c9177917",
+                "type": "TEXT",
+                "isSystem": false,
+                "isUIEditable": true,
+                "disabledFieldPermissionActions": null,
+                "isNullable": true,
+                "relationTargetFieldMetadataId": null,
+                "relationTargetObjectMetadataId": null,
+                "morphId": null,
+                "createdAt": "2026-12-25T05:33:06.463Z",
+                "updatedAt": "2026-12-25T05:34:43.852Z",
+                "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                "objectMetadataUniversalIdentifier": "54c791a0-6c29-4064-8cdb-ed87f868ec42",
+                "relationTargetFieldMetadataUniversalIdentifier": null,
+                "relationTargetObjectMetadataUniversalIdentifier": null,
+                "kanbanAggregateOperationViewIds": [],
+                "calendarViewIds": [],
+                "calendarEndViewIds": [],
+                "mainGroupByFieldMetadataViewIds": [],
+                "viewFieldIds": [
+                  "01a2abb0-49fc-7718-996f-ca898ebe41cd",
+                  "01a2abb0-49fc-7718-996f-cce981736a46"
+                ],
+                "viewFilterIds": [],
+                "fieldPermissionIds": [],
+                "viewFieldUniversalIdentifiers": [
+                  "0b1d0408-abd9-5d49-ba28-cf2b581da917",
+                  "2018346d-f9da-5a73-b491-26d00ae80873"
+                ],
+                "viewFilterUniversalIdentifiers": [],
+                "kanbanAggregateOperationViewUniversalIdentifiers": [],
+                "calendarViewUniversalIdentifiers": [],
+                "calendarEndViewUniversalIdentifiers": [],
+                "mainGroupByFieldMetadataViewUniversalIdentifiers": [],
+                "viewSortIds": [],
+                "viewSortUniversalIdentifiers": [],
+                "searchFieldMetadataIds": [],
+                "rowLevelPermissionPredicateIds": [],
+                "rowLevelPermissionPredicateUniversalIdentifiers": [],
+                "relationRowLevelPermissionPredicateIds": [],
+                "relationRowLevelPermissionPredicateUniversalIdentifiers": [],
+                "workspaceMemberRowLevelPermissionPredicateIds": [],
+                "workspaceMemberRowLevelPermissionPredicateUniversalIdentifiers": [],
+                "fieldMetadataOptionIds": [],
+                "fieldMetadataOptionUniversalIdentifiers": [],
+                "searchFieldMetadataUniversalIdentifiers": [],
+                "fieldPermissionUniversalIdentifiers": [],
+                "universalSettings": {
+                  "displayedMaxRows": 5
+                }
+              },
+              "diff": {
+                "defaultValue": {
+                  "before": null,
+                  "after": "later"
+                }
+              }
+            },
+            "errors": {
+              "workspaceSchema": {
+                "message": "Invalid string default value \"later\" should be single quoted",
+                "code": "INVALID_FIELD_INPUT"
+              }
+            },
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

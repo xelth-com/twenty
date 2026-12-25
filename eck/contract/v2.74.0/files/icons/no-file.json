@@ -1,0 +1,59 @@
+{
+  "case": "icons/no-file",
+  "title": "No file is made for it",
+  "steps": [
+    {
+      "step": "company",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneCompany",
+          "query": "mutation CreateOneCompany($input: CompanyCreateInput!) { createCompany(data: $input) { id name domainName { primaryLinkUrl } } }",
+          "variables": {
+            "input": {
+              "name": "eck-filesicon-none",
+              "domainName": {
+                "primaryLinkUrl": "https://eck-files-f.example",
+                "primaryLinkLabel": "",
+                "secondaryLinks": []
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createCompany": {
+              "id": "47e19ea2-ff82-4c49-a9cf-53e8d29791a2",
+              "name": "eck-filesicon-none",
+              "domainName": {
+                "primaryLinkUrl": "eck-files-f.example"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 14
+  },
+  "names": {
+    "47e19ea2-ff82-4c49-a9cf-53e8d29791a2": "the company \"company\""
+  }
+}

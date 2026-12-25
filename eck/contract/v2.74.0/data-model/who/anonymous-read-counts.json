@@ -1,0 +1,30 @@
+{
+  "case": "anonymous-read-counts",
+  "caller": "anonymous (no credential)",
+  "title": "the counts of records",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {},
+  "request": {
+    "route": "/metadata",
+    "operationName": "ObjectRecordCounts",
+    "document": "documents.json: ObjectRecordCounts",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "extensions": {
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action.",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}
