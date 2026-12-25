@@ -166,7 +166,7 @@ reads ordinary objects), key (the API key, Admin's rights).
     | the note on a rocket | whole | whole | whole | whole | the note; in its `noteTargets` the key `targetRocketId` is left out |
     | a `workflowRun` that starts by itself | sent | **no** | **no** | **no** | sent |
 
-    `workflowRun` is not readable for member, guest and impersonate. For guest and impersonate every record has a key `inboxThreadTargets`, always `[]`, which a read as them refuses to give: no content, but a key too many.
+    `workflowRun` is not readable for member, guest and impersonate. For guest and impersonate many records have a key `inboxThreadTargets`, always `[]`, which a read as them does not have (D1).
 28. **The timeline says less too.** A `timelineActivity` holds the change it tells of in `properties.diff`. For demo the hidden field is cut out of it: `{"diff": {}}` where the others see both values of `linkedinLink`, and an empty `diff` for a renamed rocket,
     without `targetRocket` but with `targetRocketId` (`callers/admin-first-company-update-hidden-field`, `callers/admin-first-rocket-update`). So demo is told **that** something hidden changed, on which record and when, but not what.
 29. **A filter cannot be used to find out a hidden value**: demo's query on `linkedinLink` is never named, whether it would match or not; the one for `is NULL` always is, as if the field were empty (`callers/admin-first-company-create`,
@@ -278,7 +278,22 @@ What the reference does here is not to be copied. The recordings show the refere
 | `callers/admin-first-pet-update` | `UPDATED pet` | `before.polymorphicOwnerRocket`, `after.polymorphicOwnerRocket` |
 | `callers/admin-first-note-on-rocket` | `CREATED noteTarget` | `after.targetRocket` |
 
-The right answer for the same three writes is recorded too, with demo's stream served first: `callers/demo-first-pet-create`, `callers/demo-first-pet-update`, `callers/demo-first-note-on-rocket`. Private titles and threads do not leak this way (rules 31, 32).
+The same way keys come through that hold nothing (`[]` or `null`) and that a read as the same caller does not have. No content, but a comparison meets them; ours leaves the key out:
+
+| Caller | Key | Cases |
+|---|---|---|
+| demo | `polymorphicHelperRockets` of a pet | `callers/admin-first-pet-create`, `callers/admin-first-pet-update` |
+| demo | `targetRocket` of an attachment | `rows/attachment-of-task`, `rows/attachment-destroy`, `poison/the-same-without-a-file`, `poison/and-removed` |
+| guest, impersonate | `inboxThreadTargets` of a company | `callers/admin-first-company-create`, `callers/admin-first-company-update-both`, `callers/admin-first-company-update-hidden-field`, `callers/admin-first-company-destroy`, `through/event-company-update-demo-last`, `through/thread-company-update-demo-last` |
+| impersonate | the same | `role/create-visible`, `role/role-given-while-open` |
+| guest, impersonate | `inboxThreadTargets` of a person | `callers/admin-first-person-create`, `callers/demo-first-person-create` |
+| guest, impersonate | `inboxThreadTargets` of a pet | `callers/admin-first-pet-create`, `callers/admin-first-pet-update`, `callers/demo-first-pet-create`, `callers/demo-first-pet-update` |
+| guest, impersonate | `inboxThreadTargets` of a rocket | `callers/admin-first-rocket-create`, `callers/admin-first-rocket-update`, `callers/admin-first-rocket-delete`, `callers/admin-first-rocket-destroy` |
+
+These are all frames of the recordings with a relation to an object its receiver may not read. A list with something in it was not met: it would take a private thread linked to a record, and one of its participants, who sees that record whole, served before a guest. By the same way the guest would be sent
+the ids of the links, not the title.
+
+The right answer for the three writes of the first table is recorded too, with demo's stream served first: `callers/demo-first-pet-create`, `callers/demo-first-pet-update`, `callers/demo-first-note-on-rocket`. Private titles and threads do not leak this way (rules 31, 32).
 
 **D2. A filter that cannot be weighed.** In the reference one such query keeps the event from other queries and other people.
 
@@ -333,7 +348,7 @@ named `eck-live ...`, and destroys it again; two runs are compared with `node ec
 | Part | What | Minutes | Ran twice | Leaves |
 |---|---|---|---|---|
 | `register` | answers to registering, refusals | 4 | yes, the same | nothing |
-| `writes` | every write, one and many, standard and custom | 8 | WRITES2 | nothing |
+| `writes` | every write, one and many, standard and custom | 13 | yes, the same | nothing |
 | `forms` | REST, the key, upsert, merge, refused writes | 8 | no | nothing |
 | `relations` | relations and cascades | 10 | no | nothing |
 | `filters` | entering and leaving a filter | 6 | yes, the same | nothing |
@@ -341,16 +356,21 @@ named `eck-live ...`, and destroys it again; two runs are compared with `node ec
 | `page-filters` | the 204 filters of the page against a read, the silence and its end | 10 | yes, the same but for `createdAt` against the present minute | nothing; the file goes with its record |
 | `callers` | five callers, admin first and demo first | 20 | admin first yes, the same but for lists that were read at another moment | runs of the seed's workflow |
 | `rows` | chat threads, calendar titles, attachments, recordings | 12 | the threads, the attachments and the recordings yes | the calendar event `20202020-0001-4e7c-8001-123456789cde` with a new `updatedAt` and `updatedBy` |
-| `through` | titles and threads behind a relation | 6 | no | nothing |
+| `through` | titles and threads behind a relation | 7 | yes, the same but for the text search makes of an id | nothing |
 | `role` | a role with a hidden field, given and taken | 6 | yes, but for one late entry of the timeline | nothing: the role is destroyed, scott.forstall has his own back |
 | `order` | order and delay of many writes | 30, busy | the 60 records of one request yes, the rest no | nothing |
 | `worker` | timeline, workflow run, 20 delays | 11 | no | a run of the seed's workflow |
 | `stream` | opening, keep-alive, metadata, reconnect, same id, sign-out | 7 | yes, the same | nothing |
 | `slow` | a reader that stops | 5 | no | nothing |
-| `poison` | one bad query beside other streams | 12 | three of the ten filters and the empty file yes, the same counts | errors in the log of the server |
+| `poison` | one bad query beside other streams | 12, with `--only files` 3 | the file cases yes, the same; of the ten other filters three, the same counts | errors in the log of the server |
 | `life` | a stream older than its token | as long as `--minutes` | no | nothing |
 | `state`, `clean` | counts the records; destroys the workflow runs made since `--since` | 1 | | |
 
 `callers`, `worker` and every part that creates a person start the workflow of the seed: `clean --since <iso>` removes its runs, `--look` only counts them. In the browser: sign-in, table, board, record page, timeline and their changes ran twice; the filter that is removed, the lost connection and the
-relation picker once. A full second load of the page in the headless browser stayed empty, since the browser refused 39 of the page's files with `ERR_INSUFFICIENT_RESOURCES`: that is our setup, not the page (`browser/reload`). The offline switch of the browser does not cut an open stream, so the
+relation picker once.
+
+**What the runs left on the clone**: 124 entries of the timeline of records that are gone (`timelineActivity` 23,039 before, 23,163 after), 17 sessions of runs that were stopped, and the calendar event named above. All other objects have the count they had, but for `workflowRun`: 715 before, 2 after. That was not the tool:
+the reference's own job deletes finished runs older than 14 days every three hours (`modules/workflow/workflow-runner/workflow-run-queue/jobs/workflow-clean-workflow-runs.job.ts` **[source]**; the worker's log of 2026-12-25 12:00:05: "Deleted 713 workflow runs"). Any stack made from the seed loses them once its worker runs.
+
+In the browser a full second load of the page in the headless browser stayed empty, since the browser refused 39 of the page's files with `ERR_INSUFFICIENT_RESOURCES`: that is our setup, not the page (`browser/reload`). The offline switch of the browser does not cut an open stream, so the
 connection is cut inside the page (`browser/gap-offline`, `browser/gap-cut`).
