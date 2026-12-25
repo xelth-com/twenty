@@ -122,20 +122,23 @@ export const generatedCases = () => {
   const plain = of('word');
   const out = [];
   const seen = new Set();
-  const scopes = [NAMED, NAMED, ['person'], ['company', 'person'], ['note', 'task'], ['workspaceMember', 'opportunity', 'company']];
-  const add = (group, searchInput, { limit = pick([5, 30, 30, 100]), scope = pick(scopes), chain } = {}) => {
+  // the words' own objects and one more; once in eight the frontend's whole list, which costs our server a read for each of its 16 objects
+  const objects = [...new Set(words.map((w) => w.object))];
+  const near = (...own) => (below(8) ? [...new Set([...own, pick(objects)])] : NAMED);
+  const home = { email: ['person', 'workspaceMember'], url: ['company'], phone: ['person'], digits: ['person', 'company'] };
+  const add = (group, searchInput, { limit = pick([5, 30, 30, 100]), scope = near(...(home[group] ?? [pick(objects), pick(objects)])), chain } = {}) => {
     const key = JSON.stringify([searchInput, limit, scope]);
     if (seen.has(key)) return;
     seen.add(key);
     out.push({ id: `gen-${group}.${String(out.length).padStart(4, '0')}`, group: `gen-${group}`, vars: { searchInput, limit, filter: {}, includedObjectNameSingulars: scope }, ...(chain ? { chain } : {}) });
   };
-  for (const { word } of words) add('word', word, { scope: NAMED });
-  for (let i = 0; i < 70; i++) { const { word } = pick(i % 4 ? plain : words); for (let n = 1; n <= Math.min(word.length, 14); n++) add('prefix', word.slice(0, n), { scope: NAMED }); }
+  for (const { word, object } of words) add('word', word, { scope: near(object) });
+  for (let i = 0; i < 70; i++) { const { word, object } = pick(i % 4 ? plain : words); for (let n = 1; n <= Math.min(word.length, 14); n++) add('prefix', word.slice(0, n), { scope: near(object) }); }
   // one record's words stand together more often within an object
-  for (let i = 0; i < 450; i++) { const a = pick(words); const near = i % 2 ? words.filter((w) => w.object === a.object) : words; add('two', `${a.word} ${pick(near).word}`); }
-  for (let i = 0; i < 300; i++) { const a = pick(plain); const near = words.filter((w) => w.object === a.object); add('three', [a, pick(near), pick(near)].map((w) => (below(3) ? w.word : w.word.slice(0, 1 + below(4)))).join(' ')); }
+  for (let i = 0; i < 450; i++) { const a = pick(words); const b = pick(i % 2 ? words.filter((w) => w.object === a.object) : words); add('two', `${a.word} ${b.word}`, { scope: near(a.object, b.object) }); }
+  for (let i = 0; i < 300; i++) { const a = pick(plain); const own = words.filter((w) => w.object === a.object); add('three', [a, pick(own), pick(own)].map((w) => (below(3) ? w.word : w.word.slice(0, 1 + below(4)))).join(' '), { scope: near(a.object) }); }
   // words of many records: nearly every rank is equal, and the pages cut through the ties
-  for (const w of [...words].sort((a, b) => b.records - a.records).slice(0, 90)) { add('ties', w.word, { limit: 7, scope: [w.object], chain: 3 }); add('ties', w.word.slice(0, 3), { limit: 11, scope: NAMED, chain: 3 }); }
+  for (const w of [...words].sort((a, b) => b.records - a.records).slice(0, 90)) { add('ties', w.word, { limit: 7, scope: [w.object], chain: 3 }); add('ties', w.word.slice(0, 3), { limit: 11, scope: near(w.object), chain: 3 }); }
   for (let i = 0; i < 280; i++) add('joined', `${pick(plain).word}${pick(['-', '.', "'", '_', '/', ',', '--', '’', '&', '+', ':', '@'])}${pick(plain).word}`);
   for (const { word } of of('email').slice(0, 60)) { const [name, host] = word.split('@'); add('email', word.toUpperCase()); add('email', pick([name, `${name}@`, `@${host}`, `${name}@${host.slice(0, 4)}`, `<${word}>`, `mailto:${word}`, `${name} ${host}`])); }
   for (const { word } of of('dot', 'url').slice(0, 70)) { add('url', `https://${word}`); add('url', pick([`www.${word}`, `http://www.${word}/`, `${word}/path?x=1`, `${word}:8080`, word.split('.')[0], `https://${word}/a b`])); }

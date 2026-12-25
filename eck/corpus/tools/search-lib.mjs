@@ -54,6 +54,30 @@ export const signOut = async (c, session) => {
   return r.body.data?.signOut === true;
 };
 
+/**
+ * A signed-in caller of a long run: a token lives 30 minutes, so it signs in anew every 15. An answer that says the token is not good is
+ * never given to the run (both sides would say the same, and count as equal): it asks once more with a new token, then stops the run.
+ */
+export const caller = async (c, email, password) => {
+  const sessions = [await signIn(c, email, password)];
+  let since = Date.now();
+  let renewing = null;
+  const renew = () => (renewing ??= signIn(c, email, password).then((s) => { sessions.push(s); since = Date.now(); }).finally(() => { renewing = null; }));
+  const unauthenticated = (r) => r.body?.errors?.some((e) => e.extensions?.code === 'UNAUTHENTICATED' || e.extensions?.subCode === 'UNAUTHENTICATED');
+  return {
+    post: async (route, body, headers) => {
+      if (Date.now() - since > 15 * 60000) await renew();
+      const first = await c.post(route, body, sessions.at(-1).token, headers);
+      if (!unauthenticated(first)) return first;
+      await renew();
+      const second = await c.post(route, body, sessions.at(-1).token, headers);
+      if (unauthenticated(second)) throw new Error(`${email} is not signed in: ${JSON.stringify(second.body).slice(0, 200)}`);
+      return second;
+    },
+    signOut: async () => { for (const s of sessions) await signOut(c, s); },
+  };
+};
+
 /** Every cursor inside a value as `cursor:<its JSON>`, so that a recording holds no string shaped like a token. */
 export const decodedCursors = (v) => (Array.isArray(v) ? v.map(decodedCursors) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, decodedCursors(x)]))
   : typeof v === 'string' ? v.replace(/eyJ[\w+/=-]+/g, (c) => `cursor:${Buffer.from(c, 'base64').toString('utf8')}`) : v);

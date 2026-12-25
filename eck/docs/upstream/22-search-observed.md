@@ -112,4 +112,5 @@ As the filter of records, with the soft-delete rule of records: deleted ones are
 | `id: { eq: "x" }` | a validation error of the UUID type |
 | `createdAt: { gt: "x" }` | `Data validation error.` |
 | `id: null`, `id: {}` | an internal error's text |
+| two operators for one field | one of them counts, the other is dropped |
 | `and: []`, `or: []`, `not: {}` | no condition |
