@@ -228,7 +228,7 @@ const MATRIX = {
     touch: { introVideo: { primaryLinkUrl: 'https://video.example', primaryLinkLabel: '' } },
     filters: {
       'text eq': { tagline: { eq: 'Some Tagline' } }, 'text eq, other case': { tagline: { eq: 'some tagline' } }, 'text neq': { tagline: { neq: 'x' } }, 'text in': { tagline: { in: ['x', 'Some Tagline'] } }, 'text in, empty list': { tagline: { in: [] } }, 'text ilike': { tagline: { ilike: '%tagLINE%' } }, 'text ilike without %': { tagline: { ilike: 'tagline' } }, 'text ilike _': { tagline: { ilike: 'some_tagline' } }, 'text ilike umlaut': { name: { ilike: '%äB%' } }, 'text ilike without the umlaut': { name: { ilike: '%Abc%' } }, 'text like': { tagline: { like: '%Tag%' } }, 'text like, other case': { tagline: { like: '%tag%' } },
-      'text startsWith': { tagline: { startsWith: 'Some' } }, 'text endsWith': { tagline: { endsWith: 'line' } }, 'text regex': { tagline: { regex: '^Some' } }, 'text iregex': { tagline: { iregex: '^some' } }, 'text gt': { tagline: { gt: 'A' } }, 'text is NULL': { tagline: { is: 'NULL' } }, 'text is NOT_NULL': { tagline: { is: 'NOT_NULL' } },
+      'text startsWith': { tagline: { startsWith: 'Some' } }, 'text regex': { tagline: { regex: '^Some' } }, 'text iregex': { tagline: { iregex: '^some' } }, 'text gt': { tagline: { gt: 'A' } }, 'text is NULL': { tagline: { is: 'NULL' } }, 'text is NOT_NULL': { tagline: { is: 'NOT_NULL' } },
       'number eq': { employees: { eq: 10 } }, 'number gte': { employees: { gte: 10 } }, 'number gt': { employees: { gt: 10 } }, 'number lt': { employees: { lt: 11 } }, 'number in': { employees: { in: [1, 10] } }, 'number neq': { employees: { neq: 10 } }, 'number is NULL': { employees: { is: 'NULL' } }, 'number eq as text': { employees: { eq: '10' } },
       'boolean eq': { visaSponsorship: { eq: true } }, 'boolean eq false': { visaSponsorship: { eq: false } },
       'list containsAny': { workPolicy: { containsAny: ['HYBRID'] } }, 'list containsAny, none': { workPolicy: { containsAny: ['REMOTE_WORK'] } }, 'list isEmptyArray': { workPolicy: { isEmptyArray: true } }, 'list is NOT_NULL': { workPolicy: { is: 'NOT_NULL' } },
@@ -239,32 +239,47 @@ const MATRIX = {
       'date gte': { createdAt: { gte: '2020-01-01T00:00:00.000Z' } }, 'date lt': { createdAt: { lt: '2020-01-01T00:00:00.000Z' } }, 'date with an offset': { createdAt: { gte: '2020-01-01T00:00:00+02:00' } }, 'date in': { createdAt: { in: ['2020-01-01T00:00:00.000Z'] } }, 'position gte': { position: { gte: -100000000 } }, 'search vector': { searchVector: { search: 'tagline' } }, 'search vector, by name': { searchVector: { search: 'eck-live' } },
       'two fields': { tagline: { eq: 'Some Tagline' }, employees: { eq: 11 } }, 'two operators': { employees: { gte: 10, lt: 10 } }, 'and': { and: [{ employees: { eq: 10 } }, { tagline: { eq: 'x' } }] }, 'and, empty': { and: [] }, 'or': { or: [{ employees: { eq: 10 } }, { tagline: { eq: 'x' } }] }, 'or, empty': { or: [] }, 'not': { not: { employees: { eq: 10 } } }, 'not, other': { not: { employees: { eq: 11 } } }, 'nested': { and: [{ or: [{ employees: { eq: 1 } }, { and: [{ employees: { eq: 10 } }, { not: { tagline: { is: 'NULL' } } }] }] }] }, 'field and or': { employees: { eq: 11 }, or: [{ tagline: { eq: 'Some Tagline' } }] }, 'an empty group inside': { and: [{}] },
     },
+    alone: { 'text endsWith': { tagline: { endsWith: 'line' } }, 'currency eq': { annualRevenue: { currencyCode: { eq: 'EUR' } } }, 'boolean neq': { visaSponsorship: { neq: false } }, 'number eq null': { employees: { eq: null } }, 'links is NOT_NULL': { domainName: { primaryLinkUrl: { is: 'NOT_NULL' } } }, 'search vector is NOT_NULL': { searchVector: { is: 'NOT_NULL' } }, 'no such field': { nothing: { eq: 1 } }, 'no such operator': { tagline: { nothing: 'x' } } },
   },
   pet: {
     record: { name: `${PREFIX} op pet`, species: 'CAT', traits: ['SHY', 'BRAVE'], comments: '', age: 3.5, birthday: '2020-02-03', interestingFacts: ['likes fish', 'sleeps'], extraData: { a: 1, b: 'text' }, vetPhone: { primaryPhoneNumber: '612345678', primaryPhoneCountryCode: 'FR', primaryPhoneCallingCode: '+33' }, vetEmail: { primaryEmail: 'vet@eck-live.example' }, makesOwnerThinkOf: { firstName: 'Ada', lastName: 'Lovelace' }, soundSwag: 'RATING_3' },
     touch: { bio: 'touched' },
     filters: {
       'select eq': { species: { eq: 'CAT' } }, 'select in': { species: { in: ['CAT', 'DOG'] } }, 'select in, none': { species: { in: ['DOG'] } }, 'select neq': { species: { neq: 'CAT' } }, 'select is NULL': { species: { is: 'NULL' } }, 'rating in': { soundSwag: { in: ['RATING_3'] } }, 'rating gte': { soundSwag: { gte: 'RATING_2' } },
-      'list containsAny': { traits: { containsAny: ['SHY', 'CURIOUS'] } }, 'list in': { traits: { in: ['SHY'] } }, 'list eq': { traits: { eq: 'SHY' } }, 'empty text eq ""': { comments: { eq: '' } }, 'empty text is NULL': { comments: { is: 'NULL' } }, 'empty text neq': { comments: { neq: 'x' } }, 'absent text is NULL': { bio: { is: 'NULL' } },
+      'list containsAny': { traits: { containsAny: ['SHY', 'CURIOUS'] } }, 'empty text eq ""': { comments: { eq: '' } }, 'empty text is NULL': { comments: { is: 'NULL' } }, 'empty text neq': { comments: { neq: 'x' } }, 'absent text is NULL': { bio: { is: 'NULL' } },
       'float eq': { age: { eq: 3.5 } }, 'float lte': { age: { lte: 3.5 } }, 'day eq': { birthday: { eq: '2020-02-03' } }, 'day gte': { birthday: { gte: '2020-02-03' } }, 'day lt': { birthday: { lt: '2020-02-03' } }, 'day in': { birthday: { in: ['2020-02-03'] } },
       'array containsIlike': { interestingFacts: { containsIlike: '%FISH%' } }, 'array isEmptyArray': { interestingFacts: { isEmptyArray: true } }, 'json like': { extraData: { like: '%text%' } }, 'json ilike': { extraData: { ilike: '%TEXT%' } }, 'json is NULL': { extraData: { is: 'NULL' } },
       'phone ilike': { vetPhone: { primaryPhoneNumber: { ilike: '%2345%' } } }, 'phone calling code': { vetPhone: { primaryPhoneCallingCode: { eq: '+33' } } }, 'phone additional': { vetPhone: { additionalPhones: { like: '%1%' } } }, 'mail ilike': { vetEmail: { primaryEmail: { ilike: '%VET%' } } }, 'mail additional': { vetEmail: { additionalEmails: { like: '%x%' } } }, 'name parts': { makesOwnerThinkOf: { firstName: { ilike: '%ada%' }, lastName: { ilike: '%x%' } } }, 'morph id is NULL': { polymorphicOwnerRocketId: { is: 'NULL' } }, 'field of the morph relation': { polymorphicOwnerRocket: { name: { ilike: '%x%' } } },
     },
+    alone: { 'list in': { traits: { in: ['SHY'] } }, 'list eq': { traits: { eq: 'SHY' } }, 'rating neq': { soundSwag: { neq: 'RATING_1' } }, 'array eq': { interestingFacts: { eq: 'sleeps' } } },
   },
 };
-/** Every filter is registered on one stream and asked as a read of the same record: do the two agree? */
+/**
+ * Every filter is registered on one stream and asked as a read of the same record: do the two agree? A filter the reference cannot weigh keeps the
+ * whole event from the stream, so those stand under `alone`: each is tried by itself beside a query without a filter.
+ */
 const operators = async () => {
-  for (const [o, { record, touch, filters }] of Object.entries(MATRIX)) {
+  for (const [o, { record, touch, filters, alone }] of Object.entries(MATRIX)) {
     const s = await stream('operators', 'admin'); for (const [name, f] of Object.entries(filters)) await s.add(name, o, f);
     const id = nameId(uuid(), `the ${o}`);
     const compare = async (c) => {
-      const verdict = {}; const events = c.events(s).filter((e) => e.objectRecordEvent.recordId === id); const named = new Set(events.flatMap((e) => e.queryIds)); const key = await as('admin');
+      const verdict = {}; const events = c.events(s).filter((e) => e.objectRecordEvent.recordId === id); if (events.length === 0) throw new Error('no frame: one of the filters belongs under `alone`'); const named = new Set(events.flatMap((e) => e.queryIds)); const key = await as('admin');
       for (const [name, f] of Object.entries(filters)) { const r = await gql(key, `query Matches($filter: ${cap(o)}FilterInput) { ${PLURAL[o]}(filter: $filter) { totalCount } }`, { filter: { and: [{ id: { eq: id } }, f] } }); verdict[name] = { filter: f, frame: named.has(name), read: r.json.errors ? `refused: ${r.json.errors[0].message}` : r.json.data[PLURAL[o]].totalCount === 1 }; }
       c.say('verdict', verdict); c.say('disagree', Object.entries(verdict).filter(([, v]) => v.frame !== v.read).map(([n]) => n));
     };
     await kase(`operators-${o}-create`, `A ${o} is created; which of ${Object.keys(filters).length} filters does the frame name, and which does a read find it with`, async (c) => { await create(c, 'admin', o, { id, ...record }); await c.silence(30); await compare(c); });
     await kase(`operators-${o}-update`, `The same after an update of a field no filter names`, async (c) => { await update(c, 'admin', o, id, touch); await c.silence(30); await compare(c); });
-    s.close();
+    s.close(); const one = await stream('one', 'admin'); await one.add('no filter', o); const counted = o === 'company' ? 'employees' : 'averageCostOfKibblePerMonth'; let n = 100;
+    await kase(`operators-${o}-alone`, 'One filter at a time beside a query without a filter: what the frame names, or that there is none', async (c) => {
+      c.note('`noFrameFor` counts the seconds waited when nothing came.'); const told = {}; const key = await as('key');
+      for (const [name, f] of Object.entries(alone)) {
+        await one.add(name, o, f); const from = c.events(one).length; const write = await gql(key, updateDoc(o), { idToUpdate: id, input: { [counted]: o === 'company' ? ++n : { amountMicros: ++n * 1000000, currencyCode: 'EUR' } } }); if (write.json.errors) throw new Error(write.json.errors[0].message);
+        while (Date.now() - write.answeredAt < 32000 && c.events(one).length === from) await sleep(200); const e = c.events(one)[from]; const r = await gql(key, `query Matches($filter: ${cap(o)}FilterInput) { ${PLURAL[o]}(filter: $filter) { totalCount } }`, { filter: { and: [{ id: { eq: id } }, f] } });
+        told[name] = { filter: f, frame: e ? { names: e.queryIds, afterAnswerMs: e.at - write.answeredAt } : { noFrameFor: Math.round((Date.now() - write.answeredAt) / 1000) }, read: r.json.errors ? `refused: ${r.json.errors[0].message}` : r.json.data[PLURAL[o]].totalCount === 1 }; await one.drop(name);
+      }
+      const last = await gql(key, updateDoc(o), { idToUpdate: id, input: touch }); await c.silence(30); c.say('each', told); c.say('eventsAfterTheyWereRemoved', c.events(one).filter((e) => e.at > last.sentAt).length);
+    });
+    one.close();
   }
 };
 
@@ -278,15 +293,18 @@ const beyondRead = async (c, s, o, id, noise = new Set()) => {
 const quiet = { gql: async (_label, who, query, variables) => { await ask(await as(who), query, variables); await sleep(3000); } };
 const HOLDERS = ['admin', 'member', 'guest', 'demo', 'impersonate'];
 
-/** Five callers hold a stream each, opened with the admin first and then with the admin last, while the API key writes. Leaves nothing. */
+/**
+ * Five callers hold a stream each while the API key writes, first opened with the admin first, then with the demo user first: the reference serves the
+ * streams in the order they were opened, and what it adds to a record for one stream stays in it for the next. Leaves nothing.
+ */
 PARTS.callers = async () => {
-  for (const [order, holders] of [['admin-first', HOLDERS], ['admin-last', [...HOLDERS].reverse()]]) {
+  for (const [order, holders] of [['admin-first', HOLDERS], ['demo-first', ['demo', 'impersonate', 'guest', 'member', 'admin']]]) {
     const held = []; for (const who of holders) held.push(await stream(who, who, { every: true }));
     const demo = held.find((s) => s.caller === 'demo');
     const oracle = { 'filter on a field demo may not read: matches': { linkedinLink: { primaryLinkUrl: { ilike: '%secret%' } } }, 'filter on a field demo may not read: does not': { linkedinLink: { primaryLinkUrl: { ilike: '%other%' } } }, 'the same field is NULL': { linkedinLink: { primaryLinkUrl: { is: 'NULL' } } } };
     for (const [n, f] of Object.entries(oracle)) { await demo.add(n, 'company', f); await held.find((s) => s.caller === 'admin').add(n, 'company', f); }
     const again = ['company-update-hidden-field', 'person-create', 'pet-create', 'pet-update', 'note-on-rocket'];
-    const k = async (id, title, body, checks = []) => (order === 'admin-last' && !again.includes(id) ? body(quiet) : kase(`${order}-${id}`, title, async (c) => {
+    const k = async (id, title, body, checks = []) => (order === 'demo-first' && !again.includes(id) ? body(quiet) : kase(`${order}-${id}`, title, async (c) => {
       await body(c); await c.silence(30); const who = {};
       for (const [o, rid] of checks) { const admin = await beyondRead(c, held.find((s) => s.caller === 'admin'), o, rid); const noise = new Set(Object.values(admin.inFrameNotInRead).flat()); who[o] = { notInAReadOfAdminEither: [...noise].sort() }; for (const s of held) who[o][s.caller] = await beyondRead(c, s, o, rid, noise); }
       if (checks.length) c.say('comparedWithARead', who);
@@ -311,12 +329,13 @@ PARTS.callers = async () => {
   }
 };
 
-/** Rows some callers may not see: a recording of a calendar event, an attachment of a message, a private chat thread. Leaves the chat thread's owner without it. */
+/** Rows some callers may not see: a recording of a calendar event, an attachment of a message, a chat thread. */
 PARTS.rows = async () => {
   const held = []; for (const who of HOLDERS) held.push(await stream(who, who, { every: true }));
   const key = await as('key');
   const event = (await ask(key, 'query Event { calendarEvents(first: 1, orderBy: [{ id: AscNullsLast }]) { edges { node { id } } } }')).calendarEvents.edges[0]?.node.id;
   const message = (await ask(key, 'query Message { messages(first: 1, orderBy: [{ id: AscNullsLast }]) { edges { node { id } } } }')).messages.edges[0]?.node.id;
+  const jony = nameId((await ask(key, 'query Member { workspaceMembers(filter: { userEmail: { eq: "jony.ive@apple.dev" } }) { edges { node { id } } } }')).workspaceMembers.edges[0].node.id, 'the member of member');
   nameId(event, 'a calendar event of the seed'); nameId(message, 'a message of the seed');
   const k = (id, title, body, checks = []) => kase(id, title, async (c) => { await body(c); await c.silence(30); const who = {}; for (const [o, rid] of checks) for (const s of held) (who[o] ??= {})[s.caller] = await beyondRead(c, s, o, rid); c.say('comparedWithARead', who); c.say('received', Object.fromEntries(held.map((s) => [s.caller, c.events(s).map((e) => `${e.objectRecordEvent.action} ${e.objectRecordEvent.objectNameSingular}`)]))); });
   const [free, bound, file, onMessage] = ['the recording without an event', 'the recording of an event', 'the attachment of a task', 'the attachment of a message'].map((x) => nameId(uuid(), x));
@@ -329,8 +348,17 @@ PARTS.rows = async () => {
   await k('attachment-of-task', 'An attachment of a task', (c) => create(c, 'key', 'attachment', { id: file, name: `${PREFIX} a.txt`, targetTaskId: task }), [['attachment', file]]);
   await k('attachment-of-message', 'An attachment of a message', (c) => create(c, 'key', 'attachment', { id: onMessage, name: `${PREFIX} b.txt`, targetMessageId: message }), [['attachment', onMessage]]);
   await k('attachment-destroy', 'Both are destroyed', (c) => actMany(c, 'key', 'destroy', 'attachment', [file, onMessage]));
-  const old = (await ask(key, 'query Event($id: UUID!) { calendarEvent(filter: { id: { eq: $id } }) { title } }', { id: event })).calendarEvent.title;
-  await k('event-update', 'A calendar event of the seed is renamed and named back', async (c) => { await update(c, 'key', 'calendarEvent', event, { title: `${PREFIX} event` }); await c.silence(15); await update(c, 'key', 'calendarEvent', event, { title: old }); }, [['calendarEvent', event]]);
+  // the title is masked for whoever may not read it, the API key among them: it is taken back from a caller who does
+  let old; for (const who of HOLDERS) { const t = (await readAs(who, 'calendarEvent', event))?.title; if (t && !/^FIELD_RESTRICTED/.test(t)) old ??= t; }
+  if (old) await k('event-update', 'A calendar event of the seed is renamed, whose title only the callers of its channel may read, and named back', async (c) => { await update(c, 'key', 'calendarEvent', event, { title: `${PREFIX} event` }); await c.silence(20); await update(c, 'key', 'calendarEvent', event, { title: old }); }, [['calendarEvent', event]]);
+  let thread;
+  await k('thread-create', 'demo begins a chat thread, which only its participants may read', async (c) => { const r = await c.gql('create a thread', 'demo', 'mutation CreateChatThread($channelId: UUID) { createChatThread(channelId: $channelId) { id } }', {}, META); thread = r.json.data?.createChatThread?.id; if (thread) nameId(thread, 'the thread'); });
+  if (!thread) return;
+  try {
+    await k('thread-update', 'demo names the thread', (c) => update(c, 'demo', 'inboxThread', thread, { title: `${PREFIX} private thread` }), [['inboxThread', thread]]);
+    await k('thread-shared', 'demo adds the member jony to the thread', (c) => c.gql('add a participant', 'demo', 'mutation AddParticipants($input: AddAgentChatThreadParticipantsInput!) { addAgentChatThreadParticipants(input: $input) }', { input: { threadId: thread, workspaceMemberIds: [jony] } }, META), [['inboxThread', thread]]);
+    await k('thread-update-shared', 'demo names it anew', (c) => update(c, 'demo', 'inboxThread', thread, { title: `${PREFIX} shared thread` }), [['inboxThread', thread]]);
+  } finally { await k('thread-destroy', 'The thread is destroyed', async (c) => { for (const who of ['demo', 'admin', 'key']) { const r = await act(c, who, 'destroy', 'inboxThread', thread); if (r.json.data?.destroyInboxThread) return; } c.note(`The thread ${thread} is left.`); }); }
 };
 
 /** A role of the tool's own with a rule on the rows and on a field, given to scott.forstall for the time of the part; both are taken back. */
@@ -354,7 +382,8 @@ PARTS.role = async () => {
     const s = await stream('ruled', 'impersonate', { every: true }); await stream('admin', 'admin', { every: ['company', 'person', 'timelineActivity'] });
     const [a, p] = [nameId(uuid(), 'the company'), nameId(uuid(), 'the person')];
     await s.add('name contains hidden', 'company', { name: { ilike: '%hidden%' } }); await s.add('tagline contains secret', 'company', { tagline: { ilike: '%secret%' } });
-    const k = (id, title, body, checks = []) => kase(id, title, async (c) => { c.note(ruled ? '' : 'The rule on the rows was refused (make-rules): only the rule on the field holds.'); await body(c); await c.silence(30); for (const [o, rid] of checks) c.say(`${o}ComparedWithARead`, await beyondRead(c, s, o, rid)); });
+    const withoutRowRule = ['create-visible', 'update-hidden-field', 'role-taken-while-open', 'role-given-while-open'];
+    const k = (id, title, body, checks = []) => (!ruled && !withoutRowRule.includes(id) ? body(quiet) : kase(id, title, async (c) => { c.note(ruled ? '' : 'The rule on the rows was refused (make-rules): only the rule on the field holds.'); await body(c); await c.silence(30); for (const [o, rid] of checks) c.say(`${o}ComparedWithARead`, await beyondRead(c, s, o, rid)); }));
     await k('create-visible', 'A company the rule shows', (c) => create(c, 'key', 'company', { id: a, name: `${PREFIX} visible`, tagline: 'secret one' }), [['company', a]]);
     await k('update-hidden-field', 'Only the tagline changes', (c) => update(c, 'key', 'company', a, { tagline: 'secret two' }), [['company', a]]);
     await k('leaves-the-rule', 'It is renamed: the row leaves what the rule shows', (c) => update(c, 'key', 'company', a, { name: `${PREFIX} hidden` }), [['company', a]]);
@@ -491,7 +520,7 @@ PARTS.life = async () => {
 /** Whether a query one page registered can keep the frames from the others. Run last: it may leave errors in the log of the server. */
 PARTS.poison = async () => {
   const good = async (name) => { const s = await stream(name, 'admin'); await s.add('companies', 'company', { name: { ilike: `%${PREFIX}%` } }); return s; };
-  const bad = { 'no such field': { nothing: { eq: 1 } }, 'no such operator': { name: { nothing: 'x' } }, 'a text for a filter': 'name', 'null for an operator': { name: null }, 'a wrong type': { employees: { eq: 'many' } }, 'and is no list': { and: {} }, 'a list for a filter': [{ name: { eq: 'x' } }], 'a field demo may not read': { linkedinLink: { primaryLinkUrl: { ilike: '%x%' } } }, 'an unknown field of a relation': { accountOwner: { nothing: { eq: 1 } } } };
+  const bad = { 'ends with': { name: { endsWith: 'x' } }, 'no such field': { nothing: { eq: 1 } }, 'no such operator': { name: { nothing: 'x' } }, 'a text for a filter': 'name', 'null for an operator': { name: null }, 'a wrong type': { employees: { eq: 'many' } }, 'and is no list': { and: {} }, 'a list for a filter': [{ name: { eq: 'x' } }], 'a field demo may not read': { linkedinLink: { primaryLinkUrl: { ilike: '%x%' } } }, 'an unknown field of a relation': { accountOwner: { nothing: { eq: 1 } } } };
   const id = nameId(await make('company', { name: `${PREFIX} poison` }), 'the company'); let n = 0;
   for (const [label, filter] of Object.entries(bad)) await kase(label.replaceAll(' ', '-'), `Three streams are open, the one in the middle has a query whose filter is wrong (${label}) beside a good one`, async (c) => {
     const before = await good('before'); const middle = await stream('middle', 'demo'); await middle.register('good', { objectNameSingular: 'company', variables: { filter: { name: { ilike: `%${PREFIX}%` } } } }); await middle.register('wrong', { objectNameSingular: 'company', variables: { filter } }); const after = await good('after');
@@ -547,7 +576,7 @@ else {
   const dir = flag('out', '/out'); const wanted = flag('part', ''); setOut(dir); setKey(flag('key-file'));
   const all = wanted === 'all'; const list = all ? Object.keys(PARTS).filter((p) => !['life', 'poison', 'clean'].includes(p)) : wanted.split(',');
   for (const p of list) if (!PARTS[p]) throw new Error(`no part ${p}: ${Object.keys(PARTS).join(', ')}`);
-  process.on('SIGTERM', async () => { closeStreams(); await closeSessions(); process.exit(143); });
+  process.on('SIGTERM', async () => { setTimeout(() => process.exit(143), 8000); closeStreams(); await closeSessions(); process.exit(143); });
   fs.mkdirSync(path.join(dir, '.done'), { recursive: true }); await loadObjects(); let failed = 0;
   for (const p of list) {
     const mark = path.join(dir, '.done', p); if (all && fs.existsSync(mark)) { console.log(`${p}: done before`); continue; }
