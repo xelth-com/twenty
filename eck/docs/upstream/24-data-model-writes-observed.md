@@ -147,7 +147,7 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 28. **Morph relations**: one head and one branch per target; `fieldsList` shows only the head; per target one inverse, one index and one form widget. One target is enough (`create-morph-many-to-one`, `create-morph-one-to-many`, `create-morph-one-target`). A target is added with `morphRelationsUpdatePayload` (`relation-morph/morph-add-target`).
 29. Refusals (`relation-refusals/refused-*`): "Relation creation payload is required"; "Object metadata relation target not found for relation creation payload"; "Relation creation payload is invalid: type must be one of the following values: MANY_TO_ONE, ONE_TO_MANY"; "... targetFieldIcon must be a string";
     "Name is too short" for an empty target label; the words of a taken name on either side; "Morph relation creation payloads are empty"; "... must have the same relation type"; "... must have only relation to the same object metadata" (one target twice); "Source object cannot be the target object" (a morph to itself).
-    `isUnique` and a default sent with a new relation: PENDING.
+    A **default** sent with a new relation is dropped without a word; `isUnique` is **accepted** on create and gives a unique index (`accepted-default`, `accepted-unique`), though it is refused on an existing relation (rule 43).
 
 ## 6. A changed object
 
@@ -158,7 +158,9 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 32. While names follow labels, labels alone are refused "Names are not synced with labels" (`labels-only`), as is switching the link on when they do not match (`sync-on-wrong`); the frontend sends both. An empty change, a value that is already there, and a `shortcut` write nothing, send nothing and answer the object (`nothing`, `icon`, `shortcut`).
     A translation goes to `overrides` and does not show in the answer in English (`translations`).
 33. `isSearchable: false` keeps the object out of a search of everything, **but a search that names the object still finds its records** (`object-update/not-searchable-search-all`, `not-searchable-search`).
-34. **Label and image identifier**: PENDING (`object-identifiers/*`).
+34. **The label identifier** may be a text, a full name or the id; anything else is refused "labelIdentifierFieldMetadataUniversalIdentifier validation failed: field type not compatible", a field that is not there `INTERNAL_SERVER_ERROR` / `ENTITY_NOT_FOUND`; null is ignored without a word (`object-identifiers/label-identifier-*`). The change is more than one key
+    (`object-identifiers/label-identifier`): the new field moves to the front of **both** table views (its view field to one place before the first, so positions go to -1, -2 and on; where it has none it gets one), leaves the record page view, where the old one appears, and becomes `isSearchable` with a search field of its own; the old one stays searchable. Going back does not undo that last part (`label-identifier-back`).
+    **The image identifier** may be a FILES or a LINKS field ("Field cannot be used as image identifier due to its type: should be of type Files or Links") of the same object ("Field declared as image identifier does not belong to this object"), and null takes it away: one event (`image-identifier*`).
 35. **Deactivating is a mark for the frontend only.** The object keeps its rows; the command menu item gets `isActive` false; three hashes move (`object-off/deactivate`). GraphQL and REST go on reading and **writing** its records (`deactivated-records`, `deactivated-create`, `deactivated-rest`, `deactivated-types`), and it can be changed and get fields (`deactivated-rename`,
     `deactivated-new-field`). It stays in `objects` with `isActive: false`.
 36. **Standard objects** can be relabelled, given an icon and deactivated; the change is kept in `overrides` and the event says so. Names and label identifier are refused, `BAD_USER_INPUT` / `INVALID_OBJECT_INPUT` "Cannot edit standard object metadata properties: namePlural, nameSingular" (`object-standard/*`). System objects can be deactivated too (`system-deactivate`).
@@ -166,18 +168,18 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 ## 7. A changed field
 
 37. **Rename**: one event, values stay, the old name answers null (`field-update/label-synced`, `renamed-values`, `renamed-old-name`); the label alone is refused "Name is not synced with label." (`FIELD_MUTATION_NOT_ALLOWED`, with a full stop here) while linked (`label-only`). Indexes over the field are made again with new ids (`indexes/field-renamed`).
-38. Icon, description, settings, default: one event, one hash. **A new default changes no record** (`default-text`, `default-text-records`, `default-currency`). `isNullable` and `objectMetadataId` are **ignored without a word** (`nullable-off`, `object`); `type` is HTTP 400.
+38. `isSearchable` on or off makes or removes a search field and sends two `UPDATED fieldMetadata`, the second for `searchVector` with empty `updatedFields` (`searchable`, `searchable-off`). Icon, description, settings, default: one event, one hash. **A new default changes no record** (`default-text`, `default-text-records`, `default-currency`). `isNullable` and `objectMetadataId` are **ignored without a word** (`nullable-off`, `object`); `type` is HTTP 400.
 39. **Unique**: on makes the index of rule 23, off removes it (`unique`, `unique-off`). If records hold a value twice the migration fails: `could not create unique index "IDX_UNIQUE_..." (pg code: 23505, detail: Key (notice)=(same) is duplicated.)`; nothing changes, **but three hashes move** (`unique-with-duplicates`, `-records`). The same for a wrong default (`default-wrong`). So a moved hash does not prove a change.
 40. **Options are matched by id** (`field-options/*`):
 
     | Change | Records | Events besides `UPDATED fieldMetadata[options]` |
     |---|---|---|
     | label, colour, order | unchanged | one `UPDATED fieldMetadataOption` per option that changed |
-    | value, same id | PENDING `option-value-records`, `multi-option-records` | the same |
+    | value, same id | **carried along**, in lists too (`option-value-records`, `multi-option-records`) | the same |
     | an option added | unchanged | `CREATED fieldMetadataOption` |
-    | an option removed | PENDING `option-remove-records`, `multi-option-records` | `DELETED`, and `UPDATED [position]` of those that move up |
-    | the same value under a new id | PENDING `option-new-id-records` | `DELETED` and `CREATED` |
-    | `isActive: false` on an option | PENDING `option-off-records` | `UPDATED [isActive]` |
+    | an option removed | **null**; in a list the value is taken out (`option-remove-records`, `multi-option-records`) | `DELETED`, and `UPDATED [position]` of those that move up |
+    | the same value under a new id | unchanged (`option-new-id-records`) | `DELETED` and `CREATED` |
+    | `isActive: false` on an option | unchanged (`option-off-records`) | `UPDATED [isActive]` |
 
     Removing the option that is the default is refused, `Default value "'OPTION_2'" must be one of the option values`; a list without options "Options are required for enum fields" (`option-remove-default`, `option-none`, `option-twice`).
 41. **Deactivating a field removes its view fields and its form widget for good.** Activating brings back only the widget, at the end of the form; **the columns do not return** (`field-off/deactivate`, `activate`). The record API reads and writes the field meanwhile as before (`deactivated-records`, `deactivated-write`, `activated-records`). The label identifier is refused "Label identifier field metadata cannot be deactivated"
@@ -186,8 +188,8 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 43. **Relations**: renaming either side is one event and changes the text of the other; on the many side the index is made again, and the key of the record API follows the **name** (`haulierId`, its value kept) while `settings.joinColumnName` keeps the old one (`relation-update/rename`, `rename-record`, `rename-other-side`). Deactivating or deleting one side does it to both
     (`deactivate`, `delete-many-to-one`, `relation-deletes/delete-one-to-many`, `relation-morph/*`); records go on being served from both sides (`deactivated-records`, `deactivated-other-side`); activating brings back the form widget, not the columns (`activate`). `isUnique` on an existing one is refused
     "Forbidden updated properties for relation field metadata: isUnique" (`unique`). `onDelete` can be changed (`on-delete`).
-44. **Two settings are stored unchecked and break the relation**: another `joinColumnName` (`relation-deletes/join-column`, `join-column-records`: PENDING) and another `relationType`, after which the record API answers `INTERNAL_SERVER_ERROR` "Data validation error." on this side and `Column "secondCarrierId" does not exist on "eckDmParcel"` on the other
-    (`turn-round`, `turn-round-records`, `turn-round-other-records`). The settings screen sends neither. The engine should refuse both by name.
+44. **Settings of a relation are stored unchecked.** Another `joinColumnName` changes only the text, the relation goes on working (`relation-deletes/join-column`, `join-column-records`). Another `relationType` **breaks it**: the record API then answers `INTERNAL_SERVER_ERROR` "Data validation error." on this side and `Column "secondCarrierId" does not exist on "eckDmParcel"` on the other
+    (`turn-round`, `turn-round-records`, `turn-round-other-records`); it can still be deleted (`delete-turned`). The settings screen sends neither.
 
 ## 8. What hangs on a field when it goes
 
@@ -232,7 +234,7 @@ For the supervisor, to frame stage 2. It uses the names of `docs/wp/WP-087-defin
 | New field with a stored default | the same | `Fill`, deleted records too. Not rare: every BOOLEAN and CURRENCY field of the settings screen has one |
 | Field renamed | field, its index rows | `Move` of the key; for a many-to-one `<name>Id`. `settings.joinColumnName` is kept as text and never used to find the key |
 | Default changed, label, icon, settings | the field | nothing |
-| Option value or option removed | field and option rows | `MapValues` |
+| Option value changed, option removed | field and option rows | `MapValues`: to the new value, or to null, or out of the list (rule 40). Options are matched by id, a value that stays under a new id is no change |
 | Unique on | field and index row | condition `NoDuplicates` over records that are not deleted |
 | Field or object deactivated | `isActive`; view fields and widget removed | nothing, and the record API goes on serving both |
 | Field deleted | rule 46 | `Drop`; for a relation on the side that has the key |
@@ -245,7 +247,7 @@ For the supervisor, to frame stage 2. It uses the names of `docs/wp/WP-087-defin
 2. *Absent or null* (Q2): absent is enough for a null default. `Fill` is needed for the others from the first day.
 3. *No deferred phase.* The refusal of rule 15 protects index builds and rebuilds we do not have. The engine should answer the next change at once; a client can only notice that it does not have to wait.
 4. *A failed change moves no hash.* The reference moves them (rule 39); nothing depends on it, and a reload for nothing is all a client would see. To be named as a deliberate difference.
-5. *Refused by name* (`eck_unsupported`) in the first cut: a changed `joinColumnName` or `relationType` (rule 44: the reference stores it and breaks the object), formula fields, validation rules (Enterprise), remote objects.
+5. *Refused by name* (`eck_unsupported`) in the first cut: a changed `relationType` (rule 44: the reference stores it and breaks the relation), formula fields, validation rules (Enterprise), remote objects.
 6. *Words that name the database*: `pg code: 23505`, `IDX_UNIQUE_...`, "[workspaceSchema]". The frontend shows only `userFriendlyMessage`. Serve the code and that message exactly, and the technical text as far as it can be computed.
 
 **Order of building**: (a) the function of a new object and a new plain field, with their deletes; (b) labels, icons, activation; (c) renames with `Move`; (d) options with `MapValues`; (e) relations, then morphs; (f) unique and index rows. Each step is proven by running this tool's part against the engine and comparing with the recordings, as section 14 compares two runs.
