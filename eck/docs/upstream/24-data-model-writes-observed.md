@@ -184,7 +184,8 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
     Removing the option that is the default is refused, `Default value "'OPTION_2'" must be one of the option values`; a list without options "Options are required for enum fields" (`option-remove-default`, `option-none`, `option-twice`).
 41. **Deactivating a field removes its view fields and its form widget for good.** Activating brings back only the widget, at the end of the form; **the columns do not return** (`field-off/deactivate`, `activate`). The record API reads and writes the field meanwhile as before (`deactivated-records`, `deactivated-write`, `activated-records`). The label identifier is refused "Label identifier field metadata cannot be deactivated"
     (`label-identifier-off`).
-42. **System fields**: label and icon refused, `FORBIDDEN` / `FIELD_MUTATION_NOT_ALLOWED` `Cannot edit system-managed field "createdAt" properties: label`; yet `createdBy` and even `id` can be deactivated (`field-system/*`).
+42. **System fields**: label and icon refused, `FORBIDDEN` / `FIELD_MUTATION_NOT_ALLOWED` `Cannot edit system-managed field "createdAt" properties: label`; yet `createdBy` and even `id` can be deactivated (`field-system/system-*`, `id-off`). **Fields of standard objects may be changed like any other, their API name included** (`standard-label`, `standard-name`: `company.employees` becomes `income`),
+    unlike the names of the objects themselves (rule 36). The columns of the record API follow (`standard-name-records`).
 43. **Relations**: renaming either side is one event and changes the text of the other; on the many side the index is made again, and the key of the record API follows the **name** (`haulierId`, its value kept) while `settings.joinColumnName` keeps the old one (`relation-update/rename`, `rename-record`, `rename-other-side`). Deactivating or deleting one side does it to both
     (`deactivate`, `delete-many-to-one`, `relation-deletes/delete-one-to-many`, `relation-morph/*`); records go on being served from both sides (`deactivated-records`, `deactivated-other-side`); activating brings back the form widget, not the columns (`activate`). `isUnique` on an existing one is refused
     "Forbidden updated properties for relation field metadata: isUnique" (`unique`). `onDelete` can be changed (`on-delete`).
@@ -193,7 +194,24 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 
 ## 8. What hangs on a field when it goes
 
-45. PENDING (`uses/*`, `uses-deleted/*`).
+45. A select field, a number, a text and a date were each used by views of the user (a table with columns, filters and sorts; a board grouped by the select that sums the number; a calendar on the date), by two charts on a dashboard and by a field permission of a role. What goes (`uses/*`, `uses-deleted/*`):
+
+    | What uses the field | Field deactivated | Field deleted |
+    |---|---|---|
+    | view fields, in every view | removed | removed |
+    | view filters | removed | removed |
+    | view sorts | **stay** | removed |
+    | a board that sums it | stays, the sum is taken away | **the whole board is removed** |
+    | a board grouped by it | removed with its groups | not seen (the board had gone with the number) |
+    | a calendar on it | removed | removed |
+    | charts of a dashboard | stay as they are | **stay, and name a field that is gone** |
+    | field permission of a role | stays | removed |
+    | creation form widget | removed | removed |
+    | after activating again | only the form widget returns | |
+
+    **An option's new value is carried into view filters and board groups**; a removed option is taken out of the filter's list and its group is removed (`uses/option-value`, `uses/option-remove`), an added one gets a group (`uses/option-add`).
+    **A delete is quieter than a deactivation.** A deactivation announces each row it removes (only the groups of a removed board are not named). A delete announces the field, its options, the form widget and the view fields of the two views the server made; the user's own view fields, filters, sorts, boards, calendars and permissions
+    disappear **without an event**, only their hashes move (`uses-deleted/delete-text`, `delete-number`, `delete-date`). A deleted object announces no view field, no navigation menu item, no permission and no chart (`uses-deleted/object-delete`).
 
 ## 9. Deleting
 
@@ -213,7 +231,7 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 51. **Writes need the data model permission**: admin, the demo user and the API key may do everything; member, guest and impersonate-only get `FORBIDDEN` / `PERMISSION_DENIED` "Entity performing the request does not have permission" on every write and on `objectRecordCounts`, `mostlyEmptyFieldMetadataIds` and the related paths; no token: `UNAUTHENTICATED`
     "Missing authentication token". `objects` and the validation rules are readable by all. The key alone is refused the related paths, "This endpoint is not available to this caller" (`who/*`).
 52. **Events** arrive within a second of the answer, one frame per collection, in no fixed order (`timing.frames` differs between runs). A row that only changes in a relation's text is announced with empty `updatedFields`. The last `updatedCollectionHash` of a collection equals its hash read afterwards.
-53. **More hashes move than events are sent**: creating an object moves 28 collections and announces 11; a field 13 against 3. Every create or delete of a field moves `objectMetadata`.
+53. **More hashes move than events are sent**: creating an object moves 26 collections and announces 12; a field 13 against 3. Every create or delete of a field moves `objectMetadata`.
 54. **Time**: PENDING (`timing/steps`).
 
 ## 12. Open
