@@ -1,0 +1,44 @@
+{
+  "case": "field-again-records",
+  "caller": "admin (Admin)",
+  "title": "what the record holds in it",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query Records {\n  eckDmParcels(first: 40, orderBy: [{ name: AscNullsFirst }], filter: { or: [{ deletedAt: { is: NULL } }, { deletedAt: { is: NOT_NULL } }] }) {\n    edges {\n      node {\n        name\n        deletedAt\n        remark\n      }\n    }\n  }\n}",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "name": "Full",
+                "deletedAt": null,
+                "remark": ""
+              }
+            },
+            {
+              "node": {
+                "name": "In the bin",
+                "deletedAt": "2026-12-25T06:28:34.109Z",
+                "remark": ""
+              }
+            },
+            {
+              "node": {
+                "name": "Kept",
+                "deletedAt": null,
+                "remark": ""
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

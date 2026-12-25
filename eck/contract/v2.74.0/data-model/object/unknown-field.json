@@ -1,0 +1,30 @@
+{
+  "case": "unknown-field",
+  "caller": "admin (Admin)",
+  "title": "a field the object does not have",
+  "note": "A control: this release answers null for a field it does not know inside a record.",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query U { eckDmParcels(first: 1) { edges { node { name nothingAtAll } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "name": "First",
+                "nothingAtAll": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "case": "refused-default-date-wrong",
+  "caller": "admin (Admin)",
+  "title": "a date that is none",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption",
+      "fieldPermission",
+      "objectMetadata",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "rowLevelPermissionPredicate",
+      "searchFieldMetadata",
+      "view",
+      "viewField",
+      "viewFieldGroup",
+      "viewFilter",
+      "viewSort"
+    ],
+    "events": [],
+    "lastEventHashIsTheHash": {}
+  },
+  "names": {
+    "01a2ab42-e9ef-728e-8cf8-5d9dc990497c": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 19537,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconCalendarEvent",
+          "label": "Eck Dm Wrong",
+          "name": "eckDmWrong",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab42-e9ef-728e-8cf8-5d9dc990497c",
+          "type": "DATE",
+          "settings": {
+            "displayFormat": "USER_SETTINGS"
+          },
+          "isUnique": false,
+          "defaultValue": "'not a date'"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'create' for 'fieldMetadata' (universalIdentifier: 75410e9e-d357-437e-b2a6-8f176114cfc1) failed: [workspaceSchema] invalid input syntax for type date: \"not a date\" (pg code: 22007)",
+          "extensions": {
+            "code": "APPLICATION_INSTALLATION_FAILED",
+            "action": {
+              "type": "create",
+              "metadataName": "fieldMetadata",
+              "flatEntities": [
+                {
+                  "description": null,
+                  "icon": "IconCalendarEvent",
+                  "isActive": true,
+                  "isLabelSyncedWithName": true,
+                  "isNullable": true,
+                  "isSystem": false,
+                  "isSystemSideEffect": false,
+                  "isUnique": false,
+                  "isSearchable": false,
+                  "isAuditLogged": true,
+                  "label": "Eck Dm Wrong",
+                  "name": "eckDmWrong",
+                  "overrides": null,
+                  "type": "DATE",
+                  "universalIdentifier": "75410e9e-d357-437e-b2a6-8f176114cfc1",
+                  "options": null,
+                  "defaultValue": "'not a date'",
+                  "createdAt": "2026-12-25T03:38:32.159Z",
+                  "updatedAt": "2026-12-25T03:38:32.159Z",
+                  "isUIEditable": true,
+                  "disabledFieldPermissionActions": null,
+                  "morphId": null,
+                  "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                  "objectMetadataUniversalIdentifier": "b437762b-1626-4ccc-8c7f-dbf832094877",
+                  "relationTargetObjectMetadataUniversalIdentifier": null,
+                  "relationTargetFieldMetadataUniversalIdentifier": null,
+                  "universalSettings": {
+                    "displayFormat": "USER_SETTINGS"
+                  },
+                  "formula": null
+                }
+              ],
+              "createdEntityIdByUniversalIdentifier": {
+                "75410e9e-d357-437e-b2a6-8f176114cfc1": "01a2ab47-696a-73d9-a363-cda88890a745"
+              }
+            },
+            "errors": {
+              "workspaceSchema": {
+                "message": "invalid input syntax for type date: \"not a date\"",
+                "code": "22007"
+              }
+            },
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

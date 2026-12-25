@@ -1,0 +1,118 @@
+{
+  "case": "standard-relation-off",
+  "caller": "admin (Admin)",
+  "title": "a relation every object gets deactivated",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.taskTargets",
+        "id": "01a2abd1-b6ac-706c-932c-ef21bdb0e191",
+        "changes": {
+          "isActive": {
+            "before": true,
+            "after": false
+          },
+          "updatedAt": {
+            "before": "2026-12-25T06:09:36.384Z",
+            "after": "2026-12-25T06:10:38.923Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abd1-b6ac-706c-932c-ef21bdb0e191",
+        "updatedFields": [
+          "isActive"
+        ],
+        "diff": {
+          "isActive": {
+            "before": true,
+            "after": false
+          }
+        },
+        "before": 29,
+        "after": 30
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "db32348b-6e30-4517-83f3-35e409d022f3",
+        "updatedFields": [],
+        "diff": {},
+        "before": 60,
+        "after": 61
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2abd1-b6ac-706c-932c-ef21bdb0e191": "eckDmParcel.taskTargets",
+    "01a2abd1-b263-70ef-8ba2-8a0b37e7ce79": "eckDmParcel",
+    "db32348b-6e30-4517-83f3-35e409d022f3": "taskTarget.target"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 9096,
+    "lastEventAfterAnswerMs": 10,
+    "frames": [
+      "fieldMetadata: UPDATED UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abd1-b6ac-706c-932c-ef21bdb0e191",
+      "updatePayload": {
+        "isActive": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abd1-b6ac-706c-932c-ef21bdb0e191",
+          "type": "RELATION",
+          "name": "taskTargets",
+          "label": "Tasks",
+          "description": "EckDmParcels tied to the Task Target",
+          "icon": "IconCheckbox",
+          "isActive": false,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T06:09:36.384Z",
+          "updatedAt": "2026-12-25T06:10:38.923Z",
+          "settings": {
+            "relationType": "ONE_TO_MANY"
+          },
+          "formula": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abd1-b263-70ef-8ba2-8a0b37e7ce79",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

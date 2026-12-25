@@ -1,0 +1,30 @@
+{
+  "case": "record-create-by-impersonate-only",
+  "caller": "impersonate-only (Impersonate-only)",
+  "title": "a new record by this caller",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "mutation C { createEckDmParcel(data: { name: \"By impersonate-only\" }) { id name } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createEckDmParcel": null
+      },
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  }
+}

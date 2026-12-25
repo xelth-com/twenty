@@ -1,0 +1,280 @@
+{
+  "case": "deletion/duplicate",
+  "title": "A record with a file is duplicated",
+  "steps": [
+    {
+      "step": "f5: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "a.txt",
+            "size": 1111,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "7e2492b0-723c-4748-96e3-cdd94fd27e20",
+              "uploadUrl": "http://localhost:3700/file-upload/7e2492b0-723c-4748-96e3-cdd94fd27e20?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:16:50.976Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "f5: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/7e2492b0-723c-4748-96e3-cdd94fd27e20?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1111,
+          "sha256": "b2acb224d256ff0fc5062eb12258ab317eb21991cb1cdeb079206c4c5b1e5090"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "f5: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "7e2492b0-723c-4748-96e3-cdd94fd27e20"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "7e2492b0-723c-4748-96e3-cdd94fd27e20",
+              "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/7e2492b0-723c-4748-96e3-cdd94fd27e20.txt",
+              "size": 1111,
+              "createdAt": "2026-12-25T08:01:50.901Z",
+              "url": "http://localhost:3700/file/files-field/7e2492b0-723c-4748-96e3-cdd94fd27e20?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "original",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneEckProbe",
+          "query": "mutation CreateOneEckProbe($input: EckProbeCreateInput!) { createEckProbe(data: $input) { id name deletedAt fFiles { fileId label extension url } } }",
+          "variables": {
+            "input": {
+              "name": "eck-files original",
+              "fFiles": [
+                {
+                  "fileId": "7e2492b0-723c-4748-96e3-cdd94fd27e20",
+                  "label": "a.txt"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createEckProbe": {
+              "id": "1da59334-8411-4fce-b2b0-ddf9d1e610a3",
+              "name": "eck-files original",
+              "deletedAt": null,
+              "fFiles": [
+                {
+                  "label": "a.txt",
+                  "fileId": "7e2492b0-723c-4748-96e3-cdd94fd27e20",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/7e2492b0-723c-4748-96e3-cdd94fd27e20?token=<redacted:jwt:444 characters>"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the same file in a second new record",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneEckProbe",
+          "query": "mutation CreateOneEckProbe($input: EckProbeCreateInput!) { createEckProbe(data: $input) { id name deletedAt fFiles { fileId label extension url } } }",
+          "variables": {
+            "input": {
+              "name": "eck-files copy",
+              "fFiles": [
+                {
+                  "fileId": "7e2492b0-723c-4748-96e3-cdd94fd27e20",
+                  "label": "a.txt"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createEckProbe": null
+          },
+          "errors": [
+            {
+              "message": "File 7e2492b0-723c-4748-96e3-cdd94fd27e20 is already associated with a permanent files field",
+              "extensions": {
+                "userFriendlyMessage": "File 7e2492b0-723c-4748-96e3-cdd94fd27e20 is already associated with a permanent files field. Please re-upload the file.",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "refused",
+      "observed": true
+    },
+    {
+      "step": "the file",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/7e2492b0-723c-4748-96e3-cdd94fd27e20?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "text/plain",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1111,
+          "sha256": "b2acb224d256ff0fc5062eb12258ab317eb21991cb1cdeb079206c4c5b1e5090"
+        }
+      }
+    },
+    {
+      "step": "read",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOneEckProbe",
+          "query": "query FindOneEckProbe($objectRecordId: UUID!) { eckProbe(filter: {id: {eq: $objectRecordId}}) { id name deletedAt fFiles { fileId label extension url } } }",
+          "variables": {
+            "objectRecordId": "1da59334-8411-4fce-b2b0-ddf9d1e610a3"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "eckProbe": {
+              "id": "1da59334-8411-4fce-b2b0-ddf9d1e610a3",
+              "name": "eck-files original",
+              "deletedAt": null,
+              "fFiles": [
+                {
+                  "label": "a.txt",
+                  "fileId": "7e2492b0-723c-4748-96e3-cdd94fd27e20",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/7e2492b0-723c-4748-96e3-cdd94fd27e20?token=<redacted:jwt:444 characters>"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the original",
+      "observed": 1
+    }
+  ],
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "7e2492b0-723c-4748-96e3-cdd94fd27e20",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "7e2492b0-723c-4748-96e3-cdd94fd27e20",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc": "the field eckProbe.fFiles",
+    "a52aefd2-a712-4361-9779-1f236c5b5bea": "the universal identifier of the field eckProbe.fFiles",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "7e2492b0-723c-4748-96e3-cdd94fd27e20": "the file f5",
+    "1da59334-8411-4fce-b2b0-ddf9d1e610a3": "the eckProbe \"original\""
+  }
+}

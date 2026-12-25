@@ -1,0 +1,28 @@
+{
+  "case": "standard-deactivated-records",
+  "caller": "admin (Admin)",
+  "title": "its records meanwhile",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { companies(first: 1) { edges { node { id } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "companies": {
+          "edges": [
+            {
+              "node": {
+                "id": "20202020-a000-4485-94de-70c2a98daef2"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

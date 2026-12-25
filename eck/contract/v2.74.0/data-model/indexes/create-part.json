@@ -1,0 +1,122 @@
+{
+  "case": "create-part",
+  "caller": "admin (Admin)",
+  "title": "of one part of a composite field",
+  "effect": {
+    "created": [
+      {
+        "kind": "index",
+        "name": "index eckDmParcel[place.addressCity]",
+        "row": {
+          "id": "01a2abdd-604a-769c-828d-001eec3a6177",
+          "createdAt": "2026-12-25T06:22:21.732Z",
+          "updatedAt": "2026-12-25T06:22:21.732Z",
+          "name": "IDX_7813199d2339848e8d41a4bb7b0",
+          "indexWhereClause": null,
+          "indexType": "BTREE",
+          "isUnique": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": false
+        }
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[place.addressCity] part 0",
+        "row": {
+          "id": "01a2abdd-6135-768c-a8e4-30edb7e5775b",
+          "fieldMetadataId": "01a2abdc-f317-70bc-aa34-0b10171226f5",
+          "subFieldName": "addressCity",
+          "createdAt": "2026-12-25T06:22:22.005Z",
+          "updatedAt": "2026-12-25T06:22:22.005Z",
+          "order": 0
+        }
+      }
+    ],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "index",
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "CREATED",
+        "metadataName": "index",
+        "recordId": "01a2abdd-604a-769c-828d-001eec3a6177",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 12
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "index": true
+    }
+  },
+  "names": {
+    "01a2abdb-e8d1-7368-a618-b751b8565cf4": "eckDmParcel",
+    "01a2abdc-f317-70bc-aa34-0b10171226f5": "eckDmParcel.place",
+    "01a2abdd-604a-769c-828d-001eec3a6177": "index eckDmParcel[place.addressCity]",
+    "01a2abdd-6135-768c-a8e4-30edb7e5775b": "index eckDmParcel[place.addressCity] part 0"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 1757,
+    "lastEventAfterAnswerMs": 6,
+    "frames": [
+      "index: CREATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneIndexMetadataItem",
+    "document": "documents.json: CreateOneIndexMetadataItem",
+    "variables": {
+      "input": {
+        "index": {
+          "objectMetadataId": "01a2abdb-e8d1-7368-a618-b751b8565cf4",
+          "fields": [
+            {
+              "fieldMetadataId": "01a2abdc-f317-70bc-aa34-0b10171226f5",
+              "subFieldName": "addressCity"
+            }
+          ],
+          "indexType": "BTREE"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createOneIndex": {
+          "id": "01a2abdd-604a-769c-828d-001eec3a6177",
+          "name": "IDX_7813199d2339848e8d41a4bb7b0",
+          "indexType": "BTREE",
+          "isUnique": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": false,
+          "indexWhereClause": null,
+          "createdAt": "2026-12-25T06:22:21.732Z",
+          "updatedAt": "2026-12-25T06:22:21.732Z",
+          "indexFieldMetadataList": [
+            {
+              "id": "01a2abdd-6135-768c-a8e4-30edb7e5775b",
+              "fieldMetadataId": "01a2abdc-f317-70bc-aa34-0b10171226f5",
+              "subFieldName": "addressCity",
+              "createdAt": "2026-12-25T06:22:22.005Z",
+              "updatedAt": "2026-12-25T06:22:22.005Z",
+              "order": 0,
+              "__typename": "IndexField"
+            }
+          ],
+          "__typename": "Index"
+        }
+      }
+    }
+  }
+}

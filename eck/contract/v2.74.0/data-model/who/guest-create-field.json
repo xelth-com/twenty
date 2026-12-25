@@ -1,0 +1,56 @@
+{
+  "case": "guest-create-field",
+  "caller": "guest (Guest)",
+  "title": "a new field",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abea-04a5-7678-abab-0fe9941e3bb9": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 44,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconAbc",
+          "label": "By guest",
+          "name": "byGuest",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2abea-04a5-7678-abab-0fe9941e3bb9",
+          "type": "TEXT",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "isUnique": false
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

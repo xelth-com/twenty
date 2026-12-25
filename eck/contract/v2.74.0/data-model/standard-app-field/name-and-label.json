@@ -1,0 +1,46 @@
+{
+  "case": "name-and-label",
+  "caller": "admin (Admin)",
+  "title": "the API name with the label",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "7d160795-c118-488e-aa94-dcba8bdb54d2": "company.annualRevenue"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 52,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "7d160795-c118-488e-aa94-dcba8bdb54d2",
+      "updatePayload": {
+        "name": "income",
+        "label": "Income"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Cannot edit standard field metadata properties: name",
+          "extensions": {
+            "subCode": "FIELD_MUTATION_NOT_ALLOWED",
+            "userFriendlyMessage": "This field cannot be modified.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

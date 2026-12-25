@@ -1,0 +1,157 @@
+{
+  "case": "system-off",
+  "caller": "admin (Admin)",
+  "title": "a system field deactivated",
+  "effect": {
+    "created": [],
+    "deleted": [
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmParcel.createdBy in view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+        "id": "01a2abd1-b6ae-77db-aa7c-737ddea8c5dc"
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmParcel.createdBy in view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+        "id": "01a2abd1-b6ad-75df-b050-00e10cf503f6"
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmParcel.createdBy in view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel",
+        "id": "01a2abd1-b6ae-77db-aa7c-8059f5ac9504"
+      }
+    ],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.createdBy",
+        "id": "01a2abd1-b6ad-75df-b04f-a227be82f19f",
+        "changes": {
+          "isActive": {
+            "before": true,
+            "after": false
+          },
+          "updatedAt": {
+            "before": "2026-12-25T06:09:36.372Z",
+            "after": "2026-12-25T06:10:14.317Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "view",
+      "viewField",
+      "viewFieldGroup"
+    ],
+    "events": [
+      {
+        "type": "DELETED",
+        "metadataName": "viewField",
+        "recordId": "01a2abd1-b6ad-75df-b050-00e10cf503f6",
+        "updatedFields": null,
+        "diff": null,
+        "before": 22,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "viewField",
+        "recordId": "01a2abd1-b6ae-77db-aa7c-737ddea8c5dc",
+        "updatedFields": null,
+        "diff": null,
+        "before": 22,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "viewField",
+        "recordId": "01a2abd1-b6ae-77db-aa7c-8059f5ac9504",
+        "updatedFields": null,
+        "diff": null,
+        "before": 22,
+        "after": null
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abd1-b6ad-75df-b04f-a227be82f19f",
+        "updatedFields": [
+          "isActive"
+        ],
+        "diff": {
+          "isActive": {
+            "before": true,
+            "after": false
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "viewField": true
+    }
+  },
+  "names": {
+    "01a2abd1-b6ad-75df-b04f-a227be82f19f": "eckDmParcel.createdBy",
+    "01a2abd1-b263-70ef-8ba2-8a0b37e7ce79": "eckDmParcel",
+    "01a2abd1-b6ae-77db-aa7c-737ddea8c5dc": "viewField eckDmParcel.createdBy in view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+    "01a2abd1-b6ad-75df-b050-00e10cf503f6": "viewField eckDmParcel.createdBy in view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+    "01a2abd1-b6ae-77db-aa7c-8059f5ac9504": "viewField eckDmParcel.createdBy in view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 8227,
+    "answeredAfterMs": 5309,
+    "lastEventAfterAnswerMs": 9,
+    "frames": [
+      "fieldMetadata: UPDATED",
+      "viewField: DELETED DELETED DELETED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abd1-b6ad-75df-b04f-a227be82f19f",
+      "updatePayload": {
+        "isActive": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abd1-b6ad-75df-b04f-a227be82f19f",
+          "type": "ACTOR",
+          "name": "createdBy",
+          "label": "Created by",
+          "description": "The creator of the record",
+          "icon": "IconCreativeCommonsSa",
+          "isActive": false,
+          "isUIEditable": false,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": false,
+          "createdAt": "2026-12-25T06:09:36.372Z",
+          "updatedAt": "2026-12-25T06:10:14.317Z",
+          "settings": null,
+          "formula": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abd1-b263-70ef-8ba2-8a0b37e7ce79",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

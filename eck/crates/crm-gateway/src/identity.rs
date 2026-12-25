@@ -82,6 +82,17 @@ pub const IDENTITY_FIELDS: [&str; 8] = [
     "trackAnalytics",
 ];
 
+/// The reason one of [`IDENTITY_FIELDS`] is refused by name, whoever asks.
+pub fn not_served(field: &str) -> Option<&'static str> {
+    match field {
+        "renewToken" => Some(
+            "renewToken is not served: the stock frontend never calls it, and the reference's behaviour \
+             (a new session on every call, a refresh token that still works after sign-out) is not reproduced",
+        ),
+        _ => None,
+    }
+}
+
 /// The configuration of native identity.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IdentityConfig {

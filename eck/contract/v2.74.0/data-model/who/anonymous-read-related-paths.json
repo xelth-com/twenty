@@ -1,0 +1,30 @@
+{
+  "case": "anonymous-read-related-paths",
+  "caller": "anonymous (no credential)",
+  "title": "the related record paths",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {},
+  "request": {
+    "route": "/metadata",
+    "operationName": "FindManyRelatedRecordPaths",
+    "document": "documents.json: FindManyRelatedRecordPaths",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Missing authentication token",
+          "extensions": {
+            "subCode": "UNAUTHENTICATED",
+            "userFriendlyMessage": "You must be authenticated to perform this action.",
+            "code": "UNAUTHENTICATED"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

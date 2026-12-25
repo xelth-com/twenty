@@ -1,0 +1,438 @@
+{
+  "case": "browser/person-avatar",
+  "title": "A person, the picture beside the name",
+  "file": {
+    "name": "face.png",
+    "bytes": 1690,
+    "sha256": "13433b9716e420ad20442187d363b216a59221be5615859c5538a507e6d2cb44"
+  },
+  "order": [
+    "CreateFileUpload",
+    "PUT /file-upload/<file id>",
+    "CompleteFileUpload",
+    "FindOnePerson",
+    "UpdateOnePerson",
+    "GetOnlineWorkspaceMemberIds",
+    "FindManyTimelineActivities",
+    "FindOnePerson",
+    "GET /file/files-field/<file id>"
+  ],
+  "steps": [
+    {
+      "request": "POST",
+      "path": "/metadata",
+      "headers": [
+        "x-twenty-session-cookie: 1",
+        "sec-ch-ua-platform: \"Linux\"",
+        "Referer: http://localhost:3700/object/person/65e238cd-646f-4d0d-8736-afbb6c837944",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0",
+        "x-app-version: v2.74.0",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "accept: application/graphql-response+json,application/json;q=0.9",
+        "content-type: application/json",
+        "x-locale: en"
+      ],
+      "body": {
+        "operationName": "CreateFileUpload",
+        "variables": {
+          "filename": "face.png",
+          "size": 1690,
+          "fileFolder": "FilesField",
+          "fieldMetadataId": "d3f728b1-b78c-4015-b2ac-2834e5c95118"
+        },
+        "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload( filename: $filename size: $size fileFolder: $fileFolder fieldMetadataId: $fieldMetadataId ) { fileId uploadUrl contentType expiresAt __typename } }"
+      },
+      "status": 200,
+      "answerHeaders": [
+        "Access-Control-Expose-Headers: WWW-Authenticate",
+        "Connection: keep-alive",
+        "access-control-allow-credentials: true",
+        "access-control-allow-origin: http://localhost:3700",
+        "content-length: 737",
+        "Keep-Alive: timeout=65",
+        "Date: Fri, 25 Dec 2026 08:49:18 GMT",
+        "Content-Type: application/graphql-response+json; charset=utf-8",
+        "X-Powered-By: Express",
+        "vary: Origin"
+      ],
+      "answer": {
+        "data": {
+          "createFileUpload": {
+            "fileId": "262c3bf8-aaa8-48e8-aa14-0f50577b6641",
+            "uploadUrl": "http://localhost:3700/file-upload/262c3bf8-aaa8-48e8-aa14-0f50577b6641?token=<redacted:jwt:454 characters>",
+            "contentType": "application/octet-stream",
+            "expiresAt": "2026-12-25T09:04:18.586Z",
+            "__typename": "FileUploadTarget"
+          }
+        }
+      }
+    },
+    {
+      "request": "PUT",
+      "path": "/file-upload/262c3bf8-aaa8-48e8-aa14-0f50577b6641?token=<redacted:jwt:454 characters>",
+      "headers": [
+        "Accept: */*",
+        "Accept-Encoding: gzip, deflate, br, zstd",
+        "Accept-Language: en-US",
+        "Connection: keep-alive",
+        "Content-Length: 1690",
+        "Content-Type: application/octet-stream",
+        "Cookie is sent, not kept (analyticsCookie, twenty-session, lastAuthenticateWorkspaceDomain)",
+        "Host: localhost:3700",
+        "Origin: http://localhost:3700",
+        "Referer: http://localhost:3700/object/person/65e238cd-646f-4d0d-8736-afbb6c837944",
+        "Sec-Fetch-Dest: empty",
+        "Sec-Fetch-Mode: cors",
+        "Sec-Fetch-Site: same-origin",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0",
+        "sec-ch-ua-platform: \"Linux\""
+      ],
+      "body": "the bytes of the file",
+      "status": 204,
+      "failed": "net::ERR_ABORTED",
+      "answerHeaders": [
+        "Access-Control-Expose-Headers: WWW-Authenticate",
+        "Connection: keep-alive",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Allow-Origin: *",
+        "Keep-Alive: timeout=65",
+        "Date: Fri, 25 Dec 2026 08:49:18 GMT",
+        "X-Powered-By: Express",
+        "Vary: Origin"
+      ]
+    },
+    {
+      "request": "POST",
+      "path": "/metadata",
+      "headers": [
+        "Accept-Encoding: gzip, deflate, br, zstd",
+        "Accept-Language: en-US",
+        "Connection: keep-alive",
+        "Content-Length: 275",
+        "Cookie is sent, not kept (analyticsCookie, twenty-session, lastAuthenticateWorkspaceDomain)",
+        "Host: localhost:3700",
+        "Origin: http://localhost:3700",
+        "Referer: http://localhost:3700/object/person/65e238cd-646f-4d0d-8736-afbb6c837944",
+        "Sec-Fetch-Dest: empty",
+        "Sec-Fetch-Mode: cors",
+        "Sec-Fetch-Site: same-origin",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "accept: application/graphql-response+json,application/json;q=0.9",
+        "content-type: application/json",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0",
+        "sec-ch-ua-platform: \"Linux\"",
+        "x-app-version: v2.74.0",
+        "x-locale: en",
+        "x-twenty-session-cookie: 1"
+      ],
+      "body": {
+        "operationName": "CompleteFileUpload",
+        "variables": {
+          "fileId": "262c3bf8-aaa8-48e8-aa14-0f50577b6641"
+        },
+        "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url __typename } }"
+      },
+      "status": 200,
+      "answerHeaders": [
+        "Access-Control-Expose-Headers: WWW-Authenticate",
+        "Connection: keep-alive",
+        "access-control-allow-credentials: true",
+        "access-control-allow-origin: http://localhost:3700",
+        "content-length: 795",
+        "Keep-Alive: timeout=65",
+        "Date: Fri, 25 Dec 2026 08:49:19 GMT",
+        "Content-Type: application/graphql-response+json; charset=utf-8",
+        "X-Powered-By: Express",
+        "vary: Origin"
+      ],
+      "answer": {
+        "data": {
+          "completeFileUpload": {
+            "id": "262c3bf8-aaa8-48e8-aa14-0f50577b6641",
+            "path": "files-field/20202020-a7c9-4e3d-8f1b-2d5a6b7c8e9f/262c3bf8-aaa8-48e8-aa14-0f50577b6641.png",
+            "size": 1690,
+            "createdAt": "2026-12-25T08:49:18.534Z",
+            "url": "http://localhost:3700/file/files-field/262c3bf8-aaa8-48e8-aa14-0f50577b6641?token=<redacted:jwt:444 characters>",
+            "__typename": "FileWithSignedUrl"
+          }
+        }
+      }
+    },
+    {
+      "request": "POST",
+      "path": "/graphql",
+      "operation": "FindOnePerson",
+      "status": 200
+    },
+    {
+      "request": "POST",
+      "path": "/graphql",
+      "headers": [
+        "Accept-Encoding: gzip, deflate, br, zstd",
+        "Accept-Language: en-US",
+        "Connection: keep-alive",
+        "Content-Length: 5894",
+        "Cookie is sent, not kept (analyticsCookie, twenty-session, lastAuthenticateWorkspaceDomain)",
+        "Host: localhost:3700",
+        "Origin: http://localhost:3700",
+        "Referer: http://localhost:3700/object/person/65e238cd-646f-4d0d-8736-afbb6c837944",
+        "Sec-Fetch-Dest: empty",
+        "Sec-Fetch-Mode: cors",
+        "Sec-Fetch-Site: same-origin",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "accept: application/graphql-response+json,application/json;q=0.9",
+        "content-type: application/json",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0",
+        "sec-ch-ua-platform: \"Linux\"",
+        "x-app-version: v2.74.0",
+        "x-locale: en",
+        "x-twenty-session-cookie: 1"
+      ],
+      "body": {
+        "operationName": "UpdateOnePerson",
+        "variables": {
+          "idToUpdate": "65e238cd-646f-4d0d-8736-afbb6c837944",
+          "input": {
+            "avatarFile": [
+              {
+                "fileId": "262c3bf8-aaa8-48e8-aa14-0f50577b6641",
+                "label": "face.png"
+              }
+            ]
+          }
+        },
+        "query": "mutation UpdateOnePerson($idToUpdate: UUID!, $input: PersonUpdateInput!) { updatePerson(id: $idToUpdate, data: $input) { __typename attachments { edges { node { __typename id name } __typename } __typename } avatarFile { fileId label extension url __typename } avatarUrl calendarEventParticipants { edges { node { __typename calendarEvent { __typename id title } handle id } __typename } __typename } calendarEventTargets { edges { node { __typename calendarEvent { __typename id title } id } __typename } __typename } callParticipants { edges { node { __typename handle id } __typename } __typename } callTargets { edges { node { __typename call { __typename id title } id } __typename } __typename } caredForPets { edges { node { __typename id pet { __typename id name } } __typename } __typename } company { __typename domainName { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } id name } companyId createdAt createdBy { source workspaceMemberId name context { provider applicationId __typename } __typename } deletedAt emails { primaryEmail additionalEmails categories __typename } id inboxThreadTargets { edges { node { __typename id thread { __typename id title } } __typename } __typename } intro jobTitle linkedinLink { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } listMemberships { edges { node { __typename id list { __typename id name } } __typename } __typename } messageParticipants { edges { node { __typename handle id message { __typename id subject } } __typename } __typename } messageThreadTargets { edges { node { __typename id messageThread { __typename id subject } } __typename } __typename } name { firstName lastName __typename } noteTargets { edges { node { __typename id note { __typename id title } } __typename } __typename } performanceRating phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode primaryPhoneCategory additionalPhones { number callingCode countryCode category __typename } __typename } pointOfContactForOpportunities { edges { node { __typename id name } __typename } __typename } position previousCompanies { edges { node { __typename company { __typename domainName { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } id name } id } __typename } __typename } taskTargets { edges { node { __typename id task { __typename id title } } __typename } __typename } timelineActivities { edges { node { __typename id linkedRecordCachedName } __typename } __typename } updatedAt updatedBy { source workspaceMemberId name context { provider applicationId __typename } __typename } whatsapp { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode primaryPhoneCategory additionalPhones { number callingCode countryCode category __typename } __typename } workPreference } }"
+      },
+      "status": 200,
+      "answerHeaders": [
+        "Transfer-Encoding: chunked",
+        "Access-Control-Expose-Headers: WWW-Authenticate",
+        "Connection: keep-alive",
+        "access-control-allow-credentials: true",
+        "access-control-allow-origin: http://localhost:3700",
+        "Keep-Alive: timeout=65",
+        "Date: Fri, 25 Dec 2026 08:49:36 GMT",
+        "content-type: application/json",
+        "X-Powered-By: Express",
+        "vary: Origin"
+      ],
+      "answer": {
+        "data": {
+          "updatePerson": {
+            "__typename": "Person",
+            "attachments": {
+              "edges": [],
+              "__typename": "AttachmentConnection"
+            },
+            "avatarFile": [
+              {
+                "label": "face.png",
+                "fileId": "262c3bf8-aaa8-48e8-aa14-0f50577b6641",
+                "extension": ".png",
+                "url": "http://localhost:3700/file/files-field/262c3bf8-aaa8-48e8-aa14-0f50577b6641?token=<redacted:jwt:444 characters>"
+              }
+            ],
+            "avatarUrl": "",
+            "calendarEventParticipants": {
+              "edges": [],
+              "__typename": "CalendarEventParticipantConnection"
+            },
+            "calendarEventTargets": {
+              "edges": [],
+              "__typename": "CalendarEventTargetConnection"
+            },
+            "callParticipants": {
+              "edges": [],
+              "__typename": "CallParticipantConnection"
+            },
+            "callTargets": {
+              "edges": [],
+              "__typename": "CallTargetConnection"
+            },
+            "caredForPets": {
+              "edges": [],
+              "__typename": "PetCareAgreementConnection"
+            },
+            "company": null,
+            "companyId": null,
+            "createdAt": "2026-12-25T08:48:59.042Z",
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {
+                "provider": null,
+                "applicationId": null,
+                "__typename": "ActorContext"
+              },
+              "__typename": "Actor"
+            },
+            "deletedAt": null,
+            "emails": {
+              "primaryEmail": "",
+              "additionalEmails": [],
+              "categories": null,
+              "__typename": "Emails"
+            },
+            "id": "65e238cd-646f-4d0d-8736-afbb6c837944",
+            "inboxThreadTargets": {
+              "edges": [],
+              "__typename": "InboxThreadTargetConnection"
+            },
+            "intro": "",
+            "jobTitle": "",
+            "linkedinLink": {
+              "primaryLinkUrl": "",
+              "primaryLinkLabel": "",
+              "secondaryLinks": [],
+              "__typename": "Links"
+            },
+            "listMemberships": {
+              "edges": [],
+              "__typename": "MessageListMemberConnection"
+            },
+            "messageParticipants": {
+              "edges": [],
+              "__typename": "MessageParticipantConnection"
+            },
+            "messageThreadTargets": {
+              "edges": [],
+              "__typename": "MessageThreadTargetConnection"
+            },
+            "name": {
+              "firstName": "eck-files browser",
+              "lastName": "Person",
+              "__typename": "FullName"
+            },
+            "noteTargets": {
+              "edges": [],
+              "__typename": "NoteTargetConnection"
+            },
+            "performanceRating": null,
+            "phones": {
+              "primaryPhoneNumber": "",
+              "primaryPhoneCountryCode": "",
+              "primaryPhoneCallingCode": "",
+              "primaryPhoneCategory": null,
+              "additionalPhones": [],
+              "__typename": "Phones"
+            },
+            "pointOfContactForOpportunities": {
+              "edges": [],
+              "__typename": "OpportunityConnection"
+            },
+            "position": 0,
+            "previousCompanies": {
+              "edges": [],
+              "__typename": "EmploymentHistoryConnection"
+            },
+            "taskTargets": {
+              "edges": [],
+              "__typename": "TaskTargetConnection"
+            },
+            "timelineActivities": {
+              "edges": [
+                {
+                  "node": {
+                    "__typename": "TimelineActivity",
+                    "id": "e5eff897-c8ac-4625-88f4-4471e811f8a4",
+                    "linkedRecordCachedName": ""
+                  },
+                  "__typename": "TimelineActivityEdge"
+                },
+                {
+                  "node": {
+                    "__typename": "TimelineActivity",
+                    "id": "eaa705f8-3ce5-4d35-910e-08a219d071e1",
+                    "linkedRecordCachedName": ""
+                  },
+                  "__typename": "TimelineActivityEdge"
+                }
+              ],
+              "__typename": "TimelineActivityConnection"
+            },
+            "updatedAt": "2026-12-25T08:49:27.286Z",
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim Apple",
+              "context": {
+                "provider": null,
+                "applicationId": null,
+                "__typename": "ActorContext"
+              },
+              "__typename": "Actor"
+            },
+            "whatsapp": {
+              "primaryPhoneNumber": "",
+              "primaryPhoneCountryCode": "FR",
+              "primaryPhoneCallingCode": "+33",
+              "primaryPhoneCategory": null,
+              "additionalPhones": [],
+              "__typename": "Phones"
+            },
+            "workPreference": []
+          }
+        }
+      }
+    },
+    {
+      "request": "POST",
+      "path": "/metadata",
+      "operation": "GetOnlineWorkspaceMemberIds",
+      "status": 200
+    },
+    {
+      "request": "POST",
+      "path": "/graphql",
+      "operation": "FindManyTimelineActivities",
+      "status": null
+    },
+    {
+      "request": "POST",
+      "path": "/graphql",
+      "operation": "FindOnePerson",
+      "status": null
+    },
+    {
+      "request": "GET",
+      "path": "/file/files-field/262c3bf8-aaa8-48e8-aa14-0f50577b6641?token=<redacted:jwt:444 characters>",
+      "headers": [
+        "sec-ch-ua-platform: \"Linux\"",
+        "Referer: http://localhost:3700/object/person/65e238cd-646f-4d0d-8736-afbb6c837944",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0"
+      ],
+      "status": null,
+      "answerHeaders": []
+    }
+  ],
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "262c3bf8-aaa8-48e8-aa14-0f50577b6641",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "262c3bf8-aaa8-48e8-aa14-0f50577b6641",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ]
+}

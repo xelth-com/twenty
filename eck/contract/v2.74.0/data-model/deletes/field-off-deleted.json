@@ -1,0 +1,98 @@
+{
+  "case": "field-off-deleted",
+  "caller": "admin (Admin)",
+  "title": "and then deleted",
+  "effect": {
+    "created": [],
+    "deleted": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.spare",
+        "id": "01a2abe3-8eca-77b9-bbe5-4b8fe52bc9b3"
+      }
+    ],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption",
+      "fieldPermission",
+      "objectMetadata",
+      "pageLayout",
+      "pageLayoutFilter",
+      "pageLayoutFilterBinding",
+      "rowLevelPermissionPredicate",
+      "searchFieldMetadata",
+      "view",
+      "viewField",
+      "viewFilter",
+      "viewSort"
+    ],
+    "events": [
+      {
+        "type": "DELETED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abe3-8eca-77b9-bbe5-4b8fe52bc9b3",
+        "updatedFields": null,
+        "diff": null,
+        "before": 29,
+        "after": null
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2abe3-8eca-77b9-bbe5-4b8fe52bc9b3": "eckDmParcel.spare",
+    "01a2abe2-c953-735b-b711-21a14202862d": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 13186,
+    "lastEventAfterAnswerMs": 8,
+    "frames": [
+      "fieldMetadata: DELETED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneFieldMetadataItem",
+    "document": "documents.json: DeleteOneFieldMetadataItem",
+    "variables": {
+      "idToDelete": "01a2abe3-8eca-77b9-bbe5-4b8fe52bc9b3"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deleteOneField": {
+          "id": "01a2abe3-8eca-77b9-bbe5-4b8fe52bc9b3",
+          "type": "TEXT",
+          "name": "spare",
+          "label": "Spare",
+          "description": "",
+          "icon": "IconAbc",
+          "isActive": false,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T06:29:06.512Z",
+          "updatedAt": "2026-12-25T06:30:13.827Z",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "formula": null,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abe2-c953-735b-b711-21a14202862d",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

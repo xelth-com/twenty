@@ -1,0 +1,23 @@
+{
+  "case": "default-text-records",
+  "caller": "admin (Admin)",
+  "title": "the records there are and a new one",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "mutation C { createEckDmParcel(data: { name: \"After the default\" }) { name notice } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createEckDmParcel": {
+          "name": "After the default",
+          "notice": "later"
+        }
+      }
+    }
+  }
+}

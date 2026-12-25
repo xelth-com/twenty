@@ -1,0 +1,44 @@
+{
+  "case": "records",
+  "caller": "admin (Admin)",
+  "title": "its records",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query P { eckDmParcels(first: 10) { edges { node { id name position createdAt updatedAt deletedAt createdBy { source workspaceMemberId name } updatedBy { source workspaceMemberId name } searchVector } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "id": "39106d7d-9fa9-40bf-aa23-97bb8d57db84",
+                "name": "First",
+                "position": 0,
+                "createdAt": "2026-12-25T03:02:38.590Z",
+                "updatedAt": "2026-12-25T03:02:38.590Z",
+                "deletedAt": null,
+                "createdBy": {
+                  "source": "MANUAL",
+                  "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                  "name": "Jane Austen"
+                },
+                "updatedBy": {
+                  "source": "MANUAL",
+                  "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                  "name": "Jane Austen"
+                },
+                "searchVector": "'first':1"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "case": "image-identifier-elsewhere",
+  "caller": "admin (Admin)",
+  "title": "a field of another object as the image",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2aba7-8dc2-7658-a09c-2306245fb829": "eckDmParcel",
+    "d21af17c-3ba3-4892-8cc3-3cdcbd36048d": "company.name"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 33,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2aba7-8dc2-7658-a09c-2306245fb829",
+      "updatePayload": {
+        "imageIdentifierFieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Field declared as image identifier does not belong to this object",
+          "extensions": {
+            "subCode": "INVALID_OBJECT_INPUT",
+            "userFriendlyMessage": "Invalid object input.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "case": "refused-formula",
+  "caller": "admin (Admin)",
+  "title": "a formula that is none",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab42-e9ef-728e-8cf8-5d9dc990497c": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 105,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconNumbers",
+          "label": "Eck Dm Wrong",
+          "name": "eckDmWrong",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab42-e9ef-728e-8cf8-5d9dc990497c",
+          "type": "NUMBER",
+          "settings": {
+            "decimals": 0,
+            "type": "number"
+          },
+          "isUnique": false,
+          "formula": {
+            "expression": "1 +"
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating field",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_INPUT",
+                      "message": "Invalid formula: Expression is incomplete",
+                      "userFriendlyMessage": "Invalid formula: Expression is incomplete",
+                      "value": "1 +"
+                    }
+                  ],
+                  "type": "create",
+                  "metadataName": "fieldMetadata",
+                  "flatEntityMinimalInformation": {
+                    "id": ""
+                  }
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "fieldMetadata": 1
+            },
+            "userFriendlyMessage": "Invalid formula: Expression is incomplete",
+            "message": "Validation failed for 1 fieldMetadata"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

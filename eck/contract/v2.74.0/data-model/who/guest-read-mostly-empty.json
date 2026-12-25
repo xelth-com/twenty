@@ -1,0 +1,34 @@
+{
+  "case": "guest-read-mostly-empty",
+  "caller": "guest (Guest)",
+  "title": "the almost empty fields",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {
+    "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f": "company"
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "MostlyEmptyFieldMetadataIds",
+    "document": "documents.json: MostlyEmptyFieldMetadataIds",
+    "variables": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

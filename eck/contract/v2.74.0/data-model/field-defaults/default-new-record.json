@@ -1,0 +1,60 @@
+{
+  "case": "default-new-record",
+  "caller": "admin (Admin)",
+  "title": "a record made after",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "mutation C { createEckDmParcel(data: { name: \"New with defaults\", position: 4 }) {\n        withText \n        withNumber \n        withFalse \n        withNull \n        withStage \n        withMarks \n        withNow \n        withToday \n        withPhone { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones primaryPhoneCategory }\n        withPlace { addressStreet1 addressStreet2 addressCity addressState addressPostcode addressCountry addressLat addressLng }\n        withWords \n        withExtra \n        withScore \n        withUuid \n        neededText \n        neededNumber \n } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createEckDmParcel": {
+          "withText": "hello",
+          "withNumber": 5,
+          "withFalse": false,
+          "withNull": null,
+          "withStage": "OPTION_2",
+          "withMarks": [
+            "OPTION_1",
+            "OPTION_3"
+          ],
+          "withNow": "2026-12-25T03:22:27.138Z",
+          "withToday": "2026-12-25",
+          "withPhone": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "FR",
+            "primaryPhoneCallingCode": "+33",
+            "additionalPhones": [],
+            "primaryPhoneCategory": null
+          },
+          "withPlace": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressState": "",
+            "addressPostcode": "",
+            "addressCountry": "France",
+            "addressLat": null,
+            "addressLng": null
+          },
+          "withWords": [
+            "a",
+            "b"
+          ],
+          "withExtra": {
+            "a": 1
+          },
+          "withScore": "RATING_2",
+          "withUuid": "d6744369-9311-4399-8d0b-9045d745e860",
+          "neededText": "x",
+          "neededNumber": 1
+        }
+      }
+    }
+  }
+}

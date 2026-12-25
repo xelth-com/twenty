@@ -1,0 +1,158 @@
+{
+  "case": "delete-many-to-one",
+  "caller": "admin (Admin)",
+  "title": "the relation deleted",
+  "effect": {
+    "created": [],
+    "deleted": [
+      {
+        "kind": "field",
+        "name": "eckDmCarrier.loads",
+        "id": "01a2ab68-edf5-70f9-ba10-17c8e10a3e53"
+      },
+      {
+        "kind": "field",
+        "name": "eckDmParcel.haulier",
+        "id": "01a2ab68-edf5-70f9-ba10-11230ff447b6"
+      },
+      {
+        "kind": "index",
+        "name": "index eckDmParcel[haulier]",
+        "id": "01a2ab69-362c-7414-bf2a-2450014f17d8"
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[haulier] part 0",
+        "id": "01a2ab69-362c-7414-bf2a-2b79d0d169d6"
+      },
+      {
+        "kind": "pageLayoutWidget",
+        "name": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+        "id": "01a2ab69-e470-77cf-bebb-433a99cdc121"
+      }
+    ],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption",
+      "fieldPermission",
+      "index",
+      "objectMetadata",
+      "pageLayout",
+      "pageLayoutFilter",
+      "pageLayoutFilterBinding",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "rowLevelPermissionPredicate",
+      "searchFieldMetadata",
+      "view",
+      "viewField",
+      "viewFilter",
+      "viewSort"
+    ],
+    "events": [
+      {
+        "type": "DELETED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2ab68-edf5-70f9-ba10-17c8e10a3e53",
+        "updatedFields": null,
+        "diff": null,
+        "before": 29,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2ab68-edf5-70f9-ba10-11230ff447b6",
+        "updatedFields": null,
+        "diff": null,
+        "before": 29,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "index",
+        "recordId": "01a2ab69-362c-7414-bf2a-2450014f17d8",
+        "updatedFields": null,
+        "diff": null,
+        "before": 12,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ab69-e470-77cf-bebb-433a99cdc121",
+        "updatedFields": null,
+        "diff": null,
+        "before": 19,
+        "after": null
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "index": true,
+      "pageLayoutWidget": true
+    }
+  },
+  "names": {
+    "01a2ab68-edf5-70f9-ba10-11230ff447b6": "eckDmParcel.haulier",
+    "01a2ab67-c248-718e-bad1-c6d9c5cc3996": "eckDmParcel",
+    "01a2ab68-edf5-70f9-ba10-17c8e10a3e53": "eckDmCarrier.loads",
+    "01a2ab69-362c-7414-bf2a-2450014f17d8": "index eckDmParcel[haulier]",
+    "01a2ab69-362c-7414-bf2a-2b79d0d169d6": "index eckDmParcel[haulier] part 0",
+    "01a2ab69-e470-77cf-bebb-433a99cdc121": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 19716,
+    "lastEventAfterAnswerMs": 14,
+    "frames": [
+      "index: DELETED",
+      "pageLayoutWidget: DELETED",
+      "fieldMetadata: DELETED DELETED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneFieldMetadataItem",
+    "document": "documents.json: DeleteOneFieldMetadataItem",
+    "variables": {
+      "idToDelete": "01a2ab68-edf5-70f9-ba10-11230ff447b6"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deleteOneField": {
+          "id": "01a2ab68-edf5-70f9-ba10-11230ff447b6",
+          "type": "RELATION",
+          "name": "haulier",
+          "label": "Haulier",
+          "description": "EckDmParcels tied to the Eck Dm Carrier",
+          "icon": "IconUsers",
+          "isActive": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T04:15:08.136Z",
+          "updatedAt": "2026-12-25T04:16:14.402Z",
+          "settings": {
+            "onDelete": "CASCADE",
+            "relationType": "MANY_TO_ONE",
+            "joinColumnName": "carrierId"
+          },
+          "formula": null,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2ab67-c248-718e-bad1-c6d9c5cc3996",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

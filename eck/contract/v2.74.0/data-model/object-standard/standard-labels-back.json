@@ -1,0 +1,151 @@
+{
+  "case": "standard-labels-back",
+  "caller": "admin (Admin)",
+  "title": "its labels and icon put back",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "commandMenuItem",
+        "name": "commandMenuItem NAVIGATION \"Companies\" to company",
+        "id": "dcd4aaa8-fa46-49a2-8913-14116b401d1c",
+        "changes": {
+          "label": {
+            "before": "Firms",
+            "after": "Companies"
+          },
+          "icon": {
+            "before": "IconTruck",
+            "after": "IconBuildingSkyscraper"
+          },
+          "shortLabel": {
+            "before": "Firms",
+            "after": "Companies"
+          }
+        }
+      },
+      {
+        "kind": "object",
+        "name": "company",
+        "id": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+        "changes": {
+          "labelSingular": {
+            "before": "Firm",
+            "after": "Company"
+          },
+          "labelPlural": {
+            "before": "Firms",
+            "after": "Companies"
+          },
+          "icon": {
+            "before": "IconTruck",
+            "after": "IconBuildingSkyscraper"
+          },
+          "updatedAt": {
+            "before": "2026-12-25T05:30:55.490Z",
+            "after": "2026-12-25T05:31:13.347Z"
+          }
+        }
+      },
+      {
+        "kind": "view",
+        "name": "view \"All Companies\" TABLE of company",
+        "id": "ca3cb18b-6d69-44de-8dca-17c1cc715d3a",
+        "changes": {
+          "name": {
+            "before": "All Firms",
+            "after": "All Companies"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "objectMetadata",
+        "recordId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+        "updatedFields": [
+          "overrides"
+        ],
+        "diff": {
+          "overrides": {
+            "before": {
+              "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+                "icon": "IconTruck",
+                "labelPlural": "Firms",
+                "labelSingular": "Firm"
+              }
+            },
+            "after": null
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "objectMetadata": true
+    }
+  },
+  "names": {
+    "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f": "company",
+    "d21af17c-3ba3-4892-8cc3-3cdcbd36048d": "company.name",
+    "1d81961f-a8b1-41bb-b587-7a4b7cb70aa3": "company.domainName",
+    "dcd4aaa8-fa46-49a2-8913-14116b401d1c": "commandMenuItem NAVIGATION \"Companies\" to company",
+    "ca3cb18b-6d69-44de-8dca-17c1cc715d3a": "view \"All Companies\" TABLE of company"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 8215,
+    "lastEventAfterAnswerMs": 13,
+    "frames": [
+      "objectMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "updatePayload": {
+        "labelSingular": "Company",
+        "labelPlural": "Companies",
+        "icon": "IconBuildingSkyscraper"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneObject": {
+          "id": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+          "nameSingular": "company",
+          "namePlural": "companies",
+          "labelSingular": "Company",
+          "labelPlural": "Companies",
+          "description": "A company",
+          "icon": "IconBuildingSkyscraper",
+          "color": "",
+          "isActive": true,
+          "isSearchable": true,
+          "openRecordIn": "USER_CHOICE",
+          "createdAt": "2026-11-18T17:05:40.716Z",
+          "updatedAt": "2026-12-25T05:31:13.347Z",
+          "labelIdentifierFieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+          "imageIdentifierFieldMetadataId": "1d81961f-a8b1-41bb-b587-7a4b7cb70aa3",
+          "isLabelSyncedWithName": false,
+          "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+          "__typename": "Object"
+        }
+      }
+    }
+  }
+}

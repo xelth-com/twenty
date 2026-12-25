@@ -1,0 +1,147 @@
+{
+  "case": "deletion/attachment-destroy",
+  "title": "The attachment is destroyed",
+  "steps": [
+    {
+      "step": "destroy",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "DestroyOneAttachment",
+          "query": "mutation DestroyOneAttachment($idToDestroy: UUID!) { destroyAttachment(id: $idToDestroy) { id } }",
+          "variables": {
+            "idToDestroy": "6055fe5f-8c30-4375-a5f4-5a172aecf192"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "destroyAttachment": {
+              "id": "6055fe5f-8c30-4375-a5f4-5a172aecf192"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "its file, at once",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/4a381688-8cf1-432e-832d-96167681981e?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    },
+    {
+      "step": "its file, eight seconds later",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/4a381688-8cf1-432e-832d-96167681981e?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": [
+        {
+          "id": "4a381688-8cf1-432e-832d-96167681981e",
+          "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/4a381688-8cf1-432e-832d-96167681981e.txt"
+        }
+      ]
+    },
+    "storage": {
+      "added": [],
+      "removed": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/20202020-15db-460e-8166-c7b5d87ad4be/4a381688-8cf1-432e-832d-96167681981e.txt (1111 bytes)"
+      ]
+    },
+    "stored": {
+      "attachment": {
+        "before": [
+          {
+            "file": [
+              {
+                "label": "a.txt",
+                "fileId": "4a381688-8cf1-432e-832d-96167681981e",
+                "extension": ".txt"
+              }
+            ],
+            "isDeleted": false
+          }
+        ],
+        "after": []
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 30
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "4a381688-8cf1-432e-832d-96167681981e",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-15db-460e-8166-c7b5d87ad4be": "the universal identifier of the field attachment.file",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "4a381688-8cf1-432e-832d-96167681981e": "the file first",
+    "6055fe5f-8c30-4375-a5f4-5a172aecf192": "the attachment \"first\""
+  }
+}

@@ -1,0 +1,364 @@
+{
+  "case": "deletion/setup",
+  "title": "A person with two attachments",
+  "steps": [
+    {
+      "step": "deleted",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOnePerson",
+          "query": "mutation CreateOnePerson($input: PersonCreateInput!) { createPerson(data: $input) { id deletedAt avatarFile { fileId label extension url } } }",
+          "variables": {
+            "input": {
+              "name": {
+                "firstName": "eck-files deleted",
+                "lastName": "Person"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createPerson": {
+              "id": "3030a6d3-d65b-4638-9168-1ea088f6a71f",
+              "deletedAt": null,
+              "avatarFile": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "first: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "first.txt",
+            "size": 1111,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "5e631a03-a654-449f-9ee2-6a215db5ed3b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "4a381688-8cf1-432e-832d-96167681981e",
+              "uploadUrl": "http://localhost:3700/file-upload/4a381688-8cf1-432e-832d-96167681981e?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:11:30.315Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "first: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/4a381688-8cf1-432e-832d-96167681981e?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1111,
+          "sha256": "01ac518de09333ee98cef35c9c77db57b62026df580e1abb19da6192d9c56ba9"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "first: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "4a381688-8cf1-432e-832d-96167681981e"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "4a381688-8cf1-432e-832d-96167681981e",
+              "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/4a381688-8cf1-432e-832d-96167681981e.txt",
+              "size": 1111,
+              "createdAt": "2026-12-25T07:56:30.260Z",
+              "url": "http://localhost:3700/file/files-field/4a381688-8cf1-432e-832d-96167681981e?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "first",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneAttachment",
+          "query": "mutation CreateOneAttachment($input: AttachmentCreateInput!) { createAttachment(data: $input) { id name fileCategory file { fileId label extension url } fullPath deletedAt targetPersonId } }",
+          "variables": {
+            "input": {
+              "name": "eck-files first",
+              "targetPersonId": "3030a6d3-d65b-4638-9168-1ea088f6a71f",
+              "file": [
+                {
+                  "fileId": "4a381688-8cf1-432e-832d-96167681981e",
+                  "label": "a.txt"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createAttachment": {
+              "id": "6055fe5f-8c30-4375-a5f4-5a172aecf192",
+              "name": "eck-files first",
+              "fileCategory": "OTHER",
+              "file": [
+                {
+                  "label": "a.txt",
+                  "fileId": "4a381688-8cf1-432e-832d-96167681981e",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/4a381688-8cf1-432e-832d-96167681981e?token=<redacted:jwt:444 characters>"
+                }
+              ],
+              "fullPath": "",
+              "deletedAt": null,
+              "targetPersonId": "3030a6d3-d65b-4638-9168-1ea088f6a71f"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "second: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "second.txt",
+            "size": 1111,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "5e631a03-a654-449f-9ee2-6a215db5ed3b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "0d997b66-8283-4d5a-8c26-54ff712ed5c1",
+              "uploadUrl": "http://localhost:3700/file-upload/0d997b66-8283-4d5a-8c26-54ff712ed5c1?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:11:32.856Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "second: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/0d997b66-8283-4d5a-8c26-54ff712ed5c1?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1111,
+          "sha256": "5b1e88c8e29d67e9d7d2083d8e25e5d4ceaafe4fe52a0be3e508dbd98f33f4b3"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "second: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "0d997b66-8283-4d5a-8c26-54ff712ed5c1"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "0d997b66-8283-4d5a-8c26-54ff712ed5c1",
+              "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/0d997b66-8283-4d5a-8c26-54ff712ed5c1.txt",
+              "size": 1111,
+              "createdAt": "2026-12-25T07:56:32.785Z",
+              "url": "http://localhost:3700/file/files-field/0d997b66-8283-4d5a-8c26-54ff712ed5c1?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "second",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneAttachment",
+          "query": "mutation CreateOneAttachment($input: AttachmentCreateInput!) { createAttachment(data: $input) { id name fileCategory file { fileId label extension url } fullPath deletedAt targetPersonId } }",
+          "variables": {
+            "input": {
+              "name": "eck-files second",
+              "targetPersonId": "3030a6d3-d65b-4638-9168-1ea088f6a71f",
+              "file": [
+                {
+                  "fileId": "0d997b66-8283-4d5a-8c26-54ff712ed5c1",
+                  "label": "a.txt"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createAttachment": {
+              "id": "d54db12a-e0a8-4c3d-bf2e-921582160da3",
+              "name": "eck-files second",
+              "fileCategory": "OTHER",
+              "file": [
+                {
+                  "label": "a.txt",
+                  "fileId": "0d997b66-8283-4d5a-8c26-54ff712ed5c1",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/0d997b66-8283-4d5a-8c26-54ff712ed5c1?token=<redacted:jwt:444 characters>"
+                }
+              ],
+              "fullPath": "",
+              "deletedAt": null,
+              "targetPersonId": "3030a6d3-d65b-4638-9168-1ea088f6a71f"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "4a381688-8cf1-432e-832d-96167681981e",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "4a381688-8cf1-432e-832d-96167681981e",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "0d997b66-8283-4d5a-8c26-54ff712ed5c1",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "0d997b66-8283-4d5a-8c26-54ff712ed5c1",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "5e631a03-a654-449f-9ee2-6a215db5ed3b": "the field attachment.file",
+    "20202020-15db-460e-8166-c7b5d87ad4be": "the universal identifier of the field attachment.file",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "3030a6d3-d65b-4638-9168-1ea088f6a71f": "the person \"deleted\"",
+    "4a381688-8cf1-432e-832d-96167681981e": "the file first",
+    "6055fe5f-8c30-4375-a5f4-5a172aecf192": "the attachment \"first\"",
+    "0d997b66-8283-4d5a-8c26-54ff712ed5c1": "the file second",
+    "d54db12a-e0a8-4c3d-bf2e-921582160da3": "the attachment \"second\""
+  }
+}

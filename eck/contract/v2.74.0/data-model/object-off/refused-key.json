@@ -1,0 +1,46 @@
+{
+  "case": "refused-key",
+  "caller": "admin (Admin)",
+  "title": "a key the input does not have",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abaa-f6f2-720c-b298-e5550bdf0634": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 20,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abaa-f6f2-720c-b298-e5550bdf0634",
+      "updatePayload": {
+        "isRemote": true
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Field \"isRemote\" is not defined by type \"UpdateObjectPayload\".",
+          "extensions": {
+            "http": {
+              "status": 400
+            },
+            "code": "BAD_USER_INPUT",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ]
+    }
+  }
+}

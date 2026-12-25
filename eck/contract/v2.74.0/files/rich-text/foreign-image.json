@@ -1,0 +1,159 @@
+{
+  "case": "rich-text/foreign-image",
+  "title": "An image from elsewhere, and one that names a seeded file",
+  "note": "The document names a file that was never given to this note.",
+  "steps": [
+    {
+      "step": "save",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "UpdateOneNote",
+          "query": "mutation UpdateOneNote($idToUpdate: UUID!, $input: NoteUpdateInput!) { updateNote(id: $idToUpdate, data: $input) { id title deletedAt bodyV2 { blocknote markdown tiptap files { fileId label extension url } } } }",
+          "variables": {
+            "idToUpdate": "1c0ba6aa-b69c-47c0-82df-01118ff15df7",
+            "input": {
+              "bodyV2": {
+                "blocknote": null,
+                "markdown": null,
+                "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"image\",\"attrs\":{\"src\":\"https://example.com/a.png\",\"alt\":\"pasted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":null,\"href\":\"\"}},{\"type\":\"image\",\"attrs\":{\"src\":\"http://localhost:3700/file/files-field/f11e0000-0001-4a7c-8001-202020201c25\",\"alt\":\"pasted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":null,\"href\":\"\"}}]}"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updateNote": {
+              "id": "1c0ba6aa-b69c-47c0-82df-01118ff15df7",
+              "title": "eck-files note",
+              "deletedAt": null,
+              "bodyV2": {
+                "blocknote": null,
+                "markdown": "![pasted.png](https://example.com/a.png)\n\n![pasted.png](http://localhost:3700/file/files-field/f11e0000-0001-4a7c-8001-202020201c25)",
+                "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"image\",\"attrs\":{\"src\":\"https://example.com/a.png\",\"alt\":\"pasted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":null,\"href\":\"\"}},{\"type\":\"image\",\"attrs\":{\"src\":\"http://localhost:3700/file/files-field/f11e0000-0001-4a7c-8001-202020201c25?token=<redacted:jwt:444 characters>\",\"alt\":\"pasted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":null,\"href\":\"\"}}]}",
+                "files": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "record",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOneNote",
+          "query": "query FindOneNote($objectRecordId: UUID!) { note(filter: {id: {eq: $objectRecordId}}) { id title deletedAt bodyV2 { blocknote markdown tiptap files { fileId label extension url } } } }",
+          "variables": {
+            "objectRecordId": "1c0ba6aa-b69c-47c0-82df-01118ff15df7"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "note": {
+              "id": "1c0ba6aa-b69c-47c0-82df-01118ff15df7",
+              "title": "eck-files note",
+              "deletedAt": null,
+              "bodyV2": {
+                "blocknote": null,
+                "markdown": "![pasted.png](https://example.com/a.png)\n\n![pasted.png](http://localhost:3700/file/files-field/f11e0000-0001-4a7c-8001-202020201c25)",
+                "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"image\",\"attrs\":{\"src\":\"https://example.com/a.png\",\"alt\":\"pasted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":null,\"href\":\"\"}},{\"type\":\"image\",\"attrs\":{\"src\":\"http://localhost:3700/file/files-field/f11e0000-0001-4a7c-8001-202020201c25?token=<redacted:jwt:444 characters>\",\"alt\":\"pasted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":null,\"href\":\"\"}}]}",
+                "files": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the seeded file through the text",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/f11e0000-0001-4a7c-8001-202020201c25?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/pdf",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 600,
+          "sha256": "8352902cb92cbd571eda8f8422a1fb44b71a5cde2e087bff3617e4127d9fba20",
+          "text": "%PDF-1.4\n1 0 obj\n<<\n/Type /Catalog\n/Pages 2 0 R\n>>\nendobj\n2 0 obj\n<<\n/Type /Pages\n/Kids [3 0 R]\n/Count 1\n>>\nendobj\n3 0 obj\n<<\n/Type /Page\n/Parent 2 0 R\n/MediaBox [0 0 612 792]\n/Contents 4 0 R\n/Resources <<\n/Font <<\n/F1 5 0 R\n>>\n>>\n>>\nendobj\n4 0 obj\n<<\n/Length 44\n>>\nstream\nBT\n/F1 12 Tf\n100 700 Td\n(Sample Contract Document) Tj\nET\nendstream\nendobj\n5 0 obj\n<<\n/Type /Font\n/Subtype /Type1\n/BaseFont /Helvetica\n>>\nendobj\nxref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000274 00000 n \n0000000367 00000 n \ntrailer\n<<\n/Size 6\n/Root 1 0 R\n>>\nstartxref\n445\n%%EOF\n"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "note": {
+        "before": [
+          {
+            "bodyV2Tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"only text\"}]}]}",
+            "bodyV2Markdown": "only text",
+            "bodyV2Blocknote": null,
+            "bodyV2Files": [],
+            "isDeleted": false
+          }
+        ],
+        "after": [
+          {
+            "bodyV2Tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"image\",\"attrs\":{\"src\":\"https://example.com/a.png\",\"alt\":\"pasted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":null,\"href\":\"\"}},{\"type\":\"image\",\"attrs\":{\"src\":\"http://localhost:3700/file/files-field/f11e0000-0001-4a7c-8001-202020201c25\",\"alt\":\"pasted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":null,\"href\":\"\"}}]}",
+            "bodyV2Markdown": "![pasted.png](https://example.com/a.png)\n\n![pasted.png](http://localhost:3700/file/files-field/f11e0000-0001-4a7c-8001-202020201c25)",
+            "bodyV2Blocknote": null,
+            "bodyV2Files": [],
+            "isDeleted": false
+          }
+        ]
+      }
+    }
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "f11e0000-0001-4a7c-8001-202020201c25",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "1c0ba6aa-b69c-47c0-82df-01118ff15df7": "the note \"a note\""
+  }
+}

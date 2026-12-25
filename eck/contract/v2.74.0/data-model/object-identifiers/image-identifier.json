@@ -1,0 +1,103 @@
+{
+  "case": "image-identifier",
+  "caller": "admin (Admin)",
+  "title": "files as the image",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "object",
+        "name": "eckDmParcel",
+        "id": "01a2aba7-8dc2-7658-a09c-2306245fb829",
+        "changes": {
+          "updatedAt": {
+            "before": "2026-12-25T05:24:38.276Z",
+            "after": "2026-12-25T05:25:17.814Z"
+          },
+          "imageIdentifierFieldMetadataId": {
+            "before": null,
+            "after": "01a2aba8-3b4f-75cd-a562-608c13931007"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "objectMetadata",
+        "recordId": "01a2aba7-8dc2-7658-a09c-2306245fb829",
+        "updatedFields": [
+          "imageIdentifierFieldMetadataId"
+        ],
+        "diff": {
+          "imageIdentifierFieldMetadataId": {
+            "before": null,
+            "after": "01a2aba8-3b4f-75cd-a562-608c13931007"
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "objectMetadata": true
+    }
+  },
+  "names": {
+    "01a2aba7-8dc2-7658-a09c-2306245fb829": "eckDmParcel",
+    "01a2aba8-3b4f-75cd-a562-608c13931007": "eckDmParcel.photo",
+    "01a2aba8-0739-74b3-9024-0067c9e5d8e5": "eckDmParcel.title"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 15925,
+    "lastEventAfterAnswerMs": 45,
+    "frames": [
+      "objectMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2aba7-8dc2-7658-a09c-2306245fb829",
+      "updatePayload": {
+        "imageIdentifierFieldMetadataId": "01a2aba8-3b4f-75cd-a562-608c13931007"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneObject": {
+          "id": "01a2aba7-8dc2-7658-a09c-2306245fb829",
+          "nameSingular": "eckDmParcel",
+          "namePlural": "eckDmParcels",
+          "labelSingular": "Eck Dm Parcel",
+          "labelPlural": "Eck Dm Parcels",
+          "description": "",
+          "icon": "IconListNumbers",
+          "color": "gray",
+          "isActive": true,
+          "isSearchable": true,
+          "openRecordIn": "USER_CHOICE",
+          "createdAt": "2026-12-25T05:23:34.466Z",
+          "updatedAt": "2026-12-25T05:25:17.814Z",
+          "labelIdentifierFieldMetadataId": "01a2aba8-0739-74b3-9024-0067c9e5d8e5",
+          "imageIdentifierFieldMetadataId": "01a2aba8-3b4f-75cd-a562-608c13931007",
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "__typename": "Object"
+        }
+      }
+    }
+  }
+}

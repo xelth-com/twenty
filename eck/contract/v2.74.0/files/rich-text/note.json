@@ -1,0 +1,44 @@
+{
+  "case": "rich-text/note",
+  "title": "A note without a text",
+  "steps": [
+    {
+      "step": "a note",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneNote",
+          "query": "mutation CreateOneNote($input: NoteCreateInput!) { createNote(data: $input) { id title deletedAt bodyV2 { blocknote markdown tiptap files { fileId label extension url } } } }",
+          "variables": {
+            "input": {
+              "title": "eck-files note"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createNote": {
+              "id": "1c0ba6aa-b69c-47c0-82df-01118ff15df7",
+              "title": "eck-files note",
+              "deletedAt": null,
+              "bodyV2": {
+                "blocknote": null,
+                "markdown": "",
+                "tiptap": null,
+                "files": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "names": {
+    "1c0ba6aa-b69c-47c0-82df-01118ff15df7": "the note \"a note\""
+  }
+}

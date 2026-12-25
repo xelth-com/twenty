@@ -1,0 +1,70 @@
+{
+  "case": "label-only",
+  "caller": "admin (Admin)",
+  "title": "the label alone while the name follows it",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abb0-49fc-7718-996f-c0388bfad74c": "eckDmParcel.notice"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 850,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb0-49fc-7718-996f-c0388bfad74c",
+      "updatePayload": {
+        "label": "Notice two"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating field",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "FIELD_MUTATION_NOT_ALLOWED",
+                      "message": "Name is not synced with label.",
+                      "userFriendlyMessage": "Updated field name is not synced with label"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "2498f592-caee-4da1-b560-cbaab18ba234",
+                    "name": "notice",
+                    "objectMetadataUniversalIdentifier": "54c791a0-6c29-4064-8cdb-ed87f868ec42"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "fieldMetadata": 1
+            },
+            "userFriendlyMessage": "Updated field name is not synced with label",
+            "message": "Validation failed for 1 fieldMetadata"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "case": "impersonate-only-read-counts",
+  "caller": "impersonate-only (Impersonate-only)",
+  "title": "the counts of records",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {},
+  "request": {
+    "route": "/metadata",
+    "operationName": "ObjectRecordCounts",
+    "document": "documents.json: ObjectRecordCounts",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

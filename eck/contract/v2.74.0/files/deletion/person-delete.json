@@ -1,0 +1,109 @@
+{
+  "case": "deletion/person-delete",
+  "title": "The person is deleted (soft)",
+  "steps": [
+    {
+      "step": "delete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "DeleteOnePerson",
+          "query": "mutation DeleteOnePerson($idToDelete: UUID!) { deletePerson(id: $idToDelete) { __typename deletedAt id } }",
+          "variables": {
+            "idToDelete": "3030a6d3-d65b-4638-9168-1ea088f6a71f"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "deletePerson": {
+              "__typename": "Person",
+              "deletedAt": "2026-12-25T07:57:58.578Z",
+              "id": "3030a6d3-d65b-4638-9168-1ea088f6a71f"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the file of its attachment",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/0d997b66-8283-4d5a-8c26-54ff712ed5c1?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "text/plain",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1111,
+          "sha256": "5b1e88c8e29d67e9d7d2083d8e25e5d4ceaafe4fe52a0be3e508dbd98f33f4b3"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "attachment": {
+        "unchanged": [
+          {
+            "file": [
+              {
+                "label": "a.txt",
+                "fileId": "0d997b66-8283-4d5a-8c26-54ff712ed5c1",
+                "extension": ".txt"
+              }
+            ],
+            "isDeleted": false
+          }
+        ]
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 14
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "0d997b66-8283-4d5a-8c26-54ff712ed5c1",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "3030a6d3-d65b-4638-9168-1ea088f6a71f": "the person \"deleted\"",
+    "0d997b66-8283-4d5a-8c26-54ff712ed5c1": "the file second"
+  }
+}

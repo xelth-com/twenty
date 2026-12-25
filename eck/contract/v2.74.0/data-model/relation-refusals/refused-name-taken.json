@@ -1,0 +1,160 @@
+{
+  "case": "refused-name-taken",
+  "caller": "admin (Admin)",
+  "title": "a name the object has",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab9a-b977-742c-a1c7-52fd65717f4e": "eckDmParcel",
+    "01a2ab9b-90a9-72e8-8430-c59d040ed559": "eckDmCarrier"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 380,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconUsers",
+          "label": "Carrier",
+          "name": "carrier",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab9a-b977-742c-a1c7-52fd65717f4e",
+          "type": "RELATION",
+          "relationCreationPayload": {
+            "type": "MANY_TO_ONE",
+            "targetObjectMetadataId": "01a2ab9b-90a9-72e8-8430-c59d040ed559",
+            "targetFieldLabel": "Wrongs",
+            "targetFieldIcon": "IconListNumbers"
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating fields",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "NOT_AVAILABLE",
+                      "value": "carrier",
+                      "message": "Name \"carrier\" is not available as it is already used by another field",
+                      "userFriendlyMessage": "Name \"carrier\" is not available as it is already used by another field"
+                    },
+                    {
+                      "code": "NOT_AVAILABLE",
+                      "value": "carrierId",
+                      "message": "Name \"carrierId\" is not available as it is already used by another join column name",
+                      "userFriendlyMessage": "Name \"carrierId\" is not available as it is already used by join column name"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "891cb9a2-a802-459b-928b-6dade0bebde2",
+                    "name": "carrier",
+                    "objectMetadataUniversalIdentifier": "f5409788-10a9-41e4-bfc0-d42cb8f3e0b5"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "create"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "FIELD_METADATA_NOT_FOUND",
+                      "message": "Relation field target metadata not found in both existing and about to be created field metadatas",
+                      "userFriendlyMessage": "Relation field target metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "935257bb-f981-445d-931d-0e3dd3e76309",
+                    "name": "wrongs",
+                    "objectMetadataUniversalIdentifier": "227192a0-1e2b-446b-8ee7-35b7400ed6a0"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "create"
+                }
+              ],
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Field metadata not found",
+                      "userFriendlyMessage": "Field metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "78d13aa3-81bb-573a-8021-a2b27e180149",
+                    "viewUniversalIdentifier": "c6e75e78-c699-5651-9ca2-b0beba500573",
+                    "fieldMetadataUniversalIdentifier": "891cb9a2-a802-459b-928b-6dade0bebde2"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                },
+                {
+                  "theSameErrorsFor": 3,
+                  "names": [
+                    null,
+                    null,
+                    null
+                  ]
+                }
+              ],
+              "index": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INDEX_ALREADY_EXISTS",
+                      "message": "Index with same name already exists",
+                      "userFriendlyMessage": "Index with same name already exists"
+                    },
+                    {
+                      "code": "INDEX_FIELD_NOT_FOUND",
+                      "message": "Could not find index field related field metadata",
+                      "userFriendlyMessage": "Field referenced in index does not exist"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "cd21c73f-3974-4b9d-8b8b-e8d54977fddb",
+                    "name": "IDX_d36419b44e6ed41b8fa833f6696"
+                  },
+                  "metadataName": "index",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 7,
+              "fieldMetadata": 2,
+              "viewField": 4,
+              "index": 1
+            },
+            "userFriendlyMessage": "Many validation errors",
+            "message": "Validation failed for 2 fieldMetadata, 4 viewFields, 1 index"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

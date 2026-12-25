@@ -1,0 +1,49 @@
+{
+  "case": "multi-option-records",
+  "caller": "admin (Admin)",
+  "title": "the records after",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query Records {\n  eckDmParcels(first: 40, orderBy: [{ name: AscNullsFirst }], filter: { or: [{ deletedAt: { is: NULL } }, { deletedAt: { is: NOT_NULL } }] }) {\n    edges {\n      node {\n        name\n        deletedAt\n        stage marks\n      }\n    }\n  }\n}",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "name": "One",
+                "deletedAt": null,
+                "stage": "FIRST_STAGE",
+                "marks": [
+                  "RENAMED"
+                ]
+              }
+            },
+            {
+              "node": {
+                "name": "Three",
+                "deletedAt": null,
+                "stage": "OPTION_3",
+                "marks": []
+              }
+            },
+            {
+              "node": {
+                "name": "Two",
+                "deletedAt": null,
+                "stage": null,
+                "marks": []
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
