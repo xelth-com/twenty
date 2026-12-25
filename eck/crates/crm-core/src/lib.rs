@@ -15,6 +15,7 @@ pub mod group_by;
 pub mod leaf;
 pub mod metadata;
 pub mod order;
+pub mod page;
 pub mod relation;
 pub mod select;
 #[cfg(test)]

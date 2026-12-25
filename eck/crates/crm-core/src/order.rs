@@ -16,6 +16,9 @@
 //! remaining terms ([`text_plan`], [`text_keys_sql`]), and [`sort_by_text`]
 //! sorts them in Rust by the reference's collation (`crm-collate`).
 
+use std::cmp::Ordering;
+use std::collections::HashSet;
+
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -84,9 +87,25 @@ pub struct Term {
     pub via: Option<Via>,
 }
 
+impl Term {
+    /// Where a cursor holds the term's value: `["name", "firstName"]`,
+    /// `["company", "name"]`.
+    pub fn cursor_path(&self) -> Vec<String> {
+        let field = self.via.iter().map(|via| via.field.clone());
+        field.chain(self.leaf.path.iter().cloned()).collect()
+    }
+
+    /// True for the record's own id.
+    pub fn is_id(&self) -> bool {
+        self.via.is_none() && self.leaf.path == ["id"]
+    }
+}
+
 /// A many-to-one relation an ordering goes through.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Via {
+    /// The relation's name (`thread`): where a cursor holds the value.
+    pub field: String,
     /// The key of the record that holds the target's id (`threadId`).
     pub join_key: String,
     /// The object the relation points at.
@@ -198,6 +217,7 @@ fn relation_term(
         leaf,
         direction,
         Via {
+            field: key.to_string(),
             join_key,
             target: target.id,
             target_has_deleted_at: target.has_deleted_at(),
@@ -280,10 +300,7 @@ fn compile_with(
         });
     }
     // The tie-break, unless the client already orders by the id.
-    if !terms
-        .iter()
-        .any(|term| term.via.is_none() && term.leaf.path == ["id"])
-    {
+    if !terms.iter().any(Term::is_id) {
         let leaf = resolve_leaf(object, "id", None)?;
         terms.push(Term {
             leaf,
@@ -331,7 +348,7 @@ pub struct OrderSql {
 }
 
 /// The expression that reads a term's value in a statement over a row.
-fn term_expr(term: &Term, index: usize, bindings: &mut Vec<(String, Uuid)>) -> String {
+pub(crate) fn term_expr(term: &Term, index: usize, bindings: &mut Vec<(String, Uuid)>) -> String {
     let p = term.leaf.expr();
     let Some(via) = &term.via else {
         return p;
@@ -376,8 +393,7 @@ pub fn to_sql_from(terms: &[Term], start: usize) -> OrderSql {
         // database; the other two placements add the null test as a key
         // ahead of the value.
         // The id is never null, so its placement is the database's order.
-        let natural = term.direction.ascending() == term.direction.nulls_first()
-            || (term.via.is_none() && term.leaf.path == ["id"]);
+        let natural = term.direction.ascending() == term.direction.nulls_first() || term.is_id();
         // `ORDER BY` takes a path or the name of a column, not an expression:
         // the value of a term through a relation is a column of its own.
         let value = if term.via.is_some() {
@@ -483,37 +499,73 @@ pub fn sort_by_text(
 ) -> Result<Vec<KeyRow>, Unsupported> {
     let mut keyed: Vec<(Vec<Option<Vec<u8>>>, KeyRow)> = Vec::with_capacity(rows.len());
     for row in rows {
-        let mut keys = Vec::with_capacity(directions.len());
-        for value in &row.values {
-            keys.push(match value {
-                None => None,
-                Some(text) => Some(crm_collate::sort_key(text).map_err(|why| {
-                    Unsupported::new(format!(
-                        "`orderBy` on a text that the collation does not cover: {why}"
-                    ))
-                })?),
-            });
-        }
-        keyed.push((keys, row));
+        keyed.push((collation_keys(&row.values)?, row));
     }
-    keyed.sort_by(|(a, _), (b, _)| {
-        for (index, direction) in directions.iter().enumerate() {
-            let ordering = match (&a[index], &b[index]) {
-                (None, None) => std::cmp::Ordering::Equal,
-                (None, Some(_)) if direction.nulls_first() => std::cmp::Ordering::Less,
-                (None, Some(_)) => std::cmp::Ordering::Greater,
-                (Some(_), None) if direction.nulls_first() => std::cmp::Ordering::Greater,
-                (Some(_), None) => std::cmp::Ordering::Less,
-                (Some(x), Some(y)) if direction.ascending() => x.cmp(y),
-                (Some(x), Some(y)) => y.cmp(x),
-            };
-            if ordering != std::cmp::Ordering::Equal {
-                return ordering;
-            }
-        }
-        std::cmp::Ordering::Equal
-    });
+    keyed.sort_by(|(a, _), (b, _)| compare_keys(directions, a, b));
     Ok(keyed.into_iter().map(|(_, row)| row).collect())
+}
+
+/// The rows of a sorted list ([`sort_by_text`]) that lie after a cursor whose
+/// text values are `cursor`: those past it in the text terms, and of those
+/// equal to it in every text term the ones whose id is in `rest_after` (the
+/// database's word on the remaining terms).
+pub fn after_text_cursor(
+    directions: &[Direction],
+    mut sorted: Vec<KeyRow>,
+    cursor: &[Option<String>],
+    rest_after: &HashSet<String>,
+) -> Result<Vec<KeyRow>, Unsupported> {
+    let at = collation_keys(cursor)?;
+    // the sort made every row's key, so none of them fails here
+    let place = |row: &KeyRow| {
+        collation_keys(&row.values)
+            .map_or(Ordering::Less, |keys| compare_keys(directions, &keys, &at))
+    };
+    let past = sorted.partition_point(|row| place(row) != Ordering::Greater);
+    let equal = sorted.partition_point(|row| place(row) == Ordering::Less);
+    let mut after = sorted.split_off(past);
+    let mut rows: Vec<KeyRow> = sorted
+        .drain(equal..)
+        .filter(|row| rest_after.contains(&row.id))
+        .collect();
+    rows.append(&mut after);
+    Ok(rows)
+}
+
+fn collation_keys(values: &[Option<String>]) -> Result<Vec<Option<Vec<u8>>>, Unsupported> {
+    values
+        .iter()
+        .map(|value| {
+            let key = value.as_deref().map(crm_collate::sort_key).transpose();
+            key.map_err(|why| {
+                Unsupported::new(format!(
+                    "`orderBy` on a text that the collation does not cover: {why}"
+                ))
+            })
+        })
+        .collect()
+}
+
+fn compare_keys(
+    directions: &[Direction],
+    a: &[Option<Vec<u8>>],
+    b: &[Option<Vec<u8>>],
+) -> Ordering {
+    for (index, direction) in directions.iter().enumerate() {
+        let ordering = match (&a[index], &b[index]) {
+            (None, None) => Ordering::Equal,
+            (None, Some(_)) if direction.nulls_first() => Ordering::Less,
+            (None, Some(_)) => Ordering::Greater,
+            (Some(_), None) if direction.nulls_first() => Ordering::Greater,
+            (Some(_), None) => Ordering::Less,
+            (Some(x), Some(y)) if direction.ascending() => x.cmp(y),
+            (Some(x), Some(y)) => y.cmp(x),
+        };
+        if ordering != Ordering::Equal {
+            return ordering;
+        }
+    }
+    Ordering::Equal
 }
 
 #[cfg(test)]

@@ -8,16 +8,15 @@
 //!   by the target's join column; for a morph relation (`company.noteTargets`
 //!   -> `noteTarget.target`) the join column is the one of the member of the
 //!   morph that points back at this object (`targetCompanyId`);
-//! - at most [`NESTED_LIMIT`] records per parent; the number `totalCount`
-//!   shows is the number of records loaded (so also at most 60), not the
-//!   number that exist; every argument of the relation is accepted and
-//!   ignored;
+//! - at most [`NESTED_LIMIT`] live records per parent (soft-deleted ones are
+//!   left out), or `first` when that is less; `totalCount` counts every live
+//!   record of the parent (v2.59.3 stopped counting at 60);
 //! - **the order of a parent's records is not stated** (no `ORDER BY` in the
-//!   reference's statements; it is the order of Postgres' heap), so which
-//!   records come first, and which 60 are kept of more than 60, cannot be
-//!   known from the data. [`Children::decide`] answers a relation only when
-//!   no such choice exists: every parent has at most one record, or the
-//!   answer does not show the records (only the counts).
+//!   reference's statements): it is where Postgres keeps the rows, and an
+//!   update of one record alone moves it
+//!   (`eck/contract/v2.74.0/cursor-pages/relation-order.json`). Ours is
+//!   stated, [`children_in_order`]. Only with `first` does the reference order
+//!   them, by id.
 
 use std::collections::HashMap;
 
@@ -150,8 +149,6 @@ pub fn to_many_link(
 /// What the executor read for one to-many relation of one page of parents.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Children {
-    /// Per parent id: how many related records there are (before the limit
-    /// of [`NESTED_LIMIT`]), and the records themselves when they were read.
     by_parent: HashMap<String, Group>,
     /// True when the records were read (and not only counted).
     rows_read: bool,
@@ -159,113 +156,85 @@ pub struct Children {
 
 #[derive(Debug, Clone, Default, PartialEq)]
 struct Group {
+    /// How many live records the parent has.
     count: u64,
+    /// Those the answer shows, in their order.
     rows: Vec<Data>,
-    /// How many of the records are soft-deleted.
-    deleted: u64,
 }
 
-/// Why a relation's records cannot be put into the answer exactly.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Undecidable {
-    /// A parent has several related records and the answer shows them: the
-    /// reference gives them in no stated order.
-    Order { parent: String, count: u64 },
-    /// A related record is soft-deleted: how the reference treats it was not
-    /// seen on any seeded parent.
-    SoftDeleted { parent: String },
-}
-
-impl Undecidable {
-    /// The refusal's text, naming the relation, its object and the parent.
-    pub fn describe(&self, field: &str, object: &str) -> String {
-        match self {
-            Undecidable::Order { parent, count } => format!(
-                "`{field}` of `{object}` {parent}: {count} related records, and the reference gives \
-                 a parent's records in no stated order (its statements have no ORDER BY), so which \
-                 come first, and which {NESTED_LIMIT} are kept, is not known"
-            ),
-            Undecidable::SoftDeleted { parent } => format!(
-                "`{field}` of `{object}` {parent}: a related record is soft-deleted, and how the \
-                 reference treats it was not seen"
-            ),
-        }
-    }
+/// The order of a parent's records, and how many the answer shows.
+///
+/// Without `first` the reference states none; ours is the time of creation,
+/// then the id: the order the reference's rows were first written in, which is
+/// what it shows until one of them is updated. With `first` it is the id, as
+/// there.
+pub fn children_in_order<T>(
+    mut children: Vec<T>,
+    first: Option<u64>,
+    created_and_id: impl Fn(&T) -> (Option<String>, String),
+) -> Vec<T> {
+    children.sort_by_cached_key(|child| {
+        let (created, id) = created_and_id(child);
+        (created.filter(|_| first.is_none()), id)
+    });
+    children.truncate(first.map_or(NESTED_LIMIT, |n| n.min(NESTED_LIMIT)) as usize);
+    children
 }
 
 impl Children {
-    /// A relation read by counting only (`totalCount` and nothing else):
-    /// per parent, how many records there are and how many of them are
-    /// soft-deleted.
-    pub fn counted<'a>(counts: impl IntoIterator<Item = (&'a str, u64, u64)>) -> Children {
+    /// A relation read by counting only: per parent, its live records.
+    pub fn counted<'a>(counts: impl IntoIterator<Item = (&'a str, u64)>) -> Children {
         Children {
             by_parent: counts
                 .into_iter()
-                .map(|(parent, count, deleted)| {
-                    (
-                        parent.to_string(),
-                        Group {
-                            count,
-                            rows: Vec::new(),
-                            deleted,
-                        },
-                    )
+                .map(|(parent, count)| {
+                    let rows = Vec::new();
+                    (parent.to_string(), Group { count, rows })
                 })
                 .collect(),
             rows_read: false,
         }
     }
 
-    /// A relation read row by row: every record of every parent (the caller
-    /// read at most one more than there are parents, so that more means
-    /// some parent holds several). `deleted_key` is the key of the target's
-    /// `deletedAt`, when it has one.
-    pub fn from_rows(join_key: &str, deleted_key: Option<&str>, rows: Vec<Data>) -> Children {
-        let mut by_parent: HashMap<String, Group> = HashMap::new();
+    /// A relation read whole: `rows` are all live records of all parents.
+    pub fn from_rows(join_key: &str, first: Option<u64>, rows: Vec<Data>) -> Children {
+        let mut by_parent: HashMap<String, Vec<Data>> = HashMap::new();
         for row in rows {
             if let Some(Value::String(parent)) = row.get(join_key) {
-                let deleted = deleted_key
-                    .and_then(|key| row.get(key))
-                    .is_some_and(|value| !value.is_null());
-                let group = by_parent.entry(parent.clone()).or_default();
-                group.count += 1;
-                group.deleted += u64::from(deleted);
-                group.rows.push(row);
+                by_parent.entry(parent.clone()).or_default().push(row);
             }
         }
+        let text = |row: &Data, key: &str| row.get(key).and_then(Value::as_str).map(str::to_owned);
+        Children::from_groups(by_parent.into_iter().map(|(parent, rows)| {
+            let count = rows.len() as u64;
+            let rows = children_in_order(rows, first, |row| {
+                (text(row, "createdAt"), text(row, "id").unwrap_or_default())
+            });
+            (parent, count, rows)
+        }))
+    }
+
+    /// A relation whose shown records were picked by the caller: per parent,
+    /// the number of its live records and the records shown, in order.
+    pub fn from_groups(groups: impl IntoIterator<Item = (String, u64, Vec<Data>)>) -> Children {
         Children {
-            by_parent,
+            by_parent: groups
+                .into_iter()
+                .map(|(parent, count, rows)| (parent, Group { count, rows }))
+                .collect(),
             rows_read: true,
         }
     }
 
-    /// What the answer for a parent shows, or why that cannot be known.
-    /// `shows_records` is true when the selection asks for the records
-    /// (`edges`, `pageInfo`): then a parent with several is undecidable.
-    pub fn decide(&self, parent: &str, shows_records: bool) -> Result<(u64, &[Data]), Undecidable> {
-        let Some(group) = self.by_parent.get(parent) else {
-            return Ok((0, &[]));
-        };
-        // How the reference counts a soft-deleted record (in or out) was not seen. A count is the same
-        // either way when there are none, or when at least 60 live ones remain (it stops at 60); a
-        // record that is shown must be known to be there.
-        let count_is_known = group.deleted == 0
-            || (!shows_records && group.count.saturating_sub(group.deleted) >= NESTED_LIMIT);
-        if !count_is_known {
-            return Err(Undecidable::SoftDeleted {
-                parent: parent.to_string(),
-            });
+    /// A parent's number of records, and those the answer shows.
+    pub fn of(&self, parent: &str) -> (u64, &[Data]) {
+        match self.by_parent.get(parent) {
+            Some(group) => (group.count, &group.rows),
+            None => (0, &[]),
         }
-        if shows_records && (group.count > 1 || group.rows.len() > 1) {
-            return Err(Undecidable::Order {
-                parent: parent.to_string(),
-                count: group.count,
-            });
-        }
-        Ok((group.count.min(NESTED_LIMIT), &group.rows))
     }
 
-    /// Every record read, parents in no particular order.
+    /// Every record shown, parents in no particular order.
     pub fn all_rows(&self) -> Vec<&Data> {
         self.by_parent
             .values()
@@ -275,15 +244,6 @@ impl Children {
 
     pub fn rows_read(&self) -> bool {
         self.rows_read
-    }
-
-    /// The first parent that holds several records, if any.
-    pub fn first_with_several(&self) -> Option<(&str, u64)> {
-        self.by_parent
-            .iter()
-            .filter(|(_, group)| group.count > 1)
-            .map(|(parent, group)| (parent.as_str(), group.count))
-            .min_by(|a, b| a.0.cmp(b.0))
     }
 }
 
@@ -433,64 +393,45 @@ mod tests {
     }
 
     #[test]
-    fn counts_are_capped_at_sixty_and_need_no_order() {
-        let counted = Children::counted([("a", 193, 0), ("b", 2, 0), ("c", 1, 0), ("d", 3, 1)]);
-        assert_eq!(
-            counted.decide("d", false).unwrap_err(),
-            Undecidable::SoftDeleted { parent: "d".into() }
-        );
-        assert_eq!(counted.decide("a", false).unwrap().0, 60);
-        // soft-deleted records: the count stops at 60 whether they count or not, if 60 live ones remain
-        let with_deleted = Children::counted([("x", 113, 1), ("y", 61, 2), ("z", 5, 1)]);
-        assert_eq!(with_deleted.decide("x", false).unwrap().0, 60);
-        assert!(with_deleted.decide("y", false).is_err());
-        assert!(with_deleted.decide("z", false).is_err());
-        assert!(with_deleted.decide("x", true).is_err());
-        assert_eq!(counted.decide("b", false).unwrap().0, 2);
-        assert_eq!(counted.decide("none", false).unwrap(), (0, &[][..]));
-        assert!(counted.first_with_several().is_some());
+    fn a_count_is_every_live_record_and_no_more_than_sixty_are_shown() {
+        // the recorded parent: 220 records, 60 shown (`relations.json`, `argument last: 2`)
+        let rows = (0..220)
+            .map(|n| data(json!({"id": format!("{n:03}"), "companyId": "a"})))
+            .collect();
+        let children = Children::from_rows("companyId", None, rows);
+        let (count, shown) = children.of("a");
+        assert_eq!((count, shown.len()), (220, 60));
+        assert_eq!(children.of("nobody"), (0, &[][..]));
+        assert_eq!(children.all_rows().len(), 60);
+        assert_eq!(Children::counted([("a", 220)]).of("a").0, 220);
     }
 
     #[test]
-    fn records_shown_need_at_most_one_per_parent() {
-        let rows = vec![
-            data(json!({"id": "x", "companyId": "a"})),
-            data(json!({"id": "y", "companyId": "b"})),
-            data(json!({"id": "z", "companyId": "b"})),
-        ];
-        let children = Children::from_rows("companyId", Some("deletedAt"), rows);
-        let (n, shown) = children.decide("a", true).unwrap();
-        assert_eq!((n, shown.len()), (1, 1));
-        assert_eq!(
-            children.decide("b", true).unwrap_err(),
-            Undecidable::Order {
-                parent: "b".into(),
-                count: 2
-            }
-        );
-        // not shown: the same parent is fine
-        assert_eq!(children.decide("b", false).unwrap().0, 2);
-        assert_eq!(children.decide("nobody", true).unwrap(), (0, &[][..]));
-        assert_eq!(children.all_rows().len(), 3);
-        // a soft-deleted record is not decided
-        let deleted = Children::from_rows(
-            "companyId",
-            Some("deletedAt"),
-            vec![data(
-                json!({"id": "x", "companyId": "a", "deletedAt": "2026-01-01T00:00:00.000000Z"}),
-            )],
-        );
-        assert!(matches!(
-            deleted.decide("a", true),
-            Err(Undecidable::SoftDeleted { .. })
-        ));
-        let live = Children::from_rows(
-            "companyId",
-            Some("deletedAt"),
-            vec![data(
-                json!({"id": "x", "companyId": "a", "deletedAt": null}),
-            )],
-        );
-        assert_eq!(live.decide("a", true).unwrap().0, 1);
+    fn without_first_the_order_is_creation_then_id_and_with_it_the_id() {
+        let rows = || {
+            [
+                ("c", Some("1")),
+                ("a", Some("2")),
+                ("b", Some("1")),
+                ("d", None),
+            ]
+            .into_iter()
+            .map(|(id, at)| data(json!({"id": id, "companyId": "a", "createdAt": at})))
+            .collect::<Vec<_>>()
+        };
+        let ids = |first| {
+            let children = Children::from_rows("companyId", first, rows());
+            let (count, shown) = children.of("a");
+            assert_eq!(count, 4);
+            let ids: Vec<&str> = shown
+                .iter()
+                .map(|row| row["id"].as_str().unwrap())
+                .collect();
+            ids.concat()
+        };
+        assert_eq!(ids(None), "dbca");
+        assert_eq!(ids(Some(100)), "abcd");
+        assert_eq!(ids(Some(2)), "ab");
+        assert_eq!(ids(Some(0)), "");
     }
 }
