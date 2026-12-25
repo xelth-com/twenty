@@ -306,6 +306,12 @@ The result is compared by `node corpus/tools/identity-check.mjs --recordings <ou
 recordings again a phase needs the ones before it. Run alone were `new-workspace` (`trial5`) and, in one run without `invitations`, `sessions` and `sign-up` (`alone`); of the
 table the rest is read from the code. At times the first request or a write of a role takes minutes, while the server reads the permissions of a thousand members:
 
+The run `alone` (`sessions,sign-up`, 10:22 to 10:41 UTC, the same tool) against the committed recordings: 86 cases in both, 73 equal, 13 different, all for the
+missing phases or the rig: Oliver's address, id and the length of his password (`sessions`: reset-link, reset-link-no-workspace, reset-link-other-workspace,
+reset-valid, reset, reset-sign-in-old, reset-sign-in-new); the settings `workspace` changes (impersonated-read, impersonate-forbid, impersonate-allow, `sign-up`:
+verify-sign-up); the order and number of members in impersonated-read; the worker's list of applications (verify-email-change-done, whose job failed here
+too); a time set back to before the start of the run (verify-resend-later, corrected since).
+
 | phase | run | leaves behind (seen by the next only within one run or with `IDENTITY_KEEP=1`) |
 |---|---|---|
 | `profile` | alone | Jony's job title "Designer" and interface scale Large |

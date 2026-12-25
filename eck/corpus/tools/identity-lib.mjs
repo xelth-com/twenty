@@ -42,7 +42,7 @@ const CODE_KEY = /^(codes|backupcodes|recoverycode|hashedcode)$/i;
 
 const instantText = (text) => {
   const t = Date.parse(text.includes('T') ? text : text.replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00'));
-  if (!Number.isFinite(t) || t < runStart - 1000 || seedTimes.has(text)) return text; // the seed's own
+  if (!Number.isFinite(t) || t < runStart - 360000 || seedTimes.has(text)) return text; // the seed's own; a case sets a time back by five minutes
   const away = t - Date.now();
   if (away < 45000) return '<now>';
   // The server's lengths are 5, 15 and 60 minutes and whole hours or days, given since the run began. A far date that is none is the seed's own.
