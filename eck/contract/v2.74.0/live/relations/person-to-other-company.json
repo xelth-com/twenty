@@ -1,0 +1,391 @@
+{
+ "case": "relations/person-to-other-company",
+ "title": "The person moves from company A to B",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)",
+   "id": "434b422b-ce59-4775-a406-7595563e2a65",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 2
+  }
+ ],
+ "steps": [
+  {
+   "step": "update the person",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOnePerson($idToUpdate: UUID!, $input: PersonUpdateInput!) { updatePerson(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "610f4363-a252-4ff2-97bd-2bc353adf5c6",
+     "input": {
+      "companyId": "11672d35-94ff-4a23-9c16-5bb27e7ea0ce"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T11:00:53.511Z",
+   "answeredAt": "2026-12-25T11:00:53.867Z",
+   "tookMs": 356,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePerson": {
+       "id": "610f4363-a252-4ff2-97bd-2bc353adf5c6"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 33
+ },
+ "frames": [
+  {
+   "frame": "writer#1",
+   "at": "2026-12-25T11:00:54.579Z",
+   "afterSentMs": 1068,
+   "afterAnswerMs": 712,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "434b422b-ce59-4775-a406-7595563e2a65",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "CREATED",
+         "objectNameSingular": "timelineActivity",
+         "recordId": "faba1dbf-e461-4f6b-b765-fc220e918bb5",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": null,
+          "before": null,
+          "after": {
+           "id": "faba1dbf-e461-4f6b-b765-fc220e918bb5",
+           "createdAt": "2026-12-25T11:00:53.886Z",
+           "updatedAt": "2026-12-25T11:00:53.886Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "position": 0,
+           "happensAt": "2026-12-25T11:00:53.682Z",
+           "timelineActivityTypeId": "5f380036-0448-453e-ad0f-198c2d090efd",
+           "timelineActivityTypeSnapshot": {
+            "id": "5f380036-0448-453e-ad0f-198c2d090efd",
+            "icon": "IconEditCircle",
+            "name": "recordUpdated",
+            "label": "updated",
+            "action": "updated",
+            "universalIdentifier": "20202020-0d1a-4f0e-8a55-1c0a2f0a2c02",
+            "objectUniversalIdentifier": null,
+            "frontComponentUniversalIdentifier": null
+           },
+           "properties": {
+            "diff": {
+             "company": {
+              "after": {
+               "id": "11672d35-94ff-4a23-9c16-5bb27e7ea0ce"
+              },
+              "before": {
+               "id": "73f6d8c4-ed55-44ec-8115-c3d637a5f299"
+              }
+             }
+            }
+           },
+           "linkedRecordCachedName": "",
+           "linkedRecordId": null,
+           "linkedObjectMetadataId": null,
+           "searchVector": "",
+           "targetCompanyId": null,
+           "targetDashboardId": null,
+           "targetMessageCampaignId": null,
+           "targetMessageListId": null,
+           "targetNoteId": null,
+           "targetOpportunityId": null,
+           "targetPersonId": "610f4363-a252-4ff2-97bd-2bc353adf5c6",
+           "targetTaskId": null,
+           "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+           "targetWorkflowRunId": null,
+           "targetRocketId": null,
+           "targetPetId": null,
+           "targetSurveyResultId": null,
+           "targetEmploymentHistoryId": null,
+           "targetPetCareAgreementId": null,
+           "targetEckProbeId": null,
+           "targetDeviceId": null,
+           "targetEckProbeReqId": null,
+           "targetCompany": null,
+           "targetDashboard": null,
+           "targetMessageCampaign": null,
+           "targetMessageList": null,
+           "targetNote": null,
+           "targetOpportunity": null,
+           "targetTask": null,
+           "targetWorkflowRun": null,
+           "targetRocket": null,
+           "targetPet": null,
+           "targetSurveyResult": null,
+           "targetEmploymentHistory": null,
+           "targetPetCareAgreement": null,
+           "targetEckProbe": null,
+           "targetDevice": null,
+           "targetEckProbeReq": null,
+           "targetPerson": {
+            "id": "610f4363-a252-4ff2-97bd-2bc353adf5c6",
+            "name": {
+             "firstName": "eck-live P",
+             "lastName": "Person"
+            },
+            "avatarFile": null
+           },
+           "workspaceMember": {
+            "id": "20202020-463f-435b-828c-107e007a2711",
+            "name": {
+             "firstName": "Jane",
+             "lastName": "Austen"
+            },
+            "avatarUrl": ""
+           }
+          },
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:timelineActivity"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "writer#2",
+   "at": "2026-12-25T11:00:57.037Z",
+   "afterSentMs": 3526,
+   "afterAnswerMs": 3170,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "434b422b-ce59-4775-a406-7595563e2a65",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "UPDATED",
+         "objectNameSingular": "person",
+         "recordId": "610f4363-a252-4ff2-97bd-2bc353adf5c6",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": [
+           "company",
+           "companyId"
+          ],
+          "before": {
+           "id": "610f4363-a252-4ff2-97bd-2bc353adf5c6",
+           "createdAt": "2026-12-25T11:00:19.335Z",
+           "updatedAt": "2026-12-25T11:00:19.335Z",
+           "deletedAt": null,
+           "name": {
+            "firstName": "eck-live P",
+            "lastName": "Person"
+           },
+           "emails": {
+            "primaryEmail": "",
+            "additionalEmails": [],
+            "categories": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "jobTitle": "",
+           "phones": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "",
+            "primaryPhoneCallingCode": "",
+            "primaryPhoneCategory": null,
+            "additionalPhones": []
+           },
+           "avatarUrl": "",
+           "avatarFile": null,
+           "position": 0,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'p':4 'person':5",
+           "companyId": "73f6d8c4-ed55-44ec-8115-c3d637a5f299",
+           "intro": "",
+           "whatsapp": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "FR",
+            "primaryPhoneCallingCode": "+33",
+            "primaryPhoneCategory": null,
+            "additionalPhones": []
+           },
+           "workPreference": [],
+           "performanceRating": null,
+           "company": {
+            "id": "73f6d8c4-ed55-44ec-8115-c3d637a5f299",
+            "name": "eck-live A",
+            "domainName": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            }
+           },
+           "calendarEventParticipants": [],
+           "attachments": [],
+           "calendarEventTargets": [],
+           "messageParticipants": [],
+           "pointOfContactForOpportunities": [],
+           "messageThreadTargets": [],
+           "callParticipants": [],
+           "listMemberships": [],
+           "noteTargets": [],
+           "taskTargets": [],
+           "previousCompanies": [],
+           "callTargets": [],
+           "caredForPets": [],
+           "inboxThreadTargets": []
+          },
+          "after": {
+           "id": "610f4363-a252-4ff2-97bd-2bc353adf5c6",
+           "createdAt": "2026-12-25T11:00:19.335Z",
+           "updatedAt": "2026-12-25T11:00:53.682Z",
+           "deletedAt": null,
+           "name": {
+            "firstName": "eck-live P",
+            "lastName": "Person"
+           },
+           "emails": {
+            "primaryEmail": "",
+            "additionalEmails": [],
+            "categories": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "jobTitle": "",
+           "phones": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "",
+            "primaryPhoneCallingCode": "",
+            "primaryPhoneCategory": null,
+            "additionalPhones": []
+           },
+           "avatarUrl": "",
+           "avatarFile": null,
+           "position": 0,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'p':4 'person':5",
+           "companyId": "11672d35-94ff-4a23-9c16-5bb27e7ea0ce",
+           "intro": "",
+           "whatsapp": {
+            "primaryPhoneNumber": "",
+            "primaryPhoneCountryCode": "FR",
+            "primaryPhoneCallingCode": "+33",
+            "primaryPhoneCategory": null,
+            "additionalPhones": []
+           },
+           "workPreference": [],
+           "performanceRating": null,
+           "company": {
+            "id": "11672d35-94ff-4a23-9c16-5bb27e7ea0ce",
+            "name": "eck-live B",
+            "domainName": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            }
+           },
+           "calendarEventParticipants": [],
+           "attachments": [],
+           "calendarEventTargets": [],
+           "messageParticipants": [],
+           "pointOfContactForOpportunities": [],
+           "messageThreadTargets": [],
+           "callParticipants": [],
+           "listMemberships": [],
+           "noteTargets": [],
+           "taskTargets": [],
+           "previousCompanies": [],
+           "callTargets": [],
+           "caredForPets": [],
+           "inboxThreadTargets": []
+          },
+          "diff": {
+           "company": {
+            "before": {
+             "id": "73f6d8c4-ed55-44ec-8115-c3d637a5f299"
+            },
+            "after": {
+             "id": "11672d35-94ff-4a23-9c16-5bb27e7ea0ce"
+            }
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "every:person"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "73f6d8c4-ed55-44ec-8115-c3d637a5f299": "company A",
+  "11672d35-94ff-4a23-9c16-5bb27e7ea0ce": "company B",
+  "610f4363-a252-4ff2-97bd-2bc353adf5c6": "the person"
+ }
+}
