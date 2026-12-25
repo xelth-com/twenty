@@ -18,7 +18,13 @@ How to repeat the runs: `corpus/round/wp072/` (`cycle.sh`, `reads.sh`, `drag.sh`
   (`2026-11-18 17:06:26.453582+00`). Each side reads its own; ours reads the reference's too. A nested connection's cursor holds the id alone
   (the reference: the root's sort values); the reference ignores a relation's `after`, so nothing reads it.
 
-@@PAGES@@
+**The paging twin** (`corpus/tools/cursor-pages-twin.mjs`, reference 3590, each side following its own cursors forward and then back, page by page: the
+ids in order, both flags, whether each cursor is there, `totalCount`): 7 lists, 99 walks, of them 96 equal in 86
+orderings (numbers, dates, texts, composite parts, fields of a related record, nulls first and last, ties, filters, offsets): 807 pages forward and 802
+back, 0 different. Then 102 single questions with cursors and sizes of our making: 83 equal, 19 refused by name, 0 different. The report is
+`pages-report.json`.
+
+The three walks refused by name order by a select field (`tasks.status`, `opportunities.stage`) or by a text after a number. The 19 questions refused by name are the kinds listed at the end.
 
 ## 2. A withheld value
 
@@ -56,13 +62,16 @@ the choice are where the rows lie in Postgres: an accident of storage, not somet
 - **Cost:** one statement per relation and level reads the live children of all parents, up to 60 per parent and one more; only when that is not
   enough their keys are read, and then the documents of the ones shown.
 
-@@REPLAY@@
+**The replay of the record reads** (five callers, sessions 01 and 03, 624 requests, reference 3590): before (WP-071) 340 equal, 90 equal but for what is ours
+by design, 194 refused by name; now 349, 92, 183; 0 different in both. Of the 40 refused for a withheld value 9 are answered, 18 now stop at the next
+reason in the same request (the chat objects), 13 do reach a placeholder. The 2 refused for a relation's order are answered. Unchanged: 95 roots that are
+not records, 30 with the url of a stored file. The replay of the workspace-state reads: 92 of 92 equal, as before.
 
 ## What is refused by name
 
 - An `offset` or page size the database refuses (a fraction, a negative offset), a cursor value of the wrong kind (`"abc"` for a number), an
   unpaired surrogate or odd padding in a cursor, a cursor error in a request that permissions refuse too: the reference answers with its database's error.
-- `viewId`; ordering by a text after a term that is not text; ordering by a select through a cursor where the ordering itself is refused.
+- `viewId`; ordering by a text after a term that is not text; ordering by a select field.
 - `filter`, `orderBy`, `before`, a variable or a bad value as `first`, an unknown argument on a relation; a to-many below a to-many (the reference
   answers `TOO_COMPLEX_QUERY`).
 - A filter, an ordering or an aggregate on a withheld field; a record that holds the placeholder in a selected field; the url of a stored file;

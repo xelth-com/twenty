@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # cycle.sh <integration test targets>: one build slot for a whole cycle: clippy (which stops the cycle at a compile error), the unit tests,
-# the named test targets, the store-call net over a copy of the pinned import, the gateway's binary, the format
+# the named test targets, the store-call net over a copy of the pinned import, the gateway's binary, the format,
+# the surface map
 W=$HOME/eck-build; T=(); for t in "$@"; do T+=(--test "$t"); done
 cargo clippy --workspace --all-targets -- -D warnings; C=$?
 [ $C = 0 ] || cargo check --workspace --lib --bins || exit 1
@@ -9,4 +10,5 @@ rm -rf $WT_TREE/stores/net; mkdir -p $WT_TREE/stores; cp -r $W/stores/wp071-2740
 ECK_WP067_NET_STORE=$WT_TREE/stores/net cargo test --workspace --test store_calls -- --ignored --nocapture; N=$?
 cargo build --workspace --bin eck-crm; B=$?
 cargo fmt --all -- --check; F=$?
-echo "cycle: clippy $C, tests $A, net $N, build $B, fmt $F"; [ "$C$A$N$B$F" = 00000 ]
+bash corpus/round/surface.sh; S=$?
+echo "cycle: clippy $C, tests $A, net $N, build $B, fmt $F, surface $S"; [ "$C$A$N$B$F$S" = 000000 ]

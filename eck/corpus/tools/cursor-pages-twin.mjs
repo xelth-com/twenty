@@ -113,7 +113,7 @@ for (const w of picked) {
   const backward = forward.last && !forward.difference && !forward.refused ? await run(w, true, forward.last) : undefined;
   const difference = forward.difference ?? backward?.difference;
   const refused = forward.refused ?? backward?.refused;
-  const verdict = difference ? 'DIFFERENT' : refused ? 'refused by name' : forward.errors ? 'an error on both' : 'equal';
+  const verdict = difference ? 'DIFFERENT' : /store failed/.test(refused) ? 'NOT RUN' : refused ? 'refused by name' : forward.errors ? 'an error on both' : 'equal';
   tally.walks++;
   tally[`walks ${verdict}`] = (tally[`walks ${verdict}`] ?? 0) + 1;
   tally['pages forward'] += forward.pages;
@@ -155,4 +155,4 @@ if (!ONLY) {
 report.orderings = new Set(picked.map((w) => JSON.stringify([w.object, w.orderBy ?? null]))).size;
 fs.writeFileSync(opt('report'), `${JSON.stringify(report, null, 1)}\n`);
 console.log(JSON.stringify({ ...tally, orderings: report.orderings }));
-process.exit(tally['walks DIFFERENT'] + tally['asks DIFFERENT'] ? 1 : 0);
+process.exit(tally['walks DIFFERENT'] + (tally['walks NOT RUN'] ?? 0) + tally['asks DIFFERENT'] ? 1 : 0);
