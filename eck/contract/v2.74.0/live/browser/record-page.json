@@ -1,0 +1,213 @@
+{
+ "case": "browser/record-page",
+ "title": "The page of a company, its first tab",
+ "address": "/object/company/b538c074-4725-4c5a-a47b-e8e129849da3",
+ "stream": [
+  {
+   "ms": 2788,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "a20e8b28-5290-4827-9e95-1987aa98b5cb",
+     "queryId": "record-show-company-b538c074-4725-4c5a-a47b-e8e129849da3-c89a943a-8852-433f-972e-b91d53916c8a",
+     "operationSignature": {
+      "objectNameSingular": "company",
+      "variables": {
+       "filter": {
+        "id": {
+         "eq": "b538c074-4725-4c5a-a47b-e8e129849da3"
+        }
+       },
+       "limit": 1
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 5068,
+   "operation": "AddQueryToEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "a20e8b28-5290-4827-9e95-1987aa98b5cb",
+     "queryId": "timeline-activities-company-b538c074-4725-4c5a-a47b-e8e129849da3",
+     "operationSignature": {
+      "objectNameSingular": "timelineActivity",
+      "variables": {
+       "filter": {
+        "targetCompanyId": {
+         "eq": "b538c074-4725-4c5a-a47b-e8e129849da3"
+        }
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "addQueryToEventStream": true
+    }
+   }
+  },
+  {
+   "ms": 5178,
+   "operation": "RemoveQueryFromEventStream",
+   "variables": {
+    "input": {
+     "eventStreamId": "a20e8b28-5290-4827-9e95-1987aa98b5cb",
+     "queryId": "record-board-opportunities-0b3e87fd-9cf5-4526-926d-48bade0bd848-c89a943a-8852-433f-972e-b91d53916c8a"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "removeQueryFromEventStream": true
+    }
+   }
+  }
+ ],
+ "otherOperations": [
+  {
+   "ms": 708,
+   "operation": "GetAgentChatChannels"
+  },
+  {
+   "ms": 709,
+   "operation": "GetAgentChatChannelSummaries"
+  },
+  {
+   "ms": 1287,
+   "operation": "FindOneCompany"
+  },
+  {
+   "ms": 1289,
+   "operation": "FindManyCompanies",
+   "filter": {
+    "and": [
+     {
+      "id": {
+       "eq": "b538c074-4725-4c5a-a47b-e8e129849da3"
+      }
+     },
+     {
+      "or": [
+       {
+        "deletedAt": {
+         "is": "NULL"
+        }
+       },
+       {
+        "deletedAt": {
+         "is": "NOT_NULL"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "ms": 1307,
+   "operation": "MyConnectedAccounts"
+  },
+  {
+   "ms": 1309,
+   "operation": "MyMessageChannels"
+  },
+  {
+   "ms": 1309,
+   "operation": "MyCalendarChannels"
+  },
+  {
+   "ms": 1309,
+   "operation": "FindOneCompany"
+  },
+  {
+   "ms": 2785,
+   "operation": "AggregatePeople",
+   "filter": {
+    "companyId": {
+     "in": [
+      "b538c074-4725-4c5a-a47b-e8e129849da3"
+     ]
+    }
+   }
+  },
+  {
+   "ms": 2785,
+   "operation": "AggregateOpportunities",
+   "filter": {
+    "companyId": {
+     "in": [
+      "b538c074-4725-4c5a-a47b-e8e129849da3"
+     ]
+    }
+   }
+  },
+  {
+   "ms": 2788,
+   "operation": "FindManyTimelineActivityTypes"
+  },
+  {
+   "ms": 2788,
+   "operation": "FindManyPeople",
+   "filter": {
+    "companyId": {
+     "eq": "b538c074-4725-4c5a-a47b-e8e129849da3"
+    }
+   }
+  },
+  {
+   "ms": 2788,
+   "operation": "FindManyTimelineActivities",
+   "filter": {
+    "targetCompanyId": {
+     "eq": "b538c074-4725-4c5a-a47b-e8e129849da3"
+    }
+   }
+  },
+  {
+   "ms": 2991,
+   "operation": "FindManyCompanies",
+   "filter": {
+    "or": [
+     {
+      "position": {
+       "lt": 0
+      }
+     },
+     {
+      "and": [
+       {
+        "position": {
+         "eq": 0
+        }
+       },
+       {
+        "id": {
+         "lt": "b538c074-4725-4c5a-a47b-e8e129849da3"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "ms": 2991,
+   "operation": "FindManyCompanies",
+   "filter": {}
+  },
+  {
+   "ms": 4980,
+   "operation": "FindManyTimelineActivityTypes"
+  }
+ ]
+}

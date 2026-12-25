@@ -1,0 +1,875 @@
+{
+ "case": "operators/operators-pet-create",
+ "title": "A pet is created; which of 31 filters does the frame name, and which does a read find it with",
+ "streams": [
+  {
+   "stream": "operators",
+   "of": "admin (Admin)",
+   "id": "a8db5966-86e1-45ea-87ff-f1aec91dfde6",
+   "queries": {
+    "select eq": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "species": {
+        "eq": "CAT"
+       }
+      }
+     }
+    },
+    "select in": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "species": {
+        "in": [
+         "CAT",
+         "DOG"
+        ]
+       }
+      }
+     }
+    },
+    "select in, none": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "species": {
+        "in": [
+         "DOG"
+        ]
+       }
+      }
+     }
+    },
+    "select neq": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "species": {
+        "neq": "CAT"
+       }
+      }
+     }
+    },
+    "select is NULL": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "species": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "rating in": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "soundSwag": {
+        "in": [
+         "RATING_3"
+        ]
+       }
+      }
+     }
+    },
+    "rating gte": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "soundSwag": {
+        "gte": "RATING_2"
+       }
+      }
+     }
+    },
+    "list containsAny": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "traits": {
+        "containsAny": [
+         "SHY",
+         "CURIOUS"
+        ]
+       }
+      }
+     }
+    },
+    "empty text eq \"\"": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "comments": {
+        "eq": ""
+       }
+      }
+     }
+    },
+    "empty text is NULL": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "comments": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "empty text neq": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "comments": {
+        "neq": "x"
+       }
+      }
+     }
+    },
+    "absent text is NULL": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "bio": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "float eq": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "age": {
+        "eq": 3.5
+       }
+      }
+     }
+    },
+    "float lte": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "age": {
+        "lte": 3.5
+       }
+      }
+     }
+    },
+    "day eq": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "birthday": {
+        "eq": "2020-02-03"
+       }
+      }
+     }
+    },
+    "day gte": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "birthday": {
+        "gte": "2020-02-03"
+       }
+      }
+     }
+    },
+    "day lt": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "birthday": {
+        "lt": "2020-02-03"
+       }
+      }
+     }
+    },
+    "day in": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "birthday": {
+        "in": [
+         "2020-02-03"
+        ]
+       }
+      }
+     }
+    },
+    "array containsIlike": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "interestingFacts": {
+        "containsIlike": "%FISH%"
+       }
+      }
+     }
+    },
+    "array isEmptyArray": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "interestingFacts": {
+        "isEmptyArray": true
+       }
+      }
+     }
+    },
+    "json like": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "extraData": {
+        "like": "%text%"
+       }
+      }
+     }
+    },
+    "json ilike": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "extraData": {
+        "ilike": "%TEXT%"
+       }
+      }
+     }
+    },
+    "json is NULL": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "extraData": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "phone ilike": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "vetPhone": {
+        "primaryPhoneNumber": {
+         "ilike": "%2345%"
+        }
+       }
+      }
+     }
+    },
+    "phone calling code": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "vetPhone": {
+        "primaryPhoneCallingCode": {
+         "eq": "+33"
+        }
+       }
+      }
+     }
+    },
+    "phone additional": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "vetPhone": {
+        "additionalPhones": {
+         "like": "%1%"
+        }
+       }
+      }
+     }
+    },
+    "mail ilike": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "vetEmail": {
+        "primaryEmail": {
+         "ilike": "%VET%"
+        }
+       }
+      }
+     }
+    },
+    "mail additional": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "vetEmail": {
+        "additionalEmails": {
+         "like": "%x%"
+        }
+       }
+      }
+     }
+    },
+    "name parts": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "makesOwnerThinkOf": {
+        "firstName": {
+         "ilike": "%ada%"
+        },
+        "lastName": {
+         "ilike": "%x%"
+        }
+       }
+      }
+     }
+    },
+    "morph id is NULL": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "polymorphicOwnerRocketId": {
+        "is": "NULL"
+       }
+      }
+     }
+    },
+    "field of the morph relation": {
+     "objectNameSingular": "pet",
+     "variables": {
+      "filter": {
+       "polymorphicOwnerRocket": {
+        "name": {
+         "ilike": "%x%"
+        }
+       }
+      }
+     }
+    }
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "create a pet",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation CreateOnePet($input: PetCreateInput!, $upsert: Boolean) { createPet(data: $input, upsert: $upsert) { id } }",
+    "variables": {
+     "input": {
+      "id": "efeec329-dc9c-405b-b7a2-a3ede0431ff8",
+      "name": "eck-live op pet",
+      "species": "CAT",
+      "traits": [
+       "SHY",
+       "BRAVE"
+      ],
+      "comments": "",
+      "age": 3.5,
+      "birthday": "2020-02-03",
+      "interestingFacts": [
+       "likes fish",
+       "sleeps"
+      ],
+      "extraData": {
+       "a": 1,
+       "b": "text"
+      },
+      "vetPhone": {
+       "primaryPhoneNumber": "612345678",
+       "primaryPhoneCountryCode": "FR",
+       "primaryPhoneCallingCode": "+33"
+      },
+      "vetEmail": {
+       "primaryEmail": "vet@eck-live.example"
+      },
+      "makesOwnerThinkOf": {
+       "firstName": "Ada",
+       "lastName": "Lovelace"
+      },
+      "soundSwag": "RATING_3"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T15:28:47.024Z",
+   "answeredAt": "2026-12-25T15:28:48.440Z",
+   "tookMs": 1416,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPet": {
+       "id": "efeec329-dc9c-405b-b7a2-a3ede0431ff8"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 32
+ },
+ "frames": [
+  {
+   "frame": "operators#1",
+   "at": "2026-12-25T15:28:50.422Z",
+   "afterSentMs": 3398,
+   "afterAnswerMs": 1982,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "a8db5966-86e1-45ea-87ff-f1aec91dfde6",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "CREATED",
+         "objectNameSingular": "pet",
+         "recordId": "efeec329-dc9c-405b-b7a2-a3ede0431ff8",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": null,
+          "before": null,
+          "after": {
+           "name": "eck-live op pet",
+           "id": "efeec329-dc9c-405b-b7a2-a3ede0431ff8",
+           "createdAt": "2026-12-25T15:28:47.052Z",
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "deletedAt": null,
+           "position": -1,
+           "updatedAt": "2026-12-25T15:28:47.052Z",
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'op':4 'pet':5",
+           "species": "CAT",
+           "traits": [
+            "SHY",
+            "BRAVE"
+           ],
+           "comments": "",
+           "age": 3.5,
+           "location": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "vetPhone": {
+            "primaryPhoneNumber": "612345678",
+            "primaryPhoneCountryCode": "FR",
+            "primaryPhoneCallingCode": "+33",
+            "primaryPhoneCategory": null,
+            "additionalPhones": []
+           },
+           "vetEmail": {
+            "primaryEmail": "vet@eck-live.example",
+            "additionalEmails": [],
+            "categories": null
+           },
+           "birthday": "2020-02-03",
+           "isGoodWithKids": null,
+           "pictures": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "averageCostOfKibblePerMonth": {
+            "amountMicros": null,
+            "currencyCode": null
+           },
+           "makesOwnerThinkOf": {
+            "firstName": "Ada",
+            "lastName": "Lovelace"
+           },
+           "soundSwag": "RATING_3",
+           "bio": "",
+           "interestingFacts": [
+            "likes fish",
+            "sleeps"
+           ],
+           "extraData": {
+            "a": 1,
+            "b": "text"
+           },
+           "polymorphicOwnerSurveyResultId": null,
+           "polymorphicOwnerRocketId": null,
+           "polymorphicOwnerSurveyResult": null,
+           "polymorphicOwnerRocket": null,
+           "polymorphicHelperSurveyResults": [],
+           "polymorphicHelperRockets": [],
+           "noteTargets": [],
+           "taskTargets": [],
+           "caretakers": [],
+           "attachments": [],
+           "inboxThreadTargets": []
+          },
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "select eq",
+         "select in",
+         "rating in",
+         "rating gte",
+         "list containsAny",
+         "empty text eq \"\"",
+         "empty text neq",
+         "float eq",
+         "float lte",
+         "day eq",
+         "day gte",
+         "day in",
+         "array containsIlike",
+         "json like",
+         "json ilike",
+         "phone ilike",
+         "phone calling code",
+         "mail ilike",
+         "morph id is NULL"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "verdict": {
+  "select eq": {
+   "filter": {
+    "species": {
+     "eq": "CAT"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "select in": {
+   "filter": {
+    "species": {
+     "in": [
+      "CAT",
+      "DOG"
+     ]
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "select in, none": {
+   "filter": {
+    "species": {
+     "in": [
+      "DOG"
+     ]
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "select neq": {
+   "filter": {
+    "species": {
+     "neq": "CAT"
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "select is NULL": {
+   "filter": {
+    "species": {
+     "is": "NULL"
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "rating in": {
+   "filter": {
+    "soundSwag": {
+     "in": [
+      "RATING_3"
+     ]
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "rating gte": {
+   "filter": {
+    "soundSwag": {
+     "gte": "RATING_2"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "list containsAny": {
+   "filter": {
+    "traits": {
+     "containsAny": [
+      "SHY",
+      "CURIOUS"
+     ]
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "empty text eq \"\"": {
+   "filter": {
+    "comments": {
+     "eq": ""
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "empty text is NULL": {
+   "filter": {
+    "comments": {
+     "is": "NULL"
+    }
+   },
+   "frame": false,
+   "read": true
+  },
+  "empty text neq": {
+   "filter": {
+    "comments": {
+     "neq": "x"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "absent text is NULL": {
+   "filter": {
+    "bio": {
+     "is": "NULL"
+    }
+   },
+   "frame": false,
+   "read": true
+  },
+  "float eq": {
+   "filter": {
+    "age": {
+     "eq": 3.5
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "float lte": {
+   "filter": {
+    "age": {
+     "lte": 3.5
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "day eq": {
+   "filter": {
+    "birthday": {
+     "eq": "2020-02-03"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "day gte": {
+   "filter": {
+    "birthday": {
+     "gte": "2020-02-03"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "day lt": {
+   "filter": {
+    "birthday": {
+     "lt": "2020-02-03"
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "day in": {
+   "filter": {
+    "birthday": {
+     "in": [
+      "2020-02-03"
+     ]
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "array containsIlike": {
+   "filter": {
+    "interestingFacts": {
+     "containsIlike": "%FISH%"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "array isEmptyArray": {
+   "filter": {
+    "interestingFacts": {
+     "isEmptyArray": true
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "json like": {
+   "filter": {
+    "extraData": {
+     "like": "%text%"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "json ilike": {
+   "filter": {
+    "extraData": {
+     "ilike": "%TEXT%"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "json is NULL": {
+   "filter": {
+    "extraData": {
+     "is": "NULL"
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "phone ilike": {
+   "filter": {
+    "vetPhone": {
+     "primaryPhoneNumber": {
+      "ilike": "%2345%"
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "phone calling code": {
+   "filter": {
+    "vetPhone": {
+     "primaryPhoneCallingCode": {
+      "eq": "+33"
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "phone additional": {
+   "filter": {
+    "vetPhone": {
+     "additionalPhones": {
+      "like": "%1%"
+     }
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "mail ilike": {
+   "filter": {
+    "vetEmail": {
+     "primaryEmail": {
+      "ilike": "%VET%"
+     }
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "mail additional": {
+   "filter": {
+    "vetEmail": {
+     "additionalEmails": {
+      "like": "%x%"
+     }
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "name parts": {
+   "filter": {
+    "makesOwnerThinkOf": {
+     "firstName": {
+      "ilike": "%ada%"
+     },
+     "lastName": {
+      "ilike": "%x%"
+     }
+    }
+   },
+   "frame": false,
+   "read": false
+  },
+  "morph id is NULL": {
+   "filter": {
+    "polymorphicOwnerRocketId": {
+     "is": "NULL"
+    }
+   },
+   "frame": true,
+   "read": true
+  },
+  "field of the morph relation": {
+   "filter": {
+    "polymorphicOwnerRocket": {
+     "name": {
+      "ilike": "%x%"
+     }
+    }
+   },
+   "frame": false,
+   "read": false
+  }
+ },
+ "disagree": [
+  "empty text is NULL",
+  "absent text is NULL"
+ ],
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "efeec329-dc9c-405b-b7a2-a3ede0431ff8": "the pet"
+ }
+}

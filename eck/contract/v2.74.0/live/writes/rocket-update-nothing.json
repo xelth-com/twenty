@@ -1,0 +1,69 @@
+{
+ "case": "writes/rocket-update-nothing",
+ "title": "Update one rocket to the values it has",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)",
+   "id": "57e8e615-3bd7-4c5e-85ae-1888e4fddcf3",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)",
+   "id": "5e16d2fd-1d73-4cff-8eeb-6144e13f6d01",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "unregistered",
+   "of": "guest (Guest)",
+   "id": "9dc15f7d-5ac9-46be-8583-6a51591b7c0d",
+   "queries": {},
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "update the rocket",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOneRocket($idToUpdate: UUID!, $input: RocketUpdateInput!) { updateRocket(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+     "input": {
+      "name": "eck-live one, renamed"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:45:21.519Z",
+   "answeredAt": "2026-12-25T09:45:22.054Z",
+   "tookMs": 535,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateRocket": {
+       "id": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 30
+ },
+ "frames": [],
+ "names": {
+  "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab": "the rocket"
+ }
+}

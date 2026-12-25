@@ -1,0 +1,481 @@
+{
+ "case": "poison/a-field-demo-may-not-read",
+ "title": "Three streams are open, the one in the middle has a query whose filter is wrong (a field demo may not read) beside a good one",
+ "streams": [
+  {
+   "stream": "before",
+   "of": "admin (Admin)",
+   "id": "b52f16d4-74f5-4618-8082-1dd59d075ea7",
+   "queries": {
+    "companies": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "name": {
+        "ilike": "%eck-live%"
+       }
+      }
+     }
+    }
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "middle",
+   "of": "demo (Object-restricted)",
+   "id": "97784d19-bc1b-484d-adb9-2eacd10072b6",
+   "queries": {
+    "good": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "name": {
+        "ilike": "%eck-live%"
+       }
+      }
+     }
+    },
+    "wrong": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "linkedinLink": {
+        "primaryLinkUrl": {
+         "ilike": "%x%"
+        }
+       }
+      }
+     }
+    }
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "after",
+   "of": "admin (Admin)",
+   "id": "5f6a431f-4a72-4c72-bc8f-971d915e492a",
+   "queries": {
+    "companies": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "name": {
+        "ilike": "%eck-live%"
+       }
+      }
+     }
+    }
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "update the company",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOneCompany($idToUpdate: UUID!, $input: CompanyUpdateInput!) { updateCompany(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "e2fc4e44-8976-4bd9-884b-3500608e625c",
+     "input": {
+      "employees": 9
+     }
+    }
+   },
+   "sentAt": "2026-12-25T14:31:46.643Z",
+   "answeredAt": "2026-12-25T14:31:48.439Z",
+   "tookMs": 1796,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCompany": {
+       "id": "e2fc4e44-8976-4bd9-884b-3500608e625c"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 37
+ },
+ "frames": [
+  {
+   "frame": "before#1",
+   "at": "2026-12-25T14:31:51.168Z",
+   "afterSentMs": 4525,
+   "afterAnswerMs": 2729,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "b52f16d4-74f5-4618-8082-1dd59d075ea7",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "UPDATED",
+         "objectNameSingular": "company",
+         "recordId": "e2fc4e44-8976-4bd9-884b-3500608e625c",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": [
+           "employees"
+          ],
+          "before": {
+           "id": "e2fc4e44-8976-4bd9-884b-3500608e625c",
+           "createdAt": "2026-12-25T14:26:46.722Z",
+           "updatedAt": "2026-12-25T14:31:15.190Z",
+           "deletedAt": null,
+           "name": "eck-live poison",
+           "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+           },
+           "position": 0,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'poison':4",
+           "accountOwnerId": null,
+           "employees": 8,
+           "tagline": "",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "workPolicy": [],
+           "visaSponsorship": false,
+           "accountOwner": null,
+           "people": [],
+           "calendarEventTargets": [],
+           "attachments": [],
+           "opportunities": [],
+           "messageThreadTargets": [],
+           "eckprobesmorphcompany": [],
+           "eckprobes": [],
+           "taskTargets": [],
+           "noteTargets": [],
+           "previousEmployees": [],
+           "caredForPets": [],
+           "callTargets": [],
+           "devices": [],
+           "inboxThreadTargets": []
+          },
+          "after": {
+           "id": "e2fc4e44-8976-4bd9-884b-3500608e625c",
+           "createdAt": "2026-12-25T14:26:46.722Z",
+           "updatedAt": "2026-12-25T14:31:46.739Z",
+           "deletedAt": null,
+           "name": "eck-live poison",
+           "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+           },
+           "position": 0,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'poison':4",
+           "accountOwnerId": null,
+           "employees": 9,
+           "tagline": "",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "workPolicy": [],
+           "visaSponsorship": false,
+           "accountOwner": null,
+           "people": [],
+           "calendarEventTargets": [],
+           "attachments": [],
+           "opportunities": [],
+           "messageThreadTargets": [],
+           "eckprobesmorphcompany": [],
+           "eckprobes": [],
+           "taskTargets": [],
+           "noteTargets": [],
+           "previousEmployees": [],
+           "caredForPets": [],
+           "callTargets": [],
+           "devices": [],
+           "inboxThreadTargets": []
+          },
+          "diff": {
+           "employees": {
+            "before": 8,
+            "after": 9
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "companies"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "middle#1",
+   "at": "2026-12-25T14:31:52.239Z",
+   "afterSentMs": 5596,
+   "afterAnswerMs": 3800,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "97784d19-bc1b-484d-adb9-2eacd10072b6",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "UPDATED",
+         "objectNameSingular": "company",
+         "recordId": "e2fc4e44-8976-4bd9-884b-3500608e625c",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": [
+           "employees"
+          ],
+          "before": {
+           "id": "e2fc4e44-8976-4bd9-884b-3500608e625c",
+           "createdAt": "2026-12-25T14:26:46.722Z",
+           "updatedAt": "2026-12-25T14:31:15.190Z",
+           "deletedAt": null,
+           "name": "eck-live poison",
+           "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+           },
+           "position": 0,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'poison':4",
+           "accountOwnerId": null,
+           "employees": 8,
+           "tagline": "",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "workPolicy": [],
+           "visaSponsorship": false,
+           "accountOwner": null,
+           "people": [],
+           "calendarEventTargets": [],
+           "attachments": [],
+           "opportunities": [],
+           "messageThreadTargets": [],
+           "eckprobesmorphcompany": [],
+           "eckprobes": [],
+           "taskTargets": [],
+           "noteTargets": [],
+           "previousEmployees": [],
+           "caredForPets": [],
+           "callTargets": [],
+           "devices": [],
+           "inboxThreadTargets": []
+          },
+          "after": {
+           "id": "e2fc4e44-8976-4bd9-884b-3500608e625c",
+           "createdAt": "2026-12-25T14:26:46.722Z",
+           "updatedAt": "2026-12-25T14:31:46.739Z",
+           "deletedAt": null,
+           "name": "eck-live poison",
+           "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+           },
+           "position": 0,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'poison':4",
+           "accountOwnerId": null,
+           "employees": 9,
+           "tagline": "",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "workPolicy": [],
+           "visaSponsorship": false,
+           "accountOwner": null,
+           "people": [],
+           "calendarEventTargets": [],
+           "attachments": [],
+           "opportunities": [],
+           "messageThreadTargets": [],
+           "eckprobesmorphcompany": [],
+           "eckprobes": [],
+           "taskTargets": [],
+           "noteTargets": [],
+           "previousEmployees": [],
+           "caredForPets": [],
+           "callTargets": [],
+           "devices": [],
+           "inboxThreadTargets": []
+          },
+          "diff": {
+           "employees": {
+            "before": 8,
+            "after": 9
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "good"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "after#1",
+   "at": "2026-12-25T14:31:54.995Z",
+   "afterSentMs": 8352,
+   "afterAnswerMs": 6556,
+   "event": "next",
+   "sameAs": "before#1"
+  }
+ ],
+ "events": {
+  "before": 1,
+  "middle": [
+   [
+    "good"
+   ]
+  ],
+  "after": 1
+ },
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "e2fc4e44-8976-4bd9-884b-3500608e625c": "the company"
+ }
+}

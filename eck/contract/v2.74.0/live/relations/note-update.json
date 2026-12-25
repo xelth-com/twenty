@@ -1,0 +1,380 @@
+{
+ "case": "relations/note-update",
+ "title": "The text of the note is changed",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)",
+   "id": "434b422b-ce59-4775-a406-7595563e2a65",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 2
+  }
+ ],
+ "steps": [
+  {
+   "step": "update the note",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOneNote($idToUpdate: UUID!, $input: NoteUpdateInput!) { updateNote(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "884fd6dd-9188-425b-b065-277bfd2165ae",
+     "input": {
+      "bodyV2": {
+       "markdown": "another text"
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T11:05:43.215Z",
+   "answeredAt": "2026-12-25T11:05:43.344Z",
+   "tookMs": 129,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateNote": {
+       "id": "884fd6dd-9188-425b-b065-277bfd2165ae"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 32
+ },
+ "frames": [
+  {
+   "frame": "writer#1",
+   "at": "2026-12-25T11:05:44.860Z",
+   "afterSentMs": 1645,
+   "afterAnswerMs": 1516,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "434b422b-ce59-4775-a406-7595563e2a65",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "CREATED",
+         "objectNameSingular": "timelineActivity",
+         "recordId": "2d0b10d9-870d-4cee-b448-ca75741165c3",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": null,
+          "before": null,
+          "after": {
+           "id": "2d0b10d9-870d-4cee-b448-ca75741165c3",
+           "createdAt": "2026-12-25T11:05:43.368Z",
+           "updatedAt": "2026-12-25T11:05:43.368Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "position": 0,
+           "happensAt": "2026-12-25T11:05:43.238Z",
+           "timelineActivityTypeId": "5f380036-0448-453e-ad0f-198c2d090efd",
+           "timelineActivityTypeSnapshot": {
+            "id": "5f380036-0448-453e-ad0f-198c2d090efd",
+            "icon": "IconEditCircle",
+            "name": "recordUpdated",
+            "label": "updated",
+            "action": "updated",
+            "universalIdentifier": "20202020-0d1a-4f0e-8a55-1c0a2f0a2c02",
+            "objectUniversalIdentifier": null,
+            "frontComponentUniversalIdentifier": null
+           },
+           "properties": {
+            "diff": {
+             "bodyV2": {
+              "after": {
+               "files": null,
+               "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"another text\"}]}]}",
+               "markdown": "another text",
+               "blocknote": null
+              },
+              "before": {
+               "files": null,
+               "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"text\"}]}]}",
+               "markdown": "text",
+               "blocknote": null
+              }
+             }
+            }
+           },
+           "linkedRecordCachedName": "",
+           "linkedRecordId": null,
+           "linkedObjectMetadataId": null,
+           "searchVector": "",
+           "targetCompanyId": null,
+           "targetDashboardId": null,
+           "targetMessageCampaignId": null,
+           "targetMessageListId": null,
+           "targetNoteId": "884fd6dd-9188-425b-b065-277bfd2165ae",
+           "targetOpportunityId": null,
+           "targetPersonId": null,
+           "targetTaskId": null,
+           "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+           "targetWorkflowRunId": null,
+           "targetRocketId": null,
+           "targetPetId": null,
+           "targetSurveyResultId": null,
+           "targetEmploymentHistoryId": null,
+           "targetPetCareAgreementId": null,
+           "targetEckProbeId": null,
+           "targetDeviceId": null,
+           "targetEckProbeReqId": null,
+           "targetCompany": null,
+           "targetDashboard": null,
+           "targetMessageCampaign": null,
+           "targetMessageList": null,
+           "targetOpportunity": null,
+           "targetPerson": null,
+           "targetTask": null,
+           "targetWorkflowRun": null,
+           "targetRocket": null,
+           "targetPet": null,
+           "targetSurveyResult": null,
+           "targetEmploymentHistory": null,
+           "targetPetCareAgreement": null,
+           "targetEckProbe": null,
+           "targetDevice": null,
+           "targetEckProbeReq": null,
+           "workspaceMember": {
+            "id": "20202020-463f-435b-828c-107e007a2711",
+            "name": {
+             "firstName": "Jane",
+             "lastName": "Austen"
+            },
+            "avatarUrl": ""
+           },
+           "targetNote": {
+            "id": "884fd6dd-9188-425b-b065-277bfd2165ae",
+            "title": "eck-live note"
+           }
+          },
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:timelineActivity"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "writer#2",
+   "at": "2026-12-25T11:05:45.207Z",
+   "afterSentMs": 1992,
+   "afterAnswerMs": 1863,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "434b422b-ce59-4775-a406-7595563e2a65",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "UPDATED",
+         "objectNameSingular": "note",
+         "recordId": "884fd6dd-9188-425b-b065-277bfd2165ae",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": [
+           "bodyV2"
+          ],
+          "before": {
+           "id": "884fd6dd-9188-425b-b065-277bfd2165ae",
+           "createdAt": "2026-12-25T11:05:07.502Z",
+           "updatedAt": "2026-12-25T11:05:07.502Z",
+           "deletedAt": null,
+           "position": 0,
+           "title": "eck-live note",
+           "bodyV2": {
+            "blocknote": null,
+            "markdown": "text",
+            "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"text\"}]}]}",
+            "files": null
+           },
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'note':4 'text':5",
+           "noteTargets": [
+            {
+             "id": "6dbb59f2-e461-4234-94fe-fa07da6bd440",
+             "targetCompanyId": "11672d35-94ff-4a23-9c16-5bb27e7ea0ce",
+             "noteId": "884fd6dd-9188-425b-b065-277bfd2165ae",
+             "targetPersonId": null,
+             "targetOpportunityId": null,
+             "targetRocketId": null,
+             "targetPetId": null,
+             "targetSurveyResultId": null,
+             "targetEmploymentHistoryId": null,
+             "targetPetCareAgreementId": null,
+             "targetEckProbeId": null,
+             "targetDeviceId": null,
+             "targetEckProbeReqId": null,
+             "targetPerson": null,
+             "targetOpportunity": null,
+             "targetRocket": null,
+             "targetPet": null,
+             "targetSurveyResult": null,
+             "targetEmploymentHistory": null,
+             "targetPetCareAgreement": null,
+             "targetEckProbe": null,
+             "targetDevice": null,
+             "targetEckProbeReq": null,
+             "note": {
+              "id": "884fd6dd-9188-425b-b065-277bfd2165ae",
+              "title": "eck-live note"
+             },
+             "targetCompany": {
+              "id": "11672d35-94ff-4a23-9c16-5bb27e7ea0ce",
+              "name": "eck-live B",
+              "domainName": {
+               "primaryLinkLabel": "",
+               "primaryLinkUrl": "",
+               "secondaryLinks": []
+              }
+             }
+            }
+           ],
+           "attachments": []
+          },
+          "after": {
+           "id": "884fd6dd-9188-425b-b065-277bfd2165ae",
+           "createdAt": "2026-12-25T11:05:07.502Z",
+           "updatedAt": "2026-12-25T11:05:43.238Z",
+           "deletedAt": null,
+           "position": 0,
+           "title": "eck-live note",
+           "bodyV2": {
+            "blocknote": null,
+            "markdown": "another text",
+            "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"another text\"}]}]}",
+            "files": null
+           },
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'another':5 'eck':2 'eck-live':1 'live':3 'note':4 'text':6",
+           "noteTargets": [
+            {
+             "id": "6dbb59f2-e461-4234-94fe-fa07da6bd440",
+             "targetCompanyId": "11672d35-94ff-4a23-9c16-5bb27e7ea0ce",
+             "noteId": "884fd6dd-9188-425b-b065-277bfd2165ae",
+             "targetPersonId": null,
+             "targetOpportunityId": null,
+             "targetRocketId": null,
+             "targetPetId": null,
+             "targetSurveyResultId": null,
+             "targetEmploymentHistoryId": null,
+             "targetPetCareAgreementId": null,
+             "targetEckProbeId": null,
+             "targetDeviceId": null,
+             "targetEckProbeReqId": null,
+             "targetPerson": null,
+             "targetOpportunity": null,
+             "targetRocket": null,
+             "targetPet": null,
+             "targetSurveyResult": null,
+             "targetEmploymentHistory": null,
+             "targetPetCareAgreement": null,
+             "targetEckProbe": null,
+             "targetDevice": null,
+             "targetEckProbeReq": null,
+             "note": {
+              "id": "884fd6dd-9188-425b-b065-277bfd2165ae",
+              "title": "eck-live note"
+             },
+             "targetCompany": {
+              "id": "11672d35-94ff-4a23-9c16-5bb27e7ea0ce",
+              "name": "eck-live B",
+              "domainName": {
+               "primaryLinkLabel": "",
+               "primaryLinkUrl": "",
+               "secondaryLinks": []
+              }
+             }
+            }
+           ],
+           "attachments": []
+          },
+          "diff": {
+           "bodyV2": {
+            "before": {
+             "blocknote": null,
+             "markdown": "text",
+             "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"text\"}]}]}",
+             "files": null
+            },
+            "after": {
+             "blocknote": null,
+             "markdown": "another text",
+             "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"another text\"}]}]}",
+             "files": null
+            }
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "every:note"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "11672d35-94ff-4a23-9c16-5bb27e7ea0ce": "company B",
+  "884fd6dd-9188-425b-b065-277bfd2165ae": "the note",
+  "6dbb59f2-e461-4234-94fe-fa07da6bd440": "the target of the note"
+ }
+}

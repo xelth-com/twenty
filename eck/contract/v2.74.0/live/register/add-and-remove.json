@@ -1,0 +1,190 @@
+{
+ "case": "register/add-and-remove",
+ "title": "A query is registered on the own stream, registered again under the same id with another filter, and removed",
+ "streams": [
+  {
+   "stream": "demo",
+   "of": "demo (Object-restricted)",
+   "id": "39eb55dd-1b82-4735-b269-51568694dfac",
+   "queries": {},
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "add",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q1",
+      "operationSignature": {
+       "objectNameSingular": "company",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:39.550Z",
+   "answeredAt": "2026-12-25T09:31:39.587Z",
+   "tookMs": 37,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "addQueryToEventStream": true
+     }
+    }
+   }
+  },
+  {
+   "step": "the same id, another filter",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q1",
+      "operationSignature": {
+       "objectNameSingular": "company",
+       "variables": {
+        "filter": {
+         "name": {
+          "eq": "x"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:39.587Z",
+   "answeredAt": "2026-12-25T09:31:39.626Z",
+   "tookMs": 39,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "addQueryToEventStream": true
+     }
+    }
+   }
+  },
+  {
+   "step": "a signature for metadata",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q2",
+      "operationSignature": {
+       "metadataName": "view",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:39.626Z",
+   "answeredAt": "2026-12-25T09:31:39.693Z",
+   "tookMs": 67,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "addQueryToEventStream": true
+     }
+    }
+   }
+  },
+  {
+   "step": "remove",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) { removeQueryFromEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q1"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:39.693Z",
+   "answeredAt": "2026-12-25T09:31:39.750Z",
+   "tookMs": 57,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "removeQueryFromEventStream": true
+     }
+    }
+   }
+  },
+  {
+   "step": "remove it again",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) { removeQueryFromEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q1"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:39.750Z",
+   "answeredAt": "2026-12-25T09:31:39.803Z",
+   "tookMs": 53,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "removeQueryFromEventStream": true
+     }
+    }
+   }
+  },
+  {
+   "step": "remove an id never added",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) { removeQueryFromEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "never"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:39.803Z",
+   "answeredAt": "2026-12-25T09:31:39.868Z",
+   "tookMs": 65,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "removeQueryFromEventStream": true
+     }
+    }
+   }
+  }
+ ],
+ "frames": []
+}

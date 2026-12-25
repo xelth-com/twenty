@@ -1,0 +1,358 @@
+{
+ "case": "register/another-session",
+ "title": "The stream of another user, of another session of the same user, the API key, nobody",
+ "streams": [
+  {
+   "stream": "demo",
+   "of": "demo (Object-restricted)",
+   "id": "39eb55dd-1b82-4735-b269-51568694dfac",
+   "queries": {},
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "add as admin",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q1",
+      "operationSignature": {
+       "objectNameSingular": "company",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:40.874Z",
+   "answeredAt": "2026-12-25T09:31:40.893Z",
+   "tookMs": 19,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "You are not authorized to add a query to this event stream",
+       "extensions": {
+        "subCode": "NOT_AUTHORIZED",
+        "userFriendlyMessage": "You are not authorized to perform this action.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  },
+  {
+   "step": "remove as admin",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) { removeQueryFromEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q1"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:40.893Z",
+   "answeredAt": "2026-12-25T09:31:40.952Z",
+   "tookMs": 59,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "You are not authorized to remove a query from this event stream",
+       "extensions": {
+        "subCode": "NOT_AUTHORIZED",
+        "userFriendlyMessage": "You are not authorized to perform this action.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  },
+  {
+   "step": "add as member",
+   "as": "member (Member)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q1",
+      "operationSignature": {
+       "objectNameSingular": "company",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:41.269Z",
+   "answeredAt": "2026-12-25T09:31:41.288Z",
+   "tookMs": 19,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "You are not authorized to add a query to this event stream",
+       "extensions": {
+        "subCode": "NOT_AUTHORIZED",
+        "userFriendlyMessage": "You are not authorized to perform this action.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  },
+  {
+   "step": "remove as member",
+   "as": "member (Member)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) { removeQueryFromEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q1"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:41.288Z",
+   "answeredAt": "2026-12-25T09:31:41.339Z",
+   "tookMs": 51,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "You are not authorized to remove a query from this event stream",
+       "extensions": {
+        "subCode": "NOT_AUTHORIZED",
+        "userFriendlyMessage": "You are not authorized to perform this action.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  },
+  {
+   "step": "add as key",
+   "as": "key (the API key)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q1",
+      "operationSignature": {
+       "objectNameSingular": "company",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:41.339Z",
+   "answeredAt": "2026-12-25T09:31:41.406Z",
+   "tookMs": 67,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "This endpoint is not available to this caller",
+       "extensions": {
+        "code": "FORBIDDEN",
+        "userFriendlyMessage": "You do not have permission to perform this action."
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  },
+  {
+   "step": "remove as key",
+   "as": "key (the API key)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) { removeQueryFromEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q1"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:41.406Z",
+   "answeredAt": "2026-12-25T09:31:41.467Z",
+   "tookMs": 61,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "This endpoint is not available to this caller",
+       "extensions": {
+        "code": "FORBIDDEN",
+        "userFriendlyMessage": "You do not have permission to perform this action."
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  },
+  {
+   "step": "add with a second session of the same user",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q3",
+      "operationSignature": {
+       "objectNameSingular": "company",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:41.467Z",
+   "answeredAt": "2026-12-25T09:31:41.524Z",
+   "tookMs": 57,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "addQueryToEventStream": true
+     }
+    }
+   }
+  },
+  {
+   "step": "remove with it",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) { removeQueryFromEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q3"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:41.525Z",
+   "answeredAt": "2026-12-25T09:31:41.586Z",
+   "tookMs": 61,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "removeQueryFromEventStream": true
+     }
+    }
+   }
+  },
+  {
+   "step": "add without a session",
+   "as": "nobody",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) { addQueryToEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q1",
+      "operationSignature": {
+       "objectNameSingular": "company",
+       "variables": {}
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:41.586Z",
+   "answeredAt": "2026-12-25T09:31:41.649Z",
+   "tookMs": 63,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Missing authentication token",
+       "extensions": {
+        "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": "You must be authenticated to perform this action.",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  },
+  {
+   "step": "remove without a session",
+   "as": "nobody",
+   "request": {
+    "method": "POST",
+    "path": "/metadata",
+    "query": "mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) { removeQueryFromEventStream(input: $input) }",
+    "variables": {
+     "input": {
+      "eventStreamId": "39eb55dd-1b82-4735-b269-51568694dfac",
+      "queryId": "q1"
+     }
+    }
+   },
+   "sentAt": "2026-12-25T09:31:41.649Z",
+   "answeredAt": "2026-12-25T09:31:41.707Z",
+   "tookMs": 58,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Missing authentication token",
+       "extensions": {
+        "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": "You must be authenticated to perform this action.",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  }
+ ],
+ "frames": []
+}

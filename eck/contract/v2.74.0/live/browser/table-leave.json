@@ -1,0 +1,40 @@
+{
+ "case": "browser/table-leave",
+ "title": "It is renamed so that it leaves the filter",
+ "address": "/objects/companies?viewId=0518aa36-ec53-455d-bd81-6cf258992b58",
+ "stream": [],
+ "otherOperations": [
+  {
+   "ms": 2370,
+   "operation": "AggregateCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 2371,
+   "operation": "AggregateCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 2437,
+   "operation": "FindManyCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  }
+ ],
+ "write": {
+  "answerAfterMs": 292,
+  "thePageShowsIt": true,
+  "msAfterTheAnswer": 2515
+ }
+}

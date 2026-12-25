@@ -1,0 +1,116 @@
+{
+ "case": "relations/note-destroy",
+ "title": "The note is destroyed",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)",
+   "id": "434b422b-ce59-4775-a406-7595563e2a65",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "destroy the note",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation DestroyOneNote($id: UUID!) { destroyNote(id: $id) { id } }",
+    "variables": {
+     "id": "884fd6dd-9188-425b-b065-277bfd2165ae"
+    }
+   },
+   "sentAt": "2026-12-25T11:07:50.495Z",
+   "answeredAt": "2026-12-25T11:07:50.726Z",
+   "tookMs": 231,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyNote": {
+       "id": "884fd6dd-9188-425b-b065-277bfd2165ae"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 30
+ },
+ "frames": [
+  {
+   "frame": "writer#1",
+   "at": "2026-12-25T11:07:51.031Z",
+   "afterSentMs": 536,
+   "afterAnswerMs": 305,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "434b422b-ce59-4775-a406-7595563e2a65",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "DESTROYED",
+         "objectNameSingular": "note",
+         "recordId": "884fd6dd-9188-425b-b065-277bfd2165ae",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": null,
+          "before": {
+           "id": "884fd6dd-9188-425b-b065-277bfd2165ae",
+           "createdAt": "2026-12-25T11:05:07.502Z",
+           "updatedAt": "2026-12-25T11:07:18.297Z",
+           "deletedAt": null,
+           "position": 0,
+           "title": "eck-live note",
+           "bodyV2": {
+            "blocknote": null,
+            "markdown": "another text",
+            "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"another text\"}]}]}",
+            "files": null
+           },
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'another':5 'eck':2 'eck-live':1 'live':3 'note':4 'text':6",
+           "noteTargets": [],
+           "attachments": []
+          },
+          "after": null,
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:note"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "884fd6dd-9188-425b-b065-277bfd2165ae": "the note"
+ }
+}

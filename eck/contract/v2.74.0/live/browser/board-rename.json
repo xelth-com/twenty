@@ -1,0 +1,41 @@
+{
+ "case": "browser/board-rename",
+ "title": "And renames it",
+ "address": "/objects/opportunities?viewId=0b3e87fd-9cf5-4526-926d-48bade0bd848",
+ "stream": [],
+ "otherOperations": [
+  {
+   "ms": 315,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  },
+  {
+   "ms": 1153,
+   "operation": "AggregateOpportunities",
+   "filter": {}
+  },
+  {
+   "ms": 1153,
+   "operation": "OpportunitiesGroupByAggregates",
+   "filter": {
+    "stage": {
+     "in": [
+      "NEW",
+      "SCREENING",
+      "MEETING",
+      "PROPOSAL",
+      "CUSTOMER"
+     ]
+    }
+   }
+  },
+  {
+   "ms": 31157,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  }
+ ],
+ "write": {
+  "answerAfterMs": 169,
+  "thePageShowsIt": false,
+  "msAfterTheAnswer": null
+ }
+}

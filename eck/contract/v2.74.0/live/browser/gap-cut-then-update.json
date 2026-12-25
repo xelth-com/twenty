@@ -1,0 +1,60 @@
+{
+ "case": "browser/gap-cut-then-update",
+ "title": "The company is renamed once more after the stream is back",
+ "address": "/object/company/ca920cdd-786f-4f4e-9269-9b7852f3f1fe",
+ "stream": [],
+ "framesOfThePage": [
+  {
+   "ms": 3003,
+   "events": [
+    {
+     "action": "UPDATED",
+     "object": "company",
+     "recordId": "ca920cdd-786f-4f4e-9269-9b7852f3f1fe",
+     "updatedFields": [
+      "name"
+     ],
+     "queryIds": [
+      "record-show-company-ca920cdd-786f-4f4e-9269-9b7852f3f1fe-85e37909-9a40-4f22-8c17-056b4f4ec6d1"
+     ]
+    }
+   ]
+  },
+  {
+   "ms": 4592,
+   "events": [
+    {
+     "action": "UPDATED",
+     "object": "timelineActivity",
+     "recordId": "3a7a03bc-c25f-4db9-b1fd-556754636f2e",
+     "updatedFields": [
+      "properties"
+     ],
+     "queryIds": [
+      "timeline-activities-company-ca920cdd-786f-4f4e-9269-9b7852f3f1fe"
+     ]
+    }
+   ]
+  }
+ ],
+ "otherOperations": [
+  {
+   "ms": 4626,
+   "operation": "FindManyTimelineActivities",
+   "filter": {
+    "targetCompanyId": {
+     "eq": "ca920cdd-786f-4f4e-9269-9b7852f3f1fe"
+    }
+   }
+  },
+  {
+   "ms": 4853,
+   "operation": "FindManyTimelineActivityTypes"
+  }
+ ],
+ "write": {
+  "answerAfterMs": 551,
+  "thePageShowsIt": true,
+  "msAfterTheAnswer": 3149
+ }
+}

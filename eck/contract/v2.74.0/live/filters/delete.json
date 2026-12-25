@@ -1,0 +1,387 @@
+{
+ "case": "filters/delete",
+ "title": "It is soft deleted",
+ "streams": [
+  {
+   "stream": "page",
+   "of": "member (Member)",
+   "id": "48a0f92e-2fea-4de7-a731-e1570bf8eb8d",
+   "queries": {
+    "name is X": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "name": {
+        "eq": "eck-live X"
+       }
+      }
+     }
+    },
+    "name is Y": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "name": {
+        "eq": "eck-live Y"
+       }
+      }
+     }
+    },
+    "this id": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "id": {
+        "eq": "a2d8b3a2-7ca9-4429-9c1e-b5aecd54f7d4"
+       }
+      }
+     }
+    },
+    "this id and name is X": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "id": {
+          "eq": "a2d8b3a2-7ca9-4429-9c1e-b5aecd54f7d4"
+         }
+        },
+        {
+         "name": {
+          "eq": "eck-live X"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "this id and in the trash": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "id": {
+          "eq": "a2d8b3a2-7ca9-4429-9c1e-b5aecd54f7d4"
+         }
+        },
+        {
+         "deletedAt": {
+          "is": "NOT_NULL"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "this id and not in the trash": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "id": {
+          "eq": "a2d8b3a2-7ca9-4429-9c1e-b5aecd54f7d4"
+         }
+        },
+        {
+         "deletedAt": {
+          "is": "NULL"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "name is X or in the trash": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "and": [
+        {
+         "name": {
+          "eq": "eck-live X"
+         }
+        },
+        {
+         "or": [
+          {
+           "deletedAt": {
+            "is": "NULL"
+           }
+          },
+          {
+           "deletedAt": {
+            "is": "NOT_NULL"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    "no filter": {
+     "objectNameSingular": "company",
+     "variables": {}
+    },
+    "an empty filter": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {}
+     }
+    },
+    "another object": {
+     "objectNameSingular": "person",
+     "variables": {
+      "filter": {
+       "id": {
+        "eq": "a2d8b3a2-7ca9-4429-9c1e-b5aecd54f7d4"
+       }
+      }
+     }
+    }
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "delete the company",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation DeleteOneCompany($id: UUID!) { deleteCompany(id: $id) { id } }",
+    "variables": {
+     "id": "a2d8b3a2-7ca9-4429-9c1e-b5aecd54f7d4"
+    }
+   },
+   "sentAt": "2026-12-25T11:16:55.693Z",
+   "answeredAt": "2026-12-25T11:16:56.739Z",
+   "tookMs": 1046,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "deleteCompany": {
+       "id": "a2d8b3a2-7ca9-4429-9c1e-b5aecd54f7d4"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 32
+ },
+ "frames": [
+  {
+   "frame": "page#1",
+   "at": "2026-12-25T11:16:58.255Z",
+   "afterSentMs": 2562,
+   "afterAnswerMs": 1516,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "48a0f92e-2fea-4de7-a731-e1570bf8eb8d",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "DELETED",
+         "objectNameSingular": "company",
+         "recordId": "a2d8b3a2-7ca9-4429-9c1e-b5aecd54f7d4",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": [
+           "deletedAt"
+          ],
+          "before": {
+           "id": "a2d8b3a2-7ca9-4429-9c1e-b5aecd54f7d4",
+           "createdAt": "2026-12-25T11:13:37.511Z",
+           "updatedAt": "2026-12-25T11:16:23.080Z",
+           "deletedAt": null,
+           "name": "eck-live X",
+           "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+           },
+           "position": 0,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'x':4",
+           "accountOwnerId": null,
+           "employees": 1,
+           "tagline": "",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "workPolicy": [],
+           "visaSponsorship": false,
+           "accountOwner": null,
+           "people": [],
+           "opportunities": [],
+           "calendarEventTargets": [],
+           "attachments": [],
+           "eckprobesmorphcompany": [],
+           "eckprobes": [],
+           "messageThreadTargets": [],
+           "devices": [],
+           "taskTargets": [],
+           "noteTargets": [],
+           "previousEmployees": [],
+           "caredForPets": [],
+           "callTargets": [],
+           "inboxThreadTargets": []
+          },
+          "after": {
+           "id": "a2d8b3a2-7ca9-4429-9c1e-b5aecd54f7d4",
+           "createdAt": "2026-12-25T11:13:37.511Z",
+           "updatedAt": "2026-12-25T11:16:55.726Z",
+           "deletedAt": "2026-12-25T11:16:55.726Z",
+           "name": "eck-live X",
+           "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+           },
+           "position": 0,
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'x':4",
+           "accountOwnerId": null,
+           "employees": 1,
+           "tagline": "",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "workPolicy": [],
+           "visaSponsorship": false,
+           "accountOwner": null,
+           "people": [],
+           "opportunities": [],
+           "calendarEventTargets": [],
+           "attachments": [],
+           "eckprobesmorphcompany": [],
+           "eckprobes": [],
+           "messageThreadTargets": [],
+           "devices": [],
+           "taskTargets": [],
+           "noteTargets": [],
+           "previousEmployees": [],
+           "caredForPets": [],
+           "callTargets": [],
+           "inboxThreadTargets": []
+          },
+          "diff": {
+           "deletedAt": {
+            "before": null,
+            "after": "2026-12-25T11:16:55.726Z"
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "name is X",
+         "this id",
+         "this id and name is X",
+         "this id and in the trash",
+         "name is X or in the trash",
+         "no filter",
+         "an empty filter"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "named": [
+  {
+   "action": "DELETED",
+   "queryIds": [
+    "name is X",
+    "this id",
+    "this id and name is X",
+    "this id and in the trash",
+    "name is X or in the trash",
+    "no filter",
+    "an empty filter"
+   ]
+  }
+ ],
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "a2d8b3a2-7ca9-4429-9c1e-b5aecd54f7d4": "the company"
+ }
+}

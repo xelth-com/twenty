@@ -1,0 +1,227 @@
+{
+ "case": "rows/recording-destroy",
+ "title": "Both are destroyed",
+ "streams": [
+  {
+   "stream": "admin",
+   "of": "admin (Admin)",
+   "id": "d1df8eb0-1df2-4773-a5de-229946000e01",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "member",
+   "of": "member (Member)",
+   "id": "cca91574-c9db-45b4-9572-5199809d5b07",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "guest",
+   "of": "guest (Guest)",
+   "id": "4997c7c7-f30c-4c83-9b83-3504a4099487",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "demo",
+   "of": "demo (Object-restricted)",
+   "id": "7de6bb31-cea2-477b-b856-57b7c118b997",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "impersonate",
+   "of": "impersonate (Impersonate-only)",
+   "id": "bd99f6c4-04e6-4cf4-9289-ebbb4bd9e8f5",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "destroy 2 callRecordings",
+   "as": "key (the API key)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation DestroyManyCallRecordings($filter: CallRecordingFilterInput!) { destroyCallRecordings(filter: $filter) { id } }",
+    "variables": {
+     "filter": {
+      "id": {
+       "in": [
+        "35291fa4-f9f8-4e2a-95b0-64f83c103a26",
+        "e98d5b5a-50fe-432d-a7f3-e7ff5a4d5e76"
+       ]
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T12:30:25.286Z",
+   "answeredAt": "2026-12-25T12:30:27.052Z",
+   "tookMs": 1766,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyCallRecordings": [
+       {
+        "id": "35291fa4-f9f8-4e2a-95b0-64f83c103a26"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 30
+ },
+ "frames": [
+  {
+   "frame": "admin#1",
+   "at": "2026-12-25T12:30:27.172Z",
+   "afterSentMs": 1886,
+   "afterAnswerMs": 120,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "d1df8eb0-1df2-4773-a5de-229946000e01",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "DESTROYED",
+         "objectNameSingular": "callRecording",
+         "recordId": "35291fa4-f9f8-4e2a-95b0-64f83c103a26",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": null,
+          "before": {
+           "id": "35291fa4-f9f8-4e2a-95b0-64f83c103a26",
+           "createdAt": "2026-12-25T12:28:05.306Z",
+           "updatedAt": "2026-12-25T12:29:50.033Z",
+           "deletedAt": null,
+           "title": "eck-live free",
+           "status": "SCHEDULED",
+           "recordingRequestStatus": "REQUESTED",
+           "applicationId": null,
+           "externalBotId": "",
+           "externalRecordingId": "",
+           "startedAt": null,
+           "endedAt": null,
+           "video": null,
+           "audio": null,
+           "transcript": null,
+           "summary": {
+            "blocknote": null,
+            "markdown": "",
+            "tiptap": null,
+            "files": null
+           },
+           "createdBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "updatedBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "position": 0,
+           "searchVector": "'eck':2 'eck-live':1 'free':4 'live':3",
+           "calendarEventId": null,
+           "callId": null,
+           "calendarEvent": null,
+           "call": null
+          },
+          "after": null,
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:callRecording"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "member#1",
+   "at": "2026-12-25T12:30:27.230Z",
+   "afterSentMs": 1944,
+   "afterAnswerMs": 178,
+   "event": "next",
+   "sameAs": "admin#1"
+  },
+  {
+   "frame": "guest#1",
+   "at": "2026-12-25T12:30:27.300Z",
+   "afterSentMs": 2014,
+   "afterAnswerMs": 248,
+   "event": "next",
+   "sameAs": "admin#1"
+  },
+  {
+   "frame": "demo#1",
+   "at": "2026-12-25T12:30:27.354Z",
+   "afterSentMs": 2068,
+   "afterAnswerMs": 302,
+   "event": "next",
+   "sameAs": "admin#1"
+  },
+  {
+   "frame": "impersonate#1",
+   "at": "2026-12-25T12:30:27.415Z",
+   "afterSentMs": 2129,
+   "afterAnswerMs": 363,
+   "event": "next",
+   "sameAs": "admin#1"
+  }
+ ],
+ "comparedWithARead": {},
+ "received": {
+  "admin": [
+   "DESTROYED callRecording"
+  ],
+  "member": [
+   "DESTROYED callRecording"
+  ],
+  "guest": [
+   "DESTROYED callRecording"
+  ],
+  "demo": [
+   "DESTROYED callRecording"
+  ],
+  "impersonate": [
+   "DESTROYED callRecording"
+  ]
+ },
+ "names": {
+  "35291fa4-f9f8-4e2a-95b0-64f83c103a26": "the recording without an event",
+  "e98d5b5a-50fe-432d-a7f3-e7ff5a4d5e76": "the recording of an event"
+ }
+}

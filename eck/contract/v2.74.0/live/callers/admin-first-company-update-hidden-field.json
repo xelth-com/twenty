@@ -1,0 +1,1076 @@
+{
+ "case": "callers/admin-first-company-update-hidden-field",
+ "title": "Only the field changes that demo may not read",
+ "note": "The key writes. comparedWithARead: the keys of a frame that `GET /rest/<object>/<id>?depth=1` as the same caller does not give.",
+ "streams": [
+  {
+   "stream": "admin",
+   "of": "admin (Admin)",
+   "id": "4f96f9ad-13f0-43de-86e2-f0fcdad0a96d",
+   "queries": {
+    "filter on a field demo may not read: matches": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "linkedinLink": {
+        "primaryLinkUrl": {
+         "ilike": "%secret%"
+        }
+       }
+      }
+     }
+    },
+    "filter on a field demo may not read: does not": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "linkedinLink": {
+        "primaryLinkUrl": {
+         "ilike": "%other%"
+        }
+       }
+      }
+     }
+    },
+    "the same field is NULL": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "linkedinLink": {
+        "primaryLinkUrl": {
+         "is": "NULL"
+        }
+       }
+      }
+     }
+    },
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 2
+  },
+  {
+   "stream": "member",
+   "of": "member (Member)",
+   "id": "ebdb276f-aae3-4dc1-9e77-c92f366fc8d1",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 2
+  },
+  {
+   "stream": "guest",
+   "of": "guest (Guest)",
+   "id": "c5033325-b2f6-4da0-9e7b-5b4b1eeab127",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 2
+  },
+  {
+   "stream": "demo",
+   "of": "demo (Object-restricted)",
+   "id": "76938b67-e015-4510-a8c4-70fa7742ee38",
+   "queries": {
+    "filter on a field demo may not read: matches": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "linkedinLink": {
+        "primaryLinkUrl": {
+         "ilike": "%secret%"
+        }
+       }
+      }
+     }
+    },
+    "filter on a field demo may not read: does not": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "linkedinLink": {
+        "primaryLinkUrl": {
+         "ilike": "%other%"
+        }
+       }
+      }
+     }
+    },
+    "the same field is NULL": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "linkedinLink": {
+        "primaryLinkUrl": {
+         "is": "NULL"
+        }
+       }
+      }
+     }
+    },
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "impersonate",
+   "of": "impersonate (Impersonate-only)",
+   "id": "82b397a2-c441-4b59-8d96-4a0cc7b18f8b",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 2
+  }
+ ],
+ "steps": [
+  {
+   "step": "update the company",
+   "as": "key (the API key)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation UpdateOneCompany($idToUpdate: UUID!, $input: CompanyUpdateInput!) { updateCompany(id: $idToUpdate, data: $input) { id } }",
+    "variables": {
+     "idToUpdate": "540f2631-715f-4c54-9705-5d3d7fa61de1",
+     "input": {
+      "linkedinLink": {
+       "primaryLinkUrl": "https://linkedin.example/secret-2",
+       "primaryLinkLabel": "secret"
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T11:58:53.054Z",
+   "answeredAt": "2026-12-25T11:58:54.690Z",
+   "tookMs": 1636,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCompany": {
+       "id": "540f2631-715f-4c54-9705-5d3d7fa61de1"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 50
+ },
+ "frames": [
+  {
+   "frame": "admin#1",
+   "at": "2026-12-25T11:59:00.910Z",
+   "afterSentMs": 7856,
+   "afterAnswerMs": 6220,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "4f96f9ad-13f0-43de-86e2-f0fcdad0a96d",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "CREATED",
+         "objectNameSingular": "timelineActivity",
+         "recordId": "d17199f8-19cd-4f0d-8e1e-c239b18250f4",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": null,
+          "before": null,
+          "after": {
+           "id": "d17199f8-19cd-4f0d-8e1e-c239b18250f4",
+           "createdAt": "2026-12-25T11:58:55.700Z",
+           "updatedAt": "2026-12-25T11:58:55.700Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "position": 0,
+           "happensAt": "2026-12-25T11:58:54.365Z",
+           "timelineActivityTypeId": "5f380036-0448-453e-ad0f-198c2d090efd",
+           "timelineActivityTypeSnapshot": {
+            "id": "5f380036-0448-453e-ad0f-198c2d090efd",
+            "icon": "IconEditCircle",
+            "name": "recordUpdated",
+            "label": "updated",
+            "action": "updated",
+            "universalIdentifier": "20202020-0d1a-4f0e-8a55-1c0a2f0a2c02",
+            "objectUniversalIdentifier": null,
+            "frontComponentUniversalIdentifier": null
+           },
+           "properties": {
+            "diff": {
+             "linkedinLink": {
+              "after": {
+               "primaryLinkUrl": "https://linkedin.example/secret-2",
+               "secondaryLinks": [],
+               "primaryLinkLabel": "secret"
+              },
+              "before": {
+               "primaryLinkUrl": "https://linkedin.example/secret-1",
+               "secondaryLinks": [],
+               "primaryLinkLabel": "secret"
+              }
+             }
+            }
+           },
+           "linkedRecordCachedName": "",
+           "linkedRecordId": null,
+           "linkedObjectMetadataId": null,
+           "searchVector": "",
+           "targetCompanyId": "540f2631-715f-4c54-9705-5d3d7fa61de1",
+           "targetDashboardId": null,
+           "targetMessageCampaignId": null,
+           "targetMessageListId": null,
+           "targetNoteId": null,
+           "targetOpportunityId": null,
+           "targetPersonId": null,
+           "targetTaskId": null,
+           "workspaceMemberId": null,
+           "targetWorkflowRunId": null,
+           "targetRocketId": null,
+           "targetPetId": null,
+           "targetSurveyResultId": null,
+           "targetEmploymentHistoryId": null,
+           "targetPetCareAgreementId": null,
+           "targetEckProbeId": null,
+           "targetDeviceId": null,
+           "targetEckProbeReqId": null,
+           "targetDashboard": null,
+           "targetMessageCampaign": null,
+           "targetMessageList": null,
+           "targetNote": null,
+           "targetOpportunity": null,
+           "targetPerson": null,
+           "targetTask": null,
+           "workspaceMember": null,
+           "targetWorkflowRun": null,
+           "targetRocket": null,
+           "targetPet": null,
+           "targetSurveyResult": null,
+           "targetEmploymentHistory": null,
+           "targetPetCareAgreement": null,
+           "targetEckProbe": null,
+           "targetDevice": null,
+           "targetEckProbeReq": null,
+           "targetCompany": {
+            "id": "540f2631-715f-4c54-9705-5d3d7fa61de1",
+            "name": "eck-live callers",
+            "domainName": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            }
+           }
+          },
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:timelineActivity"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "member#1",
+   "at": "2026-12-25T11:59:00.910Z",
+   "afterSentMs": 7856,
+   "afterAnswerMs": 6220,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "ebdb276f-aae3-4dc1-9e77-c92f366fc8d1",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "CREATED",
+         "objectNameSingular": "timelineActivity",
+         "recordId": "d17199f8-19cd-4f0d-8e1e-c239b18250f4",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": null,
+          "before": null,
+          "after": {
+           "id": "d17199f8-19cd-4f0d-8e1e-c239b18250f4",
+           "createdAt": "2026-12-25T11:58:55.700Z",
+           "updatedAt": "2026-12-25T11:58:55.700Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "position": 0,
+           "happensAt": "2026-12-25T11:58:54.365Z",
+           "timelineActivityTypeId": "5f380036-0448-453e-ad0f-198c2d090efd",
+           "timelineActivityTypeSnapshot": {
+            "id": "5f380036-0448-453e-ad0f-198c2d090efd",
+            "icon": "IconEditCircle",
+            "name": "recordUpdated",
+            "label": "updated",
+            "action": "updated",
+            "universalIdentifier": "20202020-0d1a-4f0e-8a55-1c0a2f0a2c02",
+            "objectUniversalIdentifier": null,
+            "frontComponentUniversalIdentifier": null
+           },
+           "properties": {
+            "diff": {
+             "linkedinLink": {
+              "after": {
+               "primaryLinkUrl": "https://linkedin.example/secret-2",
+               "secondaryLinks": [],
+               "primaryLinkLabel": "secret"
+              },
+              "before": {
+               "primaryLinkUrl": "https://linkedin.example/secret-1",
+               "secondaryLinks": [],
+               "primaryLinkLabel": "secret"
+              }
+             }
+            }
+           },
+           "linkedRecordCachedName": "",
+           "linkedRecordId": null,
+           "linkedObjectMetadataId": null,
+           "searchVector": "",
+           "targetCompanyId": "540f2631-715f-4c54-9705-5d3d7fa61de1",
+           "targetDashboardId": null,
+           "targetMessageCampaignId": null,
+           "targetMessageListId": null,
+           "targetNoteId": null,
+           "targetOpportunityId": null,
+           "targetPersonId": null,
+           "targetTaskId": null,
+           "workspaceMemberId": null,
+           "targetWorkflowRunId": null,
+           "targetRocketId": null,
+           "targetPetId": null,
+           "targetSurveyResultId": null,
+           "targetEmploymentHistoryId": null,
+           "targetPetCareAgreementId": null,
+           "targetEckProbeId": null,
+           "targetDeviceId": null,
+           "targetEckProbeReqId": null,
+           "targetDashboard": null,
+           "targetMessageCampaign": null,
+           "targetMessageList": null,
+           "targetNote": null,
+           "targetOpportunity": null,
+           "targetPerson": null,
+           "targetTask": null,
+           "workspaceMember": null,
+           "targetRocket": null,
+           "targetPet": null,
+           "targetSurveyResult": null,
+           "targetEmploymentHistory": null,
+           "targetPetCareAgreement": null,
+           "targetEckProbe": null,
+           "targetDevice": null,
+           "targetEckProbeReq": null,
+           "targetCompany": {
+            "id": "540f2631-715f-4c54-9705-5d3d7fa61de1",
+            "name": "eck-live callers",
+            "domainName": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            }
+           }
+          },
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:timelineActivity"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "guest#1",
+   "at": "2026-12-25T11:59:00.910Z",
+   "afterSentMs": 7856,
+   "afterAnswerMs": 6220,
+   "event": "next",
+   "sameAs": "member#1"
+  },
+  {
+   "frame": "demo#1",
+   "at": "2026-12-25T11:59:00.910Z",
+   "afterSentMs": 7856,
+   "afterAnswerMs": 6220,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "76938b67-e015-4510-a8c4-70fa7742ee38",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "CREATED",
+         "objectNameSingular": "timelineActivity",
+         "recordId": "d17199f8-19cd-4f0d-8e1e-c239b18250f4",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": null,
+          "before": null,
+          "after": {
+           "id": "d17199f8-19cd-4f0d-8e1e-c239b18250f4",
+           "createdAt": "2026-12-25T11:58:55.700Z",
+           "updatedAt": "2026-12-25T11:58:55.700Z",
+           "deletedAt": null,
+           "createdBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": null,
+            "name": "System",
+            "context": null
+           },
+           "position": 0,
+           "happensAt": "2026-12-25T11:58:54.365Z",
+           "timelineActivityTypeId": "5f380036-0448-453e-ad0f-198c2d090efd",
+           "timelineActivityTypeSnapshot": {
+            "id": "5f380036-0448-453e-ad0f-198c2d090efd",
+            "icon": "IconEditCircle",
+            "name": "recordUpdated",
+            "label": "updated",
+            "action": "updated",
+            "universalIdentifier": "20202020-0d1a-4f0e-8a55-1c0a2f0a2c02",
+            "objectUniversalIdentifier": null,
+            "frontComponentUniversalIdentifier": null
+           },
+           "properties": {
+            "diff": {}
+           },
+           "linkedRecordCachedName": "",
+           "linkedRecordId": null,
+           "linkedObjectMetadataId": null,
+           "searchVector": "",
+           "targetCompanyId": "540f2631-715f-4c54-9705-5d3d7fa61de1",
+           "targetDashboardId": null,
+           "targetMessageCampaignId": null,
+           "targetMessageListId": null,
+           "targetNoteId": null,
+           "targetOpportunityId": null,
+           "targetPersonId": null,
+           "targetTaskId": null,
+           "workspaceMemberId": null,
+           "targetWorkflowRunId": null,
+           "targetRocketId": null,
+           "targetPetId": null,
+           "targetSurveyResultId": null,
+           "targetEmploymentHistoryId": null,
+           "targetPetCareAgreementId": null,
+           "targetEckProbeId": null,
+           "targetDeviceId": null,
+           "targetEckProbeReqId": null,
+           "targetDashboard": null,
+           "targetMessageCampaign": null,
+           "targetMessageList": null,
+           "targetNote": null,
+           "targetOpportunity": null,
+           "targetPerson": null,
+           "targetTask": null,
+           "workspaceMember": null,
+           "targetWorkflowRun": null,
+           "targetPet": null,
+           "targetSurveyResult": null,
+           "targetEmploymentHistory": null,
+           "targetPetCareAgreement": null,
+           "targetEckProbe": null,
+           "targetDevice": null,
+           "targetEckProbeReq": null,
+           "targetCompany": {
+            "id": "540f2631-715f-4c54-9705-5d3d7fa61de1",
+            "name": "eck-live callers",
+            "domainName": {
+             "primaryLinkLabel": "",
+             "primaryLinkUrl": "",
+             "secondaryLinks": []
+            }
+           }
+          },
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:timelineActivity"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "impersonate#1",
+   "at": "2026-12-25T11:59:00.910Z",
+   "afterSentMs": 7856,
+   "afterAnswerMs": 6220,
+   "event": "next",
+   "sameAs": "member#1"
+  },
+  {
+   "frame": "admin#2",
+   "at": "2026-12-25T11:59:00.912Z",
+   "afterSentMs": 7858,
+   "afterAnswerMs": 6222,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "4f96f9ad-13f0-43de-86e2-f0fcdad0a96d",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "UPDATED",
+         "objectNameSingular": "company",
+         "recordId": "540f2631-715f-4c54-9705-5d3d7fa61de1",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": [
+           "linkedinLink"
+          ],
+          "before": {
+           "id": "540f2631-715f-4c54-9705-5d3d7fa61de1",
+           "createdAt": "2026-12-25T11:57:19.061Z",
+           "updatedAt": "2026-12-25T11:57:19.061Z",
+           "deletedAt": null,
+           "name": "eck-live callers",
+           "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "secret",
+            "primaryLinkUrl": "https://linkedin.example/secret-1",
+            "secondaryLinks": []
+           },
+           "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+           },
+           "position": 0,
+           "createdBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "updatedBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "searchVector": "'callers':4 'eck':2 'eck-live':1 'live':3",
+           "accountOwnerId": null,
+           "employees": null,
+           "tagline": "",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "workPolicy": [],
+           "visaSponsorship": false,
+           "accountOwner": null,
+           "people": [],
+           "calendarEventTargets": [],
+           "attachments": [],
+           "opportunities": [],
+           "eckprobesmorphcompany": [],
+           "messageThreadTargets": [],
+           "eckprobes": [],
+           "taskTargets": [],
+           "noteTargets": [],
+           "previousEmployees": [],
+           "caredForPets": [],
+           "devices": [],
+           "callTargets": [],
+           "inboxThreadTargets": []
+          },
+          "after": {
+           "id": "540f2631-715f-4c54-9705-5d3d7fa61de1",
+           "createdAt": "2026-12-25T11:57:19.061Z",
+           "updatedAt": "2026-12-25T11:58:54.365Z",
+           "deletedAt": null,
+           "name": "eck-live callers",
+           "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "secret",
+            "primaryLinkUrl": "https://linkedin.example/secret-2",
+            "secondaryLinks": []
+           },
+           "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+           },
+           "position": 0,
+           "createdBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "updatedBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "searchVector": "'callers':4 'eck':2 'eck-live':1 'live':3",
+           "accountOwnerId": null,
+           "employees": null,
+           "tagline": "",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "workPolicy": [],
+           "visaSponsorship": false,
+           "accountOwner": null,
+           "people": [],
+           "calendarEventTargets": [],
+           "attachments": [],
+           "opportunities": [],
+           "eckprobesmorphcompany": [],
+           "messageThreadTargets": [],
+           "eckprobes": [],
+           "taskTargets": [],
+           "noteTargets": [],
+           "previousEmployees": [],
+           "caredForPets": [],
+           "devices": [],
+           "callTargets": [],
+           "inboxThreadTargets": []
+          },
+          "diff": {
+           "linkedinLink": {
+            "before": {
+             "primaryLinkLabel": "secret",
+             "primaryLinkUrl": "https://linkedin.example/secret-1",
+             "secondaryLinks": []
+            },
+            "after": {
+             "primaryLinkLabel": "secret",
+             "primaryLinkUrl": "https://linkedin.example/secret-2",
+             "secondaryLinks": []
+            }
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "every:company",
+         "filter on a field demo may not read: matches"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "member#2",
+   "at": "2026-12-25T11:59:06.212Z",
+   "afterSentMs": 13158,
+   "afterAnswerMs": 11522,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "ebdb276f-aae3-4dc1-9e77-c92f366fc8d1",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "UPDATED",
+         "objectNameSingular": "company",
+         "recordId": "540f2631-715f-4c54-9705-5d3d7fa61de1",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": [
+           "linkedinLink"
+          ],
+          "before": {
+           "id": "540f2631-715f-4c54-9705-5d3d7fa61de1",
+           "createdAt": "2026-12-25T11:57:19.061Z",
+           "updatedAt": "2026-12-25T11:57:19.061Z",
+           "deletedAt": null,
+           "name": "eck-live callers",
+           "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "secret",
+            "primaryLinkUrl": "https://linkedin.example/secret-1",
+            "secondaryLinks": []
+           },
+           "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+           },
+           "position": 0,
+           "createdBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "updatedBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "searchVector": "'callers':4 'eck':2 'eck-live':1 'live':3",
+           "accountOwnerId": null,
+           "employees": null,
+           "tagline": "",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "workPolicy": [],
+           "visaSponsorship": false,
+           "accountOwner": null,
+           "people": [],
+           "calendarEventTargets": [],
+           "attachments": [],
+           "opportunities": [],
+           "eckprobesmorphcompany": [],
+           "messageThreadTargets": [],
+           "eckprobes": [],
+           "taskTargets": [],
+           "noteTargets": [],
+           "previousEmployees": [],
+           "caredForPets": [],
+           "devices": [],
+           "callTargets": [],
+           "inboxThreadTargets": []
+          },
+          "after": {
+           "id": "540f2631-715f-4c54-9705-5d3d7fa61de1",
+           "createdAt": "2026-12-25T11:57:19.061Z",
+           "updatedAt": "2026-12-25T11:58:54.365Z",
+           "deletedAt": null,
+           "name": "eck-live callers",
+           "domainName": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "address": {
+            "addressStreet1": "",
+            "addressStreet2": "",
+            "addressCity": "",
+            "addressPostcode": "",
+            "addressState": "",
+            "addressCountry": "",
+            "addressLat": null,
+            "addressLng": null
+           },
+           "linkedinLink": {
+            "primaryLinkLabel": "secret",
+            "primaryLinkUrl": "https://linkedin.example/secret-2",
+            "secondaryLinks": []
+           },
+           "annualRevenue": {
+            "amountMicros": null,
+            "currencyCode": null
+           },
+           "position": 0,
+           "createdBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "updatedBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "searchVector": "'callers':4 'eck':2 'eck-live':1 'live':3",
+           "accountOwnerId": null,
+           "employees": null,
+           "tagline": "",
+           "introVideo": {
+            "primaryLinkLabel": "",
+            "primaryLinkUrl": "",
+            "secondaryLinks": []
+           },
+           "workPolicy": [],
+           "visaSponsorship": false,
+           "accountOwner": null,
+           "people": [],
+           "calendarEventTargets": [],
+           "attachments": [],
+           "opportunities": [],
+           "eckprobesmorphcompany": [],
+           "messageThreadTargets": [],
+           "eckprobes": [],
+           "taskTargets": [],
+           "noteTargets": [],
+           "previousEmployees": [],
+           "caredForPets": [],
+           "devices": [],
+           "callTargets": [],
+           "inboxThreadTargets": []
+          },
+          "diff": {
+           "linkedinLink": {
+            "before": {
+             "primaryLinkLabel": "secret",
+             "primaryLinkUrl": "https://linkedin.example/secret-1",
+             "secondaryLinks": []
+            },
+            "after": {
+             "primaryLinkLabel": "secret",
+             "primaryLinkUrl": "https://linkedin.example/secret-2",
+             "secondaryLinks": []
+            }
+           }
+          }
+         }
+        },
+        "queryIds": [
+         "every:company"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "guest#2",
+   "at": "2026-12-25T11:59:11.614Z",
+   "afterSentMs": 18560,
+   "afterAnswerMs": 16924,
+   "event": "next",
+   "sameAs": "member#2"
+  },
+  {
+   "frame": "impersonate#2",
+   "at": "2026-12-25T11:59:14.912Z",
+   "afterSentMs": 21858,
+   "afterAnswerMs": 20222,
+   "event": "next",
+   "sameAs": "member#2"
+  }
+ ],
+ "comparedWithARead": {
+  "company": {
+   "notInAReadOfAdminEither": [],
+   "admin": {
+    "frames": 1,
+    "queryIds": [
+     "every:company",
+     "filter on a field demo may not read: matches"
+    ],
+    "read": {
+     "keys": 34
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": [
+     "linkedinLink"
+    ]
+   },
+   "member": {
+    "frames": 1,
+    "queryIds": [
+     "every:company"
+    ],
+    "read": {
+     "keys": 34
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": [
+     "linkedinLink"
+    ]
+   },
+   "guest": {
+    "frames": 1,
+    "queryIds": [
+     "every:company"
+    ],
+    "read": {
+     "keys": 33
+    },
+    "inFrameNotInRead": {
+     "before": [
+      "inboxThreadTargets"
+     ],
+     "after": [
+      "inboxThreadTargets"
+     ]
+    },
+    "updatedFields": [
+     "linkedinLink"
+    ]
+   },
+   "demo": {
+    "frames": 0,
+    "queryIds": [],
+    "read": {
+     "keys": 33
+    },
+    "inFrameNotInRead": {},
+    "updatedFields": []
+   },
+   "impersonate": {
+    "frames": 1,
+    "queryIds": [
+     "every:company"
+    ],
+    "read": {
+     "keys": 33
+    },
+    "inFrameNotInRead": {
+     "before": [
+      "inboxThreadTargets"
+     ],
+     "after": [
+      "inboxThreadTargets"
+     ]
+    },
+    "updatedFields": [
+     "linkedinLink"
+    ]
+   }
+  }
+ },
+ "received": {
+  "admin": [
+   "CREATED timelineActivity",
+   "UPDATED company linkedinLink"
+  ],
+  "member": [
+   "CREATED timelineActivity",
+   "UPDATED company linkedinLink"
+  ],
+  "guest": [
+   "CREATED timelineActivity",
+   "UPDATED company linkedinLink"
+  ],
+  "demo": [
+   "CREATED timelineActivity"
+  ],
+  "impersonate": [
+   "CREATED timelineActivity",
+   "UPDATED company linkedinLink"
+  ]
+ },
+ "names": {
+  "540f2631-715f-4c54-9705-5d3d7fa61de1": "the company"
+ }
+}

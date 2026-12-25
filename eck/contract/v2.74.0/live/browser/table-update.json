@@ -1,0 +1,35 @@
+{
+ "case": "browser/table-update",
+ "title": "A row of the table is changed by the key: a field that is neither filtered nor sorted by",
+ "address": "/objects/companies?viewId=0518aa36-ec53-455d-bd81-6cf258992b58",
+ "stream": [],
+ "otherOperations": [
+  {
+   "ms": 2994,
+   "operation": "AggregateCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 2994,
+   "operation": "AggregateCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 28719,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  }
+ ],
+ "write": {
+  "answerAfterMs": 89,
+  "thePageShowsIt": false,
+  "msAfterTheAnswer": null
+ }
+}

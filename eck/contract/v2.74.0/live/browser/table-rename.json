@@ -1,0 +1,49 @@
+{
+ "case": "browser/table-rename",
+ "title": "A row is renamed: the field the table is filtered by",
+ "address": "/objects/companies?viewId=0518aa36-ec53-455d-bd81-6cf258992b58",
+ "stream": [],
+ "otherOperations": [
+  {
+   "ms": 3043,
+   "operation": "AggregateCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 3043,
+   "operation": "AggregateCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 3104,
+   "operation": "FindManyCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 3193,
+   "operation": "FindManyCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  }
+ ],
+ "write": {
+  "answerAfterMs": 415,
+  "thePageShowsIt": true,
+  "msAfterTheAnswer": 3027
+ }
+}

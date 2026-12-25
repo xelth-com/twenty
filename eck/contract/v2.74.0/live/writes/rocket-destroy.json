@@ -1,0 +1,195 @@
+{
+ "case": "writes/rocket-destroy",
+ "title": "Destroy one rocket",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)",
+   "id": "57e8e615-3bd7-4c5e-85ae-1888e4fddcf3",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)",
+   "id": "5e16d2fd-1d73-4cff-8eeb-6144e13f6d01",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "unregistered",
+   "of": "guest (Guest)",
+   "id": "9dc15f7d-5ac9-46be-8583-6a51591b7c0d",
+   "queries": {},
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [
+  {
+   "step": "destroy the rocket",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation DestroyOneRocket($id: UUID!) { destroyRocket(id: $id) { id } }",
+    "variables": {
+     "id": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab"
+    }
+   },
+   "sentAt": "2026-12-25T09:47:21.516Z",
+   "answeredAt": "2026-12-25T09:47:24.197Z",
+   "tookMs": 2681,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyRocket": {
+       "id": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 41
+ },
+ "frames": [
+  {
+   "frame": "writer#1",
+   "at": "2026-12-25T09:47:29.299Z",
+   "afterSentMs": 7783,
+   "afterAnswerMs": 5102,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "57e8e615-3bd7-4c5e-85ae-1888e4fddcf3",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "DESTROYED",
+         "objectNameSingular": "rocket",
+         "recordId": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": null,
+          "before": {
+           "name": "eck-live one, renamed",
+           "id": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+           "createdAt": "2026-12-25T09:43:43.864Z",
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "deletedAt": null,
+           "position": -1,
+           "updatedAt": "2026-12-25T09:46:39.715Z",
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'one':4 'renamed':5",
+           "helpedPetsId": null,
+           "helpedPets": null,
+           "noteTargets": [],
+           "taskTargets": [],
+           "ownedPets": [],
+           "inboxThreadTargets": [],
+           "attachments": []
+          },
+          "after": null,
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:rocket"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "other#1",
+   "at": "2026-12-25T09:47:35.391Z",
+   "afterSentMs": 13875,
+   "afterAnswerMs": 11194,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "5e16d2fd-1d73-4cff-8eeb-6144e13f6d01",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "DESTROYED",
+         "objectNameSingular": "rocket",
+         "recordId": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": null,
+          "before": {
+           "name": "eck-live one, renamed",
+           "id": "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab",
+           "createdAt": "2026-12-25T09:43:43.864Z",
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "deletedAt": null,
+           "position": -1,
+           "updatedAt": "2026-12-25T09:46:39.715Z",
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'eck':2 'eck-live':1 'live':3 'one':4 'renamed':5",
+           "helpedPetsId": null,
+           "helpedPets": null,
+           "noteTargets": [],
+           "taskTargets": [],
+           "ownedPets": [],
+           "inboxThreadTargets": [],
+           "attachments": []
+          },
+          "after": null,
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:rocket",
+         "match"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "ff1c46e6-cf7e-4e41-8ecc-ff1260bd3cab": "the rocket"
+ }
+}

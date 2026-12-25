@@ -1,0 +1,115 @@
+{
+ "case": "relations/rocket-destroy",
+ "title": "The rocket that owns the pet is destroyed",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)",
+   "id": "434b422b-ce59-4775-a406-7595563e2a65",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "destroy the rocket",
+   "as": "admin (Admin)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation DestroyOneRocket($id: UUID!) { destroyRocket(id: $id) { id } }",
+    "variables": {
+     "id": "6711d687-26e5-494b-a164-cacc9659b1df"
+    }
+   },
+   "sentAt": "2026-12-25T11:12:37.486Z",
+   "answeredAt": "2026-12-25T11:12:37.572Z",
+   "tookMs": 86,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyRocket": {
+       "id": "6711d687-26e5-494b-a164-cacc9659b1df"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 31
+ },
+ "frames": [
+  {
+   "frame": "writer#1",
+   "at": "2026-12-25T11:12:38.143Z",
+   "afterSentMs": 657,
+   "afterAnswerMs": 571,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "434b422b-ce59-4775-a406-7595563e2a65",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "DESTROYED",
+         "objectNameSingular": "rocket",
+         "recordId": "6711d687-26e5-494b-a164-cacc9659b1df",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+         "properties": {
+          "updatedFields": null,
+          "before": {
+           "name": "eck-live rocket 2",
+           "id": "6711d687-26e5-494b-a164-cacc9659b1df",
+           "createdAt": "2026-12-25T11:11:07.441Z",
+           "createdBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "deletedAt": null,
+           "position": -2,
+           "updatedAt": "2026-12-25T11:11:07.441Z",
+           "updatedBy": {
+            "source": "MANUAL",
+            "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+            "name": "Jane Austen",
+            "context": {}
+           },
+           "searchVector": "'2':5 'eck':2 'eck-live':1 'live':3 'rocket':4",
+           "helpedPetsId": null,
+           "helpedPets": null,
+           "noteTargets": [],
+           "taskTargets": [],
+           "ownedPets": [],
+           "inboxThreadTargets": [],
+           "attachments": []
+          },
+          "after": null,
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:rocket"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  }
+ ],
+ "names": {
+  "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+  "6711d687-26e5-494b-a164-cacc9659b1df": "another rocket"
+ }
+}

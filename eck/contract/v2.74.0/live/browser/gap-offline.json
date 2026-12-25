@@ -1,0 +1,97 @@
+{
+ "case": "browser/gap-offline",
+ "title": "The table is open, the browser is offline for twenty seconds, a company of the table is renamed meanwhile",
+ "address": "/objects/companies?viewId=c712bdfc-3427-4c03-b6fd-013ca5a412f2",
+ "stream": [],
+ "framesOfThePage": [
+  {
+   "ms": 5687,
+   "events": [
+    {
+     "action": "UPDATED",
+     "object": "company",
+     "recordId": "90c25a53-8320-4d15-8244-0a082177ba5d",
+     "updatedFields": [
+      "name"
+     ],
+     "queryIds": [
+      "record-table-empty-company",
+      "record-table-virtualized-company"
+     ]
+    }
+   ]
+  }
+ ],
+ "otherOperations": [
+  {
+   "ms": 5730,
+   "operation": "AggregateCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 5779,
+   "operation": "FindManyCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 6014,
+   "operation": "AggregateCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 8222,
+   "operation": "FindManyCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 25568,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  },
+  {
+   "ms": 55584,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  },
+  {
+   "ms": 85602,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  },
+  {
+   "ms": 115620,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  },
+  {
+   "ms": 145643,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  },
+  {
+   "ms": 175693,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  }
+ ],
+ "gap": {
+  "lostMs": 9,
+  "backMs": 20085,
+  "registeredAgainMs": null,
+  "attempts": [],
+  "theChangeMadeInTheGap": {
+   "theServerHasIt": true,
+   "thePageShowsItAfterwards": true
+  }
+ }
+}

@@ -1,0 +1,246 @@
+{
+ "case": "rows/attachment-destroy",
+ "title": "Both are destroyed",
+ "streams": [
+  {
+   "stream": "admin",
+   "of": "admin (Admin)",
+   "id": "d1df8eb0-1df2-4773-a5de-229946000e01",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "member",
+   "of": "member (Member)",
+   "id": "cca91574-c9db-45b4-9572-5199809d5b07",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "guest",
+   "of": "guest (Guest)",
+   "id": "4997c7c7-f30c-4c83-9b83-3504a4099487",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "demo",
+   "of": "demo (Object-restricted)",
+   "id": "7de6bb31-cea2-477b-b856-57b7c118b997",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  },
+  {
+   "stream": "impersonate",
+   "of": "impersonate (Impersonate-only)",
+   "id": "bd99f6c4-04e6-4cf4-9289-ebbb4bd9e8f5",
+   "queries": {
+    "every:<object>": "one query without a filter for each of 48 objects"
+   },
+   "framesInThisCase": 1
+  }
+ ],
+ "steps": [
+  {
+   "step": "destroy 2 attachments",
+   "as": "key (the API key)",
+   "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": "mutation DestroyManyAttachments($filter: AttachmentFilterInput!) { destroyAttachments(filter: $filter) { id } }",
+    "variables": {
+     "filter": {
+      "id": {
+       "in": [
+        "b3311875-66ac-425b-9db2-97ddcbe9c471",
+        "ed59b02c-babc-44e3-a798-13fd3af8c1b7"
+       ]
+      }
+     }
+    }
+   },
+   "sentAt": "2026-12-25T12:33:12.539Z",
+   "answeredAt": "2026-12-25T12:33:16.209Z",
+   "tookMs": 3670,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyAttachments": [
+       {
+        "id": "b3311875-66ac-425b-9db2-97ddcbe9c471"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "waited": {
+  "silenceSeconds": 30,
+  "sinceLastWriteSeconds": 31
+ },
+ "frames": [
+  {
+   "frame": "admin#1",
+   "at": "2026-12-25T12:33:16.446Z",
+   "afterSentMs": 3907,
+   "afterAnswerMs": 237,
+   "event": "next",
+   "data": {
+    "data": {
+     "onEventSubscription": {
+      "eventStreamId": "d1df8eb0-1df2-4773-a5de-229946000e01",
+      "objectRecordEventsWithQueryIds": [
+       {
+        "objectRecordEvent": {
+         "action": "DESTROYED",
+         "objectNameSingular": "attachment",
+         "recordId": "b3311875-66ac-425b-9db2-97ddcbe9c471",
+         "userId": null,
+         "workspaceMemberId": null,
+         "properties": {
+          "updatedFields": null,
+          "before": {
+           "id": "b3311875-66ac-425b-9db2-97ddcbe9c471",
+           "createdAt": "2026-12-25T12:31:37.337Z",
+           "updatedAt": "2026-12-25T12:31:37.337Z",
+           "deletedAt": null,
+           "name": "eck-live a.txt",
+           "file": null,
+           "fullPath": "",
+           "fileCategory": "OTHER",
+           "createdBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "updatedBy": {
+            "source": "API",
+            "workspaceMemberId": null,
+            "name": "My api key",
+            "context": {
+             "apiKeyId": "20202020-f401-4d8a-a731-64d007c27bad"
+            }
+           },
+           "position": -1,
+           "searchVector": "'a.txt':4 'eck':2 'eck-live':1 'live':3",
+           "targetTaskId": "5c6aef32-be9f-4578-9233-6f1eba5fc4ad",
+           "targetNoteId": null,
+           "targetPersonId": null,
+           "targetCompanyId": null,
+           "targetOpportunityId": null,
+           "targetDashboardId": null,
+           "targetMessageId": null,
+           "targetRocketId": null,
+           "targetPetId": null,
+           "targetSurveyResultId": null,
+           "targetEmploymentHistoryId": null,
+           "targetPetCareAgreementId": null,
+           "targetEckProbeId": null,
+           "targetDeviceId": null,
+           "targetEckProbeReqId": null,
+           "targetInboxThreadId": null,
+           "targetNote": null,
+           "targetPerson": null,
+           "targetCompany": null,
+           "targetOpportunity": null,
+           "targetDashboard": null,
+           "targetMessage": null,
+           "targetRocket": null,
+           "targetPet": null,
+           "targetSurveyResult": null,
+           "targetEmploymentHistory": null,
+           "targetPetCareAgreement": null,
+           "targetEckProbe": null,
+           "targetDevice": null,
+           "targetEckProbeReq": null,
+           "targetInboxThread": null,
+           "targetTask": {
+            "id": "5c6aef32-be9f-4578-9233-6f1eba5fc4ad",
+            "title": "eck-live with file"
+           }
+          },
+          "after": null,
+          "diff": null
+         }
+        },
+        "queryIds": [
+         "every:attachment"
+        ]
+       }
+      ],
+      "metadataEvents": [],
+      "queueJobEvents": []
+     }
+    }
+   }
+  },
+  {
+   "frame": "member#1",
+   "at": "2026-12-25T12:33:16.548Z",
+   "afterSentMs": 4009,
+   "afterAnswerMs": 339,
+   "event": "next",
+   "sameAs": "admin#1"
+  },
+  {
+   "frame": "guest#1",
+   "at": "2026-12-25T12:33:16.634Z",
+   "afterSentMs": 4095,
+   "afterAnswerMs": 425,
+   "event": "next",
+   "sameAs": "admin#1"
+  },
+  {
+   "frame": "demo#1",
+   "at": "2026-12-25T12:33:16.754Z",
+   "afterSentMs": 4215,
+   "afterAnswerMs": 545,
+   "event": "next",
+   "sameAs": "admin#1"
+  },
+  {
+   "frame": "impersonate#1",
+   "at": "2026-12-25T12:33:16.849Z",
+   "afterSentMs": 4310,
+   "afterAnswerMs": 640,
+   "event": "next",
+   "sameAs": "admin#1"
+  }
+ ],
+ "comparedWithARead": {},
+ "received": {
+  "admin": [
+   "DESTROYED attachment"
+  ],
+  "member": [
+   "DESTROYED attachment"
+  ],
+  "guest": [
+   "DESTROYED attachment"
+  ],
+  "demo": [
+   "DESTROYED attachment"
+  ],
+  "impersonate": [
+   "DESTROYED attachment"
+  ]
+ },
+ "names": {
+  "b3311875-66ac-425b-9db2-97ddcbe9c471": "the attachment of a task",
+  "ed59b02c-babc-44e3-a798-13fd3af8c1b7": "the attachment of a message",
+  "5c6aef32-be9f-4578-9233-6f1eba5fc4ad": "the task"
+ }
+}

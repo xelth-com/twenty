@@ -1,0 +1,44 @@
+{
+ "case": "browser/table-create",
+ "title": "A company that fits the filter is created by the key",
+ "address": "/objects/companies?viewId=0518aa36-ec53-455d-bd81-6cf258992b58",
+ "stream": [],
+ "otherOperations": [
+  {
+   "ms": 1130,
+   "operation": "FindManyCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 1130,
+   "operation": "AggregateCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 1130,
+   "operation": "AggregateCompanies",
+   "filter": {
+    "name": {
+     "ilike": "%eck-live browser%"
+    }
+   }
+  },
+  {
+   "ms": 3481,
+   "operation": "GetOnlineWorkspaceMemberIds"
+  }
+ ],
+ "write": {
+  "answerAfterMs": 315,
+  "thePageShowsIt": true,
+  "msAfterTheAnswer": 2016
+ }
+}
