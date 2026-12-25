@@ -95,5 +95,8 @@ The GraphQL column is what the earlier observations (documents 01 to 25) and the
   A cursor of a row that is not there gives an empty page, for `objects` and `fields` the rows after that id.
 * Every role reads objects, fields, views and page layouts; `webhooks` and `apiKeys` need the settings permission: 403 for Member, Guest and Impersonate-only. A missing webhook or key is 200 with an
   empty body.
+* The language: with the API key and `x-locale: de-DE` or `fr-FR`, `/rest/metadata/objects`, `fields`, `views` and `pageLayouts` answer translated names and labels.
+  `/rest/metadata/apiKeys`, `/rest/companies` and the errors tried (a bad filter, a bad limit, a group-by over `id`, an unknown object, an unknown id) are byte for byte the same.
+  Not observed: a session whose member has another locale.
 * `/rest/open-api/core` (1,155,165 characters for this workspace) and `/rest/open-api/metadata` (77,200): for Guest the first is as long as for the Admin key and not the same text; why was not looked into.
 * `/rest/webhooks`, `/rest/apiKeys` (bare lists), `/rest/front-components/..`, `/rest/front-component-shared-dependencies/..`, `/rest/sdk-client/..`, `/rest/ai-front-components/drafts/..` have controllers of their own.

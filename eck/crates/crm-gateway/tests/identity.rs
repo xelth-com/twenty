@@ -2892,10 +2892,11 @@ fn rest_reads_records_in_its_own_envelope_and_refuses_the_rest_by_name() {
                 Some(json!({"query": query})),
             )
             .await;
+            // the member of this rig speaks French
             assert_eq!(
                 a.json,
                 json!({"data": {"thingsGroupBy": null}, "errors": [{"message": sentence,
-                    "extensions": {"subCode": "INVALID_QUERY_INPUT", "userFriendlyMessage": "An error occurred.", "code": "BAD_USER_INPUT"}}]})
+                    "extensions": {"subCode": "INVALID_QUERY_INPUT", "userFriendlyMessage": "Une erreur s'est produite.", "code": "BAD_USER_INPUT"}}]})
             );
         }
         let query = "{ thingsGroupBy(groupBy: [{createdAt: {granularity: MONTH, timeZone: \"UTC\"}}]) { totalCount } }";

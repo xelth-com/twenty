@@ -112,29 +112,28 @@ Release v2.74.0. The gateway as the product runs it: native records, state, iden
 | onboarding and workspace creation | 7 |  |  |  |  |  |  |  |  | 7 |  |  |
 | page layouts and dashboards | 16 | 2 | 3 |  |  |  |  |  |  | 11 |  |  |
 | views, filters and sorts | 18 |  | 18 |  |  |  |  |  |  |  |  |  |
-| favorites and navigation | 5 |  | 1 |  |  |  |  |  |  | 4 |  |  |
+| favorites and navigation | 5 |  | 5 |  |  |  |  |  |  |  |  |  |
 | data model settings (objects, fields, indexes, validation) | 21 | 2 |  | 8 |  |  |  |  |  | 11 |  |  |
 | files, attachments, import and export | 3 |  |  |  |  |  |  |  |  | 3 |  |  |
 | search, timeline and activities | 4 | 1 | 1 |  |  |  |  |  |  | 2 |  |  |
 | lab, feature flags and analytics | 2 | 1 |  |  |  |  |  |  |  | 1 |  |  |
-| **total** | 500 | 35 | 39 | 39 | 28 | 14 | 7 | 17 |  | 321 |  |  |
+| **total** | 500 | 35 | 43 | 39 | 28 | 14 | 7 | 17 |  | 317 |  |  |
 
 **Root fields, by endpoint** (`/metadata`: all of the released schema; the other two: upstream's resolvers and the frontend's operations).
 
 | endpoint | fields | native | partial | enterprise | billing | cloud | outside-service | node-admin | not-sent | planned | undecided | unknown |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `/metadata` | 500 | 49 | 41 | 32 | 23 | 9 | 9 |  | 16 | 321 |  |  |
+| `/metadata` | 500 | 49 | 45 | 32 | 23 | 9 | 9 |  | 19 | 314 |  |  |
 | `/graphql` | 55 |  | 1 |  |  | 3 |  |  |  | 51 |  |  |
 | `/admin-panel` | 64 |  |  | 11 | 6 | 1 |  | 17 |  | 29 |  |  |
-| **total** | 619 | 49 | 42 | 43 | 29 | 13 | 9 | 17 | 16 | 401 |  |  |
+| **total** | 619 | 49 | 46 | 43 | 29 | 13 | 9 | 17 | 19 | 394 |  |  |
 
-Of the 528 fields that are not served, 28 are refused by a sentence of their own, the others by the general one with the decision.
+Of the 524 fields that are not served, 31 are refused by a sentence of their own, the others by the general one with the decision.
 
 **Planned, by package.**
 
 | package | operations | root fields |
 |---|---:|---:|
-| WP-075 | 12 | 23 |
 | WP-076 | 11 | 14 |
 | WP-077 | 43 | 44 |
 | WP-078 | 4 | 7 |
@@ -148,7 +147,7 @@ Of the 528 fields that are not served, 28 are refused by a sentence of their own
 | WP-094 | 71 | 104 |
 | WP-095 | 29 | 30 |
 | WP-098 | 2 | 4 |
-| WP-099 | 3 | 3 |
+| WP-099 | 11 | 19 |
 
 **Record operations** (`/graphql`, every object; the frontend makes 20 documents of them at run time, which are not counted above).
 
@@ -158,27 +157,29 @@ Of the 528 fields that are not served, 28 are refused by a sentence of their own
 | FindOne | partial: a filter, an order or a selection the engine does not know is refused by name |
 | FindDuplicates | refused: the FindDuplicates operation; planned (WP-080): duplicates of a record and their merge |
 | GroupBy | partial: a filter, an order or a selection the engine does not know is refused by name |
-| CreateOne | partial: no side effect of the write besides the record itself (WP-073); a value or a relation the engine does not know is refused by name |
-| CreateMany | partial: no side effect of the write besides the record itself (WP-073); a value or a relation the engine does not know is refused by name |
-| UpdateOne | partial: no side effect of the write besides the record itself (WP-073); a value or a relation the engine does not know is refused by name |
-| UpdateMany | partial: no side effect of the write besides the record itself (WP-073); a value or a relation the engine does not know is refused by name |
-| DeleteOne | partial: no side effect of the write besides the record itself (WP-073); a value or a relation the engine does not know is refused by name |
-| DeleteMany | partial: no side effect of the write besides the record itself (WP-073); a value or a relation the engine does not know is refused by name |
-| DestroyOne | partial: no side effect of the write besides the record itself (WP-073); a value or a relation the engine does not know is refused by name |
-| DestroyMany | partial: no side effect of the write besides the record itself (WP-073); a value or a relation the engine does not know is refused by name |
-| RestoreOne | partial: no side effect of the write besides the record itself (WP-073); a value or a relation the engine does not know is refused by name |
-| RestoreMany | partial: no side effect of the write besides the record itself (WP-073); a value or a relation the engine does not know is refused by name |
+| CreateOne | partial: the cascades and timeline activities of the write are made with it, its other reactions (search column, webhooks, workflows) are not; a value, a relation or an effect the engine does not know is refused by name |
+| CreateMany | partial: the cascades and timeline activities of the write are made with it, its other reactions (search column, webhooks, workflows) are not; a value, a relation or an effect the engine does not know is refused by name |
+| UpdateOne | partial: the cascades and timeline activities of the write are made with it, its other reactions (search column, webhooks, workflows) are not; a value, a relation or an effect the engine does not know is refused by name |
+| UpdateMany | partial: the cascades and timeline activities of the write are made with it, its other reactions (search column, webhooks, workflows) are not; a value, a relation or an effect the engine does not know is refused by name |
+| DeleteOne | partial: the cascades and timeline activities of the write are made with it, its other reactions (search column, webhooks, workflows) are not; a value, a relation or an effect the engine does not know is refused by name |
+| DeleteMany | partial: the cascades and timeline activities of the write are made with it, its other reactions (search column, webhooks, workflows) are not; a value, a relation or an effect the engine does not know is refused by name |
+| DestroyOne | partial: the cascades and timeline activities of the write are made with it, its other reactions (search column, webhooks, workflows) are not; a value, a relation or an effect the engine does not know is refused by name |
+| DestroyMany | partial: the cascades and timeline activities of the write are made with it, its other reactions (search column, webhooks, workflows) are not; a value, a relation or an effect the engine does not know is refused by name |
+| RestoreOne | partial: the cascades and timeline activities of the write are made with it, its other reactions (search column, webhooks, workflows) are not; a value, a relation or an effect the engine does not know is refused by name |
+| RestoreMany | partial: the cascades and timeline activities of the write are made with it, its other reactions (search column, webhooks, workflows) are not; a value, a relation or an effect the engine does not know is refused by name |
 | MergeMany | refused: the MergeMany operation; planned (WP-080): duplicates of a record and their merge |
 
 **Served in part: what is refused.**
 
-- `search`: alone in its document, in the language of the stored state; more than 50000 records in its scope, a signed picture or a filter the engine does not know is refused by name
+- `search`: alone in its document; more than 50000 records in its scope, a signed picture or a filter the engine does not know is refused by name
 - `currentWorkspace`: as it was imported, not as `currentUser` composes it; not with ApplicationVariable.isSecret, ApplicationVariable.value, FrontComponent.applicationTokenPair, Role.workspaceMembers, Workspace.databaseSchema selected
+- `createManyNavigationMenuItems`, `updateManyNavigationMenuItems`, `deleteManyNavigationMenuItems`, `resetNavigationMenuHomeToDefault`: in the documents the reference was recorded with; an inbox channel, a workflow or an agent as the target, and links and conditions the recordings do not show, are refused by name
 - `createView`, `updateView`, `destroyView`, `updateViewField`, `createManyViewFields`, `destroyViewField`, `createViewSort`, `updateViewSort`, `destroyViewSort`, `createViewFilterGroup`, `updateViewFilterGroup`, `destroyViewFilterGroup`, `createViewFilter`, `updateViewFilter`, `destroyViewFilter`, `createManyViewGroups`, `updateManyViewGroups`: in the shapes the reference was recorded in, one per document, on a table or board view of the workspace; anything else is refused by name
 - `getViewFieldGroups`: not for a view written on this server
+- `navigationMenuItem`: not for a view written on this server; not when `targetRecordIdentifier` is asked of an item that points at a calendar event, an inbox thread or a record with a stored picture
+- `navigationMenuItems`: not when `targetRecordIdentifier` is asked of an item that points at a calendar event, an inbox thread or a record with a stored picture
 - `findManyApplications`: not with ApplicationVariable.isSecret, ApplicationVariable.value, FrontComponent.applicationTokenPair, Role.workspaceMembers selected
 - `frontComponents`, `commandMenuItems`, `commandMenuItem`: not with FrontComponent.applicationTokenPair selected
-- `navigationMenuItems`, `navigationMenuItem`: not with NavigationMenuItem.targetRecordIdentifier (unless it is null) selected
 - `getRoles`, `getRole`, `apiKeys`, `getApiKeyRoles`: not with Role.workspaceMembers selected
 - `webhooks`: not with Role.workspaceMembers, Webhook.secret selected
 - `objects`: not with filter; paging: only a page that holds the whole list
@@ -187,7 +188,7 @@ Of the 528 fields that are not served, 28 are refused by a sentence of their own
 - `findManyMarketplaceApps`: not with universalIdentifiers
 - `getViewSorts`, `getViewFilterGroups`, `getViewFilters`, `getViewGroups`: not with viewId
 - `getViews`: one argument at a time
-- `onEventSubscription`: the stream carries what view writes change; no record event and no queue job is ever sent (WP-079)
+- `onEventSubscription`: the stream carries what writes of views and of the navigation menu change; no record event and no queue job is ever sent (WP-079)
 - `currentUser`: to a session only; not with `userWorkspaces`, `workspaces` or the view lists of `currentWorkspace` selected; not for a role whose permissions cannot be computed
 
 **Undecided: the questions.**
