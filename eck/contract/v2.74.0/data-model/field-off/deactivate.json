@@ -1,0 +1,166 @@
+{
+  "case": "deactivate",
+  "caller": "admin (Admin)",
+  "title": "deactivated",
+  "effect": {
+    "created": [],
+    "deleted": [
+      {
+        "kind": "pageLayoutWidget",
+        "name": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+        "id": "01a2abb8-baa7-70ff-900c-8e96bd4ae7f1"
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmParcel.weight in view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+        "id": "01a2abb8-baa7-70ff-900c-854f07e86876"
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmParcel.weight in view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel",
+        "id": "01a2abb8-baa7-70ff-900c-88c353b56cb8"
+      }
+    ],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.weight",
+        "id": "01a2abb8-baa7-70ff-900c-7d5b317a455d",
+        "changes": {
+          "isActive": {
+            "before": true,
+            "after": false
+          },
+          "updatedAt": {
+            "before": "2026-12-25T05:42:19.776Z",
+            "after": "2026-12-25T05:42:47.739Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "objectMetadata",
+      "pageLayoutFilterBinding",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "view",
+      "viewField",
+      "viewFieldGroup"
+    ],
+    "events": [
+      {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2abb8-baa7-70ff-900c-8e96bd4ae7f1",
+        "updatedFields": null,
+        "diff": null,
+        "before": 19,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "viewField",
+        "recordId": "01a2abb8-baa7-70ff-900c-854f07e86876",
+        "updatedFields": null,
+        "diff": null,
+        "before": 22,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "viewField",
+        "recordId": "01a2abb8-baa7-70ff-900c-88c353b56cb8",
+        "updatedFields": null,
+        "diff": null,
+        "before": 22,
+        "after": null
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abb8-baa7-70ff-900c-7d5b317a455d",
+        "updatedFields": [
+          "isActive"
+        ],
+        "diff": {
+          "isActive": {
+            "before": true,
+            "after": false
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "pageLayoutWidget": true,
+      "viewField": true
+    }
+  },
+  "names": {
+    "01a2abb8-baa7-70ff-900c-7d5b317a455d": "eckDmParcel.weight",
+    "01a2abb8-0fe7-751a-8a27-6f8cc7364d18": "eckDmParcel",
+    "01a2abb8-baa7-70ff-900c-8e96bd4ae7f1": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+    "01a2abb8-baa7-70ff-900c-854f07e86876": "viewField eckDmParcel.weight in view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+    "01a2abb8-baa7-70ff-900c-88c353b56cb8": "viewField eckDmParcel.weight in view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 6154,
+    "lastEventAfterAnswerMs": 30,
+    "frames": [
+      "pageLayoutWidget: DELETED",
+      "fieldMetadata: UPDATED",
+      "viewField: DELETED DELETED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb8-baa7-70ff-900c-7d5b317a455d",
+      "updatePayload": {
+        "isActive": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abb8-baa7-70ff-900c-7d5b317a455d",
+          "type": "NUMBER",
+          "name": "weight",
+          "label": "Weight",
+          "description": "",
+          "icon": "IconNumbers",
+          "isActive": false,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:42:19.776Z",
+          "updatedAt": "2026-12-25T05:42:47.739Z",
+          "settings": {
+            "type": "number",
+            "decimals": 0
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abb8-0fe7-751a-8a27-6f8cc7364d18",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

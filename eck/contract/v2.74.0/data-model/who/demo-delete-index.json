@@ -1,0 +1,74 @@
+{
+  "case": "demo-delete-index",
+  "caller": "demo (Object-restricted)",
+  "title": "an index deleted",
+  "effect": {
+    "created": [],
+    "deleted": [
+      {
+        "kind": "index",
+        "name": "index eckDmParcel[createdAt]",
+        "id": "01a2abec-1749-7260-8abe-5c455d1de915"
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[createdAt] part 0",
+        "id": "01a2abec-18aa-7694-ae4d-dc744c9f4ff3"
+      }
+    ],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "index",
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "DELETED",
+        "metadataName": "index",
+        "recordId": "01a2abec-1749-7260-8abe-5c455d1de915",
+        "updatedFields": null,
+        "diff": null,
+        "before": 12,
+        "after": null
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "index": true
+    }
+  },
+  "names": {
+    "01a2abec-1749-7260-8abe-5c455d1de915": "index eckDmParcel[createdAt]",
+    "01a2abec-18aa-7694-ae4d-dc744c9f4ff3": "index eckDmParcel[createdAt] part 0"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 2338,
+    "lastEventAfterAnswerMs": 9,
+    "frames": [
+      "index: DELETED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneIndexMetadataItem",
+    "document": "documents.json: DeleteOneIndexMetadataItem",
+    "variables": {
+      "idToDelete": "01a2abec-1749-7260-8abe-5c455d1de915"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "deleteOneIndex": {
+          "id": "01a2abec-1749-7260-8abe-5c455d1de915",
+          "name": "IDX_26a200628f0dd679aa01461e639",
+          "__typename": "Index"
+        }
+      }
+    }
+  }
+}

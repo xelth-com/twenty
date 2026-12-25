@@ -1,0 +1,224 @@
+{
+  "case": "option-removed",
+  "caller": "admin (Admin)",
+  "title": "the second option removed",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.stage",
+        "id": "01a2abe8-261d-775d-bdeb-93268d59c415",
+        "changes": {
+          "updatedAt": {
+            "before": "2026-12-25T06:34:21.768Z",
+            "after": "2026-12-25T06:34:31.766Z"
+          },
+          "options": {
+            "before": [
+              {
+                "id": "52aeb47e-95a9-402f-b3f5-f748e05cf0f3",
+                "value": "FIRST",
+                "label": "Option 1",
+                "position": 0,
+                "color": "green"
+              },
+              {
+                "id": "c4613e8e-f910-4ad1-b9a4-a4b811f1953f",
+                "value": "OPTION_2",
+                "label": "Option 2",
+                "position": 1,
+                "color": "turquoise"
+              },
+              {
+                "id": "eb7927c4-b61d-4cac-b750-7b541e38b179",
+                "value": "OPTION_3",
+                "label": "Option 3",
+                "position": 2,
+                "color": "sky"
+              }
+            ],
+            "after": [
+              {
+                "id": "52aeb47e-95a9-402f-b3f5-f748e05cf0f3",
+                "value": "FIRST",
+                "label": "Option 1",
+                "position": 0,
+                "color": "green"
+              },
+              {
+                "id": "eb7927c4-b61d-4cac-b750-7b541e38b179",
+                "value": "OPTION_3",
+                "label": "Option 3",
+                "position": 1,
+                "color": "sky"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption"
+    ],
+    "events": [
+      {
+        "type": "DELETED",
+        "metadataName": "fieldMetadataOption",
+        "recordId": "01a2abe8-261d-775d-bdeb-9cc01fbcf252",
+        "updatedFields": null,
+        "diff": null,
+        "before": 14,
+        "after": null
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abe8-261d-775d-bdeb-93268d59c415",
+        "updatedFields": [
+          "options"
+        ],
+        "diff": {
+          "options": {
+            "before": [
+              {
+                "id": "52aeb47e-95a9-402f-b3f5-f748e05cf0f3",
+                "color": "green",
+                "label": "Option 1",
+                "value": "FIRST",
+                "position": 0
+              },
+              {
+                "id": "c4613e8e-f910-4ad1-b9a4-a4b811f1953f",
+                "color": "turquoise",
+                "label": "Option 2",
+                "value": "OPTION_2",
+                "position": 1
+              },
+              {
+                "id": "eb7927c4-b61d-4cac-b750-7b541e38b179",
+                "color": "sky",
+                "label": "Option 3",
+                "value": "OPTION_3",
+                "position": 2
+              }
+            ],
+            "after": [
+              {
+                "color": "green",
+                "id": "52aeb47e-95a9-402f-b3f5-f748e05cf0f3",
+                "label": "Option 1",
+                "position": 0,
+                "value": "FIRST"
+              },
+              {
+                "color": "sky",
+                "id": "eb7927c4-b61d-4cac-b750-7b541e38b179",
+                "label": "Option 3",
+                "position": 1,
+                "value": "OPTION_3"
+              }
+            ]
+          }
+        },
+        "before": 29,
+        "after": 29
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadataOption",
+        "recordId": "01a2abe8-261d-775d-bdeb-a04d7ddd0ba9",
+        "updatedFields": [
+          "position"
+        ],
+        "diff": {
+          "position": {
+            "before": 2,
+            "after": 1
+          }
+        },
+        "before": 14,
+        "after": 14
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "fieldMetadataOption": true
+    }
+  },
+  "names": {
+    "01a2abe8-261d-775d-bdeb-93268d59c415": "eckDmParcel.stage",
+    "01a2abe6-f2ec-70c1-bb40-333b207da851": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 3502,
+    "lastEventAfterAnswerMs": 5,
+    "frames": [
+      "fieldMetadataOption: DELETED",
+      "fieldMetadataOption: UPDATED",
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abe8-261d-775d-bdeb-93268d59c415",
+      "updatePayload": {
+        "options": [
+          {
+            "id": "52aeb47e-95a9-402f-b3f5-f748e05cf0f3",
+            "value": "FIRST",
+            "label": "Option 1",
+            "position": 0,
+            "color": "green"
+          },
+          {
+            "id": "eb7927c4-b61d-4cac-b750-7b541e38b179",
+            "value": "OPTION_3",
+            "label": "Option 3",
+            "position": 1,
+            "color": "sky"
+          }
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abe8-261d-775d-bdeb-93268d59c415",
+          "type": "SELECT",
+          "name": "stage",
+          "label": "Stage",
+          "description": "",
+          "icon": "IconTag",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T06:34:07.357Z",
+          "updatedAt": "2026-12-25T06:34:31.766Z",
+          "settings": null,
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abe6-f2ec-70c1-bb40-333b207da851",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

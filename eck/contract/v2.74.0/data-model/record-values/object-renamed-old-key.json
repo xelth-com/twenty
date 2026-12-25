@@ -1,0 +1,30 @@
+{
+  "case": "object-renamed-old-key",
+  "caller": "admin (Admin)",
+  "title": "and under the old one",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { attachments(filter: { name: { eq: \"Eck Dm file\" } }) { edges { node { id name targetEckDmParcelId } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "attachments": {
+          "edges": [
+            {
+              "node": {
+                "id": "b3ef707b-88e8-47e5-85b7-4541ea629d41",
+                "name": "Eck Dm file",
+                "targetEckDmParcelId": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

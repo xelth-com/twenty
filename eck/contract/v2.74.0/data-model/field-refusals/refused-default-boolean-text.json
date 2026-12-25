@@ -1,0 +1,117 @@
+{
+  "case": "refused-default-boolean-text",
+  "caller": "admin (Admin)",
+  "title": "a text as a boolean’s default",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "fieldMetadataOption",
+      "fieldPermission",
+      "objectMetadata",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "rowLevelPermissionPredicate",
+      "searchFieldMetadata",
+      "view",
+      "viewField",
+      "viewFieldGroup",
+      "viewFilter",
+      "viewSort"
+    ],
+    "events": [],
+    "lastEventHashIsTheHash": {}
+  },
+  "names": {
+    "01a2ab42-e9ef-728e-8cf8-5d9dc990497c": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 32403,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconToggleLeft",
+          "label": "Eck Dm Wrong",
+          "name": "eckDmWrong",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab42-e9ef-728e-8cf8-5d9dc990497c",
+          "type": "BOOLEAN",
+          "defaultValue": "yes"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Migration action 'create' for 'fieldMetadata' (universalIdentifier: b045f6a1-4cce-4e9f-9470-b9c3cd7be6bf) failed: [workspaceSchema] Invalid string default value \"yes\" should be single quoted",
+          "extensions": {
+            "code": "APPLICATION_INSTALLATION_FAILED",
+            "action": {
+              "type": "create",
+              "metadataName": "fieldMetadata",
+              "flatEntities": [
+                {
+                  "description": null,
+                  "icon": "IconToggleLeft",
+                  "isActive": true,
+                  "isLabelSyncedWithName": true,
+                  "isNullable": true,
+                  "isSystem": false,
+                  "isSystemSideEffect": false,
+                  "isUnique": false,
+                  "isSearchable": false,
+                  "isAuditLogged": true,
+                  "label": "Eck Dm Wrong",
+                  "name": "eckDmWrong",
+                  "overrides": null,
+                  "type": "BOOLEAN",
+                  "universalIdentifier": "b045f6a1-4cce-4e9f-9470-b9c3cd7be6bf",
+                  "options": null,
+                  "defaultValue": "yes",
+                  "createdAt": "2026-12-25T03:37:49.621Z",
+                  "updatedAt": "2026-12-25T03:37:49.621Z",
+                  "isUIEditable": true,
+                  "disabledFieldPermissionActions": null,
+                  "morphId": null,
+                  "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+                  "objectMetadataUniversalIdentifier": "b437762b-1626-4ccc-8c7f-dbf832094877",
+                  "relationTargetObjectMetadataUniversalIdentifier": null,
+                  "relationTargetFieldMetadataUniversalIdentifier": null,
+                  "universalSettings": null,
+                  "formula": null
+                }
+              ],
+              "createdEntityIdByUniversalIdentifier": {
+                "b045f6a1-4cce-4e9f-9470-b9c3cd7be6bf": "01a2ab46-c69e-7609-bd8a-f8d271d4ca0a"
+              }
+            },
+            "errors": {
+              "workspaceSchema": {
+                "message": "Invalid string default value \"yes\" should be single quoted",
+                "code": "INVALID_FIELD_INPUT"
+              }
+            },
+            "userFriendlyMessage": "Migration execution failed."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "case": "create-gin",
+  "caller": "admin (Admin)",
+  "title": "a GIN index of a JSON field",
+  "effect": {
+    "created": [
+      {
+        "kind": "index",
+        "name": "index eckDmParcel[extra]",
+        "row": {
+          "id": "01a2abdd-76af-71e8-befa-c822efceb4d6",
+          "createdAt": "2026-12-25T06:22:27.488Z",
+          "updatedAt": "2026-12-25T06:22:27.488Z",
+          "name": "IDX_92dc689a08f1ad92cd1cd65e571",
+          "indexWhereClause": null,
+          "indexType": "GIN",
+          "isUnique": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": false
+        }
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[extra] part 0",
+        "row": {
+          "id": "01a2abdd-774c-71eb-887e-bc3524e38a3a",
+          "fieldMetadataId": "01a2abdc-c2c9-719f-9f72-c4cd7ee630dd",
+          "subFieldName": null,
+          "createdAt": "2026-12-25T06:22:27.660Z",
+          "updatedAt": "2026-12-25T06:22:27.660Z",
+          "order": 0
+        }
+      }
+    ],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "index",
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "CREATED",
+        "metadataName": "index",
+        "recordId": "01a2abdd-76af-71e8-befa-c822efceb4d6",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 12
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "index": true
+    }
+  },
+  "names": {
+    "01a2abdb-e8d1-7368-a618-b751b8565cf4": "eckDmParcel",
+    "01a2abdc-c2c9-719f-9f72-c4cd7ee630dd": "eckDmParcel.extra",
+    "01a2abdd-76af-71e8-befa-c822efceb4d6": "index eckDmParcel[extra]",
+    "01a2abdd-774c-71eb-887e-bc3524e38a3a": "index eckDmParcel[extra] part 0"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 1464,
+    "lastEventAfterAnswerMs": 10,
+    "frames": [
+      "index: CREATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneIndexMetadataItem",
+    "document": "documents.json: CreateOneIndexMetadataItem",
+    "variables": {
+      "input": {
+        "index": {
+          "objectMetadataId": "01a2abdb-e8d1-7368-a618-b751b8565cf4",
+          "fields": [
+            {
+              "fieldMetadataId": "01a2abdc-c2c9-719f-9f72-c4cd7ee630dd"
+            }
+          ],
+          "indexType": "GIN"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createOneIndex": {
+          "id": "01a2abdd-76af-71e8-befa-c822efceb4d6",
+          "name": "IDX_92dc689a08f1ad92cd1cd65e571",
+          "indexType": "GIN",
+          "isUnique": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": false,
+          "indexWhereClause": null,
+          "createdAt": "2026-12-25T06:22:27.488Z",
+          "updatedAt": "2026-12-25T06:22:27.488Z",
+          "indexFieldMetadataList": [
+            {
+              "id": "01a2abdd-774c-71eb-887e-bc3524e38a3a",
+              "fieldMetadataId": "01a2abdc-c2c9-719f-9f72-c4cd7ee630dd",
+              "subFieldName": null,
+              "createdAt": "2026-12-25T06:22:27.660Z",
+              "updatedAt": "2026-12-25T06:22:27.660Z",
+              "order": 0,
+              "__typename": "IndexField"
+            }
+          ],
+          "__typename": "Index"
+        }
+      }
+    }
+  }
+}

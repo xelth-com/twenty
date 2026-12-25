@@ -1,0 +1,165 @@
+{
+  "case": "field-off",
+  "caller": "admin (Admin)",
+  "title": "an indexed field deactivated",
+  "effect": {
+    "created": [],
+    "deleted": [
+      {
+        "kind": "pageLayoutWidget",
+        "name": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+        "id": "01a2abdc-68f7-75db-98f1-71cb1be78f7b"
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmParcel.remark in view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+        "id": "01a2abdc-68f7-75db-98f1-6b62a36b7fb4"
+      },
+      {
+        "kind": "viewField",
+        "name": "viewField eckDmParcel.remark in view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel",
+        "id": "01a2abdc-68f7-75db-98f1-6c4a0ff3678a"
+      }
+    ],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.remark",
+        "id": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+        "changes": {
+          "isActive": {
+            "before": true,
+            "after": false
+          },
+          "updatedAt": {
+            "before": "2026-12-25T06:21:16.402Z",
+            "after": "2026-12-25T06:22:41.760Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "objectMetadata",
+      "pageLayoutFilterBinding",
+      "pageLayoutTab",
+      "pageLayoutWidget",
+      "view",
+      "viewField",
+      "viewFieldGroup"
+    ],
+    "events": [
+      {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2abdc-68f7-75db-98f1-71cb1be78f7b",
+        "updatedFields": null,
+        "diff": null,
+        "before": 19,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "viewField",
+        "recordId": "01a2abdc-68f7-75db-98f1-6b62a36b7fb4",
+        "updatedFields": null,
+        "diff": null,
+        "before": 22,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "viewField",
+        "recordId": "01a2abdc-68f7-75db-98f1-6c4a0ff3678a",
+        "updatedFields": null,
+        "diff": null,
+        "before": 22,
+        "after": null
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+        "updatedFields": [
+          "isActive"
+        ],
+        "diff": {
+          "isActive": {
+            "before": true,
+            "after": false
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "pageLayoutWidget": true,
+      "viewField": true
+    }
+  },
+  "names": {
+    "01a2abdc-68f7-75db-98f1-61c8f1370a5f": "eckDmParcel.remark",
+    "01a2abdb-e8d1-7368-a618-b751b8565cf4": "eckDmParcel",
+    "01a2abdc-68f7-75db-98f1-71cb1be78f7b": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+    "01a2abdc-68f7-75db-98f1-6b62a36b7fb4": "viewField eckDmParcel.remark in view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+    "01a2abdc-68f7-75db-98f1-6c4a0ff3678a": "viewField eckDmParcel.remark in view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 3601,
+    "lastEventAfterAnswerMs": 283,
+    "frames": [
+      "pageLayoutWidget: DELETED",
+      "viewField: DELETED DELETED",
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+      "updatePayload": {
+        "isActive": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+          "type": "TEXT",
+          "name": "remark",
+          "label": "Remark",
+          "description": "",
+          "icon": "IconAbc",
+          "isActive": false,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T06:21:16.402Z",
+          "updatedAt": "2026-12-25T06:22:41.760Z",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abdb-e8d1-7368-a618-b751b8565cf4",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

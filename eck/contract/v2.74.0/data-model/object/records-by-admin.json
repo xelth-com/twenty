@@ -1,0 +1,29 @@
+{
+  "case": "records-by-admin",
+  "caller": "admin (Admin)",
+  "title": "its records for this caller",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query P { eckDmParcels(first: 10) { edges { node { id name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "id": "39106d7d-9fa9-40bf-aa23-97bb8d57db84",
+                "name": "First"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

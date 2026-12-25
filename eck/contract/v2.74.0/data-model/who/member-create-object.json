@@ -1,0 +1,50 @@
+{
+  "case": "member-create-object",
+  "caller": "member (Member)",
+  "title": "a new object",
+  "effect": {
+    "nothing": true
+  },
+  "names": {},
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 1094,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneObjectMetadataItem",
+    "document": "documents.json: CreateOneObjectMetadataItem",
+    "variables": {
+      "input": {
+        "object": {
+          "color": "gray",
+          "isLabelSyncedWithName": true,
+          "icon": "IconListNumbers",
+          "labelSingular": "Eck Dm By Member",
+          "labelPlural": "Eck Dm Bys Member",
+          "nameSingular": "eckDmByMember",
+          "namePlural": "eckDmBysMember"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

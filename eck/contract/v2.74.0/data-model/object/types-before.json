@@ -1,0 +1,25 @@
+{
+  "case": "types-before",
+  "caller": "admin (Admin)",
+  "title": "its types before",
+  "note": "The root fields are cut down to those that name the object.",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query Types($a: String!) { type: __type(name: $a) { name description fields { name description type { kind name ofType { kind name ofType { kind name } } } } } create: __type(name: \"Mutation\") { fields { name } } query: __type(name: \"Query\") { fields { name } } }",
+    "variables": {
+      "a": "EckDmParcel"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "type": null,
+        "mutations": [],
+        "queries": []
+      }
+    }
+  }
+}

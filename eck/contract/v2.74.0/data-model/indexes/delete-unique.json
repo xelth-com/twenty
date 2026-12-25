@@ -1,0 +1,42 @@
+{
+  "case": "delete-unique",
+  "caller": "admin (Admin)",
+  "title": "the index behind a unique field",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abdc-db75-75b3-be4a-988663767092": "index eckDmParcel[code]"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 21,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneIndexMetadataItem",
+    "document": "documents.json: DeleteOneIndexMetadataItem",
+    "variables": {
+      "idToDelete": "01a2abdc-db75-75b3-be4a-988663767092"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Index 01a2abdc-db75-75b3-be4a-988663767092 is a system index and cannot be deleted",
+          "extensions": {
+            "subCode": "CANNOT_DELETE_SYSTEM_INDEX",
+            "userFriendlyMessage": "System indexes are required for Twenty to work and cannot be deleted.",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

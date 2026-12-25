@@ -1,0 +1,136 @@
+{
+  "case": "widget-number",
+  "caller": "admin (Admin)",
+  "title": "a chart of the sum of the number",
+  "effect": {
+    "created": [
+      {
+        "kind": "pageLayoutWidget",
+        "name": "widget \"widget-number\" GRAPH in tab \"Eck Dm Tab\" in pageLayout \"Eck Dm Dashboard\" DASHBOARD",
+        "row": {
+          "id": "01a2abd5-65e1-7268-a67e-7def2f3e67fe",
+          "universalIdentifier": "01a2abd5-65e1-7268-a67e-7def2f3e67fe",
+          "isSystemSideEffect": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "pageLayoutTabId": "01a2abd5-4f3e-72e4-a531-533c48e436a2",
+          "title": "widget-number",
+          "type": "GRAPH",
+          "objectMetadataId": "01a2abd3-d070-74bc-a774-32faf5ba81f9",
+          "gridPosition": {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 4,
+            "columnSpan": 4
+          },
+          "position": {
+            "__typename": "PageLayoutWidgetGridPosition",
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 4,
+            "columnSpan": 4
+          },
+          "configuration": {
+            "__typename": "AggregateChartConfiguration",
+            "configurationType": "AGGREGATE_CHART",
+            "aggregateFieldMetadataId": "01a2abd4-8bc7-7776-8938-2c349232e324",
+            "aggregateOperation": "SUM",
+            "label": null,
+            "displayDataLabel": true,
+            "numberFormat": null,
+            "description": null,
+            "filter": null,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 1,
+            "prefix": null,
+            "suffix": null,
+            "ratioAggregateConfig": null
+          },
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "createdAt": "2026-12-25T06:13:38.913Z",
+          "updatedAt": "2026-12-25T06:13:38.913Z",
+          "isActive": true,
+          "deletedAt": null,
+          "isOverridden": false,
+          "applicationName": "Custom",
+          "applicationGrantedIframeMediaPermissions": []
+        }
+      }
+    ],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "objectMetadata",
+      "pageLayoutTab",
+      "pageLayoutWidget"
+    ],
+    "events": [
+      {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2abd5-65e1-7268-a67e-7def2f3e67fe",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 18
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "pageLayoutWidget": true
+    }
+  },
+  "names": {
+    "01a2abd5-4f3e-72e4-a531-533c48e436a2": "tab \"Eck Dm Tab\" in pageLayout \"Eck Dm Dashboard\" DASHBOARD",
+    "01a2abd3-d070-74bc-a774-32faf5ba81f9": "eckDmParcel",
+    "01a2abd4-8bc7-7776-8938-2c349232e324": "eckDmParcel.weight",
+    "01a2abd5-65e1-7268-a67e-7def2f3e67fe": "widget \"widget-number\" GRAPH in tab \"Eck Dm Tab\" in pageLayout \"Eck Dm Dashboard\" DASHBOARD"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 1162,
+    "lastEventAfterAnswerMs": 4,
+    "frames": [
+      "pageLayoutWidget: CREATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreatePageLayoutWidget",
+    "query": "mutation CreatePageLayoutWidget($input: CreatePageLayoutWidgetInput!) { createPageLayoutWidget(input: $input) { id } }",
+    "variables": {
+      "input": {
+        "pageLayoutTabId": "01a2abd5-4f3e-72e4-a531-533c48e436a2",
+        "title": "widget-number",
+        "type": "GRAPH",
+        "objectMetadataId": "01a2abd3-d070-74bc-a774-32faf5ba81f9",
+        "position": {
+          "layoutMode": "GRID",
+          "row": 0,
+          "column": 0,
+          "rowSpan": 4,
+          "columnSpan": 4
+        },
+        "configuration": {
+          "configurationType": "AGGREGATE_CHART",
+          "aggregateFieldMetadataId": "01a2abd4-8bc7-7776-8938-2c349232e324",
+          "aggregateOperation": "SUM",
+          "displayDataLabel": true
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "createPageLayoutWidget": {
+          "id": "01a2abd5-65e1-7268-a67e-7def2f3e67fe"
+        }
+      }
+    }
+  }
+}

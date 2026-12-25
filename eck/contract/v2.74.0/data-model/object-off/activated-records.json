@@ -1,0 +1,35 @@
+{
+  "case": "activated-records",
+  "caller": "admin (Admin)",
+  "title": "its records after",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmParcels(first: 5) { edges { node { name addedWhileOff } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "name": "Kept",
+                "addedWhileOff": ""
+              }
+            },
+            {
+              "node": {
+                "name": "Late",
+                "addedWhileOff": ""
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

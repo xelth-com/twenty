@@ -1,0 +1,32 @@
+{
+  "case": "search",
+  "caller": "admin (Admin)",
+  "title": "the global search finds its record",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query Search { search(searchInput: \"First\", limit: 20, includedObjectNameSingulars: [\"eckDmParcel\"]) { edges { node { recordId objectNameSingular objectLabelSingular label imageUrl } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "search": {
+          "edges": [
+            {
+              "node": {
+                "recordId": "39106d7d-9fa9-40bf-aa23-97bb8d57db84",
+                "objectNameSingular": "eckDmParcel",
+                "objectLabelSingular": "Eck Dm Parcel",
+                "label": "First",
+                "imageUrl": ""
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

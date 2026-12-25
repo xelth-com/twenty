@@ -1,0 +1,140 @@
+{
+  "case": "labels-unsynced",
+  "caller": "admin (Admin)",
+  "title": "the labels when the names do not follow",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "commandMenuItem",
+        "name": "commandMenuItem NAVIGATION \"Any Labels\" to eckDmPacket",
+        "id": "01a2ab7b-82e5-72c4-a3af-a0f8dabfde84",
+        "changes": {
+          "label": {
+            "before": "Eck Dm Packets",
+            "after": "Any Labels"
+          },
+          "shortLabel": {
+            "before": "Eck Dm Packets",
+            "after": "Any Labels"
+          }
+        }
+      },
+      {
+        "kind": "object",
+        "name": "eckDmPacket",
+        "id": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+        "changes": {
+          "labelSingular": {
+            "before": "Eck Dm Packet",
+            "after": "Any Label"
+          },
+          "labelPlural": {
+            "before": "Eck Dm Packets",
+            "after": "Any Labels"
+          },
+          "updatedAt": {
+            "before": "2026-12-25T04:37:18.953Z",
+            "after": "2026-12-25T04:37:39.909Z"
+          }
+        }
+      },
+      {
+        "kind": "view",
+        "name": "view \"All Any Labels\" TABLE of eckDmPacket",
+        "id": "01a2ab7b-80bd-72db-ba82-d976a562e89e",
+        "changes": {
+          "name": {
+            "before": "All Eck Dm Packets",
+            "after": "All Any Labels"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "objectMetadata",
+        "recordId": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+        "updatedFields": [
+          "labelPlural",
+          "labelSingular"
+        ],
+        "diff": {
+          "labelPlural": {
+            "before": "Eck Dm Packets",
+            "after": "Any Labels"
+          },
+          "labelSingular": {
+            "before": "Eck Dm Packet",
+            "after": "Any Label"
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "objectMetadata": true
+    }
+  },
+  "names": {
+    "01a2ab7b-80ad-713d-9dac-93512e9a61a8": "eckDmPacket",
+    "01a2ab7b-82de-71ff-bf5f-4834af610367": "eckDmPacket.name",
+    "01a2ab7b-82e5-72c4-a3af-a0f8dabfde84": "commandMenuItem NAVIGATION \"Any Labels\" to eckDmPacket",
+    "01a2ab7b-80bd-72db-ba82-d976a562e89e": "view \"All Any Labels\" TABLE of eckDmPacket"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 17884,
+    "lastEventAfterAnswerMs": 8,
+    "frames": [
+      "objectMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+      "updatePayload": {
+        "labelSingular": "Any Label",
+        "labelPlural": "Any Labels"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneObject": {
+          "id": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+          "nameSingular": "eckDmPacket",
+          "namePlural": "eckDmPackets",
+          "labelSingular": "Any Label",
+          "labelPlural": "Any Labels",
+          "description": "Changed",
+          "icon": "IconTruck",
+          "color": "blue",
+          "isActive": true,
+          "isSearchable": true,
+          "openRecordIn": "USER_CHOICE",
+          "createdAt": "2026-12-25T04:35:27.533Z",
+          "updatedAt": "2026-12-25T04:37:39.909Z",
+          "labelIdentifierFieldMetadataId": "01a2ab7b-82de-71ff-bf5f-4834af610367",
+          "imageIdentifierFieldMetadataId": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "__typename": "Object"
+        }
+      }
+    }
+  }
+}

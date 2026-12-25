@@ -1,0 +1,41 @@
+{
+  "case": "permissions-of-demo",
+  "caller": "demo (Object-restricted)",
+  "title": "what this caller may do with its records",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {
+    "01a2ab26-2fbc-7071-af6b-f8e3803dd302": "eckDmParcel",
+    "01a2ab26-350e-7132-bc87-9c0ba26f92b3": "eckDmParcel.searchVector"
+  },
+  "request": {
+    "route": "/metadata",
+    "query": "query P { currentUser { currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canReadAllRecords canUpdateAllRecords canSoftDeleteAllRecords canDestroyAllRecords unreadableFields uneditableFields } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "currentUser": {
+          "currentUserWorkspace": {
+            "objectRecordsPermissions": [
+              {
+                "objectMetadataId": "01a2ab26-2fbc-7071-af6b-f8e3803dd302",
+                "canCreateAllRecords": true,
+                "canReadAllRecords": true,
+                "canUpdateAllRecords": true,
+                "canSoftDeleteAllRecords": true,
+                "canDestroyAllRecords": true,
+                "unreadableFields": [],
+                "uneditableFields": [
+                  "01a2ab26-350e-7132-bc87-9c0ba26f92b3"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

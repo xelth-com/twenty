@@ -1,0 +1,37 @@
+{
+  "case": "activated-records",
+  "caller": "admin (Admin)",
+  "title": "the values after",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query Records {\n  eckDmParcels(first: 40, orderBy: [{ name: AscNullsFirst }], filter: { or: [{ deletedAt: { is: NULL } }, { deletedAt: { is: NOT_NULL } }] }) {\n    edges {\n      node {\n        name\n        deletedAt\n        mass\n      }\n    }\n  }\n}",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "name": "Off",
+                "deletedAt": null,
+                "mass": 3
+              }
+            },
+            {
+              "node": {
+                "name": "One",
+                "deletedAt": null,
+                "mass": 1
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

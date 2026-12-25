@@ -1,0 +1,134 @@
+{
+  "case": "searchable-off",
+  "caller": "admin (Admin)",
+  "title": "out of the search",
+  "effect": {
+    "created": [],
+    "deleted": [
+      {
+        "kind": "searchField",
+        "name": "search part eckDmParcel.notice",
+        "id": "01a2abb2-3553-762c-939a-12162449726a"
+      }
+    ],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.notice",
+        "id": "01a2abb0-49fc-7718-996f-c0388bfad74c",
+        "changes": {
+          "isSearchable": {
+            "before": true,
+            "after": false
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "objectMetadata",
+      "searchFieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "DELETED",
+        "metadataName": "searchFieldMetadata",
+        "recordId": "01a2abb2-3553-762c-939a-12162449726a",
+        "updatedFields": null,
+        "diff": null,
+        "before": 11,
+        "after": null
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abb0-49fc-7718-996f-c0388bfad74c",
+        "updatedFields": [
+          "isSearchable"
+        ],
+        "diff": {
+          "isSearchable": {
+            "before": true,
+            "after": false
+          }
+        },
+        "before": 29,
+        "after": 29
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abaf-aec1-754b-8ab6-8d9248b5645e",
+        "updatedFields": [],
+        "diff": {},
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "searchFieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2abb0-49fc-7718-996f-c0388bfad74c": "eckDmParcel.notice",
+    "01a2abaf-ab91-722c-be2b-32a8c9177917": "eckDmParcel",
+    "01a2abb2-3553-762c-939a-12162449726a": "search part eckDmParcel.notice",
+    "01a2abaf-aec1-754b-8ab6-8d9248b5645e": "eckDmParcel.searchVector"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 8386,
+    "lastEventAfterAnswerMs": 22,
+    "frames": [
+      "searchFieldMetadata: DELETED",
+      "fieldMetadata: UPDATED UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb0-49fc-7718-996f-c0388bfad74c",
+      "updatePayload": {
+        "isSearchable": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abb0-49fc-7718-996f-c0388bfad74c",
+          "type": "TEXT",
+          "name": "notice",
+          "label": "Any words",
+          "description": "Changed",
+          "icon": "IconTruck",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:33:06.463Z",
+          "updatedAt": "2026-12-25T05:34:43.852Z",
+          "settings": {
+            "displayedMaxRows": 5
+          },
+          "formula": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abaf-ab91-722c-be2b-32a8c9177917",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

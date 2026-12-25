@@ -1,0 +1,39 @@
+{
+  "case": "record-from-the-other-side",
+  "caller": "admin (Admin)",
+  "title": "the carrier with its parcels",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmCarriers(first: 5) { edges { node { name parcelsCarried(first: 5) { edges { node { name } } } reserveFor { id } reserveForId } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmCarriers": {
+          "edges": [
+            {
+              "node": {
+                "name": "Ship",
+                "parcelsCarried": {
+                  "edges": [
+                    {
+                      "node": {
+                        "name": "Linked"
+                      }
+                    }
+                  ]
+                },
+                "reserveFor": null,
+                "reserveForId": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
