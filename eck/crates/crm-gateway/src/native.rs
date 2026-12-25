@@ -12,17 +12,17 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::{bail, Context};
-use axum::http::HeaderMap;
+use axum::http::{header, HeaderMap};
 use crm_auth::StoredSession;
 use crm_core::classify::{
-    classify, parse, Classification, ClassifyOptions, OperationKind, RefuseReason,
-    DEFAULT_MAX_ROOT_FIELDS,
+    classify, parse, Classification, ClassifyOptions, Document, OperationKind, RefuseReason,
+    StaticRequest, DEFAULT_MAX_ROOT_FIELDS,
 };
 use crm_core::metadata::{
     workspace_from_api_json, OperationLookup, ResolverMethod, WorkspaceMetadata,
 };
 use crm_core::order::TextOrder;
-use crm_exec::{ExecError, Executor, Options, ProductionPhones, WriteSetup};
+use crm_exec::{ExecError, Executor, Options, ProductionPhones, SearchDefinitions, WriteSetup};
 use crm_store::{
     read_import_mark, ImportMark, Options as StoreOptions, StandaloneStore, Store,
     MIN_NATIVE_IMPORT_FORMAT,
@@ -318,6 +318,7 @@ impl Native {
                 withheld,
                 viewer_scoped: HashSet::new(),
                 text_scan_max: crm_exec::TEXT_ORDER_SCAN_MAX,
+                search_scan_max: crm_exec::SEARCH_SCAN_MAX,
                 group_by_bytes_max: crm_exec::GROUP_BY_BYTES_MAX,
             },
             unserved,
@@ -698,6 +699,7 @@ impl Native {
                 authorization,
                 host,
             },
+            None,
         )
         .await
     }
@@ -705,11 +707,34 @@ impl Native {
     /// Decides one request body of `POST /graphql` for a caller native identity has authenticated: a mutation
     /// is performed as that member (or key).
     pub async fn handle_authenticated(&self, body: &[u8], caller: &Authenticated) -> Verdict {
-        self.handle_from(body, CallerSource::Authenticated(caller))
+        self.handle_from(body, CallerSource::Authenticated(caller), None)
             .await
     }
 
-    async fn handle_from(&self, body: &[u8], source: CallerSource<'_>) -> Verdict {
+    /// Decides one request of `POST /graphql` as it came in; `caller` is who native identity has authenticated, where it is on.
+    pub async fn handle_request(
+        &self,
+        body: &[u8],
+        caller: Option<&Authenticated>,
+        headers: &HeaderMap,
+    ) -> Verdict {
+        let text = |name| headers.get(name).and_then(|v| v.to_str().ok());
+        let source = match caller {
+            Some(caller) => CallerSource::Authenticated(caller),
+            None => CallerSource::Reference {
+                authorization: text(header::AUTHORIZATION),
+                host: text(header::HOST),
+            },
+        };
+        self.handle_from(body, source, Some(headers)).await
+    }
+
+    async fn handle_from(
+        &self,
+        body: &[u8],
+        source: CallerSource<'_>,
+        headers: Option<&HeaderMap>,
+    ) -> Verdict {
         let started = Instant::now();
         let Ok(Value::Object(request)) = serde_json::from_slice::<Value>(body) else {
             // Not a single JSON request object (a batch, a malformed body):
@@ -752,6 +777,11 @@ impl Native {
                     return Verdict::Refused(refusal(&why));
                 }
                 return self.unserved_verdict(describe(&reason));
+            }
+            Classification::RecordDerived(request) => {
+                return self
+                    .handle_search(&request, &document, &variables, &source, headers, started)
+                    .await;
             }
             Classification::Records(request) => request,
         };
@@ -820,21 +850,85 @@ impl Native {
                 Verdict::Answer(Value::Object(body))
             }
             Err(ExecError::Unsupported(why)) => self.unserved_verdict(why),
-            Err(ExecError::Store(error)) => {
-                warn!(%error, "the store failed");
-                Verdict::Refused(json!({
-                    "errors": [{
-                        "message": format!("the store failed: {error}"),
-                        "extensions": { "code": "eck_store_error" }
-                    }],
-                    "data": null
-                }))
-            }
+            Err(ExecError::Store(error)) => store_failed(&error),
         }
     }
 }
 
 impl Native {
+    /// `search`: answered from the store, with what the stored state says about searching each object.
+    async fn handle_search(
+        &self,
+        request: &StaticRequest,
+        document: &Document,
+        variables: &Map<String, Value>,
+        source: &CallerSource<'_>,
+        headers: Option<&HeaderMap>,
+        started: Instant,
+    ) -> Verdict {
+        let Some(state) = &self.state else {
+            return self.unserved_verdict(
+                "`search` without the stored workspace state, which says what is searched".into(),
+            );
+        };
+        let spoken = match (source, headers) {
+            (CallerSource::Authenticated(auth), Some(headers)) => {
+                self.locale_of(auth, headers).await
+            }
+            (CallerSource::Reference { .. }, Some(headers)) => locale::of_unauthenticated(headers),
+            (_, None) => Ok(locale::SOURCE),
+        };
+        let spoken = match spoken {
+            Ok(spoken) => spoken,
+            Err(why) => return self.unserved_verdict(why),
+        };
+        let computed = match self.computed_of(source).await {
+            Ok(computed) => computed,
+            Err(why) => {
+                info!(%why, "refused: the caller's permissions are not known");
+                return Verdict::Refused(refusal(&why));
+            }
+        };
+        let gate = match self.gate_of(computed.as_ref()) {
+            Ok(gate) => gate,
+            Err(why) => {
+                info!(%why, "refused: no permission table");
+                return Verdict::Refused(refusal(&why));
+            }
+        };
+        let definitions = match state.ask_in(SearchDefinitions::QUERY, spoken).await {
+            Ok(answer) => SearchDefinitions::from_answer(&answer),
+            Err(why) => Err(why),
+        };
+        let definitions = match definitions {
+            Ok(definitions) => definitions,
+            Err(why) => return self.unserved_verdict(format!("`search`: {why}")),
+        };
+        let prepared = started.elapsed();
+        match self
+            .executor_with(gate.as_ref())
+            .execute_search(&definitions, request, document, variables)
+            .await
+        {
+            Ok(executed) => {
+                info!(
+                    roots = "search",
+                    prepared_ms = prepared.as_millis() as u64,
+                    ms = started.elapsed().as_millis() as u64,
+                    "served natively"
+                );
+                let mut body = Map::new();
+                body.insert("data".into(), executed.data);
+                if !executed.errors.is_empty() {
+                    body.insert("errors".into(), Value::Array(executed.errors));
+                }
+                Verdict::Answer(Value::Object(body))
+            }
+            Err(ExecError::Unsupported(why)) => self.unserved_verdict(why),
+            Err(ExecError::Store(error)) => store_failed(&error),
+        }
+    }
+
     /// The answer to a document that holds the same group-by root field twice: the reference refuses it before any root runs, with
     /// `data` empty (decision 5; the sentence is in the data file). Recorded for a group-by root only: for any other root the
     /// document stays refused by name.
@@ -988,16 +1082,7 @@ impl Native {
                 info!(%why, "refused: a mutation, not served natively and never forwarded");
                 Verdict::Refused(refusal(&why))
             }
-            Err(ExecError::Store(error)) => {
-                warn!(%error, "the store failed");
-                Verdict::Refused(json!({
-                    "errors": [{
-                        "message": format!("the store failed: {error}"),
-                        "extensions": { "code": "eck_store_error" }
-                    }],
-                    "data": null
-                }))
-            }
+            Err(ExecError::Store(error)) => store_failed(&error),
         }
     }
 }
@@ -1042,6 +1127,17 @@ impl Native {
     }
 }
 
+fn store_failed(error: &crm_store::StoreError) -> Verdict {
+    warn!(%error, "the store failed");
+    Verdict::Refused(json!({
+        "errors": [{
+            "message": format!("the store failed: {error}"),
+            "extensions": { "code": "eck_store_error" }
+        }],
+        "data": null
+    }))
+}
+
 /// Whether the operation a request names (or, when it names none, any operation of the document) is a mutation.
 fn mutates(document: &crm_core::classify::Document, operation_name: Option<&str>) -> bool {
     use graphql_parser::query::{Definition, OperationDefinition};
@@ -1079,11 +1175,6 @@ pub fn refusal(message: &str) -> Value {
         }],
         "data": null
     })
-}
-
-/// The words of the refusal of a static field whose answer is computed from records.
-pub(crate) fn record_derived(field: &str) -> String {
-    describe(&RefuseReason::RecordDerivedStaticField(field.to_owned()))
 }
 
 fn describe(reason: &RefuseReason) -> String {

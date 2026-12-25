@@ -403,7 +403,7 @@ fn fields_left_out(schema: &Schema, config: &StateConfig, root: &str) -> Vec<Str
 }
 
 /// Every root field of an endpoint: of `/metadata`, those of the released schema; of the two whose schema the contract does
-/// not hold, those the decisions know (upstream's resolvers and the frontend's operations).
+/// not hold, those the decisions know (upstream's resolvers and the frontend's operations) and `search`.
 pub fn root_fields(endpoint: &str) -> anyhow::Result<Vec<Listed>> {
     let mut listed = Vec::new();
     if endpoint == "/metadata" {
@@ -430,17 +430,23 @@ pub fn root_fields(endpoint: &str) -> anyhow::Result<Vec<Listed>> {
     }
     for (at, kind, field) in Decisions::embedded().fields.keys() {
         if at == endpoint {
-            let by_name = endpoint == "/graphql"
-                && native::RECORD_DERIVED_STATIC_FIELDS.contains(&field.as_str());
             listed.push(Listed {
                 kind,
                 field: field.clone(),
-                answer: if by_name {
-                    Answer::Refused {
-                        reason: native::record_derived(field),
-                    }
-                } else {
-                    Answer::Generic
+                answer: Answer::Generic,
+            });
+        }
+    }
+    if endpoint == "/graphql" {
+        for field in native::RECORD_DERIVED_STATIC_FIELDS {
+            listed.push(Listed {
+                kind: kind_name(OpKind::Query),
+                field: (*field).to_owned(),
+                answer: Answer::Partial {
+                    condition: format!(
+                        "alone in its document; more than {} records in its scope, a signed picture or a filter the engine does not know is refused by name",
+                        crm_exec::SEARCH_SCAN_MAX
+                    ),
                 },
             });
         }

@@ -97,15 +97,6 @@ pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
         Ok(bytes) => bytes,
         Err(_) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
     };
-    let header = |name: HeaderName| {
-        parts
-            .headers
-            .get(name)
-            .and_then(|v| v.to_str().ok())
-            .map(str::to_owned)
-    };
-    let authorization = header(header::AUTHORIZATION);
-    let host = header(header::HOST);
     // native identity: no caller, no answer (and an identity operation is answered here)
     let mut authenticated = None;
     if let Some(identity) = &identity {
@@ -114,14 +105,9 @@ pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
             Gated::Pass(auth) => authenticated = Some(auth),
         }
     }
-    let verdict = match &authenticated {
-        Some(auth) => native.handle_authenticated(&bytes, auth).await,
-        None => {
-            native
-                .handle_with(&bytes, authorization.as_deref(), host.as_deref())
-                .await
-        }
-    };
+    let verdict = native
+        .handle_request(&bytes, authenticated.as_ref(), &parts.headers)
+        .await;
     let verdict = match verdict {
         Verdict::Answer(body) if locale::holds_friendly(&body) => {
             let spoken = match &authenticated {

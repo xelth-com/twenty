@@ -52,4 +52,10 @@ on their own only after `cp $ECK_TARGET/debug/eck-crm $ECK_RUN/capture/writes/ec
 
 - `files.sh`, `files-browser.sh`: not part of the round. What stock Twenty does with files, observed on the clone on 3700, which they write to (`docs/upstream/28-files-observed.md`, section 12).
 
+Beside the round, `search` (WP-074); these run in a worker's tree (`$WT_TREE/src`, `$WT_TREE/target`):
+
+- `search-observe.sh`: the reference's answers; `search-golden.sh`, `search-letters.sh`, `search-words.sh`: what its Postgres answers (SELECT only).
+- `search-twin.sh`: every case, or with `--generated` a few thousand made of the store's words, as each caller, on both servers.
+- `search-records.sh`: the record replay of `records.sh`; `search-bench.sh`: the time of one search by the number of records.
+
 `sources_sha256` in `round.json` ties the build to the commit; `round-manifest.mjs` says how to make it from a checkout.

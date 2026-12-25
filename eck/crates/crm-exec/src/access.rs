@@ -123,12 +123,18 @@ pub(crate) struct Used {
 }
 
 impl Used {
-    fn key(&mut self, object: &ObjectMetadata, key: &str) -> Result<(), ExecError> {
+    pub(crate) fn key(&mut self, object: &ObjectMetadata, key: &str) -> Result<(), ExecError> {
         match key_of(object, key)? {
             Key::Field(f) => push(&mut self.fields, f),
             Key::Relation(f) => push(&mut self.relations, f),
         }
         Ok(())
+    }
+}
+
+impl Used {
+    pub(crate) fn into_fields(self) -> Vec<FieldUse> {
+        self.fields
     }
 }
 

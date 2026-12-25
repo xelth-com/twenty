@@ -80,7 +80,7 @@ refused sign-ins are compared in 9 and 10 locales only: then the engine's own li
 
 - `metadataTranslations` (the form in which a label is translated by hand in settings) is not served; an object or field renamed natively does not exist yet (WP-076), and its overrides by locale
   are written down in `docs/upstream/27-locales-observed.md`.
-- `search` shows the translated label of an object too; the engine's search is another package's.
+- `search` shows an object's label in the caller's language, read from the same texts (`Native::handle_search`).
 - `Field.options` are not translated by the reference: a definition built from the stored state may take them as they are.
 - A member's change of language is a write of the member's record; the record is what the engine reads, so the next request follows. The demo members of 3590 are all
   English, so a session in another language was compared with the reference's key under that header (the verification run), and by `tests/identity.rs` with recorded texts.

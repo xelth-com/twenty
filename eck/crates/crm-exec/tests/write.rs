@@ -236,6 +236,7 @@ async fn rig_with_definitions(
         withheld: Default::default(),
         viewer_scoped: Default::default(),
         text_scan_max: crm_exec::TEXT_ORDER_SCAN_MAX,
+        search_scan_max: crm_exec::SEARCH_SCAN_MAX,
         group_by_bytes_max: crm_exec::GROUP_BY_BYTES_MAX,
     };
     for object in workspace.objects() {

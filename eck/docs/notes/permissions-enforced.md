@@ -333,4 +333,5 @@ the refusals by name above (a key on a blocklist write is one of them). There is
 * **Objects the store does not import** (the nine denied ones and others: 819 cases of the twin) are refused by name as not served; the reference refuses the nine with the
   recorded API message. Answering that message for them is possible (the table has it) and was not done: nothing is served wrongly either way.
 * **The cost** of the per-request computation (28 ms median in a debug build, section above) and whether a release build, or a cache keyed by the stored state's version, is wanted.
-* `search`, group-by, merge of an ordinary object, `upsert` and the REST doors stay refused by name (the engine does not serve them).
+* `search`, group-by, merge of an ordinary object, `upsert` and the REST doors stay refused by name (the engine does not serve them). `search` is served since WP-074:
+  `docs/notes/search.md`.
