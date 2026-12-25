@@ -2272,15 +2272,35 @@ fn a_member_is_refused_in_the_members_language_and_a_key_or_nobody_in_the_header
             Some(op(
                 "GetLoginTokenFromCredentials",
                 LOGIN,
-                json!({"email": "ann@example.com", "password": "not it", "origin": rig.origin}),
+                json!({"email": "ann@example.test", "password": "not it", "origin": rig.origin}),
             )),
         )
         .await;
-        assert!(
-            ["Falsches Passwort.", "Benutzer nicht gefunden."].contains(&friendly(&a).as_str()),
-            "{}",
-            a.text
-        );
+        assert_eq!(friendly(&a), "Falsches Passwort.");
+        // the same with a live session is told in the member's language
+        for (query, says) in [
+            (
+                op(
+                    "GetLoginTokenFromCredentials",
+                    LOGIN,
+                    json!({"email": "ann@example.test", "password": "not it", "origin": rig.origin}),
+                ),
+                "Mot de passe incorrect.",
+            ),
+            (
+                op(
+                    "getAuthTokensFromLoginToken",
+                    EXCHANGE,
+                    json!({"loginToken": "not one", "origin": rig.origin}),
+                ),
+                "Vous devez être authentifié pour effectuer cette action.",
+            ),
+        ] {
+            let mut headers = session_headers(&rig, &me.cookie);
+            headers.push(("x-locale", "de-DE".into()));
+            let a = send(&rig, "POST", "/metadata", &headers, Some(query)).await;
+            assert_eq!(friendly(&a), says, "{}", a.text);
+        }
         let a = send(
             &rig,
             "POST",

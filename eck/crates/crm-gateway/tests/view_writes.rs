@@ -463,6 +463,15 @@ fn a_name_is_answered_in_the_language_of_who_asks() {
         let rig = rig_of(state, vec![("de-DE".into(), german.to_text())]).await;
         let mut english = open_stream_in(&rig, "s-en", "en");
         let mut speaking = open_stream_in(&rig, "s-de", "de-DE");
+        // the gateway refuses a stream at its opening on this answer; one that was open before an import dropped its language is closed
+        assert!(rig.serving.speaks("en").await.is_ok());
+        assert!(rig.serving.speaks("de-DE").await.is_ok());
+        assert!(rig
+            .serving
+            .speaks("fr-FR")
+            .await
+            .unwrap_err()
+            .contains("fr-FR"));
         let mut unheld = open_stream_in(&rig, "s-fr", "fr-FR");
         for s in [&mut english, &mut speaking] {
             chunk(s).await.unwrap();

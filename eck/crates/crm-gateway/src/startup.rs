@@ -26,7 +26,7 @@ use tracing::{info, warn};
 
 use crate::identity::project::project_held;
 use crate::identity::Authenticated;
-use crate::locale::Spoken;
+use crate::locale::{Spoken, SOURCE};
 use crate::native::{refusal, Native, Verdict};
 use crate::release::contract_text;
 use crate::stream::{self, Caps, Streams};
@@ -536,6 +536,16 @@ impl Startup {
             Ok(locale) => *locale,
             Err(why) => return reply(refusal(why), false),
         };
+        // its first frame of a view write could not be told, and would close it
+        if locale != SOURCE {
+            let held = match native.state() {
+                Some(state) => state.speaks(locale).await,
+                None => Err("native state is not on".into()),
+            };
+            if let Err(why) = held {
+                return reply(refusal(&format!("the event stream: {why}")), false);
+            }
+        }
         match self.streams.open_in(
             id,
             session.id.as_str(),

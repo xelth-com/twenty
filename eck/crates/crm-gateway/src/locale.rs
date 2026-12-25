@@ -5,7 +5,8 @@
 //!   letters of either case are taken, and a language without its region (`de`, `de-AT`) is the first locale of that language.
 //!
 //! Where nobody is known to be asking (development mode without native identity, and a credential that is not a key's) the header is not
-//! what the reference would go by: English is answered as it always was, and another language is refused by name.
+//! what the reference would go by: English is answered as it always was. In another language a state read is refused by name; a refusal
+//! that carries a text for the user is sent with that text in English, and the log says so.
 //!
 //! Of a refusal only `userFriendlyMessage` is translated, by the reference's own catalogs (`contract/<release>/locales/messages.json`).
 
@@ -40,12 +41,18 @@ pub fn of_text(asked: Option<&str>) -> &'static str {
     normalised(catalog().locales(), asked)
 }
 
-/// The locale of the request's header; a repeated header reads as one, joined as Node joins it.
+/// The locale of the request's header; a repeated header reads as one, joined as Node joins it, and a byte is one character (latin1) as
+/// Node reads it: a letter of another script never folds to an ASCII one.
 pub fn of_header(headers: &HeaderMap) -> &'static str {
     let given: Vec<_> = headers
         .get_all("x-locale")
         .iter()
-        .map(|v| String::from_utf8_lossy(v.as_bytes()))
+        .map(|v| {
+            v.as_bytes()
+                .iter()
+                .map(|b| char::from(*b))
+                .collect::<String>()
+        })
         .collect();
     of_text((!given.is_empty()).then(|| given.join(", ")).as_deref())
 }
@@ -174,6 +181,16 @@ mod tests {
         ] {
             let pairs: Vec<(&'static str, &str)> = asked.iter().map(|v| ("x-locale", *v)).collect();
             assert_eq!(of_header(&headers(&pairs)), locale, "{asked:?}");
+        }
+        // the Kelvin sign is three bytes of latin1, not a k
+        for (bytes, locale) in [
+            (&b"ko-KR"[..], "ko-KR"),
+            (&b"\xe2\x84\xaao-KR"[..], "en"),
+            (&b"\xffde"[..], "en"),
+        ] {
+            let mut given = HeaderMap::new();
+            given.insert("x-locale", HeaderValue::from_bytes(bytes).unwrap());
+            assert_eq!(of_header(&given), locale, "{bytes:?}");
         }
     }
 

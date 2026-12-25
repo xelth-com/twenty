@@ -251,6 +251,15 @@ impl StateServing {
         }
     }
 
+    /// Whether anything can be told in this language: the stored state holds its texts.
+    pub async fn speaks(&self, locale: &str) -> Result<(), String> {
+        let current = self.current_marked().await.map_err(|e| e.to_string())?;
+        self.texts_of(&current, locale)
+            .await
+            .map(|_| ())
+            .map_err(|r| r.to_string())
+    }
+
     /// The texts of a locale that belong to the state read: none for the language it is stored in, a refusal for a locale the store does
     /// not hold (or holds of another import).
     async fn texts_of(
@@ -275,7 +284,7 @@ impl StateServing {
             .map_err(|e| refused(format!("the texts of {locale} cannot be read: {e}")))?
             .ok_or_else(|| {
                 refused(format!(
-                    "the caller's language is {locale}, and the stored workspace state was not imported in it (`crm-import --state-only --locales`)"
+                    "the caller's language is {locale}, and the stored workspace state was not imported in it (`crm-import --state-only --locales`, which replaces that state, native view changes included)"
                 ))
             })?;
         if generation != current.generation {

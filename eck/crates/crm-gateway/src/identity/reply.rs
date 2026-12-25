@@ -66,10 +66,15 @@ impl Reply {
         self
     }
 
+    /// Whether the reply carries a text for the user, which depends on the caller's language.
+    pub fn has_friendly(&self) -> bool {
+        self.body.contains("userFriendlyMessage")
+    }
+
     /// The same reply in the caller's language ([`crate::locale`]).
     #[must_use]
     pub fn in_locale(mut self, locale: &str) -> Reply {
-        if locale != crate::locale::SOURCE && self.body.contains("userFriendlyMessage") {
+        if locale != crate::locale::SOURCE && self.has_friendly() {
             self.body = crate::locale::localise(self.json(), locale).to_string();
         }
         self
