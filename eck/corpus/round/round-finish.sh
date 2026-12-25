@@ -9,7 +9,7 @@ R=eck/contract/v2.74.0/served
 s(){ local k=$1 n=$2 old=$3 new=$4; shift 4; $D eck/corpus/tools/served-cases.mjs --kind $k --old $old --new $new --report /o/served/$n.json "$@" > $O/served/$n.log 2>&1; echo $? > $L/served-$n.exit; echo "$n exit $(cat $L/served-$n.exit)"; }
 s group-by group-by eck/contract/v2.59.3/group-by/twin-baseline.json /b/logs/gb-all.json
 s views views $OLD/view/view-twin-cases.json /b/capture/vtw/rec2/view-twin-cases.json --reasons $R/views.reasons.json
-s records records $OLD/records-report.json /b/logs/records-report.json
+s records records $OLD/records-report.json /b/logs/records-report.json --reasons $R/records.reasons.json
 s writes writes-main $OLD/writes-main.json /b/logs/writes-main.json
 s writes writes-recorded $OLD/writes-recorded.json /b/logs/writes-recorded.json
 s permissions permissions $OLD/perm /b/capture/ptwin --reasons $R/permissions.reasons.json

@@ -4,7 +4,7 @@
 #
 # `on`: at least one case was answered natively and equal to the reference, every other was equal or refused by name, none was different.
 # `off`: nothing of the round shows it, or it is never served; `evidence` says which.
-# The round: contract/v2.74.0/round.json, engine 6b7b432b4e. A case that reads several objects is counted for each of them.
+# The round: contract/v2.74.0/round.json, engine da1d83970f2641593cbdcc5a586b0fc59c3f545a. A case that reads several objects is counted for each of them.
 # Operations of the record replay that name no one object: GetCoreWorkflows 2, GetCoreWorkflow 3, CombinedFindManyRecords 30, GetTimelineThreadChannelsFromObjectRecord 30, GetTimelineThreadsFromObjectRecord 30, GetTimelineCalendarEventsFromObjectRecord 30.
 # To-many relations inside a record have no section: no report of the round counts them apart.
 
@@ -206,7 +206,7 @@ evidence = "record replay: 40 equal, 0 refused by name, 0 different"
 
 [company.find_one]
 state = "on"
-evidence = "record replay: 15 equal, 15 refused by name, 0 different"
+evidence = "record replay: 15 equal, 2 equal but for a difference by design, 13 refused by name, 0 different"
 
 [company.aggregate]
 state = "on"
@@ -577,8 +577,8 @@ state = "off"
 evidence = "served by the same rules; no case of the round asks for it"
 
 [messageList.find_many]
-state = "off"
-evidence = "record replay: 0 equal, 2 refused by name, 0 different"
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
 
 [messageList.find_one]
 state = "off"
@@ -758,7 +758,7 @@ evidence = "record replay: 35 equal, 0 refused by name, 0 different"
 
 [opportunity.group_by]
 state = "on"
-evidence = "record replay: 15 equal, 0 refused by name, 0 different; group-by twin: 240 equal, 98 refused by name, 0 different"
+evidence = "record replay: 15 equal, 0 refused by name, 0 different; group-by twin: 247 equal, 91 refused by name, 0 different"
 
 [person.find_many]
 state = "on"
@@ -766,7 +766,7 @@ evidence = "record replay: 55 equal, 0 refused by name, 0 different"
 
 [person.find_one]
 state = "on"
-evidence = "record replay: 39 equal, 15 refused by name, 0 different"
+evidence = "record replay: 41 equal, 13 refused by name, 0 different"
 
 [person.aggregate]
 state = "on"
@@ -862,7 +862,7 @@ evidence = "served by the same rules; no case of the round asks for it"
 
 [rocket.group_by]
 state = "on"
-evidence = "group-by twin: 5 equal, 1 refused by name, 0 different"
+evidence = "group-by twin: 6 equal, 0 refused by name, 0 different"
 
 [shortLink.find_many]
 state = "off"
@@ -970,7 +970,7 @@ evidence = "group-by twin: 0 equal, 1 refused by name, 0 different"
 
 [timelineActivity.find_many]
 state = "on"
-evidence = "record replay: 0 equal, 30 equal but for a difference by design, 0 refused by name, 0 different"
+evidence = "record replay: 0 equal, 5 equal but for a difference by design, 25 refused by name, 0 different"
 
 [timelineActivity.find_one]
 state = "off"

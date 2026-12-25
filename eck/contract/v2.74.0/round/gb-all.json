@@ -1,26 +1,15 @@
 {
-  "started": "2026-12-24T12:48:15.446Z",
+  "started": "2026-12-25T20:03:43.811Z",
   "cases": "all",
-  "ours": "http://127.0.0.1:3493",
+  "ours": "http://127.0.0.1:3673",
   "reference": {
-    "origin": "http://127.0.0.1:3460",
+    "origin": "http://127.0.0.1:3590",
     "clientConfig": {
       "status": 200,
-      "sha256": "a15006376c07b6f10d1e2c8e96c6e39be70653cdf1384ad01cf0f2d08938fd26"
+      "sha256": "d80a69e367bf0769b19d4d2146a09b7d434e512e61017892e9f5ad8514d7d9b1"
     }
   },
-  "baseline": {
-    "file": "twin-baseline.json",
-    "equal": 555,
-    "reference": {
-      "origin": "http://127.0.0.1:3460",
-      "clientConfig": {
-        "status": 200,
-        "sha256": "a15006376c07b6f10d1e2c8e96c6e39be70653cdf1384ad01cf0f2d08938fd26"
-      }
-    },
-    "used": true
-  },
+  "baseline": null,
   "objects": [
     "agentTurns",
     "companies",
@@ -5812,11 +5801,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"PROPOSAL\"]: missing",
-        "group [\"SCREENING\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "records.limit.2.offset.10",
@@ -5828,11 +5813,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"PROPOSAL\"]: missing",
-        "group [\"SCREENING\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "records.noorder.1",
@@ -6158,11 +6139,7 @@
       "orderKeys": "learned",
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group: missing",
-        "group: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "records.sel.manyrel",
@@ -6190,11 +6167,7 @@
       "orderKeys": "learned",
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group: missing",
-        "group: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "records.sel.pageinfo.only",
@@ -6234,11 +6207,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group: missing",
-        "group: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "records.task.status.records",
@@ -6525,15 +6494,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (relation)",
-      "drift": [
-        "group [\"Scientist, research (medical)\",\"MEETING\"]: missing",
-        "group [\"Land/geomatics surveyor\",\"MEETING\"]: missing",
-        "group [\"Immunologist\",\"MEETING\"]: missing",
-        "group [\"Psychotherapist, child\",\"SCREENING\"]: missing",
-        "group [\"Armed forces operational officer\",\"PROPOSAL\"]: missing",
-        "group [\"Accommodation manager\",\"PROPOSAL\"]: missing"
-      ]
+      "reason": "group-by (relation)"
     },
     {
       "case": "rel.opp.pointOfContactId",
@@ -6675,8 +6636,7 @@
         "opportunities"
       ],
       "liveClass": "A",
-      "outcome": "refused",
-      "reason": "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTR"
+      "outcome": "equal"
     },
     {
       "case": "rest.badjson",
@@ -6687,8 +6647,7 @@
         "opportunities"
       ],
       "liveClass": "A",
-      "outcome": "refused",
-      "reason": "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTR"
+      "outcome": "equal"
     },
     {
       "case": "rest.date",
@@ -6699,8 +6658,7 @@
         "opportunities"
       ],
       "liveClass": "A",
-      "outcome": "refused",
-      "reason": "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTR"
+      "outcome": "equal"
     },
     {
       "case": "rest.limit.bad",
@@ -6711,8 +6669,7 @@
         "opportunities"
       ],
       "liveClass": "A",
-      "outcome": "refused",
-      "reason": "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTR"
+      "outcome": "equal"
     },
     {
       "case": "rest.limit.neg",
@@ -6723,8 +6680,7 @@
         "opportunities"
       ],
       "liveClass": "A",
-      "outcome": "refused",
-      "reason": "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTR"
+      "outcome": "equal"
     },
     {
       "case": "rest.nogroup",
@@ -6735,8 +6691,7 @@
         "opportunities"
       ],
       "liveClass": "A",
-      "outcome": "refused",
-      "reason": "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTR"
+      "outcome": "equal"
     },
     {
       "case": "rest.records.order",
@@ -6748,7 +6703,7 @@
       ],
       "liveClass": "A",
       "outcome": "refused",
-      "reason": "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTR"
+      "reason": "the parameter `..`"
     },
     {
       "case": "rest.unknown",
@@ -6759,8 +6714,7 @@
         "opportunities"
       ],
       "liveClass": "A",
-      "outcome": "refused",
-      "reason": "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTR"
+      "outcome": "equal"
     },
     {
       "case": "two.opp.createdBy.stage",
@@ -6860,15 +6814,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"SYSTEM\",\"FR\"]: missing",
-        "group [\"IMPORT\",\"AU\"]: missing",
-        "group [\"WEBHOOK\",\"CN\"]: missing",
-        "group [\"IMPORT\",\"JP\"]: missing",
-        "group [\"API\",\"DE\"]: missing",
-        "group [\"API\",\"JP\"]: missing"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "two.probe.fEmails.fLinks",
@@ -7314,11 +7260,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"PROPOSAL\"]: missing",
-        "group [\"SCREENING\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "validate.ofr.relation",
@@ -7331,11 +7273,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (records-order)",
-      "drift": [
-        "group [\"PROPOSAL\"]: missing",
-        "group [\"SCREENING\"]: extra"
-      ]
+      "reason": "group-by (records-order)"
     },
     {
       "case": "validate.ofr.unknown",
@@ -7753,11 +7691,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"IMPORT\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.agg.demo",
@@ -7780,11 +7714,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"IMPORT\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.agg.key",
@@ -7796,11 +7726,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"IMPORT\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.agg.member",
@@ -7812,11 +7738,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"IMPORT\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.agg2.admin",
@@ -7887,11 +7809,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"IMPORT\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.filter.demo",
@@ -7914,11 +7832,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"IMPORT\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.filter.key",
@@ -7930,11 +7844,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"IMPORT\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.filter.member",
@@ -7946,11 +7856,7 @@
       ],
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"IMPORT\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.group.admin",
@@ -8021,15 +7927,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"API\"]: record (in the set) 1 differs: \"20202020-a1b8-4c63-b163-5dbcc96f946e\" against \"20202020-a11e-43a0-8dc1-72225d6ac3a0\"",
-        "group [\"API\"]: record (in the set) 2 differs: \"20202020-a214-4148-966c-ee34a2e0c09a\" against \"20202020-a305-41e7-8c72-ba44072a4c58\"",
-        "group [\"API\"]: record (in the set) 3 differs: \"20202020-a244-4372-9062-fe38c3f463ea\" against \"20202020-a377-4693-a2d9-89dc9188a1dc\"",
-        "group [\"API\"]: record (in the set) 4 differs: \"20202020-a314-4ce6-a33b-833bcad71bc5\" against \"20202020-a382-44b5-917a-afe0505b0ea3\"",
-        "group [\"API\"]: record (in the set) 5 differs: \"20202020-a377-4693-a2d9-89dc9188a1dc\" against \"20202020-a3e8-41d6-8b48-b4e6c7bae742\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.node.demo",
@@ -8052,15 +7950,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"API\"]: record (in the set) 1 differs: \"20202020-a1b8-4c63-b163-5dbcc96f946e\" against \"20202020-a11e-43a0-8dc1-72225d6ac3a0\"",
-        "group [\"API\"]: record (in the set) 2 differs: \"20202020-a214-4148-966c-ee34a2e0c09a\" against \"20202020-a305-41e7-8c72-ba44072a4c58\"",
-        "group [\"API\"]: record (in the set) 3 differs: \"20202020-a244-4372-9062-fe38c3f463ea\" against \"20202020-a377-4693-a2d9-89dc9188a1dc\"",
-        "group [\"API\"]: record (in the set) 4 differs: \"20202020-a314-4ce6-a33b-833bcad71bc5\" against \"20202020-a382-44b5-917a-afe0505b0ea3\"",
-        "group [\"API\"]: record (in the set) 5 differs: \"20202020-a377-4693-a2d9-89dc9188a1dc\" against \"20202020-a3e8-41d6-8b48-b4e6c7bae742\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.node.key",
@@ -8072,15 +7962,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"API\"]: record (in the set) 1 differs: \"20202020-a1b8-4c63-b163-5dbcc96f946e\" against \"20202020-a11e-43a0-8dc1-72225d6ac3a0\"",
-        "group [\"API\"]: record (in the set) 2 differs: \"20202020-a214-4148-966c-ee34a2e0c09a\" against \"20202020-a305-41e7-8c72-ba44072a4c58\"",
-        "group [\"API\"]: record (in the set) 3 differs: \"20202020-a244-4372-9062-fe38c3f463ea\" against \"20202020-a377-4693-a2d9-89dc9188a1dc\"",
-        "group [\"API\"]: record (in the set) 4 differs: \"20202020-a314-4ce6-a33b-833bcad71bc5\" against \"20202020-a382-44b5-917a-afe0505b0ea3\"",
-        "group [\"API\"]: record (in the set) 5 differs: \"20202020-a377-4693-a2d9-89dc9188a1dc\" against \"20202020-a3e8-41d6-8b48-b4e6c7bae742\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.node.member",
@@ -8092,15 +7974,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"API\"]: record (in the set) 1 differs: \"20202020-a1b8-4c63-b163-5dbcc96f946e\" against \"20202020-a11e-43a0-8dc1-72225d6ac3a0\"",
-        "group [\"API\"]: record (in the set) 2 differs: \"20202020-a214-4148-966c-ee34a2e0c09a\" against \"20202020-a305-41e7-8c72-ba44072a4c58\"",
-        "group [\"API\"]: record (in the set) 3 differs: \"20202020-a244-4372-9062-fe38c3f463ea\" against \"20202020-a377-4693-a2d9-89dc9188a1dc\"",
-        "group [\"API\"]: record (in the set) 4 differs: \"20202020-a314-4ce6-a33b-833bcad71bc5\" against \"20202020-a382-44b5-917a-afe0505b0ea3\"",
-        "group [\"API\"]: record (in the set) 5 differs: \"20202020-a377-4693-a2d9-89dc9188a1dc\" against \"20202020-a3e8-41d6-8b48-b4e6c7bae742\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.node.ok.admin",
@@ -8112,15 +7986,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"API\"]: record (in the set) 1 differs: \"20202020-a1b8-4c63-b163-5dbcc96f946e\" against \"20202020-a11e-43a0-8dc1-72225d6ac3a0\"",
-        "group [\"API\"]: record (in the set) 2 differs: \"20202020-a214-4148-966c-ee34a2e0c09a\" against \"20202020-a305-41e7-8c72-ba44072a4c58\"",
-        "group [\"API\"]: record (in the set) 3 differs: \"20202020-a244-4372-9062-fe38c3f463ea\" against \"20202020-a377-4693-a2d9-89dc9188a1dc\"",
-        "group [\"API\"]: record (in the set) 4 differs: \"20202020-a314-4ce6-a33b-833bcad71bc5\" against \"20202020-a382-44b5-917a-afe0505b0ea3\"",
-        "group [\"API\"]: record (in the set) 5 differs: \"20202020-a377-4693-a2d9-89dc9188a1dc\" against \"20202020-a3e8-41d6-8b48-b4e6c7bae742\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.node.ok.demo",
@@ -8132,15 +7998,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"API\"]: record (in the set) 1 differs: \"20202020-a1b8-4c63-b163-5dbcc96f946e\" against \"20202020-a11e-43a0-8dc1-72225d6ac3a0\"",
-        "group [\"API\"]: record (in the set) 2 differs: \"20202020-a214-4148-966c-ee34a2e0c09a\" against \"20202020-a305-41e7-8c72-ba44072a4c58\"",
-        "group [\"API\"]: record (in the set) 3 differs: \"20202020-a244-4372-9062-fe38c3f463ea\" against \"20202020-a377-4693-a2d9-89dc9188a1dc\"",
-        "group [\"API\"]: record (in the set) 4 differs: \"20202020-a314-4ce6-a33b-833bcad71bc5\" against \"20202020-a382-44b5-917a-afe0505b0ea3\"",
-        "group [\"API\"]: record (in the set) 5 differs: \"20202020-a377-4693-a2d9-89dc9188a1dc\" against \"20202020-a3e8-41d6-8b48-b4e6c7bae742\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.node.ok.guest",
@@ -8152,15 +8010,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"API\"]: record (in the set) 1 differs: \"20202020-a1b8-4c63-b163-5dbcc96f946e\" against \"20202020-a11e-43a0-8dc1-72225d6ac3a0\"",
-        "group [\"API\"]: record (in the set) 2 differs: \"20202020-a214-4148-966c-ee34a2e0c09a\" against \"20202020-a305-41e7-8c72-ba44072a4c58\"",
-        "group [\"API\"]: record (in the set) 3 differs: \"20202020-a244-4372-9062-fe38c3f463ea\" against \"20202020-a377-4693-a2d9-89dc9188a1dc\"",
-        "group [\"API\"]: record (in the set) 4 differs: \"20202020-a314-4ce6-a33b-833bcad71bc5\" against \"20202020-a382-44b5-917a-afe0505b0ea3\"",
-        "group [\"API\"]: record (in the set) 5 differs: \"20202020-a377-4693-a2d9-89dc9188a1dc\" against \"20202020-a3e8-41d6-8b48-b4e6c7bae742\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.node.ok.key",
@@ -8172,15 +8022,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"API\"]: record (in the set) 1 differs: \"20202020-a1b8-4c63-b163-5dbcc96f946e\" against \"20202020-a11e-43a0-8dc1-72225d6ac3a0\"",
-        "group [\"API\"]: record (in the set) 2 differs: \"20202020-a214-4148-966c-ee34a2e0c09a\" against \"20202020-a305-41e7-8c72-ba44072a4c58\"",
-        "group [\"API\"]: record (in the set) 3 differs: \"20202020-a244-4372-9062-fe38c3f463ea\" against \"20202020-a377-4693-a2d9-89dc9188a1dc\"",
-        "group [\"API\"]: record (in the set) 4 differs: \"20202020-a314-4ce6-a33b-833bcad71bc5\" against \"20202020-a382-44b5-917a-afe0505b0ea3\"",
-        "group [\"API\"]: record (in the set) 5 differs: \"20202020-a377-4693-a2d9-89dc9188a1dc\" against \"20202020-a3e8-41d6-8b48-b4e6c7bae742\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.node.ok.member",
@@ -8192,15 +8034,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"API\"]: record (in the set) 1 differs: \"20202020-a1b8-4c63-b163-5dbcc96f946e\" against \"20202020-a11e-43a0-8dc1-72225d6ac3a0\"",
-        "group [\"API\"]: record (in the set) 2 differs: \"20202020-a214-4148-966c-ee34a2e0c09a\" against \"20202020-a305-41e7-8c72-ba44072a4c58\"",
-        "group [\"API\"]: record (in the set) 3 differs: \"20202020-a244-4372-9062-fe38c3f463ea\" against \"20202020-a377-4693-a2d9-89dc9188a1dc\"",
-        "group [\"API\"]: record (in the set) 4 differs: \"20202020-a314-4ce6-a33b-833bcad71bc5\" against \"20202020-a382-44b5-917a-afe0505b0ea3\"",
-        "group [\"API\"]: record (in the set) 5 differs: \"20202020-a377-4693-a2d9-89dc9188a1dc\" against \"20202020-a3e8-41d6-8b48-b4e6c7bae742\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.notgrouped.admin",
@@ -8268,11 +8102,7 @@
       "orderKeys": "learned",
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"IMPORT\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.ofr.demo",
@@ -8296,11 +8126,7 @@
       "orderKeys": "learned",
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"IMPORT\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.ofr.key",
@@ -8313,11 +8139,7 @@
       "orderKeys": "learned",
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"IMPORT\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.ofr.member",
@@ -8330,11 +8152,7 @@
       "orderKeys": "learned",
       "liveClass": "C",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"WORKFLOW\"]: missing",
-        "group [\"IMPORT\"]: extra"
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.company.linkedin.order.admin",
@@ -8831,15 +8649,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"PROPOSAL\"]: missing",
-        "group [\"MEETING\"]: record (in the set) 1 differs: \"50505050-0006-4e7c-8001-123456789abc\" against \"50505050-0002-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 2 differs: \"50505050-000a-4e7c-8001-123456789abc\" against \"50505050-0066-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 3 differs: \"50505050-0017-4e7c-8001-123456789abc\" against \"50505050-006a-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 4 differs: \"50505050-002c-4e7c-8001-123456789abc\" against \"50505050-006e-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 5 differs: \"50505050-002f-4e7c-8001-123456789abc\" against \"50505050-0072-4e7c-8001-123456789abc\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.opp.owner.node.demo",
@@ -8852,15 +8662,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"PROPOSAL\"]: missing",
-        "group [\"MEETING\"]: record (in the set) 1 differs: \"50505050-0006-4e7c-8001-123456789abc\" against \"50505050-0002-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 2 differs: \"50505050-000a-4e7c-8001-123456789abc\" against \"50505050-0066-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 3 differs: \"50505050-0017-4e7c-8001-123456789abc\" against \"50505050-006a-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 4 differs: \"50505050-002c-4e7c-8001-123456789abc\" against \"50505050-006e-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 5 differs: \"50505050-002f-4e7c-8001-123456789abc\" against \"50505050-0072-4e7c-8001-123456789abc\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.opp.owner.node.guest",
@@ -8873,15 +8675,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"PROPOSAL\"]: missing",
-        "group [\"MEETING\"]: record (in the set) 1 differs: \"50505050-0006-4e7c-8001-123456789abc\" against \"50505050-0002-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 2 differs: \"50505050-000a-4e7c-8001-123456789abc\" against \"50505050-0066-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 3 differs: \"50505050-0017-4e7c-8001-123456789abc\" against \"50505050-006a-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 4 differs: \"50505050-002c-4e7c-8001-123456789abc\" against \"50505050-006e-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 5 differs: \"50505050-002f-4e7c-8001-123456789abc\" against \"50505050-0072-4e7c-8001-123456789abc\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.opp.owner.node.key",
@@ -8894,15 +8688,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"PROPOSAL\"]: missing",
-        "group [\"MEETING\"]: record (in the set) 1 differs: \"50505050-0006-4e7c-8001-123456789abc\" against \"50505050-0002-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 2 differs: \"50505050-000a-4e7c-8001-123456789abc\" against \"50505050-0066-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 3 differs: \"50505050-0017-4e7c-8001-123456789abc\" against \"50505050-006a-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 4 differs: \"50505050-002c-4e7c-8001-123456789abc\" against \"50505050-006e-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 5 differs: \"50505050-002f-4e7c-8001-123456789abc\" against \"50505050-0072-4e7c-8001-123456789abc\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.opp.owner.node.member",
@@ -8915,15 +8701,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"PROPOSAL\"]: missing",
-        "group [\"MEETING\"]: record (in the set) 1 differs: \"50505050-0006-4e7c-8001-123456789abc\" against \"50505050-0002-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 2 differs: \"50505050-000a-4e7c-8001-123456789abc\" against \"50505050-0066-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 3 differs: \"50505050-0017-4e7c-8001-123456789abc\" against \"50505050-006a-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 4 differs: \"50505050-002c-4e7c-8001-123456789abc\" against \"50505050-006e-4e7c-8001-123456789abc\"",
-        "group [\"MEETING\"]: record (in the set) 5 differs: \"50505050-002f-4e7c-8001-123456789abc\" against \"50505050-0072-4e7c-8001-123456789abc\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.opp.ownerId.admin",
@@ -9175,15 +8953,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"EMAIL\"] (#1): groupByDimensionValues [\"EMAIL\"] against [\"WEBHOOK\"]",
-        "group [\"EMAIL\"] (#1): record (in the set) 1 differs: \"20202020-b1d7-4279-a41a-7530ade05b5b\" against \"20202020-b225-4b3d-a89c-7f6c30df998a\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 2 differs: \"20202020-b378-47b4-ae93-bf979a769ab8\" against \"20202020-b42f-4bc0-97ee-73e9b810322f\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 3 differs: \"20202020-b513-4679-9cff-a121913996a7\" against \"20202020-b4ac-4527-96fe-a86a3f1b04fe\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 4 differs: \"20202020-b89d-44f9-ac9c-25e462460cb0\" against \"20202020-b5be-4382-afbe-1b2e3f0ed166\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 5 differs: \"20202020-b9b5-48ec-97c0-dbbfcbe8df1b\" against \"20202020-b9e3-4cd1-aafb-664e9290f795\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.person.jobTitle.node.demo",
@@ -9195,15 +8965,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"EMAIL\"] (#1): groupByDimensionValues [\"EMAIL\"] against [\"WEBHOOK\"]",
-        "group [\"EMAIL\"] (#1): record (in the set) 1 differs: \"20202020-b1d7-4279-a41a-7530ade05b5b\" against \"20202020-b225-4b3d-a89c-7f6c30df998a\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 2 differs: \"20202020-b378-47b4-ae93-bf979a769ab8\" against \"20202020-b42f-4bc0-97ee-73e9b810322f\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 3 differs: \"20202020-b513-4679-9cff-a121913996a7\" against \"20202020-b4ac-4527-96fe-a86a3f1b04fe\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 4 differs: \"20202020-b89d-44f9-ac9c-25e462460cb0\" against \"20202020-b5be-4382-afbe-1b2e3f0ed166\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 5 differs: \"20202020-b9b5-48ec-97c0-dbbfcbe8df1b\" against \"20202020-b9e3-4cd1-aafb-664e9290f795\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.person.jobTitle.node.guest",
@@ -9215,15 +8977,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"EMAIL\"] (#1): groupByDimensionValues [\"EMAIL\"] against [\"WEBHOOK\"]",
-        "group [\"EMAIL\"] (#1): record (in the set) 1 differs: \"20202020-b1d7-4279-a41a-7530ade05b5b\" against \"20202020-b225-4b3d-a89c-7f6c30df998a\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 2 differs: \"20202020-b378-47b4-ae93-bf979a769ab8\" against \"20202020-b42f-4bc0-97ee-73e9b810322f\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 3 differs: \"20202020-b513-4679-9cff-a121913996a7\" against \"20202020-b4ac-4527-96fe-a86a3f1b04fe\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 4 differs: \"20202020-b89d-44f9-ac9c-25e462460cb0\" against \"20202020-b5be-4382-afbe-1b2e3f0ed166\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 5 differs: \"20202020-b9b5-48ec-97c0-dbbfcbe8df1b\" against \"20202020-b9e3-4cd1-aafb-664e9290f795\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.person.jobTitle.node.key",
@@ -9235,15 +8989,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"EMAIL\"] (#1): groupByDimensionValues [\"EMAIL\"] against [\"WEBHOOK\"]",
-        "group [\"EMAIL\"] (#1): record (in the set) 1 differs: \"20202020-b1d7-4279-a41a-7530ade05b5b\" against \"20202020-b225-4b3d-a89c-7f6c30df998a\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 2 differs: \"20202020-b378-47b4-ae93-bf979a769ab8\" against \"20202020-b42f-4bc0-97ee-73e9b810322f\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 3 differs: \"20202020-b513-4679-9cff-a121913996a7\" against \"20202020-b4ac-4527-96fe-a86a3f1b04fe\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 4 differs: \"20202020-b89d-44f9-ac9c-25e462460cb0\" against \"20202020-b5be-4382-afbe-1b2e3f0ed166\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 5 differs: \"20202020-b9b5-48ec-97c0-dbbfcbe8df1b\" against \"20202020-b9e3-4cd1-aafb-664e9290f795\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.person.jobTitle.node.member",
@@ -9255,15 +9001,7 @@
       ],
       "liveClass": "D",
       "outcome": "refused",
-      "reason": "group-by (cut)",
-      "drift": [
-        "group [\"EMAIL\"] (#1): groupByDimensionValues [\"EMAIL\"] against [\"WEBHOOK\"]",
-        "group [\"EMAIL\"] (#1): record (in the set) 1 differs: \"20202020-b1d7-4279-a41a-7530ade05b5b\" against \"20202020-b225-4b3d-a89c-7f6c30df998a\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 2 differs: \"20202020-b378-47b4-ae93-bf979a769ab8\" against \"20202020-b42f-4bc0-97ee-73e9b810322f\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 3 differs: \"20202020-b513-4679-9cff-a121913996a7\" against \"20202020-b4ac-4527-96fe-a86a3f1b04fe\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 4 differs: \"20202020-b89d-44f9-ac9c-25e462460cb0\" against \"20202020-b5be-4382-afbe-1b2e3f0ed166\"",
-        "group [\"EMAIL\"] (#1): record (in the set) 5 differs: \"20202020-b9b5-48ec-97c0-dbbfcbe8df1b\" against \"20202020-b9e3-4cd1-aafb-664e9290f795\""
-      ]
+      "reason": "group-by (cut)"
     },
     {
       "case": "who.pet.groupby.admin",
@@ -9329,8 +9067,7 @@
         "rockets"
       ],
       "liveClass": "A",
-      "outcome": "refused",
-      "reason": "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTR"
+      "outcome": "equal"
     },
     {
       "case": "who.rocket.groupby.admin",
@@ -9702,7 +9439,9 @@
       "liveClass": "C",
       "outcome": "equal",
       "drift": [
-        "1 groups against 2"
+        "1 groups against 2",
+        "group [\"RUNNING\"] (#1): totalCount 2 against 713",
+        "group [\"RUNNING\"] (#1): groupByDimensionValues [\"RUNNING\"] against [\"FAILED\"]"
       ]
     },
     {
@@ -9716,7 +9455,9 @@
       "liveClass": "C",
       "outcome": "equal",
       "drift": [
-        "1 groups against 2"
+        "1 groups against 2",
+        "group [\"RUNNING\"] (#1): totalCount 2 against 713",
+        "group [\"RUNNING\"] (#1): groupByDimensionValues [\"RUNNING\"] against [\"FAILED\"]"
       ]
     },
     {
@@ -9741,7 +9482,9 @@
       "liveClass": "C",
       "outcome": "equal",
       "drift": [
-        "1 groups against 2"
+        "1 groups against 2",
+        "group [\"RUNNING\"] (#1): totalCount 2 against 713",
+        "group [\"RUNNING\"] (#1): groupByDimensionValues [\"RUNNING\"] against [\"FAILED\"]"
       ]
     },
     {
@@ -9821,8 +9564,8 @@
       "not run": 0
     },
     "A": {
-      "equal": 91,
-      "refused": 30,
+      "equal": 99,
+      "refused": 22,
       "different": 0,
       "void": 0,
       "credential": 0,
@@ -9857,52 +9600,13 @@
     "group-by (relation)": 37,
     "group-by (records-order)": 10,
     "group-by (view)": 20,
-    "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTR": 10,
+    "the parameter `..`": 1,
+    "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTR": 1,
     "group-by (selection)": 1,
     "parse_error": 1
   },
   "different": [],
   "drifted": [
-    "records.limit.2",
-    "records.limit.2.offset.10",
-    "records.sel.edges.only",
-    "records.sel.nodim",
-    "records.sel.total.only",
-    "rel.opp.poc.jobTitle.stage",
-    "two.person.source.cc",
-    "validate.ofr.noedges",
-    "validate.ofr.relation",
-    "who.company.linkedin.agg.admin",
-    "who.company.linkedin.agg.guest",
-    "who.company.linkedin.agg.key",
-    "who.company.linkedin.agg.member",
-    "who.company.linkedin.filter.admin",
-    "who.company.linkedin.filter.guest",
-    "who.company.linkedin.filter.key",
-    "who.company.linkedin.filter.member",
-    "who.company.linkedin.node.admin",
-    "who.company.linkedin.node.guest",
-    "who.company.linkedin.node.key",
-    "who.company.linkedin.node.member",
-    "who.company.linkedin.node.ok.admin",
-    "who.company.linkedin.node.ok.demo",
-    "who.company.linkedin.node.ok.guest",
-    "who.company.linkedin.node.ok.key",
-    "who.company.linkedin.node.ok.member",
-    "who.company.linkedin.ofr.admin",
-    "who.company.linkedin.ofr.guest",
-    "who.company.linkedin.ofr.key",
-    "who.company.linkedin.ofr.member",
-    "who.opp.owner.node.admin",
-    "who.opp.owner.node.demo",
-    "who.opp.owner.node.guest",
-    "who.opp.owner.node.key",
-    "who.opp.owner.node.member",
-    "who.person.jobTitle.node.admin",
-    "who.person.jobTitle.node.demo",
-    "who.person.jobTitle.node.guest",
-    "who.person.jobTitle.node.key",
-    "who.person.jobTitle.node.member",
     "who.wf.groupby.admin",
     "who.wf.groupby.demo",
     "who.wf.groupby.key"
@@ -9931,5 +9635,5 @@
     "retries": 0,
     "failedSignIns": 0
   },
-  "finished": "2026-12-24T13:05:35.105Z"
+  "finished": "2026-12-25T20:21:21.867Z"
 }
