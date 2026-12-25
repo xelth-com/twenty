@@ -1204,8 +1204,6 @@ fn a_clients_empty_text_is_stored_null_and_a_defaults_empty_text_is_stored_empty
     });
 }
 
-/// WP-052: an object whose records depend on who asks is refused for a write at its root, and a write that names a
-/// record of it through a relation (a nested `connect`, the join column) is refused too; nothing is written.
 #[test]
 fn a_write_whose_answer_reaches_a_placeholder_is_refused_and_writes_nothing() {
     run(async {
@@ -1291,6 +1289,8 @@ fn a_write_whose_answer_reaches_a_placeholder_is_refused_and_writes_nothing() {
     });
 }
 
+/// WP-052: an object whose records depend on who asks is refused for a write at its root, and a write that names a
+/// record of it through a relation (a nested `connect`, the join column) is refused too; nothing is written.
 #[test]
 fn a_write_that_reaches_a_viewer_scoped_object_is_refused_and_writes_nothing() {
     run(async {
