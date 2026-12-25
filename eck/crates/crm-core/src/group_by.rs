@@ -565,11 +565,22 @@ fn one_dimension(
             found.refuse("dimension", format!("the inactive field `{key}`"));
             return None;
         }
-        // `id`, `position`, `deletedAt`, `searchVector`, RAW_JSON and FILES: whatever the definition (`validate.deletedAt` is given a
-        // date input), one sentence
-        if not_groupable(key, &field.field_type) {
-            found.answer("field_not_supported", vec![("field", key.clone())]);
+        // the reference knows a morph relation by the fields it stands for, never by its own name
+        if field.is_morph_head() {
+            found.answer("unidentified_field", vec![("field", key.clone())]);
             return None;
+        }
+        // whatever the definition (`validate.deletedAt` is given a date input), one sentence
+        match groupable(workspace, field) {
+            Some(true) => {}
+            Some(false) => {
+                found.answer("field_not_supported", vec![("field", key.clone())]);
+                return None;
+            }
+            None => {
+                found.refuse("dimension", system_unsaid(key));
+                return None;
+            }
         }
         match field.field_type {
             FieldType::Select if definition != &Value::Bool(true) => match definition {
@@ -588,10 +599,9 @@ fn one_dimension(
             FieldType::Text if matches!(definition, Value::Object(_)) => {
                 found.answer("nested_subfields", vec![("field", key.clone())]);
             }
-            FieldType::MorphRelation => {
-                found.answer("unidentified_field", vec![("field", key.clone())]);
+            FieldType::Relation | FieldType::MorphRelation => {
+                relation_given(workspace, field, key, definition, found)
             }
-            FieldType::Relation => relation_given(workspace, field, key, definition, found),
             FieldType::Date | FieldType::DateTime => {
                 return date::plan(key, &field.field_type, definition, zones, found)
                     .map(Entry::Dimension);
@@ -646,6 +656,20 @@ fn one_dimension(
             );
             return None;
         }
+        match object
+            .field_by_name(&relation)
+            .and_then(|field| groupable(workspace, field))
+        {
+            Some(true) => {}
+            Some(false) => {
+                found.answer("field_not_supported", vec![("field", key.clone())]);
+                return None;
+            }
+            None => {
+                found.refuse("dimension", system_unsaid(key));
+                return None;
+            }
+        }
         if definition != &Value::Bool(true) {
             found.refuse(
                 "relation",
@@ -663,14 +687,41 @@ fn one_dimension(
     None
 }
 
-/// The fields the reference refuses as a dimension by one sentence: `id`, `deletedAt`, and the types it cannot group (rule 4).
-fn not_groupable(key: &str, field_type: &FieldType) -> bool {
-    key == "id"
-        || key == "deletedAt"
+/// `isFieldMetadataSupportedInGroupBy`: not the types that cannot be grouped, not a one-to-many relation, not four names, and no system
+/// field but who and when made or changed the record. `None`: it hangs on whether the field is a system one, and the definitions do not
+/// say.
+fn groupable(workspace: &WorkspaceMetadata, field: &FieldMetadata) -> Option<bool> {
+    let (name, field_type) = (field.name.as_str(), &field.field_type);
+    let to_many = field
+        .relation
+        .as_ref()
+        .is_some_and(|relation| relation.relation_type == Some(RelationType::OneToMany));
+    if to_many
         || matches!(
             field_type,
             FieldType::Position | FieldType::TsVector | FieldType::RawJson | FieldType::Files
         )
+    {
+        return Some(false);
+    }
+    let made_or_changed = match field_type {
+        FieldType::Date | FieldType::DateTime => matches!(name, "createdAt" | "updatedAt"),
+        FieldType::Actor => matches!(name, "createdBy" | "updatedBy"),
+        _ => false,
+    };
+    if made_or_changed {
+        return Some(true);
+    }
+    if matches!(name, "id" | "deletedAt" | "searchVector" | "createdBy") {
+        return Some(false);
+    }
+    workspace.is_system_field(field).map(|system| !system)
+}
+
+fn system_unsaid(key: &str) -> String {
+    format!(
+        "`{key}`: the definitions do not say whether it is a system field, which cannot be grouped"
+    )
 }
 
 /// What a composite field given an object comes to (stage 2c): no part, the reference's own sentence, or one part for the plan.
@@ -763,7 +814,11 @@ fn relation_given(
                         && inner.relation.as_ref().is_some_and(|relation| {
                             relation.relation_type == Some(RelationType::ManyToOne)
                         });
-                    if to_one_relation && matches!(value, Value::Object(_)) {
+                    // a nested field that cannot be grouped has a sentence of its own, checked before this one: refused by name below
+                    if to_one_relation
+                        && groupable(workspace, inner) == Some(true)
+                        && matches!(value, Value::Object(_))
+                    {
                         found.answer(
                             "relation_of_relation",
                             vec![("field", sub.clone()), ("object", named)],

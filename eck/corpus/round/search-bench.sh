@@ -4,7 +4,7 @@
 # a debug build's `surrealkv-background` thread overflows the usual 2 MiB of stack now and then
 export RUST_MIN_STACK=16777216
 W=$HOME/eck-build; T=$WT_TREE; K=${1:-debug}; RUNS=${2:-10}; P=3622; R=$T/stores/bench; O=$T/out; mkdir -p $T/stores $T/logs $O
-fresh() { rm -rf $R; cp -r $W/stores/wp071-2740 $R || exit 1; }
+fresh() { rm -rf $R; cp -r $W/stores/wp071-2740 $R || exit 1; "$WT_TREE/target/debug/crm-import" --fill-definitions --to "$R/store" > "$R/fill.log" 2>&1 || { tail -5 "$R/fill.log"; exit 1; }; }
 B=$O/eck-crm-bench; cp $T/target/$K/eck-crm $B || exit 1
 fresh; printf "%s\n" "$(cat $W/private/demo-pw.txt)" | $B user set-password --store $R/store --email jane.austen@apple.dev 2>&1 | grep -q "^password set" || exit 1
 env -u ECK_CRM_UPSTREAM ECK_CRM_LISTEN=127.0.0.1:$P ECK_CRM_UNSERVED=refuse ECK_CRM_NATIVE_STATE=on ECK_CRM_NATIVE_IDENTITY=on ECK_CRM_STARTUP=on ECK_CRM_NATIVE_WRITES=on ECK_CRM_PUBLIC_ORIGINS=http://127.0.0.1:$P ECK_CRM_NATIVE_STORE=$R/store ECK_CRM_NATIVE_DEFINITIONS=$R/definitions.json $B > $T/logs/search-bench-gateway.log 2>&1 &

@@ -190,9 +190,30 @@ pub struct WorkspaceMetadata {
     supported: bool,
     registered: HashMap<String, (Uuid, ResolverMethod)>,
     recorded_clash_keys: HashSet<String>,
+    /// `isSystem` of each field, where the definitions say it.
+    system_fields: HashMap<Uuid, bool>,
 }
 
 impl WorkspaceMetadata {
+    /// Tells which fields are system fields; `None` leaves a field unsaid.
+    pub fn with_system_fields(
+        mut self,
+        is_system: impl Fn(&FieldMetadata) -> Option<bool>,
+    ) -> Self {
+        self.system_fields = self
+            .objects
+            .iter()
+            .flat_map(|object| &object.fields)
+            .filter_map(|field| Some((field.id, is_system(field)?)))
+            .collect();
+        self
+    }
+
+    /// Whether a field is a system field; `None` when the definitions do not say.
+    pub fn is_system_field(&self, field: &FieldMetadata) -> Option<bool> {
+        self.system_fields.get(&field.id).copied()
+    }
+
     /// Builds the model and its lookups once.
     pub fn new(workspace_id: Uuid, objects: Vec<ObjectMetadata>) -> Self {
         let mut by_id = HashMap::with_capacity(objects.len());
@@ -256,6 +277,7 @@ impl WorkspaceMetadata {
             supported,
             registered,
             recorded_clash_keys,
+            system_fields: HashMap::new(),
         }
     }
 
