@@ -14,6 +14,29 @@ What the reference answers is `docs/upstream/26-rest-observed.md`; this is what 
 * `/rest/metadata/{viewFilters,viewGroups,viewSorts}/<id>` is read from the stored rows, with the universal identifiers of the rows it names. A list of these and of `views`, `viewFields`,
   `viewFilterGroups` is served only when it has one row or none; a missing id is the reference's 404 for all six.
 
+## Numbers
+
+The twin (`corpus/tools/rest-twin.mjs`, 2026-12-25, the last run; counts by route and caller in `rest-twin.json`): 4,474 answers, **0 different**.
+
+| caller | equal | cursor | unordered | refused by name |
+| --- | ---: | ---: | ---: | ---: |
+| key (Admin) | 1220 | 68 | 1 | 590 |
+| Admin, session | 282 | 36 | 0 | 85 |
+| Member, session | 283 | 35 | 0 | 85 |
+| Guest, session | 343 | 35 | 0 | 156 |
+| Object-restricted, session | 583 | 61 | 0 | 182 |
+| Impersonate-only, session | 283 | 35 | 0 | 85 |
+| no credential, a bad one | 26 | 0 | 0 | 0 |
+| together | 3020 | 270 | 1 | 1183 |
+
+* `cursor`: all but the texts of the page's cursors is equal, and both sides' cursors name the same record and the same keys. The reference puts Postgres' text of the value in
+  (`2026-11-18 17:06:26.453582+00`), our store holds milliseconds; the values are ours by `corpus/ignore.toml`. `unordered`: a group-by without `order_by`, the same groups in another order.
+* Of the equal ones 1,139 differ in the order of a record's keys, which is not compared.
+* 2,910 answers come from the recordings, 1,564 were crafted and asked of the read clone in the run. There is one key, of the role Admin; the other roles were asked with sessions.
+* The search vector: 15,215 texts, equal to Postgres 16 in all of them (415 are kept in `crates/crm-port/data/text-search.jsonl`).
+* The record replay is as before (340 equal, 90 equal by design, 194 refused, 0 different); the store-call net has 4,503 cases, 0 wrong.
+* An expired token is refused with the reference's status and sentence, and a `code: eck_unsupported` besides: its wording was seen only after the last build.
+
 ## What is refused by name
 
 The envelope is `{"statusCode":501,"error":"NotImplementedException","messages":["not served natively: .."],"code":"eck_unsupported"}`.
