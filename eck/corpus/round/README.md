@@ -44,6 +44,8 @@ on their own only after `cp $ECK_TARGET/debug/eck-crm $ECK_RUN/capture/writes/ec
 - `row-rule.sh`: writes of records that hang on an event or a message, ours over an import of the disposable stack (3540) against that stack.
   It opens the hidden channels there first: an import refuses a reference that hides rows from the key. `row-rule.sh ask` runs beside every round, once
   the build is there: its report is in the manifest, so a round without it fails at the finish.
+- `surface.sh`: what the gateway of a worker's tree answers of every operation of the frontend, against the tables of `docs/notes/surface.md`
+  (`surface.sh write` puts them there). Asks no reference and starts no gateway.
 
 - `files.sh`, `files-browser.sh`: not part of the round. What stock Twenty does with files, observed on the clone on 3700, which they write to (`docs/upstream/28-files-observed.md`, section 12).
 
