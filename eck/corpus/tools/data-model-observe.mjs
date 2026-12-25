@@ -844,7 +844,7 @@ const STANDARD_APP = 'd0382887-5f00-4846-8b52-4678fe20d8bf';
 PARTS['standard-app-field'] = async () => {
   await loadState();
   const company = standard('company'); const field = fieldOf(company, 'annualRevenue'); const was = state.rows.get(`field:${field}`).row;
-  const which = await query('which', 'the fields of the object and the application of each', 'query F($a: UUID!) { fields(paging: { first: 200 }, filter: { objectMetadataId: { eq: $a } }) { edges { node { id name label icon type applicationId universalIdentifier isSystem isActive } } } }', { a: company }, '/metadata');
+  const which = await query('which', 'the fields of the object and the application of each', 'query F($a: UUID!) { fields(paging: { first: 200 }, filter: { objectMetadataId: { eq: $a } }) { edges { node { id name label icon type applicationId universalIdentifier isSystem isActive } } } }', { a: company }, { route: '/metadata' });
   const row = Object.values(which.body.data)[0].edges.map((e) => e.node).find((n) => n.id === field);
   if (row?.applicationId !== STANDARD_APP) throw new Error(`annualRevenue is of the application ${row?.applicationId}`);
   const up = (id, title, payload, opts) => write(id, title, 'UpdateOneFieldMetadataItem', updateField(field, payload), { rows: true, ...opts });
