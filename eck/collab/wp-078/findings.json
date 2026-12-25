@@ -3,7 +3,7 @@
     "findings":  [
                      {
                          "id":  "F02-1",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -58,6 +58,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:26+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 2: states, unattached files served and swept after 24 h, soft delete keeps the owner",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -66,7 +76,7 @@
                      },
                      {
                          "id":  "F02-2",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -130,6 +140,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:28+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "sections 2 and 3: owners and state in the record\u0027s batch, one PUT stream, repeatable completion",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -138,7 +158,7 @@
                      },
                      {
                          "id":  "F02-3",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -211,15 +231,44 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:29+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "sections 1 and 6: bytes outside the directory crm-migrate copies; checked in crm-migrate/src/build.rs:32 and lib.rs:299",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:55+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: blocker",
+                                             "evidence":  "copy_store recurses over the whole directory (build.rs:32-45), called on the source at lib.rs:299",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "severity":  "blocker"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "judged":  {
+                                        "severity":  "blocker",
+                                        "evidence":  "copy_store recurses over the whole directory (build.rs:32-45), called on the source at lib.rs:299",
+                                        "when":  "2026-12-25T10:56:55+01:00",
+                                        "by_model":  "claude-opus-5-6",
+                                        "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                        "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097"
+                                    }
                      },
                      {
                          "id":  "F02-4",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "blocker",
                          "locations":  [
                                            {
@@ -288,6 +337,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:29+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "sections 1, 2 and 5: columns, five kinds of owner, cascade, preview flag",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -296,7 +355,7 @@
                      },
                      {
                          "id":  "F02-5",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -343,6 +402,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:30+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 3: reservation at the request, cap on pending, disk floor while streaming",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -351,7 +420,7 @@
                      },
                      {
                          "id":  "F02-6",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -411,6 +480,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:31+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 4: embedded addresses decided at the save and kept as owners",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -419,7 +498,7 @@
                      },
                      {
                          "id":  "F02-7",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -483,6 +562,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:32+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 4: pictures do not expire, the row\u0027s state is asked on every request",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -491,7 +580,7 @@
                      },
                      {
                          "id":  "F02-8",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -542,6 +631,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:33+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 7: order of the backup, given to WP-096",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -550,7 +649,7 @@
                      },
                      {
                          "id":  "F02-9",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -614,6 +713,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:34+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 6: own streaming client, origin and path fixed, no redirect",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -622,7 +731,7 @@
                      },
                      {
                          "id":  "F02-10",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -686,6 +795,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:35+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 5 and SVG in section 3",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -694,7 +813,7 @@
                      },
                      {
                          "id":  "F02-11",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -758,6 +877,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:35+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "sections 5 and 7: tables ported row by row, the rest refused by name",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -766,7 +895,7 @@
                      },
                      {
                          "id":  "F02-12",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -821,6 +950,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:36+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 2: absent, empty list and null told apart; null observed first",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -880,11 +1019,23 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:37+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-2",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-2"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-2"
                      },
                      {
                          "id":  "F03-2",
@@ -939,11 +1090,23 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:38+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-1",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-1"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-1"
                      },
                      {
                          "id":  "F03-3",
@@ -1007,11 +1170,23 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:39+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-3",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-3"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-3"
                      },
                      {
                          "id":  "F03-4",
@@ -1066,11 +1241,23 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:40+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-5",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-5"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-5"
                      },
                      {
                          "id":  "F03-5",
@@ -1125,15 +1312,27 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:41+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-10",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-10"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-10"
                      },
                      {
                          "id":  "F03-6",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -1184,6 +1383,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:50+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 3: caps and 900 seconds",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1243,11 +1452,23 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:41+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-10",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-10"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-10"
                      },
                      {
                          "id":  "F03-8",
@@ -1302,15 +1523,27 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:42+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-2",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-2"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-2"
                      },
                      {
                          "id":  "F03-9",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "minor",
                          "locations":  [
                                            {
@@ -1365,6 +1598,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:51+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 6",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1373,7 +1616,7 @@
                      },
                      {
                          "id":  "F03-10",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "note",
                          "locations":  [
                                            {
@@ -1428,6 +1671,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:52+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 2",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1487,11 +1740,23 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:43+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-1",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-1"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-1"
                      },
                      {
                          "id":  "F04-2",
@@ -1542,11 +1807,23 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:44+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-2",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-2"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-2"
                      },
                      {
                          "id":  "F04-3",
@@ -1601,11 +1878,23 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:45+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-2",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-2"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-2"
                      },
                      {
                          "id":  "F04-4",
@@ -1660,11 +1949,23 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:46+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-7",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-7"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-7"
                      },
                      {
                          "id":  "F04-5",
@@ -1719,11 +2020,23 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-6",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-6"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-6"
                      },
                      {
                          "id":  "F04-6",
@@ -1778,15 +2091,27 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:48+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-9",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-9"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-9"
                      },
                      {
                          "id":  "F04-7",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1837,6 +2162,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:53+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 3: tables ported, svg refused where the reference cleans, written down as stricter",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1845,7 +2180,7 @@
                      },
                      {
                          "id":  "F04-8",
-                         "status":  "proposed",
+                         "status":  "implemented",
                          "severity":  "major",
                          "locations":  [
                                            {
@@ -1896,6 +2231,16 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:54+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "section 5: a test for every row",
+                                             "evidence":  "design eck/docs/wp/WP-078-files-in-the-engine.md, commit 65ea2d4681",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6"
                                          }
                                      ],
                          "reviewer_checks":  [
@@ -1950,11 +2295,94 @@
                                              "base_commit":  "116beeab802879c80fc445a3cb10106c95610b6c",
                                              "tree_sha256":  "5f17ce8e25cbc6910ca95523cabc07341b8dd7643a158f48e1716ddd3d98d64d",
                                              "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T10:56:49+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-5",
+                                             "evidence":  "",
+                                             "base_commit":  "65ea2d4681b504370ed6f95d4b8738e2c5805964",
+                                             "tree_sha256":  "15bb572bf838876fb9198211ddf8ee5d3944c03ec1e64f87bbcf8b5c087f5097",
+                                             "by_model":  "claude-opus-5-6",
+                                             "same_as":  "F02-5"
                                          }
                                      ],
                          "reviewer_checks":  [
 
-                                             ]
+                                             ],
+                         "same_as":  "F02-5"
                      }
-                 ]
+                 ],
+    "ratings":  [
+                    {
+                        "n":  1,
+                        "consult_id":  "352fe35d-a70b-4214-a81b-6edcb207e12d",
+                        "lineage":  "gemini :: gemini-4-neon-xhigh [agy]",
+                        "provider":  "gemini",
+                        "model":  "gemini-4-neon-xhigh",
+                        "engine":  "agy",
+                        "purpose":  "decision",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T10:40:59+01:00",
+                        "useful":  "yes",
+                        "note":  "design changed by it",
+                        "when":  "2026-12-25T10:56:55+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1798192615
+                    },
+                    {
+                        "n":  2,
+                        "consult_id":  "7585f573-4130-46d5-879c-ab782e699336",
+                        "lineage":  "mistral :: mistral-large-4 [vibe]",
+                        "provider":  "mistral",
+                        "model":  "mistral-large-4",
+                        "engine":  "vibe",
+                        "purpose":  "decision",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T10:40:59+01:00",
+                        "useful":  "yes",
+                        "note":  "design changed by it",
+                        "when":  "2026-12-25T10:56:55+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1798192615
+                    },
+                    {
+                        "n":  3,
+                        "consult_id":  "58d85c6c-66bf-4707-a510-91e7c536065e",
+                        "lineage":  "meta :: muse-spark-1.3-contributor [muse]",
+                        "provider":  "meta",
+                        "model":  "muse-spark-1.3-contributor",
+                        "engine":  "muse",
+                        "purpose":  "decision",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T10:40:07+01:00",
+                        "useful":  "yes",
+                        "note":  "design changed by it",
+                        "when":  "2026-12-25T10:56:56+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1798192616
+                    }
+                ]
 }
