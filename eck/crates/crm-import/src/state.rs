@@ -21,6 +21,7 @@ use std::time::Instant;
 use anyhow::{anyhow, bail, Context, Result};
 use serde_json::{json, Map, Value};
 
+use crm_core::metadata::FIELDS_QUERY;
 use crm_state::config::Config as StateConfig;
 use crm_state::norm::{Conflict, Normaliser, State};
 use crm_state::prune::{prune, with_arguments, with_root_identity};
@@ -29,6 +30,7 @@ use crm_state::viewstate::KINDS;
 use crm_store::{read_state_rows, StateImport, StateWritten, Store};
 
 use crate::api::{Endpoint, GraphqlErrors, TwentyApi};
+use crate::fetch::all_nodes;
 
 /// The files the import is made from.
 pub struct StateFiles {
@@ -261,6 +263,13 @@ pub async fn fetch_state(
     }
     let (mut state, conflicts) = normaliser
         .finish()
+        .map_err(|e| anyhow!("the import of the workspace state stops: {e}"))?;
+    // the branch fields of the morph relations are in no object's list (WP-087): only the paged query has them whole
+    let (nodes, pages) = all_nodes(api, FIELDS_QUERY, "fields").await?;
+    requests += pages;
+    *per_field.entry("(paged) fields".into()).or_insert(0) += pages;
+    state
+        .add_morph_tails(&nodes)
         .map_err(|e| anyhow!("the import of the workspace state stops: {e}"))?;
     let mut absent: BTreeMap<(String, String), usize> = BTreeMap::new();
     for ((kind, _), held) in &state.views.rows {

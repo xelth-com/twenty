@@ -2,12 +2,18 @@
 //! importer's `definitions.json`, which `crm_core::metadata::workspace_from_api_json` and the write setup read
 //! (`eck/docs/wp/WP-087-definitions-from-state.md`, 1.4). The only code that knows how definitions lie in the state.
 //!
-//! The branch fields of a morph relation (its *tails*) are in no `fieldsList`, so they are not in the document yet.
+//! The branch fields of a morph relation (its *tails*) are in no `fieldsList`: they are entities of a type of our own,
+//! [`MORPH_TAIL`], kept as the reference's `fields` query answered them.
+
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{json, Map, Value};
 
-use crate::norm::State;
+use crate::norm::{EntityKey, State};
 use crate::StateError;
+
+/// The entity type of a branch field of a morph relation. Nothing refers to one, so no answer changes with it.
+pub const MORPH_TAIL: &str = "MorphTail";
 
 /// The keys of `OBJECTS_QUERY` (`crm_core::metadata::api_json`), in its order.
 const OBJECT_KEYS: [&str; 8] = [
@@ -118,24 +124,32 @@ impl State {
         let workspace_id = ref_id(workspace, "Workspace", "currentWorkspace")?;
 
         let mut objects = Vec::new();
-        let mut fields: Vec<(&str, Value)> = Vec::new();
         for object_id in self.listed_objects()? {
-            let owner = format!("Object {object_id}");
-            let object = self.definition("Object", object_id)?;
-            objects.push(cut(object, &OBJECT_KEYS, &owner)?);
-            let listed = list(
-                needed(object, "fieldsList", &owner)?,
-                &format!("{owner}.fieldsList"),
-            )?;
-            for field in listed {
-                let field_id = ref_id(field, "Field", &format!("{owner}.fieldsList"))?;
-                fields.push((field_id, self.field_node(field_id, object_id)?));
+            objects.push(cut(
+                self.definition("Object", object_id)?,
+                &OBJECT_KEYS,
+                &format!("Object {object_id}"),
+            )?);
+        }
+        let mut fields: Vec<(&str, Value)> = Vec::new();
+        let listed = self.listed_fields()?;
+        for (field_id, object_id) in &listed {
+            fields.push((*field_id, self.field_node(field_id, object_id)?));
+        }
+        let held: BTreeSet<&str> = self.morph_tails().map(|(id, _)| id).collect();
+        let named = self.named_tails(&listed)?;
+        if let Some((tail, head)) = named.iter().find(|(id, _)| !held.contains(*id)) {
+            return Err(wrong(format!(
+                "the state has no {MORPH_TAIL} {tail}, a branch of Field {head}"
+            )));
+        }
+        for (id, tail) in self.morph_tails() {
+            if !named.contains_key(id) {
+                return Err(wrong(format!("no morph relation names {MORPH_TAIL} {id}")));
             }
+            fields.push((id, cut(tail, &FIELD_KEYS, &format!("{MORPH_TAIL} {id}"))?));
         }
         fields.sort_by(|a, b| b.0.cmp(a.0));
-        if let Some(twice) = fields.windows(2).find(|pair| pair[0].0 == pair[1].0) {
-            return Err(wrong(format!("Field {} is listed twice", twice[0].0)));
-        }
 
         let mut applications = Vec::new();
         for application in list(
@@ -156,6 +170,99 @@ impl State {
             "fields": fields.into_iter().map(|(_, node)| node).collect::<Vec<_>>(),
             "applications": applications,
         }))
+    }
+
+    /// Keeps the branch fields among `nodes`, all the reference's `fields` query gave; returns how many. A node that is
+    /// neither listed by an object nor a branch, or one of either that has no node, is an error: the model moved between
+    /// the two answers.
+    pub fn add_morph_tails(&mut self, nodes: &[Value]) -> Result<usize, StateError> {
+        let listed = self.listed_fields()?;
+        let named = self.named_tails(&listed)?;
+        let mut seen = BTreeSet::new();
+        let mut tails = Vec::new();
+        for node in nodes {
+            let node = node
+                .as_object()
+                .ok_or_else(|| wrong("`fields` holds a node that is no object".into()))?;
+            let id = needed(node, "id", "a node of `fields`")?
+                .as_str()
+                .ok_or_else(|| wrong("`fields` holds a node whose id is no text".into()))?;
+            if !seen.insert(id) {
+                return Err(wrong(format!("`fields` holds {id} twice")));
+            }
+            if named.contains_key(id) {
+                cut(node, &FIELD_KEYS, &format!("the branch field {id}"))?;
+                let key = EntityKey {
+                    type_name: MORPH_TAIL.to_owned(),
+                    id: id.to_owned(),
+                };
+                tails.push((key, node.clone()));
+            } else if !listed.contains_key(id) {
+                return Err(wrong(format!(
+                    "`fields` holds {id}, which no object lists and no morph relation names"
+                )));
+            }
+        }
+        if let Some(id) = listed
+            .keys()
+            .chain(named.keys())
+            .find(|id| !seen.contains(*id))
+        {
+            return Err(wrong(format!("`fields` does not hold the field {id}")));
+        }
+        let count = tails.len();
+        self.entities.extend(tails);
+        Ok(count)
+    }
+
+    fn morph_tails(&self) -> impl Iterator<Item = (&str, &Map<String, Value>)> {
+        self.entities
+            .iter()
+            .filter(|(key, _)| key.type_name == MORPH_TAIL)
+            .map(|(key, doc)| (key.id.as_str(), doc))
+    }
+
+    /// The fields the objects list, with the object that lists each.
+    fn listed_fields(&self) -> Result<BTreeMap<&str, &str>, StateError> {
+        let mut fields = BTreeMap::new();
+        for object_id in self.listed_objects()? {
+            let owner = format!("Object {object_id}.fieldsList");
+            let object = self.definition("Object", object_id)?;
+            for field in list(
+                needed(object, "fieldsList", &format!("Object {object_id}"))?,
+                &owner,
+            )? {
+                let field_id = ref_id(field, "Field", &owner)?;
+                if fields.insert(field_id, object_id).is_some() {
+                    return Err(wrong(format!("Field {field_id} is listed twice")));
+                }
+            }
+        }
+        Ok(fields)
+    }
+
+    /// The branch fields the listed heads name, with the head of each.
+    fn named_tails<'a>(
+        &'a self,
+        listed: &BTreeMap<&'a str, &'a str>,
+    ) -> Result<BTreeMap<&'a str, &'a str>, StateError> {
+        let mut named = BTreeMap::new();
+        for head in listed.keys() {
+            let owner = format!("Field {head}");
+            let relations = needed(self.definition("Field", head)?, "morphRelations", &owner)?;
+            if relations.is_null() {
+                continue;
+            }
+            let owner = format!("{owner}.morphRelations");
+            for entry in list(relations, &owner)? {
+                let entry = entry
+                    .as_object()
+                    .ok_or_else(|| wrong(format!("{owner} holds an entry that is no object")))?;
+                let source = needed(entry, "sourceFieldMetadata", &owner)?;
+                named.insert(ref_id(source, "Field", &owner)?, *head);
+            }
+        }
+        Ok(named)
     }
 
     fn definition_root(&self, field: &str, args: Map<String, Value>) -> Result<&Value, StateError> {

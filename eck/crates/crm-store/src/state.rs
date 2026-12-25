@@ -496,7 +496,7 @@ mod tests {
 
     fn mark() -> StateMark {
         StateMark {
-            format: 4,
+            format: crm_state::viewstate::STATE_FORMAT,
             revision: 3,
             view_rows: 756,
             generation: "g1".into(),
@@ -665,7 +665,7 @@ mod tests {
         rt.block_on(read_state(&Canned(results)))
     }
 
-    /// WP-064 stage 3, part K: a damaged state of format 2 stops the start, by name - a missing control record, row counts
+    /// WP-064 stage 3, part K: a damaged state of the current format stops the start, by name - a missing control record, row counts
     /// that differ from the mark, a collection named twice among the hash tokens.
     #[test]
     fn a_damaged_state_stops_the_start_by_name() {

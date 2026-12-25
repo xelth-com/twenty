@@ -21,15 +21,21 @@ pub fn data_of(body: &Value, what: &str) -> Result<Value> {
 }
 
 /// Follows a cursor-paged connection of the metadata API to its end and
-/// returns every node.
-async fn all_nodes(api: &dyn TwentyApi, query: &str, root: &str) -> Result<Vec<Value>> {
+/// returns every node, and the number of requests that took.
+pub(crate) async fn all_nodes(
+    api: &dyn TwentyApi,
+    query: &str,
+    root: &str,
+) -> Result<(Vec<Value>, usize)> {
     let mut nodes = Vec::new();
+    let mut requests = 0;
     let mut after = Value::Null;
     loop {
         let body = api
             .post(Endpoint::Metadata, query, json!({ "after": after }))
             .await
             .with_context(|| format!("reading {root}"))?;
+        requests += 1;
         let data = data_of(&body, root)?;
         let connection = data
             .get(root)
@@ -55,7 +61,7 @@ async fn all_nodes(api: &dyn TwentyApi, query: &str, root: &str) -> Result<Vec<V
         }
         after = cursor;
     }
-    Ok(nodes)
+    Ok((nodes, requests))
 }
 
 /// The definitions document `crm_core::metadata::workspace_from_api_json`
@@ -74,8 +80,8 @@ pub async fn fetch_definitions(api: &dyn TwentyApi) -> Result<Value> {
         .ok_or_else(|| anyhow!("the answer has no workspace id"))?
         .to_string();
 
-    let objects = all_nodes(api, OBJECTS_QUERY, "objects").await?;
-    let fields = all_nodes(api, FIELDS_QUERY, "fields").await?;
+    let (objects, _) = all_nodes(api, OBJECTS_QUERY, "objects").await?;
+    let (fields, _) = all_nodes(api, FIELDS_QUERY, "fields").await?;
 
     let body = api
         .post(Endpoint::Metadata, APPLICATIONS_QUERY, json!({}))

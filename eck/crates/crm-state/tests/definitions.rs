@@ -1,15 +1,23 @@
-//! The definitions document built from a state (WP-087 step 1), against the listing the state was made of.
+//! The definitions document built from a state (WP-087), against the listing the state was made of.
 
 mod common;
 
-use std::collections::BTreeSet;
 use std::fs;
 
+use crm_state::definitions::MORPH_TAIL;
 use crm_state::norm::{EntityKey, State};
 use serde_json::{json, Value};
 
-/// The state of the frontend's own listing of the objects and the committed answers for workspace and applications.
+/// The state of the frontend's own listing of the objects and the committed answers for workspace and applications, with
+/// the branches of the morph relations.
 fn state() -> State {
+    let mut state = listing_state();
+    let (_, nodes) = expected(&recorded());
+    state.add_morph_tails(&nodes).unwrap();
+    state
+}
+
+fn listing_state() -> State {
     let runs: Vec<_> = common::runs(&common::config())
         .into_iter()
         .filter(|r| {
@@ -46,6 +54,30 @@ fn ids(value: &Value, ends: &[&str]) -> Value {
     let mut out = json!({ "type": value["type"] });
     for end in ends {
         out[*end] = json!({ "id": value[*end]["id"] });
+    }
+    out
+}
+
+/// The branches the heads name, in the form of `FIELDS_QUERY`. No recording holds them: what is not said by the head is
+/// made up.
+fn tails(objects: &[Value]) -> Vec<Value> {
+    let mut out = Vec::new();
+    for object in objects {
+        for head in object["fieldsList"].as_array().unwrap() {
+            for entry in head["morphRelations"].as_array().into_iter().flatten() {
+                let id = &entry["sourceFieldMetadata"]["id"];
+                out.push(json!({
+                    "id": id, "universalIdentifier": id,
+                    "name": format!("{}Branch{}", head["name"].as_str().unwrap(), out.len()),
+                    "type": head["type"], "isNullable": true, "isUnique": false, "isActive": true,
+                    "isSystem": head["isSystem"], "defaultValue": null, "options": null,
+                    "settings": { "relationType": entry["type"], "onDelete": "CASCADE" },
+                    "morphId": head["morphId"], "objectMetadataId": object["id"],
+                    "relation": ids(entry, &["targetObjectMetadata", "targetFieldMetadata"]),
+                    "morphRelations": null,
+                }));
+            }
+        }
     }
     out
 }
@@ -91,6 +123,7 @@ fn expected(objects: &[Value]) -> (Vec<Value>, Vec<Value>) {
             }));
         }
     }
+    fields.extend(tails(objects));
     fields.sort_by_key(|field| std::cmp::Reverse(field["id"].as_str().unwrap().to_owned()));
     (nodes, fields)
 }
@@ -99,7 +132,7 @@ fn expected(objects: &[Value]) -> (Vec<Value>, Vec<Value>) {
 fn the_document_is_the_recorded_listing() {
     let document = state().definitions_document().unwrap();
     let (objects, fields) = expected(&recorded());
-    assert_eq!((objects.len(), fields.len()), (48, 862));
+    assert_eq!((objects.len(), fields.len()), (48, 862 + 82));
     // as text: the order of the keys inside `options`, `settings` and `defaultValue` counts
     for (name, want) in [("objects", &objects), ("fields", &fields)] {
         let got = document[name].as_array().unwrap();
@@ -137,10 +170,16 @@ fn first(state: &State, type_name: &str) -> EntityKey {
         "Field" => "fields",
         _ => "applications",
     };
-    EntityKey {
-        type_name: type_name.into(),
-        id: document[list][0]["id"].as_str().unwrap().into(),
-    }
+    document[list]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|node| EntityKey {
+            type_name: type_name.into(),
+            id: node["id"].as_str().unwrap().into(),
+        })
+        .find(|key| state.entities.contains_key(key))
+        .unwrap()
 }
 
 fn refusal(state: &State) -> String {
@@ -210,18 +249,85 @@ fn what_does_not_hang_together_is_refused() {
     assert!(refusal(&unlisted).contains("no root `objects`"));
 }
 
-/// Step 1 leaves the tails out; every head says which they are, and none is among the listed fields.
 #[test]
-fn the_tails_are_named_by_the_heads_and_are_not_in_the_document() {
-    let document = state().definitions_document().unwrap();
-    let fields = document["fields"].as_array().unwrap();
-    let listed: BTreeSet<&str> = fields.iter().filter_map(|f| f["id"].as_str()).collect();
-    let named: BTreeSet<&str> = fields
-        .iter()
-        .filter_map(|f| f["morphRelations"].as_array())
-        .flatten()
-        .filter_map(|entry| entry["sourceFieldMetadata"]["id"].as_str())
-        .collect();
-    assert_eq!(named.len(), 82);
-    assert!(named.is_disjoint(&listed));
+fn a_branch_the_state_does_not_hold_and_one_no_head_names_are_refused() {
+    let whole = state();
+    let tail = whole
+        .entities
+        .keys()
+        .find(|key| key.type_name == MORPH_TAIL)
+        .unwrap()
+        .clone();
+    let mut gone = whole.clone();
+    let node = gone.entities.remove(&tail).unwrap();
+    assert!(refusal(&gone).contains(&format!("no {MORPH_TAIL} {}, a branch of", tail.id)));
+
+    let mut stray = whole.clone();
+    let key = EntityKey {
+        type_name: MORPH_TAIL.into(),
+        id: "stray".into(),
+    };
+    stray.entities.insert(key, node);
+    assert!(refusal(&stray).contains("no morph relation names MorphTail stray"));
+
+    let mut cut = whole.clone();
+    cut.entities
+        .get_mut(&tail)
+        .unwrap()
+        .remove("universalIdentifier");
+    assert!(refusal(&cut).contains(&format!("{} has no `universalIdentifier`", tail.id)));
+}
+
+/// The nodes of the paged `fields` query are the listed fields and the branches, each once: anything else means the
+/// reference moved between the two answers.
+#[test]
+fn the_paged_fields_must_be_the_listed_ones_and_the_branches() {
+    let bare = listing_state();
+    let (_, nodes) = expected(&recorded());
+    let refused = |nodes: Vec<Value>| {
+        let mut state = bare.clone();
+        let said = state.add_morph_tails(&nodes).unwrap_err().to_string();
+        assert_eq!(state.entities, bare.entities, "nothing is kept: {said}");
+        said
+    };
+    let without =
+        |id: &Value| -> Vec<Value> { nodes.iter().filter(|n| &n["id"] != id).cloned().collect() };
+    let tail = &tails(&recorded())[0]["id"];
+    let said = refused(without(tail));
+    assert!(
+        said.contains(&format!(
+            "does not hold the field {}",
+            tail.as_str().unwrap()
+        )),
+        "{said}"
+    );
+    let listed = &recorded()[0]["fieldsList"][0]["id"];
+    assert!(refused(without(listed)).contains(listed.as_str().unwrap()));
+
+    let mut more = nodes.clone();
+    more.push(nodes[0].clone());
+    assert!(refused(more).contains("twice"));
+
+    let mut more = nodes.clone();
+    let mut stray = nodes[0].clone();
+    stray["id"] = json!("stray");
+    more.push(stray);
+    assert!(refused(more).contains("holds stray, which no object lists"));
+
+    let mut state = bare.clone();
+    assert_eq!(state.add_morph_tails(&nodes).unwrap(), 82);
+}
+
+/// Nothing refers to a branch, so the reader answers what it answered without them.
+#[test]
+fn a_branch_is_reached_by_no_reference() {
+    let whole = state();
+    for (key, doc) in &whole.entities {
+        let text = State::entity_text(doc);
+        assert!(!text.contains(MORPH_TAIL), "{} {}", key.type_name, key.id);
+    }
+    assert!(whole
+        .roots
+        .values()
+        .all(|top| !top.to_string().contains(MORPH_TAIL)));
 }

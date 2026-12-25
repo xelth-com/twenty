@@ -461,7 +461,7 @@ fn replacing_the_state_makes_events_for_what_changed() {
 
 /// The store of a gateway that was started on a state of an older format (format 1: what the code before view rows wrote; format 2:
 /// the view rows of v2.59.3): the gateway does not start native state, and says which command imports the state again. No converter
-/// and no second reader (the migration of a store in place is WP-071 stage 2b).
+/// and no second reader (one of format 4 is filled by `crm-import`, one of format 2 migrated by `crm-migrate`).
 #[test]
 fn a_store_of_format_1_is_not_opened_for_native_state_and_the_message_names_the_command() {
     a_store_of_an_older_format_is_not_opened(1, "version: 1");
@@ -472,6 +472,14 @@ fn a_store_of_format_2_is_not_opened_for_native_state_and_the_message_names_the_
     a_store_of_an_older_format_is_not_opened(
         2,
         "version: 2, format: 2, revision: 0, view_rows: 0, change: null",
+    );
+}
+
+#[test]
+fn a_store_of_format_4_is_not_opened_for_native_state_and_the_message_names_the_command() {
+    a_store_of_an_older_format_is_not_opened(
+        4,
+        "version: 2, format: 4, revision: 0, view_rows: 0, change: null",
     );
 }
 
@@ -517,8 +525,8 @@ fn a_store_of_an_older_format_is_not_opened(format: u32, mark_fields: &'static s
         .unwrap();
         let refused = format!("{:#}", native.enable_state().await.unwrap_err());
         assert!(refused.contains(&format!("format {format}")), "{refused}");
-        assert!(refused.contains("reads format 4"), "{refused}");
-        assert!(refused.contains("stage 2b"), "{refused}");
+        assert!(refused.contains("reads format 5"), "{refused}");
+        assert!(refused.contains("--fill-definitions"), "{refused}");
         assert!(
             refused.contains("crm-import --state-only"),
             "the message names the command: {refused}"

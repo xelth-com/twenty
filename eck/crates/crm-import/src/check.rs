@@ -2,8 +2,7 @@
 //!
 //! The document built from the state ([`State::definitions_document`]) against the file: the objects in order, the
 //! fields in order, every key as text (so the order of the keys inside `options` and `settings` counts), the
-//! applications by id, and the model the two give. The branch fields of the morph relations are not in the state yet:
-//! a field of the file that is missing there is allowed, and counted, only if a head of the state names it.
+//! applications by id, and the model the two give.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -27,9 +26,9 @@ pub struct DefinitionsCheck {
     pub objects: (usize, usize),
     pub fields: (usize, usize),
     pub applications: (usize, usize),
-    /// The branch fields of morph relations that only the file has: `object.field id`.
-    pub missing_tails: Vec<String>,
-    /// Everything else that is not the same.
+    /// The branch fields of morph relations the state holds, part of its fields.
+    pub tails: usize,
+    /// Everything that is not the same.
     pub differences: Vec<String>,
 }
 
@@ -48,12 +47,9 @@ pub fn check_report(check: &DefinitionsCheck) -> String {
     }
     let _ = writeln!(
         out,
-        "{} branch fields of morph relations are not in the state (expected until the state holds them)",
-        check.missing_tails.len()
+        "{} of the state's fields are branches of morph relations",
+        check.tails
     );
-    for tail in &check.missing_tails {
-        let _ = writeln!(out, "  missing {tail}");
-    }
     let _ = writeln!(out, "{} differences", check.differences.len());
     for difference in check.differences.iter().take(SHOWN) {
         let _ = writeln!(out, "  {difference}");
@@ -64,12 +60,16 @@ pub fn check_report(check: &DefinitionsCheck) -> String {
     out
 }
 
-/// Opens the store at `to` (which writes to it: the engine does so on opening) and compares.
-pub async fn check_definitions(to: &Path) -> Result<DefinitionsCheck> {
+/// The `definitions.json` beside the store at `to`.
+pub fn read_definitions(to: &Path) -> Result<Value> {
     let path = beside(to).join("definitions.json");
     let text = std::fs::read(&path).with_context(|| format!("reading {}", path.display()))?;
-    let file: Value =
-        serde_json::from_slice(&text).with_context(|| format!("{} is not JSON", path.display()))?;
+    serde_json::from_slice(&text).with_context(|| format!("{} is not JSON", path.display()))
+}
+
+/// Opens the store at `to` (which writes to it: the engine does so on opening) and compares.
+pub async fn check_definitions(to: &Path) -> Result<DefinitionsCheck> {
+    let file = read_definitions(to)?;
     let store = StandaloneStore::open_existing(
         to,
         Options {
@@ -151,20 +151,17 @@ pub fn compare_definitions(file: &Value, built: &Value) -> Result<DefinitionsChe
     let application_name = |id: &str, _: &Map<String, Value>| format!("application {id}");
 
     let built_fields = nodes(built, "fields")?;
-    let tails: BTreeSet<&str> = built_fields
+    let branches: BTreeSet<&str> = built_fields
         .iter()
         .filter_map(|(_, node)| node.get("morphRelations")?.as_array())
         .flatten()
         .filter_map(|entry| entry.pointer("/sourceFieldMetadata/id")?.as_str())
         .collect();
-    let held: BTreeSet<&str> = built_fields.iter().map(|(id, _)| *id).collect();
-    let (file_fields, missing): (Vec<_>, Vec<_>) = nodes(file, "fields")?
-        .into_iter()
-        .partition(|(id, _)| held.contains(id) || !tails.contains(id));
-    check.missing_tails = missing
+    check.tails = built_fields
         .iter()
-        .map(|(id, node)| field_name(id, node))
-        .collect();
+        .filter(|(id, _)| branches.contains(id))
+        .count();
+    let file_fields = nodes(file, "fields")?;
 
     let mut file_applications = nodes(file, "applications")?;
     let mut built_applications = nodes(built, "applications")?;
@@ -172,7 +169,7 @@ pub fn compare_definitions(file: &Value, built: &Value) -> Result<DefinitionsChe
     built_applications.sort_by_key(|(id, _)| *id);
 
     check.objects = (file_objects.len(), built_objects.len());
-    check.fields = (file_fields.len() + missing.len(), built_fields.len());
+    check.fields = (file_fields.len(), built_fields.len());
     check.applications = (file_applications.len(), built_applications.len());
     let found = &mut check.differences;
     compare_lists(
@@ -191,23 +188,11 @@ pub fn compare_definitions(file: &Value, built: &Value) -> Result<DefinitionsChe
         found,
     );
 
-    let mut without_tails = file.clone();
-    if let Some(fields) = without_tails
-        .get_mut("fields")
-        .and_then(Value::as_array_mut)
-    {
-        let missing: BTreeSet<&str> = missing.iter().map(|(id, _)| *id).collect();
-        fields.retain(|node| {
-            node.get("id")
-                .and_then(Value::as_str)
-                .is_none_or(|id| !missing.contains(id))
-        });
-    }
     let model = |document: &Value, name: &str| {
         workspace_from_api_json(document)
             .map_err(|e| anyhow!("the definitions of the {name} do not load: {e}"))
     };
-    if model(&without_tails, "file")? != model(built, "state")? {
+    if model(file, "file")? != model(built, "state")? {
         check
             .differences
             .push("the two give different models of the workspace".into());
@@ -312,39 +297,30 @@ mod tests {
     fn built() -> Value {
         document(vec![
             head(),
+            field(27, "targetPet", json!({})),
             field(22, "body", settings()),
             field(21, "title", json!({})),
         ])
     }
 
     #[test]
-    fn equal_but_for_a_tail_a_head_names() {
-        let file = document(vec![
-            head(),
-            field(27, "targetPet", json!({})),
-            field(22, "body", settings()),
-            field(21, "title", json!({})),
-        ]);
-        let mut file = file;
+    fn equal_documents_have_no_difference_and_the_branches_are_counted() {
+        let mut file = built();
         file["applications"].as_array_mut().unwrap().reverse();
         let check = compare_definitions(&file, &built()).unwrap();
         assert_eq!(check.differences, Vec::<String>::new());
-        assert_eq!(
-            check.missing_tails,
-            [format!("field note.targetPet {}", id(27))]
-        );
-        assert_eq!((check.fields, check.objects), ((4, 3), (2, 2)));
+        assert_eq!((check.fields, check.objects), ((4, 4), (2, 2)));
+        assert_eq!(check.tails, 1);
         assert_eq!(check_exit_code(&check), 0);
-        assert!(check_report(&check).contains("4 in the file, 3 in the state"));
+        assert!(check_report(&check).contains("1 of the state's fields are branches"));
     }
 
     #[test]
-    fn a_missing_field_no_head_names_is_a_difference() {
+    fn a_field_only_one_of_them_has_is_a_difference() {
         let mut file = built();
         let more = field(20, "stray", json!({}));
         file["fields"].as_array_mut().unwrap().push(more);
         let check = compare_definitions(&file, &built()).unwrap();
-        assert!(check.missing_tails.is_empty());
         assert_eq!(
             check.differences,
             [
@@ -366,12 +342,12 @@ mod tests {
             compare_definitions(&built(), &state).unwrap().differences
         };
         let reordered = differences(&|state| {
-            state["fields"][1]["settings"] = json!({ "b": 2, "a": 1 });
+            state["fields"][2]["settings"] = json!({ "b": 2, "a": 1 });
         });
         assert!(reordered[0].starts_with("field note.body") && reordered[0].contains(".settings:"));
 
-        let swapped = differences(&|state| state["fields"].as_array_mut().unwrap().swap(1, 2));
-        assert!(swapped[0].starts_with("the order of the fields: at 1"));
+        let swapped = differences(&|state| state["fields"].as_array_mut().unwrap().swap(2, 3));
+        assert!(swapped[0].starts_with("the order of the fields: at 2"));
 
         let swapped = differences(&|state| state["objects"].as_array_mut().unwrap().swap(0, 1));
         assert!(swapped[0].starts_with("the order of the objects: at 0"));
