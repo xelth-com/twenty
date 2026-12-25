@@ -139,7 +139,7 @@ export const send = async ({ route = '/metadata', method = 'POST', headers = {},
     try { r = await once(route, method, all, payload); } catch (e) { failure = e; }
     stats.waitedMs += Date.now() - sentAt;
     if (r && ![502, 503, 504].includes(r.status) && !r.body?.errors?.some((e) => TOO_SLOW.test(e.message))) { harvest(r.body); return r; }
-    if (attempt >= 40 || (failure && !/ECONNREFUSED|ECONNRESET|hang up/.test(failure.message))) throw failure ?? new Error(`HTTP ${r.status} ${r.body?.errors?.[0]?.message ?? ''}`);
+    if (attempt >= 120 || (failure && !/ECONNREFUSED|ECONNRESET|hang up/.test(failure.message))) throw failure ?? new Error(`HTTP ${r.status} ${r.body?.errors?.[0]?.message ?? ''}`);
     stats.retries += 1;
     await sleep(10000);
   }

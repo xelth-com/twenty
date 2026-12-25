@@ -69,7 +69,9 @@ key, a session or a password, and when somebody signs up. Read from runs of `eck
     (EMAIL_UNCHANGED), a taken one (EMAIL_ALREADY_IN_USE) and a user of more than one workspace (EMAIL_UPDATE_RESTRICTED_TO_SINGLE_WORKSPACE)
     (`profile/email-same`, `email-taken`, `email-two-workspaces`).
 14. Without verified addresses `core.user` is changed in the call and the member's `userEmail` by the worker afterwards; the old address is unknown
-    from then on (`profile/email`, `email-sign-in-old`, `email-sign-in-new`). With them see rule 74.
+    from then on (`profile/email`, `email-sign-in-old`, `email-sign-in-new`). The worker tries three times and
+    then gives up: **user and member stay apart** (`sign-up/verify-email-change-done`, `delete-account` still shows the old address). With verified addresses
+    see rule 74.
 15. `DeleteUserAccount` removes membership, member, role target and sessions, and soft-deletes the user; the only administrator is refused
     (CANNOT_DELETE_LAST_ADMIN_USER) (`sign-up/delete-account`, `delete-account-admin`, `delete-account-read`, `delete-account-sign-in`).
 
@@ -252,7 +254,8 @@ key, a session or a password, and when somebody signs up. Read from runs of `eck
     (`sign-up/verify`, `verify-again`, `verify-wrong`). `ResendEmailVerificationToken` tells a stranger whether an address is known: "Email already verified" against an
     INTERNAL_SERVER_ERROR (`verify-resend-verified`, `verify-resend-unknown`).
 74. A change of address writes nothing but a token until the mail to the **new** address is followed: "Please confirm your updated email", the same
-    link with the screen's path as `nextPath`; then user and member change (`sign-up/verify-email-change`, `verify-email-change-done`).
+    link with the screen's path as `nextPath`; then the user changes, and the member by the same job as in rule 14 (`sign-up/verify-email-change`,
+    `verify-email-change-done`: here the job failed, "Query read timeout"; in the run before it changed the member).
 
 ## 8. Not of this package, one call each on the plain build
 
@@ -264,6 +267,56 @@ key, a session or a password, and when somebody signs up. Read from runs of `eck
 | two-factor sign-in | works: a pending method is made, a wrong code "Invalid OTP" | `not-here/two-factor-start`, `two-factor-verify` |
 | the first-steps list | FORBIDDEN "Forbidden resource" | `not-here/getting-started` |
 | the admin panel | answers a server administrator | `not-here/admin-panel` |
+
+## Repeatability: one comparison against the earlier full run, not a pair of equal runs
+
+The recordings are those of the run `pair1` of 2026-12-25 (07:26 to 10:21 UTC, 505 cases, nine phases in one go from the starting state). There is no second
+run of the same tool. It was compared with the full run before it (`run2`, 04:12 to 06:20 UTC, 504 cases), which an earlier state of the tool wrote. That run
+was kept only in its recorded form, with ids, times and secrets already replaced, so it could not be written again by the corrected tool; `identity-check.mjs
+--earlier` makes those corrections that a finished recording allows on both sides (order of rows, `updatedAt` beside another field, the end of cookies, minutes, the
+entries of the hidden role).
+
+| | cases in both | equal | different | in one only |
+|---|---|---|---|---|
+| as recorded | 504 | 353 | 151 | 1 |
+| after these corrections | 504 | 482 | 22 | 1 |
+
+| the 22 (and the one) | cause |
+|---|---|
+| `roles`: assign, update-write, update-nothing, update-settings, assign-bare, assign-back, delete; `invitations`: role, role-back | the tool: a long list of differences is cut to ten and counted, and the earlier run counted the entries of the hidden role |
+| `sessions`: list, revoke-others; `invitations`: remove-self | the tool: the end of a session made hours before was written as a date, now `<now + 180 days>` |
+| `invitations`: remove, removed-read (new); `sign-up`: delete-account-read | the tool: these reads now wait until the session has left the cache (rule 39) |
+| `keys`: who-webhook-create; `new-workspace`: delete-first | the rig: minute jobs of the worker wrote `workflowRun` and `inboxThread` meanwhile; now left out |
+| `sign-up`: verify-email-change-done, delete-account | the rig, by its load: the worker's job that writes the member's address failed three times, "Query read timeout", and was given up (rule 14); and during the wait it filled its list of applications |
+| `roles`: field-hidden, field-second, field-clear | the reference: `uneditableFields` and the restrictions of a role come in no fixed order |
+| `profile`: number-format | the reference: one of two streams was told the row without the relation `inboxThreadParticipants` |
+
+None of the 22 changes a rule but 14, which they add to. Between the two, two quiet windows and a load of 25 to 45 on the host made requests time out; the tool
+repeats those ("Query read timeout") and records none.
+
+## Running a phase again
+
+`bash corpus/round/identity.sh <out name> <phase>` in a server tree (`./wt.sh runfree <tree> <label> bash corpus/round/identity.sh <out name> <phase>`) puts the
+stack back to its starting state, about 5 minutes, and runs one phase or a list (`invitations,roles`). The starting state is
+`stores/identity/baseline.dump` of the tree; a tree without one makes it from the stack **as it is then**, so the stack is left in its starting state.
+The result is compared by `node corpus/tools/identity-check.mjs --recordings <out> --against <dir with the same phases>`.
+`IDENTITY_KEEP=1` leaves the stack as the last run left it.
+
+"Ada" is the person who joins in `invitations`. Run without it, the later phases take a seeded member (Oliver Cole) in her place, so to get the committed
+recordings again a phase needs the ones before it. Run alone were `new-workspace` (`trial5`) and, in one run without `invitations`, `sessions` and `sign-up` (`alone`); of the
+table the rest is read from the code. At times the first request or a write of a role takes minutes, while the server reads the permissions of a thousand members:
+
+| phase | run | leaves behind (seen by the next only within one run or with `IDENTITY_KEEP=1`) |
+|---|---|---|
+| `profile` | alone | Jony's job title "Designer" and interface scale Large |
+| `workspace` | alone | no logo, Google and Microsoft off, a new hash of the invite link, the assistant's look, instructions, data policy and mode, one embedding origin |
+| `invitations` | `workspace,invitations` (settings shown in `currentUser` and in the link's answers) | Ada as a member, two open invitations, the users Ben and Dora soft-deleted |
+| `roles` | `workspace,invitations,roles`; about an hour | Ada with the role Member; the 15 seeded object restrictions of the role Admin gone (`object-standard`) |
+| `keys` | alone | two roles, four keys (one revoked), five webhooks |
+| `sessions` | `workspace,invitations,sessions` | Ada with another password, all her sessions but the last revoked |
+| `sign-up` | `workspace,invitations,sign-up` | the user Hugo soft-deleted; broken off in the middle: the verification of addresses still required, until the next restore |
+| `not-here` | alone | a pending two-factor method, one origin that may use the microphone |
+| `new-workspace` | alone; the counts of `delete-first` need all of them | both seeded workspaces deleted, "Orchard" in their place |
 
 ## 9. Open points
 
@@ -305,3 +358,23 @@ Today `AuthStore` holds users, memberships (member id, role id), sessions, login
 We keep the **hash** for all three; the reference keeps an invitation's token readable, which only its own sending again needs, and that makes a new token
 anyway. `crm_auth_variable`: `user_id`, `workspace_id`, `key`, `value`. Every write above is one transaction with a guard on what it read (the last
 administrator, the live token, the free address), as `apply_exchange` does it.
+
+## 11. What the first stage needs
+
+| write | rules |
+|---|---|
+| role of a member | 1, 2, 3, 38, 47, 49; the default role 26, 36 |
+| a role and its restrictions | 1, 2, 3, 40 to 47, 49, 50 |
+| invitation, joining | 1, 2, 3, 30 to 37; 26 (default role), 60 to 61 for the same kind of mail, 65 and 66 (sign-up stays closed), 70 (the variables of the first steps) |
+| API key | 1, 2, 3, 47, 48, 51 to 54 |
+| webhook | 1, 2, 3, 56, 57 |
+
+To be refused by name at first:
+
+- `DeleteCurrentWorkspace`, `SignUpInNewWorkspace`, `ActivateWorkspace` and `SignUp` on an empty installation (28, 29, 67 to 69): they make or end a whole workspace.
+- `Impersonate`, `StopImpersonation` (63, 64) and `GeneratePlaygroundToken` (55): each needs a second kind of session or token.
+- `SendInvitations` and `ResendWorkspaceInvitation` while no mail sender is configured; the public link, taking an invitation back and joining work without one.
+- `IS_EMAIL_VERIFICATION_REQUIRED` on (71 to 74), and a change of address (13, 14) until user and member are written in one transaction.
+- Of `UpdateWorkspace`: own domain (21), Google and Microsoft (22), the assistant, the days of the event logs (19, as the reference), a required two-factor sign-in.
+- Rules on rows (40, as the reference), SSO, billing, approved domains, the admin panel (section 8).
+- A language or a place to open records that does not exist (9): the reference takes them and breaks the member.

@@ -1,0 +1,1523 @@
+{
+ "phase": "sign-up",
+ "about": "Sign-up while it is closed, verified addresses, deleting an account.",
+ "cases": [
+  {
+   "case": "settings",
+   "title": "how this installation is set (its own environment and defaults)",
+   "settings": {
+    "IS_MULTIWORKSPACE_ENABLED": "false (default)",
+    "IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS": "true (default)",
+    "IS_EMAIL_VERIFICATION_REQUIRED": "false (default)",
+    "EMAIL_DRIVER": "LOGGER (default)"
+   }
+  },
+  {
+   "case": "closed",
+   "title": "sign-up without a workspace while one exists",
+   "caller": "hugo",
+   "operation": "SignUp",
+   "variables": {
+    "email": "hugo@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "New workspace setup is disabled",
+       "extensions": {
+        "subCode": "SIGNUP_DISABLED",
+        "userFriendlyMessage": "New workspace setup is disabled",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "closed-known",
+   "title": "the same for a known address",
+   "caller": "a new browser",
+   "operation": "SignUp",
+   "variables": {
+    "email": "jony.ive@apple.dev",
+    "password": "<password: 13 characters>",
+    "locale": "en"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "User already exists",
+       "extensions": {
+        "subCode": "USER_ALREADY_EXISTS",
+        "userFriendlyMessage": "User already exists",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "closed-new-workspace",
+   "title": "a new workspace asked by an administrator of the server",
+   "caller": "admin",
+   "operation": "SignUpInNewWorkspace",
+   "variables": {
+    "input": {
+     "displayName": "Second",
+     "subdomain": "second"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "New workspace setup is disabled",
+       "extensions": {
+        "subCode": "SIGNUP_DISABLED",
+        "userFriendlyMessage": "New workspace setup is disabled",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "closed-new-workspace-member",
+   "title": "the same by a member of one workspace",
+   "caller": "ada",
+   "operation": "SignUpInNewWorkspace",
+   "variables": {
+    "input": {
+     "displayName": "Second",
+     "subdomain": "second"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "New workspace setup is disabled",
+       "extensions": {
+        "subCode": "SIGNUP_DISABLED",
+        "userFriendlyMessage": "New workspace setup is disabled",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "closed-defaults",
+   "title": "the proposed name of a new workspace",
+   "caller": "admin",
+   "operation": "GetWorkspaceCreationDefaults",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getWorkspaceCreationDefaults": {
+       "displayName": "Apple",
+       "subdomain": "apple-2",
+       "__typename": "WorkspaceCreationDefaultsDTO"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "activate-active",
+   "title": "activation of a workspace that is active",
+   "caller": "admin",
+   "operation": "ActivateWorkspace",
+   "variables": {
+    "input": {}
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "activateWorkspace": {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "__typename": "Workspace"
+      }
+     }
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "resend-not-needed",
+   "title": "the verification mail while none is needed",
+   "caller": "nobody",
+   "operation": "ResendEmailVerificationToken",
+   "variables": {
+    "email": "jony.ive@apple.dev",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Email verification token cannot be sent because email verification is not required",
+       "extensions": {
+        "subCode": "EMAIL_VERIFICATION_NOT_REQUIRED",
+        "userFriendlyMessage": "Email verification not required.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "exists-unknown",
+   "title": "an address nobody has",
+   "caller": "nobody",
+   "operation": "CheckUserExists",
+   "variables": {
+    "email": "nobody.at.all@example.com"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "checkUserExists": {
+       "exists": false,
+       "availableWorkspacesCount": 0,
+       "isEmailVerified": false,
+       "__typename": "CheckUserExist"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "exists-known",
+   "title": "a known one",
+   "caller": "nobody",
+   "operation": "CheckUserExists",
+   "variables": {
+    "email": "jony.ive@apple.dev"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "checkUserExists": {
+       "exists": true,
+       "availableWorkspacesCount": 2,
+       "isEmailVerified": true,
+       "__typename": "CheckUserExist"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "exists-upper",
+   "title": "the same in upper case",
+   "caller": "nobody",
+   "operation": "CheckUserExists",
+   "variables": {
+    "email": "JONY.IVE@APPLE.DEV"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "checkUserExists": {
+       "exists": true,
+       "availableWorkspacesCount": 2,
+       "isEmailVerified": true,
+       "__typename": "CheckUserExist"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "exists-malformed",
+   "title": "something that is no address",
+   "caller": "nobody",
+   "operation": "CheckUserExists",
+   "variables": {
+    "email": "x"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "checkUserExists": {
+       "exists": false,
+       "availableWorkspacesCount": 0,
+       "isEmailVerified": false,
+       "__typename": "CheckUserExist"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "verify-sign-up",
+   "title": "with verification on: sign-up by the public link",
+   "caller": "hugo",
+   "operation": "SignUpInWorkspace",
+   "variables": {
+    "email": "hugo@example.com",
+    "password": "<password: 39 characters>",
+    "workspaceInviteHash": "<inviteHash: 25 base64url>",
+    "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+    "locale": "en"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "signUpInWorkspace": {
+       "loginToken": {
+        "token": "<token: jwt>",
+        "expiresAt": "<now + 15 minutes>",
+        "__typename": "AuthToken"
+       },
+       "isEmailVerified": false,
+       "workspace": {
+        "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "__typename": "WorkspaceUrlsAndId"
+       },
+       "__typename": "SignUp"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of hugo>",
+       "workspaceId": null,
+       "type": "EMAIL_VERIFICATION_TOKEN",
+       "value": "<value: 64 characters>",
+       "expiresAt": "<now + 60 minutes>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "hugo@example.com"
+       }
+      }
+     ]
+    },
+    "core.keyValuePair": {
+     "inserted": [
+      {
+       "id": "<new id 2>",
+       "userId": "<user of hugo>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "key": "ONBOARDING_CONNECT_ACCOUNT_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      },
+      {
+       "id": "<new id 3>",
+       "userId": "<user of hugo>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "key": "ONBOARDING_CREATE_PROFILE_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      }
+     ]
+    },
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 4>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47",
+       "userWorkspaceId": "<membership of hugo>",
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 5>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.user": {
+     "inserted": [
+      {
+       "id": "<user of hugo>",
+       "firstName": "",
+       "lastName": "",
+       "email": "hugo@example.com",
+       "isEmailVerified": false,
+       "disabled": false,
+       "passwordHash": "<passwordHash: bcrypt $2b$10$>",
+       "canImpersonate": false,
+       "canAccessFullAdminPanel": false,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "locale": "en"
+      }
+     ]
+    },
+    "core.userWorkspace": {
+     "inserted": [
+      {
+       "id": "<membership of hugo>",
+       "userId": "<user of hugo>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "defaultAvatarUrl": null,
+       "locale": "en",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "inboxNotificationLevel": "ALL_FOLLOWED",
+       "isInboxNotificationPreviewEnabled": true,
+       "defaultAvatarFileId": null,
+       "inboxAttentionPreferences": {}
+      }
+     ]
+    },
+    "workspace.workspaceMember": {
+     "inserted": [
+      {
+       "id": "<member of hugo>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "position": 0,
+       "nameFirstName": "",
+       "nameLastName": "",
+       "colorScheme": "System",
+       "uiScale": "Default",
+       "openRecordIn": "SIDE_PANEL",
+       "locale": "en",
+       "avatarUrl": null,
+       "userEmail": "hugo@example.com",
+       "jobTitle": null,
+       "calendarStartDay": 7,
+       "userId": "<user of hugo>",
+       "timeZone": "system",
+       "dateFormat": "SYSTEM",
+       "timeFormat": "SYSTEM",
+       "numberFormat": "SYSTEM",
+       "searchVector": "'hugo@example.com':1",
+       "createdBySource": "MANUAL",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "MANUAL",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "_accessGroupIds": null,
+       "_isPrivate": false
+      }
+     ]
+    }
+   },
+   "mail": [
+    {
+     "to": "hugo@example.com",
+     "from": "Felix from Twenty <noreply@yourdomain.com>",
+     "subject": "Welcome to Twenty: Please Confirm Your Email",
+     "text": "Twenty email\n\n\nCONFIRM YOUR EMAIL ADDRESS\n\nThanks for registering for an account on Twenty! Before we get started, we just need to confirm that this is you. Click below to verify your email address.\n\n\nVerify Email http://localhost:3570/verify-email?emailVerificationToken=<token of the mail: 64 hex>&email=hugo%40example.com\n\n\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"><html dir=\"ltr\" lang=\"en\"><head><meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\"/><meta name=\"x-apple-disable-message-reformatting\"/><title>Twenty email</title><style>\n    @font-face {\n      font-family: 'Trebuchet MS';\n      font-style: normal;\n      font-weight: 400;\n      mso-font-alt: 'sans-serif';\n      \n    }\n\n    * {\n      font-family: 'Trebuchet MS', sans-serif;\n    }\n  </style></head><!--$--><!--html--><!--head--><table align=\"center\" width=\"333\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em\"><tbody><tr style=\"width:100%\"><td><img alt=\"Twenty logo\" height=\"40\" src=\"https://app.twenty.com/images/icons/windows11/Square150x150Logo.scale-100.png\" style=\"display:block;outline:none;border:none;text-decoration:none;margin-bottom:40px\" width=\"40\"/><h1 style=\"font-family:Trebuchet MS;font-size:24px;font-weight:600;color:#333333\">Confirm your email address</h1><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">Thanks for registering for an account on Twenty! Before we get started, we just need to confirm that this is you. Click below to verify your email address.</p><br/><a href=\"http://localhost:3570/verify-email?emailVerificationToken=<token of the mail: 64 hex>&amp;email=hugo%40example.com\" style=\"line-height:100%;text-decoration:none;display:inline-flex;max-width:100%;mso-padding-alt:0px;padding:8px 32px;border-radius:8px;border:1px solid rgba(0, 0, 0, 0.04);background:#333333;box-shadow:0px 2px 4px 0px rgba(0, 0, 0, 0.04), 0px 0px 4px 0px rgba(0, 0, 0, 0.08);color:#ffffff;font-size:13px;font-weight:600;width:auto;padding-top:8px;padding-right:32px;padding-bottom:8px;padding-left:32px\" target=\"_blank\"><span><!--[if mso]><i style=\"mso-font-width:400%;mso-text-raise:12px\" hidden>&#8202;&#8202;&#8202;&#8202;</i><![endif]--></span><span style=\"max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:6px\">Verify Email</span><span><!--[if mso]><i style=\"mso-font-width:400%\" hidden>&#8202;&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a><br/><br/><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;margin-top:12px\"><tbody><tr style=\"width:100%\"><td><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Website</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://github.com/twentyhq/twenty\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Github</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/getting-started/introduction\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">User guide</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Developers</a></p></td></tr></tbody></table><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">Twenty.com, Public Benefit Corporation<br/>San Francisco / Paris</p></td></tr></tbody></table></td></tr></tbody></table><!--/$--></html>"
+    }
+   ]
+  },
+  {
+   "case": "verify-early-session",
+   "title": "hugo: the login token becomes a session",
+   "caller": "hugo",
+   "operation": "getAuthTokensFromLoginToken",
+   "variables": {
+    "loginToken": "<token: jwt>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Email is not verified",
+       "extensions": {
+        "subCode": "EMAIL_NOT_VERIFIED",
+        "userFriendlyMessage": "Email is not verified.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "verify-early-sign-in",
+   "title": "signing in before it is verified",
+   "caller": "hugo, a new browser",
+   "operation": "GetLoginTokenFromCredentials",
+   "variables": {
+    "email": "hugo@example.com",
+    "password": "<password: 39 characters>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Email is not verified",
+       "extensions": {
+        "subCode": "EMAIL_NOT_VERIFIED",
+        "userFriendlyMessage": "Email is not verified.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "verify-resend",
+   "title": "the mail asked again at once",
+   "caller": "nobody",
+   "operation": "ResendEmailVerificationToken",
+   "variables": {
+    "email": "hugo@example.com",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Please wait <n> seconds before requesting another verification email",
+       "extensions": {
+        "subCode": "RATE_LIMIT_EXCEEDED",
+        "userFriendlyMessage": "Too many requests. Please try again later.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "verify-resend-later",
+   "title": "the mail asked again five minutes later (the time was set back in the database)",
+   "caller": "nobody",
+   "operation": "ResendEmailVerificationToken",
+   "variables": {
+    "email": "hugo@example.com",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "resendEmailVerificationToken": {
+       "success": true,
+       "__typename": "ResendEmailVerificationToken"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of hugo>",
+       "workspaceId": null,
+       "type": "EMAIL_VERIFICATION_TOKEN",
+       "value": "<value: 64 characters>",
+       "expiresAt": "<now + 60 minutes>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "hugo@example.com"
+       }
+      }
+     ],
+     "deleted": [
+      {
+       "id": "<new id 2>",
+       "userId": "<user of hugo>",
+       "workspaceId": null,
+       "type": "EMAIL_VERIFICATION_TOKEN",
+       "value": "<value: 64 characters>",
+       "expiresAt": "<now + 60 minutes>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "hugo@example.com"
+       }
+      }
+     ]
+    }
+   },
+   "mail": [
+    {
+     "to": "hugo@example.com",
+     "from": "Felix from Twenty <noreply@yourdomain.com>",
+     "subject": "Welcome to Twenty: Please Confirm Your Email",
+     "text": "Twenty email\n\n\nCONFIRM YOUR EMAIL ADDRESS\n\nThanks for registering for an account on Twenty! Before we get started, we just need to confirm that this is you. Click below to verify your email address.\n\n\nVerify Email http://localhost:3570/verify-email?emailVerificationToken=<token of the mail: 64 hex>&email=hugo%40example.com\n\n\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<the same as in verify-sign-up>"
+    }
+   ]
+  },
+  {
+   "case": "verify-resend-verified",
+   "title": "for an address that is verified",
+   "caller": "nobody",
+   "operation": "ResendEmailVerificationToken",
+   "variables": {
+    "email": "jony.ive@apple.dev",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Email already verified",
+       "extensions": {
+        "subCode": "EMAIL_ALREADY_VERIFIED",
+        "userFriendlyMessage": "Email already verified.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "verify-resend-unknown",
+   "title": "for an address nobody has",
+   "caller": "nobody",
+   "operation": "ResendEmailVerificationToken",
+   "variables": {
+    "email": "nobody.at.all@example.com",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Value not defined",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "verify-wrong",
+   "title": "a token that does not exist",
+   "caller": "hugo",
+   "operation": "VerifyEmailAndGetLoginToken",
+   "variables": {
+    "emailVerificationToken": "<emailVerificationToken: 64 characters>",
+    "email": "hugo@example.com",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Invalid email verification token",
+       "extensions": {
+        "subCode": "INVALID_TOKEN",
+        "userFriendlyMessage": "There is an issue with your token. Please try again.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "verify-wrong-email",
+   "title": "the token with another address",
+   "caller": "hugo",
+   "operation": "VerifyEmailAndGetLoginToken",
+   "variables": {
+    "emailVerificationToken": "<token of the mail: 64 hex>",
+    "email": "jony.ive@apple.dev",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Email already verified",
+       "extensions": {
+        "subCode": "EMAIL_ALREADY_VERIFIED",
+        "userFriendlyMessage": "Email already verified.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "verify",
+   "title": "the token of the mail",
+   "caller": "hugo",
+   "operation": "VerifyEmailAndGetLoginToken",
+   "variables": {
+    "emailVerificationToken": "<token of the mail: 64 hex>",
+    "email": "hugo@example.com",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "verifyEmailAndGetLoginToken": {
+       "loginToken": {
+        "token": "<token: jwt>",
+        "expiresAt": "<now + 15 minutes>",
+        "__typename": "AuthToken"
+       },
+       "workspaceUrls": {
+        "subdomainUrl": "http://localhost:3570/",
+        "customUrl": null,
+        "__typename": "WorkspaceUrls"
+       },
+       "__typename": "VerifyEmailAndGetLoginToken"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "deleted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of hugo>",
+       "workspaceId": null,
+       "type": "EMAIL_VERIFICATION_TOKEN",
+       "value": "<value: 64 characters>",
+       "expiresAt": "<now + 60 minutes>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "hugo@example.com"
+       }
+      }
+     ]
+    },
+    "core.user": {
+     "updated": [
+      {
+       "id": "<user of hugo>",
+       "set": {
+        "isEmailVerified": {
+         "from": false,
+         "to": true
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "verify-session",
+   "title": "hugo: the login token becomes a session",
+   "caller": "hugo",
+   "operation": "getAuthTokensFromLoginToken",
+   "variables": {
+    "loginToken": "<token: jwt>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getAuthTokensFromLoginToken": {
+       "__typename": "AuthTokens"
+      }
+     }
+    },
+    "cookies": [
+     {
+      "name": "twenty-session",
+      "value": "<session cookie: 48 base64url>",
+      "attributes": [
+       "Path=/",
+       "Expires=<now + 180 days>",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "rows": {
+    "core.userSession": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "tokenHash": "<tokenHash: 64 characters>",
+       "userId": "<user of hugo>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "userWorkspaceId": "<membership of hugo>",
+       "authProvider": "password",
+       "isImpersonating": false,
+       "impersonatorUserWorkspaceId": null,
+       "impersonatedUserWorkspaceId": null,
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "expiresAt": "<now + 180 days>",
+       "lastActiveAt": "<now>",
+       "revokedAt": null,
+       "revokedReason": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "country": null,
+       "region": null,
+       "city": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "verify-again",
+   "title": "the same a second time",
+   "caller": "hugo, a new browser",
+   "operation": "VerifyEmailAndGetLoginToken",
+   "variables": {
+    "emailVerificationToken": "<token of the mail: 64 hex>",
+    "email": "hugo@example.com",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Email already verified",
+       "extensions": {
+        "subCode": "EMAIL_ALREADY_VERIFIED",
+        "userFriendlyMessage": "Email already verified.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "verify-agnostic",
+   "title": "the same without a workspace",
+   "caller": "hugo, a new browser",
+   "operation": "VerifyEmailAndGetWorkspaceAgnosticToken",
+   "variables": {
+    "emailVerificationToken": "<token of the mail: 64 hex>",
+    "email": "hugo@example.com"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Email already verified",
+       "extensions": {
+        "subCode": "EMAIL_ALREADY_VERIFIED",
+        "userFriendlyMessage": "Email already verified.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "verify-email-change",
+   "title": "with verification on: the member changes its address",
+   "caller": "hugo",
+   "operation": "UpdateUserEmail",
+   "variables": {
+    "newEmail": "hugo.new@example.com",
+    "verifyEmailRedirectPath": "/settings/profile"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateUserEmail": true
+     }
+    }
+   },
+   "rows": {
+    "core.appToken": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of hugo>",
+       "workspaceId": null,
+       "type": "EMAIL_VERIFICATION_TOKEN",
+       "value": "<value: 64 characters>",
+       "expiresAt": "<now + 60 minutes>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "hugo.new@example.com"
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "currentUser": []
+   },
+   "mail": [
+    {
+     "to": "hugo.new@example.com",
+     "from": "Felix from Twenty <noreply@yourdomain.com>",
+     "subject": "Please confirm your updated email",
+     "text": "Twenty email\n\n\nCONFIRM YOUR NEW EMAIL ADDRESS\n\nWe received a request to change the email address associated with your Twenty account. Click below to confirm this change.\n\n\nConfirm new email http://localhost:3570/verify-email?emailVerificationToken=<token of the mail: 64 hex>&email=hugo.new%40example.com&nextPath=%2Fsettings%2Fprofile\n\n\n\nWebsite https://twenty.com/\n\nGithub https://github.com/twentyhq/twenty\n\nUser guide https://docs.twenty.com/getting-started/introduction\n\nDevelopers https://docs.twenty.com/\n\nTwenty.com, Public Benefit Corporation\nSan Francisco / Paris",
+     "html": "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"><html dir=\"ltr\" lang=\"en\"><head><meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\"/><meta name=\"x-apple-disable-message-reformatting\"/><title>Twenty email</title><style>\n    @font-face {\n      font-family: 'Trebuchet MS';\n      font-style: normal;\n      font-weight: 400;\n      mso-font-alt: 'sans-serif';\n      \n    }\n\n    * {\n      font-family: 'Trebuchet MS', sans-serif;\n    }\n  </style></head><!--$--><!--html--><!--head--><table align=\"center\" width=\"333\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em\"><tbody><tr style=\"width:100%\"><td><img alt=\"Twenty logo\" height=\"40\" src=\"https://app.twenty.com/images/icons/windows11/Square150x150Logo.scale-100.png\" style=\"display:block;outline:none;border:none;text-decoration:none;margin-bottom:40px\" width=\"40\"/><h1 style=\"font-family:Trebuchet MS;font-size:24px;font-weight:600;color:#333333\">Confirm your new email address</h1><p style=\"font-size:13px;line-height:20px;font-family:Trebuchet MS;font-weight:400;color:#666666;margin-top:16px;margin-bottom:16px\">We received a request to change the email address associated with your Twenty account. Click below to confirm this change.</p><br/><a href=\"http://localhost:3570/verify-email?emailVerificationToken=<token of the mail: 64 hex>&amp;email=hugo.new%40example.com&amp;nextPath=%2Fsettings%2Fprofile\" style=\"line-height:100%;text-decoration:none;display:inline-flex;max-width:100%;mso-padding-alt:0px;padding:8px 32px;border-radius:8px;border:1px solid rgba(0, 0, 0, 0.04);background:#333333;box-shadow:0px 2px 4px 0px rgba(0, 0, 0, 0.04), 0px 0px 4px 0px rgba(0, 0, 0, 0.08);color:#ffffff;font-size:13px;font-weight:600;width:auto;padding-top:8px;padding-right:32px;padding-bottom:8px;padding-left:32px\" target=\"_blank\"><span><!--[if mso]><i style=\"mso-font-width:400%;mso-text-raise:12px\" hidden>&#8202;&#8202;&#8202;&#8202;</i><![endif]--></span><span style=\"max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px;mso-text-raise:6px\">Confirm new email</span><span><!--[if mso]><i style=\"mso-font-width:400%\" hidden>&#8202;&#8202;&#8202;&#8202;&#8203;</i><![endif]--></span></a><br/><br/><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\" style=\"max-width:37.5em;margin-top:12px\"><tbody><tr style=\"width:100%\"><td><table align=\"center\" width=\"100%\" border=\"0\" cellPadding=\"0\" cellSpacing=\"0\" role=\"presentation\"><tbody style=\"width:100%\"><tr style=\"width:100%\"><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Website</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://github.com/twentyhq/twenty\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Github</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/getting-started/introduction\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">User guide</a></p></td><td data-id=\"__react-email-column\"><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\"><a href=\"https://docs.twenty.com/\" style=\"color:#b3b3b3;text-decoration-line:none;text-decoration:underline\" target=\"_blank\">Developers</a></p></td></tr></tbody></table><p style=\"font-size:12px;line-height:20px;font-weight:400;color:#b3b3b3;margin:0 0 12px 0;margin-top:0;margin-right:0;margin-bottom:12px;margin-left:0\">Twenty.com, Public Benefit Corporation<br/>San Francisco / Paris</p></td></tr></tbody></table></td></tr></tbody></table><!--/$--></html>"
+    }
+   ]
+  },
+  {
+   "case": "verify-email-change-done",
+   "title": "and follows the mail",
+   "caller": "hugo",
+   "operation": "VerifyEmailAndGetLoginToken",
+   "variables": {
+    "emailVerificationToken": "<token of the mail: 64 hex>",
+    "email": "hugo.new@example.com",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "verifyEmailAndGetLoginToken": {
+       "loginToken": {
+        "token": "<token: jwt>",
+        "expiresAt": "<now + 5 minutes>",
+        "__typename": "AuthToken"
+       },
+       "workspaceUrls": {
+        "subdomainUrl": "http://localhost:3570/",
+        "customUrl": null,
+        "__typename": "WorkspaceUrls"
+       },
+       "__typename": "VerifyEmailAndGetLoginToken"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.applicationRegistrationVersion": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "applicationRegistrationId": "<new id 2>",
+       "version": "0.1.0",
+       "sourceType": "npm",
+       "sourcePackage": "context-brand-palette",
+       "tarballFileId": null,
+       "tarballUrl": "https://registry.npmjs.org/context-brand-palette/-/context-brand-palette-0.1.0.tgz",
+       "publishedAt": "<now>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      },
+      {
+       "id": "<new id 3>",
+       "applicationRegistrationId": "<new id 4>",
+       "version": "0.1.1",
+       "sourceType": "npm",
+       "sourcePackage": "twenty-app-separator",
+       "tarballFileId": null,
+       "tarballUrl": "https://registry.npmjs.org/twenty-app-separator/-/twenty-app-separator-0.1.1.tgz",
+       "publishedAt": "<now>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      }
+     ]
+    },
+    "core.appToken": {
+     "deleted": [
+      {
+       "id": "<new id 5>",
+       "userId": "<user of hugo>",
+       "workspaceId": null,
+       "type": "EMAIL_VERIFICATION_TOKEN",
+       "value": "<value: 64 characters>",
+       "expiresAt": "<now + 60 minutes>",
+       "deletedAt": null,
+       "revokedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "context": {
+        "email": "hugo.new@example.com"
+       }
+      }
+     ]
+    },
+    "core.file": {
+     "inserted": [
+      {
+       "id": "<new id 6>",
+       "size": "29516",
+       "workspaceId": null,
+       "createdAt": "<now>",
+       "applicationId": null,
+       "path": "application-registration/<new id 2>/public/preview.png",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "isStaticAsset": false,
+       "settings": null,
+       "mimeType": "image/png",
+       "status": "UPLOADED",
+       "applicationRegistrationId": "<new id 2>",
+       "contentSha256": null,
+       "remoteOrigin": null
+      },
+      {
+       "id": "<new id 7>",
+       "size": "34459",
+       "workspaceId": null,
+       "createdAt": "<now>",
+       "applicationId": null,
+       "path": "application-registration/<new id 2>/public/logo.png",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "isStaticAsset": false,
+       "settings": null,
+       "mimeType": "image/png",
+       "status": "UPLOADED",
+       "applicationRegistrationId": "<new id 2>",
+       "contentSha256": null,
+       "remoteOrigin": null
+      }
+     ],
+     "updated": [
+      {
+       "id": "<new id 8>",
+       "row": {
+        "id": "<new id 8>",
+        "size": "103045",
+        "workspaceId": null,
+        "createdAt": "<now>",
+        "applicationId": null,
+        "path": "application-registration/<new id 4>/public/logo.svg",
+        "updatedAt": "<now>",
+        "deletedAt": null,
+        "isStaticAsset": false,
+        "settings": null,
+        "mimeType": "image/svg+xml",
+        "status": "UPLOADED",
+        "applicationRegistrationId": "<new id 4>",
+        "contentSha256": null,
+        "remoteOrigin": null
+       }
+      },
+      {
+       "id": "<new id 9>",
+       "row": {
+        "id": "<new id 9>",
+        "size": "114161",
+        "workspaceId": null,
+        "createdAt": "<now>",
+        "applicationId": null,
+        "path": "application-registration/<new id 4>/public/gallery/5-separator-workspace.png",
+        "updatedAt": "<now>",
+        "deletedAt": null,
+        "isStaticAsset": false,
+        "settings": null,
+        "mimeType": "image/png",
+        "status": "UPLOADED",
+        "applicationRegistrationId": "<new id 4>",
+        "contentSha256": null,
+        "remoteOrigin": null
+       }
+      },
+      {
+       "id": "<new id 10>",
+       "row": {
+        "id": "<new id 10>",
+        "size": "150358",
+        "workspaceId": null,
+        "createdAt": "<now>",
+        "applicationId": null,
+        "path": "application-registration/<new id 4>/public/gallery/6-call-settings.png",
+        "updatedAt": "<now>",
+        "deletedAt": null,
+        "isStaticAsset": false,
+        "settings": null,
+        "mimeType": "image/png",
+        "status": "UPLOADED",
+        "applicationRegistrationId": "<new id 4>",
+        "contentSha256": null,
+        "remoteOrigin": null
+       }
+      },
+      {
+       "id": "<new id 11>",
+       "row": {
+        "id": "<new id 11>",
+        "size": "167844",
+        "workspaceId": null,
+        "createdAt": "<now>",
+        "applicationId": null,
+        "path": "application-registration/<new id 4>/public/gallery/4-connection-settings.png",
+        "updatedAt": "<now>",
+        "deletedAt": null,
+        "isStaticAsset": false,
+        "settings": null,
+        "mimeType": "image/png",
+        "status": "UPLOADED",
+        "applicationRegistrationId": "<new id 4>",
+        "contentSha256": null,
+        "remoteOrigin": null
+       }
+      },
+      {
+       "id": "<new id 12>",
+       "row": {
+        "id": "<new id 12>",
+        "size": "227806",
+        "workspaceId": null,
+        "createdAt": "<now>",
+        "applicationId": null,
+        "path": "application-registration/<new id 4>/public/gallery/3-contact-call.png",
+        "updatedAt": "<now>",
+        "deletedAt": null,
+        "isStaticAsset": false,
+        "settings": null,
+        "mimeType": "image/png",
+        "status": "UPLOADED",
+        "applicationRegistrationId": "<new id 4>",
+        "contentSha256": null,
+        "remoteOrigin": null
+       }
+      },
+      {
+       "id": "<new id 13>",
+       "row": {
+        "id": "<new id 13>",
+        "size": "250529",
+        "workspaceId": null,
+        "createdAt": "<now>",
+        "applicationId": null,
+        "path": "application-registration/<new id 4>/public/gallery/1-calls-page.png",
+        "updatedAt": "<now>",
+        "deletedAt": null,
+        "isStaticAsset": false,
+        "settings": null,
+        "mimeType": "image/png",
+        "status": "UPLOADED",
+        "applicationRegistrationId": "<new id 4>",
+        "contentSha256": null,
+        "remoteOrigin": null
+       }
+      },
+      {
+       "id": "<new id 14>",
+       "row": {
+        "id": "<new id 14>",
+        "size": "261215",
+        "workspaceId": null,
+        "createdAt": "<now>",
+        "applicationId": null,
+        "path": "application-registration/<new id 4>/public/gallery/2-messages.png",
+        "updatedAt": "<now>",
+        "deletedAt": null,
+        "isStaticAsset": false,
+        "settings": null,
+        "mimeType": "image/png",
+        "status": "UPLOADED",
+        "applicationRegistrationId": "<new id 4>",
+        "contentSha256": null,
+        "remoteOrigin": null
+       }
+      }
+     ]
+    },
+    "core.user": {
+     "updated": [
+      {
+       "id": "<user of hugo>",
+       "set": {
+        "email": {
+         "from": "hugo@example.com",
+         "to": "hugo.new@example.com"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "currentUser": [
+     {
+      "at": "data.currentUser.email",
+      "from": "hugo@example.com",
+      "to": "hugo.new@example.com"
+     }
+    ]
+   }
+  },
+  {
+   "case": "delete-account-admin",
+   "title": "the only administrator deletes its account",
+   "caller": "admin",
+   "operation": "DeleteUserAccount",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Cannot delete account: user is the unique admin of a workspace",
+       "extensions": {
+        "subCode": "CANNOT_DELETE_LAST_ADMIN_USER",
+        "userFriendlyMessage": "Cannot delete account: you are the only admin. Assign another admin or delete the workspace(s) first.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "delete-account",
+   "title": "a member deletes its account",
+   "caller": "hugo",
+   "operation": "DeleteUserAccount",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "deleteUser": {
+       "id": "<user of hugo>",
+       "__typename": "User"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.roleTarget": {
+     "deleted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "a2f71f07-557f-4543-94e5-eb9832094e47",
+       "userWorkspaceId": "<membership of hugo>",
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.user": {
+     "updated": [
+      {
+       "id": "<user of hugo>",
+       "set": {
+        "deletedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      }
+     ]
+    },
+    "core.userSession": {
+     "deleted": [
+      {
+       "id": "<new id 3>",
+       "tokenHash": "<tokenHash: 64 characters>",
+       "userId": "<user of hugo>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "userWorkspaceId": "<membership of hugo>",
+       "authProvider": "password",
+       "isImpersonating": false,
+       "impersonatorUserWorkspaceId": null,
+       "impersonatedUserWorkspaceId": null,
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "expiresAt": "<now + 180 days>",
+       "lastActiveAt": "<now>",
+       "revokedAt": null,
+       "revokedReason": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "country": null,
+       "region": null,
+       "city": null
+      }
+     ]
+    },
+    "core.userWorkspace": {
+     "deleted": [
+      {
+       "id": "<membership of hugo>",
+       "userId": "<user of hugo>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "defaultAvatarUrl": null,
+       "locale": "en",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "inboxNotificationLevel": "ALL_FOLLOWED",
+       "isInboxNotificationPreviewEnabled": true,
+       "defaultAvatarFileId": null,
+       "inboxAttentionPreferences": {}
+      }
+     ]
+    },
+    "workspace.workspaceMember": {
+     "deleted": [
+      {
+       "id": "<member of hugo>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "position": 0,
+       "nameFirstName": "",
+       "nameLastName": "",
+       "colorScheme": "System",
+       "uiScale": "Default",
+       "openRecordIn": "SIDE_PANEL",
+       "locale": "en",
+       "avatarUrl": null,
+       "userEmail": "hugo@example.com",
+       "jobTitle": null,
+       "calendarStartDay": 7,
+       "userId": "<user of hugo>",
+       "timeZone": "system",
+       "dateFormat": "SYSTEM",
+       "timeFormat": "SYSTEM",
+       "numberFormat": "SYSTEM",
+       "searchVector": "'hugo@example.com':1",
+       "createdBySource": "MANUAL",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "MANUAL",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "_accessGroupIds": null,
+       "_isPrivate": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "delete-account-read",
+   "title": "and reads afterwards",
+   "caller": "hugo",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Session is invalid or has expired.",
+       "extensions": {
+        "userFriendlyMessage": {
+         "id": "z+7x/s",
+         "message": "You must be authenticated to perform this action."
+        },
+        "subCode": "UNAUTHENTICATED",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ]
+    },
+    "cookies": [
+     {
+      "name": "__Host-twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     },
+     {
+      "name": "twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case": "delete-account-sign-in",
+   "title": "and signs in",
+   "caller": "hugo, a new browser",
+   "operation": "GetLoginTokenFromCredentials",
+   "variables": {
+    "email": "hugo.new@example.com",
+    "password": "<password: 39 characters>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "User not found",
+       "extensions": {
+        "subCode": "USER_NOT_FOUND",
+        "userFriendlyMessage": "User not found.",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "delete-account-exists",
+   "title": "and the address afterwards",
+   "caller": "nobody",
+   "operation": "CheckUserExists",
+   "variables": {
+    "email": "hugo.new@example.com"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "checkUserExists": {
+       "exists": false,
+       "availableWorkspacesCount": 0,
+       "isEmailVerified": false,
+       "__typename": "CheckUserExist"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "who-delete-account",
+   "title": "who may not delete an account at all",
+   "operation": "DeleteUserAccount",
+   "variables": {},
+   "whoMay": {
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  }
+ ]
+}

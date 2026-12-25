@@ -1,0 +1,4291 @@
+{
+ "phase": "keys",
+ "about": "API keys, the playground token, webhooks.",
+ "cases": [
+  {
+   "case": "list",
+   "title": "the keys",
+   "caller": "admin",
+   "operation": "GetApiKeys",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "apiKeys": [
+       {
+        "id": "20202020-f401-4d8a-a731-64d007c27bad",
+        "name": "My api key",
+        "expiresAt": "2126-10-25T17:05:40.433Z",
+        "revokedAt": null,
+        "role": {
+         "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+         "label": "Admin",
+         "icon": "IconUserCog",
+         "__typename": "Role"
+        },
+        "__typename": "ApiKey"
+       },
+       {
+        "id": "e480433e-8c94-43af-b990-28e14064f0f4",
+        "name": "eck-r1-test",
+        "expiresAt": "2026-12-18T17:10:07.219Z",
+        "revokedAt": null,
+        "role": {
+         "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+         "label": "Admin",
+         "icon": "IconUserCog",
+         "__typename": "Role"
+        },
+        "__typename": "ApiKey"
+       }
+      ]
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "roles",
+   "title": "the roles a key may have",
+   "caller": "admin",
+   "operation": "GetApiKeyRoles",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getApiKeyRoles": [
+       {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "label": "Admin",
+        "icon": "IconUserCog",
+        "canBeAssignedToApiKeys": true,
+        "__typename": "Role"
+       },
+       {
+        "id": "caa845da-20c1-4564-9b9b-8919a7864c18",
+        "label": "Impersonate-only",
+        "icon": "IconSpy",
+        "canBeAssignedToApiKeys": true,
+        "__typename": "Role"
+       },
+       {
+        "id": "e95e4961-c813-43b3-86c0-9c9993484924",
+        "label": "Object-restricted",
+        "icon": "custom",
+        "canBeAssignedToApiKeys": true,
+        "__typename": "Role"
+       }
+      ]
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "get",
+   "title": "one key",
+   "caller": "admin",
+   "operation": "GetApiKey",
+   "variables": {
+    "input": {
+     "id": "20202020-f401-4d8a-a731-64d007c27bad"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "apiKey": {
+       "id": "20202020-f401-4d8a-a731-64d007c27bad",
+       "name": "My api key",
+       "expiresAt": "2126-10-25T17:05:40.433Z",
+       "revokedAt": null,
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "label": "Admin",
+        "icon": "IconUserCog",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey",
+       "createdAt": "2026-11-18T17:05:39.843Z"
+      }
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "get-unknown",
+   "title": "a key that does not exist",
+   "caller": "admin",
+   "operation": "GetApiKey",
+   "variables": {
+    "input": {
+     "id": "<an id nobody has>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "apiKey": null
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "role-for-keys",
+   "title": "a role for keys, that reads",
+   "caller": "admin",
+   "operation": "CreateOneRole",
+   "variables": {
+    "createRoleInput": {
+     "id": "<role Readers>",
+     "label": "Readers",
+     "icon": "IconKey",
+     "canUpdateAllSettings": false,
+     "canAccessAllTools": false,
+     "canReadAllObjectRecords": true,
+     "canUpdateAllObjectRecords": false,
+     "canSoftDeleteAllObjectRecords": false,
+     "canDestroyAllObjectRecords": false,
+     "canBeAssignedToUsers": false,
+     "canBeAssignedToAgents": false,
+     "canBeAssignedToApiKeys": true
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createOneRole": {
+       "id": "<role Readers>",
+       "label": "Readers",
+       "description": null,
+       "icon": "IconKey",
+       "canUpdateAllSettings": false,
+       "canAccessAllTools": false,
+       "canAccessAllInboxChannels": false,
+       "isEditable": true,
+       "areRecordPermissionsEditable": true,
+       "canReadAllObjectRecords": true,
+       "canUpdateAllObjectRecords": false,
+       "canSoftDeleteAllObjectRecords": false,
+       "canDestroyAllObjectRecords": false,
+       "canBeAssignedToUsers": false,
+       "canBeAssignedToAgents": false,
+       "canBeAssignedToApiKeys": true,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "<new id 1>",
+       "__typename": "Role"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.role": {
+     "inserted": [
+      {
+       "id": "<role Readers>",
+       "label": "Readers",
+       "canUpdateAllSettings": false,
+       "canAccessAllTools": false,
+       "canReadAllObjectRecords": true,
+       "canUpdateAllObjectRecords": false,
+       "canSoftDeleteAllObjectRecords": false,
+       "canDestroyAllObjectRecords": false,
+       "description": null,
+       "icon": "IconKey",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "isEditable": true,
+       "canBeAssignedToUsers": false,
+       "canBeAssignedToAgents": false,
+       "canBeAssignedToApiKeys": true,
+       "universalIdentifier": "<new id 1>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "canAccessAllAgentChatChannels": false,
+       "canBeAssignedToApplications": false,
+       "canCreateAllObjectRecords": false,
+       "isSystemSideEffect": false
+      }
+     ]
+    }
+   },
+   "reads": {
+    "getApiKeyRoles": [
+     {
+      "at": "data.getApiKeyRoles[<role Readers>]",
+      "place": 3,
+      "new": {
+       "id": "<role Readers>",
+       "label": "Readers",
+       "icon": "IconKey",
+       "canBeAssignedToApiKeys": true,
+       "__typename": "Role"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "role",
+       "recordId": "<role Readers>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "label": "Readers",
+         "description": null,
+         "icon": "IconKey",
+         "canUpdateAllSettings": false,
+         "canAccessAllTools": false,
+         "canAccessAllAgentChatChannels": false,
+         "canReadAllObjectRecords": true,
+         "canCreateAllObjectRecords": false,
+         "canUpdateAllObjectRecords": false,
+         "canSoftDeleteAllObjectRecords": false,
+         "canDestroyAllObjectRecords": false,
+         "canBeAssignedToUsers": false,
+         "canBeAssignedToAgents": false,
+         "canBeAssignedToApiKeys": true,
+         "canBeAssignedToApplications": false,
+         "isEditable": true,
+         "isSystemSideEffect": false,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<role Readers>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 1>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "role-for-keys-2",
+   "title": "another, that writes too",
+   "caller": "admin",
+   "operation": "CreateOneRole",
+   "variables": {
+    "createRoleInput": {
+     "id": "<role Writers>",
+     "label": "Writers of keys",
+     "icon": "IconKey",
+     "canUpdateAllSettings": false,
+     "canAccessAllTools": false,
+     "canReadAllObjectRecords": true,
+     "canUpdateAllObjectRecords": true,
+     "canSoftDeleteAllObjectRecords": false,
+     "canDestroyAllObjectRecords": false,
+     "canBeAssignedToUsers": false,
+     "canBeAssignedToAgents": false,
+     "canBeAssignedToApiKeys": true
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createOneRole": {
+       "id": "<role Writers>",
+       "label": "Writers of keys",
+       "description": null,
+       "icon": "IconKey",
+       "canUpdateAllSettings": false,
+       "canAccessAllTools": false,
+       "canAccessAllInboxChannels": false,
+       "isEditable": true,
+       "areRecordPermissionsEditable": true,
+       "canReadAllObjectRecords": true,
+       "canUpdateAllObjectRecords": true,
+       "canSoftDeleteAllObjectRecords": false,
+       "canDestroyAllObjectRecords": false,
+       "canBeAssignedToUsers": false,
+       "canBeAssignedToAgents": false,
+       "canBeAssignedToApiKeys": true,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "<new id 1>",
+       "__typename": "Role"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.role": {
+     "inserted": [
+      {
+       "id": "<role Writers>",
+       "label": "Writers of keys",
+       "canUpdateAllSettings": false,
+       "canAccessAllTools": false,
+       "canReadAllObjectRecords": true,
+       "canUpdateAllObjectRecords": true,
+       "canSoftDeleteAllObjectRecords": false,
+       "canDestroyAllObjectRecords": false,
+       "description": null,
+       "icon": "IconKey",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "isEditable": true,
+       "canBeAssignedToUsers": false,
+       "canBeAssignedToAgents": false,
+       "canBeAssignedToApiKeys": true,
+       "universalIdentifier": "<new id 1>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "canAccessAllAgentChatChannels": false,
+       "canBeAssignedToApplications": false,
+       "canCreateAllObjectRecords": true,
+       "isSystemSideEffect": false
+      }
+     ]
+    }
+   },
+   "reads": {
+    "getApiKeyRoles": [
+     {
+      "at": "data.getApiKeyRoles[<role Writers>]",
+      "place": 4,
+      "new": {
+       "id": "<role Writers>",
+       "label": "Writers of keys",
+       "icon": "IconKey",
+       "canBeAssignedToApiKeys": true,
+       "__typename": "Role"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "role",
+       "recordId": "<role Writers>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "label": "Writers of keys",
+         "description": null,
+         "icon": "IconKey",
+         "canUpdateAllSettings": false,
+         "canAccessAllTools": false,
+         "canAccessAllAgentChatChannels": false,
+         "canReadAllObjectRecords": true,
+         "canCreateAllObjectRecords": true,
+         "canUpdateAllObjectRecords": true,
+         "canSoftDeleteAllObjectRecords": false,
+         "canDestroyAllObjectRecords": false,
+         "canBeAssignedToUsers": false,
+         "canBeAssignedToAgents": false,
+         "canBeAssignedToApiKeys": true,
+         "canBeAssignedToApplications": false,
+         "isEditable": true,
+         "isSystemSideEffect": false,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<role Writers>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 1>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "create",
+   "title": "a key, as the screen sends it",
+   "caller": "admin",
+   "operation": "CreateApiKey",
+   "variables": {
+    "input": {
+     "name": "Observation",
+     "expiresAt": "<now + 30 days>",
+     "roleId": "<role Readers>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createApiKey": {
+       "id": "<key of the case create>",
+       "name": "Observation",
+       "expiresAt": "<now + 30 days>",
+       "revokedAt": null,
+       "role": {
+        "id": "<role Readers>",
+        "label": "Readers",
+        "icon": "IconKey",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.apiKey": {
+     "inserted": [
+      {
+       "id": "<key of the case create>",
+       "name": "Observation",
+       "expiresAt": "<now + 30 days>",
+       "revokedAt": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      }
+     ]
+    },
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "<role Readers>",
+       "userWorkspaceId": null,
+       "agentId": null,
+       "apiKeyId": "<key of the case create>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    }
+   },
+   "reads": {
+    "apiKeys": [
+     {
+      "at": "data.apiKeys[<key of the case create>]",
+      "place": 2,
+      "new": {
+       "id": "<key of the case create>",
+       "name": "Observation",
+       "expiresAt": "<now + 30 days>",
+       "revokedAt": null,
+       "role": {
+        "id": "<role Readers>",
+        "label": "Readers",
+        "icon": "IconKey",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "<role Readers>",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": null,
+         "apiKeyId": "<key of the case create>",
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "create-far",
+   "title": "one that never ends (the screen sends 100 years)",
+   "caller": "admin",
+   "operation": "CreateApiKey",
+   "variables": {
+    "input": {
+     "name": "For ever",
+     "expiresAt": "<now + 36500 days>",
+     "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createApiKey": {
+       "id": "<key of the case create-far>",
+       "name": "For ever",
+       "expiresAt": "<now + 36500 days>",
+       "revokedAt": null,
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "label": "Admin",
+        "icon": "IconUserCog",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.apiKey": {
+     "inserted": [
+      {
+       "id": "<key of the case create-far>",
+       "name": "For ever",
+       "expiresAt": "<now + 36500 days>",
+       "revokedAt": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      }
+     ]
+    },
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+       "userWorkspaceId": null,
+       "agentId": null,
+       "apiKeyId": "<key of the case create-far>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    }
+   },
+   "reads": {
+    "apiKeys": [
+     {
+      "at": "data.apiKeys[<key of the case create-far>]",
+      "place": 3,
+      "new": {
+       "id": "<key of the case create-far>",
+       "name": "For ever",
+       "expiresAt": "<now + 36500 days>",
+       "revokedAt": null,
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "label": "Admin",
+        "icon": "IconUserCog",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": null,
+         "apiKeyId": "<key of the case create-far>",
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "create-no-name",
+   "title": "an empty name",
+   "caller": "admin",
+   "operation": "CreateApiKey",
+   "variables": {
+    "input": {
+     "name": "",
+     "expiresAt": "<now + 30 days>",
+     "roleId": "<role Readers>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createApiKey": {
+       "id": "<key of the case create-no-name>",
+       "name": "",
+       "expiresAt": "<now + 30 days>",
+       "revokedAt": null,
+       "role": {
+        "id": "<role Readers>",
+        "label": "Readers",
+        "icon": "IconKey",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.apiKey": {
+     "inserted": [
+      {
+       "id": "<key of the case create-no-name>",
+       "name": "",
+       "expiresAt": "<now + 30 days>",
+       "revokedAt": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      }
+     ]
+    },
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "<role Readers>",
+       "userWorkspaceId": null,
+       "agentId": null,
+       "apiKeyId": "<key of the case create-no-name>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    }
+   },
+   "reads": {
+    "apiKeys": [
+     {
+      "at": "data.apiKeys[<key of the case create-no-name>]",
+      "place": 4,
+      "new": {
+       "id": "<key of the case create-no-name>",
+       "name": "",
+       "expiresAt": "<now + 30 days>",
+       "revokedAt": null,
+       "role": {
+        "id": "<role Readers>",
+        "label": "Readers",
+        "icon": "IconKey",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "<role Readers>",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": null,
+         "apiKeyId": "<key of the case create-no-name>",
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "create-past",
+   "title": "already run out",
+   "caller": "admin",
+   "operation": "CreateApiKey",
+   "variables": {
+    "input": {
+     "name": "Past",
+     "expiresAt": "2026-01-01T00:00:00.000Z",
+     "roleId": "<role Readers>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createApiKey": {
+       "id": "<key of the case create-past>",
+       "name": "Past",
+       "expiresAt": "2026-01-01T00:00:00.000Z",
+       "revokedAt": null,
+       "role": {
+        "id": "<role Readers>",
+        "label": "Readers",
+        "icon": "IconKey",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.apiKey": {
+     "inserted": [
+      {
+       "id": "<key of the case create-past>",
+       "name": "Past",
+       "expiresAt": "2026-01-01T00:00:00.000Z",
+       "revokedAt": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      }
+     ]
+    },
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "<role Readers>",
+       "userWorkspaceId": null,
+       "agentId": null,
+       "apiKeyId": "<key of the case create-past>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    }
+   },
+   "reads": {
+    "apiKeys": [
+     {
+      "at": "data.apiKeys[<key of the case create-past>]",
+      "place": 5,
+      "new": {
+       "id": "<key of the case create-past>",
+       "name": "Past",
+       "expiresAt": "2026-01-01T00:00:00.000Z",
+       "revokedAt": null,
+       "role": {
+        "id": "<role Readers>",
+        "label": "Readers",
+        "icon": "IconKey",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "<role Readers>",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": null,
+         "apiKeyId": "<key of the case create-past>",
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "create-bad-date",
+   "title": "not a date",
+   "caller": "admin",
+   "operation": "CreateApiKey",
+   "variables": {
+    "input": {
+     "name": "Bad",
+     "expiresAt": "soon",
+     "roleId": "<role Readers>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "invalid input syntax for type timestamp with time zone: \"0NaN-NaN-NaNTNaN:NaN:NaN.NaN+NaN:NaN\"",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "apiKeys": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "create-no-role",
+   "title": "a role that does not exist",
+   "caller": "admin",
+   "operation": "CreateApiKey",
+   "variables": {
+    "input": {
+     "name": "No role",
+     "expiresAt": "<now + 30 days>",
+     "roleId": "<an id nobody has>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Could not find flat entity in maps",
+       "extensions": {
+        "subCode": "ENTITY_NOT_FOUND",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "apiKeys": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "create-role-not-for-keys",
+   "title": "a role that is not for keys",
+   "caller": "admin",
+   "operation": "CreateApiKey",
+   "variables": {
+    "input": {
+     "name": "Not for keys",
+     "expiresAt": "<now + 30 days>",
+     "roleId": "47a7270a-fda0-46ee-9f6c-556b771a39e7"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating role targets",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "roleTarget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "ROLE_CANNOT_BE_ASSIGNED_TO_ENTITY",
+             "message": "Role \"Guest\" cannot be assigned to API keys",
+             "userFriendlyMessage": "Role \"Guest\" cannot be assigned to API keys"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "<new id 1>"
+           },
+           "metadataName": "roleTarget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "roleTarget": 1
+        },
+        "userFriendlyMessage": "Role \"Guest\" cannot be assigned to API keys",
+        "message": "Validation failed for 1 roleTarget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "apiKeys": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "token",
+   "title": "its token",
+   "caller": "admin",
+   "operation": "GenerateApiKeyToken",
+   "variables": {
+    "apiKeyId": "<key of the case create>",
+    "expiresAt": "<now + 30 days>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "generateApiKeyToken": {
+       "token": "<token: jwt>",
+       "__typename": "ApiKeyToken"
+      }
+     }
+    }
+   },
+   "rows": {},
+   "reads": {
+    "apiKeys": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "token-claims",
+   "title": "what the token says",
+   "claims": {
+    "header": {
+     "alg": "ES256",
+     "typ": "JWT",
+     "kid": "e41f9a55-59aa-41df-8c58-c872cef53118"
+    },
+    "payload": {
+     "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+     "type": "API_KEY",
+     "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+     "jti": "<key of the case create>",
+     "iat": "<now>",
+     "exp": "<iat + 43200 minutes>"
+    }
+   }
+  },
+  {
+   "case": "token-unknown",
+   "title": "the token of a key that does not exist",
+   "caller": "admin",
+   "operation": "GenerateApiKeyToken",
+   "variables": {
+    "apiKeyId": "<an id nobody has>",
+    "expiresAt": "<now + 30 days>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "API Key with id <an id nobody has> not found",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "API key not found."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "token-bad-date",
+   "title": "with a date that is none",
+   "caller": "admin",
+   "operation": "GenerateApiKeyToken",
+   "variables": {
+    "apiKeyId": "<key of the case create>",
+    "expiresAt": "soon"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "\"expiresIn\" should be a number of seconds or string representing a timespan",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "token-past",
+   "title": "the token of the key that has run out",
+   "caller": "admin",
+   "operation": "GenerateApiKeyToken",
+   "variables": {
+    "apiKeyId": "<key of the case create-past>",
+    "expiresAt": "<now + 30 days>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "This API Key has expired",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "This API Key has expired. Please create a new one."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "use",
+   "title": "the key reads a company",
+   "caller": "the new key",
+   "operation": "Probe",
+   "variables": {
+    "id": "20202020-a000-4485-94de-70c2a98daef2"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "companies": {
+       "edges": [
+        {
+         "node": {
+          "id": "20202020-a000-4485-94de-70c2a98daef2",
+          "name": "Housecall Pro",
+          "employees": null
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "use-write",
+   "title": "the key, whose role only reads, writes one",
+   "caller": "the new key",
+   "operation": "Probe",
+   "variables": {
+    "id": "20202020-a000-4485-94de-70c2a98daef2",
+    "data": {
+     "name": "Housecall Pro"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCompany": null
+     },
+     "errors": [
+      {
+       "message": "Entity performing the request does not have permission",
+       "extensions": {
+        "userFriendlyMessage": "User does not have permission.",
+        "subCode": "PERMISSION_DENIED",
+        "code": "FORBIDDEN"
+       }
+      }
+     ]
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "update-name",
+   "title": "another name",
+   "caller": "admin",
+   "operation": "UpdateApiKey",
+   "variables": {
+    "input": {
+     "id": "<key of the case create>",
+     "name": "Observation, renamed"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateApiKey": {
+       "id": "<key of the case create>",
+       "name": "Observation, renamed",
+       "expiresAt": "<now + 30 days>",
+       "revokedAt": null,
+       "role": {
+        "id": "<role Readers>",
+        "label": "Readers",
+        "icon": "IconKey",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.apiKey": {
+     "updated": [
+      {
+       "id": "<key of the case create>",
+       "set": {
+        "name": {
+         "from": "Observation",
+         "to": "Observation, renamed"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "apiKeys": [
+     {
+      "at": "data.apiKeys[<key of the case create>].name",
+      "from": "Observation",
+      "to": "Observation, renamed"
+     }
+    ],
+    "apiKey": [
+     {
+      "at": "data.apiKey.name",
+      "from": "Observation",
+      "to": "Observation, renamed"
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "update-expiry",
+   "title": "another end",
+   "caller": "admin",
+   "operation": "UpdateApiKey",
+   "variables": {
+    "input": {
+     "id": "<key of the case create>",
+     "expiresAt": "<now + 60 days>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateApiKey": {
+       "id": "<key of the case create>",
+       "name": "Observation, renamed",
+       "expiresAt": "<now + 60 days>",
+       "revokedAt": null,
+       "role": {
+        "id": "<role Readers>",
+        "label": "Readers",
+        "icon": "IconKey",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.apiKey": {
+     "updated": [
+      {
+       "id": "<key of the case create>",
+       "set": {
+        "expiresAt": {
+         "from": "<now + 30 days>",
+         "to": "<now + 60 days>"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "apiKeys": [
+     {
+      "at": "data.apiKeys[<key of the case create>].expiresAt",
+      "from": "<now + 30 days>",
+      "to": "<now + 60 days>"
+     }
+    ],
+    "apiKey": [
+     {
+      "at": "data.apiKey.expiresAt",
+      "from": "<now + 30 days>",
+      "to": "<now + 60 days>"
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "update-empty-name",
+   "title": "an empty name",
+   "caller": "admin",
+   "operation": "UpdateApiKey",
+   "variables": {
+    "input": {
+     "id": "<key of the case create>",
+     "name": ""
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateApiKey": {
+       "id": "<key of the case create>",
+       "name": "",
+       "expiresAt": "<now + 60 days>",
+       "revokedAt": null,
+       "role": {
+        "id": "<role Readers>",
+        "label": "Readers",
+        "icon": "IconKey",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.apiKey": {
+     "updated": [
+      {
+       "id": "<key of the case create>",
+       "set": {
+        "name": {
+         "from": "Observation, renamed",
+         "to": ""
+        }
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "apiKeys": [
+     {
+      "at": "data.apiKeys[<key of the case create>].name",
+      "from": "Observation, renamed",
+      "to": ""
+     }
+    ],
+    "apiKey": [
+     {
+      "at": "data.apiKey.name",
+      "from": "Observation, renamed",
+      "to": ""
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "update-nothing",
+   "title": "nothing",
+   "caller": "admin",
+   "operation": "UpdateApiKey",
+   "variables": {
+    "input": {
+     "id": "<key of the case create>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateApiKey": {
+       "id": "<key of the case create>",
+       "name": "",
+       "expiresAt": "<now + 60 days>",
+       "revokedAt": null,
+       "role": {
+        "id": "<role Readers>",
+        "label": "Readers",
+        "icon": "IconKey",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.apiKey": {
+     "updated": [
+      {
+       "id": "<key of the case create>",
+       "set": {
+        "updatedAt": {
+         "from": "<now>",
+         "to": "<now>"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "apiKeys": [],
+    "apiKey": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "update-unknown",
+   "title": "a key that does not exist",
+   "caller": "admin",
+   "operation": "UpdateApiKey",
+   "variables": {
+    "input": {
+     "id": "<an id nobody has>",
+     "name": "x"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateApiKey": null
+     }
+    }
+   },
+   "rows": {},
+   "reads": {
+    "apiKeys": [],
+    "apiKey": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "role",
+   "title": "another role for the key",
+   "caller": "admin",
+   "operation": "AssignRoleToApiKey",
+   "variables": {
+    "apiKeyId": "<key of the case create>",
+    "roleId": "<role Writers>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "assignRoleToApiKey": true
+     }
+    }
+   },
+   "rows": {
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "<role Writers>",
+       "userWorkspaceId": null,
+       "agentId": null,
+       "apiKeyId": "<key of the case create>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ],
+     "deleted": [
+      {
+       "id": "<new id 3>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "<role Readers>",
+       "userWorkspaceId": null,
+       "agentId": null,
+       "apiKeyId": "<key of the case create>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 4>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    }
+   },
+   "reads": {
+    "apiKeys": [
+     {
+      "at": "data.apiKeys[<key of the case create>].role.id",
+      "from": "<role Readers>",
+      "to": "<role Writers>"
+     },
+     {
+      "at": "data.apiKeys[<key of the case create>].role.label",
+      "from": "Readers",
+      "to": "Writers of keys"
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "<role Writers>",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": null,
+         "apiKeyId": "<key of the case create>",
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     },
+     {
+      "metadata": {
+       "type": "DELETED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 3>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": {
+         "roleId": "<role Readers>",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": null,
+         "apiKeyId": "<key of the case create>",
+         "webhookId": null,
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 3>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 4>"
+        },
+        "after": null,
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "role-use-write",
+   "title": "the same token writes with the new role",
+   "caller": "the new key",
+   "operation": "Probe",
+   "variables": {
+    "id": "20202020-a000-4485-94de-70c2a98daef2",
+    "data": {
+     "name": "Housecall Pro"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCompany": {
+       "id": "20202020-a000-4485-94de-70c2a98daef2",
+       "name": "Housecall Pro"
+      }
+     }
+    }
+   },
+   "rows": {
+    "workspace.company": {
+     "updated": [
+      {
+       "id": "20202020-a000-4485-94de-70c2a98daef2",
+       "row": {
+        "id": "20202020-a000-4485-94de-70c2a98daef2",
+        "createdAt": "2026-11-18T17:06:26.453Z",
+        "updatedAt": "<now>",
+        "deletedAt": null,
+        "name": "Housecall Pro",
+        "domainNamePrimaryLinkLabel": null,
+        "domainNamePrimaryLinkUrl": "housecallpro.com",
+        "domainNameSecondaryLinks": null,
+        "addressAddressStreet1": null,
+        "addressAddressStreet2": null,
+        "addressAddressCity": "Denver",
+        "addressAddressPostcode": null,
+        "addressAddressState": null,
+        "addressAddressCountry": null,
+        "addressAddressLat": null,
+        "addressAddressLng": null,
+        "linkedinLinkPrimaryLinkLabel": null,
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/housecallpro",
+        "linkedinLinkSecondaryLinks": null,
+        "annualRevenueAmountMicros": null,
+        "annualRevenueCurrencyCode": null,
+        "position": 442,
+        "createdBySource": "MANUAL",
+        "createdByWorkspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+        "createdByName": "Tim A",
+        "createdByContext": null,
+        "updatedBySource": "API",
+        "updatedByWorkspaceMemberId": null,
+        "updatedByName": "",
+        "updatedByContext": {
+         "apiKeyId": "<key of the case create>"
+        },
+        "searchVector": "'housecall':1 'housecallpro.com':3 'pro':2",
+        "_accessGroupIds": null,
+        "_isPrivate": false,
+        "accountOwnerId": "20202020-1553-45c6-a028-5a9064cce07f",
+        "employees": null,
+        "tagline": "",
+        "introVideoPrimaryLinkLabel": null,
+        "introVideoPrimaryLinkUrl": null,
+        "introVideoSecondaryLinks": null,
+        "workPolicy": null,
+        "visaSponsorship": false
+       }
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "revoke",
+   "title": "the key is revoked",
+   "caller": "admin",
+   "operation": "RevokeApiKey",
+   "variables": {
+    "input": {
+     "id": "<key of the case create>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "revokeApiKey": {
+       "id": "<key of the case create>",
+       "__typename": "ApiKey"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.apiKey": {
+     "updated": [
+      {
+       "id": "<key of the case create>",
+       "set": {
+        "revokedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "apiKeys": [
+     {
+      "at": "data.apiKeys[<key of the case create>]",
+      "gone": {
+       "id": "<key of the case create>",
+       "name": "",
+       "expiresAt": "<now + 60 days>",
+       "revokedAt": null,
+       "role": {
+        "id": "<role Writers>",
+        "label": "Writers of keys",
+        "icon": "IconKey",
+        "__typename": "Role"
+       },
+       "__typename": "ApiKey"
+      }
+     }
+    ],
+    "apiKey": [
+     {
+      "at": "data.apiKey.revokedAt",
+      "from": null,
+      "to": "<now>"
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "revoke-again",
+   "title": "a second time",
+   "caller": "admin",
+   "operation": "RevokeApiKey",
+   "variables": {
+    "input": {
+     "id": "<key of the case create>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "revokeApiKey": {
+       "id": "<key of the case create>",
+       "__typename": "ApiKey"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.apiKey": {
+     "updated": [
+      {
+       "id": "<key of the case create>",
+       "set": {
+        "revokedAt": {
+         "from": "<now>",
+         "to": "<now>"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "revoke-unknown",
+   "title": "a key that does not exist",
+   "caller": "admin",
+   "operation": "RevokeApiKey",
+   "variables": {
+    "input": {
+     "id": "<an id nobody has>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "revokeApiKey": null
+     }
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "revoked-use",
+   "title": "the revoked key reads",
+   "caller": "the new key",
+   "operation": "Probe",
+   "variables": {
+    "id": "20202020-a000-4485-94de-70c2a98daef2"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "This API Key is revoked",
+       "extensions": {
+        "subCode": "FORBIDDEN_EXCEPTION",
+        "userFriendlyMessage": {
+         "id": "q5OVn+",
+         "message": "You do not have permission to perform this action."
+        },
+        "code": "FORBIDDEN"
+       }
+      }
+     ]
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "revoked-token",
+   "title": "a new token for the revoked key",
+   "caller": "admin",
+   "operation": "GenerateApiKeyToken",
+   "variables": {
+    "apiKeyId": "<key of the case create>",
+    "expiresAt": "<now + 30 days>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "This API Key is revoked",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "This API Key has been revoked and can no longer be used."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "revoked-update",
+   "title": "the revoked key made alive again",
+   "caller": "admin",
+   "operation": "UpdateApiKey",
+   "variables": {
+    "input": {
+     "id": "<key of the case create>",
+     "revokedAt": null
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "API Key with id <key of the case create> is revoked and cannot be reactivated",
+       "extensions": {
+        "userFriendlyMessage": "This API key has been revoked and cannot be reactivated. Please create a new API key.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": {
+      "updateApiKey": null
+     }
+    }
+   },
+   "rows": {},
+   "reads": {
+    "apiKeys": [],
+    "apiKey": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "playground",
+   "title": "the token of the playground",
+   "caller": "admin",
+   "operation": "GeneratePlaygroundToken",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "generatePlaygroundToken": {
+       "token": "<token: jwt>",
+       "expiresAt": "<now + 2 hours>",
+       "__typename": "AuthToken"
+      }
+     }
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "playground-claims",
+   "title": "what that token says",
+   "claims": {
+    "header": {
+     "alg": "ES256",
+     "typ": "JWT",
+     "kid": "e41f9a55-59aa-41df-8c58-c872cef53118"
+    },
+    "payload": {
+     "sub": "20202020-e6b5-4680-8a32-b8209737156b",
+     "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+     "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+     "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+     "userWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+     "type": "PLAYGROUND",
+     "authProvider": "password",
+     "iat": "<now>",
+     "exp": "<iat + 120 minutes>"
+    }
+   }
+  },
+  {
+   "case": "playground-read",
+   "title": "it reads a company",
+   "caller": "the playground token",
+   "operation": "Probe",
+   "variables": {
+    "id": "20202020-a000-4485-94de-70c2a98daef2"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "companies": {
+       "edges": [
+        {
+         "node": {
+          "id": "20202020-a000-4485-94de-70c2a98daef2",
+          "name": "Housecall Pro",
+          "employees": null
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "playground-key",
+   "title": "it makes a key",
+   "caller": "the playground token",
+   "operation": "CreateApiKey",
+   "variables": {
+    "input": {
+     "name": "By the playground",
+     "expiresAt": "<now + 30 days>",
+     "roleId": "<role Readers>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "This endpoint is not available to this caller",
+       "extensions": {
+        "code": "FORBIDDEN",
+        "userFriendlyMessage": "You do not have permission to perform this action."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "webhook-list",
+   "title": "the webhooks",
+   "caller": "admin",
+   "operation": "GetWebhooks",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "webhooks": []
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "webhook-create",
+   "title": "a webhook, as the screen sends it",
+   "caller": "admin",
+   "operation": "CreateWebhook",
+   "variables": {
+    "input": {
+     "targetUrl": "https://hooks.example.com/in",
+     "operations": [
+      "company.created",
+      "*.updated"
+     ],
+     "description": "Made by the observation",
+     "secret": "<webhook secret: 41 base64url>",
+     "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createWebhook": {
+       "id": "<webhook of the case webhook-create>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [
+        "company.created",
+        "*.updated"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+       "userWorkspaceId": null,
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": "<webhook of the case webhook-create>",
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.webhook": {
+     "inserted": [
+      {
+       "id": "<webhook of the case webhook-create>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [
+        "company.created",
+        "*.updated"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "universalIdentifier": "<webhook of the case webhook-create>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a"
+      }
+     ]
+    }
+   },
+   "reads": {
+    "webhooks": [
+     {
+      "at": "data.webhooks[<webhook of the case webhook-create>]",
+      "place": 0,
+      "new": {
+       "id": "<webhook of the case webhook-create>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [
+        "company.created",
+        "*.updated"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": null,
+         "apiKeyId": null,
+         "webhookId": "<webhook of the case webhook-create>",
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "webhook-create-same",
+   "title": "the same address again",
+   "caller": "admin",
+   "operation": "CreateWebhook",
+   "variables": {
+    "input": {
+     "targetUrl": "https://hooks.example.com/in",
+     "operations": [
+      "company.created",
+      "*.updated"
+     ],
+     "description": "Made by the observation",
+     "secret": "<webhook secret: 41 base64url>",
+     "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createWebhook": {
+       "id": "<webhook of the case webhook-create-same>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [
+        "company.created",
+        "*.updated"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+       "userWorkspaceId": null,
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": "<webhook of the case webhook-create-same>",
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.webhook": {
+     "inserted": [
+      {
+       "id": "<webhook of the case webhook-create-same>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [
+        "company.created",
+        "*.updated"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "universalIdentifier": "<webhook of the case webhook-create-same>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a"
+      }
+     ]
+    }
+   },
+   "reads": {
+    "webhooks": [
+     {
+      "at": "data.webhooks[<webhook of the case webhook-create-same>]",
+      "place": 1,
+      "new": {
+       "id": "<webhook of the case webhook-create-same>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [
+        "company.created",
+        "*.updated"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": null,
+         "apiKeyId": null,
+         "webhookId": "<webhook of the case webhook-create-same>",
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "webhook-create-bad-url",
+   "title": "not an address",
+   "caller": "admin",
+   "operation": "CreateWebhook",
+   "variables": {
+    "input": {
+     "targetUrl": "not a url",
+     "operations": [
+      "company.created",
+      "*.updated"
+     ],
+     "description": "Made by the observation",
+     "secret": "<webhook secret: 41 base64url>",
+     "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating webhook",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "webhook": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_TARGET_URL",
+             "message": "Invalid target URL provided",
+             "userFriendlyMessage": "Please provide a valid HTTP or HTTPS URL"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "<new id 1>",
+            "targetUrl": "not a url"
+           },
+           "metadataName": "webhook",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "webhook": 1
+        },
+        "userFriendlyMessage": "Please provide a valid HTTP or HTTPS URL",
+        "message": "Validation failed for 1 webhook"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "webhooks": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "webhook-create-host-only",
+   "title": "an address without a scheme",
+   "caller": "admin",
+   "operation": "CreateWebhook",
+   "variables": {
+    "input": {
+     "targetUrl": "hooks.example.com/x",
+     "operations": [
+      "company.created",
+      "*.updated"
+     ],
+     "description": "Made by the observation",
+     "secret": "<webhook secret: 41 base64url>",
+     "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating webhook",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "webhook": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_TARGET_URL",
+             "message": "Invalid target URL provided",
+             "userFriendlyMessage": "Please provide a valid HTTP or HTTPS URL"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "<new id 1>",
+            "targetUrl": "hooks.example.com/x"
+           },
+           "metadataName": "webhook",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "webhook": 1
+        },
+        "userFriendlyMessage": "Please provide a valid HTTP or HTTPS URL",
+        "message": "Validation failed for 1 webhook"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "webhooks": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "webhook-create-ftp",
+   "title": "an address of another scheme",
+   "caller": "admin",
+   "operation": "CreateWebhook",
+   "variables": {
+    "input": {
+     "targetUrl": "ftp://hooks.example.com/x",
+     "operations": [
+      "company.created",
+      "*.updated"
+     ],
+     "description": "Made by the observation",
+     "secret": "<webhook secret: 41 base64url>",
+     "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating webhook",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "webhook": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_TARGET_URL",
+             "message": "Invalid target URL provided",
+             "userFriendlyMessage": "Please provide a valid HTTP or HTTPS URL"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "<new id 1>",
+            "targetUrl": "ftp://hooks.example.com/x"
+           },
+           "metadataName": "webhook",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "webhook": 1
+        },
+        "userFriendlyMessage": "Please provide a valid HTTP or HTTPS URL",
+        "message": "Validation failed for 1 webhook"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "webhooks": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "webhook-create-private",
+   "title": "an address of this machine",
+   "caller": "admin",
+   "operation": "CreateWebhook",
+   "variables": {
+    "input": {
+     "targetUrl": "http://127.0.0.1:9/x",
+     "operations": [
+      "company.created",
+      "*.updated"
+     ],
+     "description": "Made by the observation",
+     "secret": "<webhook secret: 41 base64url>",
+     "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createWebhook": {
+       "id": "<webhook of the case webhook-create-private>",
+       "targetUrl": "http://127.0.0.1:9/x",
+       "operations": [
+        "company.created",
+        "*.updated"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+       "userWorkspaceId": null,
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": "<webhook of the case webhook-create-private>",
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.webhook": {
+     "inserted": [
+      {
+       "id": "<webhook of the case webhook-create-private>",
+       "targetUrl": "http://127.0.0.1:9/x",
+       "operations": [
+        "company.created",
+        "*.updated"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "universalIdentifier": "<webhook of the case webhook-create-private>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a"
+      }
+     ]
+    }
+   },
+   "reads": {
+    "webhooks": [
+     {
+      "at": "data.webhooks[<webhook of the case webhook-create-private>]",
+      "place": 2,
+      "new": {
+       "id": "<webhook of the case webhook-create-private>",
+       "targetUrl": "http://127.0.0.1:9/x",
+       "operations": [
+        "company.created",
+        "*.updated"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": null,
+         "apiKeyId": null,
+         "webhookId": "<webhook of the case webhook-create-private>",
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "webhook-create-no-operations",
+   "title": "no operations",
+   "caller": "admin",
+   "operation": "CreateWebhook",
+   "variables": {
+    "input": {
+     "targetUrl": "https://hooks.example.com/in",
+     "operations": [],
+     "description": "Made by the observation",
+     "secret": "<webhook secret: 41 base64url>",
+     "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createWebhook": {
+       "id": "<webhook of the case webhook-create-no-operations>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+       "userWorkspaceId": null,
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": "<webhook of the case webhook-create-no-operations>",
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.webhook": {
+     "inserted": [
+      {
+       "id": "<webhook of the case webhook-create-no-operations>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "universalIdentifier": "<webhook of the case webhook-create-no-operations>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a"
+      }
+     ]
+    }
+   },
+   "reads": {
+    "webhooks": [
+     {
+      "at": "data.webhooks[<webhook of the case webhook-create-no-operations>]",
+      "place": 3,
+      "new": {
+       "id": "<webhook of the case webhook-create-no-operations>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": null,
+         "apiKeyId": null,
+         "webhookId": "<webhook of the case webhook-create-no-operations>",
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "webhook-create-odd-operation",
+   "title": "an operation that does not exist",
+   "caller": "admin",
+   "operation": "CreateWebhook",
+   "variables": {
+    "input": {
+     "targetUrl": "https://hooks.example.com/in",
+     "operations": [
+      "company.painted"
+     ],
+     "description": "Made by the observation",
+     "secret": "<webhook secret: 41 base64url>",
+     "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createWebhook": {
+       "id": "<webhook of the case webhook-create-odd-operation>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [
+        "company.painted"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+       "userWorkspaceId": null,
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": "<webhook of the case webhook-create-odd-operation>",
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.webhook": {
+     "inserted": [
+      {
+       "id": "<webhook of the case webhook-create-odd-operation>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [
+        "company.painted"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "universalIdentifier": "<webhook of the case webhook-create-odd-operation>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a"
+      }
+     ]
+    }
+   },
+   "reads": {
+    "webhooks": [
+     {
+      "at": "data.webhooks[<webhook of the case webhook-create-odd-operation>]",
+      "place": 4,
+      "new": {
+       "id": "<webhook of the case webhook-create-odd-operation>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [
+        "company.painted"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": null,
+         "apiKeyId": null,
+         "webhookId": "<webhook of the case webhook-create-odd-operation>",
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "webhook-create-no-secret",
+   "title": "no secret and no description",
+   "caller": "admin",
+   "operation": "CreateWebhook",
+   "variables": {
+    "input": {
+     "targetUrl": "https://hooks.example.com/in",
+     "operations": [
+      "*.*"
+     ],
+     "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createWebhook": {
+       "id": "<webhook of the case webhook-create-no-secret>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [
+        "*.*"
+       ],
+       "description": null,
+       "secret": "<secret: 64 hex>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+       "userWorkspaceId": null,
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": "<webhook of the case webhook-create-no-secret>",
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.webhook": {
+     "inserted": [
+      {
+       "id": "<webhook of the case webhook-create-no-secret>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [
+        "*.*"
+       ],
+       "description": null,
+       "secret": "<secret: 64 hex>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "universalIdentifier": "<webhook of the case webhook-create-no-secret>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a"
+      }
+     ]
+    }
+   },
+   "reads": {
+    "webhooks": [
+     {
+      "at": "data.webhooks[<webhook of the case webhook-create-no-secret>]",
+      "place": 5,
+      "new": {
+       "id": "<webhook of the case webhook-create-no-secret>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [
+        "*.*"
+       ],
+       "description": null,
+       "secret": "<secret: 64 hex>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "CREATED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": null,
+        "after": {
+         "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": null,
+         "apiKeyId": null,
+         "webhookId": "<webhook of the case webhook-create-no-secret>",
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "webhook-create-no-role",
+   "title": "a role that does not exist",
+   "caller": "admin",
+   "operation": "CreateWebhook",
+   "variables": {
+    "input": {
+     "targetUrl": "https://hooks.example.com/in",
+     "operations": [
+      "company.created",
+      "*.updated"
+     ],
+     "description": "Made by the observation",
+     "secret": "<webhook secret: 41 base64url>",
+     "roleId": "<an id nobody has>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Role <an id nobody has> not found",
+       "extensions": {
+        "subCode": "INVALID_WEBHOOK_INPUT",
+        "userFriendlyMessage": "The selected role does not exist.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "webhooks": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "webhook-get",
+   "title": "one webhook",
+   "caller": "admin",
+   "operation": "GetWebhook",
+   "variables": {
+    "id": "<webhook of the case webhook-create>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "webhook": {
+       "id": "<webhook of the case webhook-create>",
+       "targetUrl": "https://hooks.example.com/in",
+       "operations": [
+        "company.created",
+        "*.updated"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "webhook-get-unknown",
+   "title": "one that does not exist",
+   "caller": "admin",
+   "operation": "GetWebhook",
+   "variables": {
+    "id": "<an id nobody has>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "webhook": null
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "webhook-update",
+   "title": "changed, as the screen sends it (every value)",
+   "caller": "admin",
+   "operation": "UpdateWebhook",
+   "variables": {
+    "input": {
+     "id": "<webhook of the case webhook-create>",
+     "update": {
+      "targetUrl": "https://hooks.example.com/other",
+      "operations": [
+       "*.*"
+      ],
+      "description": "Made by the observation",
+      "secret": "<webhook secret: 41 base64url>",
+      "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60"
+     }
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWebhook": {
+       "id": "<webhook of the case webhook-create>",
+       "targetUrl": "https://hooks.example.com/other",
+       "operations": [
+        "*.*"
+       ],
+       "description": "Made by the observation",
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.webhook": {
+     "updated": [
+      {
+       "id": "<webhook of the case webhook-create>",
+       "set": {
+        "targetUrl": {
+         "from": "https://hooks.example.com/in",
+         "to": "https://hooks.example.com/other"
+        },
+        "operations": {
+         "from": [
+          "company.created",
+          "*.updated"
+         ],
+         "to": [
+          "*.*"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "webhooks": [
+     {
+      "at": "data.webhooks[<webhook of the case webhook-create>].operations",
+      "from": [
+       "company.created",
+       "*.updated"
+      ],
+      "to": [
+       "*.*"
+      ]
+     },
+     {
+      "at": "data.webhooks[<webhook of the case webhook-create>].targetUrl",
+      "from": "https://hooks.example.com/in",
+      "to": "https://hooks.example.com/other"
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "webhook-update-one",
+   "title": "one value",
+   "caller": "admin",
+   "operation": "UpdateWebhook",
+   "variables": {
+    "input": {
+     "id": "<webhook of the case webhook-create>",
+     "update": {
+      "description": null
+     }
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWebhook": {
+       "id": "<webhook of the case webhook-create>",
+       "targetUrl": "https://hooks.example.com/other",
+       "operations": [
+        "*.*"
+       ],
+       "description": null,
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.webhook": {
+     "updated": [
+      {
+       "id": "<webhook of the case webhook-create>",
+       "set": {
+        "description": {
+         "from": "Made by the observation",
+         "to": null
+        }
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "webhooks": [
+     {
+      "at": "data.webhooks[<webhook of the case webhook-create>].description",
+      "from": "Made by the observation",
+      "to": null
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "webhook-update-bad-url",
+   "title": "not an address",
+   "caller": "admin",
+   "operation": "UpdateWebhook",
+   "variables": {
+    "input": {
+     "id": "<webhook of the case webhook-create>",
+     "update": {
+      "targetUrl": "not a url"
+     }
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while updating webhook",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "webhook": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_TARGET_URL",
+             "message": "Invalid target URL provided",
+             "userFriendlyMessage": "Please provide a valid HTTP or HTTPS URL"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "<webhook of the case webhook-create>"
+           },
+           "metadataName": "webhook",
+           "type": "update"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "webhook": 1
+        },
+        "userFriendlyMessage": "Please provide a valid HTTP or HTTPS URL",
+        "message": "Validation failed for 1 webhook"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "webhooks": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "webhook-update-nothing",
+   "title": "nothing",
+   "caller": "admin",
+   "operation": "UpdateWebhook",
+   "variables": {
+    "input": {
+     "id": "<webhook of the case webhook-create>",
+     "update": {}
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWebhook": {
+       "id": "<webhook of the case webhook-create>",
+       "targetUrl": "https://hooks.example.com/other",
+       "operations": [
+        "*.*"
+       ],
+       "description": null,
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    }
+   },
+   "rows": {},
+   "reads": {
+    "webhooks": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "webhook-update-unknown",
+   "title": "one that does not exist",
+   "caller": "admin",
+   "operation": "UpdateWebhook",
+   "variables": {
+    "input": {
+     "id": "<an id nobody has>",
+     "update": {
+      "description": "x"
+     }
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Webhook not found",
+       "extensions": {
+        "subCode": "WEBHOOK_NOT_FOUND",
+        "userFriendlyMessage": "Webhook not found.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "webhooks": []
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "webhook-delete",
+   "title": "deleted",
+   "caller": "admin",
+   "operation": "DeleteWebhook",
+   "variables": {
+    "id": "<webhook of the case webhook-create>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "deleteWebhook": {
+       "id": "<webhook of the case webhook-create>",
+       "targetUrl": "https://hooks.example.com/other",
+       "operations": [
+        "*.*"
+       ],
+       "description": null,
+       "secret": "<webhook secret: 41 base64url>",
+       "role": null,
+       "__typename": "Webhook"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.roleTarget": {
+     "deleted": [
+      {
+       "id": "<new id 1>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+       "userWorkspaceId": null,
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 2>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "webhookId": "<webhook of the case webhook-create>",
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.webhook": {
+     "deleted": [
+      {
+       "id": "<webhook of the case webhook-create>",
+       "targetUrl": "https://hooks.example.com/other",
+       "operations": [
+        "*.*"
+       ],
+       "description": null,
+       "secret": "<webhook secret: 41 base64url>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "universalIdentifier": "<webhook of the case webhook-create>",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a"
+      }
+     ]
+    }
+   },
+   "reads": {
+    "webhooks": [
+     {
+      "at": "data.webhooks[<webhook of the case webhook-create>]",
+      "gone": {
+       "id": "<webhook of the case webhook-create>",
+       "targetUrl": "https://hooks.example.com/other",
+       "operations": [
+        "*.*"
+       ],
+       "description": null,
+       "secret": "<webhook secret: 41 base64url>",
+       "role": {
+        "id": "3e5532cc-55e1-4040-88b7-40980616bd60",
+        "__typename": "Role"
+       },
+       "__typename": "Webhook"
+      }
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": [
+     {
+      "metadata": {
+       "type": "DELETED",
+       "metadataName": "roleTarget",
+       "recordId": "<new id 1>",
+       "updatedCollectionHash": "<hash>",
+       "properties": {
+        "updatedFields": null,
+        "before": {
+         "roleId": "3e5532cc-55e1-4040-88b7-40980616bd60",
+         "isSystemSideEffect": false,
+         "userWorkspaceId": null,
+         "apiKeyId": null,
+         "webhookId": "<webhook of the case webhook-create>",
+         "targetApplicationId": null,
+         "agentId": null,
+         "createdAt": "<now>",
+         "updatedAt": "<now>",
+         "id": "<new id 1>",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "<new id 2>"
+        },
+        "after": null,
+        "diff": null,
+        "__typename": "ObjectRecordEventProperties"
+       },
+       "__typename": "MetadataEvent"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "webhook-delete-again",
+   "title": "a second time",
+   "caller": "admin",
+   "operation": "DeleteWebhook",
+   "variables": {
+    "id": "<webhook of the case webhook-create>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Webhook not found",
+       "extensions": {
+        "subCode": "WEBHOOK_NOT_FOUND",
+        "userFriendlyMessage": "Webhook not found.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "who-list",
+   "title": "who may read the keys",
+   "operation": "GetApiKeys",
+   "variables": {},
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "accepted": true
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-get",
+   "title": "who may read one key",
+   "operation": "GetApiKey",
+   "variables": {
+    "input": {
+     "id": "20202020-f401-4d8a-a731-64d007c27bad"
+    }
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "accepted": true
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-roles",
+   "title": "who may read the roles for keys",
+   "operation": "GetApiKeyRoles",
+   "variables": {},
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "accepted": true
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-create",
+   "title": "who may make a key",
+   "operation": "CreateApiKey",
+   "variables": {
+    "input": {
+     "name": "Key of admin",
+     "expiresAt": "<now + 24 hours>",
+     "roleId": "<role Readers>"
+    }
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true,
+     "wrote": [
+      "core.apiKey",
+      "core.roleTarget"
+     ]
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true,
+     "wrote": [
+      "core.apiKey",
+      "core.roleTarget"
+     ]
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-token",
+   "title": "who may make a token (no such key)",
+   "operation": "GenerateApiKeyToken",
+   "variables": {
+    "apiKeyId": "<an id nobody has>",
+    "expiresAt": "<now + 24 hours>"
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "message": "API Key with id <an id nobody has> not found",
+     "code": "INTERNAL_SERVER_ERROR",
+     "userFriendlyMessage": "API key not found."
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "message": "API Key with id <an id nobody has> not found",
+     "code": "INTERNAL_SERVER_ERROR",
+     "userFriendlyMessage": "API key not found."
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-update",
+   "title": "who may change a key (no such key)",
+   "operation": "UpdateApiKey",
+   "variables": {
+    "input": {
+     "id": "<an id nobody has>",
+     "name": "x"
+    }
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-revoke",
+   "title": "who may revoke a key (no such key)",
+   "operation": "RevokeApiKey",
+   "variables": {
+    "input": {
+     "id": "<an id nobody has>"
+    }
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-playground",
+   "title": "who may have a playground token",
+   "operation": "GeneratePlaygroundToken",
+   "variables": {},
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "message": "This endpoint is not available to this caller",
+     "code": "FORBIDDEN",
+     "userFriendlyMessage": "You do not have permission to perform this action."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-webhooks",
+   "title": "who may read the webhooks",
+   "operation": "GetWebhooks",
+   "variables": {},
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "accepted": true
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-webhook-create",
+   "title": "who may make a webhook",
+   "operation": "CreateWebhook",
+   "variables": {
+    "input": {
+     "targetUrl": "https://hooks.example.com/who",
+     "operations": [
+      "*.*"
+     ],
+     "roleId": "<role Readers>"
+    }
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "accepted": true,
+     "wrote": [
+      "core.roleTarget",
+      "core.webhook"
+     ]
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "accepted": true,
+     "wrote": [
+      "core.roleTarget",
+      "core.webhook"
+     ]
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "accepted": true,
+     "wrote": [
+      "core.roleTarget",
+      "core.webhook"
+     ]
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-webhook-update",
+   "title": "who may change a webhook (none such)",
+   "operation": "UpdateWebhook",
+   "variables": {
+    "input": {
+     "id": "<an id nobody has>",
+     "update": {
+      "description": "x"
+     }
+    }
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "message": "Webhook not found",
+     "code": "NOT_FOUND",
+     "subCode": "WEBHOOK_NOT_FOUND",
+     "userFriendlyMessage": "Webhook not found."
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "message": "Webhook not found",
+     "code": "NOT_FOUND",
+     "subCode": "WEBHOOK_NOT_FOUND",
+     "userFriendlyMessage": "Webhook not found."
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "message": "Webhook not found",
+     "code": "NOT_FOUND",
+     "subCode": "WEBHOOK_NOT_FOUND",
+     "userFriendlyMessage": "Webhook not found."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  },
+  {
+   "case": "who-webhook-delete",
+   "title": "who may delete a webhook (none such)",
+   "operation": "DeleteWebhook",
+   "variables": {
+    "id": "<an id nobody has>"
+   },
+   "whoMay": {
+    "admin": {
+     "status": 200,
+     "message": "Webhook not found",
+     "code": "NOT_FOUND",
+     "subCode": "WEBHOOK_NOT_FOUND",
+     "userFriendlyMessage": "Webhook not found."
+    },
+    "member": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "guest": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "demo": {
+     "status": 200,
+     "message": "Webhook not found",
+     "code": "NOT_FOUND",
+     "subCode": "WEBHOOK_NOT_FOUND",
+     "userFriendlyMessage": "Webhook not found."
+    },
+    "impersonate-only": {
+     "status": 200,
+     "message": "Entity performing the request does not have permission",
+     "code": "FORBIDDEN",
+     "subCode": "PERMISSION_DENIED",
+     "userFriendlyMessage": "User does not have permission."
+    },
+    "api key": {
+     "status": 200,
+     "message": "Webhook not found",
+     "code": "NOT_FOUND",
+     "subCode": "WEBHOOK_NOT_FOUND",
+     "userFriendlyMessage": "Webhook not found."
+    },
+    "nobody": {
+     "status": 200,
+     "message": "Missing authentication token",
+     "code": "UNAUTHENTICATED",
+     "subCode": "UNAUTHENTICATED",
+     "userFriendlyMessage": "You must be authenticated to perform this action."
+    }
+   }
+  }
+ ]
+}
