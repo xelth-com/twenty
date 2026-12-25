@@ -1,0 +1,155 @@
+{
+ "case": "slow/slow-reader",
+ "title": "One stream stops reading for 90 seconds while 40 updates of 20 companies with a text of 40,000 characters are sent, then reads on",
+ "note": "The frames are counted, not kept.",
+ "streams": [
+  {
+   "stream": "slow",
+   "of": "admin (Admin)",
+   "id": "525a2d36-cc02-48d2-b5e0-23689749cad6",
+   "queries": {
+    "companies": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "name": {
+        "ilike": "%eck-live%"
+       }
+      }
+     }
+    }
+   },
+   "framesInThisCase": 0
+  },
+  {
+   "stream": "quick",
+   "of": "admin (Admin)",
+   "id": "bc192b25-0da4-4fbf-9bbf-b605132afc2c",
+   "queries": {
+    "companies": {
+     "objectNameSingular": "company",
+     "variables": {
+      "filter": {
+       "name": {
+        "ilike": "%eck-live%"
+       }
+      }
+     }
+    }
+   },
+   "framesInThisCase": 0
+  }
+ ],
+ "steps": [],
+ "waited": {
+  "silenceSeconds": 40,
+  "sinceLastWriteSeconds": 238
+ },
+ "frames": [],
+ "writesTookMs": {
+  "lowest": 195,
+  "median": 5185,
+  "highest": 9429
+ },
+ "whilePaused": {
+  "slow": 0,
+  "quick": 37,
+  "slowEnded": false
+ },
+ "afterReadingOn": {
+  "slow": {
+   "frames": 40,
+   "bytes": 123102617,
+   "values": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "endedByServer": false
+  },
+  "quick": {
+   "frames": 40,
+   "bytes": 123102617,
+   "values": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "endedByServer": false
+  }
+ }
+}
