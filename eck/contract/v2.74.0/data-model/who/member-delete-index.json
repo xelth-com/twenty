@@ -1,0 +1,42 @@
+{
+  "case": "member-delete-index",
+  "caller": "member (Member)",
+  "title": "an index deleted",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abea-b5c3-7454-8cda-0d3c509b9a80": "index eckDmParcel[remark]"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 48,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneIndexMetadataItem",
+    "document": "documents.json: DeleteOneIndexMetadataItem",
+    "variables": {
+      "idToDelete": "01a2abea-b5c3-7454-8cda-0d3c509b9a80"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

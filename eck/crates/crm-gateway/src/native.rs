@@ -46,7 +46,14 @@ pub const UNSUPPORTED_CODE: &str = "eck_unsupported";
 
 /// Upstream static root fields whose answers are computed from records and
 /// would be empty from a Node server without them (`search`).
-const RECORD_DERIVED_STATIC_FIELDS: &[&str] = &["search"];
+pub(crate) const RECORD_DERIVED_STATIC_FIELDS: &[&str] = &["search"];
+
+/// The record reads the engine answers.
+pub(crate) const SERVED_READS: [ResolverMethod; 3] = [
+    ResolverMethod::FindMany,
+    ResolverMethod::FindOne,
+    ResolverMethod::GroupBy,
+];
 
 /// What the gateway does with one `POST /graphql`.
 #[derive(Debug, Clone, PartialEq)]
@@ -734,10 +741,7 @@ impl Native {
                 .await;
         }
         for operation in &request.operations {
-            if !matches!(
-                operation.method,
-                ResolverMethod::FindMany | ResolverMethod::FindOne | ResolverMethod::GroupBy
-            ) {
+            if !SERVED_READS.contains(&operation.method) {
                 return self.unserved_verdict(format!(
                     "the {:?} operation `{}`",
                     operation.method, operation.field_name

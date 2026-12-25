@@ -1,0 +1,147 @@
+{
+  "case": "unique",
+  "caller": "admin (Admin)",
+  "title": "unique while no record holds a value",
+  "effect": {
+    "created": [
+      {
+        "kind": "index",
+        "name": "index eckDmParcel[code]",
+        "row": {
+          "id": "01a2abb3-4dca-77fc-b633-08c3f915efd3",
+          "createdAt": "2026-12-25T05:36:23.886Z",
+          "updatedAt": "2026-12-25T05:36:23.886Z",
+          "name": "IDX_UNIQUE_198ec162a418a579f4be04d612d",
+          "indexWhereClause": "\"deletedAt\" IS NULL",
+          "indexType": "BTREE",
+          "isUnique": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": true
+        }
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[code] part 0",
+        "row": {
+          "id": "01a2abb3-53ab-760a-a157-2be6faddb0a9",
+          "fieldMetadataId": "01a2abb3-11cc-72ab-8030-4561575a76be",
+          "subFieldName": null,
+          "createdAt": "2026-12-25T05:36:26.027Z",
+          "updatedAt": "2026-12-25T05:36:26.027Z",
+          "order": 0
+        }
+      }
+    ],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.code",
+        "id": "01a2abb3-11cc-72ab-8030-4561575a76be",
+        "changes": {
+          "isUnique": {
+            "before": false,
+            "after": true
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "index",
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "CREATED",
+        "metadataName": "index",
+        "recordId": "01a2abb3-4dca-77fc-b633-08c3f915efd3",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 12
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abb3-11cc-72ab-8030-4561575a76be",
+        "updatedFields": [
+          "isUnique"
+        ],
+        "diff": {
+          "isUnique": {
+            "before": false,
+            "after": true
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "index": true
+    }
+  },
+  "names": {
+    "01a2abb3-11cc-72ab-8030-4561575a76be": "eckDmParcel.code",
+    "01a2abaf-ab91-722c-be2b-32a8c9177917": "eckDmParcel",
+    "01a2abb3-4dca-77fc-b633-08c3f915efd3": "index eckDmParcel[code]",
+    "01a2abb3-53ab-760a-a157-2be6faddb0a9": "index eckDmParcel[code] part 0"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 6797,
+    "lastEventAfterAnswerMs": 30,
+    "frames": [
+      "index: CREATED",
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb3-11cc-72ab-8030-4561575a76be",
+      "updatePayload": {
+        "isUnique": true
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abb3-11cc-72ab-8030-4561575a76be",
+          "type": "TEXT",
+          "name": "code",
+          "label": "Code",
+          "description": "",
+          "icon": "IconAbc",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": true,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:36:08.769Z",
+          "updatedAt": "2026-12-25T05:36:08.769Z",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abaf-ab91-722c-be2b-32a8c9177917",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

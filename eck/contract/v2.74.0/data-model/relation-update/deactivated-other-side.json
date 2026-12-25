@@ -1,0 +1,36 @@
+{
+  "case": "deactivated-other-side",
+  "caller": "admin (Admin)",
+  "title": "the other side meanwhile",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmCarriers(first: 5) { edges { node { loads(first: 5) { edges { node { name } } } } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmCarriers": {
+          "edges": [
+            {
+              "node": {
+                "loads": {
+                  "edges": [
+                    {
+                      "node": {
+                        "name": "Linked"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

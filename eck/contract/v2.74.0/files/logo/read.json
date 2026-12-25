@@ -1,0 +1,107 @@
+{
+  "case": "logo/read",
+  "title": "Where the logo is seen",
+  "steps": [
+    {
+      "step": "me",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "GetCurrentUser",
+          "query": "query GetCurrentUser { currentUser { id workspaceMember { id avatarUrl } currentWorkspace { id logo } } }",
+          "variables": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "currentUser": {
+              "id": "20202020-e6b5-4680-8a32-b8209737156b",
+              "workspaceMember": {
+                "id": "20202020-463f-435b-828c-107e007a2711",
+                "avatarUrl": ""
+              },
+              "currentWorkspace": {
+                "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                "logo": "http://localhost:3700/file/core-picture/a4184198-aeb5-45d6-9672-c81623ee830b?token=<redacted:jwt:444 characters>"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "read the address",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/core-picture/a4184198-aeb5-45d6-9672-c81623ee830b?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/png",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1693,
+          "sha256": "6f8c307f5034474198ed5191607372bd11874e7ae265d619eafeae4262575be8",
+          "isTheUploadedFile": true
+        }
+      }
+    },
+    {
+      "step": "the public data, without a session",
+      "as": "nobody",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "query": "query { getPublicWorkspaceDataById(id: \"20202020-1c25-4d02-bf25-6aeccf7ea419\") { id logo } }",
+          "variables": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "getPublicWorkspaceDataById": {
+              "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+              "logo": "http://localhost:3700/file/core-picture/a4184198-aeb5-45d6-9672-c81623ee830b?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "a4184198-aeb5-45d6-9672-c81623ee830b",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+    "a4184198-aeb5-45d6-9672-c81623ee830b": "the file logo"
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "case": "files-field/add-second",
+  "title": "A second one: the whole list is sent again",
+  "steps": [
+    {
+      "step": "second: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "second.png",
+            "size": 1690,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+              "uploadUrl": "http://localhost:3700/file-upload/9e0c2b63-69ad-4498-8672-e0b7fd5f7157?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:02:45.306Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "second: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/9e0c2b63-69ad-4498-8672-e0b7fd5f7157?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1690,
+          "sha256": "23d486e7b3c93f15ceeba525d3c39e3baa51f3149dc34ca21fc1d0b763ba5aa8"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "second: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+              "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/9e0c2b63-69ad-4498-8672-e0b7fd5f7157.png",
+              "size": 1690,
+              "createdAt": "2026-12-25T07:47:45.194Z",
+              "url": "http://localhost:3700/file/files-field/9e0c2b63-69ad-4498-8672-e0b7fd5f7157?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "write the field",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "UpdateOneEckProbe",
+          "query": "mutation UpdateOneEckProbe($idToUpdate: UUID!, $input: EckProbeUpdateInput!) { updateEckProbe(id: $idToUpdate, data: $input) { id name deletedAt fFiles { fileId label extension url } } }",
+          "variables": {
+            "idToUpdate": "abe872a0-7de1-4f1b-a0aa-39c6ed984956",
+            "input": {
+              "fFiles": [
+                {
+                  "fileId": "37e59e71-1013-4e42-961e-9f8dbba79fe5",
+                  "label": "first.txt"
+                },
+                {
+                  "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+                  "label": "second.png"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updateEckProbe": {
+              "id": "abe872a0-7de1-4f1b-a0aa-39c6ed984956",
+              "name": "eck-files files field",
+              "deletedAt": null,
+              "fFiles": [
+                {
+                  "label": "first.txt",
+                  "fileId": "37e59e71-1013-4e42-961e-9f8dbba79fe5",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/37e59e71-1013-4e42-961e-9f8dbba79fe5?token=<redacted:jwt:444 characters>"
+                },
+                {
+                  "label": "second.png",
+                  "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+                  "extension": ".png",
+                  "url": "http://localhost:3700/file/files-field/9e0c2b63-69ad-4498-8672-e0b7fd5f7157?token=<redacted:jwt:444 characters>"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/9e0c2b63-69ad-4498-8672-e0b7fd5f7157.png",
+          "size": 1690,
+          "mimeType": "image/png",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": false
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/files-field/.pending/9e0c2b63-69ad-4498-8672-e0b7fd5f7157/a52aefd2-a712-4361-9779-1f236c5b5bea/ (empty folder)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/9e0c2b63-69ad-4498-8672-e0b7fd5f7157.png (1690 bytes)"
+      ],
+      "removed": []
+    },
+    "stored": {
+      "eckProbe": {
+        "before": [
+          {
+            "fFiles": [
+              {
+                "label": "first.txt",
+                "fileId": "37e59e71-1013-4e42-961e-9f8dbba79fe5",
+                "extension": ".txt"
+              }
+            ],
+            "isDeleted": false
+          }
+        ],
+        "after": [
+          {
+            "fFiles": [
+              {
+                "label": "first.txt",
+                "fileId": "37e59e71-1013-4e42-961e-9f8dbba79fe5",
+                "extension": ".txt"
+              },
+              {
+                "label": "second.png",
+                "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+                "extension": ".png"
+              }
+            ],
+            "isDeleted": false
+          }
+        ]
+      }
+    }
+  },
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "37e59e71-1013-4e42-961e-9f8dbba79fe5",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc": "the field eckProbe.fFiles",
+    "a52aefd2-a712-4361-9779-1f236c5b5bea": "the universal identifier of the field eckProbe.fFiles",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "abe872a0-7de1-4f1b-a0aa-39c6ed984956": "the eckProbe \"files field\"",
+    "37e59e71-1013-4e42-961e-9f8dbba79fe5": "the file first",
+    "9e0c2b63-69ad-4498-8672-e0b7fd5f7157": "the file second"
+  }
+}

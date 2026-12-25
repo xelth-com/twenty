@@ -1,0 +1,76 @@
+{
+  "case": "refused-label-empty",
+  "caller": "admin (Admin)",
+  "title": "an empty label",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abaa-f6f2-720c-b298-e5550bdf0634": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 434,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abaa-f6f2-720c-b298-e5550bdf0634",
+      "updatePayload": {
+        "labelSingular": ""
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating object",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "objectMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_OBJECT_INPUT",
+                      "message": "Object label is too short",
+                      "userFriendlyMessage": "Object label is too short",
+                      "value": ""
+                    },
+                    {
+                      "code": "INVALID_OBJECT_INPUT",
+                      "message": "Names are not synced with labels",
+                      "userFriendlyMessage": "Names are not synced with labels"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "688c65ee-aaa2-4711-9af1-fb8c4dbdb4a0",
+                    "namePlural": "eckDmParcels",
+                    "nameSingular": "eckDmParcel"
+                  },
+                  "metadataName": "objectMetadata",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "objectMetadata": 1
+            },
+            "userFriendlyMessage": "Object label is too short",
+            "message": "Validation failed for 1 objectMetadata"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

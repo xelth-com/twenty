@@ -1,0 +1,159 @@
+{
+  "case": "turn-round",
+  "caller": "admin (Admin)",
+  "title": "the other direction",
+  "effect": {
+    "created": [],
+    "deleted": [
+      {
+        "kind": "pageLayoutWidget",
+        "name": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+        "id": "01a2aba5-cc6b-701c-abc8-8c7694881ffe"
+      }
+    ],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.secondCarrier",
+        "id": "01a2aba5-cc6a-767c-a399-39b91cc46842",
+        "changes": {
+          "updatedAt": {
+            "before": "2026-12-25T05:21:53.113Z",
+            "after": "2026-12-25T05:22:01.864Z"
+          },
+          "settings": {
+            "before": {
+              "onDelete": "SET_NULL",
+              "relationType": "MANY_TO_ONE",
+              "joinColumnName": "otherId"
+            },
+            "after": {
+              "relationType": "ONE_TO_MANY"
+            }
+          },
+          "relation": {
+            "before": {
+              "type": "MANY_TO_ONE",
+              "source": "eckDmParcel.secondCarrier",
+              "target": "eckDmCarrier.secondParcels",
+              "targetFieldId": "01a2aba5-cc6a-767c-a399-3d96d332c6c8"
+            },
+            "after": {
+              "type": "ONE_TO_MANY",
+              "source": "eckDmParcel.secondCarrier",
+              "target": "eckDmCarrier.secondParcels",
+              "targetFieldId": "01a2aba5-cc6a-767c-a399-3d96d332c6c8"
+            }
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "objectMetadata",
+      "pageLayoutFilterBinding",
+      "pageLayoutTab",
+      "pageLayoutWidget"
+    ],
+    "events": [
+      {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2aba5-cc6b-701c-abc8-8c7694881ffe",
+        "updatedFields": null,
+        "diff": null,
+        "before": 19,
+        "after": null
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2aba5-cc6a-767c-a399-39b91cc46842",
+        "updatedFields": [
+          "settings"
+        ],
+        "diff": {
+          "settings": {
+            "before": {
+              "onDelete": "SET_NULL",
+              "relationType": "MANY_TO_ONE",
+              "joinColumnName": "otherId"
+            },
+            "after": {
+              "relationType": "ONE_TO_MANY"
+            }
+          }
+        },
+        "before": 29,
+        "after": 30
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "pageLayoutWidget": true
+    }
+  },
+  "names": {
+    "01a2aba5-cc6a-767c-a399-39b91cc46842": "eckDmParcel.secondCarrier",
+    "01a2aba4-0a91-71c8-aac6-2a2147787b94": "eckDmParcel",
+    "01a2aba5-cc6b-701c-abc8-8c7694881ffe": "widget \"\" FORM_FIELD in tab \"Fields\" in pageLayout \"Creation Form\" RECORD_FORM of eckDmParcel",
+    "01a2aba5-cc6a-767c-a399-3d96d332c6c8": "eckDmCarrier.secondParcels"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 6070,
+    "lastEventAfterAnswerMs": 5,
+    "frames": [
+      "pageLayoutWidget: DELETED",
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2aba5-cc6a-767c-a399-39b91cc46842",
+      "updatePayload": {
+        "settings": {
+          "relationType": "ONE_TO_MANY"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2aba5-cc6a-767c-a399-39b91cc46842",
+          "type": "RELATION",
+          "name": "secondCarrier",
+          "label": "Second carrier",
+          "description": "EckDmParcels tied to the Eck Dm Carrier",
+          "icon": "IconUsers",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:21:38.986Z",
+          "updatedAt": "2026-12-25T05:22:01.864Z",
+          "settings": {
+            "relationType": "ONE_TO_MANY"
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2aba4-0a91-71c8-aac6-2a2147787b94",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

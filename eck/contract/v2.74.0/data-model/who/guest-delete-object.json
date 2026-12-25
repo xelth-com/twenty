@@ -1,0 +1,42 @@
+{
+  "case": "guest-delete-object",
+  "caller": "guest (Guest)",
+  "title": "an object deleted",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abea-04a5-7678-abab-0fe9941e3bb9": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 30,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneObjectMetadataItem",
+    "document": "documents.json: DeleteOneObjectMetadataItem",
+    "variables": {
+      "idToDelete": "01a2abea-04a5-7678-abab-0fe9941e3bb9"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

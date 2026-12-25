@@ -1,0 +1,130 @@
+{
+  "case": "join-column",
+  "caller": "admin (Admin)",
+  "title": "another join column",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.secondCarrier",
+        "id": "01a2aba5-cc6a-767c-a399-39b91cc46842",
+        "changes": {
+          "updatedAt": {
+            "before": "2026-12-25T05:21:38.986Z",
+            "after": "2026-12-25T05:21:53.113Z"
+          },
+          "settings": {
+            "before": {
+              "onDelete": "SET_NULL",
+              "relationType": "MANY_TO_ONE",
+              "joinColumnName": "secondCarrierId"
+            },
+            "after": {
+              "onDelete": "SET_NULL",
+              "relationType": "MANY_TO_ONE",
+              "joinColumnName": "otherId"
+            }
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2aba5-cc6a-767c-a399-39b91cc46842",
+        "updatedFields": [
+          "settings"
+        ],
+        "diff": {
+          "settings": {
+            "before": {
+              "onDelete": "SET_NULL",
+              "relationType": "MANY_TO_ONE",
+              "joinColumnName": "secondCarrierId"
+            },
+            "after": {
+              "joinColumnName": "otherId",
+              "onDelete": "SET_NULL",
+              "relationType": "MANY_TO_ONE"
+            }
+          }
+        },
+        "before": 29,
+        "after": 30
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2aba5-cc6a-767c-a399-39b91cc46842": "eckDmParcel.secondCarrier",
+    "01a2aba4-0a91-71c8-aac6-2a2147787b94": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 1948,
+    "lastEventAfterAnswerMs": 3,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2aba5-cc6a-767c-a399-39b91cc46842",
+      "updatePayload": {
+        "settings": {
+          "relationType": "MANY_TO_ONE",
+          "onDelete": "SET_NULL",
+          "joinColumnName": "otherId"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2aba5-cc6a-767c-a399-39b91cc46842",
+          "type": "RELATION",
+          "name": "secondCarrier",
+          "label": "Second carrier",
+          "description": "EckDmParcels tied to the Eck Dm Carrier",
+          "icon": "IconUsers",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:21:38.986Z",
+          "updatedAt": "2026-12-25T05:21:53.113Z",
+          "settings": {
+            "onDelete": "SET_NULL",
+            "relationType": "MANY_TO_ONE",
+            "joinColumnName": "otherId"
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2aba4-0a91-71c8-aac6-2a2147787b94",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

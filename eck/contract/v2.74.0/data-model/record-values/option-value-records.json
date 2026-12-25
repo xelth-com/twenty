@@ -1,0 +1,31 @@
+{
+  "case": "option-value-records",
+  "caller": "admin (Admin)",
+  "title": "the records after",
+  "note": "The records as answered, with whether updatedAt and the number of timeline rows differ from the case before; asked three seconds after the change.",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query L { eckDmParcels(first: 10, orderBy: [{ name: AscNullsFirst }]) { edges { node { id name updatedAt stage timelineActivities(first: 50) { edges { node { id } } } } } } }"
+  },
+  "response": {
+    "status": 200,
+    "contentType": null,
+    "body": {
+      "records": [
+        {
+          "name": "One",
+          "stage": "FIRST",
+          "updatedAtMoved": false,
+          "newTimelineRows": 0
+        },
+        {
+          "name": "Two",
+          "stage": "OPTION_2",
+          "updatedAtMoved": false,
+          "newTimelineRows": 0
+        }
+      ]
+    }
+  }
+}

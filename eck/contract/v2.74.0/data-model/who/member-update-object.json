@@ -1,0 +1,45 @@
+{
+  "case": "member-update-object",
+  "caller": "member (Member)",
+  "title": "an object’s description",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abea-04a5-7678-abab-0fe9941e3bb9": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 44,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abea-04a5-7678-abab-0fe9941e3bb9",
+      "updatePayload": {
+        "description": "by member"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

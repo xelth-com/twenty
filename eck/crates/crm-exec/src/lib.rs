@@ -28,7 +28,7 @@ pub use group_by::GROUP_BY_BYTES_MAX;
 
 pub use phone::ProductionPhones;
 pub use search::{SearchDefinitions, SearchObject, SEARCH_SCAN_MAX};
-pub use write::{instant_now, instant_of_micros, Caller, WriteSetup, MAX_ATTEMPTS};
+pub use write::{instant_now, instant_of_micros, performs, Caller, WriteSetup, MAX_ATTEMPTS};
 
 use std::collections::{HashMap, HashSet};
 

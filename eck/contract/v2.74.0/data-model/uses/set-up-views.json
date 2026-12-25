@@ -1,0 +1,102 @@
+{
+  "case": "set-up-views",
+  "caller": "admin (Admin)",
+  "title": "the views that use the fields",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {
+    "01a2abd3-d077-76cd-be5c-ab48f15801b8": "view \"All Eck Dm Parcels\" TABLE of eckDmParcel",
+    "01a2abd3-d070-74bc-a774-32faf5ba81f9": "eckDmParcel",
+    "01a2abd3-d077-76cd-be5c-ac54597cd8f1": "view \"Eck Dm Parcel Record Page Fields\" FIELDS_WIDGET of eckDmParcel",
+    "24ea79fe-d6ff-4ac0-ac20-3f571d2ce3c4": "view \"Eck Dm Table A\" TABLE of eckDmParcel",
+    "739a57b2-0f10-4c44-8457-adb796a85741": "view \"Eck Dm Board A\" KANBAN of eckDmParcel",
+    "a87a076c-f2ee-4f81-b68f-f05b5058432c": "view \"Eck Dm Calendar A\" CALENDAR of eckDmParcel",
+    "01a2abd3-d071-7028-9110-ef3d56b03a00": "view \"All Eck Dm Parcels\" TABLE of eckDmParcel"
+  },
+  "request": {
+    "route": "/metadata",
+    "query": "query GetViewList {\n  getViews {\n    id\n    name\n    objectMetadataId\n    type\n    key\n    isPrivate\n    createdByUserWorkspaceId\n    isActive\n    position\n    __typename\n  }\n}",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "getViews": [
+          {
+            "id": "01a2abd3-d077-76cd-be5c-ab48f15801b8",
+            "name": "All Eck Dm Parcels",
+            "objectMetadataId": "01a2abd3-d070-74bc-a774-32faf5ba81f9",
+            "type": "TABLE",
+            "key": "INDEX",
+            "isPrivate": false,
+            "createdByUserWorkspaceId": null,
+            "isActive": true,
+            "position": 0,
+            "__typename": "View"
+          },
+          {
+            "id": "01a2abd3-d077-76cd-be5c-ac54597cd8f1",
+            "name": "Eck Dm Parcel Record Page Fields",
+            "objectMetadataId": "01a2abd3-d070-74bc-a774-32faf5ba81f9",
+            "type": "FIELDS_WIDGET",
+            "key": null,
+            "isPrivate": false,
+            "createdByUserWorkspaceId": null,
+            "isActive": true,
+            "position": 0,
+            "__typename": "View"
+          },
+          {
+            "id": "24ea79fe-d6ff-4ac0-ac20-3f571d2ce3c4",
+            "name": "Eck Dm Table A",
+            "objectMetadataId": "01a2abd3-d070-74bc-a774-32faf5ba81f9",
+            "type": "TABLE",
+            "key": null,
+            "isPrivate": false,
+            "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+            "isActive": true,
+            "position": 0,
+            "__typename": "View"
+          },
+          {
+            "id": "739a57b2-0f10-4c44-8457-adb796a85741",
+            "name": "Eck Dm Board A",
+            "objectMetadataId": "01a2abd3-d070-74bc-a774-32faf5ba81f9",
+            "type": "KANBAN",
+            "key": null,
+            "isPrivate": false,
+            "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+            "isActive": true,
+            "position": 0,
+            "__typename": "View"
+          },
+          {
+            "id": "a87a076c-f2ee-4f81-b68f-f05b5058432c",
+            "name": "Eck Dm Calendar A",
+            "objectMetadataId": "01a2abd3-d070-74bc-a774-32faf5ba81f9",
+            "type": "CALENDAR",
+            "key": null,
+            "isPrivate": false,
+            "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+            "isActive": true,
+            "position": 0,
+            "__typename": "View"
+          },
+          {
+            "id": "01a2abd3-d071-7028-9110-ef3d56b03a00",
+            "name": "All Eck Dm Parcels",
+            "objectMetadataId": "01a2abd3-d070-74bc-a774-32faf5ba81f9",
+            "type": "TABLE",
+            "key": null,
+            "isPrivate": false,
+            "createdByUserWorkspaceId": null,
+            "isActive": true,
+            "position": 1,
+            "__typename": "View"
+          }
+        ]
+      }
+    }
+  }
+}

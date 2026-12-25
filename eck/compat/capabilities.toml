@@ -1,1238 +1,1017 @@
-# Capabilities of native record serving (ARCHITECTURE D5: a capability is `on` only after the differential
-# tester shows our answers equal the reference's on the whole corpus, apart from differences that are ours by
-# design). Written by WP-036, extended to every imported object by WP-051 from two consecutive runs of
-# `node eck/corpus/tools/native-replay.mjs` over ALL record reads of the corpus (equal in both, `different 0`),
-# plus the generated probe of opportunity, note and task (`probe-native.mjs --extra`); see
-# eck/docs/notes/native-reads-all-objects.md.
+# What the record engine was shown to answer, per object and kind of operation, at Twenty v2.74.0 (ARCHITECTURE D5).
+# Written by corpus/tools/capabilities.mjs from the reports of the round; do not edit. Read by nothing: what is served is decided by the
+# import mark and the code, and `eck-crm surface` lists it by method.
 #
-# WP-049 (eck/docs/notes/to-many-relations.md) added the `to_many` entry of every object that has to-many
-# relations - a relation selected as a connection inside a record, read by its join column, at most 60 per
-# parent, a parent's records shown only where the reference's unstated order cannot matter - and rewrote the
-# find_many / find_one entries it changed. The corpus text of an entry is its two consecutive runs on the default
-# configuration (every object of the mark served); FindManyAgentChatThreads is `off` because a session sees more
-# threads than the importing key (note, 2a), and the three eckProbe objects' second run differs because other
-# work wrote to the reference meanwhile (note, 2b).
-#
-# WP-052: the objects whose records depend on who asks (found by asking the reference as the importing key and as a
-# session of the demo user: eck/contract/v2.59.3/viewer-scope.json - `agentChatThread` and `agentChatThreadParticipant`)
-# are `off` in every kind, and the gateway refuses them by name from the import mark's `viewer_scoped` list; the list
-# comes from the importer's `--viewer-scoped`, not from this file.
-#
-# WP-053 (eck/docs/notes/text-ordering.md): an `orderBy` on a text field - of the object or of a to-one relation's target -
-# is answered in the reference's collation (glibc 2.41 `en_US.utf8`, the crate `crm-collate`): the text terms must come
-# first, the executor reads their values for every matching record (at most 50,000), sorts them in Rust and reads the page by
-# id. Refused by name: a text term after a term that is not text, and more than 50,000 matching records (a stored sort key
-# is not built). It applies to every object's `find_many`; the corpus text of `person` and `company` is its run on the default
-# configuration, the whole-order probe is in the note.
-#
-# `state = "on"`: every corpus request (or probe case) of that kind is answered natively and equal, or refused by
-# name (`eck_unsupported`); a request that is not equal would be a defect. `state = "off"`: nothing shows it
-# (no corpus request and no probe covers the kind - the gateway still serves it when the object is in the import
-# mark, so set ECK_CRM_NATIVE_OBJECTS to the verified objects to serve only them), or the object was not imported
-# (the key could not read it: it is never served). Group-by (WP-070 stage 1) is `on` for `opportunity` and `task`, whose corpus
-# documents are its whole corpus; for every other object it is served by the same rules and `off` here (no corpus request covers it).
-#
-# Writes (WP-037): `<object>.<kind>` sections (`create_one` ... `destroy_many`) for the objects the twin-write oracle ran on - `state = "on"` when
-# every mutation of that kind sent to that object was answered equal to the reference's (or refused by name), the answers and the
-# read-backs of the object equal, in two runs with `different 0` (eck/docs/notes/native-writes.md). An object with only a `writes`
-# section has not been run: its writes are `off` (they are performed natively when `ECK_CRM_NATIVE_WRITES=on` and the object is in the
-# import mark, unverified). Native writes are off by default and never forward a mutation when on.
-
-[accessGroup.find_many]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[accessGroup.find_one]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[accessGroup.aggregate]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[agentChatThread.find_many]
-state = "off"
-corpus = "records of `agentChatThread` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 6, the demo user's session 17); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
-
-[agentChatThread.find_one]
-state = "off"
-corpus = "records of `agentChatThread` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 6, the demo user's session 17); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
-
-[agentChatThread.aggregate]
-state = "off"
-corpus = "records of `agentChatThread` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 6, the demo user's session 17); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
-
-[agentChatThreadParticipant.find_many]
-state = "off"
-corpus = "records of `agentChatThreadParticipant` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 0, the demo user's session 15); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
-
-[agentChatThreadParticipant.find_one]
-state = "off"
-corpus = "records of `agentChatThreadParticipant` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 0, the demo user's session 15); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
-
-[agentChatThreadParticipant.aggregate]
-state = "off"
-corpus = "records of `agentChatThreadParticipant` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 0, the demo user's session 15); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
-
-[agentChatThreadTarget.find_many]
-state = "on"
-corpus = "FindManyAgentChatThreadTargets: 6 requests, 6 answered natively and equal, 0 refused, 0 different (second run: 6 / 6 / 0 / 0)"
-
-[agentChatThreadTarget.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[agentChatThreadTarget.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[agentMessage.find_many]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[agentMessage.find_one]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[agentMessage.aggregate]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[agentMessagePart.find_many]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[agentMessagePart.find_one]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[agentMessagePart.aggregate]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[agentMessageReaction.find_many]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[agentMessageReaction.find_one]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[agentMessageReaction.aggregate]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+# `on`: at least one case was answered natively and equal to the reference, every other was equal or refused by name, none was different.
+# `off`: nothing of the round shows it, or it is never served; `evidence` says which.
+# The round: contract/v2.74.0/round.json, engine 6b7b432b4e. A case that reads several objects is counted for each of them.
+# Operations of the record replay that name no one object: GetCoreWorkflows 2, GetCoreWorkflow 3, CombinedFindManyRecords 30, GetTimelineThreadChannelsFromObjectRecord 30, GetTimelineThreadsFromObjectRecord 30, GetTimelineCalendarEventsFromObjectRecord 30.
+# To-many relations inside a record have no section: no report of the round counts them apart.
 
 [agentTurn.find_many]
 state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+evidence = "the importing key may not read it: it is not in the store and never served"
 
 [agentTurn.find_one]
 state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
+evidence = "the importing key may not read it: it is not in the store and never served"
 
 [agentTurn.aggregate]
 state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[attachment.find_many]
-state = "off"
-corpus = "FindManyAttachments: 6 requests, 0 answered natively and equal, 6 refused, 0 different (second run: 6 / 0 / 6 / 0)"
-refuses = ["a files field that holds a value (its url is signed per call)"]
-
-[attachment.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[attachment.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[blocklist.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 0 records equal (once, after the final code), otherwise unverified"
-
-[blocklist.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[blocklist.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[calendarChannelEventAssociation.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 800 records equal (once, after the final code), otherwise unverified"
-
-[calendarChannelEventAssociation.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[calendarChannelEventAssociation.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[calendarEvent.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 800 records equal (once, after the final code; fields left out: description, title), otherwise unverified"
-
-[calendarEvent.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[calendarEvent.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[calendarEventParticipant.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 2059 records equal (once, after the final code), otherwise unverified"
-
-[calendarEventParticipant.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[calendarEventParticipant.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[calendarEventTarget.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 1776 records equal (once, after the final code), otherwise unverified"
-
-[calendarEventTarget.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[calendarEventTarget.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[callRecording.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 0 records equal (once, after the final code), otherwise unverified"
-
-[callRecording.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[callRecording.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[campaignDelivery.find_many]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[campaignDelivery.find_one]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[campaignDelivery.aggregate]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[company.find_many]
-state = "on"
-corpus = "FindManyCompanies: 49 requests, 49 answered natively and equal, 0 refused, 0 different (second run: 49 / 49 / 0 / 0); the 14 text-ordered requests are answered (WP-053)"
-refuses = ["orderBy with a text field after a field that is not text", "orderBy on a text field over more than 50,000 matching records (a stored sort key is not built)"]
-
-[company.find_one]
-state = "on"
-corpus = "FindOneCompany: 11 requests, 3 answered natively and equal, 8 refused, 0 different (second run: 11 / 3 / 8 / 0)"
-refuses = ["a field whose stored values are the reference placeholder (withheld from the importing key)"]
-
-[company.aggregate]
-state = "on"
-corpus = "AggregateCompanies: 25 requests, 25 answered natively and equal, 0 refused, 0 different (second run: 25 / 25 / 0 / 0)"
-
-[dashboard.find_many]
-state = "on"
-corpus = "FindManyDashboards: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[dashboard.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[dashboard.aggregate]
-state = "on"
-corpus = "AggregateDashboards: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[device.find_many]
-state = "on"
-corpus = "FindManyDevices: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[device.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[device.aggregate]
-state = "on"
-corpus = "AggregateDevices: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[eckProbe.find_many]
-state = "off"
-corpus = "FindManyEckProbes: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 0 / 0 / 1)"
-
-[eckProbe.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[eckProbe.aggregate]
-state = "off"
-corpus = "AggregateEckProbes: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 0 / 0 / 1)"
-
-[eckProbeReq.find_many]
-state = "off"
-corpus = "FindManyEckProbeReqs: 2 requests, 2 answered natively and equal, 0 refused, 0 different (second run: 2 / 0 / 0 / 2)"
-
-[eckProbeReq.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[eckProbeReq.aggregate]
-state = "off"
-corpus = "AggregateEckProbeReqs: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 0 / 0 / 1)"
-
-[employmentHistory.find_many]
-state = "on"
-corpus = "FindManyEmploymentHistories: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[employmentHistory.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[employmentHistory.aggregate]
-state = "on"
-corpus = "AggregateEmploymentHistories: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[message.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 600 records equal (once, after the final code), otherwise unverified"
-
-[message.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[message.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageCampaign.find_many]
-state = "on"
-corpus = "FindManyMessageCampaigns: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[messageCampaign.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageCampaign.aggregate]
-state = "on"
-corpus = "AggregateMessageCampaigns: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[messageChannelMessageAssociation.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 600 records equal (once, after the final code), otherwise unverified"
-
-[messageChannelMessageAssociation.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageChannelMessageAssociation.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageChannelMessageAssociationMessageFolder.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 0 records equal (once, after the final code), otherwise unverified"
-
-[messageChannelMessageAssociationMessageFolder.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageChannelMessageAssociationMessageFolder.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageList.find_many]
-state = "off"
-corpus = "FindManyMessageLists: 1 requests, 0 answered natively and equal, 1 refused, 0 different (second run: 1 / 0 / 1 / 0)"
-refuses = ["several records in a to-many relation, shown (the reference gives a parent's records in no stated order)"]
-
-[messageList.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageList.aggregate]
-state = "on"
-corpus = "AggregateMessageLists: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[messageListMember.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 182 records equal (once, after the final code), otherwise unverified"
-
-[messageListMember.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageListMember.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageParticipant.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 1831 records equal (once, after the final code), otherwise unverified"
-
-[messageParticipant.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageParticipant.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageSuppression.find_many]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[messageSuppression.find_one]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[messageSuppression.aggregate]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[messageThread.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 300 records equal (once, after the final code), otherwise unverified"
-
-[messageThread.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageThread.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageThreadTarget.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 3647 records equal (once, after the final code), otherwise unverified"
-
-[messageThreadTarget.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[messageThreadTarget.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[note.find_many]
-state = "on"
-corpus = "FindManyNotes: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[note.find_one]
-state = "on"
-corpus = "no corpus request of this name; the generated probe of note (all kinds together, last run): 266 equal, 63 refused by name, 0 different; the run before it (an earlier build) also 0 different; the whole-data scan read all 1800 records equal"
-
-[note.aggregate]
-state = "on"
-corpus = "AggregateNotes: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[noteTarget.find_many]
-state = "on"
-corpus = "FindManyNoteTargets: 6 requests, 6 answered natively and equal, 0 refused, 0 different (second run: 6 / 6 / 0 / 0)"
-
-[noteTarget.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[noteTarget.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[opportunity.find_many]
-state = "on"
-corpus = "no corpus request of this name; the generated probe of opportunity (all kinds together, last run): 483 equal, 57 refused by name, 0 different; the run before it (an earlier build) also 0 different; the whole-data scan read all 150 records equal"
-
-[opportunity.find_one]
-state = "off"
-corpus = "FindOneOpportunity: 9 requests, 0 answered natively and equal, 9 refused, 0 different (second run: 9 / 0 / 9 / 0)"
-refuses = ["a field whose stored values are the reference placeholder (withheld from the importing key)"]
-
-[opportunity.aggregate]
-state = "on"
-corpus = "AggregateOpportunities: 12 requests, 12 answered natively and equal, 0 refused, 0 different (second run: 12 / 12 / 0 / 0)"
-
-[person.find_many]
-state = "on"
-corpus = "FindManyPeople: 60 requests, 60 answered natively and equal, 0 refused, 0 different (second run: 60 / 60 / 0 / 0); the 4 text-ordered requests are answered (WP-053)"
-refuses = ["orderBy with a text field after a field that is not text", "orderBy on a text field over more than 50,000 matching records (a stored sort key is not built)"]
-
-[person.find_one]
-state = "on"
-corpus = "FindOnePerson: 34 requests, 20 answered natively and equal, 14 refused, 0 different (second run: 34 / 20 / 14 / 0)"
-refuses = ["a field whose stored values are the reference placeholder (withheld from the importing key)"]
-
-[person.aggregate]
-state = "on"
-corpus = "AggregatePeople: 175 requests, 175 answered natively and equal, 0 refused, 0 different (second run: 175 / 175 / 0 / 0)"
-
-[pet.find_many]
-state = "on"
-corpus = "FindManyPets: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[pet.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[pet.aggregate]
-state = "on"
-corpus = "AggregatePets: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[petCareAgreement.find_many]
-state = "on"
-corpus = "FindManyPetCareAgreements: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[petCareAgreement.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[petCareAgreement.aggregate]
-state = "on"
-corpus = "AggregatePetCareAgreements: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[recordShare.find_many]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[recordShare.find_one]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[recordShare.aggregate]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[rocket.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 3 records equal (once, after the final code), otherwise unverified"
-
-[rocket.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[rocket.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[shortLink.find_many]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[shortLink.find_one]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[shortLink.aggregate]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-
-[surveyResult.find_many]
-state = "on"
-corpus = "FindManySurveyResults: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[surveyResult.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[surveyResult.aggregate]
-state = "on"
-corpus = "AggregateSurveyResults: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[task.find_many]
-state = "on"
-corpus = "no corpus request of this name; the generated probe of task (all kinds together, last run): 358 equal, 73 refused by name, 0 different; the run before it (an earlier build) also 0 different; the whole-data scan read all 1800 records equal"
-
-[task.find_one]
-state = "on"
-corpus = "no corpus request of this name; the generated probe of task (all kinds together, last run): 358 equal, 73 refused by name, 0 different; the run before it (an earlier build) also 0 different; the whole-data scan read all 1800 records equal"
-
-[task.aggregate]
-state = "on"
-corpus = "AggregateTasks: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[taskTarget.find_many]
-state = "on"
-corpus = "FindManyTaskTargets: 6 requests, 6 answered natively and equal, 0 refused, 0 different (second run: 6 / 6 / 0 / 0)"
-
-[taskTarget.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[taskTarget.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[timelineActivity.find_many]
-state = "on"
-corpus = "FindManyTimelineActivities: 6 requests, 6 answered natively and equal, 0 refused, 0 different (second run: 6 / 6 / 0 / 0)"
-
-[timelineActivity.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[timelineActivity.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[workflowRun.find_many]
-state = "on"
-corpus = "FindManyWorkflowRuns: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[workflowRun.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[workflowRun.aggregate]
-state = "on"
-corpus = "AggregateWorkflowRuns: 1 requests, 1 answered natively and equal, 0 refused, 0 different (second run: 1 / 1 / 0 / 0)"
-
-[workflowVersion.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 0 records equal (once, after the final code), otherwise unverified"
-
-[workflowVersion.find_one]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[workflowVersion.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[workspaceMember.find_many]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark; the whole-data scan read all 1005 records equal (once, after the final code), otherwise unverified"
-
-[workspaceMember.find_one]
-state = "off"
-corpus = "FindOneWorkspaceMember: 41 requests, 0 answered natively and equal, 41 refused, 0 different (second run: 41 / 0 / 41 / 0)"
-refuses = ["several records in a to-many relation, shown (the reference gives a parent's records in no stated order)"]
-
-[workspaceMember.aggregate]
-state = "off"
-corpus = "no corpus request and no probe covers this kind of this object; served natively when the object is in the import mark, otherwise unverified"
-
-[agentChatThread.to_many]
-state = "off"
-corpus = "records of `agentChatThread` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 6, the demo user's session 17); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
-relations = ["participants", "messages", "recordTargets", "turns", "attachments"]
-
-[agentMessage.to_many]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-relations = ["reactions", "parts"]
-
-[agentTurn.to_many]
-state = "off"
-corpus = "the importing API key could not read this object: it is not in the import mark and is never served natively"
-relations = ["messages"]
-
-[calendarEvent.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 800 records equal; the records of 4 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["callRecordings", "calendarEventParticipants", "calendarChannelEventAssociations", "calendarEventTargets"]
-
-[company.to_many]
-state = "on"
-corpus = "WP-049: generated probe of its to-many relations: 290 equal / 67 refused / 0 different; whole-data scan: the totalCount of every to-many relation of all 599 records equal; the records of 12 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["timelineActivities", "attachments", "eckprobesmorphcompany", "messageThreadTargets", "people", "taskTargets", "caredForPets", "previousEmployees", "eckprobes", "agentChatThreadTargets", "opportunities", "devices", "noteTargets", "calendarEventTargets"]
-
-[dashboard.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 3 records equal; the records of 2 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["timelineActivities", "attachments"]
-
-[device.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 6 records equal; the records of 5 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["agentChatThreadTargets", "attachments", "noteTargets", "timelineActivities", "taskTargets"]
-
-[eckProbe.to_many]
-state = "off"
-corpus = "the reference gained eckProbe records (with supplied dates) from other work while this ran: the probe differed only at the root totalCount of the eckProbes list (325 against 370) and the scan at the list order; the code is the one the other objects run, whose counts and records were read equal"
-relations = ["attachments", "agentChatThreadTargets", "taskTargets", "timelineActivities", "noteTargets"]
-
-[eckProbeReq.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 0 records equal; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["attachments", "taskTargets", "noteTargets", "timelineActivities", "agentChatThreadTargets"]
-
-[employmentHistory.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 5 records equal; the records of 5 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["attachments", "timelineActivities", "noteTargets", "agentChatThreadTargets", "taskTargets"]
-
-[message.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 600 records equal; the records of 2 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["messageChannelMessageAssociations", "messageParticipants", "attachments"]
-
-[messageCampaign.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 2 records equal; the records of 3 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["timelineActivities", "messages", "recipients"]
-
-[messageChannelMessageAssociation.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 600 records equal; the records of 1 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["messageFolders"]
-
-[messageList.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 2 records equal; the records of 2 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["timelineActivities", "members", "campaigns"]
-
-[messageThread.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 300 records equal; the records of 1 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["messageChannelMessageAssociations", "messageThreadTargets", "messages"]
-
-[note.to_many]
-state = "on"
-corpus = "WP-049: generated probe of its to-many relations: 46 / 11 / 0; whole-data scan: the totalCount of every to-many relation of all 1800 records equal; the records of 3 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["noteTargets", "attachments", "timelineActivities"]
-
-[opportunity.to_many]
-state = "on"
-corpus = "WP-049: generated probe of its to-many relations: 134 / 28 / 0; whole-data scan: the totalCount of every to-many relation of all 150 records equal; the records of 7 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["attachments", "taskTargets", "agentChatThreadTargets", "calendarEventTargets", "timelineActivities", "messageThreadTargets", "noteTargets"]
-
-[person.to_many]
-state = "on"
-corpus = "WP-049: generated probe of its to-many relations: 257 / 55 / 0; whole-data scan: the totalCount of every to-many relation of all 1200 records equal; the records of 12 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["pointOfContactForOpportunities", "listMemberships", "noteTargets", "attachments", "taskTargets", "messageParticipants", "messageThreadTargets", "calendarEventParticipants", "timelineActivities", "calendarEventTargets", "agentChatThreadTargets", "previousCompanies", "caredForPets"]
-
-[pet.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 1 records equal; the records of 5 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["taskTargets", "agentChatThreadTargets", "timelineActivities", "attachments", "noteTargets", "caretakers"]
-
-[petCareAgreement.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 3 records equal; the records of 5 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["noteTargets", "timelineActivities", "attachments", "taskTargets", "agentChatThreadTargets"]
-
-[rocket.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 3 records equal; the records of 6 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["attachments", "taskTargets", "agentChatThreadTargets", "ownedPets", "noteTargets", "timelineActivities"]
-
-[surveyResult.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 3 records equal; the records of 6 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["ownedPets", "attachments", "timelineActivities", "agentChatThreadTargets", "taskTargets", "noteTargets"]
-
-[task.to_many]
-state = "on"
-corpus = "WP-049: generated probe of its to-many relations: 71 / 13 / 0; whole-data scan: the totalCount of every to-many relation of all 1800 records equal; the records of 3 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["timelineActivities", "attachments", "taskTargets"]
-
-[workflowRun.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 2 records equal; the records of 1 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["timelineActivities"]
-
-[workflowVersion.to_many]
-state = "on"
-corpus = "WP-049: no probe of its own; whole-data scan: the totalCount of every to-many relation of all 0 records equal; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["timelineActivities", "runs"]
-
-[workspaceMember.to_many]
-state = "on"
-corpus = "WP-049: generated probe of its to-many relations: 218 / 70 / 0; whole-data scan: the totalCount of every to-many relation of all 1005 records equal; the records of 10 relations equal for the parents with at most one; every to-one relation and join column equal; refused by name: several records of a parent shown (the reference states no order), an aggregate field or an alias in the relation, a to-many below a to-many"
-relations = ["blocklist", "ownedOpportunities", "agentChatThreads", "timelineActivities", "assignedAgentChatThreads", "accountOwnerForCompanies", "agentMessageReactions", "assignedTasks", "agentChatThreadParticipants", "messageParticipants", "agentMessages", "calendarEventParticipants"]
-
-[accessGroup.group_by]
-state = "off"
-
-[accessGroup.writes]
-state = "off"
-
-[agentChatThread.group_by]
-state = "off"
-corpus = "records of `agentChatThread` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 6, the demo user's session 17); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
-
-[agentChatThread.writes]
-state = "off"
-corpus = "records of `agentChatThread` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 6, the demo user's session 17); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
-
-[agentChatThreadParticipant.group_by]
-state = "off"
-corpus = "records of `agentChatThreadParticipant` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 0, the demo user's session 15); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
-
-[agentChatThreadParticipant.writes]
-state = "off"
-corpus = "records of `agentChatThreadParticipant` depend on who asks (eck/contract/v2.59.3/viewer-scope.json: the importing key sees 0, the demo user's session 15); sessions are not built yet, so every request that reaches it - as a root, a relation, an ordering - is refused by name (eck_unsupported), never answered from the store (WP-052)"
-
-[agentChatThreadTarget.group_by]
-state = "off"
-
-[agentChatThreadTarget.writes]
-state = "off"
-
-[agentMessage.group_by]
-state = "off"
-
-[agentMessage.writes]
-state = "off"
-
-[agentMessagePart.group_by]
-state = "off"
-
-[agentMessagePart.writes]
-state = "off"
-
-[agentMessageReaction.group_by]
-state = "off"
-
-[agentMessageReaction.writes]
-state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
 
 [agentTurn.group_by]
 state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
 
-[agentTurn.writes]
+[attachment.find_many]
 state = "off"
+evidence = "record replay: 0 equal, 30 refused by name, 0 different"
+
+[attachment.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[attachment.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
 [attachment.group_by]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
-[attachment.writes]
+[blocklist.find_many]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[blocklist.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[blocklist.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
 [blocklist.group_by]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
-[blocklist.writes]
+[calendarChannelEventAssociation.find_many]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[calendarChannelEventAssociation.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[calendarChannelEventAssociation.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
 [calendarChannelEventAssociation.group_by]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
-[calendarChannelEventAssociation.writes]
+[calendarEvent.find_many]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[calendarEvent.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[calendarEvent.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
 [calendarEvent.group_by]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
-[calendarEvent.writes]
+[calendarEventParticipant.find_many]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[calendarEventParticipant.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[calendarEventParticipant.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
 [calendarEventParticipant.group_by]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
-[calendarEventParticipant.writes]
+[calendarEventTarget.find_many]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[calendarEventTarget.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[calendarEventTarget.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
 [calendarEventTarget.group_by]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
-[calendarEventTarget.writes]
+[call.find_many]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[call.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[call.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[call.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[callParticipant.find_many]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[callParticipant.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[callParticipant.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[callParticipant.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[callRecording.find_many]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[callRecording.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[callRecording.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
 [callRecording.group_by]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
-[callRecording.writes]
+[callTarget.find_many]
 state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[callTarget.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[callTarget.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[callTarget.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[campaignDelivery.find_many]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[campaignDelivery.find_one]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[campaignDelivery.aggregate]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
 
 [campaignDelivery.group_by]
 state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
 
-[campaignDelivery.writes]
-state = "off"
+[company.find_many]
+state = "on"
+evidence = "record replay: 40 equal, 0 refused by name, 0 different"
+
+[company.find_one]
+state = "on"
+evidence = "record replay: 15 equal, 15 refused by name, 0 different"
+
+[company.aggregate]
+state = "on"
+evidence = "record replay: 10 equal, 0 refused by name, 0 different"
 
 [company.group_by]
-state = "off"
-
-[dashboard.group_by]
-state = "off"
-
-[dashboard.writes]
-state = "off"
-
-[device.group_by]
-state = "off"
-
-[device.writes]
-state = "off"
-
-[eckProbe.group_by]
-state = "off"
-
-[eckProbeReq.group_by]
-state = "off"
-
-[employmentHistory.group_by]
-state = "off"
-
-[employmentHistory.writes]
-state = "off"
-
-[message.group_by]
-state = "off"
-
-[message.writes]
-state = "off"
-
-[messageCampaign.group_by]
-state = "off"
-
-[messageCampaign.writes]
-state = "off"
-
-[messageChannelMessageAssociation.group_by]
-state = "off"
-
-[messageChannelMessageAssociation.writes]
-state = "off"
-
-[messageChannelMessageAssociationMessageFolder.group_by]
-state = "off"
-
-[messageChannelMessageAssociationMessageFolder.writes]
-state = "off"
-
-[messageList.group_by]
-state = "off"
-
-[messageList.writes]
-state = "off"
-
-[messageListMember.group_by]
-state = "off"
-
-[messageListMember.writes]
-state = "off"
-
-[messageParticipant.group_by]
-state = "off"
-
-[messageParticipant.writes]
-state = "off"
-
-[messageSuppression.group_by]
-state = "off"
-
-[messageSuppression.writes]
-state = "off"
-
-[messageThread.group_by]
-state = "off"
-
-[messageThread.writes]
-state = "off"
-
-[messageThreadTarget.group_by]
-state = "off"
-
-[messageThreadTarget.writes]
-state = "off"
-
-[note.group_by]
-state = "off"
-
-[noteTarget.group_by]
-state = "off"
-
-[noteTarget.writes]
-state = "off"
-
-[opportunity.group_by]
 state = "on"
-corpus = "WP-070 stage 1 (eck/docs/notes/group-by.md): the live twin of group-by, reference and gateway side by side on a fresh import: the corpus's group-by documents (the board's records and figures, the relation grouping), 24 replays as Admin and the demo user, all served and equal; served: one SELECT or join-column dimension, totalCount and sum, records by position; everything else refused by name (group-by (<reason>))"
-
-[opportunity.writes]
-state = "off"
-
-[person.group_by]
-state = "off"
-
-[pet.group_by]
-state = "off"
-
-[pet.writes]
-state = "off"
-
-[petCareAgreement.group_by]
-state = "off"
-
-[petCareAgreement.writes]
-state = "off"
-
-[recordShare.group_by]
-state = "off"
-
-[recordShare.writes]
-state = "off"
-
-[rocket.group_by]
-state = "off"
-
-[rocket.writes]
-state = "off"
-
-[shortLink.group_by]
-state = "off"
-
-[shortLink.writes]
-state = "off"
-
-[surveyResult.group_by]
-state = "off"
-
-[surveyResult.writes]
-state = "off"
-
-[task.group_by]
-state = "on"
-corpus = "WP-070 stage 1 (eck/docs/notes/group-by.md): the live twin of group-by, reference and gateway side by side on a fresh import: the corpus's group-by documents (the board's records and figures, the relation grouping), 24 replays as Admin and the demo user, all served and equal; served: one SELECT or join-column dimension, totalCount and sum, records by position; everything else refused by name (group-by (<reason>))"
-
-[taskTarget.group_by]
-state = "off"
-
-[taskTarget.writes]
-state = "off"
-
-[timelineActivity.group_by]
-state = "off"
-
-[timelineActivity.writes]
-state = "off"
-
-[workflowRun.group_by]
-state = "off"
-
-[workflowRun.writes]
-state = "off"
-
-[workflowVersion.group_by]
-state = "off"
-
-[workflowVersion.writes]
-state = "off"
-
-[workspaceMember.group_by]
-state = "off"
-
-[workspaceMember.writes]
-state = "off"
-
-# ---- writes: the twin-write runs of WP-037 (objects person, company, task, note, eckProbe, eckProbeReq) ----
+evidence = "group-by twin: 84 equal, 77 refused by name, 0 different"
 
 [company.create_one]
 state = "on"
-twin = "twin-write against the reference: 45 sent, 44 equal (15 the same error), 1 refused, 0 different; read-backs of the object different 0"
-refuses = ["`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+evidence = "write twin: 66 equal, 1 refused by name, 0 different"
 
 [company.create_many]
 state = "on"
-twin = "twin-write against the reference: 5 sent, 4 equal (2 the same error), 1 refused, 0 different; read-backs of the object different 0"
-refuses = ["`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+evidence = "write twin: 4 equal, 1 refused by name, 0 different"
 
 [company.update_one]
 state = "on"
-twin = "twin-write against the reference: 41 sent, 41 equal (12 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 67 equal, 1 refused by name, 0 different"
 
 [company.update_many]
 state = "on"
-twin = "twin-write against the reference: 4 sent, 4 equal (2 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 4 equal, 0 refused by name, 0 different"
 
 [company.delete_one]
 state = "on"
-twin = "twin-write against the reference: 7 sent, 7 equal (3 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 7 equal, 0 refused by name, 0 different"
 
 [company.delete_many]
 state = "on"
-twin = "twin-write against the reference: 4 sent, 4 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 4 equal, 0 refused by name, 0 different"
 
 [company.restore_one]
 state = "on"
-twin = "twin-write against the reference: 4 sent, 4 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 4 equal, 0 refused by name, 0 different"
 
 [company.restore_many]
 state = "on"
-twin = "twin-write against the reference: 2 sent, 2 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 2 equal, 0 refused by name, 0 different"
 
 [company.destroy_one]
 state = "on"
-twin = "twin-write against the reference: 4 sent, 4 equal (2 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 4 equal, 0 refused by name, 0 different"
 
 [company.destroy_many]
 state = "on"
-twin = "twin-write against the reference: 2 sent, 2 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 2 equal, 0 refused by name, 0 different"
+
+[dashboard.find_many]
+state = "on"
+evidence = "record replay: 5 equal, 0 refused by name, 0 different"
+
+[dashboard.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[dashboard.aggregate]
+state = "on"
+evidence = "record replay: 5 equal, 0 refused by name, 0 different"
+
+[dashboard.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[device.find_many]
+state = "on"
+evidence = "record replay: 5 equal, 0 refused by name, 0 different"
+
+[device.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[device.aggregate]
+state = "on"
+evidence = "record replay: 5 equal, 0 refused by name, 0 different"
+
+[device.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[eckProbe.find_many]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[eckProbe.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[eckProbe.aggregate]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[eckProbe.group_by]
+state = "on"
+evidence = "group-by twin: 130 equal, 43 refused by name, 0 different"
 
 [eckProbe.create_one]
 state = "on"
-twin = "twin-write against the reference: 780 sent, 625 equal (287 the same error), 155 refused, 0 different; read-backs of the object different 0"
-refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)","`fRelationId` names a record of `company` that does not exist: the reference answers with a foreign-key constraint whose name is a hash this store does not hold","`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)","a nested `create` in the relation `fRelation`","a `disconnect` of `fRelation` that is not `true`","a `disconnect` of `fMorphRelationCompany` that is not `true`"]
+evidence = "write twin: 55 equal, 3 refused by name, 0 different; recorded writes: 604 equal, 161 refused by name, 0 different"
 
 [eckProbe.create_many]
 state = "on"
-twin = "twin-write against the reference: 6 sent, 5 equal (2 the same error), 1 refused, 0 different; read-backs of the object different 0"
-refuses = ["`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+evidence = "write twin: 4 equal, 1 refused by name, 0 different; recorded writes: 1 equal, 0 refused by name, 0 different"
 
 [eckProbe.update_one]
 state = "on"
-twin = "twin-write against the reference: 23 sent, 23 equal (8 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 57 equal, 0 refused by name, 0 different; recorded writes: 8 equal, 4 refused by name, 0 different"
 
 [eckProbe.update_many]
 state = "on"
-twin = "twin-write against the reference: 4 sent, 4 equal (2 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 4 equal, 0 refused by name, 0 different"
 
 [eckProbe.delete_one]
 state = "on"
-twin = "twin-write against the reference: 11 sent, 11 equal (4 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 7 equal, 0 refused by name, 0 different; recorded writes: 4 equal, 0 refused by name, 0 different"
 
 [eckProbe.delete_many]
 state = "on"
-twin = "twin-write against the reference: 4 sent, 4 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 4 equal, 0 refused by name, 0 different"
 
 [eckProbe.restore_one]
 state = "on"
-twin = "twin-write against the reference: 6 sent, 6 equal (2 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 4 equal, 0 refused by name, 0 different; recorded writes: 2 equal, 0 refused by name, 0 different"
 
 [eckProbe.restore_many]
 state = "on"
-twin = "twin-write against the reference: 2 sent, 2 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 2 equal, 0 refused by name, 0 different"
 
 [eckProbe.destroy_one]
 state = "on"
-twin = "twin-write against the reference: 7 sent, 7 equal (3 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 4 equal, 0 refused by name, 0 different; recorded writes: 3 equal, 0 refused by name, 0 different"
 
 [eckProbe.destroy_many]
 state = "on"
-twin = "twin-write against the reference: 2 sent, 2 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 2 equal, 0 refused by name, 0 different"
+
+[eckProbeReq.find_many]
+state = "on"
+evidence = "record replay: 4 equal, 0 refused by name, 0 different"
+
+[eckProbeReq.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[eckProbeReq.aggregate]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[eckProbeReq.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
 [eckProbeReq.create_one]
 state = "on"
-twin = "twin-write against the reference: 15 sent, 14 equal (10 the same error), 1 refused, 0 different; read-backs of the object different 0"
-refuses = ["several NOT NULL columns of `eckProbeReq` are null at once (fReqNumber, fReqBoolean, fReqText, fReqSelect): the reference names the first in the order of its table's columns"]
+evidence = "recorded writes: 14 equal, 1 refused by name, 0 different"
+
+[eckProbeReq.create_many]
+state = "off"
+evidence = "performed by the same rules; no write of the round was sent to it"
 
 [eckProbeReq.update_one]
 state = "on"
-twin = "twin-write against the reference: 6 sent, 6 equal (6 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "recorded writes: 6 equal, 0 refused by name, 0 different"
+
+[eckProbeReq.update_many]
+state = "off"
+evidence = "performed by the same rules; no write of the round was sent to it"
+
+[eckProbeReq.delete_one]
+state = "off"
+evidence = "performed by the same rules; no write of the round was sent to it"
+
+[eckProbeReq.delete_many]
+state = "off"
+evidence = "performed by the same rules; no write of the round was sent to it"
+
+[eckProbeReq.restore_one]
+state = "off"
+evidence = "performed by the same rules; no write of the round was sent to it"
+
+[eckProbeReq.restore_many]
+state = "off"
+evidence = "performed by the same rules; no write of the round was sent to it"
+
+[eckProbeReq.destroy_one]
+state = "off"
+evidence = "performed by the same rules; no write of the round was sent to it"
+
+[eckProbeReq.destroy_many]
+state = "off"
+evidence = "performed by the same rules; no write of the round was sent to it"
+
+[employmentHistory.find_many]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[employmentHistory.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[employmentHistory.aggregate]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[employmentHistory.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[inboxMessage.find_many]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxMessage.find_one]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxMessage.aggregate]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxMessage.group_by]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxMessagePart.find_many]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxMessagePart.find_one]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxMessagePart.aggregate]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxMessagePart.group_by]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxMessageReaction.find_many]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxMessageReaction.find_one]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxMessageReaction.aggregate]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxMessageReaction.group_by]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxThread.find_many]
+state = "off"
+evidence = "its records depend on who asks: every request that reaches it is refused by name"
+
+[inboxThread.find_one]
+state = "off"
+evidence = "its records depend on who asks: every request that reaches it is refused by name"
+
+[inboxThread.aggregate]
+state = "off"
+evidence = "its records depend on who asks: every request that reaches it is refused by name"
+
+[inboxThread.group_by]
+state = "off"
+evidence = "its records depend on who asks: every request that reaches it is refused by name"
+
+[inboxThreadParticipant.find_many]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxThreadParticipant.find_one]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxThreadParticipant.aggregate]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxThreadParticipant.group_by]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[inboxThreadTarget.find_many]
+state = "off"
+evidence = "record replay: 0 equal, 18 refused by name, 0 different"
+
+[inboxThreadTarget.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[inboxThreadTarget.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[inboxThreadTarget.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[message.find_many]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[message.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[message.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[message.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageCampaign.find_many]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[messageCampaign.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageCampaign.aggregate]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[messageCampaign.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageChannelMessageAssociation.find_many]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageChannelMessageAssociation.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageChannelMessageAssociation.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageChannelMessageAssociation.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageChannelMessageAssociationMessageFolder.find_many]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageChannelMessageAssociationMessageFolder.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageChannelMessageAssociationMessageFolder.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageChannelMessageAssociationMessageFolder.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageList.find_many]
+state = "off"
+evidence = "record replay: 0 equal, 2 refused by name, 0 different"
+
+[messageList.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageList.aggregate]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[messageList.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageListMember.find_many]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageListMember.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageListMember.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageListMember.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageParticipant.find_many]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageParticipant.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageParticipant.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageParticipant.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageSuppression.find_many]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[messageSuppression.find_one]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[messageSuppression.aggregate]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[messageSuppression.group_by]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[messageThread.find_many]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageThread.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageThread.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageThread.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageThreadTarget.find_many]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageThreadTarget.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageThreadTarget.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[messageThreadTarget.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[note.find_many]
+state = "on"
+evidence = "record replay: 5 equal, 0 refused by name, 0 different"
+
+[note.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[note.aggregate]
+state = "on"
+evidence = "record replay: 5 equal, 0 refused by name, 0 different"
+
+[note.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
 
 [note.create_one]
 state = "on"
-twin = "twin-write against the reference: 19 sent, 15 equal (5 the same error), 4 refused, 0 different; read-backs of the object different 0"
-refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)","`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+evidence = "write twin: 15 equal, 6 refused by name, 0 different"
 
 [note.create_many]
 state = "on"
-twin = "twin-write against the reference: 4 sent, 3 equal (2 the same error), 1 refused, 0 different; read-backs of the object different 0"
-refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)"]
+evidence = "write twin: 3 equal, 1 refused by name, 0 different"
 
 [note.update_one]
 state = "on"
-twin = "twin-write against the reference: 9 sent, 8 equal (3 the same error), 1 refused, 0 different; read-backs of the object different 0"
-refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)"]
+evidence = "write twin: 8 equal, 1 refused by name, 0 different"
 
 [note.update_many]
 state = "on"
-twin = "twin-write against the reference: 1 sent, 1 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 1 equal, 0 refused by name, 0 different"
 
 [note.delete_one]
 state = "on"
-twin = "twin-write against the reference: 2 sent, 2 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 2 equal, 0 refused by name, 0 different"
 
 [note.delete_many]
 state = "on"
-twin = "twin-write against the reference: 1 sent, 1 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 1 equal, 0 refused by name, 0 different"
+
+[note.restore_one]
+state = "off"
+evidence = "performed by the same rules; no write of the round was sent to it"
 
 [note.restore_many]
 state = "on"
-twin = "twin-write against the reference: 1 sent, 1 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 1 equal, 0 refused by name, 0 different"
 
 [note.destroy_one]
 state = "on"
-twin = "twin-write against the reference: 2 sent, 2 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 2 equal, 0 refused by name, 0 different"
+
+[note.destroy_many]
+state = "off"
+evidence = "performed by the same rules; no write of the round was sent to it"
+
+[noteTarget.find_many]
+state = "on"
+evidence = "record replay: 0 equal, 30 equal but for a difference by design, 0 refused by name, 0 different"
+
+[noteTarget.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[noteTarget.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[noteTarget.group_by]
+state = "off"
+evidence = "group-by twin: 0 equal, 1 refused by name, 0 different"
+
+[opportunity.find_many]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[opportunity.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[opportunity.aggregate]
+state = "on"
+evidence = "record replay: 35 equal, 0 refused by name, 0 different"
+
+[opportunity.group_by]
+state = "on"
+evidence = "record replay: 15 equal, 0 refused by name, 0 different; group-by twin: 240 equal, 98 refused by name, 0 different"
+
+[person.find_many]
+state = "on"
+evidence = "record replay: 55 equal, 0 refused by name, 0 different"
+
+[person.find_one]
+state = "on"
+evidence = "record replay: 39 equal, 15 refused by name, 0 different"
+
+[person.aggregate]
+state = "on"
+evidence = "record replay: 25 equal, 0 refused by name, 0 different"
+
+[person.group_by]
+state = "on"
+evidence = "group-by twin: 53 equal, 32 refused by name, 0 different"
 
 [person.create_one]
 state = "on"
-twin = "twin-write against the reference: 45 sent, 44 equal (15 the same error), 1 refused, 0 different; read-backs of the object different 0"
-refuses = ["`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+evidence = "write twin: 73 equal, 3 refused by name, 0 different"
 
 [person.create_many]
 state = "on"
-twin = "twin-write against the reference: 5 sent, 4 equal (2 the same error), 1 refused, 0 different; read-backs of the object different 0"
-refuses = ["`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+evidence = "write twin: 4 equal, 1 refused by name, 0 different"
 
 [person.update_one]
 state = "on"
-twin = "twin-write against the reference: 41 sent, 40 equal (11 the same error), 1 refused, 0 different; read-backs of the object different 0"
-refuses = ["the value of the unique field `emails` of `person` is already held by another record: the reference answers with a unique-index violation named by a hash this store does not hold"]
+evidence = "write twin: 70 equal, 1 refused by name, 0 different"
 
 [person.update_many]
 state = "on"
-twin = "twin-write against the reference: 4 sent, 3 equal (2 the same error), 1 refused, 0 different; read-backs of the object different 0"
-refuses = ["the value of the unique field `emails` of `person` is already held by another record: the reference answers with a unique-index violation named by a hash this store does not hold"]
+evidence = "write twin: 3 equal, 1 refused by name, 0 different"
 
 [person.delete_one]
 state = "on"
-twin = "twin-write against the reference: 7 sent, 7 equal (3 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 7 equal, 0 refused by name, 0 different"
 
 [person.delete_many]
 state = "on"
-twin = "twin-write against the reference: 4 sent, 4 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 4 equal, 0 refused by name, 0 different"
 
 [person.restore_one]
 state = "on"
-twin = "twin-write against the reference: 4 sent, 4 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 4 equal, 0 refused by name, 0 different"
 
 [person.restore_many]
 state = "on"
-twin = "twin-write against the reference: 2 sent, 2 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 2 equal, 0 refused by name, 0 different"
 
 [person.destroy_one]
 state = "on"
-twin = "twin-write against the reference: 4 sent, 4 equal (2 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 4 equal, 0 refused by name, 0 different"
 
 [person.destroy_many]
 state = "on"
-twin = "twin-write against the reference: 2 sent, 2 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 2 equal, 0 refused by name, 0 different"
+
+[pet.find_many]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[pet.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[pet.aggregate]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[pet.group_by]
+state = "on"
+evidence = "group-by twin: 52 equal, 21 refused by name, 0 different"
+
+[petCareAgreement.find_many]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[petCareAgreement.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[petCareAgreement.aggregate]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[petCareAgreement.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[rocket.find_many]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[rocket.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[rocket.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[rocket.group_by]
+state = "on"
+evidence = "group-by twin: 5 equal, 1 refused by name, 0 different"
+
+[shortLink.find_many]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[shortLink.find_one]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[shortLink.aggregate]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[shortLink.group_by]
+state = "off"
+evidence = "the importing key may not read it: it is not in the store and never served"
+
+[surveyResult.find_many]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[surveyResult.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[surveyResult.aggregate]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[surveyResult.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[task.find_many]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[task.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[task.aggregate]
+state = "on"
+evidence = "record replay: 5 equal, 0 refused by name, 0 different"
+
+[task.group_by]
+state = "on"
+evidence = "record replay: 15 equal, 0 refused by name, 0 different; group-by twin: 42 equal, 17 refused by name, 0 different"
 
 [task.create_one]
 state = "on"
-twin = "twin-write against the reference: 28 sent, 24 equal (8 the same error), 4 refused, 0 different; read-backs of the object different 0"
-refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)","`upsert` (it matches on the object's unique indexes and conflicting-field groups, which the definitions do not carry)"]
+evidence = "write twin: 24 equal, 6 refused by name, 0 different"
 
 [task.create_many]
 state = "on"
-twin = "twin-write against the reference: 4 sent, 3 equal (2 the same error), 1 refused, 0 different; read-backs of the object different 0"
-refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)"]
+evidence = "write twin: 3 equal, 1 refused by name, 0 different"
 
 [task.update_one]
 state = "on"
-twin = "twin-write against the reference: 18 sent, 17 equal (6 the same error), 1 refused, 0 different; read-backs of the object different 0"
-refuses = ["rich text given as Markdown (there is no production Markdown lexer or entity decoder: the document the reference derives cannot be derived here)"]
+evidence = "write twin: 17 equal, 1 refused by name, 0 different"
 
 [task.update_many]
 state = "on"
-twin = "twin-write against the reference: 1 sent, 1 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 1 equal, 0 refused by name, 0 different"
 
 [task.delete_one]
 state = "on"
-twin = "twin-write against the reference: 2 sent, 2 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 2 equal, 0 refused by name, 0 different"
 
 [task.delete_many]
 state = "on"
-twin = "twin-write against the reference: 1 sent, 1 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 1 equal, 0 refused by name, 0 different"
+
+[task.restore_one]
+state = "off"
+evidence = "performed by the same rules; no write of the round was sent to it"
 
 [task.restore_many]
 state = "on"
-twin = "twin-write against the reference: 1 sent, 1 equal (0 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 1 equal, 0 refused by name, 0 different"
 
 [task.destroy_one]
 state = "on"
-twin = "twin-write against the reference: 2 sent, 2 equal (1 the same error), 0 refused, 0 different; read-backs of the object different 0"
+evidence = "write twin: 2 equal, 0 refused by name, 0 different"
+
+[task.destroy_many]
+state = "off"
+evidence = "performed by the same rules; no write of the round was sent to it"
+
+[taskTarget.find_many]
+state = "on"
+evidence = "record replay: 0 equal, 30 equal but for a difference by design, 0 refused by name, 0 different"
+
+[taskTarget.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[taskTarget.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[taskTarget.group_by]
+state = "off"
+evidence = "group-by twin: 0 equal, 1 refused by name, 0 different"
+
+[timelineActivity.find_many]
+state = "on"
+evidence = "record replay: 0 equal, 30 equal but for a difference by design, 0 refused by name, 0 different"
+
+[timelineActivity.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[timelineActivity.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[timelineActivity.group_by]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[workflowRun.find_many]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[workflowRun.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[workflowRun.aggregate]
+state = "on"
+evidence = "record replay: 2 equal, 0 refused by name, 0 different"
+
+[workflowRun.group_by]
+state = "on"
+evidence = "group-by twin: 5 equal, 0 refused by name, 0 different"
+
+[workspaceMember.find_many]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[workspaceMember.find_one]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[workspaceMember.aggregate]
+state = "off"
+evidence = "served by the same rules; no case of the round asks for it"
+
+[workspaceMember.group_by]
+state = "on"
+evidence = "group-by twin: 33 equal, 20 refused by name, 0 different"

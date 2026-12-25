@@ -1,0 +1,59 @@
+{
+  "case": "deletion/record-with-removed-files",
+  "title": "The record whose list was emptied is destroyed",
+  "steps": [
+    {
+      "step": "destroy",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "DestroyOneEckProbe",
+          "query": "mutation DestroyOneEckProbe($idToDestroy: UUID!) { destroyEckProbe(id: $idToDestroy) { id } }",
+          "variables": {
+            "idToDestroy": "dff43012-0a3a-4335-9c6f-1c79271dcf40"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "destroyEckProbe": {
+              "id": "dff43012-0a3a-4335-9c6f-1c79271dcf40"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "eckProbe": {
+        "before": [
+          {
+            "fFiles": null,
+            "isDeleted": false
+          }
+        ],
+        "after": []
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 30
+  },
+  "names": {
+    "dff43012-0a3a-4335-9c6f-1c79271dcf40": "the eckProbe \"three files\""
+  }
+}

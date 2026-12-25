@@ -1,0 +1,282 @@
+{
+  "case": "field-renamed",
+  "caller": "admin (Admin)",
+  "title": "an indexed field renamed",
+  "effect": {
+    "created": [
+      {
+        "kind": "index",
+        "name": "index eckDmParcel[notice,weight]",
+        "row": {
+          "id": "01a2abdd-f8a8-7292-aaa2-4067a84ed32a",
+          "createdAt": "2026-12-25T06:22:09.417Z",
+          "updatedAt": "2026-12-25T06:22:09.417Z",
+          "name": "IDX_63319239f8362812bdcda5b55a3",
+          "indexWhereClause": null,
+          "indexType": "BTREE",
+          "isUnique": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": false
+        }
+      },
+      {
+        "kind": "index",
+        "name": "index eckDmParcel[weight,notice]",
+        "row": {
+          "id": "01a2abdd-f8fc-7165-8a15-d8ef2d115462",
+          "createdAt": "2026-12-25T06:22:14.862Z",
+          "updatedAt": "2026-12-25T06:22:14.862Z",
+          "name": "IDX_35362583ade1bbee6850edae7cb",
+          "indexWhereClause": null,
+          "indexType": "BTREE",
+          "isUnique": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "isSystemSideEffect": false
+        }
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[notice,weight] part 0",
+        "row": {
+          "id": "01a2abdd-f8a8-7292-aaa2-45a6760fa069",
+          "fieldMetadataId": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+          "subFieldName": null,
+          "createdAt": "2026-12-25T06:23:00.776Z",
+          "updatedAt": "2026-12-25T06:23:00.776Z",
+          "order": 0
+        }
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[notice,weight] part 1",
+        "row": {
+          "id": "01a2abdd-f8a8-7292-aaa2-49f800773a1a",
+          "fieldMetadataId": "01a2abdc-83e8-7592-b617-2c725e4c708f",
+          "subFieldName": null,
+          "createdAt": "2026-12-25T06:23:00.776Z",
+          "updatedAt": "2026-12-25T06:23:00.776Z",
+          "order": 1
+        }
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[weight,notice] part 0",
+        "row": {
+          "id": "01a2abdd-f8fc-7165-8a15-dc7ce1883b00",
+          "fieldMetadataId": "01a2abdc-83e8-7592-b617-2c725e4c708f",
+          "subFieldName": null,
+          "createdAt": "2026-12-25T06:23:00.860Z",
+          "updatedAt": "2026-12-25T06:23:00.860Z",
+          "order": 0
+        }
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[weight,notice] part 1",
+        "row": {
+          "id": "01a2abdd-f8fc-7165-8a15-e33471eeb51c",
+          "fieldMetadataId": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+          "subFieldName": null,
+          "createdAt": "2026-12-25T06:23:00.860Z",
+          "updatedAt": "2026-12-25T06:23:00.860Z",
+          "order": 1
+        }
+      }
+    ],
+    "deleted": [
+      {
+        "kind": "index",
+        "name": "index eckDmParcel[remark,weight]",
+        "id": "01a2abdd-3038-70cc-bf83-cd3439675742"
+      },
+      {
+        "kind": "index",
+        "name": "index eckDmParcel[weight,remark]",
+        "id": "01a2abdd-455a-7275-84be-7c64c03798de"
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[remark,weight] part 0",
+        "id": "01a2abdd-3133-7337-8af2-fe65a906bdf5"
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[remark,weight] part 1",
+        "id": "01a2abdd-3133-7337-8af3-00554675a1d2"
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[weight,remark] part 0",
+        "id": "01a2abdd-4643-727b-aa34-23720224ef3e"
+      },
+      {
+        "kind": "indexField",
+        "name": "index eckDmParcel[weight,remark] part 1",
+        "id": "01a2abdd-4643-727b-aa34-27e42f5e293d"
+      }
+    ],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.notice",
+        "id": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+        "changes": {
+          "name": {
+            "before": "remark",
+            "after": "notice"
+          },
+          "label": {
+            "before": "Remark",
+            "after": "Notice"
+          },
+          "updatedAt": {
+            "before": "2026-12-25T06:22:51.547Z",
+            "after": "2026-12-25T06:23:00.764Z"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata",
+      "index",
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "CREATED",
+        "metadataName": "index",
+        "recordId": "01a2abdd-f8a8-7292-aaa2-4067a84ed32a",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 12
+      },
+      {
+        "type": "CREATED",
+        "metadataName": "index",
+        "recordId": "01a2abdd-f8fc-7165-8a15-d8ef2d115462",
+        "updatedFields": null,
+        "diff": null,
+        "before": null,
+        "after": 12
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "index",
+        "recordId": "01a2abdd-3038-70cc-bf83-cd3439675742",
+        "updatedFields": null,
+        "diff": null,
+        "before": 12,
+        "after": null
+      },
+      {
+        "type": "DELETED",
+        "metadataName": "index",
+        "recordId": "01a2abdd-455a-7275-84be-7c64c03798de",
+        "updatedFields": null,
+        "diff": null,
+        "before": 12,
+        "after": null
+      },
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+        "updatedFields": [
+          "label",
+          "name"
+        ],
+        "diff": {
+          "label": {
+            "before": "Remark",
+            "after": "Notice"
+          },
+          "name": {
+            "before": "remark",
+            "after": "notice"
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true,
+      "index": true
+    }
+  },
+  "names": {
+    "01a2abdc-68f7-75db-98f1-61c8f1370a5f": "eckDmParcel.notice",
+    "01a2abdb-e8d1-7368-a618-b751b8565cf4": "eckDmParcel",
+    "01a2abdd-f8a8-7292-aaa2-4067a84ed32a": "index eckDmParcel[notice,weight]",
+    "01a2abdd-f8fc-7165-8a15-d8ef2d115462": "index eckDmParcel[weight,notice]",
+    "01a2abdd-f8a8-7292-aaa2-45a6760fa069": "index eckDmParcel[notice,weight] part 0",
+    "01a2abdd-f8a8-7292-aaa2-49f800773a1a": "index eckDmParcel[notice,weight] part 1",
+    "01a2abdc-83e8-7592-b617-2c725e4c708f": "eckDmParcel.weight",
+    "01a2abdd-f8fc-7165-8a15-dc7ce1883b00": "index eckDmParcel[weight,notice] part 0",
+    "01a2abdd-f8fc-7165-8a15-e33471eeb51c": "index eckDmParcel[weight,notice] part 1",
+    "01a2abdd-3038-70cc-bf83-cd3439675742": "index eckDmParcel[remark,weight]",
+    "01a2abdd-455a-7275-84be-7c64c03798de": "index eckDmParcel[weight,remark]",
+    "01a2abdd-3133-7337-8af2-fe65a906bdf5": "index eckDmParcel[remark,weight] part 0",
+    "01a2abdd-3133-7337-8af3-00554675a1d2": "index eckDmParcel[remark,weight] part 1",
+    "01a2abdd-4643-727b-aa34-23720224ef3e": "index eckDmParcel[weight,remark] part 0",
+    "01a2abdd-4643-727b-aa34-27e42f5e293d": "index eckDmParcel[weight,remark] part 1"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 3071,
+    "lastEventAfterAnswerMs": 9,
+    "frames": [
+      "fieldMetadata: UPDATED",
+      "index: DELETED DELETED",
+      "index: CREATED CREATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+      "updatePayload": {
+        "label": "Notice",
+        "name": "notice"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abdc-68f7-75db-98f1-61c8f1370a5f",
+          "type": "TEXT",
+          "name": "notice",
+          "label": "Notice",
+          "description": "",
+          "icon": "IconAbc",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T06:21:16.402Z",
+          "updatedAt": "2026-12-25T06:23:00.764Z",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abdb-e8d1-7368-a618-b751b8565cf4",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

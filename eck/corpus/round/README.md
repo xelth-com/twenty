@@ -1,8 +1,39 @@
 # The round: every oracle on one build
 
-The scripts that ran the table of `docs/notes/v2.74.0-oracles.md` on the server, as they ran. They expect the layout of that machine: `~/eck-build` with
-`sync-src/eck` (the sources), `sync-target` (the build), `stores/`, `capture/`, `logs/` and `private/` (passwords and keys, never here), and the reference
-stacks on 3460 (pinned), 3480 (a clone, written to) and 3520 (edited, then upgraded).
+The scripts that ran the table of `docs/notes/v2.74.0-oracles.md` on the server. `env.sh`, which each of them sources first, takes their places from the
+environment; with nothing set they run in the layout of that machine: `~/eck-build` with `sync-src/eck` (the sources), `sync-target` (the build), `stores/`,
+`capture/`, `logs/` and `private/` (passwords and keys, never here), and the reference stacks on 3460 (pinned), 3480 (a clone, written to), 3540 (disposable,
+written to) and 3520 (edited, then upgraded).
+
+| variable | default | in a tree (`WT_TREE` set) | what |
+|---|---|---|---|
+| `ECK_W` | `~/eck-build` | same | `private/`, the shared base stores and inputs |
+| `ECK_SRC` | `$ECK_W/sync-src` | `$WT_TREE/src` | the directory that holds `eck/` |
+| `ECK_TARGET` | `$ECK_W/sync-target` | `$WT_TREE/target` | cargo's target |
+| `ECK_RUN` | `$ECK_W` | `$WT_TREE/run` | `stores/`, `capture/`, `logs/` of this run |
+| `ECK_REF_PINNED`, `_CLONE`, `_DISPOSABLE`, `_EDITED` | ports 3460, 3480, 3540, 3520 on 127.0.0.1 | same | the references; each has `_HOST` (`localhost:<port>`) |
+| `ECK_REF_DISPOSABLE_PROJECT` | `eck-crm-ref2740s` | same | its docker project (`row-rule.sh`) |
+| `ECK_PORT_BASE` | 3480 | same | our gateways take `base + 3` to `base + 18`, the table is in `env.sh` |
+| `ECK_TAG` | empty | empty | suffix of container names and of the key files under `private/` |
+| `ECK_PER_MINUTE` | each script's own | same | handed to every tool that takes `--per-minute` |
+
+Two runs side by side need their own `ECK_RUN`, `ECK_PORT_BASE` and `ECK_TAG`. A run directory other than `ECK_W` is filled with what it needs from
+there (`logs/fin-control.json`, `capture/browser/shell.sh`). Base stores (`stores/wp071-2740`, and the `stores/edit` and `stores/proof` inputs that
+`evidence.sh` and `refusals.sh` open in place) stay under `ECK_W`: do not run those two scripts twice at once. A round without `ECK_RUN` of its own
+ends its gateways by process name, another run's too.
+
+From a tree (`wt.sh` sets `WT_TREE`), one oracle, after a build:
+
+```bash
+cd ~/eck-build
+./wt.sh run <tree> build cargo build --workspace --bins
+./wt.sh runfree <tree> replay env ECK_TAG=-<tree> ECK_PORT_BASE=3660 ECK_REF_PINNED=http://127.0.0.1:3590 corpus/round/replay.sh
+```
+
+`wt.sh` starts the job through systemd, which does not pass the caller's variables on: that is why they go inside the command.
+The whole round is `corpus/round/round.sh <commit>` and then `corpus/round/round-finish.sh`, with the same variables; it writes to the clone, so point
+`ECK_REF_CLONE` at one you may write to, and have the baselines of the round before under `$ECK_W/capture/old`. `vrec2.sh`, `vlive2.sh` and `brall.sh` run
+on their own only after `cp $ECK_TARGET/debug/eck-crm $ECK_RUN/capture/writes/eck-crm-view`.
 
 - `full-check.sh`: tests, clippy, fmt.
 - `round.sh <commit>`: builds, hashes the sources and the binary, imports the clone afresh (`implive.sh`), then runs three lanes.
@@ -13,6 +44,10 @@ stacks on 3460 (pinned), 3480 (a clone, written to) and 3520 (edited, then upgra
 - `row-rule.sh`: writes of records that hang on an event or a message, ours over an import of the disposable stack (3540) against that stack.
   It opens the hidden channels there first: an import refuses a reference that hides rows from the key. `row-rule.sh ask` runs beside every round, once
   the build is there: its report is in the manifest, so a round without it fails at the finish.
+- `surface.sh`: what the gateway of a worker's tree answers of every operation of the frontend, against the tables of `docs/notes/surface.md`
+  (`surface.sh write` puts them there). Asks no reference and starts no gateway.
+
+- `files.sh`, `files-browser.sh`: not part of the round. What stock Twenty does with files, observed on the clone on 3700, which they write to (`docs/upstream/28-files-observed.md`, section 12).
 
 Beside the round, `search` (WP-074); these run in a worker's tree (`$WT_TREE/src`, `$WT_TREE/target`):
 

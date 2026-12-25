@@ -1,0 +1,119 @@
+{
+  "case": "refused-join-column-taken",
+  "caller": "admin (Admin)",
+  "title": "a text named as a join column",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab9a-b977-742c-a1c7-52fd65717f4e": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 693,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconAbc",
+          "label": "Carrier id",
+          "name": "carrierId",
+          "isLabelSyncedWithName": true,
+          "objectMetadataId": "01a2ab9a-b977-742c-a1c7-52fd65717f4e",
+          "type": "TEXT",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "isUnique": false
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating fields",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "NOT_AVAILABLE",
+                      "value": "carrierId",
+                      "message": "Name \"carrierId\" is not available as it is already used by another join column name",
+                      "userFriendlyMessage": "Name \"carrierId\" is not available as it is already used by join column name"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "06930ae9-8e9b-426e-9688-7254f3c2f31c",
+                    "name": "carrierId",
+                    "objectMetadataUniversalIdentifier": "f5409788-10a9-41e4-bfc0-d42cb8f3e0b5"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "create"
+                }
+              ],
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Field metadata not found",
+                      "userFriendlyMessage": "Field metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "f312c041-e94f-57cb-a14b-4f14dc07c49d",
+                    "viewUniversalIdentifier": "c6e75e78-c699-5651-9ca2-b0beba500573",
+                    "fieldMetadataUniversalIdentifier": "06930ae9-8e9b-426e-9688-7254f3c2f31c"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Field metadata not found",
+                      "userFriendlyMessage": "Field metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "06abfb1b-1765-5c90-beab-35be255ef278",
+                    "viewUniversalIdentifier": "ad311725-2cbf-5d50-86bd-803dbdf40396",
+                    "fieldMetadataUniversalIdentifier": "06930ae9-8e9b-426e-9688-7254f3c2f31c"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 3,
+              "fieldMetadata": 1,
+              "viewField": 2
+            },
+            "userFriendlyMessage": "Many validation errors",
+            "message": "Validation failed for 1 fieldMetadata, 2 viewFields"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

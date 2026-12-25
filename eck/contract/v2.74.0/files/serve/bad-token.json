@@ -1,0 +1,320 @@
+{
+  "case": "serve/bad-token",
+  "title": "Tokens that do not fit",
+  "steps": [
+    {
+      "step": "no token at all in the text",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=nonsense",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "a changed payload",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/92cbe308-7f66-416a-bcac-b598755ac3c4?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "the token of the other file",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "an upload: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "x.txt",
+            "size": 1071,
+            "fileFolder": "FilesField",
+            "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "06acb579-2321-4140-8e18-097859a8505d",
+              "uploadUrl": "http://localhost:3700/file-upload/06acb579-2321-4140-8e18-097859a8505d?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:05:50.466Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "an upload token on a finished file",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=<redacted:jwt:454 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "an upload token on its own pending file",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/06acb579-2321-4140-8e18-097859a8505d?token=<redacted:jwt:454 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    },
+    {
+      "step": "the access token of an admin",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=[redacted]",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "the API key",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=[redacted]",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    },
+    {
+      "step": "the token twice",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/12120cd3-e1ac-4c70-8bed-35c90940fd45?token=<redacted:jwt:444 characters>&token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "69",
+          "etag": "W/\"45-MZJWZc+Y+RUbHpnhz2B2Vipii24\""
+        },
+        "body": {
+          "message": "Forbidden resource",
+          "error": "Forbidden",
+          "statusCode": 403
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "92cbe308-7f66-416a-bcac-b598755ac3c4",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "06acb579-2321-4140-8e18-097859a8505d",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 668,
+      "alg": "ES256",
+      "sub": "20202020-e6b5-4680-8a32-b8209737156b",
+      "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+      "userWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+      "type": "ACCESS",
+      "authProvider": "password",
+      "isImpersonating": false,
+      "livesSeconds": 1800,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "API_KEY",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "jti": "20202020-f401-4d8a-a731-64d007c27bad",
+      "livesSeconds": 7775998,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "12120cd3-e1ac-4c70-8bed-35c90940fd45",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc": "the field eckProbe.fFiles",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+    "12120cd3-e1ac-4c70-8bed-35c90940fd45": "the file served",
+    "92cbe308-7f66-416a-bcac-b598755ac3c4": "the file other",
+    "06acb579-2321-4140-8e18-097859a8505d": "the file an upload"
+  }
+}

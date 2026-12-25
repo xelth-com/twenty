@@ -1,0 +1,108 @@
+{
+  "case": "translations",
+  "caller": "admin (Admin)",
+  "title": "a translation of the label",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [
+      "field eckDmParcel.notice"
+    ],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abb0-49fc-7718-996f-c0388bfad74c",
+        "updatedFields": [
+          "overrides"
+        ],
+        "diff": {
+          "overrides": {
+            "before": null,
+            "after": {
+              "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+                "translations": {
+                  "fr-FR": {
+                    "label": "Remarque"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2abb0-49fc-7718-996f-c0388bfad74c": "eckDmParcel.notice",
+    "01a2abaf-ab91-722c-be2b-32a8c9177917": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 2222,
+    "lastEventAfterAnswerMs": 6,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb0-49fc-7718-996f-c0388bfad74c",
+      "updatePayload": {
+        "translations": [
+          {
+            "locale": "fr-FR",
+            "property": "label",
+            "value": "Remarque"
+          }
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abb0-49fc-7718-996f-c0388bfad74c",
+          "type": "TEXT",
+          "name": "notice",
+          "label": "Any words",
+          "description": "Changed",
+          "icon": "IconTruck",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:33:06.463Z",
+          "updatedAt": "2026-12-25T05:35:41.317Z",
+          "settings": {
+            "displayedMaxRows": 5
+          },
+          "formula": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abaf-ab91-722c-be2b-32a8c9177917",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "case": "attachment/complete",
+  "title": "The third call: the completion",
+  "steps": [
+    {
+      "step": "one: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteFileUpload",
+          "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeFileUpload": {
+              "id": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+              "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f.png",
+              "size": 1692,
+              "createdAt": "2026-12-25T07:44:42.096Z",
+              "url": "http://localhost:3700/file/files-field/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [
+        {
+          "id": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+          "path": "files-field/20202020-15db-460e-8166-c7b5d87ad4be/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f.png",
+          "changes": {
+            "mimeType": {
+              "before": "application/octet-stream",
+              "after": "image/png"
+            },
+            "status": {
+              "before": "PENDING",
+              "after": "UPLOADED"
+            }
+          }
+        }
+      ],
+      "removed": []
+    },
+    "storage": {
+      "added": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/20202020-15db-460e-8166-c7b5d87ad4be/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f.png (1692 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/.pending/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f/20202020-15db-460e-8166-c7b5d87ad4be/ (empty folder)"
+      ],
+      "removed": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/20202020-64aa-4b6f-b003-9c74b97cee20/files-field/.pending/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f/20202020-15db-460e-8166-c7b5d87ad4be/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f.png (1692 bytes)"
+      ]
+    }
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-15db-460e-8166-c7b5d87ad4be": "the universal identifier of the field attachment.file",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f": "the file one"
+  }
+}

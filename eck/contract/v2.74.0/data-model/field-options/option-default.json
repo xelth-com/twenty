@@ -1,0 +1,106 @@
+{
+  "case": "option-default",
+  "caller": "admin (Admin)",
+  "title": "an option as the default",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "eckDmParcel.stage",
+        "id": "01a2abb5-0a63-714f-ba18-93900173e795",
+        "changes": {
+          "updatedAt": {
+            "before": "2026-12-25T05:39:47.242Z",
+            "after": "2026-12-25T05:39:56.750Z"
+          },
+          "defaultValue": {
+            "before": null,
+            "after": "'OPTION_2'"
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "01a2abb5-0a63-714f-ba18-93900173e795",
+        "updatedFields": [
+          "defaultValue"
+        ],
+        "diff": {
+          "defaultValue": {
+            "before": null,
+            "after": "'OPTION_2'"
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "01a2abb5-0a63-714f-ba18-93900173e795": "eckDmParcel.stage",
+    "01a2abb4-6fee-712c-be32-4c391d12d4e6": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 5265,
+    "lastEventAfterAnswerMs": 7,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2abb5-0a63-714f-ba18-93900173e795",
+      "updatePayload": {
+        "defaultValue": "'OPTION_2'"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "01a2abb5-0a63-714f-ba18-93900173e795",
+          "type": "SELECT",
+          "name": "stage",
+          "label": "Stage",
+          "description": "",
+          "icon": "IconTag",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-12-25T05:38:17.826Z",
+          "updatedAt": "2026-12-25T05:39:56.750Z",
+          "settings": null,
+          "formula": null,
+          "isLabelSyncedWithName": true,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "01a2abb4-6fee-712c-be32-4c391d12d4e6",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

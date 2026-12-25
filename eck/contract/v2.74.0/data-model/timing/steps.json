@@ -1,0 +1,116 @@
+{
+  "case": "steps",
+  "caller": "admin (Admin)",
+  "title": "how long until the record API shows a change",
+  "names": {},
+  "timing": [
+    {
+      "step": "a new object",
+      "refusedFirst": false,
+      "waitedForTheEarlierChangeMs": 0,
+      "answeredAfterMs": 27429,
+      "recordApiAfterAnswerMs": 799,
+      "asked": 1
+    },
+    {
+      "step": "a field right after a new object",
+      "refused": true,
+      "message": "10 deferred schema operation(s) are still running on workspace 20202020-1c25-4d02-bf25-6aeccf7ea419"
+    },
+    {
+      "step": "a new field",
+      "refusedFirst": true,
+      "waitedForTheEarlierChangeMs": 24572,
+      "answeredAfterMs": 1162,
+      "recordApiAfterAnswerMs": 628,
+      "asked": 1
+    },
+    {
+      "step": "a field renamed",
+      "refusedFirst": false,
+      "waitedForTheEarlierChangeMs": 0,
+      "answeredAfterMs": 4741,
+      "recordApiAfterAnswerMs": 3350,
+      "asked": 1
+    },
+    {
+      "step": "a field deactivated",
+      "refusedFirst": false,
+      "waitedForTheEarlierChangeMs": 0,
+      "answeredAfterMs": 5341,
+      "recordApiAfterAnswerMs": null,
+      "asked": 141
+    },
+    {
+      "step": "a field active again",
+      "refusedFirst": false,
+      "waitedForTheEarlierChangeMs": 0,
+      "answeredAfterMs": 5621,
+      "recordApiAfterAnswerMs": 1801,
+      "asked": 1
+    },
+    {
+      "step": "a field deleted",
+      "refusedFirst": false,
+      "waitedForTheEarlierChangeMs": 0,
+      "answeredAfterMs": 15886,
+      "recordApiAfterAnswerMs": 349,
+      "asked": 1
+    },
+    {
+      "step": "an object renamed",
+      "refusedFirst": false,
+      "waitedForTheEarlierChangeMs": 0,
+      "answeredAfterMs": 11655,
+      "recordApiAfterAnswerMs": 712,
+      "asked": 1
+    },
+    {
+      "step": "an object deactivated",
+      "refusedFirst": false,
+      "waitedForTheEarlierChangeMs": 0,
+      "answeredAfterMs": 15898,
+      "recordApiAfterAnswerMs": null,
+      "asked": 150
+    },
+    {
+      "step": "an object active again",
+      "refusedFirst": false,
+      "waitedForTheEarlierChangeMs": 0,
+      "answeredAfterMs": 12289,
+      "recordApiAfterAnswerMs": 684,
+      "asked": 1
+    },
+    {
+      "step": "an object deleted",
+      "refusedFirst": false,
+      "waitedForTheEarlierChangeMs": 0,
+      "answeredAfterMs": 27143,
+      "recordApiAfterAnswerMs": 426,
+      "asked": 1
+    }
+  ],
+  "request": {
+    "route": "/metadata",
+    "note": "each change is followed by record queries until the answer changes"
+  },
+  "response": {
+    "status": 200,
+    "contentType": null,
+    "body": {
+      "steps": [
+        "a new object",
+        "a field right after a new object",
+        "a new field",
+        "a field renamed",
+        "a field deactivated",
+        "a field active again",
+        "a field deleted",
+        "an object renamed",
+        "an object deactivated",
+        "an object active again",
+        "an object deleted"
+      ]
+    }
+  }
+}

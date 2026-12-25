@@ -1,0 +1,137 @@
+{
+  "case": "refused-several-faults",
+  "caller": "admin (Admin)",
+  "title": "several faults at once",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab42-e9ef-728e-8cf8-5d9dc990497c": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 842,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconTag",
+          "label": "Eck Dm Wrong",
+          "name": "Bad name",
+          "isLabelSyncedWithName": false,
+          "objectMetadataId": "01a2ab42-e9ef-728e-8cf8-5d9dc990497c",
+          "type": "SELECT",
+          "defaultValue": "x",
+          "options": [
+            {
+              "color": "green",
+              "id": "013b5a7d-d561-40ab-a7e4-e044b9ce419a",
+              "label": "Option 1",
+              "position": 0,
+              "value": "bad value"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating fields",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_INPUT",
+                      "message": "Name is not valid: it must start with lowercase letter and contain only alphanumeric letters",
+                      "userFriendlyMessage": "Name is not valid: it must start with lowercase letter and contain only alphanumeric letters",
+                      "value": "Bad name"
+                    },
+                    {
+                      "code": "INVALID_FIELD_INPUT",
+                      "message": "Value must be in UPPER_CASE and follow snake_case \"bad value\"",
+                      "userFriendlyMessage": "Value must be in UPPER_CASE and follow snake_case \"bad value\"",
+                      "value": "bad value"
+                    },
+                    {
+                      "code": "INVALID_FIELD_INPUT",
+                      "message": "Default value should be as quoted string",
+                      "userFriendlyMessage": "Default value should be as quoted string",
+                      "value": "x"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "6d0b249b-6565-40f7-98a4-9801f011c4c8",
+                    "name": "Bad name",
+                    "objectMetadataUniversalIdentifier": "b437762b-1626-4ccc-8c7f-dbf832094877"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "create"
+                }
+              ],
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Field metadata not found",
+                      "userFriendlyMessage": "Field metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "521ebe21-c5f9-5fe7-9e06-e72971199d7a",
+                    "viewUniversalIdentifier": "f46d817a-d5e9-566c-8c61-453f509c2269",
+                    "fieldMetadataUniversalIdentifier": "6d0b249b-6565-40f7-98a4-9801f011c4c8"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Field metadata not found",
+                      "userFriendlyMessage": "Field metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "9679cfcc-8918-5772-9f4d-a68464606bed",
+                    "viewUniversalIdentifier": "f86f09c6-fe0a-555e-984a-6dbbbaf2decc",
+                    "fieldMetadataUniversalIdentifier": "6d0b249b-6565-40f7-98a4-9801f011c4c8"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 3,
+              "fieldMetadata": 1,
+              "viewField": 2
+            },
+            "userFriendlyMessage": "Many validation errors",
+            "message": "Validation failed for 1 fieldMetadata, 2 viewFields"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

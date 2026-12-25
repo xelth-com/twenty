@@ -1,0 +1,522 @@
+{
+  "case": "icons/forms-of-a-domain",
+  "title": "The address made of each form of a domain",
+  "steps": [
+    {
+      "step": "company 0",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneCompany",
+          "query": "mutation CreateOneCompany($input: CompanyCreateInput!) { createCompany(data: $input) { id name domainName { primaryLinkUrl } } }",
+          "variables": {
+            "input": {
+              "name": "eck-filesicon0",
+              "domainName": {
+                "primaryLinkUrl": "eck-files-a.example",
+                "primaryLinkLabel": "",
+                "secondaryLinks": []
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createCompany": {
+              "id": "20f0a255-ae66-4c49-b97a-d78d9a6035d1",
+              "name": "eck-filesicon0",
+              "domainName": {
+                "primaryLinkUrl": "eck-files-a.example"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "company 1",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneCompany",
+          "query": "mutation CreateOneCompany($input: CompanyCreateInput!) { createCompany(data: $input) { id name domainName { primaryLinkUrl } } }",
+          "variables": {
+            "input": {
+              "name": "eck-filesicon1",
+              "domainName": {
+                "primaryLinkUrl": "https://eck-files-b.example",
+                "primaryLinkLabel": "",
+                "secondaryLinks": []
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createCompany": {
+              "id": "474d3d13-3bf2-4e87-ba74-e21f0c10fc1d",
+              "name": "eck-filesicon1",
+              "domainName": {
+                "primaryLinkUrl": "eck-files-b.example"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "company 2",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneCompany",
+          "query": "mutation CreateOneCompany($input: CompanyCreateInput!) { createCompany(data: $input) { id name domainName { primaryLinkUrl } } }",
+          "variables": {
+            "input": {
+              "name": "eck-filesicon2",
+              "domainName": {
+                "primaryLinkUrl": "https://www.eck-files-c.example/path?x=1#y",
+                "primaryLinkLabel": "",
+                "secondaryLinks": []
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createCompany": {
+              "id": "c5e28744-05ae-4c85-a5af-f87901cd1fab",
+              "name": "eck-filesicon2",
+              "domainName": {
+                "primaryLinkUrl": "eck-files-c.example"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "company 3",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneCompany",
+          "query": "mutation CreateOneCompany($input: CompanyCreateInput!) { createCompany(data: $input) { id name domainName { primaryLinkUrl } } }",
+          "variables": {
+            "input": {
+              "name": "eck-filesicon3",
+              "domainName": {
+                "primaryLinkUrl": "HTTP://WWW.Eck-Files-D.Example:8080/",
+                "primaryLinkLabel": "",
+                "secondaryLinks": []
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createCompany": {
+              "id": "f2a511ee-9acf-4260-9908-f5bacddd530a",
+              "name": "eck-filesicon3",
+              "domainName": {
+                "primaryLinkUrl": "eck-files-d.example"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "company 4",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneCompany",
+          "query": "mutation CreateOneCompany($input: CompanyCreateInput!) { createCompany(data: $input) { id name domainName { primaryLinkUrl } } }",
+          "variables": {
+            "input": {
+              "name": "eck-filesicon4",
+              "domainName": {
+                "primaryLinkUrl": "shop.eck-files-e.example",
+                "primaryLinkLabel": "",
+                "secondaryLinks": []
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createCompany": {
+              "id": "b478e07a-fb6f-4694-b37a-7468f0e21fe7",
+              "name": "eck-filesicon4",
+              "domainName": {
+                "primaryLinkUrl": "shop.eck-files-e.example"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "company 5",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneCompany",
+          "query": "mutation CreateOneCompany($input: CompanyCreateInput!) { createCompany(data: $input) { id name domainName { primaryLinkUrl } } }",
+          "variables": {
+            "input": {
+              "name": "eck-filesicon5",
+              "domainName": {
+                "primaryLinkUrl": "not a domain",
+                "primaryLinkLabel": "",
+                "secondaryLinks": []
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createCompany": null
+          },
+          "errors": [
+            {
+              "message": "\"not a domain\" is not a domain name, for domain-typed links field \"domainName.primaryLinkUrl\"",
+              "extensions": {
+                "subCode": "INVALID_ARGS_DATA",
+                "userFriendlyMessage": "Please enter a domain name, like twenty.com",
+                "code": "BAD_USER_INPUT"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "company 6",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOneCompany",
+          "query": "mutation CreateOneCompany($input: CompanyCreateInput!) { createCompany(data: $input) { id name domainName { primaryLinkUrl } } }",
+          "variables": {
+            "input": {
+              "name": "eck-filesicon6"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createCompany": {
+              "id": "05d78017-91c6-4670-8592-e9a95a62a663",
+              "name": "eck-filesicon6",
+              "domainName": {
+                "primaryLinkUrl": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "search 0",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "Search",
+          "query": "query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!]) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars) { edges { node { recordId objectNameSingular label imageUrl } } } }",
+          "variables": {
+            "searchInput": "eck-filesicon0",
+            "limit": 2,
+            "includedObjectNameSingulars": [
+              "company"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "search": {
+              "edges": [
+                {
+                  "node": {
+                    "recordId": "20f0a255-ae66-4c49-b97a-d78d9a6035d1",
+                    "objectNameSingular": "company",
+                    "label": "eck-filesicon0",
+                    "imageUrl": "https://twenty-icons.com/eck-files-a.example"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "search 1",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "Search",
+          "query": "query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!]) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars) { edges { node { recordId objectNameSingular label imageUrl } } } }",
+          "variables": {
+            "searchInput": "eck-filesicon1",
+            "limit": 2,
+            "includedObjectNameSingulars": [
+              "company"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "search": {
+              "edges": [
+                {
+                  "node": {
+                    "recordId": "474d3d13-3bf2-4e87-ba74-e21f0c10fc1d",
+                    "objectNameSingular": "company",
+                    "label": "eck-filesicon1",
+                    "imageUrl": "https://twenty-icons.com/eck-files-b.example"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "search 2",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "Search",
+          "query": "query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!]) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars) { edges { node { recordId objectNameSingular label imageUrl } } } }",
+          "variables": {
+            "searchInput": "eck-filesicon2",
+            "limit": 2,
+            "includedObjectNameSingulars": [
+              "company"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "search": {
+              "edges": [
+                {
+                  "node": {
+                    "recordId": "c5e28744-05ae-4c85-a5af-f87901cd1fab",
+                    "objectNameSingular": "company",
+                    "label": "eck-filesicon2",
+                    "imageUrl": "https://twenty-icons.com/eck-files-c.example"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "search 3",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "Search",
+          "query": "query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!]) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars) { edges { node { recordId objectNameSingular label imageUrl } } } }",
+          "variables": {
+            "searchInput": "eck-filesicon3",
+            "limit": 2,
+            "includedObjectNameSingulars": [
+              "company"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "search": {
+              "edges": [
+                {
+                  "node": {
+                    "recordId": "f2a511ee-9acf-4260-9908-f5bacddd530a",
+                    "objectNameSingular": "company",
+                    "label": "eck-filesicon3",
+                    "imageUrl": "https://twenty-icons.com/eck-files-d.example"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "search 4",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "Search",
+          "query": "query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!]) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars) { edges { node { recordId objectNameSingular label imageUrl } } } }",
+          "variables": {
+            "searchInput": "eck-filesicon4",
+            "limit": 2,
+            "includedObjectNameSingulars": [
+              "company"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "search": {
+              "edges": [
+                {
+                  "node": {
+                    "recordId": "b478e07a-fb6f-4694-b37a-7468f0e21fe7",
+                    "objectNameSingular": "company",
+                    "label": "eck-filesicon4",
+                    "imageUrl": "https://twenty-icons.com/shop.eck-files-e.example"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "search 5",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "Search",
+          "query": "query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!]) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars) { edges { node { recordId objectNameSingular label imageUrl } } } }",
+          "variables": {
+            "searchInput": "eck-filesicon5",
+            "limit": 2,
+            "includedObjectNameSingulars": [
+              "company"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "search": {
+              "edges": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "search 6",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "Search",
+          "query": "query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!]) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars) { edges { node { recordId objectNameSingular label imageUrl } } } }",
+          "variables": {
+            "searchInput": "eck-filesicon6",
+            "limit": 2,
+            "includedObjectNameSingulars": [
+              "company"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "search": {
+              "edges": [
+                {
+                  "node": {
+                    "recordId": "05d78017-91c6-4670-8592-e9a95a62a663",
+                    "objectNameSingular": "company",
+                    "label": "eck-filesicon6",
+                    "imageUrl": ""
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "names": {
+    "20f0a255-ae66-4c49-b97a-d78d9a6035d1": "the company \"company 0\"",
+    "474d3d13-3bf2-4e87-ba74-e21f0c10fc1d": "the company \"company 1\"",
+    "c5e28744-05ae-4c85-a5af-f87901cd1fab": "the company \"company 2\"",
+    "f2a511ee-9acf-4260-9908-f5bacddd530a": "the company \"company 3\"",
+    "b478e07a-fb6f-4694-b37a-7468f0e21fe7": "the company \"company 4\"",
+    "05d78017-91c6-4670-8592-e9a95a62a663": "the company \"company 6\""
+  }
+}

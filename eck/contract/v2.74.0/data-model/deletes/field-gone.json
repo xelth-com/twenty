@@ -1,0 +1,40 @@
+{
+  "case": "field-gone",
+  "caller": "admin (Admin)",
+  "title": "a field that is gone",
+  "effect": {
+    "nothing": true
+  },
+  "names": {},
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 21,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "DeleteOneFieldMetadataItem",
+    "document": "documents.json: DeleteOneFieldMetadataItem",
+    "variables": {
+      "idToDelete": "01a2abe3-4533-73da-a23a-9dcd3cd6babc"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Field to delete not found",
+          "extensions": {
+            "subCode": "FIELD_METADATA_NOT_FOUND",
+            "userFriendlyMessage": "Field not found.",
+            "code": "NOT_FOUND"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

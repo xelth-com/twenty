@@ -1,0 +1,53 @@
+{
+  "case": "impersonate-only-create-index",
+  "caller": "impersonate-only (Impersonate-only)",
+  "title": "a new index",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2abea-04a5-7678-abab-0fe9941e3bb9": "eckDmParcel",
+    "01a2abea-0732-71f7-8aea-6c89ad081ecf": "eckDmParcel.createdAt"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 14,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneIndexMetadataItem",
+    "document": "documents.json: CreateOneIndexMetadataItem",
+    "variables": {
+      "input": {
+        "index": {
+          "objectMetadataId": "01a2abea-04a5-7678-abab-0fe9941e3bb9",
+          "fields": [
+            {
+              "fieldMetadataId": "01a2abea-0732-71f7-8aea-6c89ad081ecf"
+            }
+          ],
+          "indexType": "BTREE"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Entity performing the request does not have permission",
+          "extensions": {
+            "userFriendlyMessage": "User does not have permission.",
+            "subCode": "PERMISSION_DENIED",
+            "code": "FORBIDDEN"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

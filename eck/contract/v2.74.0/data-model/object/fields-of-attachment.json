@@ -1,0 +1,333 @@
+{
+  "case": "fields-of-attachment",
+  "caller": "admin (Admin)",
+  "title": "the fields of attachment that point at the object",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {
+    "7a7316ea-474c-4999-a61d-18388ad8df01": "attachment",
+    "d652bb9b-92da-4e65-bfc9-3f7b6550f93c": "attachment.target"
+  },
+  "request": {
+    "route": "/metadata",
+    "query": "query F($a: UUID!) { fields(paging: { first: 200 }, filter: { objectMetadataId: { eq: $a } }) { edges { node { id name type label isActive isSystem morphId settings relation { type targetObjectMetadata { nameSingular } } } } } }",
+    "variables": {
+      "a": "7a7316ea-474c-4999-a61d-18388ad8df01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "fields": {
+          "edges": [
+            {
+              "node": {
+                "id": "ef76d2fd-61d5-4bfb-866c-3922b823dbb1",
+                "name": "targetMessage",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "CASCADE",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetMessageId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "edacfd43-6b47-4b5f-89f1-941fae39f50d",
+                "name": "targetPerson",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "CASCADE",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetPersonId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "ec4b6ada-de91-4283-90fb-1d9d29ef76af",
+                "name": "targetNote",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "SET_NULL",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetNoteId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "e7bebc90-fbbf-46b1-bb2e-742a08040a66",
+                "name": "targetPetCareAgreement",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "SET_NULL",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetPetCareAgreementId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "d652bb9b-92da-4e65-bfc9-3f7b6550f93c",
+                "name": "target",
+                "type": "MORPH_RELATION",
+                "label": "Related to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "relationType": "MANY_TO_ONE"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "ce2d34ac-ec6f-48c8-a2cd-c608ed3d2aed",
+                "name": "targetTask",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "SET_NULL",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetTaskId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "bceedca4-240a-40dd-802c-09d87ea3fc8e",
+                "name": "targetPet",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "SET_NULL",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetPetId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "b555af7f-4953-4287-8f7c-23a2f494995a",
+                "name": "targetDashboard",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "CASCADE",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetDashboardId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "64d2f4c5-0b34-4a6c-bcde-f68d1d65dce1",
+                "name": "targetEckProbeReq",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "SET_NULL",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetEckProbeReqId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "48ff4417-ed13-4924-9458-62b929661ea0",
+                "name": "targetSurveyResult",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "SET_NULL",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetSurveyResultId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "2cd2681c-bb65-4d37-bbb2-3732801617c2",
+                "name": "targetEckProbe",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "SET_NULL",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetEckProbeId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "2b507c67-9213-4042-bc24-a685efcee1d7",
+                "name": "targetRocket",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "SET_NULL",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetRocketId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "20918625-6c73-4bf6-ac28-9064dbf582e3",
+                "name": "targetCompany",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "CASCADE",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetCompanyId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "1ee24212-268c-48ac-8dd1-191393735fe5",
+                "name": "targetDevice",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "SET_NULL",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetDeviceId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "1e4918ac-7f32-4dda-a64f-fed0d5d32c88",
+                "name": "targetInboxThread",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "CASCADE",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetInboxThreadId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "0e5a0c72-8b9f-4da2-832d-a92bbb89b137",
+                "name": "targetOpportunity",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "CASCADE",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetOpportunityId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "0b995f2e-9eb1-4c15-9580-ee158028571f",
+                "name": "targetEmploymentHistory",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "SET_NULL",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetEmploymentHistoryId"
+                },
+                "relation": null
+              }
+            },
+            {
+              "node": {
+                "id": "01a2ab26-350d-7789-a94d-a116a516c31c",
+                "name": "targetEckDmParcel",
+                "type": "MORPH_RELATION",
+                "label": "Attached to",
+                "isActive": true,
+                "isSystem": false,
+                "morphId": "20202020-f634-435d-ab8d-e1168b375c69",
+                "settings": {
+                  "onDelete": "SET_NULL",
+                  "relationType": "MANY_TO_ONE",
+                  "joinColumnName": "targetEckDmParcelId"
+                },
+                "relation": null
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

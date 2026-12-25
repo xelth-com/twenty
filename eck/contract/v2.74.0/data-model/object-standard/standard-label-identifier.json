@@ -1,0 +1,46 @@
+{
+  "case": "standard-label-identifier",
+  "caller": "admin (Admin)",
+  "title": "the label identifier of a standard object",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f": "company",
+    "1d81961f-a8b1-41bb-b587-7a4b7cb70aa3": "company.domainName"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 32,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "updatePayload": {
+        "labelIdentifierFieldMetadataId": "1d81961f-a8b1-41bb-b587-7a4b7cb70aa3"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Cannot edit standard object metadata properties: labelIdentifierFieldMetadataId",
+          "extensions": {
+            "subCode": "INVALID_OBJECT_INPUT",
+            "userFriendlyMessage": "Invalid object input.",
+            "code": "BAD_USER_INPUT"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

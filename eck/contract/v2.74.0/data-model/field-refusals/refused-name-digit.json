@@ -1,0 +1,119 @@
+{
+  "case": "refused-name-digit",
+  "caller": "admin (Admin)",
+  "title": "a name that starts with a digit",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab42-e9ef-728e-8cf8-5d9dc990497c": "eckDmParcel"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 2669,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "CreateOneFieldMetadataItem",
+    "document": "documents.json: CreateOneFieldMetadataItem",
+    "variables": {
+      "input": {
+        "field": {
+          "description": null,
+          "icon": "IconAbc",
+          "label": "Eck Dm Wrong",
+          "name": "1wrong",
+          "isLabelSyncedWithName": false,
+          "objectMetadataId": "01a2ab42-e9ef-728e-8cf8-5d9dc990497c",
+          "type": "TEXT",
+          "settings": {
+            "displayedMaxRows": 0
+          },
+          "isUnique": false
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while creating fields",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_FIELD_INPUT",
+                      "message": "Name is not valid: it must start with lowercase letter and contain only alphanumeric letters",
+                      "userFriendlyMessage": "Name is not valid: it must start with lowercase letter and contain only alphanumeric letters",
+                      "value": "1wrong"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "a1c7aef0-7960-452a-88fb-f20b2a245502",
+                    "name": "1wrong",
+                    "objectMetadataUniversalIdentifier": "b437762b-1626-4ccc-8c7f-dbf832094877"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "create"
+                }
+              ],
+              "viewField": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Field metadata not found",
+                      "userFriendlyMessage": "Field metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "ce65aa8a-c2e9-5082-a15c-4302e6a28eec",
+                    "viewUniversalIdentifier": "f46d817a-d5e9-566c-8c61-453f509c2269",
+                    "fieldMetadataUniversalIdentifier": "a1c7aef0-7960-452a-88fb-f20b2a245502"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                },
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "INVALID_VIEW_DATA",
+                      "message": "Field metadata not found",
+                      "userFriendlyMessage": "Field metadata not found"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "2493d676-1fc5-5aee-8171-2d5b6854e2d4",
+                    "viewUniversalIdentifier": "f86f09c6-fe0a-555e-984a-6dbbbaf2decc",
+                    "fieldMetadataUniversalIdentifier": "a1c7aef0-7960-452a-88fb-f20b2a245502"
+                  },
+                  "metadataName": "viewField",
+                  "type": "create"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 3,
+              "fieldMetadata": 1,
+              "viewField": 2
+            },
+            "userFriendlyMessage": "Many validation errors",
+            "message": "Validation failed for 1 fieldMetadata, 2 viewFields"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

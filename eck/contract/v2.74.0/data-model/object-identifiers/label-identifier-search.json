@@ -1,0 +1,23 @@
+{
+  "case": "label-identifier-search",
+  "caller": "admin (Admin)",
+  "title": "a record found by it",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "mutation C { createEckDmParcel(data: { name: \"Hidden word\", title: \"Shown word\" }) { id searchVector } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createEckDmParcel": {
+          "id": "cf97462e-46e5-4dc3-8ec4-dd5843aef7fe",
+          "searchVector": "'hidden':1 'shown':3 'word':2,4"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "case": "unique",
+  "caller": "admin (Admin)",
+  "title": "made unique",
+  "effect": {
+    "nothing": true
+  },
+  "names": {
+    "01a2ab68-edf5-70f9-ba10-11230ff447b6": "eckDmParcel.haulier"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 2050,
+    "lastEventAfterAnswerMs": null,
+    "frames": []
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2ab68-edf5-70f9-ba10-11230ff447b6",
+      "updatePayload": {
+        "isUnique": true
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "Multiple validation errors occurred while updating field",
+          "extensions": {
+            "code": "METADATA_VALIDATION_FAILED",
+            "errors": {
+              "fieldMetadata": [
+                {
+                  "status": "fail",
+                  "errors": [
+                    {
+                      "code": "FIELD_MUTATION_NOT_ALLOWED",
+                      "message": "Forbidden updated properties for relation field metadata: isUnique",
+                      "userFriendlyMessage": "Forbidden updated properties for relation field metadata"
+                    }
+                  ],
+                  "flatEntityMinimalInformation": {
+                    "universalIdentifier": "0361dcdc-c826-46bc-bffd-5aeaf3683fbb",
+                    "name": "haulier",
+                    "objectMetadataUniversalIdentifier": "84e22949-d7f9-4b8e-a059-e6cd0b7b36f5"
+                  },
+                  "metadataName": "fieldMetadata",
+                  "type": "update"
+                }
+              ]
+            },
+            "summary": {
+              "totalErrors": 1,
+              "fieldMetadata": 1
+            },
+            "userFriendlyMessage": "Forbidden updated properties for relation field metadata",
+            "message": "Validation failed for 1 fieldMetadata"
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "case": "records-after-delete",
+  "caller": "admin (Admin)",
+  "title": "the parcel that was linked",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "query { eckDmParcels(first: 5) { edges { node { name } } } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "eckDmParcels": {
+          "edges": [
+            {
+              "node": {
+                "name": "Linked"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

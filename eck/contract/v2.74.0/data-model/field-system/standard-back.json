@@ -1,0 +1,136 @@
+{
+  "case": "standard-back",
+  "caller": "admin (Admin)",
+  "title": "all of it put back",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [
+      {
+        "kind": "field",
+        "name": "company.employees",
+        "id": "e1171791-2207-4595-b496-4a4bb19dd8d9",
+        "changes": {
+          "name": {
+            "before": "income",
+            "after": "employees"
+          },
+          "label": {
+            "before": "Income",
+            "after": "Employees"
+          },
+          "icon": {
+            "before": "IconTruck",
+            "after": "IconUsers"
+          },
+          "updatedAt": {
+            "before": "2026-12-25T06:11:09.577Z",
+            "after": "2026-12-25T06:11:18.879Z"
+          },
+          "isLabelSyncedWithName": {
+            "before": true,
+            "after": false
+          }
+        }
+      }
+    ],
+    "onlyUpdatedAt": [],
+    "hashesMoved": [
+      "fieldMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "fieldMetadata",
+        "recordId": "e1171791-2207-4595-b496-4a4bb19dd8d9",
+        "updatedFields": [
+          "icon",
+          "isLabelSyncedWithName",
+          "label",
+          "name"
+        ],
+        "diff": {
+          "icon": {
+            "before": "IconTruck",
+            "after": "IconUsers"
+          },
+          "isLabelSyncedWithName": {
+            "before": true,
+            "after": false
+          },
+          "label": {
+            "before": "Income",
+            "after": "Employees"
+          },
+          "name": {
+            "before": "income",
+            "after": "employees"
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "fieldMetadata": true
+    }
+  },
+  "names": {
+    "e1171791-2207-4595-b496-4a4bb19dd8d9": "company.employees",
+    "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f": "company"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 3361,
+    "lastEventAfterAnswerMs": 7,
+    "frames": [
+      "fieldMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneFieldMetadataItem",
+    "document": "documents.json: UpdateOneFieldMetadataItem",
+    "variables": {
+      "idToUpdate": "e1171791-2207-4595-b496-4a4bb19dd8d9",
+      "updatePayload": {
+        "name": "employees",
+        "label": "Employees",
+        "icon": "IconUsers",
+        "isLabelSyncedWithName": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneField": {
+          "id": "e1171791-2207-4595-b496-4a4bb19dd8d9",
+          "type": "NUMBER",
+          "name": "employees",
+          "label": "Employees",
+          "description": "Number of employees in the company",
+          "icon": "IconUsers",
+          "isActive": true,
+          "isUIEditable": true,
+          "isUnique": false,
+          "isSearchable": false,
+          "isNullable": true,
+          "createdAt": "2026-11-18T17:06:06.695Z",
+          "updatedAt": "2026-12-25T06:11:18.879Z",
+          "settings": null,
+          "formula": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "object": {
+            "id": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+            "__typename": "Object"
+          },
+          "__typename": "Field"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "case": "key-read-related-paths",
+  "caller": "key (the import API key)",
+  "title": "the related record paths",
+  "note": "The answer is cut down to what concerns this tool's objects.",
+  "names": {},
+  "request": {
+    "route": "/metadata",
+    "operationName": "FindManyRelatedRecordPaths",
+    "document": "documents.json: FindManyRelatedRecordPaths",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "errors": [
+        {
+          "message": "This endpoint is not available to this caller",
+          "extensions": {
+            "code": "FORBIDDEN",
+            "userFriendlyMessage": "You do not have permission to perform this action."
+          }
+        }
+      ],
+      "data": null
+    }
+  }
+}

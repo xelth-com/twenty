@@ -1,0 +1,102 @@
+{
+  "case": "translations",
+  "caller": "admin (Admin)",
+  "title": "a translation of the label",
+  "effect": {
+    "created": [],
+    "deleted": [],
+    "updated": [],
+    "onlyUpdatedAt": [
+      "object eckDmParcel"
+    ],
+    "hashesMoved": [
+      "objectMetadata"
+    ],
+    "events": [
+      {
+        "type": "UPDATED",
+        "metadataName": "objectMetadata",
+        "recordId": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+        "updatedFields": [
+          "overrides"
+        ],
+        "diff": {
+          "overrides": {
+            "before": null,
+            "after": {
+              "c2a8c66c-6085-41e3-a809-38b0d6dc515a": {
+                "translations": {
+                  "fr-FR": {
+                    "labelSingular": "Colis"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "before": 29,
+        "after": 29
+      }
+    ],
+    "lastEventHashIsTheHash": {
+      "objectMetadata": true
+    }
+  },
+  "names": {
+    "01a2ab7b-80ad-713d-9dac-93512e9a61a8": "eckDmParcel",
+    "01a2ab7b-82de-71ff-bf5f-4834af610367": "eckDmParcel.name"
+  },
+  "timing": {
+    "refusedWhileDeferredMs": 0,
+    "answeredAfterMs": 15173,
+    "lastEventAfterAnswerMs": 29,
+    "frames": [
+      "objectMetadata: UPDATED"
+    ]
+  },
+  "request": {
+    "route": "/metadata",
+    "operationName": "UpdateOneObjectMetadataItem",
+    "document": "documents.json: UpdateOneObjectMetadataItem",
+    "variables": {
+      "idToUpdate": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+      "updatePayload": {
+        "translations": [
+          {
+            "locale": "fr-FR",
+            "property": "labelSingular",
+            "value": "Colis"
+          }
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "data": {
+        "updateOneObject": {
+          "id": "01a2ab7b-80ad-713d-9dac-93512e9a61a8",
+          "nameSingular": "eckDmParcel",
+          "namePlural": "eckDmParcels",
+          "labelSingular": "Any Label",
+          "labelPlural": "Any Labels",
+          "description": "Changed",
+          "icon": "IconTruck",
+          "color": "blue",
+          "isActive": true,
+          "isSearchable": true,
+          "openRecordIn": "RECORD_PAGE",
+          "createdAt": "2026-12-25T04:35:27.533Z",
+          "updatedAt": "2026-12-25T04:38:59.888Z",
+          "labelIdentifierFieldMetadataId": "01a2ab7b-82de-71ff-bf5f-4834af610367",
+          "imageIdentifierFieldMetadataId": null,
+          "isLabelSyncedWithName": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "__typename": "Object"
+        }
+      }
+    }
+  }
+}

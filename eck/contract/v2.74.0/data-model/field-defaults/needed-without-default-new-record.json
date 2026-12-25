@@ -1,0 +1,22 @@
+{
+  "case": "needed-without-default-new-record",
+  "caller": "admin (Admin)",
+  "title": "a record that does not name it",
+  "names": {},
+  "request": {
+    "route": "/graphql",
+    "query": "mutation C { createEckDmParcel(data: { name: \"New without it\" }) { bareNumber } }",
+    "variables": {}
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "createEckDmParcel": {
+          "bareNumber": null
+        }
+      }
+    }
+  }
+}
