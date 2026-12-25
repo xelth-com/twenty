@@ -137,6 +137,22 @@
                                                      "note":  "Answered in 2.2 and 2.3: the caller is computed under the lock from the attempt\u0027s Current. Design only; not built.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "`run_view_write` takes `writing`, then `current()`, then `callers.view_caller(\u0026current)`, and a `Moved` retry recomputes both from a fresh `Current` (write.rs:296-410).",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "judged":  {
@@ -280,6 +296,22 @@
                                                      "note":  "Answered in 3.5: the served lists live in a row of their own, which a view write does not rebuild.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "A view write UPSERTs only `crm_state_control:current` from its own rows; the made/removed/withheld lists live in the separate model row that a view write never touches (state_write.rs:445-470). The read side is F07-5.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "judged":  {
@@ -403,6 +435,22 @@
                                                      "note":  "Answered in 2.4: two closed lists by kind; a kind on neither is refused by name.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "`raises_model` is keyed per entity type and per root field, and a type or root on neither list is refused by name (model.rs:171-198).",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -522,6 +570,22 @@
                                                      "note":  "Answered in 3.5: the importer refuses every writing mode on a store with the row. `crm-storediff`, named in section 4 as a reader of the file, is in neither list.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "crm-import not read.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -637,6 +701,22 @@
                                                      "note":  "Answered in 3.7: one `model` event per change and object.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "record-event payload sizes not measured; the state journal writes one event per changed row.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -747,6 +827,22 @@
                                                      "note":  "Answered in 3.5: `withheld` of the row, moved by `Move`, cut by `Drop`.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "`ModelRow.withheld` exists; no reader of it found in the snapshot path (F07-5).",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -853,6 +949,22 @@
                                                      "note":  "Answered in 2.4: `model_revision` is optional and reads as 0.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "`StateMark::from_data` reads a mark of version 1 and defaults `model_revision` to 0 when absent (state.rs:286-292).",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -964,6 +1076,22 @@
                                                      "note":  "Six edges are pinned in 3.3; the empty-`from` `Move` and the empty part remain (finding #3).",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "rule semantics (Fill/MapValues/Move) are step 7d.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -1052,6 +1180,22 @@
                                                      "note":  "Answered in 2.2 and section 5: the outer entry makes the request again; the test expects the new model.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "step-5 doc test not read.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -1158,6 +1302,22 @@
                                                      "note":  "Answered in 4 and 7: format 6 is built, the fill takes 4 or 5, crm-migrate refuses a store with the row of 3.5.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "crm-migrate and the fill path not read.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -1283,6 +1443,22 @@
                                                      "note":  "Answered in 3.4: orders by `IF v = NONE THEN NULL ELSE v END`; the oracles run over a copy with every second null key removed.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "order.rs emits `(IF p = NONE THEN NULL ELSE p END) AS crm_v\u003ci\u003e` and the null test `(p = NONE OR p = NULL)`; the text-key path maps `None | Some(Null)` to `None`.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "judged":  {
@@ -1403,6 +1579,22 @@
                                                      "note":  "Answered in 2.4: `stale` is in the stamp that `apply` compares.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "`unmoved` compares generation, model_revision and stale inside the transaction; `computed_by` refuses a stale state before any record write; `crm-store/tests/model.rs` asserts it.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "judged":  {
@@ -1536,6 +1728,22 @@
                                                      "note":  "Answered in 2.2 and 2.4: the outer entry checks the mark after its last store read; a committed request answers `eck_written_answer_unread`.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "an empty batch still returns before the mark is read, and a read is one `settled` attempt whose store reads are not atomic - `is_still` compares only the model, so a multi-read query can still span two revisions of records; the AnswerUnread half is now the `ctx.written` mechanism.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "judged":  {
@@ -1668,6 +1876,22 @@
                                                      "note":  "Answered in 2.2: one Current per request, `Callers::view_caller(\u0026Current)`.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "`Startup::current_user` runs under `settled` and `current_user_of`/`member`/`ask_of` take the one `Current`; `Callers::view_caller(\u0026Current)`.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "same_as":  "F03-1"
@@ -1789,6 +2013,22 @@
                                                      "note":  "Answered by the withdrawal of the phases (3.6): one transaction, soft-deleted rows included.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "three-phase fill/drop is step 7d.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "judged":  {
@@ -1920,6 +2160,22 @@
                                                      "note":  "Answered in 3.2 to 3.5: lists in `MapValues`, `uuid` refused by name, `NoNulls {path}`, a withheld `Move`, `known_tables` after the commit.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "rule vocabulary not exercised.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -2033,6 +2289,22 @@
                                                      "note":  "Answered in 3.5 and 2.3: a row of its own; the swap replaces only the revision it was made from.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "`swap` can no longer re-populate a cleared `loaded`, but `Loaded`/`Current` still hold no model row: `snapshot_of` is given only `stored.import`, so nothing in the serving path reads made/removed/withheld.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -2149,6 +2421,22 @@
                                                      "note":  "Answered in 3.7: `EventKind::Model` makes every `match` decide; told to nobody until U5.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "record-event amplification not measured.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "judged":  {
@@ -2280,6 +2568,22 @@
                                                      "note":  "Parts (1) to (3) are answered in 4 and 7. Part (4) is half: `made`, `removed` and `withheld` of the row of 3.5 are read but not validated against the definitions (finding #7).",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "merge order and flags not re-checked.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -2321,7 +2625,7 @@
 
                                         ],
                          "superseded_by":  [
-
+                                               "F12-1"
                                            ],
                          "source":  {
                                         "consult":  3,
@@ -2376,6 +2680,22 @@
                                                      "note":  "Answered in 2.2, Reload: an older mark in the same generation does not load; a newer one reuses the snapshot\u0027s Arc.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "the reload reuses `l.snapshot` when generation and model_revision match, so a race with a view write costs a state re-read, not a snapshot rebuild; the state re-read remains and is latency only.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -2489,6 +2809,22 @@
                                                      "note":  "Answered by the withdrawal of the phases.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "publish recheck of NoDuplicates/NoNulls with no abort path is step 7d.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "same_as":  "F04-5"
@@ -2603,6 +2939,22 @@
                                                      "note":  "Answered in 2.4: `ExecError::ModelMoved` leaves the executor at once; the outer loop makes the request again, 4 attempts.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "`ExecError::ModelMoved` is mapped in `Native::failed` and `settled` re-makes the request when `Wrote::Nothing`; `records_are_written_only_from_the_model_they_were_made_from` and `model_moves.rs` cover it.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "judged":  {
@@ -2728,6 +3080,22 @@
                                                      "note":  "Answered in 2.1 and 2.2: the snapshot is built from the State; `ask` goes.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "`snapshot_of`\u0027s `ask` is closed over the state just loaded (state.rs:853-860), and `RoleInputs::read` runs inside that closure.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "same_as":  "F03-1"
@@ -2841,6 +3209,22 @@
                                                      "note":  "Answered in 2.4 and 3.5: the key reads as 0; a store without the row reads as three empty lists.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "`model_revision` defaults to 0 for a mark written before it existed.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "same_as":  "F03-7"
@@ -2950,6 +3334,22 @@
                                                      "note":  "Answered in 3.7 and section 6: one event per object, no client is told, judged by kind.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "crm_event consumers not enumerated.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "same_as":  "F04-8"
@@ -3064,6 +3464,22 @@
                                                      "note":  "Answered in 3.4: the order mend, events normalised, the hash rule on both sides of the mesh.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "no query-site audit for NULL-without-NONE; the mesh normaliser not read.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "same_as":  "F04-1"
@@ -3169,6 +3585,22 @@
                                                      "note":  "Answered by the withdrawal of the phases; 3.8 has the three rows that remain.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "crash table; announce outcome is `ModelError::Unknown` in the store, the caller side is 7d.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ],
                          "same_as":  "F04-5"
@@ -3269,6 +3701,22 @@
                                                      "note":  "Answered in 3.3: each refusal by name, `NoNulls {path}`, several paths as `taken_index`, `TooLarge`.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "type/composite/relation-target rule gaps not re-checked.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -3370,6 +3818,22 @@
                                                      "note":  "Answered in 4, 3.5 and 7: records-only stores fail at start with the command; the importer refuses; the second Store owes the method.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "rollout notes not checked.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -3467,6 +3931,22 @@
                                                      "note":  "Answered in 2.2: the outer entry makes a read again when it spans a change.",
                                                      "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                                      "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                                 },
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "a model move during a read is caught by `settled`\u0027s mark check for /graphql and /rest and the request is re-made; the /metadata side is finding #1.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
                                                  }
                                              ]
                      },
@@ -3563,7 +4043,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "MorphTail/Field-stub plan checks are 7d.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -3667,7 +4162,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Plan/StateEdit contract not read (state/model.rs not read).",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -3754,7 +4264,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "checks 1-5 not read.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -3840,7 +4365,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "`canonicalize` rejects an unknown key and `rows_from` strips unknown nulls from `row.before` before it, which settles item (3); items (1) log divergence, (2) `{}` vs null and (4) the query-site audit remain.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -3922,7 +4462,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "`struct Loaded` still carries only generation, revision, model_revision, state, snapshot - no crm_state_control:model and no import mark - and nothing in the serving path reads the model row.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -3990,7 +4545,7 @@
                                             "F04-3"
                                         ],
                          "superseded_by":  [
-
+                                               "F12-3"
                                            ],
                          "source":  {
                                         "consult":  5,
@@ -4022,7 +4577,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "`Executed.committed` and `ctx.written` now distinguish written from not; the `Unclear` path still skips `menu_follows` and still answers a plain store error (finding #3), and a 0-row bulk write is retried only via `settled`\u0027s model check.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -4106,7 +4676,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "check_unique and the rule edges not read.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -4166,7 +4751,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "size counting is in the design/7d.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -4244,7 +4844,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "`known_tables` refresh after `reconcile` not read.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -4314,7 +4929,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "`ModelChange`, `ModelExpected`, `StateRows`, `ModelRow`, `ModelChanged`, `ModelError` are defined in crm-store/src/model.rs.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ],
                          "same_as":  "F07-2"
                      },
@@ -4389,7 +5019,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "copy checks not read.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ],
                          "same_as":  "F07-3"
                      },
@@ -4463,7 +5108,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "no check ties RecordEdit/tables/control to the definition diff; not read.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -4546,7 +5206,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "`rows_from` records absent where the row holds null, so a replay or a mesh hash keeps the null (see Q3).",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ],
                          "same_as":  "F07-4"
                      },
@@ -4620,7 +5295,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "the store reconciles an unknown commit through `mark.change`, but the caller\u0027s answer for `ModelError::Unknown` is still step 7d.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -4689,7 +5379,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "model row lifecycle not traced.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -4763,7 +5468,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "size limit accounting not checked.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ],
                          "same_as":  "F07-8"
                      },
@@ -4838,7 +5558,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "answer projection not checked.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ],
                          "same_as":  "F07-2"
                      },
@@ -4912,7 +5647,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "replay contract not checked.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -4982,7 +5732,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "NoNulls on composites not read.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -5069,7 +5834,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "who judges a model mutation\u0027s permission is 7d.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -5184,7 +5964,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "the four uncaught planner mistakes not tested here.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ],
                          "same_as":  "F07-3"
                      },
@@ -5264,7 +6059,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Move onto a non-empty key and composite emptiness are rule semantics.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ],
                          "same_as":  "F07-7"
                      },
@@ -5316,7 +6126,7 @@
 
                                         ],
                          "superseded_by":  [
-
+                                               "F12-2"
                                            ],
                          "source":  {
                                         "consult":  7,
@@ -5348,7 +6158,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "still-open",
+                                                     "note":  "the view-write path still answers `eck_unsupported` for `Moved`/`Unknown` (finding #2); the model-change verdicts are 7d.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -5431,7 +6256,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "check 4 and a failing effects reader not read.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -5509,7 +6349,22 @@
                                          }
                                      ],
                          "reviewer_checks":  [
-
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "fixed",
+                                                     "note":  "`step_in` names the stale state as a `Fault(Unavailable)` and `crm-store/tests/model.rs` asserts a stale state is a Fault, not a move.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
                                              ]
                      },
                      {
@@ -5575,6 +6430,396 @@
                                              "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
                                              "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
                                              "by_model":  "claude-opus-5-6"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+                                                 {
+                                                     "consult":  8,
+                                                     "when":  "2026-12-25T21:42:15+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "Not re-verified in this pass.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 },
+                                                 {
+                                                     "consult":  9,
+                                                     "when":  "2026-12-25T21:57:05+01:00",
+                                                     "status":  "not-checked",
+                                                     "note":  "the model row\u0027s ids are not validated against the definitions; not read.",
+                                                     "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                                     "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                                 }
+                                             ]
+                     },
+                     {
+                         "id":  "F11-1",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  620
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  860
+                                           }
+                                       ],
+                         "claim":  "The /metadata served read answers without a mark re-check: `newer_than` compares only the in-memory `loaded` revision/generation, so a model change committed while the read is being made is answered from the old model with no retry, unlike the /graphql path where `settled` re-checks the mark via `is_still`.",
+                         "trigger":  "A `change_model` (or an import\u0027s generation swap) commits between `current()` and the answer of a /metadata read; the client is served the previous model\u0027s answer.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs (decide loop and newer_than)",
+                                              "observation":  "The read loop breaks on `newer_than`, which consults only the locally cached `loaded`; only `settled()` re-reads the mark before answering."
+                                          }
+                                      ],
+                         "verification":  "Pause a /metadata read at `ReadStage::Taken`, commit a model change from another task, release, and observe whether the answer reflects the change or is re-checked.",
+                         "remedy":  "Re-read the mark after the last store read in the /metadata read path (or route it through the same `settled` discipline) before answering.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  8,
+                                        "reply":  "handoffs/11-vibe-code-steps-3-to-7c-mistral.md",
+                                        "thread":  "64984b17-d222-03e2-d2b3-73867950c7d5",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:42:15+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F12-1",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  423
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  789
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  784
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/settled.rs",
+                                               "line":  98
+                                           }
+                                       ],
+                         "claim":  "A `/metadata` state read answers without ever reading the store mark again after its last store read. `newer_than` (state.rs:423-437) only compares the in-memory `Loaded` with the `Current` the answer was made from and calls `current()` (the only mark reader) only when that in-memory copy moved; `Current::fresh()` is consulted at the top of the loop, before the read. The records/REST entries instead re-read the mark in `is_still` (settled.rs:98). So a `stale` mark written while a `/metadata` read runs - by the same gateway\u0027s forwarded mutation through `StateServing::stale`, by a second gateway, or by `crm-import`\u0027s generation change - is never seen: the request answers 200 with `x-eck-served: native` from a state the store has just marked stale, contradicting state.rs\u0027s own \u0027Never a stale answer\u0027 and the brief\u0027s \u0027The outermost entry reads the mark once more ... before it answers, an error answer included\u0027. Second shape of the same hole: `Loaded::as_marked` requires `self.revision \u003e= mark.revision` and copies `stale` from that (older) mark, so a `Current` can pair a state of revision R+1 with `stale=None` read at revision R.",
+                         "trigger":  "Request A (a `/metadata` objects read) calls `current()` and gets revision R, stale=None; concurrently request B forwards a `/metadata` mutation and writes the stale mark; A\u0027s `read()` finishes and `newer_than` sees an unchanged `loaded`, so A answers natively.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:423-437, 762-800",
+                                              "observation":  "`newer_than` compares `loaded` with `read` (generation, revision) and returns `Ok(None)` without touching the store when they match; `current()` is the only caller of `read_state_mark`; the loop checks `fresh()` only at its top."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/settled.rs:47-106",
+                                              "observation":  "the records path uses `settled`, whose `is_still` re-reads the mark after `make` and whose `ModelStamp` includes `stale` - the contrast that shows the state path lacks the check."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:104-120",
+                                              "observation":  "`Loaded::as_marked` returns `Current { revision: self.revision, model_revision: self.model_revision, stale: mark.stale.clone() }`, i.e. the loaded state\u0027s revision with the mark\u0027s stale flag, on `self.revision \u003e= mark.revision`."
+                                          }
+                                      ],
+                         "verification":  "In `model_moves.rs`, hook `ReadStage::Looked` once to `store.mark_state_stale(AT, \"a mutation\")` and send a `/metadata` read, then read the HTTP answer.",
+                         "remedy":  "Give the state-read branch the `settled` treatment: re-read the mark (`read_state_mark`) after the last store read, before the answer, and re-make the answer when generation, revision or `stale` differ - or wrap `decide`\u0027s Query branch in a check equivalent to `is_still` keyed on (generation, revision, model_revision, stale). Also compare `Loaded::model_revision` with `mark.model_revision` in `as_marked` and take `stale` only from a mark not older than the loaded state.",
+                         "supersedes":  [
+                                            "F04-10"
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  9,
+                                        "reply":  "handoffs/12-vibe-code-steps-3-to-7c-mistral.md",
+                                        "thread":  "2525df96-c558-47f4-528d-7658d25f08ea",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:57:05+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F12-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  439
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  449
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/settled.rs",
+                                               "line":  38
+                                           }
+                                       ],
+                         "claim":  "A view write that ran out of attempts or whose commit outcome is unknown is answered `by_name(...)`, i.e. `StateVerdict::Refused(refusal(..))` with `extensions.code: eck_unsupported` (HTTP 200 on `/metadata`), where invariant 2 names `eck_model_moved` for \u0027nothing was written\u0027 and `eck_written_answer_unread` for \u0027it may have landed, do not repeat\u0027. `Unsettled::Moved` and `Unsettled::AnswerUnread` (settled.rs:38-56) hold the right words but are only reachable from the records path; a client that reads `eck_unsupported` (\u0027not served natively\u0027) will reasonably retry the mutation, which for an unknown outcome can duplicate a view.",
+                         "trigger":  "A `/metadata` view mutation (`createView`, `updateView`, a navigation-menu write) whose model changes on every attempt, or whose `write_state_change` returns `StateWriteError::Unknown`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:430-452",
+                                              "observation":  "`Err(StateWriteError::Unknown(why)) =\u003e { warn!(...); return by_name(format!(\"{name}: the outcome of the write is unknown ...\")) }` and, after the loop, `by_name(format!(\"{name}: the stored state moved {MAX_ATTEMPTS} times ... it is refused, not guessed\"))`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/settled.rs:38-56",
+                                              "observation":  "`Unsettled::Moved.told()` is `eck_model_moved` and `Unsettled::AnswerUnread.told()` is `eck_written_answer_unread`, used only via `Native::failed`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:230-236",
+                                              "observation":  "`by_name` always builds `StateVerdict::Refused(refusal(why))`."
+                                          }
+                                      ],
+                         "verification":  "Send a `/metadata` view mutation under `hook(ReadStage::Taken, usize::MAX, turn)` and read `errors[0].extensions.code`.",
+                         "remedy":  "Answer view writes from the same `Unsettled` vocabulary: `Moved` for attempt exhaustion, `AnswerUnread` for `StateWriteError::Unknown`, keeping `by_name` only for genuine non-support.",
+                         "supersedes":  [
+                                            "F09-4"
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  9,
+                                        "reply":  "handoffs/12-vibe-code-steps-3-to-7c-mistral.md",
+                                        "thread":  "2525df96-c558-47f4-528d-7658d25f08ea",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:57:05+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F12-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  755
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  null
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/settled.rs",
+                                               "line":  81
+                                           }
+                                       ],
+                         "claim":  "An ambiguous commit of a record batch is neither reconciled nor reported as unwritten-safe. `StandaloneStore::apply` ends with `tx.commit().await.map_err(db_error)?` - unlike `write_step`, which goes through `reconcile` and asks the mark for the change id - so a commit whose outcome is unknown comes back as `StoreError::Unavailable`/`Timeout`. The gateway maps exactly those two to `Wrote::Unclear` (native.rs, `handle_mutation`\u0027s error match), and `settled` short-circuits `(_, Wrote::Unclear) =\u003e return Ok(answer)` (settled.rs:81) - so no model check is made and the client receives `eck_store_error`, not `eck_written_answer_unread`. The same `Unclear` arm is why `menu_follows` is never called for such a write (`soft_deleted` lives in `ExecError::AnswerUnread` only), so the navigation menu items of a record deleted by a request whose commit was unclear are never removed.",
+                         "trigger":  "`apply` commits a `deleteThing`/`createThing` but `tx.commit()` reports a conflict/timeout (a real store, or `CommitFault`); the record may be written while the answer says the store failed.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:750-760",
+                                              "observation":  "`tx.commit().await.map_err(db_error)?;` then `self.remember(unknown); Ok(Applied{..})` - no mark re-read, in contrast with `write_step` + `reconcile` in standalone/state_write.rs:265-330."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs (handle_mutation, error match)",
+                                              "observation":  "`ExecError::Store(StoreError::Unavailable(_) | StoreError::Timeout) =\u003e Wrote::Unclear`, all other errors `Wrote::Nothing`; `Wrote::Unclear` never calls `menu_follows`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/settled.rs:76-84",
+                                              "observation":  "`(Ok(true), _) | (_, Wrote::Unclear) =\u003e return Ok(answer)` - an unclear write is answered without the mark check."
+                                          }
+                                      ],
+                         "verification":  "Inject `CommitFault::AfterCommitRereadFails` (or `ConflictAfterCommit`) into `apply` for a single `deleteThing` and read the answer\u0027s code and the record\u0027s state.",
+                         "remedy":  "Reconcile `apply`\u0027s commit the way `write_step` does (re-read the mark/row revisions and report `Applied` when the batch landed), and map an unreconciled outcome to `ExecError::AnswerUnread` so the gateway answers `eck_written_answer_unread` and still removes the menu items.",
+                         "supersedes":  [
+                                            "F07-6"
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  9,
+                                        "reply":  "handoffs/12-vibe-code-steps-3-to-7c-mistral.md",
+                                        "thread":  "2525df96-c558-47f4-528d-7658d25f08ea",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:57:05+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F12-4",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/deleted_records.rs",
+                                               "line":  61
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/deleted_records.rs",
+                                               "line":  95
+                                           }
+                                       ],
+                         "claim":  "`remove_items_of` gives up after `MAX_ATTEMPTS` and reports it only as a warning in a detached task: the delete has already been answered 200 to the client, and the menu items of the deleted record stay for good (nothing re-scans them later). The reference does this in a job with no such bound, so \u0027the items go with the record\u0027 - which the module promises - is only usually true under contention.",
+                         "trigger":  "Four consecutive `Moved` outcomes while removing menu items (a gateway issuing view writes or change_model in a loop) after a successful `deleteThing`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/deleted_records.rs:40-97",
+                                              "observation":  "`records_deleted` spawns `remove_items_of`, whose loop over `0..MAX_ATTEMPTS` ends with `Err(\"the stored state moved each time\")`, and the caller only `warn!(\"the navigation menu items of deleted records stay\")`."
+                                          }
+                                      ],
+                         "verification":  "Raise the view-write rate (a hook turning the model every time) during a `deleteThing` of a menu-pinned record and re-read `navigationMenuItems` after the delete.",
+                         "remedy":  "Queue the outstanding (workspace, record-ids) removals and retry them on the next state read or write instead of dropping them, or let the delete\u0027s answer carry the removal when it cannot be made.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  9,
+                                        "reply":  "handoffs/12-vibe-code-steps-3-to-7c-mistral.md",
+                                        "thread":  "2525df96-c558-47f4-528d-7658d25f08ea",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:57:05+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F12-5",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/tests/model_moves.rs",
+                                               "line":  439
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/tests/model.rs",
+                                               "line":  340
+                                           }
+                                       ],
+                         "claim":  "The tests do not cover the two paths that carry the open defects: `model_moves.rs` exercises only `/graphql` and `/rest/things`, never a `/metadata` state read (the one entry that has no `settled`) and never a view write, so findings #1 and #2 pass unnoticed; `crm-store/tests/model.rs` injects `CommitFault` only into `change_model`, so `apply`\u0027s unreconciled commit (#3) and its `Wrote::Unclear` consequence are untested. The record-write tests do prove their named faults otherwise: `taken == 1` + one record for \u0027never made again\u0027, `taken == 2` + 3 events for \u0027made again and written once\u0027.",
+                         "trigger":  "Reintroduce either defect and run the suites: they stay green.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/tests/model_moves.rs (whole file)",
+                                              "observation":  "`rig.ask` posts `/graphql`, `rig.rest` gets `/rest/things`, `post(\"/metadata\", ...)` appears only in the helper\u0027s signature (endpoint parameter) - every test uses one of the first two."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/tests/model.rs:300-360",
+                                              "observation":  "`inject_commit_fault` is used five times, all around `store.change_model`; `records_are_written_only_from_the_model_they_were_made_from` calls `apply` with no injected fault."
+                                          }
+                                      ],
+                         "verification":  "Run `cargo test -p crm-gateway --features test-hooks --test model_moves` and `cargo test -p crm-store --test model` and list the requests each test sends.",
+                         "remedy":  "Add a `/metadata` read case under `ReadStage::Looked` with `mark_state_stale`, a view-write case under `Taken` with a moving model, and an `apply` case with `CommitFault::ConflictAfterCommit`.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  9,
+                                        "reply":  "handoffs/12-vibe-code-steps-3-to-7c-mistral.md",
+                                        "thread":  "2525df96-c558-47f4-528d-7658d25f08ea",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:57:05+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
                                          }
                                      ],
                          "reviewer_checks":  [

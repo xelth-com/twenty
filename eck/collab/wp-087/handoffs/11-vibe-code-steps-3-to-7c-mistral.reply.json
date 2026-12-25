@@ -1,0 +1,96 @@
+```json
+{
+  "schema_version": "1",
+  "verdict": "ACCEPT",
+  "verdict_reason": "The served paths keep the invariants as read (one Current per request, stamp checked inside the transaction, swap/reload consistent); the only defect found is a narrow read-path mark-check gap, not a correctness break.",
+  "reply_markdown": "Review of the WP-087 serving paths (state/settled.rs, state/write.rs, state.rs, native.rs, rest.rs, standalone.rs, state_write.rs, model_moves.rs).\n\n## 1. Interleavings\n\n- Commit/swap/reload is sound as read: `swap` replaces only a `Loaded` whose generation/revision match the made-from one, mark and rows are read in one transaction (`read_state`), `apply` refuses under a moved/stale stamp inside the transaction, and `is_still` re-checks the mark after `make` before the answer is returned. A concurrent `Unknown`-outcome write drops `loaded` and the streams, which cannot resurrect an older state.\n- One real gap (filed as a finding): the /metadata served read answers without any mark re-check. `newer_than` compares only the in-memory `loaded` revision against the read's; nothing re-reads the mark after the last store read, so a model change that lands while a /metadata read is being made is answered from the old model with no retry, where the /graphql path (`settled` -> `is_still`) would re-check and re-make. Read-only impact: an answer one model behind; no torn write, no lost refusal.\n- `remove_items_of` (menu items) re-reads `current` per attempt and commits through the same `writing` lock; a `Moved` is retried and a give-up only leaves items in place, as documented. No invariant break found there.\n\n## 2. Second moment / last check\n\nThe gap above is the only path I found that answers without a fresh mark check. Every other path takes one `Current` (the inner GraphQL request of /rest answers from the caller's `Current`, which is correct) or re-checks the mark.\n\n## 3. Absent vs null\n\nI did not drive a store in this pass. From the code, `check_unique`/`live_ids` test `NONE`/`NULL` explicitly and the menu path reads rows by id only; I found no new absent/null divergence on the paths I read, and I did not audit every ORDER BY/group-by site.\n\n## 4. Lock across await / memo outliving its model\n\n`writing` is held across the store commit by design; no other path needs it while held. `texts_of` drops its read guard before awaiting the store. The `searched`/texts memos are keyed by generation+model_revision and die with the snapshot. No fault found.\n\n## 5. model_moves.rs tests\n\nThe hook tests do drive the named interleavings: `a_write_that_is_done_is_never_made_again` and `a_model_that_changes_every_time_is_refused_by_name` pin `Wrote::Records`/`AnswerUnread` and the attempt cap. Two gaps: (a) nothing pauses a /metadata read between `current()` and the answer, so the `newer_than` hole above is untested; (b) `a_write_under_a_state_that_went_stale_is_refused` covers only the stamp refusal, not a view write racing a stale mark.\n\n## Requested checks\n\nRC1: with test-hooks, pause a /metadata read at `ReadStage::Taken`, commit a `change_model` rename from another task, release, and assert the answer is re-made or refused (`eck_model_moved`), not served from the old model (working directory: repo root; read-only plus a test run; budget: one test case).",
+  "findings": [
+    {
+      "severity": "minor",
+      "locations": [
+        { "path": "eck/crates/crm-gateway/src/state.rs", "line": 620 },
+        { "path": "eck/crates/crm-gateway/src/state.rs", "line": 860 }
+      ],
+      "claim": "The /metadata served read answers without a mark re-check: `newer_than` compares only the in-memory `loaded` revision/generation, so a model change committed while the read is being made is answered from the old model with no retry, unlike the /graphql path where `settled` re-checks the mark via `is_still`.",
+      "trigger": "A `change_model` (or an import's generation swap) commits between `current()` and the answer of a /metadata read; the client is served the previous model's answer.",
+      "evidence": [
+        {
+          "kind": "read-code",
+          "reference": "eck/crates/crm-gateway/src/state.rs (decide loop and newer_than)",
+          "observation": "The read loop breaks on `newer_than`, which consults only the locally cached `loaded`; only `settled()` re-reads the mark before answering."
+        }
+      ],
+      "verification": "Pause a /metadata read at `ReadStage::Taken`, commit a model change from another task, release, and observe whether the answer reflects the change or is re-checked.",
+      "remedy": "Re-read the mark after the last store read in the /metadata read path (or route it through the same `settled` discipline) before answering.",
+      "supersedes": []
+    }
+  ],
+  "prior_findings": [
+    { "id": "F03-1", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F03-2", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F03-3", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F03-4", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F03-5", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F03-6", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F03-7", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F03-8", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F03-9", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F03-10", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F04-1", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F04-2", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F04-3", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F04-4", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F04-5", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F04-6", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F04-7", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F04-8", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F04-9", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F04-10", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F05-1", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F05-2", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F05-3", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F05-4", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F05-5", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F05-6", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F05-7", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F05-8", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F05-9", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F05-10", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F07-1", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F07-2", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F07-3", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F07-4", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F07-5", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F07-6", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F07-7", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F07-8", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F07-9", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F08-1", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F08-2", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F08-3", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F08-4", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F08-5", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F08-6", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F08-7", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F08-8", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F08-9", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F08-10", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F09-1", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F09-2", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F09-3", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F09-4", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F09-5", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F09-6", "status": "not-checked", "note": "Not re-verified in this pass." },
+    { "id": "F09-7", "status": "not-checked", "note": "Not re-verified in this pass." }
+  ],
+  "unproven": [
+    "Whether the /metadata mark-check gap is observable in practice depends on whether any writer (a second gateway or crm-import) commits while serving; not demonstrated here.",
+    "Absent/null ordering and group-by sites were not audited in this pass.",
+    "The frames/FRAME_DELAY publication path was read only for the swap interaction, not exercised."
+  ],
+  "first_run_checklist": [
+    "Run the crm-gateway model_moves tests and confirm the hook-driven attempts (Wrote::Records/AnswerUnread) still hold.",
+    "Confirm the /metadata read path re-checks (or deliberately does not re-check) the mark under a concurrent change_model."
+  ]
+}
+```
