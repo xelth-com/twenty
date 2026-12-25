@@ -83,7 +83,7 @@ fn once<T: Ord>(
 }
 
 impl StateEdit {
-    fn is_empty(&self) -> bool {
+    pub fn is_empty(&self) -> bool {
         *self == StateEdit::default()
     }
 

@@ -451,6 +451,10 @@ impl crate::state::Callers for NativeCaller<'_> {
         self.native.writes_enabled()
     }
 
+    async fn actor(&self, current: &Current) -> Result<serde_json::Value, String> {
+        self.native.actor(current, self.auth).await
+    }
+
     async fn viewer(&self, _current: &Current) -> Result<Viewer, String> {
         Ok(match self.auth {
             Authenticated::ApiKey { .. } => Viewer::Key,

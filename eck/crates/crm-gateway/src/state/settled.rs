@@ -2,6 +2,7 @@
 //! the live store. So the outermost entry of a request looks at the mark once more before it answers, and makes the answer again when the
 //! model has moved. What lies below never looks and never repeats.
 
+use std::fmt::Display;
 use std::future::Future;
 
 use crm_store::{read_state_mark, ModelStamp};
@@ -43,7 +44,7 @@ impl Unsettled {
             Unsettled::Moved => (
                 "eck_model_moved",
                 format!(
-                    "the model of the workspace changed {MAX_ATTEMPTS} times while the request was made; nothing was written"
+                    "the stored state of the workspace moved each time the request was made, {MAX_ATTEMPTS} times; nothing was written"
                 ),
             ),
             Unsettled::AnswerUnread => (
@@ -55,8 +56,25 @@ impl Unsettled {
 
     pub fn refusal(&self) -> Value {
         let (code, message) = self.told();
-        json!({ "errors": [{ "message": message, "extensions": { "code": code } }], "data": null })
+        refusal_of(code, message)
     }
+}
+
+fn refusal_of(code: &str, message: String) -> Value {
+    json!({ "errors": [{ "message": message, "extensions": { "code": code } }], "data": null })
+}
+
+/// The refusal of a write of the state the store did not make.
+pub(crate) fn not_written(why: impl Display) -> Value {
+    refusal_of("eck_store_error", format!("nothing was written: {why}"))
+}
+
+/// The refusal of a write of the state of which nobody can tell whether it was made.
+pub(crate) fn perhaps_written(why: impl Display) -> Value {
+    refusal_of(
+        "eck_store_error",
+        format!("whether the change was written is not known, do not repeat it: {why}"),
+    )
 }
 
 impl StateServing {

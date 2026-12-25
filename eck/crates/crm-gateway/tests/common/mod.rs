@@ -52,8 +52,8 @@ fn relation(value: &Value) -> Value {
     Value::Object(Map::from_iter(ends))
 }
 
-/// Adds `definitions` (the form of `definitions.json`, every key of it) and what else the gateway asks of an object: nothing
-/// searchable, no index, no timeline activity type.
+/// Adds `definitions` (the form of `definitions.json`, every key of it) and what else the gateway asks of an object: no index, no
+/// timeline activity type, and nothing searchable or named unless the definitions say so.
 pub fn add_definitions(state: &mut State, definitions: &Value) {
     let list = |key: &str| definitions[key].as_array().unwrap().clone();
     let fields = list("fields");
@@ -76,11 +76,21 @@ pub fn add_definitions(state: &mut State, definitions: &Value) {
         object["labelPlural"] = object["namePlural"].clone();
         object["fieldsList"] = Value::Array(own);
         object["isAuditLogged"] = json!(true);
-        object["isSearchable"] = json!(false);
-        object["labelIdentifierFieldMetadataId"] = Value::Null;
+        for (key, unless_said) in [
+            ("isSearchable", json!(false)),
+            ("labelIdentifierFieldMetadataId", Value::Null),
+            ("searchFieldMetadataList", json!([])),
+        ] {
+            if object[key].is_null() {
+                object[key] = unless_said;
+            }
+        }
+        for searched in object["searchFieldMetadataList"].as_array_mut().unwrap() {
+            let found = reference("SearchField", &searched["id"]);
+            put(state, "SearchField", std::mem::replace(searched, found));
+        }
         object["imageIdentifierFieldMetadataId"] = Value::Null;
         object["indexMetadataList"] = json!([]);
-        object["searchFieldMetadataList"] = json!([]);
         put(state, "Object", object);
     }
     for field in &fields {

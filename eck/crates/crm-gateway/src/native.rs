@@ -5,7 +5,7 @@
 //! In this development mode the gateway does not check who is asking, so it
 //! starts native serving only on a loopback address.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::BTreeSet;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -822,20 +822,10 @@ impl Native {
     }
 
     /// Lets the navigation menu items of the records a request deleted go.
-    fn menu_follows(&self, current: &Current, request: &RecordRequest, deleted: &[Uuid]) {
-        if deleted.is_empty() {
-            return;
-        }
-        let of_request = |object: &str| {
-            let mut operations = request.operations.iter();
-            operations.any(|o| o.object_id.to_string() == object)
-        };
-        let deleted: HashSet<String> = deleted.iter().map(Uuid::to_string).collect();
-        let named = current.records_in_the_menu(of_request).into_iter();
-        let gone = named.map(|(_, record)| record);
+    fn menu_follows(&self, current: &Current, deleted: &[Uuid]) {
         self.state.records_deleted(
             current.snapshot.workspace.workspace_id().to_string(),
-            gone.filter(|record| deleted.contains(record)).collect(),
+            deleted.iter().map(Uuid::to_string).collect(),
         );
     }
 
@@ -907,7 +897,7 @@ impl Native {
             .await
         {
             Ok(executed) => {
-                self.menu_follows(current, request, &executed.soft_deleted);
+                self.menu_follows(current, &executed.soft_deleted);
                 info!(
                     operation = operation_name.unwrap_or(""),
                     roots = %label,
@@ -932,7 +922,7 @@ impl Native {
             Err(error) => {
                 let wrote = match &error {
                     ExecError::AnswerUnread { soft_deleted, .. } => {
-                        self.menu_follows(current, request, soft_deleted);
+                        self.menu_follows(current, soft_deleted);
                         Wrote::Records
                     }
                     // these two can come from the commit itself, which may have landed
@@ -948,6 +938,18 @@ impl Native {
 }
 
 impl Native {
+    /// Who acts, as the events of a change name it.
+    pub(crate) async fn actor(
+        &self,
+        current: &Current,
+        auth: &Authenticated,
+    ) -> Result<Value, String> {
+        let writes = self.writes.as_ref().ok_or("native writes are off")?;
+        let source = CallerSource::Authenticated(auth);
+        let caller = self.caller_of(current, writes, &source).await?;
+        Ok(Value::Object(caller.actor))
+    }
+
     /// Who a mutation is performed as: the member or key native identity authenticated, or - in development
     /// mode without identity - whoever the reference says.
     async fn caller_of(

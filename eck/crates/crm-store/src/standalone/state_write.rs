@@ -6,11 +6,12 @@ use std::collections::{HashMap, HashSet};
 use surrealdb::engine::local::Db;
 use surrealdb::types::{Object, RecordId, Value};
 
+use super::model_write::RecordsWritten;
 use super::{
     as_u64, classify_state_errors, db_error, get_string, into_rows, valid_instant, CommitFault,
     StandaloneStore,
 };
-use crate::model::{raises_model, StateRows};
+use crate::model::{raises_model, ModelChange, ModelError, ModelRow, StateRows};
 use crate::{StateMark, StateWriteError, StoreError};
 
 /// One write of the state: what it was made against, and what it leaves.
@@ -23,6 +24,8 @@ pub(super) struct StateStep<'a> {
     /// Compared where the step was made from the model.
     pub model_revision: Option<u64>,
     pub rows: &'a StateRows,
+    /// The row beside the model; `None`: it stays.
+    pub model: Option<&'a ModelRow>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -43,6 +46,7 @@ struct Before {
     entities: HashMap<Pair, String>,
     roots: HashMap<Pair, String>,
     control: Option<String>,
+    model: Option<String>,
 }
 
 fn view_row_id(kind: &str, id: &str) -> RecordId {
@@ -106,6 +110,10 @@ impl Journal {
         self.push("control", "control".into(), before, Some(after));
     }
 
+    pub fn model(&mut self, before: Option<String>, after: Option<String>) {
+        self.push("control", "model".into(), before, after);
+    }
+
     fn push(&mut self, what: &str, name: String, before: Option<String>, after: Option<String>) {
         let kind = match (&before, &after) {
             (None, _) => "created",
@@ -144,7 +152,8 @@ const SECRETS: [(&str, &str); 2] = [("Webhook", "secret"), ("Workspace", "invite
 /// The text of an entity of a type, or of a root, as the log may show it. Of what lies inside a text the type is not told, so there the
 /// name of the key decides.
 fn redact(type_name: Option<&str>, text: &str) -> String {
-    if !SECRETS.iter().any(|(_, field)| text.contains(field)) {
+    // a key can be written with escapes, though our own serialiser does it to no letter
+    if !text.contains("\\u") && !SECRETS.iter().any(|(_, field)| text.contains(field)) {
         return text.to_owned();
     }
     let Ok(mut value) = serde_json::from_str::<serde_json::Value>(text) else {
@@ -247,11 +256,12 @@ pub(super) fn check_step(step: &StateStep<'_>) -> Result<(), StoreError> {
 }
 
 impl StandaloneStore {
-    /// A step in a transaction of its own, checked before ([`check_step`]).
+    /// A step in a transaction of its own, checked before ([`check_step`]), with what a change of the model does to records and tables.
     pub(super) async fn write_step(
         &self,
         step: &StateStep<'_>,
-    ) -> Result<StepWritten, StateWriteError> {
+        change: Option<&ModelChange>,
+    ) -> Result<(StepWritten, RecordsWritten), ModelError> {
         // One at a time with `apply`, `replace_state` and the other writes: the state events have a sequence of their own,
         // read and written inside the transaction.
         let _serial = self.apply_lock.lock().await;
@@ -260,21 +270,38 @@ impl StandaloneStore {
             .clone()
             .begin()
             .await
-            .map_err(|e| StateWriteError::Fault(db_error(e)))?;
+            .map_err(|e| ModelError::Fault(db_error(e)))?;
         let injected = self
             .commit_fault
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .take();
-        match self.step_in(&tx, step).await {
-            Ok(written) => match self.commit_state(tx, injected).await {
-                Ok(()) => Ok(written),
-                // whatever the commit's error - a conflict included: it is only what the commit said - the mark decides
-                Err(e) => {
-                    let said = classify_state_errors(vec![(0, e)], true);
-                    self.reconcile(step, written, &said, injected).await
-                }
+        let made = match self.step_in(&tx, step).await {
+            Ok(written) => match change {
+                Some(change) => self
+                    .edit_records(&tx, change, &written)
+                    .await
+                    .map(|records| (written, records)),
+                None => Ok((written, RecordsWritten::default())),
             },
+            Err(e) => Err(e.into()),
+        };
+        match made {
+            Ok((written, records)) => {
+                if let Err(e) = self.commit_state(tx, injected).await {
+                    // whatever the commit's error - a conflict included: it is only what the commit said - the mark decides
+                    let said = classify_state_errors(vec![(0, e)], true);
+                    if let Err(e) = self.reconcile(step, &said, injected).await {
+                        if matches!(e, StateWriteError::Unknown(_)) {
+                            self.forget(&records.removed);
+                        }
+                        return Err(e.into());
+                    }
+                }
+                self.forget(&records.removed);
+                self.remember(records.defined.iter().cloned());
+                Ok((written, records))
+            }
             Err(e) => {
                 if let Err(c) = tx.cancel().await {
                     tracing::warn!("cancelling an abandoned state transaction failed: {c}");
@@ -285,16 +312,14 @@ impl StandaloneStore {
     }
 
     /// After ANY error of the commit (`why`, a conflict included: a retry is safe only after a confirmed abort, and "the commit
-    /// said conflict" is only what the commit said): the mark is read again. It holds the change's id - the change landed, and
-    /// `written` is what it wrote; it is as the change expected it - nothing landed: `Moved` if the commit said conflict, the
-    /// fault otherwise; it moved otherwise - `Moved`; it cannot be read - the outcome is `Unknown`.
+    /// said conflict" is only what the commit said): the mark is read again. It holds the change's id - the change landed; it is
+    /// as the change expected it - nothing landed: `Moved` if the commit said conflict, the fault otherwise; it moved otherwise - `Moved`; it cannot be read - the outcome is `Unknown`.
     async fn reconcile(
         &self,
         step: &StateStep<'_>,
-        written: StepWritten,
         why: &StateWriteError,
         fault: Option<CommitFault>,
-    ) -> Result<StepWritten, StateWriteError> {
+    ) -> Result<(), StateWriteError> {
         let reread = if fault == Some(CommitFault::AfterCommitRereadFails) {
             Err(StoreError::Unavailable(
                 "injected: the mark cannot be read".into(),
@@ -305,7 +330,7 @@ impl StandaloneStore {
         match reread {
             Ok(Some(mark)) if mark.change.as_deref() == Some(step.id) => {
                 tracing::warn!(change = %step.id, %why, "the commit of a state change reported an error, and the change landed");
-                Ok(written)
+                Ok(())
             }
             Ok(Some(mark))
                 if mark.generation == step.generation && mark.revision == step.revision =>
@@ -470,6 +495,10 @@ impl StandaloneStore {
 
         let control = crate::state::control_text(&rows.hashes, &rows.control);
         journal.control(before.control, control.clone());
+        let model_row = step.model.map(ModelRow::to_text);
+        if let Some(text) = &model_row {
+            journal.model(before.model, Some(text.clone()));
+        }
         let (first_seq, last_seq, events) = journal.done();
         let model_revision = if raises {
             rows.control.revision
@@ -519,6 +548,10 @@ impl StandaloneStore {
         }
         statements.push("UPSERT crm_state_control:current SET text = $control RETURN NONE");
         vars.insert("control", control);
+        if let Some(text) = model_row {
+            statements.push("UPSERT crm_state_control:model SET text = $model RETURN NONE");
+            vars.insert("model", text);
+        }
         statements.push("INSERT INTO crm_state_event $events RETURN NONE");
         vars.insert("events", Value::Array(events.into()));
         statements.push("UPSERT crm_state_seq:current SET seq = $seq RETURN NONE");
@@ -577,7 +610,8 @@ impl StandaloneStore {
                  SELECT kind, row_id, ord, text FROM $rows;\n\
                  SELECT type_name, entity_id, doc FROM $entities;\n\
                  SELECT field, args, top FROM $roots;\n\
-                 SELECT VALUE text FROM crm_state_control:current",
+                 SELECT VALUE text FROM crm_state_control:current;\n\
+                 SELECT VALUE text FROM crm_state_control:model",
             )
             .bind(Value::Object(vars));
         let mut read = self.run(read).await.map_err(StateWriteError::Fault)?;
@@ -636,15 +670,14 @@ fn before_of(read: &mut surrealdb::IndexedResults) -> Result<Before, StoreError>
     };
     let entities = texts(3, ["type_name", "entity_id", "doc"])?;
     let roots = texts(4, ["field", "args", "top"])?;
-    let control = match take(5)?.into_iter().next() {
-        Some(Value::String(text)) => Some(text),
-        Some(_) => {
-            return Err(StoreError::Unavailable(
-                "the state control text is not text".into(),
-            ))
-        }
-        None => None,
+    let mut control = |index: usize| match take(index)?.into_iter().next() {
+        Some(Value::String(text)) => Ok(Some(text)),
+        Some(_) => Err(StoreError::Unavailable(
+            "a control text of the state is not text".into(),
+        )),
+        None => Ok(None),
     };
+    let (control, model) = (control(5)?, control(6)?);
     Ok(Before {
         mark,
         seq,
@@ -652,6 +685,7 @@ fn before_of(read: &mut surrealdb::IndexedResults) -> Result<Before, StoreError>
         entities,
         roots,
         control,
+        model,
     })
 }
 
@@ -704,6 +738,10 @@ mod tests {
             r#"{"workspace":{"inviteHash":"***"}}"#
         );
         assert_eq!(redact(None, "secret, not JSON"), "\"***\"");
+        assert_eq!(
+            redact(Some("Webhook"), r#"{"id":"w","s\u0065cret":"s3"}"#),
+            r#"{"id":"w","secret":"***"}"#
+        );
     }
 
     #[test]

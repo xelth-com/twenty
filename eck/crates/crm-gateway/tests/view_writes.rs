@@ -976,13 +976,12 @@ fn a_write_whose_outcome_is_unknown_drops_the_state_and_closes_the_streams() {
         chunk(&mut a).await.unwrap();
         let who = caller(&["VIEWS"]);
         match rig.serving.handle(&rename("Maybe"), None, Some(&who)).await {
-            StateVerdict::Refused(b) => assert!(
-                b["errors"][0]["message"]
-                    .as_str()
-                    .unwrap()
-                    .contains("unknown"),
-                "{b}"
-            ),
+            StateVerdict::Refused(b) => {
+                let error = &b["errors"][0];
+                assert_eq!(error["extensions"]["code"], "eck_store_error", "{b}");
+                let message = error["message"].as_str().unwrap();
+                assert!(message.contains("do not repeat it"), "{b}");
+            }
             other => panic!("{other:?}"),
         }
         assert_eq!(
@@ -1276,7 +1275,7 @@ fn a_read_overtaken_every_time_is_made_with_the_view_writes_held_back() {
                         tokio::time::sleep(Duration::from_millis(100)).await;
                         *late.lock().unwrap() = Some((write.is_finished(), write));
                     }
-                    ReadStage::Taken => {}
+                    ReadStage::Taken | ReadStage::Loaded => {}
                     ReadStage::Looked => panic!("overtaken every time, and yet nothing newer"),
                 }
             })

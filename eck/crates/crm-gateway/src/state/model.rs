@@ -1,5 +1,5 @@
 //! A change of the data model (WP-087, 3.2): what whoever plans one is given and gives back. The plan is a pure function of the state and
-//! the caller; the method that runs it (step 7d) locks, checks, commits, swaps, sends the frames and answers.
+//! the caller; the method that runs it (`change.rs`) locks, checks, commits, swaps, sends the frames and answers.
 
 use crm_core::model_edit::{ModelRefusal, RecordEdit};
 use crm_state::edit::StateEdit;

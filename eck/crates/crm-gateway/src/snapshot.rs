@@ -4,7 +4,8 @@
 //! takes both once and is answered by one model from start to end. What a role allows and what `search` reads are pure functions of it
 //! and kept with it.
 
-use std::collections::{HashMap, HashSet};
+use std::borrow::Cow;
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
@@ -16,6 +17,7 @@ use crm_exec::effects::{EffectRules, EFFECT_STATE_QUERY};
 use crm_exec::{Options, SearchDefinitions, WriteSetup};
 use crm_perm::Computed;
 use crm_state::norm::State;
+use crm_store::model::ModelRow;
 use crm_store::{ImportMark, Store, StoreError, MIN_NATIVE_IMPORT_FORMAT};
 use serde_json::Value;
 use tracing::{info, warn};
@@ -66,6 +68,49 @@ pub enum Models {
     Given(Arc<WorkspaceSnapshot>),
 }
 
+/// What a store says of its model beside the state, read and replaced with it: which records were imported, and what became of the
+/// objects since.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Beside {
+    pub import: Option<ImportMark>,
+    /// `None`: no definition was changed here.
+    pub row: Option<ModelRow>,
+}
+
+impl Beside {
+    fn changed(&self) -> Cow<'_, ModelRow> {
+        match &self.row {
+            Some(row) => Cow::Borrowed(row),
+            None => Cow::Owned(ModelRow::default()),
+        }
+    }
+
+    /// Whether the store holds the records of an object, all that one key saw or all there are.
+    pub fn holds(&self, object: Uuid) -> bool {
+        let row = self.changed();
+        let marked = self.import.as_ref().and_then(|mark| mark.object(object));
+        row.made.contains(&object) || (marked.is_some() && !row.removed.contains(&object))
+    }
+
+    /// Whether the store holds only what the one who imported them may see of an object's records.
+    pub fn is_viewer_scoped(&self, object: Uuid) -> bool {
+        let mark = self.import.as_ref();
+        mark.is_some_and(|mark| mark.viewer_scoped.contains(&object))
+            && !self.changed().removed.contains(&object)
+    }
+
+    /// The keys of an object whose true values the store does not hold.
+    pub fn withheld(&self, object: Uuid) -> BTreeSet<String> {
+        if let Some(keys) = self.changed().withheld.get(&object) {
+            return keys.clone();
+        }
+        let marked = self.import.as_ref().and_then(|mark| mark.object(object));
+        marked
+            .map(|marked| marked.withheld.iter().cloned().collect())
+            .unwrap_or_default()
+    }
+}
+
 pub struct WorkspaceSnapshot {
     pub(crate) workspace: WorkspaceMetadata,
     pub(crate) options: Options,
@@ -91,18 +136,18 @@ impl WorkspaceSnapshot {
     /// holds no model.
     pub(crate) fn of_state(
         config: &ModelConfig,
-        import: Option<&ImportMark>,
+        beside: &Beside,
         state: &State,
         ask: &dyn Fn(&str) -> Result<Value, String>,
     ) -> anyhow::Result<WorkspaceSnapshot> {
         let started = Instant::now();
-        let mark = served_mark(import, &config.store)?;
+        let mark = served_mark(beside.import.as_ref(), &config.store)?;
         let definitions = state
             .definitions_document()
             .context("the definitions of the stored state")?;
         let workspace = workspace_from_api_json(&definitions)
             .map_err(|e| anyhow::anyhow!("the definitions of the stored state do not load: {e}"))?;
-        let options = options_of(&workspace, mark, config)?;
+        let options = options_of(&workspace, mark, beside, config)?;
         #[allow(unused_mut)]
         let mut snapshot = WorkspaceSnapshot::made_of(workspace, options, &definitions, ask)?;
         #[cfg(feature = "test-hooks")]
@@ -236,11 +281,13 @@ fn options(served: HashSet<Uuid>, text_order: TextOrder) -> Options {
     }
 }
 
-/// What is served by an import mark: every object of it unless the configuration names some. Refused: the mark of another
-/// workspace, a marked object the definitions do not have, an object asked for that is not in the mark.
+/// What is served by an import mark: every object of it, and every one made here since, unless the configuration names some. Refused: the
+/// mark of another workspace, a marked object the definitions do not have and nobody removed here, an object asked for that is not held, a
+/// row beside the mark that contradicts it or the definitions.
 fn options_of(
     workspace: &WorkspaceMetadata,
     mark: &ImportMark,
+    beside: &Beside,
     config: &ModelConfig,
 ) -> anyhow::Result<Options> {
     let at = config.store.display();
@@ -254,7 +301,49 @@ fn options_of(
             workspace.workspace_id()
         );
     }
-    for marked in &mark.objects {
+    let row = beside.changed();
+    let defined = |id: &Uuid| workspace.object_by_id(*id).is_some();
+    let contradicts = |id: &Uuid, why: &str| {
+        anyhow::anyhow!(
+            "native serving: the store at {at} says of its own changes of the model that the object {id} {why}. Import into a new \
+             directory (`crm-import --state ...`)"
+        )
+    };
+    for id in &row.made {
+        if !defined(id) {
+            return Err(contradicts(
+                id,
+                "was made here, and the definitions do not have it",
+            ));
+        }
+        if mark.object(*id).is_some() {
+            return Err(contradicts(
+                id,
+                "was made here, and the import mark lists it",
+            ));
+        }
+    }
+    for id in &row.removed {
+        if defined(id) {
+            return Err(contradicts(
+                id,
+                "was removed here, and the definitions have it",
+            ));
+        }
+        if mark.object(*id).is_none() {
+            return Err(contradicts(
+                id,
+                "was removed here, and the import mark does not list it",
+            ));
+        }
+    }
+    if let Some(id) = row.withheld.keys().find(|id| !defined(id)) {
+        return Err(contradicts(
+            id,
+            "has values that were not imported, and the definitions do not have it",
+        ));
+    }
+    for marked in mark.objects.iter().filter(|m| !row.removed.contains(&m.id)) {
         if workspace.object_by_id(marked.id).is_none() {
             bail!(
                 "native serving: the import mark of the store at {at} lists the object `{}` ({}), which the \
@@ -266,14 +355,20 @@ fn options_of(
     }
     let mut served = HashSet::new();
     match &config.objects {
-        None => served.extend(mark.objects.iter().map(|marked| marked.id)),
+        None => served.extend(
+            workspace
+                .objects()
+                .iter()
+                .map(|object| object.id)
+                .filter(|id| beside.holds(*id)),
+        ),
         Some(names) => {
             for name in names {
                 let object = workspace
                     .object_by_name_singular(name)
                     .or_else(|| workspace.object_by_name_plural(name))
                     .with_context(|| format!("native serving: no object named {name:?}"))?;
-                if mark.object(object.id).is_none() {
+                if !beside.holds(object.id) {
                     bail!(
                         "native serving: the object {name:?} is not in the import mark of \
                          the store at {at} (it was not imported: the key could not read it, \
@@ -294,13 +389,18 @@ fn options_of(
         bail!("native serving: the import mark of the store at {at} lists no object");
     }
     let mut options = options(served, config.text_order);
-    options.withheld = mark
-        .objects
+    options.withheld = workspace
+        .objects()
         .iter()
-        .filter(|marked| !marked.withheld.is_empty())
-        .map(|marked| (marked.id, marked.withheld.iter().cloned().collect()))
+        .filter(|object| beside.holds(object.id))
+        .map(|object| (object.id, beside.withheld(object.id).into_iter().collect()))
+        .filter(|(_, withheld): &(Uuid, HashSet<String>)| !withheld.is_empty())
         .collect();
-    for id in &mark.viewer_scoped {
+    for id in mark
+        .viewer_scoped
+        .iter()
+        .filter(|id| !row.removed.contains(*id))
+    {
         if workspace.object_by_id(*id).is_none() {
             bail!(
                 "native serving: the import mark of the store at {at} lists the viewer-scoped object {id}, which the \

@@ -8,14 +8,14 @@ use std::fmt::Write;
 use std::path::Path;
 use std::time::Duration;
 
-use anyhow::{anyhow, Context, Result};
+use anyhow::{anyhow, bail, Context, Result};
 use serde_json::Value;
 
 pub use crm_core::metadata::compare::{check_exit_code, check_report, DefinitionsCheck};
 use crm_state::config::Config as StateConfig;
 use crm_state::copies::Flaw;
 use crm_state::norm::State;
-use crm_store::{read_state_rows, Options, StandaloneStore};
+use crm_store::{read_model_row, read_state_rows, Options, StandaloneStore};
 
 use crate::beside;
 
@@ -24,6 +24,18 @@ pub fn read_definitions(to: &Path) -> Result<Value> {
     let path = beside(to).join("definitions.json");
     let text = std::fs::read(&path).with_context(|| format!("reading {}", path.display()))?;
     serde_json::from_slice(&text).with_context(|| format!("{} is not JSON", path.display()))
+}
+
+/// A model changed in the store is not the reference's any more: the file beside it is the old one, and an import would bring the old
+/// model over records of the new shape.
+pub async fn refuse_changed_model(store: &StandaloneStore) -> Result<()> {
+    if read_model_row(store).await?.is_some() {
+        bail!(
+            "the data model was changed in this store since it was imported: definitions.json is not its model any more. Nothing is done. \
+             To go back to the reference, import into a new directory"
+        );
+    }
+    Ok(())
 }
 
 /// Opens the store at `to` (which writes to it: the engine does so on opening) and compares.
@@ -37,6 +49,7 @@ pub async fn check_definitions(to: &Path) -> Result<(DefinitionsCheck, BTreeSet<
     )
     .await
     .with_context(|| format!("opening the store at {}", to.display()))?;
+    refuse_changed_model(&store).await?;
     let rows = read_state_rows(&store)
         .await
         .map_err(|e| anyhow!("reading the stored state: {e}"))?;

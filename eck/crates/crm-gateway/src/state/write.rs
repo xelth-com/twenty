@@ -36,7 +36,8 @@ use tokio::sync::OwnedMutexGuard;
 use tracing::{info, warn};
 use uuid::Uuid;
 
-use super::{identifiers, Current, StateServing, StateVerdict};
+use super::settled::{not_written, perhaps_written, Unsettled};
+use super::{identifiers, Current, Frames, StateServing, StateVerdict};
 use crate::native::refusal;
 
 /// The deepest selection below a view mutation that is served (WP-064 stage 5, part A): objects, fragments and inline fragments
@@ -76,6 +77,11 @@ pub trait Callers: Send + Sync {
     /// Whether the writes of this caller are served at all.
     fn writes(&self) -> bool {
         true
+    }
+
+    /// Who acts, as the events of the records name it.
+    async fn actor(&self, _current: &Current) -> Result<Value, String> {
+        Err("nobody says who acts".into())
     }
 
     /// Who the navigation menu is read for.
@@ -308,6 +314,8 @@ impl StateServing {
             if let Err(why) = current.fresh() {
                 return by_name(why);
             }
+            #[cfg(feature = "test-hooks")]
+            self.at(super::ReadStage::Taken).await;
             let who = match callers.view_caller(&current).await {
                 Ok(w) => w,
                 Err(why) => {
@@ -367,6 +375,10 @@ impl StateServing {
             };
             if is_navigation_mutation(&name) {
                 if let Err(why) = identify(&current, &next, &mut effects, callers).await {
+                    // the records may be ahead of this state
+                    if matches!(self.newer_than(&current, true).await, Ok(Some(_))) {
+                        continue;
+                    }
                     return by_name(format!("{name}: {why}"));
                 }
             }
@@ -394,7 +406,18 @@ impl StateServing {
                 && effects.removes.is_empty()
                 && effects.hash_moves.is_empty()
             {
-                // nothing changes (an update of nothing): no row, no event, no hash, no store call
+                // nothing changes (an update of nothing): no row, no event, no hash. The answer to a write of the menu shows records.
+                if is_navigation_mutation(&name) {
+                    match self.newer_than(&current, true).await {
+                        Ok(None) => {}
+                        Ok(Some(_)) => continue,
+                        Err(e) => {
+                            return by_name(format!(
+                                "the stored workspace state cannot be read: {e}"
+                            ))
+                        }
+                    }
+                }
                 return StateVerdict::Reply { status: 200, body };
             }
             if next.revision != current.revision + 1 {
@@ -433,23 +456,20 @@ impl StateServing {
                 }
                 Err(StateWriteError::Fault(e)) => {
                     warn!(mutation = %name, error = %e, "the store could not write a view change; the state in memory is as it was");
-                    return by_name(format!("{name}: the store could not write the change: {e}"));
+                    return StateVerdict::Refused(not_written(e));
                 }
                 Err(StateWriteError::Unknown(why)) => {
                     warn!(mutation = %name, %why, "the outcome of a view write is unknown: the state in memory is dropped and the workspace's streams are closed");
-                    return by_name(format!(
-                        "{name}: the outcome of the write is unknown ({why}); the state in memory was dropped and every event stream of the workspace was closed, so that everybody reads the state again"
-                    ));
+                    return StateVerdict::Refused(perhaps_written(why));
                 }
             }
         }
-        by_name(format!(
-            "{name}: the stored state moved {MAX_ATTEMPTS} times while the write was made; it is refused, not guessed"
-        ))
+        info!(mutation = %name, "refused: the stored state moved in every attempt");
+        StateVerdict::Refused(Unsettled::Moved.refusal())
     }
 
     /// The store's write, the swap and the queueing of the frames, in a task of its own that holds the lock to its end. `Err`:
-    /// the change could not be made or its task stopped.
+    /// the change could not be made.
     pub(super) async fn commit(
         self: &Arc<Self>,
         held: OwnedMutexGuard<()>,
@@ -467,39 +487,49 @@ impl StateServing {
             model_revision: current.model_revision,
             state: Arc::new(next),
             snapshot: current.snapshot.clone(),
+            beside: current.beside.clone(),
             stale: None,
         };
-        tokio::spawn(async move {
+        let of = workspace.clone();
+        let task = tokio::spawn(async move {
             let _held = held;
             let written = this.store.write_state_change(change).await;
             match &written {
                 Ok(_) => {
                     this.swap(before.revision, &after).await;
-                    this.publish(&workspace, &effects, before, after);
+                    let frames = Frames::Views(effects.frames);
+                    this.publish(&workspace, frames, before, after);
                 }
-                Err(StateWriteError::Unknown(_)) => {
-                    // nobody may keep a view of a state that may be wrong: the state in memory is dropped (the next
-                    // read loads it from the store) and every stream of the workspace is closed (its client reads again)
-                    *this.loaded.write().await = None;
-                    this.cuts.fetch_add(1, Ordering::SeqCst);
-                    if let Some(s) = this.streams.get() {
-                        s.close_workspace(&workspace);
-                    }
-                }
+                Err(StateWriteError::Unknown(_)) => this.forget(&workspace).await,
                 Err(_) => {}
             }
             written
-        })
-        .await
-        .map_err(|e| {
-            warn!(error = %e, "a view write stopped unexpectedly");
-            "the write stopped unexpectedly; see the gateway's log".to_owned()
-        })
+        });
+        match task.await {
+            Ok(written) => Ok(written),
+            Err(error) => {
+                warn!(%error, "a view write stopped unexpectedly");
+                self.forget(&of).await;
+                Ok(Err(StateWriteError::Unknown(
+                    "the write stopped unexpectedly; see the gateway's log".into(),
+                )))
+            }
+        }
+    }
+
+    /// Nobody may keep a view of a state that may be wrong: the state in memory is dropped (the next read loads it from the store) and
+    /// every stream of the workspace is closed (its client reads again).
+    pub(super) async fn forget(&self, workspace: &str) {
+        *self.loaded.write().await = None;
+        self.cuts.fetch_add(1, Ordering::SeqCst);
+        if let Some(streams) = self.streams.get() {
+            streams.close_workspace(workspace);
+        }
     }
 
     /// The in-memory state after a committed write: the new one in the place of the one it was made from. Another one there is an
     /// import's or a reload's that saw this write; an empty place was emptied so that the store is read.
-    async fn swap(&self, made_from: u64, next: &Current) {
+    pub(super) async fn swap(&self, made_from: u64, next: &Current) {
         let mut loaded = self.loaded.write().await;
         if let Some(held) = loaded.as_mut() {
             if held.generation == next.generation && held.revision == made_from {
@@ -507,6 +537,7 @@ impl StateServing {
                 held.model_revision = next.model_revision;
                 held.state = next.state.clone();
                 held.snapshot = next.snapshot.clone();
+                held.beside = next.beside.clone();
             }
         }
     }
@@ -516,10 +547,10 @@ impl StateServing {
     ///
     /// A stream receives them in the language it was opened in; one whose language they cannot be told in is closed, so that its client
     /// reads the state again.
-    fn publish(
+    pub(super) fn publish(
         self: &Arc<Self>,
         workspace: &str,
-        effects: &Effects,
+        frames: Frames,
         before: Current,
         after: Current,
     ) {
@@ -536,12 +567,26 @@ impl StateServing {
                     if next.cut != cuts.load(Ordering::SeqCst) {
                         continue;
                     }
+                    let events = match &next.frames {
+                        Frames::Views(events) => events,
+                        Frames::Model(events) => {
+                            // in another language they were not observed: those streams are closed
+                            let sent = streams.publish_owned(&next.workspace, events);
+                            info!(
+                                frames = events.len(),
+                                delivered = sent.delivered,
+                                closed = sent.closed,
+                                "the frames of a change of the model published"
+                            );
+                            continue;
+                        }
+                    };
                     let mut spoken = HashMap::new();
                     for locale in streams.locales_of(&next.workspace) {
                         let Some(serving) = serving.upgrade() else {
                             return;
                         };
-                        match serving.frames_in(&next, &locale).await {
+                        match serving.frames_in(&next, events, &locale).await {
                             Ok(frames) => {
                                 spoken.insert(locale, frames);
                             }
@@ -550,9 +595,9 @@ impl StateServing {
                             }
                         }
                     }
-                    let sent = streams.publish_events(&next.workspace, &next.frames, &spoken);
+                    let sent = streams.publish_events(&next.workspace, events, &spoken);
                     info!(
-                        frames = next.frames.len(),
+                        frames = events.len(),
                         delivered = sent.delivered,
                         closed = sent.closed,
                         "the frames of a view write published"
@@ -565,7 +610,7 @@ impl StateServing {
             due: tokio::time::Instant::now() + super::FRAME_DELAY,
             cut: self.cuts.load(Ordering::SeqCst),
             workspace: workspace.to_owned(),
-            frames: effects.frames.clone(),
+            frames,
             before,
             after,
         });
@@ -622,6 +667,7 @@ impl StateServing {
     async fn frames_in(
         &self,
         due: &super::DueFrames,
+        events: &[Vec<crm_views::Event>],
         locale: &str,
     ) -> Result<Vec<Vec<crm_views::Event>>, String> {
         let texts = self
@@ -629,7 +675,7 @@ impl StateServing {
             .await
             .map_err(|r| r.to_string())?;
         let language = super::language(texts.as_deref());
-        let mut frames = due.frames.clone();
+        let mut frames = events.to_vec();
         for event in frames.iter_mut().flatten() {
             for (side, state) in [
                 (&mut event.before, &due.before.state),

@@ -9,7 +9,7 @@ use anyhow::{bail, Context, Result};
 use crm_import::api::{HttpApi, RetryPolicy, Secret};
 use crm_import::check::{
     check_definitions, check_exit_code, check_report, compare_definitions, flaws_report,
-    read_definitions,
+    read_definitions, refuse_changed_model,
 };
 use crm_import::fill::{fill_definitions, fill_exit_code, fill_report};
 use crm_import::hidden::{refuse_hidden_rows, refuse_hidden_rows_of_the_mark};
@@ -78,6 +78,15 @@ fn main() -> ExitCode {
 /// `--mark-only`: the mark of a store that exists, from the store and the
 /// `definitions.json` beside it. Calls no API.
 async fn mark_only(config: &Config) -> Result<i32> {
+    let store = StandaloneStore::open_existing(
+        &config.to,
+        Options {
+            query_timeout: Duration::from_secs(120),
+        },
+    )
+    .await
+    .with_context(|| format!("opening the store at {}", config.to.display()))?;
+    refuse_changed_model(&store).await?;
     let beside_dir = beside(&config.to);
     let path = beside_dir.join("definitions.json");
     let text = std::fs::read(&path).with_context(|| format!("reading {}", path.display()))?;
@@ -90,14 +99,6 @@ async fn mark_only(config: &Config) -> Result<i32> {
         Some(path) => Some(read_viewer_scoped(&path, &workspace)?),
         None => None,
     };
-    let store = StandaloneStore::open_existing(
-        &config.to,
-        Options {
-            query_timeout: Duration::from_secs(120),
-        },
-    )
-    .await
-    .with_context(|| format!("opening the store at {}", config.to.display()))?;
     refuse_hidden_rows(&store, &objects, viewer_scoped.as_deref().unwrap_or(&[])).await?;
     let mark = write_mark(
         &store,
@@ -182,9 +183,31 @@ async fn fill(config: &Config) -> Result<i32> {
     )
     .await
     .with_context(|| format!("opening the store at {}", config.to.display()))?;
+    refuse_changed_model(&store).await?;
     let filled = fill_definitions(&store, &file, &now()).await?;
     print!("{}", fill_report(&filled));
     Ok(fill_exit_code(&filled))
+}
+
+/// The store that is imported into. One whose model was changed is refused before a page is asked for or a file written.
+async fn open_to_import(config: &Config) -> Result<Option<StandaloneStore>> {
+    if !config.to.exists() {
+        return Ok(None);
+    }
+    let store = open(config).await?;
+    refuse_changed_model(&store).await?;
+    Ok(Some(store))
+}
+
+async fn open(config: &Config) -> Result<StandaloneStore> {
+    StandaloneStore::open(
+        &config.to,
+        Options {
+            query_timeout: Duration::from_secs(120),
+        },
+    )
+    .await
+    .with_context(|| format!("opening the store at {}", config.to.display()))
 }
 
 async fn run(config: Config) -> Result<i32> {
@@ -231,6 +254,7 @@ async fn run(config: Config) -> Result<i32> {
         return run_identity(&config, &api).await;
     }
     let beside_dir = beside(&config.to);
+    let there = open_to_import(&config).await?;
     let (workspace, _) = load_workspace(&api, &beside_dir).await?;
     eprintln!(
         "workspace {}: {} objects, {} active",
@@ -248,14 +272,10 @@ async fn run(config: Config) -> Result<i32> {
         bail!("there is no store at {}", config.to.display());
     }
     std::fs::create_dir_all(&beside_dir)?;
-    let store = StandaloneStore::open(
-        &config.to,
-        Options {
-            query_timeout: Duration::from_secs(120),
-        },
-    )
-    .await
-    .with_context(|| format!("opening the store at {}", config.to.display()))?;
+    let store = match there {
+        Some(store) => store,
+        None => open(&config).await?,
+    };
 
     let started = std::time::Instant::now();
     let code = if config.verify {
@@ -357,14 +377,7 @@ async fn run_identity(config: &Config, api: &HttpApi) -> Result<i32> {
     let release = config.release()?;
     require_eck(&config.eck, &release)?;
     let reference = StateFiles::load(&config.eck, &release)?.config.reference;
-    let store = StandaloneStore::open(
-        &config.to,
-        Options {
-            query_timeout: Duration::from_secs(120),
-        },
-    )
-    .await
-    .with_context(|| format!("opening the store at {}", config.to.display()))?;
+    let store = open(config).await?;
     let started = std::time::Instant::now();
     let code = if config.verify {
         let source = crm_import::mark::origin_of(&config.from)?;
@@ -394,14 +407,10 @@ async fn run_state_only(config: &Config, api: &HttpApi) -> Result<i32> {
     if let Some(parent) = config.to.parent().filter(|p| !p.as_os_str().is_empty()) {
         std::fs::create_dir_all(parent)?;
     }
-    let store = StandaloneStore::open(
-        &config.to,
-        Options {
-            query_timeout: Duration::from_secs(120),
-        },
-    )
-    .await
-    .with_context(|| format!("opening the store at {}", config.to.display()))?;
+    let store = match open_to_import(config).await? {
+        Some(store) => store,
+        None => open(config).await?,
+    };
     let started = std::time::Instant::now();
     let code = run_state(config, api, &store).await?;
     eprintln!(

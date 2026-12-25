@@ -21,16 +21,19 @@ use crm_gateway::identity::{Identity, IdentityConfig};
 use crm_gateway::native::{Native, UNSUPPORTED_CODE};
 use crm_gateway::snapshot::Models;
 use crm_gateway::state::{ReadStage, StateServing, MAX_ATTEMPTS};
-use crm_state::viewstate::Held;
-use crm_store::model::{ModelChange, ModelError, ModelExpected, StateRows};
+use crm_state::norm::RootKey;
+use crm_state::viewstate::{Held, StoredViewRow};
+use crm_store::model::{ModelChange, ModelError, ModelExpected, ModelRow, StateRows};
 use crm_store::{
-    read_state, table_of, AuthStore, Change, EventKind, IdentityImport, ImportedUser,
-    MembershipRecord, Options, RecordKey, ReplaceKind, StandaloneStore, Store, WriteBatch,
+    read_state, table_of, AuthStore, Change, CommitFault, EventKind, IdentityImport, ImportedUser,
+    MembershipRecord, Options, RecordKey, ReplaceKind, StandaloneStore, StateChange, Store,
+    WriteBatch,
 };
 use crm_views::{Kind, Row};
 use rand_core::OsRng;
 use serde_json::{json, Map, Value};
 use tokio::net::TcpListener;
+use tokio::sync::Notify;
 use uuid::Uuid;
 
 const WORKSPACE: &str = "20202020-1c25-4d02-bf25-6aeccf7ea419";
@@ -38,6 +41,8 @@ const APPLICATION: &str = "c2a8c66c-6085-41e3-a809-38b0d6dc515a";
 const THING: &str = "10000000-0000-4000-8000-000000000003";
 const MEMBER_OBJECT: &str = "10000000-0000-4000-8000-000000000004";
 const MEMBER: &str = "20202020-0687-4c41-b707-ed1bfca972a7";
+const VECTOR: &str = "20000000-0000-4000-8000-000000000099";
+const SEARCHED: &str = "40000000-0000-4000-8000-000000000001";
 const PASSWORD: &str = "correct horse battery staple";
 const EMAIL: &str = "ann@example.test";
 const AT: &str = "2026-12-25T10:00:00.000000Z";
@@ -70,7 +75,7 @@ fn definitions() -> Value {
         ("updatedBy", "ACTOR", false, actor),
         ("name", "TEXT", true, Value::Null),
     ];
-    let fields: Vec<Value> = [THING, MEMBER_OBJECT]
+    let mut fields: Vec<Value> = [THING, MEMBER_OBJECT]
         .iter()
         .flat_map(|object| columns.iter().map(move |column| (object, column)))
         .enumerate()
@@ -82,37 +87,62 @@ fn definitions() -> Value {
                    "relation": null, "morphRelations": null})
         })
         .collect();
+    let mut vector = fields[7].clone();
+    for (key, value) in [
+        ("id", VECTOR),
+        ("universalIdentifier", VECTOR),
+        ("name", "searchVector"),
+        ("type", "TS_VECTOR"),
+    ] {
+        vector[key] = value.into();
+    }
+    let name = fields[7]["id"].clone();
+    fields.push(vector);
     let object = |id: &str, singular: &str, plural: &str| {
         json!({"id": id, "universalIdentifier": id, "nameSingular": singular, "namePlural": plural,
                "isActive": true, "isSystem": false, "isRemote": false, "applicationId": null})
     };
+    let mut thing = object(THING, "thing", "things");
+    thing["isSearchable"] = json!(true);
+    thing["labelIdentifierFieldMetadataId"] = name.clone();
+    thing["searchFieldMetadataList"] = json!([{"id": SEARCHED, "fieldMetadataId": name, "tsVectorFieldMetadataId": VECTOR, "position": 0}]);
     json!({
         "workspaceId": WORKSPACE,
-        "objects": [object(THING, "thing", "things"), object(MEMBER_OBJECT, "workspaceMember", "workspaceMembers")],
+        "objects": [thing, object(MEMBER_OBJECT, "workspaceMember", "workspaceMembers")],
         "fields": fields,
         "applications": [],
+    })
+}
+
+fn item_of(record: &str) -> String {
+    record.replace("01f76e15", "0b3f0f1a")
+}
+
+fn item(record: &str, position: usize) -> Value {
+    let id = item_of(record);
+    json!({
+        "id": id, "universalIdentifier": id, "applicationId": APPLICATION, "type": "RECORD", "position": position,
+        "targetRecordId": record, "targetObjectMetadataId": THING, "userWorkspaceId": null, "isActive": true,
+        "createdAt": "2026-11-01T00:00:00.000Z", "updatedAt": "2026-11-01T00:00:00.000Z",
     })
 }
 
 /// The definitions, and a menu item for each of the two records.
 async fn hold_state(store: &StandaloneStore) {
     let mut state = common::state_of(&definitions());
+    let listed = RootKey {
+        field: "navigationMenuItems".into(),
+        args: "{}".into(),
+    };
+    state.roots.insert(listed, json!([]));
     for (ord, record) in [FIRST, SECOND].into_iter().enumerate() {
-        let id = record.replace("01f76e15", "0b3f0f1a");
-        let row = json!({
-            "id": id, "universalIdentifier": id, "applicationId": APPLICATION, "type": "RECORD", "position": ord,
-            "targetRecordId": record, "targetObjectMetadataId": THING, "userWorkspaceId": null, "isActive": true,
-            "createdAt": "2026-11-01T00:00:00.000Z", "updatedAt": "2026-11-01T00:00:00.000Z",
-        });
         let held = Held {
             ord: ord as _,
-            row: Row::from_value(Kind::NavigationMenuItem, row).unwrap(),
+            row: Row::from_value(Kind::NavigationMenuItem, item(record, ord)).unwrap(),
             absent: BTreeSet::new(),
         };
-        state
-            .views
-            .rows
-            .insert((Kind::NavigationMenuItem, id), held);
+        let key = (Kind::NavigationMenuItem, item_of(record));
+        state.views.rows.insert(key, held);
     }
     state.views.next_ord = 2;
     state.views.custom_application_id = Some(APPLICATION.into());
@@ -218,7 +248,7 @@ async fn rig() -> Rig {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let gateway = listener.local_addr().unwrap();
     let origin = format!("http://127.0.0.1:{}", gateway.port());
-    let allowed = common::everything(&definitions(), Vec::new());
+    let allowed = common::everything(&definitions(), vec!["LAYOUTS".into()]);
     let models = Models::OfState(common::serving(&["thing"]).fixed_for_tests(allowed));
     let mut native = Native::over(store.clone() as Arc<dyn Store>, models, Unserved::Refuse)
         .await
@@ -296,11 +326,25 @@ impl Rig {
     }
 
     async fn post(&self, endpoint: &str, query: &str) -> Value {
+        self.post_with(endpoint, json!({ "query": query })).await
+    }
+
+    /// Moves an item of the menu, and asks for `selection` of it.
+    async fn move_item(&self, record: &str, position: u32, selection: &str) -> Value {
+        let query = format!(
+            "mutation U($inputs: [UpdateOneNavigationMenuItemInput!]!) {{ updateManyNavigationMenuItems(inputs: $inputs) {{ {selection} }} }}"
+        );
+        let inputs = json!([{"id": item_of(record), "update": {"position": position}}]);
+        let body = json!({"query": query, "variables": {"inputs": inputs}});
+        self.post_with("/metadata", body).await
+    }
+
+    async fn post_with(&self, endpoint: &str, body: Value) -> Value {
         let mut request = self
             .client
             .post(format!("http://{}{endpoint}", self.gateway))
             .header("origin", &self.origin)
-            .json(&json!({ "query": query }));
+            .json(&body);
         if self.token.is_empty() {
             request = request.header("x-twenty-session-cookie", "1");
         } else {
@@ -455,11 +499,46 @@ async fn rename_in_model(store: &StandaloneStore, from: &str, to: &str) -> Resul
             control,
             view_rows: mark.view_rows,
         },
-        model: None,
+        model: Some(ModelRow::default()),
         tables: vec![],
         records: vec![],
     };
     store.change_model(change).await.map(|_| ())
+}
+
+/// Another process puts an item into the menu, or only counts the state up.
+async fn change_menu(store: &StandaloneStore, record: Option<&str>) {
+    let (mark, state) = read_state(store).await.unwrap();
+    let mut control = state.control;
+    control.revision += 1;
+    let put_rows: Vec<StoredViewRow> = record
+        .into_iter()
+        .map(|record| StoredViewRow {
+            kind: Kind::NavigationMenuItem.name().into(),
+            id: item_of(record),
+            ord: control.next_ord,
+            text: item(record, 9).to_string(),
+        })
+        .collect();
+    let added = put_rows.len() as u64;
+    control.next_ord += added;
+    let change = StateChange {
+        id: Uuid::new_v4().to_string(),
+        expect_generation: mark.generation,
+        expect_revision: mark.revision,
+        put_rows,
+        remove_rows: vec![],
+        remove_entities: vec![],
+        hashes: state.hashes,
+        control,
+        view_rows: mark.view_rows + added,
+        at: AT.into(),
+    };
+    store.write_state_change(change).await.unwrap();
+}
+
+async fn go_stale(store: Arc<StandaloneStore>, _: usize) {
+    store.mark_state_stale(AT, "a mutation").await.unwrap();
 }
 
 /// `name` becomes `title`, and at the next change `name` again.
@@ -474,6 +553,133 @@ fn code(answer: &Value) -> &str {
     answer["errors"][0]["extensions"]["code"]
         .as_str()
         .unwrap_or_else(|| panic!("no code: {answer}"))
+}
+
+fn assert_stale(answer: &Value) {
+    assert_eq!(code(answer), UNSUPPORTED_CODE, "{answer}");
+    let message = answer["errors"][0]["message"].as_str().unwrap();
+    assert!(message.contains("stale"), "{answer}");
+}
+
+const PLAIN_MENU: &str = "{ navigationMenuItems { id } }";
+const MENU: &str = "{ navigationMenuItems { id targetRecordIdentifier { labelIdentifier } } }";
+
+fn labels(answer: &Value) -> Vec<&str> {
+    let items = answer["data"]["navigationMenuItems"].as_array();
+    let items = items.unwrap_or_else(|| panic!("no menu: {answer}")).iter();
+    items
+        .map(|item| &item["targetRecordIdentifier"]["labelIdentifier"])
+        .map(|label| {
+            label
+                .as_str()
+                .unwrap_or_else(|| panic!("no label: {answer}"))
+        })
+        .collect()
+}
+
+/// The labels of the menu are read from the records: this read looks at the mark in the store, which no swap in memory tells of.
+#[test]
+fn a_menu_with_labels_is_never_of_two_states() {
+    run(async {
+        let rig = rig().await;
+        assert_eq!(labels(&rig.post("/metadata", MENU).await), ["w", "w"]);
+
+        // the records are renamed, the state in memory is not
+        let taken = rig.hook(ReadStage::Taken, 1, turn);
+        assert_eq!(labels(&rig.post("/metadata", MENU).await), ["w", "w"]);
+        assert_eq!(taken.load(Ordering::SeqCst), 2);
+
+        // a read of no record is of the state it took, whole
+        let taken = rig.hook(ReadStage::Taken, 1, |store, _| turn(store, 1));
+        let plain = rig.post("/metadata", PLAIN_MENU).await;
+        assert_eq!(
+            plain["data"]["navigationMenuItems"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(taken.load(Ordering::SeqCst), 1);
+
+        rig.hook(ReadStage::Made, 1, go_stale);
+        assert_stale(&rig.post("/metadata", MENU).await);
+    });
+}
+
+/// A read that lost to the writes each time is made once more with those of this process held back, which hold back no other.
+#[test]
+fn the_last_making_of_a_menu_looks_at_the_store_as_well() {
+    run(async {
+        for stale in [false, true] {
+            let rig = rig().await;
+            let (store, turns) = (rig.store.clone(), AtomicUsize::new(0));
+            rig.serving.set_read_hook(Some(Arc::new(move |now| {
+                let store = store.clone();
+                let n = match now {
+                    ReadStage::Taken | ReadStage::HeldBack => turns.fetch_add(1, Ordering::SeqCst),
+                    _ => 0,
+                };
+                Box::pin(async move {
+                    match now {
+                        ReadStage::HeldBack if stale => go_stale(store, n).await,
+                        ReadStage::Taken | ReadStage::HeldBack => turn(store, n).await,
+                        _ => {}
+                    }
+                })
+            })));
+            let answer = rig.post("/metadata", MENU).await;
+            match stale {
+                true => assert_stale(&answer),
+                false => assert_eq!(code(&answer), "eck_model_moved", "{answer}"),
+            }
+        }
+    });
+}
+
+/// An update that changes nothing makes no store call, and its answer shows labels all the same.
+#[test]
+fn a_menu_write_that_changes_nothing_is_answered_by_one_state() {
+    run(async {
+        let rig = rig().await;
+        const LABEL: &str = "targetRecordIdentifier { labelIdentifier }";
+        let expected = json!({"data": {"updateManyNavigationMenuItems": [{"targetRecordIdentifier": {"labelIdentifier": "w"}}]}});
+        assert_eq!(rig.move_item(FIRST, 0, LABEL).await, expected);
+        let taken = rig.hook(ReadStage::Taken, 1, turn);
+        assert_eq!(rig.move_item(FIRST, 0, LABEL).await, expected);
+        assert_eq!(taken.load(Ordering::SeqCst), 2);
+        rig.hook(ReadStage::Taken, 1, go_stale);
+        assert_stale(&rig.move_item(FIRST, 0, LABEL).await);
+    });
+}
+
+/// What the client of a view write is told where the store did not make it.
+#[test]
+fn a_view_write_says_whether_it_was_written() {
+    run(async {
+        let rig = rig().await;
+        let taken = rig.hook(ReadStage::Taken, usize::MAX, |store, _| async move {
+            store.inject_commit_fault(CommitFault::Conflict);
+        });
+        let moved = rig.move_item(FIRST, 5, "position").await;
+        assert_eq!(code(&moved), "eck_model_moved", "{moved}");
+        assert_eq!(taken.load(Ordering::SeqCst), MAX_ATTEMPTS);
+
+        rig.hook(ReadStage::Taken, 1, |store, _| async move {
+            store.inject_commit_fault(CommitFault::AfterCommitRereadFails);
+        });
+        let unknown = rig.move_item(FIRST, 6, "position").await;
+        assert_eq!(code(&unknown), "eck_store_error", "{unknown}");
+        let message = unknown["errors"][0]["message"].as_str().unwrap();
+        assert!(message.contains("do not repeat it"), "{unknown}");
+        let menu = rig
+            .post("/metadata", "{ navigationMenuItems { position } }")
+            .await;
+        let menu = menu["data"]["navigationMenuItems"].as_array().unwrap();
+        assert!(
+            menu.contains(&json!({"position": 6})),
+            "it did land: {menu:?}"
+        );
+    });
 }
 
 #[test]
@@ -511,9 +717,19 @@ fn a_rest_read_and_a_search_are_made_again_whole() {
 
         let taken = rig.hook(ReadStage::Taken, 1, |store, _| turn(store, 1));
         let answer = rig
-            .ask("{ search(searchInput: \"w\", limit: 5) { edges { node { recordId } } } }")
+            .ask("{ search(searchInput: \"w\", limit: 5) { edges { node { recordId label } } } }")
             .await;
-        assert_eq!(answer["errors"], Value::Null, "{answer}");
+        let edges = answer["data"]["search"]["edges"].as_array();
+        let mut found: Vec<Value> = edges
+            .unwrap_or_else(|| panic!("no search: {answer}"))
+            .iter()
+            .map(|edge| edge["node"].clone())
+            .collect();
+        found.sort_by_key(|node| node["recordId"].to_string());
+        assert_eq!(
+            found,
+            [FIRST, SECOND].map(|id| json!({"recordId": id, "label": "w"}))
+        );
         assert_eq!(taken.load(Ordering::SeqCst), 2);
     });
 }
@@ -634,5 +850,72 @@ fn the_items_of_a_deleted_record_go_while_the_model_changes() {
         rig.serving.set_read_hook(None);
         rig.ask("{ things { totalCount } }").await;
         assert_eq!(rig.serving.models_built(), 2);
+
+        // a newer state of the same model is read, and no model is made from it
+        change_menu(&rig.store, Some(FIRST)).await;
+        let menu = rig.post("/metadata", PLAIN_MENU).await;
+        assert_eq!(
+            menu,
+            json!({"data": {"navigationMenuItems": [{"id": item_of(FIRST)}]}})
+        );
+        assert_eq!(rig.serving.models_built(), 2);
+    });
+}
+
+/// Another process moved the state, one request loads it: an answer that is made already is given meanwhile.
+#[test]
+fn an_answer_in_hand_does_not_wait_for_a_state_being_loaded() {
+    run(async {
+        let rig = Arc::new(rig().await);
+        let (loading, answered) = (Arc::new(Notify::new()), Arc::new(Notify::new()));
+        let (first, asked, told, waited) = (
+            Arc::new(AtomicUsize::new(0)),
+            rig.clone(),
+            loading.clone(),
+            answered.clone(),
+        );
+        rig.serving.set_read_hook(Some(Arc::new(move |stage| {
+            let first = stage == ReadStage::Made && first.fetch_add(1, Ordering::SeqCst) == 0;
+            let (rig, loading, answered) = (asked.clone(), told.clone(), waited.clone());
+            Box::pin(async move {
+                if first {
+                    change_menu(&rig.store, None).await;
+                    tokio::spawn(async move { rig.post("/metadata", PLAIN_MENU).await });
+                    loading.notified().await;
+                } else if stage == ReadStage::Loaded {
+                    loading.notify_one();
+                    answered.notified().await;
+                }
+            })
+        })));
+        let answer = rig.post("/metadata", PLAIN_MENU);
+        let answer = tokio::time::timeout(Duration::from_secs(20), answer).await;
+        answered.notify_one();
+        rig.serving.set_read_hook(None);
+        let answer = answer.expect("the answer waited for the state another request loads");
+        assert_eq!(answer["errors"], Value::Null, "{answer}");
+    });
+}
+
+/// The reference's job goes by the ids over the menu of the moment it runs.
+#[test]
+fn an_item_made_while_its_record_is_deleted_goes_as_well() {
+    run(async {
+        let rig = rig().await;
+        const THIRD: &str = "01f76e15-6f6f-459b-afe4-7a8c82f56b83";
+        let data = json!({"id": THIRD, "name": "w", "position": 3, "deletedAt": null, "createdAt": AT, "updatedAt": AT});
+        let change = Change::Create {
+            key: key(THING, THIRD),
+            data: data.as_object().unwrap().clone(),
+        };
+        let batch = WriteBatch::new(AT, json!({}), vec![change]);
+        rig.store.apply(batch).await.unwrap();
+        rig.hook(ReadStage::Taken, 1, |store, _| async move {
+            change_menu(&store, Some(THIRD)).await;
+        });
+        let delete = format!("mutation {{ deleteThing(id: \"{THIRD}\") {{ id }} }}");
+        let answer = rig.ask(&delete).await;
+        assert_eq!(answer, json!({"data": {"deleteThing": {"id": THIRD}}}));
+        assert!(!rig.items_once(2).await.contains(&item_of(THIRD)));
     });
 }

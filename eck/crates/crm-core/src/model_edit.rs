@@ -12,6 +12,10 @@ use uuid::Uuid;
 use crate::document::Data;
 use crate::leaf::is_identifier;
 
+mod follow;
+
+pub use follow::records_follow;
+
 /// What happens to every record of one object, soft-deleted ones too.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RecordEdit {

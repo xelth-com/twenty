@@ -111,6 +111,14 @@ struct Entry {
     cut: Arc<AtomicBool>,
 }
 
+/// An event as it is sent.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Owned {
+    /// The user it goes to; `None`: to everybody.
+    pub owner: Option<String>,
+    pub shown: Value,
+}
+
 /// What `publish` did.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Published {
@@ -299,6 +307,19 @@ impl Streams {
                     .map(|frame| frame.iter().map(Event::to_value).collect())
                     .collect()
             })
+        })
+    }
+
+    /// [`Streams::publish`] for events that say whose they are: one with an owner goes to that user alone.
+    pub(crate) fn publish_owned(&self, workspace: &str, frames: &[Vec<Owned>]) -> Published {
+        self.deliver(workspace, |entry| {
+            let is_theirs = |event: &&Owned| event.owner.as_ref().is_none_or(|o| *o == entry.user);
+            let shown = |frame: &Vec<Owned>| {
+                let theirs = frame.iter().filter(is_theirs);
+                theirs.map(|event| event.shown.clone()).collect::<Vec<_>>()
+            };
+            let frames = || frames.iter().map(shown).filter(|frame| !frame.is_empty());
+            (entry.locale == SOURCE).then(|| frames().map(Value::Array).collect())
         })
     }
 

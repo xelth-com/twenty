@@ -32,6 +32,7 @@ use crm_state::viewstate::{StoredControl, StoredState, StoredViewRow};
 use serde_json::{json, Value};
 
 use crate::mark::{import_mark_of, IMPORT_MARK};
+use crate::model::ModelRow;
 use crate::{Bindings, Data, ImportMark, ModelStamp, Store, StoreError};
 
 /// The version of the mark's JSON form: 2 carries `format`, `revision` and `view_rows`; version 1 is the
@@ -374,6 +375,19 @@ pub async fn read_state_locale(
     }
 }
 
+/// In what the model differs from the imported one; `None`: it was never changed here.
+pub async fn read_model_row(store: &dyn Store) -> Result<Option<ModelRow>, StoreError> {
+    let query = "SELECT text FROM crm_state_control:model";
+    let results = store.read(query, Bindings::new()).await?;
+    model_row_of(results.first())
+}
+
+fn model_row_of(rows: Option<&Value>) -> Result<Option<ModelRow>, StoreError> {
+    let row = rows.and_then(Value::as_array).and_then(|rows| rows.first());
+    row.map(|row| ModelRow::from_text(&row_text(row, "text")?))
+        .transpose()
+}
+
 /// The stored texts of every locale as (locale, text), as [`StateImport::locales`] takes them, in the order of their names. The rows and
 /// the mark's list are one: a row the mark does not list, or a listed one that is not there, is a damaged state.
 pub async fn read_state_locales(store: &dyn Store) -> Result<Vec<(String, String)>, StoreError> {
@@ -431,15 +445,18 @@ pub struct StoredWorkspace {
     pub import: Option<ImportMark>,
     /// `None`: the store holds no workspace state.
     pub state: Option<(StateMark, StoredState)>,
+    /// In what the model differs from the imported one; `None`: it was never changed here.
+    pub model: Option<ModelRow>,
 }
 
 /// The import mark and the stored state in **one** read: which objects are served and what they are has to be of one moment.
 pub async fn read_workspace(store: &dyn Store) -> Result<StoredWorkspace, StoreError> {
-    let query = format!("{STATE_ROWS}; {IMPORT_MARK}");
+    let query = format!("{STATE_ROWS}; SELECT text FROM crm_state_control:model; {IMPORT_MARK}");
     let results = store.read(&query, Bindings::new()).await?;
     Ok(StoredWorkspace {
         import: import_mark_of(results.last())?,
         state: state_of(&results)?,
+        model: model_row_of(results.get(5))?,
     })
 }
 

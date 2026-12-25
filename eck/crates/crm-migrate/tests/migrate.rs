@@ -1108,6 +1108,23 @@ async fn each_refusal_before_the_gate_is_named() {
     let message = refusal(w.migrate().await);
     assert!(message.starts_with("stale-state-mark"), "{message}");
 
+    // the model of the upgraded seed was changed in its store
+    let w = world().await;
+    let path = w.upgraded.join("store");
+    let db = Surreal::new::<SurrealKv>(path).await.unwrap();
+    db.use_ns("eck").use_db("crm").await.unwrap();
+    let row = r#"{"made":[],"removed":[],"withheld":{},"change":"c"}"#;
+    db.query("UPSERT crm_state_control:model SET text = $row")
+        .bind(("row", row))
+        .await
+        .unwrap()
+        .check()
+        .unwrap();
+    drop(db);
+    settle(&w.upgraded).await;
+    let message = refusal(w.migrate().await);
+    assert!(message.starts_with("native-model-change"), "{message}");
+
     // the upgraded seed is not of the format of this build
     let w = world().await;
     let mut as_format2 = upgraded_side();

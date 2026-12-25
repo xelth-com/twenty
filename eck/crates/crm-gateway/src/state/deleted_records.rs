@@ -12,27 +12,15 @@ use super::write::{Made, MAX_ATTEMPTS};
 use super::{Current, StateServing};
 
 impl Current {
-    /// The records of the objects `concerned` that an item would go with.
-    pub(crate) fn records_in_the_menu(
-        &self,
-        concerned: impl Fn(&str) -> bool,
-    ) -> BTreeSet<(String, String)> {
-        let mut found = BTreeSet::new();
-        if self.stale.is_some() {
-            return found;
-        }
-        for item in self
+    /// Whether an item points at one of these records.
+    fn menu_names(&self, records: &BTreeSet<String>) -> bool {
+        let mut items = self
             .state
             .navigation_items()
-            .filter(|i| i.view_id.is_none())
-        {
-            if let Some((object, record)) = crm_state::navigation::target(item) {
-                if concerned(object) {
-                    found.insert((object.to_owned(), record.to_owned()));
-                }
-            }
-        }
-        found
+            .filter(|i| i.view_id.is_none());
+        items.any(|item| {
+            crm_state::navigation::target(item).is_some_and(|(_, record)| records.contains(record))
+        })
     }
 }
 
@@ -55,6 +43,12 @@ impl StateServing {
         workspace: String,
         records: &BTreeSet<String>,
     ) -> Result<(), String> {
+        // Most deletions concern no item: they hold up no write of the state. The reference's job goes by the record ids, too, over the
+        // menu of the moment it runs (navigation-menu-item-deletion.service.ts).
+        let current = self.current().await.map_err(|e| e.to_string())?;
+        if !current.menu_names(records) {
+            return Ok(());
+        }
         for _ in 0..MAX_ATTEMPTS {
             let held = self.writing.clone().lock_owned().await;
             let current = self.current().await.map_err(|e| e.to_string())?;

@@ -18,12 +18,17 @@ use tokio::sync::Mutex;
 use uuid::Uuid;
 
 mod auth;
+mod model_write;
 mod state_write;
 
+use self::model_write::check_records;
 use self::state_write::{check_step, mark_in, Journal, StateStep};
 use crate::index;
 use crate::key::table_of;
-use crate::model::{raises_model, ModelChange, ModelChanged, ModelError, StateRows};
+use crate::model::{
+    raises_model, touched, ModelChange, ModelChanged, ModelError, ModelLimits, StateRows, Touched,
+    MODEL_LIMITS,
+};
 use crate::schema::{
     DATABASE, DEFINITIONS, META_DEFINITIONS, NAMESPACE, OBJECT_TABLES, SCHEMA_VERSION,
 };
@@ -112,6 +117,7 @@ pub struct StandaloneStore {
     /// A fault to put at the next commit of a state change (tests only, through [`StandaloneStore::inject_commit_fault`]):
     /// taken by that commit, so it acts once.
     commit_fault: StdMutex<Option<CommitFault>>,
+    model_limits: StdMutex<ModelLimits>,
 }
 
 /// A fault put at the commit of a state change, to test what the store does when the commit's outcome is not what it was
@@ -256,6 +262,7 @@ impl StandaloneStore {
             options,
             apply_lock: Mutex::new(()),
             commit_fault: StdMutex::new(None),
+            model_limits: StdMutex::new(MODEL_LIMITS),
             auth_lock: Mutex::new(()),
             known_tables: StdMutex::new(HashSet::new()),
         })
@@ -273,6 +280,23 @@ impl StandaloneStore {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .extend(tables);
+    }
+
+    fn forget(&self, tables: &[String]) {
+        self.known_tables
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .retain(|table| !tables.contains(table));
+    }
+
+    fn model_limits(&self) -> ModelLimits {
+        *self.model_limits.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Other limits for the changes of the model (tests only).
+    #[doc(hidden)]
+    pub fn set_model_limits(&self, limits: ModelLimits) {
+        *self.model_limits.lock().unwrap_or_else(|e| e.into_inner()) = limits;
     }
 
     /// Is the table of an object defined? The cache first, then the database
@@ -888,7 +912,8 @@ impl Store for StandaloneStore {
             .query("SELECT field, args, top FROM crm_state_root")
             .query("SELECT VALUE seq FROM crm_state_seq:current")
             .query("SELECT kind, row_id, ord, text FROM crm_state_view_row")
-            .query("SELECT VALUE text FROM crm_state_control:current");
+            .query("SELECT VALUE text FROM crm_state_control:current")
+            .query("SELECT VALUE text FROM crm_state_control:model");
         let stored = match self.run(read).await {
             Ok(mut read) => stored_state_rows(&mut read),
             Err(e) => Err(e),
@@ -929,6 +954,8 @@ impl Store for StandaloneStore {
             vars.insert("events", Value::Array(plan.events.into()));
             vars.insert("seq", plan.written.last_seq as i64);
         }
+        // the import is the model again: nothing beside it
+        statements.push("DELETE crm_state_control:model RETURN NONE");
         statements.push("DELETE crm_state_locale RETURN NONE");
         if !import.locales.is_empty() {
             statements.push("INSERT INTO crm_state_locale $locale_rows RETURN NONE");
@@ -1008,6 +1035,7 @@ impl Store for StandaloneStore {
             revision: change.expect_revision,
             model_revision: None,
             rows: &rows,
+            model: None,
         };
         check_step(&step).map_err(StateWriteError::Fault)?;
         if raises_model(&rows).map_err(StateWriteError::Fault)? {
@@ -1015,7 +1043,7 @@ impl Store for StandaloneStore {
                 "a write of views does not change the model".into(),
             )));
         }
-        let written = self.write_step(&step).await?;
+        let (written, _) = self.write_step(&step, None).await?;
         Ok(StateChangeWritten {
             revision: written.revision,
             first_seq: written.first_seq,
@@ -1024,10 +1052,6 @@ impl Store for StandaloneStore {
     }
 
     async fn change_model(&self, change: ModelChange) -> Result<ModelChanged, ModelError> {
-        let invalid = |what: &str| Err(ModelError::Fault(StoreError::Invalid(what.into())));
-        if !change.records.is_empty() || !change.tables.is_empty() || change.model.is_some() {
-            return invalid("a change of records, tables or of the row beside the model is not built (WP-087, step 7d)");
-        }
         let step = StateStep {
             id: &change.id,
             at: &change.at,
@@ -1035,15 +1059,24 @@ impl Store for StandaloneStore {
             revision: change.expect.revision,
             model_revision: Some(change.expect.model_revision),
             rows: &change.state,
+            model: change.model.as_ref(),
         };
         check_step(&step).map_err(ModelError::Fault)?;
-        let written = self.write_step(&step).await?;
+        check_records(&change)?;
+        let definitions =
+            touched(&change.state).map_err(ModelError::Fault)? == Touched::Definitions;
+        if definitions != change.model.is_some() {
+            return Err(ModelError::Fault(StoreError::Invalid(
+                "the row beside the model is written with every change of a definition, and with no other".into(),
+            )));
+        }
+        let (written, records) = self.write_step(&step, Some(&change)).await?;
         Ok(ModelChanged {
             revision: written.revision,
             model_revision: written.model_revision,
             first_seq: written.first_seq,
             last_seq: written.last_seq,
-            edited: Vec::new(),
+            edited: records.edited,
         })
     }
 
@@ -1084,6 +1117,7 @@ struct StoredNow {
     /// (kind, id) -> (ord, text).
     view_rows: HashMap<(String, String), (u64, String)>,
     control: Option<String>,
+    model: Option<String>,
     seq: u64,
 }
 
@@ -1132,23 +1166,23 @@ fn stored_state_rows(read: &mut surrealdb::IndexedResults) -> Result<StoredNow, 
             ),
         );
     }
-    let control = match into_rows(read.take::<Value>(4).map_err(db_error)?)?
-        .into_iter()
-        .next()
-    {
-        Some(Value::String(text)) => Some(text),
-        Some(_) => {
-            return Err(StoreError::Unavailable(
-                "the state control text is not text".into(),
-            ))
+    let mut control = |index: usize| {
+        let rows = into_rows(read.take::<Value>(index).map_err(db_error)?)?;
+        match rows.into_iter().next() {
+            Some(Value::String(text)) => Ok(Some(text)),
+            Some(_) => Err(StoreError::Unavailable(
+                "a control text of the state is not text".into(),
+            )),
+            None => Ok(None),
         }
-        None => None,
     };
+    let (control, model) = (control(4)?, control(5)?);
     Ok(StoredNow {
         entities,
         roots,
         view_rows,
         control,
+        model,
         seq,
     })
 }
@@ -1308,6 +1342,10 @@ fn plan_state(import: &StateImport, now: &StoredNow) -> Result<StatePlan, StoreE
             journal.control(old.clone(), control.clone());
             plan.control = Some(Value::String(control));
         }
+    }
+    if let Some(old) = &now.model {
+        plan.written.removed += 1;
+        journal.model(Some(old.clone()), None);
     }
     let (first_seq, last_seq, events) = journal.done();
     if !events.is_empty() {
