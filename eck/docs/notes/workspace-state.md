@@ -169,8 +169,8 @@ Left out (the mark's `left_out`): `ApplicationVariable.isSecret`, `ApplicationVa
    the frontend's own `ObjectMetadataItems` (data file `frontend_queries`; its text is the corpus's first recorded request of
    that name) and normalises it into the same entities.
 2. **The reference translates by `x-locale`** (asked live: `de-DE` gives "Reaktion auf Chat-Nachricht", "Alle Aufgaben"; no header
-   answers as `en`; the frontend sends `en`). The copy is imported with `x-locale: en` and answers a request only when it
-   asks for `en` or for none; another language is refused by name (the data file's `locale`).
+   answers as `en`; the frontend sends `en`). The copy is imported with `x-locale: en`; since WP-083 what differs in
+   the other languages is imported beside it (`locales.md`).
 3. **A disagreement between two sightings** needed a rule for what is stored (section 1.2: variants by path).
 4. **Of the 58 fields "the same to the key and to the session", 2 differ** (`getUsageAnalytics`, `findWorkspaceAiStats`), and
    `objectRecordCounts` and `getRoles` (its members) hold things derived from records; see section 1.4.
@@ -212,7 +212,7 @@ Crafted forms (`probe-native-state.mjs`; 59 asks, B then A): **equal 36, refused
 * Refused by name: `objects` with `first` below the number of objects, with `after`, with `last`; `getViews(viewTypes: [])`
   (the reference treats it as no filter; not proved here); `getViews` and `getPageLayouts` by `objectMetadataId` and with two
   arguments; an id that was not imported; `Role.workspaceMembers`; an argument the schema does not have; two validation errors
-  at once; a wrong variable type; a bad enum literal or variable; another `x-locale`.
+  at once; a wrong variable type; a bad enum literal or variable; a language the state was not imported in (`locales.md`).
 * Forwarded (not ours): a root that is not a served state read (`objectRecordCounts`, `currentUser`, an unknown root), a
   document that does not parse, an alias, a directive, `__typename` at the root.
 * `webhooks { id secret }` answers `[]` on both sides because there is no webhook; one that exists would be refused, its

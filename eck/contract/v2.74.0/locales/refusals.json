@@ -1,0 +1,2921 @@
+{
+ "rows": [
+  {
+   "what": "record not found",
+   "asker": "key",
+   "route": "/graphql",
+   "query": "{ person(filter: { id: { eq: \"00000000-0000-4000-8000-000000000000\" } }) { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "person": null
+      },
+      "errors": [
+       {
+        "message": "Record not found",
+        "extensions": {
+         "subCode": "RECORD_NOT_FOUND",
+         "userFriendlyMessage": "This record does not exist or has been deleted.",
+         "code": "NOT_FOUND"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "person": null
+      },
+      "errors": [
+       {
+        "message": "Record not found",
+        "extensions": {
+         "subCode": "RECORD_NOT_FOUND",
+         "userFriendlyMessage": "Dieser Datensatz existiert nicht oder wurde gelöscht.",
+         "code": "NOT_FOUND"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "person": null
+      },
+      "errors": [
+       {
+        "message": "Record not found",
+        "extensions": {
+         "subCode": "RECORD_NOT_FOUND",
+         "userFriendlyMessage": "Cet enregistrement n'existe pas ou a été supprimé.",
+         "code": "NOT_FOUND"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "person": null
+      },
+      "errors": [
+       {
+        "message": "Record not found",
+        "extensions": {
+         "subCode": "RECORD_NOT_FOUND",
+         "userFriendlyMessage": "このレコードは存在しないか、削除されています。",
+         "code": "NOT_FOUND"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "malformed uuid in a filter",
+   "asker": "key",
+   "route": "/graphql",
+   "query": "{ people(filter: { id: { eq: \"abc\" } }) { edges { node { id } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Invalid UUID value 'abc' for field \"id\"",
+        "extensions": {
+         "subCode": "INVALID_ARGS_FILTER",
+         "userFriendlyMessage": "Invalid value for UUID: \"'abc'\"",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Invalid UUID value 'abc' for field \"id\"",
+        "extensions": {
+         "subCode": "INVALID_ARGS_FILTER",
+         "userFriendlyMessage": "Ungültiger Wert für UUID: \"'abc'\"",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Invalid UUID value 'abc' for field \"id\"",
+        "extensions": {
+         "subCode": "INVALID_ARGS_FILTER",
+         "userFriendlyMessage": "Valeur invalide pour l'UUID : \"'abc'\"",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Invalid UUID value 'abc' for field \"id\"",
+        "extensions": {
+         "subCode": "INVALID_ARGS_FILTER",
+         "userFriendlyMessage": "UUID の値が無効です: \"'abc'\"",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "empty in list",
+   "asker": "key",
+   "route": "/graphql",
+   "query": "{ people(filter: { id: { in: [] } }) { edges { node { id } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Invalid filter value for field id. Expected non-empty array",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "Invalid filter value",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Invalid filter value for field id. Expected non-empty array",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "Ungültiger Filterwert",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Invalid filter value for field id. Expected non-empty array",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "Valeur de filtre invalide",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Invalid filter value for field id. Expected non-empty array",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "無効なフィルター値",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "depth",
+   "asker": "key",
+   "route": "/graphql",
+   "query": "{ people { edges { node { company { people { edges { node { company { people { edges { node { company { id } } } } } } } } } } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Query complexity is too high. One-to-Many relation cannot be nested in another One-to-Many relation.",
+        "extensions": {
+         "subCode": "TOO_COMPLEX_QUERY",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Query complexity is too high. One-to-Many relation cannot be nested in another One-to-Many relation.",
+        "extensions": {
+         "subCode": "TOO_COMPLEX_QUERY",
+         "userFriendlyMessage": "Ein Fehler ist aufgetreten.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Query complexity is too high. One-to-Many relation cannot be nested in another One-to-Many relation.",
+        "extensions": {
+         "subCode": "TOO_COMPLEX_QUERY",
+         "userFriendlyMessage": "Une erreur s'est produite.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Query complexity is too high. One-to-Many relation cannot be nested in another One-to-Many relation.",
+        "extensions": {
+         "subCode": "TOO_COMPLEX_QUERY",
+         "userFriendlyMessage": "エラーが発生しました。",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "group-by, empty in list",
+   "asker": "key",
+   "route": "/graphql",
+   "query": "{ peopleGroupBy(groupBy: [{ city: true }], filter: { id: { in: [] } }) { groupByDimensionValues } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "peopleGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Unidentified field in groupBy: city",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "peopleGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Unidentified field in groupBy: city",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "Ein Fehler ist aufgetreten.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "peopleGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Unidentified field in groupBy: city",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "Une erreur s'est produite.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "peopleGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Unidentified field in groupBy: city",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "エラーが発生しました。",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "group-by, malformed view id",
+   "asker": "key",
+   "route": "/graphql",
+   "query": "{ peopleGroupBy(groupBy: [{ city: true }], viewId: \"abc\") { groupByDimensionValues } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "peopleGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Unidentified field in groupBy: city",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "peopleGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Unidentified field in groupBy: city",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "Ein Fehler ist aufgetreten.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "peopleGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Unidentified field in groupBy: city",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "Une erreur s'est produite.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "peopleGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Unidentified field in groupBy: city",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "エラーが発生しました。",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "first and last",
+   "asker": "key",
+   "route": "/graphql",
+   "query": "{ people(first: 1, last: 1) { edges { node { id } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Cannot provide both first and last",
+        "extensions": {
+         "subCode": "ARGS_CONFLICT",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Cannot provide both first and last",
+        "extensions": {
+         "subCode": "ARGS_CONFLICT",
+         "userFriendlyMessage": "Ein Fehler ist aufgetreten.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Cannot provide both first and last",
+        "extensions": {
+         "subCode": "ARGS_CONFLICT",
+         "userFriendlyMessage": "Une erreur s'est produite.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Cannot provide both first and last",
+        "extensions": {
+         "subCode": "ARGS_CONFLICT",
+         "userFriendlyMessage": "エラーが発生しました。",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "negative first",
+   "asker": "key",
+   "route": "/graphql",
+   "query": "{ people(first: -1) { edges { node { id } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "First argument must be non-negative",
+        "extensions": {
+         "subCode": "INVALID_ARGS_FIRST",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "First argument must be non-negative",
+        "extensions": {
+         "subCode": "INVALID_ARGS_FIRST",
+         "userFriendlyMessage": "Ein Fehler ist aufgetreten.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "First argument must be non-negative",
+        "extensions": {
+         "subCode": "INVALID_ARGS_FIRST",
+         "userFriendlyMessage": "Une erreur s'est produite.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "First argument must be non-negative",
+        "extensions": {
+         "subCode": "INVALID_ARGS_FIRST",
+         "userFriendlyMessage": "エラーが発生しました。",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "bad cursor",
+   "asker": "key",
+   "route": "/graphql",
+   "query": "{ people(first: 1, after: \"nope\") { edges { node { id } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Invalid cursor: nope",
+        "extensions": {
+         "subCode": "INVALID_CURSOR",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Invalid cursor: nope",
+        "extensions": {
+         "subCode": "INVALID_CURSOR",
+         "userFriendlyMessage": "Ein Fehler ist aufgetreten.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Invalid cursor: nope",
+        "extensions": {
+         "subCode": "INVALID_CURSOR",
+         "userFriendlyMessage": "Une erreur s'est produite.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "people": null
+      },
+      "errors": [
+       {
+        "message": "Invalid cursor: nope",
+        "extensions": {
+         "subCode": "INVALID_CURSOR",
+         "userFriendlyMessage": "エラーが発生しました。",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "duplicates without input",
+   "asker": "key",
+   "route": "/graphql",
+   "query": "{ personDuplicates { edges { node { id } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "personDuplicates": null
+      },
+      "errors": [
+       {
+        "message": "You have to provide either \"data\" or \"ids\" argument",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "personDuplicates": null
+      },
+      "errors": [
+       {
+        "message": "You have to provide either \"data\" or \"ids\" argument",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "Ein Fehler ist aufgetreten.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "personDuplicates": null
+      },
+      "errors": [
+       {
+        "message": "You have to provide either \"data\" or \"ids\" argument",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "Une erreur s'est produite.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "personDuplicates": null
+      },
+      "errors": [
+       {
+        "message": "You have to provide either \"data\" or \"ids\" argument",
+        "extensions": {
+         "subCode": "INVALID_QUERY_INPUT",
+         "userFriendlyMessage": "エラーが発生しました。",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "unknown field",
+   "asker": "key",
+   "route": "/graphql",
+   "query": "{ people { edges { node { nmae } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "unknown field, metadata",
+   "asker": "key",
+   "route": "/metadata",
+   "query": "{ getViews { nmae } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Cannot query field \"nmae\" on type \"View\". Did you mean \"name\"?",
+        "locations": [
+         {
+          "line": 1,
+          "column": 14
+         }
+        ],
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Cannot query field \"nmae\" on type \"View\". Did you mean \"name\"?",
+        "locations": [
+         {
+          "line": 1,
+          "column": 14
+         }
+        ],
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Cannot query field \"nmae\" on type \"View\". Did you mean \"name\"?",
+        "locations": [
+         {
+          "line": 1,
+          "column": 14
+         }
+        ],
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Cannot query field \"nmae\" on type \"View\". Did you mean \"name\"?",
+        "locations": [
+         {
+          "line": 1,
+          "column": 14
+         }
+        ],
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "view not found",
+   "asker": "key",
+   "route": "/metadata",
+   "query": "{ getView(id: \"00000000-0000-4000-8000-000000000000\") { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "View (id: 00000000-0000-4000-8000-000000000000) not found",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ],
+      "data": {
+       "getView": null
+      }
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "View (id: 00000000-0000-4000-8000-000000000000) not found",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "Ein Fehler ist aufgetreten."
+        }
+       }
+      ],
+      "data": {
+       "getView": null
+      }
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "View (id: 00000000-0000-4000-8000-000000000000) not found",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "Une erreur s'est produite."
+        }
+       }
+      ],
+      "data": {
+       "getView": null
+      }
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "View (id: 00000000-0000-4000-8000-000000000000) not found",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "エラーが発生しました。"
+        }
+       }
+      ],
+      "data": {
+       "getView": null
+      }
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "view field not found",
+   "asker": "key",
+   "route": "/metadata",
+   "query": "{ getViewField(id: \"00000000-0000-4000-8000-000000000000\") { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "View field (id: 00000000-0000-4000-8000-000000000000) not found",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ],
+      "data": {
+       "getViewField": null
+      }
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "View field (id: 00000000-0000-4000-8000-000000000000) not found",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "Ein Fehler ist aufgetreten."
+        }
+       }
+      ],
+      "data": {
+       "getViewField": null
+      }
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "View field (id: 00000000-0000-4000-8000-000000000000) not found",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "Une erreur s'est produite."
+        }
+       }
+      ],
+      "data": {
+       "getViewField": null
+      }
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "View field (id: 00000000-0000-4000-8000-000000000000) not found",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "エラーが発生しました。"
+        }
+       }
+      ],
+      "data": {
+       "getViewField": null
+      }
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "malformed view id",
+   "asker": "key",
+   "route": "/metadata",
+   "query": "{ getView(id: \"abc\") { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "View (id: abc) not found",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ],
+      "data": {
+       "getView": null
+      }
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "View (id: abc) not found",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "Ein Fehler ist aufgetreten."
+        }
+       }
+      ],
+      "data": {
+       "getView": null
+      }
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "View (id: abc) not found",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "Une erreur s'est produite."
+        }
+       }
+      ],
+      "data": {
+       "getView": null
+      }
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "View (id: abc) not found",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "エラーが発生しました。"
+        }
+       }
+      ],
+      "data": {
+       "getView": null
+      }
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "syntax",
+   "asker": "key",
+   "route": "/metadata",
+   "query": "{ getViews { ",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Syntax Error: Expected Name, found <EOF>.",
+        "locations": [
+         {
+          "line": 1,
+          "column": 14
+         }
+        ],
+        "extensions": {
+         "code": "GRAPHQL_PARSE_FAILED"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Syntax Error: Expected Name, found <EOF>.",
+        "locations": [
+         {
+          "line": 1,
+          "column": 14
+         }
+        ],
+        "extensions": {
+         "code": "GRAPHQL_PARSE_FAILED"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Syntax Error: Expected Name, found <EOF>.",
+        "locations": [
+         {
+          "line": 1,
+          "column": 14
+         }
+        ],
+        "extensions": {
+         "code": "GRAPHQL_PARSE_FAILED"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Syntax Error: Expected Name, found <EOF>.",
+        "locations": [
+         {
+          "line": 1,
+          "column": 14
+         }
+        ],
+        "extensions": {
+         "code": "GRAPHQL_PARSE_FAILED"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "wrong variable",
+   "asker": "key",
+   "route": "/metadata",
+   "query": "query Q($id: String!) { getView(id: $id) { id } }",
+   "answers": {
+    "en": {
+     "status": 400,
+     "body": {
+      "errors": [
+       {
+        "message": "Variable \"$id\" of required type \"String!\" was not provided.",
+        "extensions": {
+         "http": {
+          "status": 400
+         },
+         "code": "BAD_USER_INPUT",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 400,
+     "body": {
+      "errors": [
+       {
+        "message": "Variable \"$id\" of required type \"String!\" was not provided.",
+        "extensions": {
+         "http": {
+          "status": 400
+         },
+         "code": "BAD_USER_INPUT",
+         "userFriendlyMessage": "Ein Fehler ist aufgetreten."
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 400,
+     "body": {
+      "errors": [
+       {
+        "message": "Variable \"$id\" of required type \"String!\" was not provided.",
+        "extensions": {
+         "http": {
+          "status": 400
+         },
+         "code": "BAD_USER_INPUT",
+         "userFriendlyMessage": "Une erreur s'est produite."
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 400,
+     "body": {
+      "errors": [
+       {
+        "message": "Variable \"$id\" of required type \"String!\" was not provided.",
+        "extensions": {
+         "http": {
+          "status": 400
+         },
+         "code": "BAD_USER_INPUT",
+         "userFriendlyMessage": "エラーが発生しました。"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "wrong password",
+   "asker": "key",
+   "route": "/metadata",
+   "query": "mutation { getLoginTokenFromCredentials(email: \"tim@apple.dev\", password: \"not the password\", origin: \"http://localhost:3590\") { loginToken { expiresAt } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Wrong password.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Falsches Passwort.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Mot de passe incorrect.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "パスワードが正しくありません。",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "bad login token",
+   "asker": "key",
+   "route": "/metadata",
+   "query": "mutation { getAuthTokensFromLoginToken(loginToken: \"not a token\", origin: \"http://localhost:3590\") { tokens { accessOrWorkspaceAgnosticToken { expiresAt } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "You must be authenticated to perform this action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "Sie müssen authentifiziert sein, um diese Aktion auszuführen.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "Vous devez être authentifié pour effectuer cette action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "このアクションを実行するには認証が必要です。",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "record not found",
+   "asker": "none",
+   "route": "/graphql",
+   "query": "{ person(filter: { id: { eq: \"00000000-0000-4000-8000-000000000000\" } }) { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Authentication required",
+        "extensions": {
+         "subCode": "UNAUTHENTICATED",
+         "userFriendlyMessage": {
+          "id": "z+7x/s",
+          "message": "You must be authenticated to perform this action."
+         },
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Authentication required",
+        "extensions": {
+         "subCode": "UNAUTHENTICATED",
+         "userFriendlyMessage": {
+          "id": "z+7x/s",
+          "message": "You must be authenticated to perform this action."
+         },
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Authentication required",
+        "extensions": {
+         "subCode": "UNAUTHENTICATED",
+         "userFriendlyMessage": {
+          "id": "z+7x/s",
+          "message": "You must be authenticated to perform this action."
+         },
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Authentication required",
+        "extensions": {
+         "subCode": "UNAUTHENTICATED",
+         "userFriendlyMessage": {
+          "id": "z+7x/s",
+          "message": "You must be authenticated to perform this action."
+         },
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "view not found",
+   "asker": "none",
+   "route": "/metadata",
+   "query": "{ getView(id: \"00000000-0000-4000-8000-000000000000\") { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Missing authentication token",
+        "extensions": {
+         "subCode": "UNAUTHENTICATED",
+         "userFriendlyMessage": "You must be authenticated to perform this action.",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": {
+       "getView": null
+      }
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Missing authentication token",
+        "extensions": {
+         "subCode": "UNAUTHENTICATED",
+         "userFriendlyMessage": "Sie müssen authentifiziert sein, um diese Aktion auszuführen.",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": {
+       "getView": null
+      }
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Missing authentication token",
+        "extensions": {
+         "subCode": "UNAUTHENTICATED",
+         "userFriendlyMessage": "Vous devez être authentifié pour effectuer cette action.",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": {
+       "getView": null
+      }
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Missing authentication token",
+        "extensions": {
+         "subCode": "UNAUTHENTICATED",
+         "userFriendlyMessage": "このアクションを実行するには認証が必要です。",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": {
+       "getView": null
+      }
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "wrong password",
+   "asker": "none",
+   "route": "/metadata",
+   "query": "mutation { getLoginTokenFromCredentials(email: \"tim@apple.dev\", password: \"not the password\", origin: \"http://localhost:3590\") { loginToken { expiresAt } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Wrong password.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Falsches Passwort.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Mot de passe incorrect.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "パスワードが正しくありません。",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "unknown user",
+   "asker": "none",
+   "route": "/metadata",
+   "query": "mutation { getLoginTokenFromCredentials(email: \"nobody@apple.dev\", password: \"not the password\", origin: \"http://localhost:3590\") { loginToken { expiresAt } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "User not found",
+        "extensions": {
+         "subCode": "USER_NOT_FOUND",
+         "userFriendlyMessage": "User not found.",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "User not found",
+        "extensions": {
+         "subCode": "USER_NOT_FOUND",
+         "userFriendlyMessage": "Benutzer nicht gefunden.",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "User not found",
+        "extensions": {
+         "subCode": "USER_NOT_FOUND",
+         "userFriendlyMessage": "Utilisateur introuvable.",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "User not found",
+        "extensions": {
+         "subCode": "USER_NOT_FOUND",
+         "userFriendlyMessage": "ユーザーが見つかりません。",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "wrong origin",
+   "asker": "none",
+   "route": "/metadata",
+   "query": "mutation { getLoginTokenFromCredentials(email: \"tim@apple.dev\", password: \"not the password\", origin: \"not an origin\") { loginToken { expiresAt } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Invalid URL",
+        "extensions": {
+         "code": "INTERNAL_SERVER_ERROR",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Invalid URL",
+        "extensions": {
+         "code": "INTERNAL_SERVER_ERROR",
+         "userFriendlyMessage": "Ein Fehler ist aufgetreten."
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Invalid URL",
+        "extensions": {
+         "code": "INTERNAL_SERVER_ERROR",
+         "userFriendlyMessage": "Une erreur s'est produite."
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Invalid URL",
+        "extensions": {
+         "code": "INTERNAL_SERVER_ERROR",
+         "userFriendlyMessage": "エラーが発生しました。"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "bad login token",
+   "asker": "none",
+   "route": "/metadata",
+   "query": "mutation { getAuthTokensFromLoginToken(loginToken: \"not a token\", origin: \"http://localhost:3590\") { tokens { accessOrWorkspaceAgnosticToken { expiresAt } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "You must be authenticated to perform this action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "Sie müssen authentifiziert sein, um diese Aktion auszuführen.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "Vous devez être authentifié pour effectuer cette action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "このアクションを実行するには認証が必要です。",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "record not found",
+   "asker": "dead token",
+   "route": "/graphql",
+   "query": "{ person(filter: { id: { eq: \"00000000-0000-4000-8000-000000000000\" } }) { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Invalid token type",
+        "extensions": {
+         "subCode": "INVALID_JWT_TOKEN_TYPE",
+         "userFriendlyMessage": {
+          "id": "XyOToQ",
+          "message": "An error occurred."
+         },
+         "code": "FORBIDDEN"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Invalid token type",
+        "extensions": {
+         "subCode": "INVALID_JWT_TOKEN_TYPE",
+         "userFriendlyMessage": {
+          "id": "XyOToQ",
+          "message": "An error occurred."
+         },
+         "code": "FORBIDDEN"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Invalid token type",
+        "extensions": {
+         "subCode": "INVALID_JWT_TOKEN_TYPE",
+         "userFriendlyMessage": {
+          "id": "XyOToQ",
+          "message": "An error occurred."
+         },
+         "code": "FORBIDDEN"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Invalid token type",
+        "extensions": {
+         "subCode": "INVALID_JWT_TOKEN_TYPE",
+         "userFriendlyMessage": {
+          "id": "XyOToQ",
+          "message": "An error occurred."
+         },
+         "code": "FORBIDDEN"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "view not found",
+   "asker": "dead token",
+   "route": "/metadata",
+   "query": "{ getView(id: \"00000000-0000-4000-8000-000000000000\") { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Invalid token type",
+        "extensions": {
+         "subCode": "INVALID_JWT_TOKEN_TYPE",
+         "userFriendlyMessage": {
+          "id": "XyOToQ",
+          "message": "An error occurred."
+         },
+         "code": "FORBIDDEN"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Invalid token type",
+        "extensions": {
+         "subCode": "INVALID_JWT_TOKEN_TYPE",
+         "userFriendlyMessage": {
+          "id": "XyOToQ",
+          "message": "An error occurred."
+         },
+         "code": "FORBIDDEN"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Invalid token type",
+        "extensions": {
+         "subCode": "INVALID_JWT_TOKEN_TYPE",
+         "userFriendlyMessage": {
+          "id": "XyOToQ",
+          "message": "An error occurred."
+         },
+         "code": "FORBIDDEN"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Invalid token type",
+        "extensions": {
+         "subCode": "INVALID_JWT_TOKEN_TYPE",
+         "userFriendlyMessage": {
+          "id": "XyOToQ",
+          "message": "An error occurred."
+         },
+         "code": "FORBIDDEN"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "record not found",
+   "asker": "tim",
+   "route": "/graphql",
+   "query": "{ person(filter: { id: { eq: \"00000000-0000-4000-8000-000000000000\" } }) { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "person": null
+      },
+      "errors": [
+       {
+        "message": "Record not found",
+        "extensions": {
+         "subCode": "RECORD_NOT_FOUND",
+         "userFriendlyMessage": "This record does not exist or has been deleted.",
+         "code": "NOT_FOUND"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "person": null
+      },
+      "errors": [
+       {
+        "message": "Record not found",
+        "extensions": {
+         "subCode": "RECORD_NOT_FOUND",
+         "userFriendlyMessage": "This record does not exist or has been deleted.",
+         "code": "NOT_FOUND"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "person": null
+      },
+      "errors": [
+       {
+        "message": "Record not found",
+        "extensions": {
+         "subCode": "RECORD_NOT_FOUND",
+         "userFriendlyMessage": "This record does not exist or has been deleted.",
+         "code": "NOT_FOUND"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "person": null
+      },
+      "errors": [
+       {
+        "message": "Record not found",
+        "extensions": {
+         "subCode": "RECORD_NOT_FOUND",
+         "userFriendlyMessage": "This record does not exist or has been deleted.",
+         "code": "NOT_FOUND"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "denied object",
+   "asker": "tim",
+   "route": "/graphql",
+   "query": "{ rockets { edges { node { id } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "rockets": null
+      },
+      "errors": [
+       {
+        "message": "Entity performing the request does not have permission",
+        "extensions": {
+         "userFriendlyMessage": "User does not have permission.",
+         "subCode": "PERMISSION_DENIED",
+         "code": "FORBIDDEN"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "rockets": null
+      },
+      "errors": [
+       {
+        "message": "Entity performing the request does not have permission",
+        "extensions": {
+         "userFriendlyMessage": "User does not have permission.",
+         "subCode": "PERMISSION_DENIED",
+         "code": "FORBIDDEN"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "rockets": null
+      },
+      "errors": [
+       {
+        "message": "Entity performing the request does not have permission",
+        "extensions": {
+         "userFriendlyMessage": "User does not have permission.",
+         "subCode": "PERMISSION_DENIED",
+         "code": "FORBIDDEN"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "rockets": null
+      },
+      "errors": [
+       {
+        "message": "Entity performing the request does not have permission",
+        "extensions": {
+         "userFriendlyMessage": "User does not have permission.",
+         "subCode": "PERMISSION_DENIED",
+         "code": "FORBIDDEN"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "denied object, group-by",
+   "asker": "tim",
+   "route": "/graphql",
+   "query": "{ rocketsGroupBy(groupBy: [{ createdAt: { granularity: MONTH } }]) { groupByDimensionValues } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "rocketsGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Time zone should be specified for a group by date on Day, Week, Month, Quarter or Year",
+        "extensions": {
+         "subCode": "MISSING_TIMEZONE_FOR_DATE_GROUP_BY",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "rocketsGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Time zone should be specified for a group by date on Day, Week, Month, Quarter or Year",
+        "extensions": {
+         "subCode": "MISSING_TIMEZONE_FOR_DATE_GROUP_BY",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "rocketsGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Time zone should be specified for a group by date on Day, Week, Month, Quarter or Year",
+        "extensions": {
+         "subCode": "MISSING_TIMEZONE_FOR_DATE_GROUP_BY",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "rocketsGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Time zone should be specified for a group by date on Day, Week, Month, Quarter or Year",
+        "extensions": {
+         "subCode": "MISSING_TIMEZONE_FOR_DATE_GROUP_BY",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "denied settings",
+   "asker": "tim",
+   "route": "/metadata",
+   "query": "{ getRoles { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "denied settings, webhooks",
+   "asker": "tim",
+   "route": "/metadata",
+   "query": "{ webhooks { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "wrong password",
+   "asker": "tim",
+   "route": "/metadata",
+   "query": "mutation { getLoginTokenFromCredentials(email: \"tim@apple.dev\", password: \"not the password\", origin: \"http://localhost:3590\") { loginToken { expiresAt } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Wrong password.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Wrong password.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Wrong password.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Wrong password.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "bad login token",
+   "asker": "tim",
+   "route": "/metadata",
+   "query": "mutation { getAuthTokensFromLoginToken(loginToken: \"not a token\", origin: \"http://localhost:3590\") { tokens { accessOrWorkspaceAgnosticToken { expiresAt } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "You must be authenticated to perform this action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "You must be authenticated to perform this action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "You must be authenticated to perform this action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "You must be authenticated to perform this action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "record not found",
+   "asker": "phil.schiler",
+   "route": "/graphql",
+   "query": "{ person(filter: { id: { eq: \"00000000-0000-4000-8000-000000000000\" } }) { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "person": null
+      },
+      "errors": [
+       {
+        "message": "Record not found",
+        "extensions": {
+         "subCode": "RECORD_NOT_FOUND",
+         "userFriendlyMessage": "This record does not exist or has been deleted.",
+         "code": "NOT_FOUND"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "person": null
+      },
+      "errors": [
+       {
+        "message": "Record not found",
+        "extensions": {
+         "subCode": "RECORD_NOT_FOUND",
+         "userFriendlyMessage": "This record does not exist or has been deleted.",
+         "code": "NOT_FOUND"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "person": null
+      },
+      "errors": [
+       {
+        "message": "Record not found",
+        "extensions": {
+         "subCode": "RECORD_NOT_FOUND",
+         "userFriendlyMessage": "This record does not exist or has been deleted.",
+         "code": "NOT_FOUND"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "person": null
+      },
+      "errors": [
+       {
+        "message": "Record not found",
+        "extensions": {
+         "subCode": "RECORD_NOT_FOUND",
+         "userFriendlyMessage": "This record does not exist or has been deleted.",
+         "code": "NOT_FOUND"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "denied object",
+   "asker": "phil.schiler",
+   "route": "/graphql",
+   "query": "{ rockets { edges { node { id } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": "(answered)"
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "denied object, group-by",
+   "asker": "phil.schiler",
+   "route": "/graphql",
+   "query": "{ rocketsGroupBy(groupBy: [{ createdAt: { granularity: MONTH } }]) { groupByDimensionValues } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "data": {
+       "rocketsGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Time zone should be specified for a group by date on Day, Week, Month, Quarter or Year",
+        "extensions": {
+         "subCode": "MISSING_TIMEZONE_FOR_DATE_GROUP_BY",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "data": {
+       "rocketsGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Time zone should be specified for a group by date on Day, Week, Month, Quarter or Year",
+        "extensions": {
+         "subCode": "MISSING_TIMEZONE_FOR_DATE_GROUP_BY",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "data": {
+       "rocketsGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Time zone should be specified for a group by date on Day, Week, Month, Quarter or Year",
+        "extensions": {
+         "subCode": "MISSING_TIMEZONE_FOR_DATE_GROUP_BY",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "data": {
+       "rocketsGroupBy": null
+      },
+      "errors": [
+       {
+        "message": "Time zone should be specified for a group by date on Day, Week, Month, Quarter or Year",
+        "extensions": {
+         "subCode": "MISSING_TIMEZONE_FOR_DATE_GROUP_BY",
+         "userFriendlyMessage": "An error occurred.",
+         "code": "BAD_USER_INPUT"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "denied settings",
+   "asker": "phil.schiler",
+   "route": "/metadata",
+   "query": "{ getRoles { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Entity performing the request does not have permission",
+        "extensions": {
+         "userFriendlyMessage": "User does not have permission.",
+         "subCode": "PERMISSION_DENIED",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Entity performing the request does not have permission",
+        "extensions": {
+         "userFriendlyMessage": "User does not have permission.",
+         "subCode": "PERMISSION_DENIED",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Entity performing the request does not have permission",
+        "extensions": {
+         "userFriendlyMessage": "User does not have permission.",
+         "subCode": "PERMISSION_DENIED",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Entity performing the request does not have permission",
+        "extensions": {
+         "userFriendlyMessage": "User does not have permission.",
+         "subCode": "PERMISSION_DENIED",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "denied settings, webhooks",
+   "asker": "phil.schiler",
+   "route": "/metadata",
+   "query": "{ webhooks { id } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Entity performing the request does not have permission",
+        "extensions": {
+         "userFriendlyMessage": "User does not have permission.",
+         "subCode": "PERMISSION_DENIED",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Entity performing the request does not have permission",
+        "extensions": {
+         "userFriendlyMessage": "User does not have permission.",
+         "subCode": "PERMISSION_DENIED",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Entity performing the request does not have permission",
+        "extensions": {
+         "userFriendlyMessage": "User does not have permission.",
+         "subCode": "PERMISSION_DENIED",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Entity performing the request does not have permission",
+        "extensions": {
+         "userFriendlyMessage": "User does not have permission.",
+         "subCode": "PERMISSION_DENIED",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": []
+  }
+ ]
+}

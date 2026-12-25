@@ -381,6 +381,7 @@ async fn seed(store: &Arc<StandaloneStore>) {
         "name".into(),
         json!({"firstName": "Ann", "lastName": "Apple"}),
     );
+    data.insert("locale".into(), json!("fr-FR"));
     store
         .apply(WriteBatch {
             at: "2026-11-20T06:00:00.000000Z".into(),
@@ -2208,6 +2209,109 @@ fn the_bridge_is_refused_unless_the_gateway_listens_on_a_loopback_address() {
         assert!(
             format!("{err:#}").contains("another") || format!("{err:#}").contains("workspace"),
             "{err:#}"
+        );
+    });
+}
+
+// ---- the caller's language (WP-083) ----------------------------------------------------------------------------------------------------
+
+#[test]
+fn a_member_is_refused_in_the_members_language_and_a_key_or_nobody_in_the_headers() {
+    run(async {
+        let rig = new_rig(Options::default()).await;
+        let me = sign_in(&rig).await;
+        let friendly = |a: &Answer| {
+            a.json["errors"][0]["extensions"]["userFriendlyMessage"]
+                .as_str()
+                .map(str::to_owned)
+                .unwrap_or_else(|| panic!("{}", a.text))
+        };
+        let missing = json!({"query": "{ thing(filter: {id: {eq: \"00000000-0000-4000-8000-000000000000\"}}) { id } }"});
+        for locale in ["en", "de-DE"] {
+            let mut headers = session_headers(&rig, &me.cookie);
+            headers.push(("x-locale", locale.into()));
+            let a = send(&rig, "POST", "/graphql", &headers, Some(missing.clone())).await;
+            assert_eq!(a.message().as_deref(), Some("Record not found"));
+            assert_eq!(
+                friendly(&a),
+                "Cet enregistrement n'existe pas ou a été supprimé."
+            );
+        }
+        let issued = issue_api_key(
+            &mut RngCoreAdapter(OsRng),
+            WorkspaceId::new(WORKSPACE).unwrap(),
+            RoleId::new("role-admin").unwrap(),
+            "ci key",
+            None,
+            Timestamp(T0),
+        )
+        .unwrap();
+        rig.auth.insert_api_key(&issued.stored).await.unwrap();
+        let key = |locale: &str| {
+            vec![
+                ("authorization", format!("Bearer {}", issued.shown.expose())),
+                ("x-locale", locale.to_owned()),
+            ]
+        };
+        let a = send(&rig, "POST", "/graphql", &key("de"), Some(missing.clone())).await;
+        assert_eq!(
+            friendly(&a),
+            "Dieser Datensatz existiert nicht oder wurde gelöscht."
+        );
+        let a = send(&rig, "POST", "/graphql", &key("en"), Some(missing)).await;
+        assert_eq!(
+            friendly(&a),
+            "This record does not exist or has been deleted."
+        );
+        // nobody yet: the sign-in, and a request without a token
+        let a = send(
+            &rig,
+            "POST",
+            "/metadata",
+            &[("origin", rig.origin.clone()), ("x-locale", "de-DE".into())],
+            Some(op(
+                "GetLoginTokenFromCredentials",
+                LOGIN,
+                json!({"email": "ann@example.test", "password": "not it", "origin": rig.origin}),
+            )),
+        )
+        .await;
+        assert_eq!(friendly(&a), "Falsches Passwort.");
+        // the same with a live session is told in the member's language
+        for (query, says) in [
+            (
+                op(
+                    "GetLoginTokenFromCredentials",
+                    LOGIN,
+                    json!({"email": "ann@example.test", "password": "not it", "origin": rig.origin}),
+                ),
+                "Mot de passe incorrect.",
+            ),
+            (
+                op(
+                    "getAuthTokensFromLoginToken",
+                    EXCHANGE,
+                    json!({"loginToken": "not one", "origin": rig.origin}),
+                ),
+                "Vous devez être authentifié pour effectuer cette action.",
+            ),
+        ] {
+            let mut headers = session_headers(&rig, &me.cookie);
+            headers.push(("x-locale", "de-DE".into()));
+            let a = send(&rig, "POST", "/metadata", &headers, Some(query)).await;
+            assert_eq!(friendly(&a), says, "{}", a.text);
+        }
+        let a = send(
+            &rig,
+            "POST",
+            "/metadata",
+            &[("x-locale", "de-DE".into())],
+            Some(json!({"query": "{ getViews { id } }"})),
+        )
+        .await;
+        assert_eq!(
+            friendly(&a),
+            "Sie müssen authentifiziert sein, um diese Aktion auszuführen."
         );
     });
 }

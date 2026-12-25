@@ -69,7 +69,7 @@ fn key_of(token: &str) -> CacheKey {
 }
 
 /// The claims of a JWT, read without verifying it: the reference verifies the same token when it is asked.
-fn claims_of(token: &str) -> Option<Value> {
+pub(crate) fn claims_of(token: &str) -> Option<Value> {
     let payload = token.split('.').nth(1)?;
     let bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD
         .decode(payload)

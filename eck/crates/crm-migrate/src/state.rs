@@ -75,11 +75,20 @@ pub fn plan_state(
 
     let mut state = State::from_stored(upgraded.state.clone())
         .map_err(|e| anyhow::anyhow!("the upgraded seed's state does not load: {e}"))?;
+    let as_upgraded = state.clone();
     let mut views = ViewState {
         rows: Default::default(),
         field_group_order: state.views.field_group_order.clone(),
         custom_application_id: custom,
         next_ord: merged.next_ord,
+        named: live
+            .state
+            .control
+            .named
+            .iter()
+            .filter(|id| merged.rows.contains_key(&(Kind::View, (*id).clone())))
+            .cloned()
+            .collect(),
     };
     for ((kind, id), (ord, flat)) in &merged.rows {
         let absent: BTreeSet<String> = flat_keys(*kind)
@@ -119,6 +128,10 @@ pub fn plan_state(
         }
     }
     state.views = views;
+    // A name a client gave is still that in the new release, and the upgraded seed's texts do not cover it. A store of format 2 never listed
+    // such names: they are the ones that differ from the upgraded seed's.
+    let given = state.views_named_otherwise(&as_upgraded);
+    state.views.named.extend(given);
     for kind in &merged.changed_kinds {
         let slot = state
             .hashes
@@ -142,6 +155,7 @@ pub fn plan_state(
         upgraded.state_mark.source.clone(),
         now.to_owned(),
         upgraded.state_mark.left_out.clone(),
-    );
+    )
+    .with_locales(upgraded.locales.clone());
     Ok(PlannedState { import, merged })
 }

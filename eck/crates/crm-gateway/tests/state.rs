@@ -19,6 +19,7 @@ use crm_gateway::app;
 use crm_gateway::config::{Config, Unserved};
 use crm_gateway::native::{Native, SERVED_HEADER, UNSUPPORTED_CODE};
 use crm_state::config::Config as StateConfig;
+use crm_state::locale::LocaleTexts;
 use crm_state::norm::Normaliser;
 use crm_state::schema::Schema;
 use crm_store::{read_state_mark, Options as StoreOptions, StandaloneStore, StateImport, Store};
@@ -256,11 +257,39 @@ fn a_state_read_is_answered_from_the_store_equal_to_the_recorded_answer() {
     });
 }
 
+/// The texts of a locale that shows every label of the timeline activity types in capitals.
+fn in_capitals(locale: &str) -> LocaleTexts {
+    let schema = Schema::from_introspection(
+        &serde_json::from_str(&read(&format!("contract/{RELEASE}/schema/metadata.json"))).unwrap(),
+    )
+    .unwrap();
+    let config = StateConfig::parse(&read("compat/workspace-state.json")).unwrap();
+    let (query, answer) = recorded("timelineActivityTypes");
+    let pass = |answer: &Value| {
+        let mut n = Normaliser::new(&schema);
+        n.ingest_response(&query, None, &Value::Null, answer)
+            .unwrap();
+        n.seen_texts(&config).unwrap()
+    };
+    LocaleTexts::from_passes(locale, &pass(&answer), &pass(&capitals(&answer)))
+}
+
+fn capitals(answer: &Value) -> Value {
+    let mut answer = answer.clone();
+    for t in answer["data"]["timelineActivityTypes"]
+        .as_array_mut()
+        .unwrap()
+    {
+        t["label"] = json!(t["label"].as_str().unwrap().to_uppercase());
+    }
+    answer
+}
+
 #[test]
-fn only_the_stored_language_is_served() {
+fn only_the_imported_languages_are_served() {
     run(async {
         let rig = rig(Unserved::Refuse).await;
-        let (query, _) = recorded("timelineActivityTypes");
+        let (query, recorded_answer) = recorded("timelineActivityTypes");
         let ask = |locale: Option<&'static str>| {
             let url = format!("http://{}/metadata", rig.gateway);
             let body = json!({"query": query.clone(), "variables": {}});
@@ -288,6 +317,28 @@ fn only_the_stored_language_is_served() {
                 .contains("de-DE"),
             "{body}"
         );
+        // imported in it, it is served; the header is read as the reference reads it, and another language stays refused
+        rig.store
+            .replace_state(
+                import_of(&ROOTS)
+                    .with_locales(vec![("de-DE".into(), in_capitals("de-DE").to_text())]),
+            )
+            .await
+            .unwrap();
+        for asked in ["de-DE", "de", "de-AT"] {
+            let (served, body) = ask(Some(asked)).await;
+            assert!(served, "{asked}: {body}");
+            assert_eq!(
+                body.to_string(),
+                json!({"data": capitals(&recorded_answer)["data"]}).to_string()
+            );
+        }
+        assert_eq!(
+            ask(Some("xx")).await.1.to_string(),
+            json!({"data": recorded_answer["data"]}).to_string(),
+            "a locale the reference does not know is English"
+        );
+        assert!(!ask(Some("fr-FR")).await.0);
     });
 }
 

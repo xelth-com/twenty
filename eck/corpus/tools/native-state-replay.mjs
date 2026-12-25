@@ -19,7 +19,9 @@
 // - COMPARED BY DESIGN (WP-070 stage 3b item 4): `FindMinimalMetadata.collectionHashes`. On the reference it lists what its cache holds at that
 //   moment (43, 35 and 20 names were seen), so no state of ours can reproduce it; only its shape is checked (a list of {collectionName, hash}
 //   with non-empty strings), see `state-by-design.mjs`. Every other field of the answer is compared as text. Counted in the output.
-// - A is paced at --per-minute (default 30, never more than 60).
+// - A is paced at --per-minute (default 30, never more than 60; `--limit-raised`: up to 1500, for a clone whose own limit was raised).
+// - --locales all|de-DE,fr-FR (WP-083): the same reads in each of these locales (`x-locale` on both sides), each distinct request once, with the
+//   full selection of every served root that needs no argument besides (`contract/<release>/schema/full-selection`). One line per locale.
 // - --time: ObjectMetadataItems and FindAllViews (FindManyViews from v2.74.0), 5 asks each, the median in ms of B (native) beside A.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -39,16 +41,17 @@ const key = fs.readFileSync(keyFile, 'utf8').trim();
 const bKey = opt('b-key-file') ? fs.readFileSync(opt('b-key-file'), 'utf8').trim() : '';
 const [gwHost, gwPort] = opt('gateway', '127.0.0.1:3450').split(':');
 const [refHost, refPort] = opt('reference', new URL(REFERENCE_URL).host).split(':');
-const perMinute = Math.min(60, Number(opt('per-minute', '30')));
+const perMinute = Math.min(flag('limit-raised') ? 1500 : 60, Number(opt('per-minute', '30')));
 const gap = Math.ceil(60000 / perMinute);
 const maxDiffs = Number(opt('max-diffs', '10'));
 const HOST = new URL(GATEWAY_URL).host; // the address the reference was told is its own (ECK_GATEWAY_URL)
 
 let last = 0;
+let locale = 'en';
 const post = (host, port, body, { auth, paced } = {}) => new Promise(async (resolve, reject) => {
   if (paced) { const wait = last + gap - Date.now(); if (wait > 0) await sleep(wait); last = Date.now(); }
   const started = process.hrtime.bigint();
-  const req = http.request({ host, port, path: '/metadata', method: 'POST', headers: { 'content-type': 'application/json', 'x-locale': 'en', host: HOST, origin: `http://${HOST}`, ...(auth ? { authorization: `Bearer ${key}` } : (host === gwHost && port === gwPort && bKey ? { authorization: `Bearer ${bKey}` } : {})) } }, (res) => {
+  const req = http.request({ host, port, path: '/metadata', method: 'POST', headers: { 'content-type': 'application/json', 'x-locale': locale, host: HOST, origin: `http://${HOST}`, ...(auth ? { authorization: `Bearer ${key}` } : (host === gwHost && port === gwPort && bKey ? { authorization: `Bearer ${bKey}` } : {})) } }, (res) => {
     const chunks = [];
     res.on('data', (c) => chunks.push(c));
     res.on('end', () => {
@@ -79,7 +82,7 @@ for (const file of sessions) {
 }
 const reads = requests.filter((r) => isStateRead(r.name));
 
-const stats = new Map();
+let stats = new Map();
 const byDesign = new Map(); // name -> answers equal only once collectionHashes was compared by design
 const setCompared = {}; // name -> { lists, rows }: the lists compared as sets (answers that were not equal as text)
 const get = (name) => { if (!stats.has(name)) stats.set(name, { requests: 0, equal: 0, refused: new Map(), forwarded: 0, different: [], equalIgnoringOrder: 0 }); return stats.get(name); };
@@ -94,7 +97,7 @@ const diffPath = (a, b, p = '') => {
 };
 const sortedText = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x));
 
-for (const r of reads) {
+const replay = async (asked) => { for (const r of asked) {
   const s = get(r.name);
   s.requests += 1;
   const b = await post(gwHost, gwPort, r.body);
@@ -115,7 +118,34 @@ for (const r of reads) {
   if (aD.replaced > 0 && JSON.stringify(aD.json) === JSON.stringify(bD.json)) { s.equal += 1; s.equalIgnoringOrder += 1; byDesign.set(r.name, (byDesign.get(r.name) ?? 0) + 1); continue; }
   if (sortedText(a.json) === sortedText(b.json)) { s.equalIgnoringOrder += 1; }
   s.different.push(`${r.session} #${r.seq}: ${diffPath(a.json, bSet)}`);
+} };
+const totalOf = () => { const t = { requests: 0, equal: 0, refused: 0, forwarded: 0, different: 0 }; for (const s of stats.values()) { t.requests += s.requests; t.equal += s.equal; t.refused += [...s.refused.values()].reduce((x, y) => x + y, 0); t.forwarded += s.forwarded; t.different += s.different.length; } return t; };
+
+if (opt('locales')) {
+  const once = [...new Map(reads.map((r) => [JSON.stringify(r.body), r])).values()];
+  const dir = path.join(CONTRACT_DIR, 'schema/full-selection');
+  for (const field of served) {
+    const file = [field, ...fs.readdirSync(dir).filter((f) => f.startsWith(`${field}.part-`)).map((f) => f.slice(0, -8))].map((f) => path.join(dir, `${f}.graphql`)).filter((f) => fs.existsSync(f));
+    for (const f of file) { const query = fs.readFileSync(f, 'utf8'); if (!query.includes('$')) once.push({ session: 'full', seq: 0, name: `full:${path.basename(f, '.graphql')}`, body: { query } }); }
+  }
+  const locales = opt('locales') === 'all' ? config.locales.known : opt('locales').split(',');
+  const rows = {}; const refusals = new Map(); let different = 0;
+  for (locale of locales) {
+    stats = new Map();
+    await replay(once);
+    const t = totalOf(); rows[locale] = t; different += t.different;
+    console.log(`${locale}\trequests ${t.requests}\tequal ${t.equal}\trefused ${t.refused}\tforwarded ${t.forwarded}\tdifferent ${t.different}`);
+    for (const [name, s] of stats) {
+      for (const why of s.refused.keys()) refusals.set(`${name}: ${why}`, [...(refusals.get(`${name}: ${why}`) ?? []), locale]);
+      for (const d of s.different.slice(0, maxDiffs)) console.log(`    DIFFERENT ${name} ${d}`);
+    }
+  }
+  for (const [why, where] of refusals) console.log(`refused in ${where.length} locales: ${why}`);
+  if (opt('report')) fs.writeFileSync(opt('report'), `${JSON.stringify({ locales: rows, refused: Object.fromEntries([...refusals].map(([w, l]) => [w, l.length === locales.length ? 'every locale' : l])) }, null, 1)}\n`);
+  console.log(`TOTAL ${locales.length} locales, different ${different}`);
+  process.exit(different === 0 ? 0 : 1);
 }
+await replay(reads);
 
 let total = { requests: 0, equal: 0, refused: 0, forwarded: 0, different: 0 };
 console.log('operation\trequests\tequal\trefused\tforwarded\tdifferent');

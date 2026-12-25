@@ -157,6 +157,8 @@ pub struct ViewState {
     pub custom_application_id: Option<String>,
     /// The next `ord`.
     pub next_ord: u64,
+    /// The views that a write gave a name since the import: what the imported texts of a locale say of their name no longer holds.
+    pub named: BTreeSet<String>,
 }
 
 impl ViewState {
@@ -313,6 +315,34 @@ impl State {
             _ => {}
         }
         Some(m)
+    }
+
+    /// The name of a view as it was written: the base value and, where the workspace's own application overrides it, that value.
+    fn view_name_written(&self, id: &str) -> Option<(&str, Option<&Value>)> {
+        let Row::View(v) = &self.views.get(Kind::View, id)?.row else {
+            return None;
+        };
+        let own = self.views.custom_application_id.as_ref();
+        let entry = own.and_then(|app| v.overrides.as_ref()?.get(app)?.get("name"));
+        Some((v.name.as_str(), entry))
+    }
+
+    /// The views of this state whose name is not the one `other` holds, as it was written there: those a client named, when `other` is
+    /// the import this state came from.
+    pub fn views_named_otherwise(&self, other: &State) -> BTreeSet<String> {
+        self.views
+            .of_kind(Kind::View)
+            .iter()
+            .map(|h| h.row.id())
+            .filter(|id| self.view_name_written(id) != other.view_name_written(id))
+            .map(str::to_owned)
+            .collect()
+    }
+
+    /// Whether the name a view shows is an override of the workspace, not its base value.
+    pub fn name_is_override(&self, id: &str) -> bool {
+        self.view_name_written(id)
+            .is_some_and(|(_, entry)| entry.is_some_and(|n| !n.is_null()))
     }
 
     /// The stored top of a root field asked with `args`: stored under exactly those arguments, or derived from the rows
@@ -476,6 +506,7 @@ impl State {
             }
             if *kind == Kind::View {
                 next.views.field_group_order.remove(id);
+                next.views.named.remove(id);
             }
         }
         for row in &effects.puts {
@@ -509,6 +540,10 @@ impl State {
                     o
                 }
             };
+            let view_id = match row {
+                Row::View(v) => Some(v.id.clone()),
+                _ => None,
+            };
             next.views.rows.insert(
                 key,
                 Held {
@@ -517,6 +552,11 @@ impl State {
                     absent,
                 },
             );
+            if let Some(id) = view_id {
+                if self.view_name_written(&id) != next.view_name_written(&id) {
+                    next.views.named.insert(id);
+                }
+            }
         }
         for (collection, token) in &effects.hash_moves {
             match next.hashes.iter_mut().find(|(c, _)| c == collection) {
@@ -803,6 +843,7 @@ impl State {
                     .iter()
                     .map(|(v, g)| (v.clone(), g.clone()))
                     .collect(),
+                named: self.views.named.iter().cloned().collect(),
             },
         }
     }
@@ -856,6 +897,7 @@ impl State {
         st.views.next_ord = stored.control.next_ord;
         st.views.custom_application_id = stored.control.custom_application_id;
         st.views.field_group_order = stored.control.field_group_order.into_iter().collect();
+        st.views.named = stored.control.named.into_iter().collect();
         if st.views.rows.values().any(|h| h.ord >= st.views.next_ord) {
             return Err(StateError::Stored(
                 "a view row has a place in the order beyond the counter".into(),
@@ -898,6 +940,8 @@ pub struct StoredControl {
     pub custom_application_id: Option<String>,
     /// Per view, the ids of its view field groups in physical order.
     pub field_group_order: Vec<(String, Vec<String>)>,
+    /// The views named by a write since the import, in the order of their ids.
+    pub named: Vec<String>,
 }
 
 /// The rows of the state as the store keeps them (stage 2b writes them in one transaction). Everything that is not a view

@@ -1235,7 +1235,27 @@ impl Store for StandaloneStore {
             vars.insert("events", Value::Array(plan.events.into()));
             vars.insert("seq", plan.written.last_seq as i64);
         }
+        statements.push("DELETE crm_state_locale RETURN NONE");
+        if !import.locales.is_empty() {
+            statements.push("INSERT INTO crm_state_locale $locale_rows RETURN NONE");
+            let rows: Vec<Value> = import
+                .locales
+                .iter()
+                .map(|(locale, text)| {
+                    let mut row = Object::new();
+                    row.insert(
+                        "id",
+                        Value::RecordId(RecordId::new("crm_state_locale", locale.clone())),
+                    );
+                    row.insert("locale", locale.clone());
+                    row.insert("text", text.clone());
+                    Value::Object(row)
+                })
+                .collect();
+            vars.insert("locale_rows", Value::Array(rows.into()));
+        }
         let mark = StateMark {
+            locales: import.locales.iter().map(|(l, _)| l.clone()).collect(),
             format: import.format,
             revision: import.control.revision,
             view_rows: import.view_rows.len() as u64,
@@ -2175,11 +2195,13 @@ mod state_change_tests {
                 next_ord: 1,
                 custom_application_id: None,
                 field_group_order: vec![],
+                named: vec![],
             },
             reference: "Twenty v2.59.3".into(),
             source: "http://127.0.0.1:3411".into(),
             at: "2026-11-22T10:00:00.000000Z".into(),
             left_out: vec![],
+            locales: vec![],
         }
     }
 
@@ -2202,6 +2224,7 @@ mod state_change_tests {
                 next_ord: 2,
                 custom_application_id: None,
                 field_group_order: vec![],
+                named: vec![],
             },
             view_rows: 1,
             at: "2026-11-22T11:00:00.000000Z".into(),

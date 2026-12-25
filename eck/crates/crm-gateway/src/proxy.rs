@@ -18,8 +18,10 @@ use serde_json::json;
 use tracing::debug;
 
 use crate::app::AppState;
+use crate::identity::reply::Reply;
 use crate::identity::{Authenticated, Endpoint, Gate, Identity, RequestCtx};
-use crate::native::{Verdict, SERVED_HEADER};
+use crate::locale;
+use crate::native::{Native, Verdict, SERVED_HEADER};
 use crate::startup::Handled;
 use crate::state::StateVerdict;
 
@@ -105,7 +107,7 @@ pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
     // native identity: no caller, no answer (and an identity operation is answered here)
     let mut authenticated = None;
     if let Some(identity) = &identity {
-        match gate(identity, &parts, peer, &bytes, Endpoint::Graphql).await {
+        match gate(&native, identity, &parts, peer, &bytes, Endpoint::Graphql).await {
             Gated::Respond(response) => return response,
             Gated::Pass(auth) => authenticated = Some(auth),
         }
@@ -117,6 +119,22 @@ pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
                 .handle_with(&bytes, authorization.as_deref(), host.as_deref())
                 .await
         }
+    };
+    let verdict = match verdict {
+        Verdict::Answer(body) if locale::holds_friendly(&body) => {
+            let spoken = match &authenticated {
+                Some(auth) => native.locale_of(auth, &parts.headers).await,
+                None => locale::of_unauthenticated(&parts.headers),
+            };
+            match spoken {
+                Ok(spoken) => Verdict::Answer(locale::localise(body, spoken)),
+                Err(why) => {
+                    tracing::info!(%why, "a refusal is answered in English");
+                    Verdict::Answer(body)
+                }
+            }
+        }
+        other => other,
     };
     let mut response = match verdict {
         Verdict::Forward => {
@@ -141,8 +159,33 @@ enum Gated {
     Pass(Authenticated),
 }
 
+/// A reply of the gate in the language of who sent the request. A sign-in can be refused while a session is live: the reference then speaks
+/// the member's own language, as in every answer to a session.
+async fn in_callers_language(
+    native: &Native,
+    identity: &Identity,
+    ctx: &RequestCtx<'_>,
+    reply: Reply,
+) -> Reply {
+    if !reply.has_friendly() {
+        return reply;
+    }
+    let spoken = match identity.authenticate(ctx).await {
+        Ok(Some(auth)) => native.locale_of(&auth, ctx.headers).await,
+        Ok(None) | Err(_) => Ok(locale::of_header(ctx.headers)),
+    };
+    match spoken {
+        Ok(spoken) => reply.in_locale(spoken),
+        Err(why) => {
+            tracing::info!(%why, "a refusal is answered in English");
+            reply
+        }
+    }
+}
+
 /// Runs the gate of native identity on a POST.
 async fn gate(
+    native: &Native,
     identity: &Identity,
     parts: &axum::http::request::Parts,
     peer: Option<SocketAddr>,
@@ -158,6 +201,7 @@ async fn gate(
     match identity.gate(&ctx, body).await {
         Gate::Reply(reply) => {
             let cors = identity.cors_for(&parts.headers);
+            let reply = in_callers_language(native, identity, &ctx, reply).await;
             Gated::Respond(reply.into_response(&cors))
         }
         Gate::Pass(auth) => Gated::Pass(auth),
@@ -210,7 +254,7 @@ pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
         }
         return forward(State(state), req).await;
     }
-    if let Some(identity) = &identity {
+    if let (Some(native), Some(identity)) = (state.native.clone(), &identity) {
         // native identity: an identity operation is answered here, anything else needs a caller
         let peer = req
             .extensions()
@@ -237,12 +281,14 @@ pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
             };
             match identity.gate(&ctx, &[]).await {
                 Gate::Reply(reply) => {
-                    return reply.into_response(&identity.cors_for(&parts.headers));
+                    return in_callers_language(&native, identity, &ctx, reply)
+                        .await
+                        .into_response(&identity.cors_for(&parts.headers));
                 }
                 Gate::Pass(auth) => caller = auth,
             }
         } else {
-            match gate(identity, &parts, peer, &bytes, Endpoint::Metadata).await {
+            match gate(&native, identity, &parts, peer, &bytes, Endpoint::Metadata).await {
                 Gated::Respond(response) => return response,
                 Gated::Pass(auth) => caller = auth,
             }
@@ -287,18 +333,17 @@ async fn metadata_authenticated(
         Ok(bytes) => bytes,
         Err(_) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
     };
-    let locale = parts
-        .headers
-        .get("x-locale")
-        .and_then(|v| v.to_str().ok())
-        .map(str::to_owned);
+    let spoken = match (state.native.as_ref(), caller.as_ref()) {
+        (Some(native), Some(auth)) => native.locale_of(auth, &parts.headers).await,
+        _ => locale::of_unauthenticated(&parts.headers),
+    };
     // the caller's start-up (WP-066): decided before the stored state's reader, and never forwarded
     if let (Some(startup), Some(native), Some(caller)) = (
         state.extras.startup.as_ref(),
         state.native.as_ref(),
         caller.as_ref(),
     ) {
-        let handled = startup.handle(native, caller, &bytes).await;
+        let handled = startup.handle(native, caller, &spoken, &bytes).await;
         let mut response = match handled {
             Handled::NotMine => None,
             Handled::Reply { body, native } => Some(json_response(&body, native)),
@@ -326,7 +371,7 @@ async fn metadata_authenticated(
     let mut response = match serving
         .route(
             &bytes,
-            locale.as_deref(),
+            &spoken,
             native_caller
                 .as_ref()
                 .map(|c| c as &dyn crate::state::Callers),

@@ -92,6 +92,13 @@ pub struct Config {
     /// translates the labels and names of the workspace by the request's `x-locale`, so the copy
     /// answers a request only when it asks for this one (or none).
     pub locale: String,
+    /// The locales the reference knows, in its order, the source locale first (`APP_LOCALES`): what a header or a member's
+    /// locale is matched against, and what the importer asks for.
+    pub locales: Vec<String>,
+    /// The root fields the importer asks again in each locale: together they show every entity with a translated field.
+    pub locale_roots: Vec<String>,
+    /// (type, fields) whose text the reference translates.
+    pub translated: Vec<(String, Vec<String>)>,
     pub roots: Vec<RootEntry>,
     pub forms: Vec<ImportForm>,
     pub ids: Vec<IdSource>,
@@ -126,6 +133,17 @@ fn list<'a>(v: &'a Value, key: &str) -> Result<&'a Vec<Value>, StateError> {
         .ok_or_else(|| StateError::Config(format!("no list {key}")))
 }
 
+fn texts(v: &Value, key: &str) -> Result<Vec<String>, StateError> {
+    list(v, key)?
+        .iter()
+        .map(|x| {
+            x.as_str()
+                .map(str::to_string)
+                .ok_or_else(|| StateError::Config(format!("{key}: not a text")))
+        })
+        .collect()
+}
+
 fn obj(v: &Value, key: &str, what: &str) -> Result<Map<String, Value>, StateError> {
     v.get(key)
         .and_then(Value::as_object)
@@ -142,6 +160,9 @@ impl Config {
                 .get("locale")
                 .ok_or_else(|| StateError::Config("no locale".into()))
                 .and_then(|l| s(l, "value", "locale"))?,
+            locales: Vec::new(),
+            locale_roots: Vec::new(),
+            translated: Vec::new(),
             roots: Vec::new(),
             forms: Vec::new(),
             ids: Vec::new(),
@@ -154,6 +175,14 @@ impl Config {
             frontend_queries: Vec::new(),
             no_state_operations: Vec::new(),
         };
+        if let Some(l) = v.get("locales") {
+            cfg.locales = texts(l, "known")?;
+            cfg.locale_roots = texts(l, "roots")?;
+            for t in list(l, "translated")? {
+                cfg.translated
+                    .push((s(t, "type", "translated")?, texts(t, "fields")?));
+            }
+        }
         for r in list(&v, "roots")? {
             cfg.roots.push(RootEntry {
                 field: s(r, "field", "roots")?,
@@ -300,6 +329,13 @@ impl Config {
                 .derived
                 .iter()
                 .any(|d| d.field == field && args.contains_key(&d.arg))
+    }
+
+    /// Whether the reference shows `field` of the type in the caller's language.
+    pub fn is_translated(&self, type_name: &str, field: &str) -> bool {
+        self.translated
+            .iter()
+            .any(|(t, fields)| t == type_name && fields.iter().any(|f| f == field))
     }
 
     pub fn only_null(&self, type_name: &str, field: &str) -> Option<&OnlyNull> {

@@ -192,11 +192,13 @@ async fn the_state_and_its_view_rows_are_digested_apart() {
             next_ord: ord + 1,
             custom_application_id: None,
             field_group_order: vec![],
+            named: vec![],
         },
         reference: "Twenty v2.65.1".into(),
         source: "http://127.0.0.1:3441".into(),
         at: AT.into(),
         left_out: vec![],
+        locales: vec![],
     };
     store.replace_state(import(0)).await.unwrap();
     let (state, rows) = scan_state(&store).await.unwrap();
