@@ -13,7 +13,7 @@ use base64::Engine;
 use crm_core::metadata::workspace_from_api_json;
 use crm_core::order::TextOrder;
 use crm_gateway::app;
-use crm_gateway::config::{Config, NativeConfig, Unserved};
+use crm_gateway::config::{Config, Unserved};
 use crm_gateway::native::{Native, SERVED_HEADER, UNSUPPORTED_CODE};
 use crm_store::{Options as StoreOptions, StandaloneStore, Store};
 use serde_json::{json, Value};
@@ -126,7 +126,6 @@ async fn serve(router: Router) -> SocketAddr {
 struct Rig {
     gateway: SocketAddr,
     upstream: Upstream,
-    _dir: tempfile::TempDir,
 }
 
 async fn rig(writes: bool, unserved: Unserved) -> Rig {
@@ -136,9 +135,6 @@ async fn rig(writes: bool, unserved: Unserved) -> Rig {
 /// `viewer_scoped`: the object is one whose records depend on who asks (the import mark's list, WP-052).
 async fn rig_scoped(writes: bool, unserved: Unserved, viewer_scoped: bool) -> Rig {
     let defs = definitions();
-    let dir = tempfile::tempdir().unwrap();
-    let defs_path = dir.path().join("definitions.json");
-    std::fs::write(&defs_path, defs.to_string()).unwrap();
     let ws = workspace_from_api_json(&defs).unwrap();
     let store: Arc<dyn Store> = Arc::new(
         StandaloneStore::in_memory(StoreOptions::default())
@@ -164,17 +160,10 @@ async fn rig_scoped(writes: bool, unserved: Unserved, viewer_scoped: bool) -> Ri
             .with_state(upstream.clone()),
     )
     .await;
-    let config = NativeConfig {
-        store: dir.path().join("store"),
-        definitions: defs_path,
-        objects: None,
-        unserved,
-        text_order: TextOrder::Refuse,
-        writes,
-    };
     if writes {
+        native.set_definitions(defs);
         native
-            .enable_writes(&config, &format!("http://{upstream_addr}"))
+            .enable_writes(&format!("http://{upstream_addr}"))
             .await
             .unwrap();
         native.set_effects(&effect_state(&definitions())).unwrap();
@@ -188,7 +177,6 @@ async fn rig_scoped(writes: bool, unserved: Unserved, viewer_scoped: bool) -> Ri
     Rig {
         gateway: serve(router).await,
         upstream,
-        _dir: dir,
     }
 }
 
@@ -323,9 +311,6 @@ fn with_writes_off_a_mutation_goes_the_way_every_unserved_request_goes() {
 fn native_writes_refuse_to_start_without_a_reachable_reference() {
     run(async {
         let defs = definitions();
-        let dir = tempfile::tempdir().unwrap();
-        let defs_path = dir.path().join("definitions.json");
-        std::fs::write(&defs_path, defs.to_string()).unwrap();
         let ws = workspace_from_api_json(&defs).unwrap();
         let store: Arc<dyn Store> = Arc::new(
             StandaloneStore::in_memory(StoreOptions::default())
@@ -340,16 +325,9 @@ fn native_writes_refuse_to_start_without_a_reachable_reference() {
             TextOrder::Refuse,
         )
         .unwrap();
-        let config = NativeConfig {
-            store: dir.path().join("store"),
-            definitions: defs_path,
-            objects: None,
-            unserved: Unserved::Refuse,
-            text_order: TextOrder::Refuse,
-            writes: true,
-        };
+        native.set_definitions(defs);
         let error = native
-            .enable_writes(&config, "http://127.0.0.1:1")
+            .enable_writes("http://127.0.0.1:1")
             .await
             .unwrap_err();
         assert!(format!("{error:#}").contains("reference"), "{error:#}");

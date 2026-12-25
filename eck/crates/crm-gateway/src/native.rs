@@ -18,6 +18,7 @@ use crm_core::classify::{
     classify, parse, Classification, ClassifyOptions, Document, OperationKind, RefuseReason,
     StaticRequest, DEFAULT_MAX_ROOT_FIELDS,
 };
+use crm_core::metadata::compare::{check_report, compare_definitions};
 use crm_core::metadata::{
     workspace_from_api_json, OperationLookup, ResolverMethod, WorkspaceMetadata,
 };
@@ -25,7 +26,7 @@ use crm_core::order::TextOrder;
 use crm_exec::effects::{EffectRules, EFFECT_STATE_QUERY};
 use crm_exec::{ExecError, Executor, Options, ProductionPhones, SearchDefinitions, WriteSetup};
 use crm_store::{
-    read_import_mark, ImportMark, Options as StoreOptions, StandaloneStore, Store,
+    read_workspace, ImportMark, Options as StoreOptions, StandaloneStore, Store,
     MIN_NATIVE_IMPORT_FORMAT,
 };
 use serde_json::{json, Map, Value};
@@ -97,8 +98,10 @@ pub struct Native {
     /// `None` unless `ECK_CRM_NATIVE_WRITES=on`.
     writes: Option<Writes>,
     /// Native serving of workspace state on `/metadata` (WP-062); `None` unless
-    /// `ECK_CRM_NATIVE_STATE=on`.
+    /// a state was loaded (always by [`Native::open`]).
     state: Option<Arc<StateServing>>,
+    /// Whether `/metadata` reads of workspace state are answered from it (`ECK_CRM_NATIVE_STATE=on`).
+    serves_state: bool,
     /// The store as the interface of identity; set by [`Native::open`].
     auth_handle: Option<Arc<dyn AuthStore>>,
     /// Native identity (WP-065b); `None` unless `ECK_CRM_NATIVE_IDENTITY=on`.
@@ -108,22 +111,23 @@ pub struct Native {
     permissions: Option<Arc<Permissions>>,
     /// The definitions as `/rest` reads them (WP-081); set by [`Native::open`].
     rest: Option<Arc<RestMetadata>>,
+    /// The definitions document of the stored state (WP-087); set by [`Native::open`].
+    definitions: Option<Value>,
 }
 
 impl Native {
-    /// Opens the store and the definitions of the configuration. Fails unless
-    /// `listen` is a loopback address, the store is there (nothing is ever
-    /// created: a directory that holds no store is an error naming it), the
-    /// store carries an import mark (WP-050) of the definitions' workspace,
+    /// Opens the store of the configuration. Fails unless `listen` is a
+    /// loopback address, the store is there (nothing is ever created: a
+    /// directory that holds no store is an error naming it), the store
+    /// carries an import mark (WP-050) and a workspace state of one
+    /// workspace, the configured definitions file is what that state holds,
     /// and every object asked for is in the mark.
     pub async fn open(config: &NativeConfig, listen: SocketAddr) -> anyhow::Result<Native> {
         check_loopback(listen)?;
         let text = std::fs::read(&config.definitions)
             .with_context(|| format!("reading {}", config.definitions.display()))?;
-        let definitions: Value = serde_json::from_slice(&text)
+        let file: Value = serde_json::from_slice(&text)
             .with_context(|| format!("{} is not JSON", config.definitions.display()))?;
-        let workspace = workspace_from_api_json(&definitions)
-            .map_err(|e| anyhow::anyhow!("the definitions do not load: {e}"))?;
         let store = StandaloneStore::open_existing(
             &config.store,
             StoreOptions {
@@ -154,26 +158,38 @@ impl Native {
                 );
             }
         }
-        let mark = read_import_mark(&store)
-            .await
-            .with_context(|| format!("reading the import mark of {}", config.store.display()))?;
+        let stored = read_workspace(&store).await.with_context(|| {
+            format!(
+                "reading the marks and the state of {}",
+                config.store.display()
+            )
+        })?;
+        served_mark(stored.import.as_ref(), &config.store)?;
         let store = Arc::new(store);
+        let state = StateServing::of(store.clone(), config.unserved, stored.state)
+            .with_context(|| format!("the store at {}", config.store.display()))?;
+        let definitions = state.definitions().await?;
+        same_definitions(&file, &definitions, config)?;
+        let workspace = workspace_from_api_json(&definitions)
+            .map_err(|e| anyhow::anyhow!("the definitions do not load: {e}"))?;
         let auth_handle: Arc<dyn AuthStore> = store.clone();
         let mut native = Native::from_mark(
             store,
             workspace,
-            mark.as_ref(),
+            stored.import.as_ref(),
             config.objects.as_deref(),
             config.unserved,
             config.text_order,
             &config.store,
         )?;
         native.auth_handle = Some(auth_handle);
+        native.state = Some(Arc::new(state));
         native.permissions =
             Some(Arc::new(Permissions::new(&definitions).map_err(|e| {
                 anyhow::anyhow!("the permission table does not load: {e}")
             })?));
         native.rest = Some(Arc::new(RestMetadata::new(&definitions)));
+        native.definitions = Some(definitions);
         if config.text_order == TextOrder::CodePoint {
             warn!(
                 "ECK_CRM_TEXT_ORDER=code-point: text columns are ordered by code point, which is NOT the                  reference's order (Postgres collation). For measuring that difference only."
@@ -213,27 +229,7 @@ impl Native {
         store_path: &Path,
     ) -> anyhow::Result<Native> {
         let at = store_path.display();
-        let Some(mark) = mark else {
-            bail!(
-                "native serving: the store at {at} has no import mark, so it is not known to be \
-                 the import of the definitions: it is empty, or was imported before marks existed, \
-                 or its last import did not end clean. Run `crm-import --verify` against the \
-                 reference (it writes the mark when the store is complete), or, for a store that \
-                 was verified before, `crm-import --mark-only --objects ...`; or point \
-                 ECK_CRM_NATIVE_STORE at the store directory itself, not above it"
-            );
-        };
-        if mark.format < MIN_NATIVE_IMPORT_FORMAT {
-            bail!(
-                "native serving: the store at {at} is import format {}, and this code needs format {} or newer: \
-                 a store imported before WP-052 holds null where the reference holds an empty text, so some \
-                 filters (`in: [\"\"]`, `ilike \"%%\"`, `is: NOT_NULL`) would answer wrongly. Import again \
-                 (`crm-import --from <reference> --key-file <key> --to <store directory>`, then `--verify`, which \
-                 writes the mark), and point ECK_CRM_NATIVE_STORE at the new store",
-                mark.format,
-                MIN_NATIVE_IMPORT_FORMAT
-            );
-        }
+        let mark = served_mark(mark, store_path)?;
         if mark.workspace != workspace.workspace_id() {
             bail!(
                 "native serving: the store at {at} is the import of workspace {}, but the \
@@ -329,10 +325,12 @@ impl Native {
             unserved,
             writes: None,
             state: None,
+            serves_state: false,
             auth_handle: None,
             identity: None,
             permissions: None,
             rest: None,
+            definitions: None,
         }
     }
 
@@ -569,34 +567,42 @@ impl Native {
         self.identity = Some(identity);
     }
 
-    /// Turns native serving of workspace state on (`ECK_CRM_NATIVE_STATE=on`): the store must hold an
-    /// import of it (`crm-import --state-only`). Its own check of the loopback address is this
-    /// type's: [`Native::open`] has made it.
+    /// Turns the answering of `/metadata` reads from the workspace state on (`ECK_CRM_NATIVE_STATE=on`). [`Native::open`] has
+    /// loaded the state; it is loaded here for a `Native` made from parts.
     pub async fn enable_state(&mut self) -> anyhow::Result<()> {
-        self.state = Some(Arc::new(
-            StateServing::open(self.store.clone(), self.unserved).await?,
-        ));
+        if self.state.is_none() {
+            self.state = Some(Arc::new(
+                StateServing::open(self.store.clone(), self.unserved).await?,
+            ));
+        }
+        self.serves_state = true;
         Ok(())
     }
 
-    /// The serving of workspace state, when it is on.
+    /// Whether `/metadata` reads of workspace state are answered here.
+    pub fn serves_state(&self) -> bool {
+        self.serves_state
+    }
+
+    /// Tests: the definitions [`Native::enable_writes`] reads.
+    pub fn set_definitions(&mut self, definitions: Value) {
+        self.definitions = Some(definitions);
+    }
+
+    /// The stored workspace state, when it is loaded.
     pub fn state(&self) -> Option<&Arc<StateServing>> {
         self.state.as_ref()
     }
 
-    /// Turns native writes on (`ECK_CRM_NATIVE_WRITES=on`): the write definitions are read from the definitions file,
-    /// and the reference - which tells who is calling, in development mode - has to be reachable.
-    pub async fn enable_writes(
-        &mut self,
-        config: &NativeConfig,
-        upstream: &str,
-    ) -> anyhow::Result<()> {
-        let text = std::fs::read(&config.definitions)
-            .with_context(|| format!("reading {}", config.definitions.display()))?;
-        let definitions: Value = serde_json::from_slice(&text)
-            .with_context(|| format!("{} is not JSON", config.definitions.display()))?;
+    /// Turns native writes on (`ECK_CRM_NATIVE_WRITES=on`): the reference - which tells who is calling, in development mode -
+    /// has to be reachable.
+    pub async fn enable_writes(&mut self, upstream: &str) -> anyhow::Result<()> {
+        let definitions = self
+            .definitions
+            .as_ref()
+            .context("native writes: no definitions are loaded")?;
         let setup =
-            WriteSetup::from_definitions(&definitions, ProductionPhones::new()).map_err(|e| {
+            WriteSetup::from_definitions(definitions, ProductionPhones::new()).map_err(|e| {
                 anyhow::anyhow!("native writes: the definitions do not serve writes: {e}")
             })?;
         let client = reqwest::Client::builder()
@@ -629,7 +635,7 @@ impl Native {
         self.writes = Some(Writes { setup, resolver });
         let answered = match &self.state {
             Some(state) => state.ask(EFFECT_STATE_QUERY).await,
-            None => Err("ECK_CRM_NATIVE_STATE is off".into()),
+            None => Err("no workspace state is loaded".into()),
         };
         // a gateway without the rules still reads: only its record writes are refused
         if let Err(why) = answered.and_then(|state| {
@@ -1202,6 +1208,54 @@ impl Native {
             }
         }
     }
+}
+
+/// The import mark of a store that may be served, or what to do about one that has none or is of an older format.
+fn served_mark<'a>(
+    mark: Option<&'a ImportMark>,
+    store_path: &Path,
+) -> anyhow::Result<&'a ImportMark> {
+    let at = store_path.display();
+    let Some(mark) = mark else {
+        bail!(
+            "native serving: the store at {at} has no import mark, so it is not known to be \
+             a whole import: it is empty, or was imported before marks existed, \
+             or its last import did not end clean. Run `crm-import --verify` against the \
+             reference (it writes the mark when the store is complete), or, for a store that \
+             was verified before, `crm-import --mark-only --objects ...`; or point \
+             ECK_CRM_NATIVE_STORE at the store directory itself, not above it"
+        );
+    };
+    if mark.format < MIN_NATIVE_IMPORT_FORMAT {
+        bail!(
+            "native serving: the store at {at} is import format {}, and this code needs format {} or newer: \
+             a store imported before WP-052 holds null where the reference holds an empty text, so some \
+             filters (`in: [\"\"]`, `ilike \"%%\"`, `is: NOT_NULL`) would answer wrongly. Import again \
+             (`crm-import --from <reference> --key-file <key> --to <store directory>`, then `--verify`, which \
+             writes the mark), and point ECK_CRM_NATIVE_STORE at the new store",
+            mark.format,
+            MIN_NATIVE_IMPORT_FORMAT
+        );
+    }
+    Ok(mark)
+}
+
+/// Refuses a definitions file that is not what the stored state holds: records and state would be of two models.
+fn same_definitions(file: &Value, stored: &Value, config: &NativeConfig) -> anyhow::Result<()> {
+    let check = compare_definitions(file, stored).map_err(anyhow::Error::msg)?;
+    if check.differences.is_empty() {
+        return Ok(());
+    }
+    bail!(
+        "native serving: {} is not what the workspace state of the store at {} holds, and the gateway serves by the state.\n\
+         {}Point ECK_CRM_NATIVE_DEFINITIONS at the definitions.json written beside this store. If it is that file, the \
+         reference moved between the imports of the records and of the state, or a later `crm-import --verify` wrote the \
+         file again: import both into a new directory (`crm-import --state ...`). `crm-import --check-definitions --to \
+         <store directory>` makes the same comparison",
+        config.definitions.display(),
+        config.store.display(),
+        check_report(&check)
+    )
 }
 
 fn store_failed(error: &crm_store::StoreError) -> Verdict {

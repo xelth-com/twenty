@@ -31,7 +31,8 @@
 use crm_state::viewstate::{StoredControl, StoredState, StoredViewRow};
 use serde_json::{json, Value};
 
-use crate::{Bindings, Data, Store, StoreError};
+use crate::mark::{import_mark_of, IMPORT_MARK};
+use crate::{Bindings, Data, ImportMark, Store, StoreError};
 
 /// The version of the mark's JSON form: 2 carries `format`, `revision` and `view_rows`; version 1 is the
 /// mark of a store whose state is of format 1, read as such and nothing more.
@@ -399,19 +400,42 @@ pub async fn read_state_rows(store: &dyn Store) -> Result<StoredState, StoreErro
 /// a gateway needs to build its in-memory state and to know which generation and revision it is. A store that holds no mark
 /// is an error, never "format 2": with writes, a state without its mark cannot be told from one that is half written.
 pub async fn read_state(store: &dyn Store) -> Result<(StateMark, StoredState), StoreError> {
-    let results = store
-        .read(
-            "SELECT data FROM crm_state_mark:current; \
-             SELECT type_name, entity_id, doc FROM crm_state_entity ORDER BY type_name, entity_id; \
-             SELECT field, args, top FROM crm_state_root ORDER BY field, args; \
-             SELECT kind, row_id, ord, text FROM crm_state_view_row ORDER BY kind, row_id; \
-             SELECT text FROM crm_state_control:current",
-            Bindings::new(),
-        )
-        .await?;
-    let mark = mark_of(results.first())?.ok_or_else(|| {
+    let results = store.read(STATE_ROWS, Bindings::new()).await?;
+    state_of(&results)?.ok_or_else(|| {
         StoreError::Unavailable("the store holds no workspace state (no state mark)".into())
-    })?;
+    })
+}
+
+/// What a store holds of its workspace besides the records.
+#[derive(Debug, Clone)]
+pub struct StoredWorkspace {
+    /// Which records were imported; `None`: the store has no import mark.
+    pub import: Option<ImportMark>,
+    /// `None`: the store holds no workspace state.
+    pub state: Option<(StateMark, StoredState)>,
+}
+
+/// The import mark and the stored state in **one** read: which objects are served and what they are has to be of one moment.
+pub async fn read_workspace(store: &dyn Store) -> Result<StoredWorkspace, StoreError> {
+    let query = format!("{STATE_ROWS}; {IMPORT_MARK}");
+    let results = store.read(&query, Bindings::new()).await?;
+    Ok(StoredWorkspace {
+        import: import_mark_of(results.last())?,
+        state: state_of(&results)?,
+    })
+}
+
+const STATE_ROWS: &str = "SELECT data FROM crm_state_mark:current; \
+     SELECT type_name, entity_id, doc FROM crm_state_entity ORDER BY type_name, entity_id; \
+     SELECT field, args, top FROM crm_state_root ORDER BY field, args; \
+     SELECT kind, row_id, ord, text FROM crm_state_view_row ORDER BY kind, row_id; \
+     SELECT text FROM crm_state_control:current";
+
+/// The state in the results of [`STATE_ROWS`]; `None` when there is no mark.
+fn state_of(results: &[Value]) -> Result<Option<(StateMark, StoredState)>, StoreError> {
+    let Some(mark) = mark_of(results.first())? else {
+        return Ok(None);
+    };
     let rows_of = |index: usize| -> &[Value] {
         results
             .get(index)
@@ -478,7 +502,7 @@ pub async fn read_state(store: &dyn Store) -> Result<(StateMark, StoredState), S
             }
         }
     }
-    Ok((mark, rows))
+    Ok(Some((mark, rows)))
 }
 
 fn row_text(row: &Value, name: &str) -> Result<String, StoreError> {

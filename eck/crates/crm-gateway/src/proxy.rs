@@ -267,7 +267,12 @@ pub async fn fallback(State(state): State<AppState>, req: Request) -> Response {
 /// state has been marked stale; every other method goes straight to the proxy.
 pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
     let identity = state.native.as_ref().and_then(|n| n.identity()).cloned();
-    let serving = state.native.as_ref().and_then(|n| n.state()).cloned();
+    let serving = state
+        .native
+        .as_ref()
+        .filter(|n| n.serves_state())
+        .and_then(|n| n.state())
+        .cloned();
     if req.method() != axum::http::Method::POST {
         // no mutation ever runs on a GET (WP-065 review, decision 1)
         if let Some(identity) = &identity {

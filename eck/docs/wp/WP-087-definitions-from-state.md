@@ -1,6 +1,6 @@
 # WP-087 - one source of the definitions at run time: the stored state
 
-Status: **revision 3** (2026-12-25), before steps 3 to 5. Steps 1 and 2 are built and merged (`wave-1`, `f0cb002079`). It takes in the packages merged beside it (WP-072 to 075, 081, 083)
+Status: **revision 3** (2026-12-25), accepted; steps 3, 4 and 7a are being built. Steps 1 and 2 are built and merged (`wave-1`, `f0cb002079`). It takes in the packages merged beside it (WP-072 to 075, 081, 083)
 and answers the observed data-model writes; what changed against revision 2 is the table at the end. Revision 2 with the council's 30 findings in full: `git show f0cb002079:eck/docs/wp/WP-087-definitions-from-state.md`.
 Reason for the package: finding F03-2 of the council's plan review; WP-076 (data model), WP-077 (roles) and WP-082 (a workspace without a reference) build on it. **WP-076 codes against section 3.**
 
@@ -61,7 +61,7 @@ It is the only code that knows how definitions lie in the state (Q3).
 | `workspace: WorkspaceMetadata` | `native.rs:94` | |
 | `options: Options` | `native.rs:95`, `:320` | served, withheld, viewer-scoped from the mark and the model; the limits from the configuration |
 | `setup: WriteSetup` | `native.rs:78` | without the phone library and its tables, which depend on no definition and move out, shared by the process (`write.rs:131-132`) |
-| `effects: Result<EffectRules, String>` | inside the write setup (`write.rs:134`) | made with `Reader` from the same `State`, query `compat/write-effects.graphql`; an `Err` refuses writes by name, not reads. **Without the pinned records** (2.6) |
+| `effects: Result<EffectRules, String>` | inside the write setup (`write.rs:134`) | made with `Reader` from the same `State`, query `compat/write-effects.graphql`; an `Err` refuses writes by name, not reads |
 | `permissions: Permissions` | `native.rs:108` | the table, and the same as recorded (`permissions.rs:69`), which REST asks for |
 | `rest: RestMetadata` | `native.rs:110`, `rest.rs:65-130` | a pure function of the document |
 | `role_inputs` | asked per request, `permissions.rs:90-108` | roles, flag catalogue, objects, feature flags, parsed once |
@@ -143,12 +143,6 @@ anew; the body is parsed once and the session is not authenticated again. One re
 
 One pass over 48 objects and 944 fields, and `fieldIds` by scanning all fields per object (about 45,000 comparisons, twice: write setup and REST); loading the state, 6,167 rows of JSON text, is more work. My estimate, not measured: a few milliseconds in a release build, only at start and when the model changes. **[U6]** Logged in step 4 beside the
 entity counts. The bar: 50 ms release. Above it, build the parts lazily; do not build incrementally.
-
-### 2.6 Two packages that contradict each other today
-
-`EffectRules` keeps the records that menu items named **when the gateway started** and refuses their soft delete, "the reference deletes the item, which is workspace state" (`effects.rs:311`, `write/side_effects.rs:107-116`). WP-075 deletes exactly these items after the delete (`native.rs:1132-1143`). So in the merged tree the delete of a record is refused if its item was
-there at the start, until the next one, even after the item is gone, and served if the item was made since. The list cannot move into the snapshot: a menu item raises no `model_revision`. **It goes**, with its refusal and the `navigationMenuItems` of the query, in a commit of its own before step 4, since a client sees it: the refused delete is then served and the item follows.
-The ids then come from what the write soft-deleted, companions included (`Executed` names them), not from a look at the menu before and at the records after (`native.rs:1021-1078`).
 
 ## 3. `change_model`: the contract WP-076 codes against
 
@@ -342,10 +336,10 @@ written this way. It is not an edit by a user, and nothing that reacts to edits 
 `Native::open` (`native.rs:123-199`) after step 3: open the store; refuse an unfinished migration (as now); read state mark, state rows, the row of 3.5 **and the import mark in one read** (`read_state` with two more statements), so that they are of one moment; check the import format and the workspace; build the definitions from the state; define the tables. A reload after a new generation goes
 through the same function, the marks included; what start-up would refuse, a reload refuses for every request until the store is right.
 
-**The state is always loaded.** `enable_state` loads nothing any more, and "is there a state" stops meaning "is `/metadata` served from it". `ECK_CRM_NATIVE_STATE` becomes a flag of its own, `serves_state()`, asked where `n.state().is_some()` is asked today: the `/metadata` route (`app.rs:109`), its handler (`proxy.rs:270`), the start-up layer (`main.rs:134,144`). With the flag off the gateway answers what it answers today, but record writes: they are
-refused then only because the state was not there (`write/side_effects.rs:78-82`), and are served.
+**The state is always loaded.** `enable_state` loads nothing any more, and "is there a state" stops meaning "is `/metadata` served from it". `ECK_CRM_NATIVE_STATE` becomes a flag of its own, `serves_state()`, asked where `n.state().is_some()` is asked today: the `/metadata` route (`app.rs:109`), its handler (`proxy.rs:270`), the start-up layer (`main.rs:134,144`). It means one thing only: "do not answer state reads natively", in development with a
+reference; the start-up log says so. With it off, record writes are served too: they were refused then only because the state was not there (`write/side_effects.rs:78-82`).
 
-**A store without state** (records only) is no longer served: it fails at start with the command to run. Every gateway of the round has the state on.
+**A store without state** (records only) is no longer served: the start is refused and names the command, `crm-import --state-only --from <the reference> --key-file <file> --to <store directory>`. Every gateway of the round has the state on.
 
 **The file** stays what the importer writes, as the record of what was imported; the importer, `crm-migrate` and `crm-storediff` go on reading it. In step 3 `ECK_CRM_NATIVE_DEFINITIONS` stays required and the file must equal the state's document, or the start is refused with the first differences and the commands that help; from step 6 it is ignored with a warning.
 A store that starts today can be refused by step 3 for three reasons, each named: no state; state format 4 or 5 (fill it); a file rewritten later by a `--verify` against a reference that had moved. `crm-import --check-definitions` on every store in use finds all three.
@@ -354,9 +348,8 @@ A store that starts today can be refused by step 3 for three reasons, each named
 
 ## 5. Proof that nothing moved
 
-Equal documents give equal models: `crm-import --check-definitions` compares the two documents (built; 0 differences on the filled v2.74.0 store) and is a step of `corpus/round/implive.sh`. `WriteSetup`, `Permissions`, `RestMetadata` are in crates the importer does not know; a gateway test of step 3 compares them. The oracles (`docs/notes/v2.74.0-oracles.md`), whose numbers must not change:
+Equal documents give equal models: `crm-import --check-definitions` compares the two documents (built; 0 differences on the filled v2.74.0 store) and is a step of `corpus/round/implive.sh`. The start of step 3 makes the same comparison: every key as text, in order, and the applications by id. `WriteSetup`, `Permissions` and `RestMetadata` are pure functions of the document that keep the applications by id only, so equal documents give equal ones; no test compares them. The oracles (`docs/notes/v2.74.0-oracles.md`), whose numbers must not change:
 624 reads of five callers; 813 group-by; 1,401 writes with read-back; the effects twin of WP-073; the searches of WP-074; the REST reads of WP-081; 4,168 permission cases, 100 under the row rules, the store-call net 4,503; the state replay 92 of 92, 619 view writes, the navigation writes, the live twin 71 steps, `GetCurrentUser` 34, first boot in the browser; the plain migration.
-One number moves on purpose: the soft delete of a pinned record (2.6).
 
 **The swap** they do not prove: nothing changes the model before WP-076. Step 5 has tests of its own: a hook (`test-hooks`, as `state.rs:111-127`) stops a request after it took its `Current`, the test changes the model by a state change, and then: a read of a renamed key answers by the **new** model, not with null; a many-write whose filter names a renamed key is made again and writes; a one-write is made
 again; a REST read with depth, and a search, whose inner reads meet the change are made again whole; an authenticated write under a mark that went stale is refused; the fifth change in a row gives `eck_model_moved`; a view write whose role lost the flag between two attempts is refused; the items of a deleted record go while a change is running. Snapshot builds are counted under view and menu writes: none.
@@ -378,7 +371,6 @@ The commit faults of `standalone.rs:115-126` run over `change_model` in step 7, 
 
 Steps 1 (builder, check) and 2 (tails, format 6, fill) are merged. **3 and 4 have changed places**: with the state always there, the source can be switched under the present structure by a small diff, and the large one that follows needs no way for a gateway without a state.
 
-- **3a. The menu's records out of the effects** (2.6). `effects.rs`, `write/side_effects.rs`, `crm-exec/src/lib.rs` (`Executed`), `compat/write-effects.graphql`, `native.rs`, `state/deleted_records.rs`; `docs/notes/write-side-effects.md`. One commit; a client sees it.
 - **3. From the state.** `native.rs` (`open`, `enable_state`, `enable_writes`, `serves_state`), `state.rs` (`open`), `app.rs`, `main.rs`, `proxy.rs:270`, `crm-store/src/state.rs` (one read, with the import mark), `mark.rs`. Tests that open a store with a file and no state (`crm-gateway/tests/native.rs`, `identity.rs`, `surface.rs`, `writes.rs`) get one helper that writes a state from their definitions.
 - **4. One `Current` per request.** `snapshot.rs` (new), `native.rs` (every handler), `permissions.rs`, `startup.rs`, `proxy.rs` (`NativeCaller`, `locale_of`), `rest.rs`, `rest/metadata.rs`, `state.rs` (`Loaded`, `Current`, reload, `ask_of`, texts), `state/write.rs` (`Callers`, `commit`, `swap`), `state/identifiers.rs`, `state/deleted_records.rs`; `crm-exec/src/write.rs` (phone tables and effects out of `WriteSetup`),
   `search.rs`. Tests: in `crm-gateway/tests` the six files that make a `Native` and the two that implement `Callers`, `crm-exec/tests/{write,side_effects,store_calls}.rs`. Only a refactoring, and the largest diff.
@@ -386,7 +378,7 @@ Steps 1 (builder, check) and 2 (tails, format 6, fill) are merged. **3 and 4 hav
 - **6. The file is out of the gateway.** `config.rs`, the messages, `docs/notes/running-locally.md`.
 - **7. `change_model`**, in four commits: (a) the types of 3.2 and 3.3 and the function that applies rules to a document, pure, no caller; (b) absent is null (3.4); (c) the event kind; (d) the two methods, the row of 3.5, the importer's refusals, the limit, the fault tests.
 
-**Builds.** 3a, 3 and 4 in one, as three commits: a test that breaks names its step, 3a by the pinned cases, 3 by start-up and the comparison of the models, 4 by the rest. 5 in a second one, since it changes the store. 7a can go into either, so that WP-076 compiles against it early. The oracles run **once, on a release build after 5**; if a number moves, the commit of 3 is built alone.
+**Builds.** 3, 4 and 7a in one, as three commits: a test that breaks names its step, 3 by start-up, 7a by its unit tests, 4 by the rest. 5 in a second one, since it changes the store. The oracles run **once, on a release build after 5**; if a number moves, the commit of 3 is built alone.
 **All seven are merged before WP-076 commits a change**; its plans (pure functions from state and input) need 7a only.
 
 ## 8. Decided
@@ -399,11 +391,11 @@ and object (3.7). Q5 `model_revision`: one number, rights included, keyed on the
 | | Unknown | Settled by |
 |---|---|---|
 | U1, U2, U3, U7 | file equals state; inactive ones in the lists; `REMOVE TABLE` in a transaction; option labels per locale | **settled**: 1, 1.2, 3.1; labels of options do not differ per locale |
-| U4 | how many edits one transaction bears, how long others wait | **owed**: `cargo test --release --workspace --test edit_probe -- --ignored --nocapture --test-threads 1 probe_edits_01000` (`10000`, `50000`), alone on the machine. The limit of 3.6 is two seconds divided by the time per record of the slowest one-event form, rounded down, not above the largest size that ran within 3 GB. The probe first gets the two forms it lacks: a pass that finds nothing, and `REMOVE TABLE` of a full table |
+| U4 | how many edits one transaction bears, how long others wait | **owed**: `cargo test --release --workspace --test edit_probe -- --ignored --nocapture --test-threads 1 probe_edits_01000` (`10000`, `50000`), alone on the machine. The limit of 3.6 is two seconds divided by the time per record of the slowest one-event form, rounded down, not above the largest size that ran within 3 GB. The probe has the two forms revision 2 lacked: a pass that finds nothing, and `REMOVE TABLE` of a full table. It runs in the release window of WP-097, after the merged round |
 | U5 | what the reference does to records | settled by R19, R20, R31, R40, R55, **but** record events and webhooks: a second session and a webhook listening while a default is filled and an option mapped |
 | U6 | the time of a build | the log line of step 4 (2.5) |
 | U8 | whether `Application.content` of "Custom" follows a new object, and what becomes of menu items that name records of a deleted object | WP-076: two reads around `object/create` and `uses-deleted/object-delete` on the clone |
-| U9 | the labels of a custom object, of its fields and views in another language, before and after a rename | WP-076: the reads of `object/create` with `x-locale: de-DE`. Until then `NotKnown`, which refuses the listing in other languages: **to be settled before WP-076 is used with a second locale** |
+| U9 | the labels of a custom object, of its fields and views in another language, before and after a rename | The reference shows a text by one resolver: its own catalog under the context `<metadataName>.<property>`, else as written; the names of views and menu items go through it here already (`Catalog::menu_name`, `derive-locale-messages.mjs`). The likely answer is the same table with the contexts of `objectMetadata`, `fieldMetadata`, `pageLayout*` and `commandMenuItem`: `AsWritten` or `In`. WP-076 observes it (`object/create` read with `x-locale: de-DE`) before it relies on it; until then `NotKnown` |
 
 ## 10. The council's findings
 
@@ -438,9 +430,9 @@ F03-10, F04-9, F05-9 in 4 and 7; F04-1, F05-6 in 3.4, now with cursor pages; F04
 | 1 | format 5; tables of what is in the state | format 6; settled, shortened |
 | 2.1, 2.2 | readers of `97ae5a9e05` | and effects, search, REST, texts, menu items with their snapshots; one `Current` in place of `ask` |
 | 2.4 | who raises, by kind | the kinds of WP-075 and of layouts, tabs, widgets, command items; a raising kind only through `change_model`; definitions and rights apart |
-| 2.6 | - | the merged tree refuses deletes of records pinned at the start; mended before step 4 |
+| 2.6, 3a | - | the merged tree refused deletes of records a menu item named at the start; mended on `wave-1` (`3c1a598320`), both taken out here |
 | 3.2 | the store's method | two layers: the plan, the gateway's method, checks, what the caller owes, other languages |
 | 3.3 | five rules | `RemoveAll` takes the table; a duplicate judged as the write path does; `now` allowed; refusals named |
 | 3.4 | effects assumed | per the observed rules; a leftover null is nothing, so a rename does not rewrite the timeline |
 | 3.6 | records read | records edited, and the cost of looking measured apart |
-| 7 | 3 refactoring, 4 source | 3a, 3 source, 4 refactoring; two builds, oracles once |
+| 7 | 3 refactoring, 4 source | 3 source, 4 refactoring; two builds, oracles once |

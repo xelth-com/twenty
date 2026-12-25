@@ -42,7 +42,8 @@ pub const ENV_UNSERVED: &str = "ECK_CRM_UNSERVED";
 pub const ENV_NATIVE_WRITES: &str = "ECK_CRM_NATIVE_WRITES";
 
 /// `ECK_CRM_NATIVE_STATE`: `on` answers the `/metadata` reads of workspace state from the store (WP-062); `off`
-/// (the default) leaves `/metadata` to the proxy. Needs `ECK_CRM_NATIVE_STORE`.
+/// (the default) leaves `/metadata` to the proxy, for development with a reference: the state is loaded and records are served by
+/// it all the same (WP-087). Needs `ECK_CRM_NATIVE_STORE`.
 pub const ENV_NATIVE_STATE: &str = "ECK_CRM_NATIVE_STATE";
 
 /// `collate` (the default), `refuse` or `code-point`: what an ordering by a text column

@@ -3,7 +3,7 @@
 //! command-menu items, applications and their components - is answered from the stored copy
 //! (`crm-state`), equal to the reference, with `x-eck-served: native`. Everything else goes the way
 //! it goes without this layer. Off by default (`ECK_CRM_NATIVE_STATE=on`), and, like native records,
-//! only on a loopback address.
+//! only on a loopback address. The state is loaded either way: records are served by what it says.
 //!
 //! **Never a stale answer.** Until view editing is native (WP-064) a mutation on `/metadata` still
 //! goes to the reference, and then the reference has moved and the copy has not. So a mutation that
@@ -43,9 +43,11 @@ use crm_state::query::{
 };
 use crm_state::reader::{Outcome, Reader};
 use crm_state::schema::Schema;
-use crm_state::viewstate::STATE_FORMAT;
+use crm_state::viewstate::{StoredState, STATE_FORMAT};
 use crm_state::Refusal;
-use crm_store::{read_state, read_state_locale, read_state_mark, StateStale, Store};
+use crm_store::{
+    read_state, read_state_locale, read_state_mark, read_workspace, StateMark, StateStale, Store,
+};
 use serde_json::{json, Map, Value};
 use tokio::sync::{Mutex, RwLock};
 use tracing::{info, warn};
@@ -162,39 +164,35 @@ impl StateServing {
     /// Opens the serving state from a store: the store must hold an import of the workspace state
     /// of the reference the data file is for.
     pub async fn open(store: Arc<dyn Store>, unserved: Unserved) -> anyhow::Result<StateServing> {
+        let stored = read_workspace(store.as_ref())
+            .await
+            .context("reading the stored state")?;
+        StateServing::of(store, unserved, stored.state)
+    }
+
+    /// The same from what was read of the store.
+    pub(crate) fn of(
+        store: Arc<dyn Store>,
+        unserved: Unserved,
+        stored: Option<(StateMark, StoredState)>,
+    ) -> anyhow::Result<StateServing> {
         let schema = Schema::from_introspection(
             &serde_json::from_str::<Value>(SCHEMA).context("the schema snapshot is not JSON")?,
         )
         .map_err(|e| anyhow::anyhow!("{e}"))?;
         let config = StateConfig::parse(CONFIG).map_err(|e| anyhow::anyhow!("{e}"))?;
-        let serving = StateServing {
-            store,
-            schema,
-            config,
-            unserved,
-            loaded: RwLock::new(None),
-            texts: RwLock::default(),
-            writing: Arc::new(Mutex::new(())),
-            streams: OnceLock::new(),
-            frames: OnceLock::new(),
-            cuts: Arc::default(),
-            #[cfg(feature = "test-hooks")]
-            read_hook: std::sync::Mutex::new(None),
-        };
-        let Some(mark) = read_state_mark(serving.store.as_ref())
-            .await
-            .context("reading the state mark")?
-        else {
+        let Some((mark, stored)) = stored else {
             bail!(
-                "native state: the store holds no imported workspace state. Run `crm-import --state-only \
-                 --from <the reference> --key-file <file> --to <store directory>` first"
+                "native state: the store holds no imported workspace state, from which the gateway takes the definitions, the \
+                 permissions and what a write leaves behind. Run `crm-import --state-only --from <the reference> \
+                 --key-file <file> --to <store directory>` first"
             );
         };
-        if mark.reference != serving.config.reference {
+        if mark.reference != config.reference {
             bail!(
                 "native state: the stored state is of {}, this gateway serves {}",
                 mark.reference,
-                serving.config.reference
+                config.reference
             );
         }
         // No converter and no second reader: a state of another format is not opened, and the one who starts the
@@ -202,10 +200,7 @@ impl StateServing {
         if mark.format != STATE_FORMAT {
             bail!("native state: {}", wrong_format(mark.format));
         }
-        let (state, _) = serving
-            .current()
-            .await
-            .context("loading the stored state")?;
+        let state = Arc::new(State::from_stored(stored).context("loading the stored state")?);
         info!(
             entities = state.entities.len(),
             view_rows = state.views.rows.len(),
@@ -214,12 +209,35 @@ impl StateServing {
             at = %mark.at,
             stale = mark.stale.is_some(),
             locales = mark.locales.len() + 1,
-            "native state is on"
+            "the workspace state is loaded"
         );
         if let Some(s) = &mark.stale {
             warn!(at = %s.at, reason = %s.reason, "the stored workspace state is marked stale: state reads are not served until it is imported again");
         }
-        Ok(serving)
+        Ok(StateServing {
+            store,
+            schema,
+            config,
+            unserved,
+            loaded: RwLock::new(Some(Loaded {
+                generation: mark.generation,
+                revision: mark.revision,
+                state,
+            })),
+            texts: RwLock::default(),
+            writing: Arc::new(Mutex::new(())),
+            streams: OnceLock::new(),
+            frames: OnceLock::new(),
+            cuts: Arc::default(),
+            #[cfg(feature = "test-hooks")]
+            read_hook: std::sync::Mutex::new(None),
+        })
+    }
+
+    /// The definitions of the stored state ([`State::definitions_document`]).
+    pub(crate) async fn definitions(&self) -> anyhow::Result<Value> {
+        let (state, _) = self.current().await?;
+        Ok(state.definitions_document()?)
     }
 
     /// The answer of a read of the stored state that this gateway makes for itself (to compose an answer from

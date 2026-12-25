@@ -78,6 +78,11 @@ async fn run() -> anyhow::Result<()> {
             }
             if config::native_state_from_env()? {
                 native.enable_state().await?;
+            } else {
+                tracing::warn!(
+                    "{} is off: reads of workspace state on /metadata are not answered here, they go to the reference (development only). The state is loaded all the same: the definitions, the permissions and what a write leaves behind come from it.",
+                    config::ENV_NATIVE_STATE
+                );
             }
             if let Some(identity_config) = identity_config {
                 native
@@ -85,9 +90,7 @@ async fn run() -> anyhow::Result<()> {
                     .await?;
             }
             if native_config.writes {
-                native
-                    .enable_writes(native_config, &config.upstream)
-                    .await?;
+                native.enable_writes(&config.upstream).await?;
             }
             Some(Arc::new(native))
         }
@@ -131,7 +134,7 @@ async fn run() -> anyhow::Result<()> {
     if wp066.startup {
         let native_ref = native
             .as_ref()
-            .filter(|n| n.identity().is_some() && n.state().is_some())
+            .filter(|n| n.identity().is_some() && n.serves_state())
             .context(format!(
                 "{}=on needs native identity and native state ({}=on)",
                 config::ENV_STARTUP,

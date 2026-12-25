@@ -2,6 +2,8 @@
 //! identity, start-up and writes on, no reference server) is asked every root field of the released `/metadata` schema and
 //! every field listed for the other two endpoints, and each answer is what the listing says.
 
+mod common;
+
 use std::net::SocketAddr;
 use std::sync::Arc;
 
@@ -13,7 +15,7 @@ use crm_core::metadata::naming::{resolver_name, ResolverMethod};
 use crm_core::metadata::workspace_from_api_json;
 use crm_core::order::TextOrder;
 use crm_gateway::app::{self, Extras};
-use crm_gateway::config::{Config, NativeConfig, Unserved};
+use crm_gateway::config::{Config, Unserved};
 use crm_gateway::identity::{Identity, IdentityConfig};
 use crm_gateway::native::{Native, SERVED_HEADER, UNSUPPORTED_CODE};
 use crm_gateway::permissions::Permissions;
@@ -113,6 +115,7 @@ fn state_import(root: &str) -> StateImport {
     n.ingest_response(&query, None, &Value::Null, &answer)
         .unwrap();
     let (mut state, _) = n.finish().unwrap();
+    common::add_definitions(&mut state, &definitions());
     // without it every view mutation is refused before its name is looked at
     state.views.custom_application_id = Some(THING.into());
     StateImport::from_stored(
@@ -203,7 +206,6 @@ struct Rig {
     origin: String,
     client: reqwest::Client,
     cookie: String,
-    _dir: tempfile::TempDir,
 }
 
 struct Got {
@@ -274,9 +276,6 @@ impl Rig {
 async fn rig() -> Rig {
     let now = Timestamp(1_800_000_000_000);
     let store = seeded(now).await;
-    let dir = tempfile::tempdir().unwrap();
-    let defs_path = dir.path().join("definitions.json");
-    std::fs::write(&defs_path, definitions().to_string()).unwrap();
     let workspace = workspace_from_api_json(&definitions()).unwrap();
     let allowed = crm_perm::Computed {
         permission_flags: vec!["VIEWS".into()],
@@ -336,20 +335,8 @@ async fn rig() -> Rig {
             .fixed_for_tests(allowed),
     );
     let nowhere = "http://127.0.0.1:9";
-    native
-        .enable_writes(
-            &NativeConfig {
-                store: dir.path().join("store"),
-                definitions: defs_path,
-                objects: None,
-                unserved: Unserved::Refuse,
-                text_order: TextOrder::Refuse,
-                writes: true,
-            },
-            nowhere,
-        )
-        .await
-        .unwrap();
+    native.set_definitions(definitions());
+    native.enable_writes(nowhere).await.unwrap();
     let extras = Extras {
         startup: Some(Arc::new(Startup::new(StartupConfig::default()).unwrap())),
         no_upstream: true,
@@ -374,7 +361,6 @@ async fn rig() -> Rig {
         origin,
         client: reqwest::Client::builder().no_proxy().build().unwrap(),
         cookie: String::new(),
-        _dir: dir,
     };
     let login = rig
         .post(

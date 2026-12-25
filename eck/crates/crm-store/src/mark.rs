@@ -172,11 +172,15 @@ impl ImportMark {
 /// The mark of a store, or `None` when the store has none (it was never
 /// imported into, or was imported by a version that wrote no mark).
 pub async fn read_import_mark(store: &dyn Store) -> Result<Option<ImportMark>, StoreError> {
-    let results = store
-        .read("SELECT data FROM crm_import_mark:current", Bindings::new())
-        .await?;
-    let Some(row) = results
-        .first()
+    let results = store.read(IMPORT_MARK, Bindings::new()).await?;
+    import_mark_of(results.first())
+}
+
+pub(crate) const IMPORT_MARK: &str = "SELECT data FROM crm_import_mark:current";
+
+/// The mark in the result of [`IMPORT_MARK`].
+pub(crate) fn import_mark_of(result: Option<&Value>) -> Result<Option<ImportMark>, StoreError> {
+    let Some(row) = result
         .and_then(Value::as_array)
         .and_then(|rows| rows.first())
     else {

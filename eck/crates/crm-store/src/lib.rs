@@ -54,8 +54,8 @@ pub use seed::{read_seed_record, SeedRecord};
 pub use standalone::{is_held, wait_until_closed, CommitFault, Options, StandaloneStore};
 pub use state::{
     control_from_text, control_text, read_state, read_state_locale, read_state_locales,
-    read_state_mark, read_state_rows, StateChange, StateChangeWritten, StateImport, StateMark,
-    StateStale, StateWriteError, StateWritten,
+    read_state_mark, read_state_rows, read_workspace, StateChange, StateChangeWritten, StateImport,
+    StateMark, StateStale, StateWriteError, StateWritten, StoredWorkspace,
 };
 
 /// Named parameters of a read statement.

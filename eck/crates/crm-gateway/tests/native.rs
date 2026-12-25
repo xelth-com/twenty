@@ -2,6 +2,8 @@
 //! `Native` on an in-memory store, a mock upstream on an ephemeral port, and
 //! real HTTP between them.
 
+mod common;
+
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
 
@@ -353,15 +355,19 @@ fn what_is_not_a_record_request_is_forwarded_whatever_the_mode() {
 
 const PET: u128 = 0x3000;
 
-/// `definitions.json` in the metadata API's form: three objects, no fields
-/// (start-up looks at ids and names only).
+/// `definitions.json` in the metadata API's form: three objects with the least fields a read needs.
 fn definitions_json(workspace: u128) -> Value {
+    let object = |id: u128, singular: &str, plural: &str| {
+        let id = Uuid::from_u128(id).to_string();
+        json!({"id": id, "universalIdentifier": id, "nameSingular": singular, "namePlural": plural,
+               "isActive": true, "isSystem": false, "isRemote": false, "applicationId": null})
+    };
     json!({
         "workspaceId": Uuid::from_u128(workspace).to_string(),
         "objects": [
-            {"id": Uuid::from_u128(PERSON).to_string(), "nameSingular": "person", "namePlural": "people", "isActive": true},
-            {"id": Uuid::from_u128(COMPANY).to_string(), "nameSingular": "company", "namePlural": "companies", "isActive": true},
-            {"id": Uuid::from_u128(PET).to_string(), "nameSingular": "pet", "namePlural": "pets", "isActive": true},
+            object(PERSON, "person", "people"),
+            object(COMPANY, "company", "companies"),
+            object(PET, "pet", "pets"),
         ],
         "fields": definition_fields(),
         "applications": []
@@ -380,7 +386,7 @@ fn definition_fields() -> Vec<Value> {
             fields.push(json!({
                 "id": id, "universalIdentifier": id,
                 "objectMetadataId": Uuid::from_u128(object).to_string(),
-                "name": name, "type": field_type, "isNullable": true, "isActive": true,
+                "name": name, "type": field_type, "isNullable": true, "isUnique": false, "isActive": true, "isSystem": false,
                 "defaultValue": null, "options": null, "settings": null, "morphId": null,
                 "relation": null, "morphRelations": null
             }));
@@ -409,16 +415,17 @@ fn mark_of(workspace: u128, objects: Vec<crm_store::MarkedObject>) -> crm_store:
     }
 }
 
-/// A directory holding `definitions.json` and, when `mark` is given or
-/// `empty_store` is set, `store/` made by the real store.
+/// A directory holding `definitions.json` and, when `store` is given, `store/` made by the real store: with a mark and the
+/// workspace state of those definitions, or empty.
 async fn imported(
     definitions_workspace: u128,
     store: Option<Option<crm_store::ImportMark>>,
 ) -> (tempfile::TempDir, NativeConfig) {
     let dir = tempfile::tempdir().unwrap();
+    let state = common::state_of(&definitions_json(definitions_workspace));
     std::fs::write(
         dir.path().join("definitions.json"),
-        definitions_json(definitions_workspace).to_string(),
+        state.definitions_document().unwrap().to_string(),
     )
     .unwrap();
     if let Some(mark) = store {
@@ -427,6 +434,7 @@ async fn imported(
             .unwrap();
         if let Some(mark) = mark {
             s.set_import_mark(&mark).await.unwrap();
+            s.replace_state(common::import_of(&state)).await.unwrap();
         }
     }
     crm_store::wait_until_closed(&dir.path().join("store"))
@@ -684,6 +692,58 @@ fn start_up_refuses_by_name_a_store_whose_last_migration_did_not_finish_and_serv
             }
             drop(dir);
         }
+    });
+}
+
+#[test]
+fn start_up_on_a_store_without_a_workspace_state_is_refused_and_names_the_command() {
+    run(async {
+        let (dir, config) = imported(WORKSPACE, Some(None)).await;
+        let store = StandaloneStore::open_existing(&config.store, StoreOptions::default())
+            .await
+            .unwrap();
+        store
+            .set_import_mark(&mark_of(WORKSPACE, vec![marked(PERSON, "person", 3)]))
+            .await
+            .unwrap();
+        drop(store);
+        crm_store::wait_until_closed(&dir.path().join("store"))
+            .await
+            .unwrap();
+        let err = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        let text = format!("{err:#}");
+        assert!(
+            text.contains("no imported workspace state")
+                && text.contains("crm-import --state-only --from"),
+            "{text}"
+        );
+    });
+}
+
+#[test]
+fn start_up_with_a_file_that_is_not_what_the_state_holds_is_refused_with_the_difference() {
+    run(async {
+        let (_dir, config) = imported(
+            WORKSPACE,
+            Some(Some(mark_of(WORKSPACE, vec![marked(PERSON, "person", 3)]))),
+        )
+        .await;
+        let text = std::fs::read_to_string(&config.definitions).unwrap();
+        std::fs::write(&config.definitions, text.replace("companies", "firms")).unwrap();
+        let err = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        let text = format!("{err:#}");
+        assert!(
+            text.contains("definitions.json")
+                && text.contains(".namePlural: file \"firms\", state \"companies\"")
+                && text.contains("--check-definitions"),
+            "{text}"
+        );
     });
 }
 

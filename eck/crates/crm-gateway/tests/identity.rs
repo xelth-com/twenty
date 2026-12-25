@@ -23,7 +23,7 @@ use crm_core::metadata::workspace_from_api_json;
 use crm_core::order::TextOrder;
 use crm_gateway::app;
 use crm_gateway::bridge::{Bridge, UNKNOWN_REFERENCE_SESSION};
-use crm_gateway::config::{Config, NativeConfig, Unserved};
+use crm_gateway::config::{Config, Unserved};
 use crm_gateway::identity::{Identity, IdentityConfig};
 use crm_gateway::native::Native;
 use crm_store::{
@@ -311,7 +311,6 @@ struct Rig {
     counting: Arc<Counting>,
     auth: Arc<StandaloneStore>,
     now_ms: Arc<AtomicI64>,
-    _dir: tempfile::TempDir,
 }
 
 const T0: i64 = 1_795_156_121_000; // 2026-11-20T06:28:41Z
@@ -419,11 +418,6 @@ async fn seed(store: &Arc<StandaloneStore>) {
 }
 
 async fn new_rig(options: Options) -> Rig {
-    let defs = definitions();
-    let dir = tempfile::tempdir().unwrap();
-    let defs_path = dir.path().join("definitions.json");
-    std::fs::write(&defs_path, defs.to_string()).unwrap();
-    let ws = workspace_from_api_json(&defs).unwrap();
     let auth = Arc::new(
         StandaloneStore::in_memory(StoreOptions::default())
             .await
@@ -433,9 +427,6 @@ async fn new_rig(options: Options) -> Rig {
     rig_on(
         options,
         auth,
-        dir,
-        defs_path,
-        ws,
         Arc::new(AtomicI64::new(T0)),
         Upstream::default(),
     )
@@ -445,12 +436,10 @@ async fn new_rig(options: Options) -> Rig {
 async fn rig_on(
     options: Options,
     auth: Arc<StandaloneStore>,
-    dir: tempfile::TempDir,
-    defs_path: std::path::PathBuf,
-    ws: crm_core::metadata::WorkspaceMetadata,
     now_ms: Arc<AtomicI64>,
     upstream: Upstream,
 ) -> Rig {
+    let ws = workspace_from_api_json(&definitions()).unwrap();
     // what a role allows is WP-067's own test (`tests/permissions.rs`); here every caller may do everything
     let allow_everything = crm_perm::Computed {
         permission_flags: Vec::new(),
@@ -530,18 +519,8 @@ async fn rig_on(
             .fixed_for_tests(allow_everything),
     );
     if options.writes {
-        let native_config = NativeConfig {
-            store: dir.path().join("store"),
-            definitions: defs_path,
-            objects: None,
-            unserved: Unserved::Forward,
-            text_order: TextOrder::Refuse,
-            writes: true,
-        };
-        native
-            .enable_writes(&native_config, &upstream_url)
-            .await
-            .unwrap();
+        native.set_definitions(definitions());
+        native.enable_writes(&upstream_url).await.unwrap();
         native.set_effects(&effect_state(&definitions())).unwrap();
     }
     let gateway_config = Config {
@@ -572,7 +551,6 @@ async fn rig_on(
         counting,
         auth,
         now_ms,
-        _dir: dir,
     }
 }
 
@@ -2105,10 +2083,6 @@ fn the_bridge_carries_the_reference_session_and_never_ours_and_never_the_referen
 fn after_a_restart_the_bridge_is_empty_and_a_forwarded_request_gets_the_references_own_session_refusal(
 ) {
     run(async {
-        let defs = definitions();
-        let dir = tempfile::tempdir().unwrap();
-        let defs_path = dir.path().join("definitions.json");
-        std::fs::write(&defs_path, defs.to_string()).unwrap();
         let auth = Arc::new(
             StandaloneStore::in_memory(StoreOptions::default())
                 .await
@@ -2122,25 +2096,18 @@ fn after_a_restart_the_bridge_is_empty_and_a_forwarded_request_gets_the_referenc
                 ..Options::default()
             },
             auth.clone(),
-            dir,
-            defs_path.clone(),
-            workspace_from_api_json(&defs).unwrap(),
             now.clone(),
             Upstream::default(),
         )
         .await;
         let me = sign_in(&first).await;
         // the same store, a new gateway (the same public origin is not needed: a Bearer carries no origin)
-        let dir2 = tempfile::tempdir().unwrap();
         let second = rig_on(
             Options {
                 bridge: true,
                 ..Options::default()
             },
             auth,
-            dir2,
-            defs_path,
-            workspace_from_api_json(&defs).unwrap(),
             now,
             Upstream::default(),
         )
