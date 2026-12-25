@@ -1,0 +1,2315 @@
+{
+    "task_id":  "wp-087",
+    "findings":  [
+                     {
+                         "id":  "F03-1",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  134
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  136
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  148
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  205
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  211
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/proxy.rs",
+                                               "line":  324
+                                           }
+                                       ],
+                         "claim":  "As written, a view write computes its caller from the snapshot the request took before the `writing` lock and applies the rule to the state read later under the lock (`state/write.rs:211`). The two can be of different moments, and on a `Moved` retry the caller is still the request\u0027s, so a permission withdrawn by a role change between the two reads lets the write through. `ModelMoved` guards only `Store::apply`.",
+                         "trigger":  "A role edit (WP-077) commits between the `/metadata` request\u0027s `current_marked()` and `state/write.rs:211`; or the role edit lands after `:211`, the view write is answered `Moved`, and the retry re-applies the rule with the request\u0027s old `Arc`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:134-136",
+                                              "observation":  "2.2: a request calls current_marked() once, passes the Arc down and keeps its model to its end; the caller of a view write takes the same Arc."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:148",
+                                              "observation":  "2.3 step 1: compute the caller from its snapshot (now :205, before the state)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:161-164",
+                                              "observation":  "Doc comment: each attempt takes the lock, then computes who asks; the caller\u0027s permissions are those of this moment, never of an earlier attempt (WP-064 stage 3, part E)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:204-211",
+                                              "observation":  "The caller is computed at :205, then current_marked() is read at :211 under the writing lock; the retry loop continues at :341-344."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/proxy.rs:318-333",
+                                              "observation":  "View writes enter through serving.route(...) with NativeCaller, not through handle_from."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/permissions.rs:80-98",
+                                              "observation":  "Today the caller\u0027s permissions are asked of the stored state afour times per computation, so each attempt sees the current roles."
+                                          }
+                                      ],
+                         "verification":  "Under test-hooks, stop a view write after the request\u0027s current_marked() and before :211, commit a role change that removes the flag the mutation needs, then let the write go on: as designed it commits; with the caller computed from the Current under the lock it is refused.",
+                         "remedy":  "State in 2.3 that inside the view-write loop the caller is computed from the Current read under the writing lock (move :205 after :211), never from the request\u0027s Arc; add the case to the step-5 tests.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-zcode-core-contract-zai.md",
+                                        "thread":  "sess_8f4fdbb9-adc1-4b83-947c-99e759e5d4e7",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:18:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  224
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  231
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  684
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  896
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-state/src/viewstate.rs",
+                                               "line":  892
+                                           }
+                                       ],
+                         "claim":  "The two served lists (3.4) and the pending entry (3.5) are said to live in the state\u0027s control row, but every view write rewrites that row whole from the StoredControl that change_of builds out of the view state alone. Unless they are carried through StoredControl, State::write and change_of, the first view write after a model change erases them.",
+                         "trigger":  "change_model makes or removes an object, then a user edits any view.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:223-225",
+                                              "observation":  "Served = mark - removed + made; change_model keeps two lists in the state\u0027s control row."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:684-685",
+                                              "observation":  "Every state change runs UPSERT crm_state_control:current SET text = $control."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:896-906",
+                                              "observation":  "change_of builds StoredControl with revision, next_ord, custom_application_id and field_group_order from next.views only."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-state/src/viewstate.rs:892-900",
+                                              "observation":  "StoredControl has exactly those four fields."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/state.rs:411-423",
+                                              "observation":  "control_text writes hashes, next_ord, custom_application_id and field_group_order, nothing else."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:231-242",
+                                              "observation":  "A marked object the definitions do not have stops the gateway at start."
+                                          }
+                                      ],
+                         "verification":  "Make an object with change_model, perform one view write, restart the gateway: without the change the object is not served (or the start refuses); with it, the object is served.",
+                         "remedy":  "Add the two lists and the pending entry to StoredControl (optional in control_from_text), copy them from the current state in change_of and State::write; a test \u0027a view write after a model change keeps the lists and the entry\u0027.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-zcode-core-contract-zai.md",
+                                        "thread":  "sess_8f4fdbb9-adc1-4b83-947c-99e759e5d4e7",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:18:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  159
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  317
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1726
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1690
+                                           }
+                                       ],
+                         "claim":  "model_revision is left unchanged for \u0027all of StateChange today\u0027, a rule keyed on the change type rather than on what it touches. remove_entities already accepts any (type, id), and WP-075 or the step-2 fill may add put-entities before step 7, so an entity change written through write_state_change can alter what the snapshot is built from without raising it.",
+                         "trigger":  "WP-075 merges \u0027put entities\u0027 first and puts a Role, Field or other entity the snapshot derives from through write_state_change.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:158-159",
+                                              "observation":  "A change that only touches view rows, ViewFieldGroup and the control leaves model_revision; described as all of StateChange today."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1726-1730",
+                                              "observation":  "remove_entities is checked for non-empty type and id only; any entity type is accepted."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1691-1698",
+                                              "observation":  "The KINDS whitelist applies to view rows, not to entities."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:880-884",
+                                              "observation":  "Today only ViewFieldGroup entities are removed by change_of."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:317",
+                                              "observation":  "WP-075 needs put entities and put roots too; one extension for both."
+                                          }
+                                      ],
+                         "verification":  "Send a StateChange that removes a Field entity with model_revision unchanged to write_state_change: it is accepted in today\u0027s shape; after the fix it is refused.",
+                         "remedy":  "Derive the raise in check_state_change from the touched kinds: view rows, ViewFieldGroup and the control leave it; any other entity type, root, table or record rule must come with a raised model_revision, else StoreError::Invalid.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-zcode-core-contract-zai.md",
+                                        "thread":  "sess_8f4fdbb9-adc1-4b83-947c-99e759e5d4e7",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:18:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  164
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  306
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-import/src/import.rs",
+                                               "line":  348
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  1832
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/document.rs",
+                                               "line":  113
+                                           }
+                                       ],
+                         "claim":  "Only Store::apply is guarded by ModelMoved, and crm-import passes None. A records import into a store whose model moved natively writes rows in the file\u0027s (old) shape; a --state-only while a 3.5 entry is pending imports a model that does not know the half-filled keys. In both cases later updates of those records fail with UnknownKey.",
+                         "trigger":  "crm-import (records) after a native field removal, or --state-only during fill or drop.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:162-164",
+                                              "observation":  "WriteBatch gets model: Option\u003c...\u003e; None is for the importer and tests."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-import/src/import.rs:348",
+                                              "observation":  "The importer writes records through store.apply(batch)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:1832-1840",
+                                              "observation":  "An update clones the stored row; input keys outside the model are skipped, stored ones are kept."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/document.rs:113-116",
+                                              "observation":  "canonicalize returns UnknownKey for any stored key the model does not have."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:231-247",
+                                              "observation":  "The pending phases write keys the old model does not know; --state-only is the way the model is replaced (line 269)."
+                                          }
+                                      ],
+                         "verification":  "Remove a field natively, run a records import from the old file, then update one re-imported record through the gateway: the update is refused as \u0027a value the stored document cannot hold\u0027.",
+                         "remedy":  "crm-import compares the file\u0027s document with the state\u0027s (the --check-definitions comparison) before writing records and refuses a moved store by name; --mark-only and --state-only are refused while a pending entry exists. Add the row to the crash table.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-zcode-core-contract-zai.md",
+                                        "thread":  "sess_8f4fdbb9-adc1-4b83-947c-99e759e5d4e7",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:18:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  194
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  346
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  982
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/schema.rs",
+                                               "line":  38
+                                           }
+                                       ],
+                         "claim":  "Per-record events of a model change carry two whole documents each, so the size of one transaction grows with record size times record count, under apply_lock with no timeout. The limit of 3.5 will be set by payload, and U4 as specified will overstate it. A dedicated event kind is not available on existing stores: crm_event.kind\u0027s value list is fixed by DEFINE FIELD IF NOT EXISTS ... ASSERT.",
+                         "trigger":  "Drop of one key on 40,000 records of about 2 KB each.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:939-988",
+                                              "observation":  "before is the stored row\u0027s whole data, after the whole new data, one pair per change."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:342-349",
+                                              "observation":  "run (apply, events_after) is not bounded by query_timeout."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/schema.rs:38-39",
+                                              "observation":  "kind is defined IF NOT EXISTS with ASSERT $value IN [\u0027created\u0027,\u0027updated\u0027,\u0027deleted\u0027,\u0027restored\u0027,\u0027destroyed\u0027]."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/schema.rs:72",
+                                              "observation":  "Only the field what uses DEFINE FIELD OVERWRITE."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:346-347",
+                                              "observation":  "Q4 preference: one event per record with before and after, actor naming the model change."
+                                          }
+                                      ],
+                         "verification":  "RC1: measure one change_model dropping a key with events over real demo records and read the bytes added to crm_event.",
+                         "remedy":  "A rule edit writes a delta event (before and after limited to the keys the rule touched, batch = the change\u0027s id, kind updated, updatedAt untouched); measure U4 on a copy of real demo records; keep one event per record.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-zcode-core-contract-zai.md",
+                                        "thread":  "sess_8f4fdbb9-adc1-4b83-947c-99e759e5d4e7",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:18:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-6",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  210
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  350
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/mark.rs",
+                                               "line":  60
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  272
+                                           }
+                                       ],
+                         "claim":  "A renamed withheld field must have its entry in the import mark\u0027s withheld list moved, but Q7 says the mark is never rewritten. If it is not, the new key is not withheld and the stored placeholder is answered as a real value.",
+                         "trigger":  "Rename a field listed in MarkedObject.withheld.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:210",
+                                              "observation":  "A withheld key in the import mark is a name too and moves with it."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:350",
+                                              "observation":  "Q7 preference: control row, the import mark is not rewritten."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/mark.rs:60-65",
+                                              "observation":  "withheld holds stored keys whose values are placeholders and are never answered natively."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:272-277",
+                                              "observation":  "The withheld map is built from the import mark at start."
+                                          }
+                                      ],
+                         "verification":  "Rename a withheld key with change_model, restart, read a record: the new key is answered natively.",
+                         "remedy":  "Allow change_model to rewrite withheld entries only (a rename keeps the fact of the import); say so under Q7 and add a test.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-zcode-core-contract-zai.md",
+                                        "thread":  "sess_8f4fdbb9-adc1-4b83-947c-99e759e5d4e7",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:18:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-7",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  158
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/state.rs",
+                                               "line":  34
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/state.rs",
+                                               "line":  208
+                                           }
+                                       ],
+                         "claim":  "model_revision is a new key of the state mark, whose JSON version is 2 and whose reader fails on a missing listed key. The design does not say whether a mark without it is read, who writes it besides change_model, and what an import sets it to.",
+                         "trigger":  "A store filled to format 5 or written by a tool that does not write the key, opened after step 5.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/state.rs:34",
+                                              "observation":  "STATE_MARK_VERSION is 2."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/state.rs:208-279",
+                                              "observation":  "from_data requires format, revision, view_rows, generation, reference, source, at, entities, roots; change and stale are optional."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1238-1251",
+                                              "observation":  "replace_state writes the whole mark (generation, revision, counts, change: None)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:690-693",
+                                              "observation":  "A view write updates the mark\u0027s revision, view_rows, entities and change only."
+                                          }
+                                      ],
+                         "verification":  "Remove model_revision from a mark\u0027s data and call StateMark::from_data on it.",
+                         "remedy":  "Read it as optional like change (absent = the revision of the import); replace_state, --fill-definitions and crm-migrate write it; change_model raises it with the revision.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-zcode-core-contract-zai.md",
+                                        "thread":  "sess_8f4fdbb9-adc1-4b83-947c-99e759e5d4e7",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:18:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-8",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  194
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  195
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  1707
+                                           }
+                                       ],
+                         "claim":  "The rule vocabulary covers add, remove, rename, option change, unique and not-null, but its semantics are not pinned: whether Fill skips a present non-null value or only a missing one, what MapValues does with a value not in the map, Move onto an existing key, whether soft-deleted rows are edited, the order of rules in one change, and that NoDuplicates uses the same sub-paths and liveness test as check_unique. Type changes and relation-direction changes are not expressible and should be refused by name.",
+                         "trigger":  "A default on a field that already has values; an option value removed while records hold it; a unique rule on an Emails field.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:194-195",
+                                              "observation":  "The rules and the two conditions are named, with no edge-case semantics."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:1707-1710",
+                                              "observation":  "The unique path is name.primaryEmail for Emails and name.primaryLinkUrl for Links."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:1743",
+                                              "observation":  "Liveness is data.deletedAt = NONE OR data.deletedAt = NULL."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/document.rs:43-56",
+                                              "observation":  "Only a many-to-one relation has a key; a one-to-many relation and a morph head store nothing."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "Grep for ManyToMany over eck/crates/**/*.rs",
+                                              "observation":  "No matches."
+                                          }
+                                      ],
+                         "verification":  "Write the store tests for each rule before WP-076 uses them: fill over an existing value, map of an unmapped value, move onto an existing key, a soft-deleted row.",
+                         "remedy":  "One paragraph per rule in 3.2 with the edge cases and their answers; define NoDuplicates {paths, live_only} by the same function check_unique uses for its path and liveness.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-zcode-core-contract-zai.md",
+                                        "thread":  "sess_8f4fdbb9-adc1-4b83-947c-99e759e5d4e7",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:18:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-9",
+                         "status":  "proposed",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  291
+                                           }
+                                       ],
+                         "claim":  "The step-5 test says a record read that took the old snapshot must answer by the old one after a model change. The store already holds the new rows, so this can hold only for keys the change did not touch.",
+                         "trigger":  "The test changes a renamed or dropped field.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:291-292",
+                                              "observation":  "The read must answer by the old one, the write must be made again by the new."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/document.rs:371",
+                                              "observation":  "present reads an absent stored key as null."
+                                          }
+                                      ],
+                         "verification":  "Run the test with a renamed field: the old name answers null.",
+                         "remedy":  "State the real promise (a request keeps its model to its end and sees the store of the moment) and test on an untouched key, beside the moved-model retry for writes.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-zcode-core-contract-zai.md",
+                                        "thread":  "sess_8f4fdbb9-adc1-4b83-947c-99e759e5d4e7",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:18:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-10",
+                         "status":  "proposed",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  328
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/checks.rs",
+                                               "line":  30
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1180
+                                           }
+                                       ],
+                         "claim":  "Step 2 changes the format number for every reader in one merge, and crm-migrate expects the upgraded seed at STATE_FORMAT, so an upgraded seed of format 4 is refused after the bump. The design also does not say whether --fill-definitions goes through replace_state of the stored rows or needs put-entities first (scheduled for step 7 / WP-075).",
+                         "trigger":  "Running crm-migrate against a seed upgraded before step 2; filling a store with native view writes.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-state/src/viewstate.rs:25-29",
+                                              "observation":  "STATE_FORMAT is 4; a store of another format is not read."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/checks.rs:30-34",
+                                              "observation":  "The upgraded seed\u0027s import must be at STATE_FORMAT, else format-not-expected."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1180-1187",
+                                              "observation":  "replace_state takes an import at the current format and keeps the rows it is given."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:270-270",
+                                              "observation":  "--fill-definitions: about 100 lines, in one transaction with events, keeping every native edit."
+                                          }
+                                      ],
+                         "verification":  "After the bump, run the migration on the round\u0027s upgraded seed: format-not-expected.",
+                         "remedy":  "In step 2: the fill also accepts an upgraded seed, and the text says the fill is a replace_state of the read rows plus the tails at format 5 (it keeps view rows and the revision).",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-zcode-core-contract-zai.md",
+                                        "thread":  "sess_8f4fdbb9-adc1-4b83-947c-99e759e5d4e7",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:18:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  160
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  325
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/order.rs",
+                                               "line":  389
+                                           },
+                                           {
+                                               "path":  "eck/docs/notes/surrealdb-4-observed.md",
+                                               "line":  45
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  1168
+                                           }
+                                       ],
+                         "claim":  "WP-087 §3.3 and Q2 claim an absent key is ordered as null (`order.rs:394`) and propose verifying Q2 by stripping all null keys from a store copy. In SurrealDB 4.0.0, `NONE` sorts strictly before `NULL` (`docs/notes/surrealdb-4-observed.md:45-48`). In `crm-core/src/order.rs:377-397`, `natural` directions (`AscNullsFirst`, `DescNullsLast`) emit `ORDER BY {value} {dir}, data.id ASC`, and `!natural` directions (`AscNullsLast`, `DescNullsFirst`, line 394) emit `ORDER BY crm_o0 {dir}, {value} {dir}, data.id ASC`. Whenever old records with an absent key (`NONE`, including soft-deleted/restored rows because `write.rs:1168-1190` skips `canonicalize`) coexist with new or updated records holding explicit `null` (`NULL` via `document.rs:133-143`), SurrealDB partitions all `NONE` rows from all `NULL` rows before applying the `data.id ASC` tie-breaker. Stripping all nulls from every row removes every `NULL`, so mixed `NONE`+`NULL` never occurs and the proposed oracle check misses the bug. Q2 also leaves `docs/ARCHITECTURE.md:401-404` (WMS mesh hashing missing vs null differently) unresolved.",
+                         "trigger":  "Add a nullable non-text field (or composite with non-text sub-field) without a default to an object with existing records, create or update one record (leaving it null), and query `ORDER BY` that field in any of the four directions with `absent_record.id \u003e null_record.id`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/surrealdb-4-observed.md:45-48",
+                                              "observation":  "Documents observed SurrealDB 4.0.0 ORDER BY behavior: ascending is absent (NONE) first, then nulls (NULL), then strings; descending is strings, then nulls, then absent last."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/order.rs:377-397",
+                                              "observation":  "`natural` branch pushes `{value} {dir}`; `!natural` branch pushes `crm_o{index} {dir}` and then STILL pushes `{value} {dir}` ahead of `data.id ASC`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:1168-1190,1765-1780,1907",
+                                              "observation":  "`assemble_create` and `assemble_update` pass through `finish` -\u003e `canonicalize` (`document.rs:133-143`), writing explicit `null` for every field, whereas `Kind::SoftDelete` and `Kind::Restore` clone `row.before` verbatim without calling `canonicalize`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/ARCHITECTURE.md:401-404",
+                                              "observation":  "States SurrealDB distinguishes missing from null and the WMS mesh change detection hashes them differently."
+                                          }
+                                      ],
+                         "verification":  "Run RC1: a `crm-exec` test over two records with mixed absent (`NONE`) vs explicit `null` (`NULL`) values on a non-text ordered field across all four `Direction`s.",
+                         "remedy":  "If keeping Q2, normalize `NONE` to `NULL` in `order.rs:377-397` (for example projecting `IF {p} = NONE THEN NULL ELSE {p} END` for non-text sort terms, verifying index-scan and WP-072 cursor-pagination compatibility), test mixed `NONE`+`NULL` records explicitly, and confirm WMS mesh canonicalization handles absent-as-null; otherwise reverse Q2 to backfill `null`.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-agy-core-contract-gemini.md",
+                                        "thread":  "5f6bf5e9-d367-44ac-9891-53888b8d3896",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:12:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-2",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  136
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  853
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1309
+                                           }
+                                       ],
+                         "claim":  "WP-087 §2.3 guards `Store::apply` only by checking `WriteBatch.model = Option\u003c(generation, model_revision)\u003e` against the state mark, ignoring `StateMark.stale`. Because `StandaloneStore::mark_state_stale` (`standalone.rs:1309-1317`) sets `crm_state_mark:current.data.stale` without changing `generation` or `model_revision`, an authenticated record write already in flight commits against a stale model, violating §2.2\u0027s promise to refuse authenticated record requests when the state is stale (unlike `write_state_change`, which rejects `mark.stale.is_some()` inside its transaction at `standalone.rs:571-576`).",
+                         "trigger":  "An authenticated record write calls `current_marked()` when `stale == None`, a forwarded `/metadata` mutation calls `mark_state_stale()` while the write is in flight, and the write then executes `Store::apply`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1309-1317",
+                                              "observation":  "`mark_state_stale` runs `UPDATE crm_state_mark:current SET data.stale = $stale RETURN NONE` without modifying `generation`, `revision`, or `model_revision`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:571-576",
+                                              "observation":  "`state_change_in` checks `if let Some(s) = \u0026mark.stale` inside the transaction and refuses the write."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:107-109,136-140",
+                                              "observation":  "§2.2 keeps `Current.stale` outside the snapshot and promises authenticated record requests are refused when set; §2.3 checks only `(generation, model_revision)` in `apply`."
+                                          }
+                                      ],
+                         "verification":  "Pause an authenticated record mutation between `current_marked()` and `Store::apply` via a test hook, invoke `mark_state_stale`, release the write, and verify `apply` refuses it.",
+                         "remedy":  "Include `forbid_stale: bool` (true for authenticated requests, false for unauthenticated dev mode) in `WriteBatch`\u0027s model guard and refuse `mark.stale.is_some()` inside `StandaloneStore::apply`\u0027s transaction (returning `ModelMoved` or a dedicated `StateStale` error so the retry sees the stale mark and refuses).",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-agy-core-contract-gemini.md",
+                                        "thread":  "5f6bf5e9-d367-44ac-9891-53888b8d3896",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:12:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  136
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  1137
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  828
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  804
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/lib.rs",
+                                               "line":  1150
+                                           }
+                                       ],
+                         "claim":  "Checking `model_revision` solely inside `Store::apply` leaves three concurrent interleavings unprotected: (1) `updateMany`/`deleteMany`/`restoreMany`/`destroyMany` return `Ok(Vec::new())` at `write.rs:1137` without calling `apply` when `read_rows` matches 0 rows (and `standalone.rs:804` short-circuits empty batches before reading the mark), so a bulk write whose filtered field was moved/dropped/remapped or whose permissions were revoked before `read_rows` silently returns `[]` instead of retrying under `ModelMoved`; (2) after `apply` commits, `write_root` runs `answer()` -\u003e `load_around()` (`write.rs:828`) via fresh `Store::read`s using the pre-change plan, so a concurrent `Move`/`Drop`/`REMOVE TABLE` on a related object causes a post-commit `eck_store_error` (\"The table \u0027...\u0027 does not exist\") or silent `null`s; (3) multi-read queries (`text_keys`+`read_page`, multi-level `load_around`, multi-root `execute`) tear across `M` and `M+1`.",
+                         "trigger":  "A `change_model` performing `Move`, `Drop`, `MapValues`, role revocation, or `REMOVE TABLE` commits between `current_marked()` and `read_rows`, between `apply` and `load_around`, or between two `Store::read` calls of a query.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:1120-1139",
+                                              "observation":  "In `change()`, `if rows.is_empty() { return Ok(Vec::new()); }` returns before `self.apply(ctx, changes)` is ever called."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:804-810",
+                                              "observation":  "`StandaloneStore::apply` returns early when `batch.changes.is_empty()` before taking `apply_lock` or reading `crm_state_mark`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:754-832",
+                                              "observation":  "After `create`/`change` commits via `apply`, `write_root` invokes `self.answer` -\u003e `self.load_around`, executing separate `Store::read` transactions per relation level."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/notes/surrealdb-4-observed.md:350-352",
+                                              "observation":  "Reading a table that does not exist (including a removed table) fails the statement with `\"The table \u0027...\u0027 does not exist\"`."
+                                          }
+                                      ],
+                         "verification":  "Add Step 5/7 hook tests pausing a bulk delete before `read_rows` and a `createOne` with related selection before `load_around`, commit a `change_model`, and confirm retry vs absence of post-commit `eck_store_error`.",
+                         "remedy":  "Read `crm_state_mark:current` in the same read-only transaction as `read_rows` (and pre-apply uniqueness/FK checks) and trigger `ModelMoved` retry on mismatch before returning `Ok([])` or `NOT_FOUND`. Defer `REMOVE TABLE` out of live `change_model` transactions (keep empty tables until no old snapshot is live or remove offline, as §3.3 notes an empty table is harmless). For multi-read queries, either read `crm_state_mark:current` with each `Store::read` and retry pure reads on model change, or explicitly document the tearing boundary.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-agy-core-contract-gemini.md",
+                                        "thread":  "5f6bf5e9-d367-44ac-9891-53888b8d3896",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:12:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  100
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  114
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  608
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  762
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  205
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/proxy.rs",
+                                               "line":  364
+                                           }
+                                       ],
+                         "claim":  "`Startup::current_user` (`startup.rs`) and `Callers::view_caller` (`state/write.rs`, `proxy.rs`) can still observe state and snapshot from different revisions. Design §§2.2 and 6 cite only `startup.rs:582-624`, missing that lines 608-619 call `state.ask(query)` 13 times in a loop (each calling `current_marked()` at `state.rs:207`, including `featureFlags` used at line 620) and lines 632-691 call `self.member` 3+ times, each re-entering `native.handle_authenticated` (`startup.rs:762`) and taking a fresh snapshot. Separately, §2.3 step 1 reorders `current_marked()` before `callers.view_caller()`, but `Callers::view_caller(\u0026self)` (`proxy.rs:364`) accepts no snapshot parameter and calls `Native::view_caller` -\u003e `computed_of` -\u003e `state.ask()`, reading `current_marked()` independently.",
+                         "trigger":  "A model, role, or feature-flag change commits mid-`GetCurrentUser` (between role computation, `WORKSPACE_PARTS`, and `member` reads), or an external state change occurs between `current_marked()` and `callers.view_caller()` in `view_write`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/startup.rs:608-691,750-769",
+                                              "observation":  "`current_user` loops over `self.parts` calling `state.ask(query)` 13 times, then calls `self.member` for `own`, paginated `live`, and `deleted`, where `self.member` invokes `native.handle_authenticated`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:206-214",
+                                              "observation":  "`StateServing::ask` calls `self.current().await` (`current_marked`) on every call."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/proxy.rs:363-366",
+                                              "observation":  "`Callers::view_caller(\u0026self)` takes no snapshot argument and delegates to `self.native.view_caller(self.auth)` -\u003e `computed_of`."
+                                          }
+                                      ],
+                         "verification":  "Verify in Step 3/4 diffs that `current_marked()` is called once per `GetCurrentUser` and once per `view_write` attempt, with `Callers::view_caller` taking `\u0026WorkspaceSnapshot`.",
+                         "remedy":  "Make `Startup::current_user` call `current_marked()` once, read all 13 `WORKSPACE_PARTS` from `\u0026current.state` via a pure `Reader` helper, and pass `\u0026current.snapshot` into an internal `Native::handle_authenticated_with_snapshot` for `self.member`. Change `Callers::view_caller` to accept `\u0026WorkspaceSnapshot` and pass `\u0026current.snapshot` from `view_write`.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-agy-core-contract-gemini.md",
+                                        "thread":  "5f6bf5e9-d367-44ac-9891-53888b8d3896",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:12:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-5",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  186
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  205
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  1907
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  1168
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/document.rs",
+                                               "line":  113
+                                           }
+                                       ],
+                         "claim":  "Three-phase `change_model` (§§3.5–3.6) has three state-machine/crash defects: (1) §3.5 step 3 re-checks conditions (`NoDuplicates`, `NoNulls`) at `publish`, contradicting §3.6\u0027s \"Always forward: the change was accepted when `announce` committed\" run synchronously before `TcpListener::bind` (`main.rs:177`); a condition broken during `fill` leaves no rollback path and crash-loops startup on restart. (2) §3.5 writes shadow keys \"into keys the old model does not know\" during `fill` while serving the old model; any concurrent `Update` copies `row.before` (`write.rs:1832`) and calls `canonicalize(old_object, \u0026doc)` inside `finish()` (`write.rs:1907`, `document.rs:113-116`), rejecting the shadow key as `ShapeError::UnknownKey` (and similarly during `drop` unless dropped keys are stripped before `canonicalize`). (3) `Kind::SoftDelete` and `Kind::Restore` (`write.rs:1168-1190`) bypass `finish()` completely, so they neither maintain shadow keys during `fill` nor drop old keys during `drop`. Also unspecified: who resumes `pending` if `announce` commits and returns `StateWriteError::Unknown` in a live process.",
+                         "trigger":  "Any concurrent write breaking `NoDuplicates`/`NoNulls` during `fill`, any `Update` on a record already touched by a `fill` batch, any `SoftDelete`/`Restore` during `fill`/`drop`, or `announce` returning `StateWriteError::Unknown`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:184-213",
+                                              "observation":  "§3.5 re-checks conditions at `publish` and writes unknown shadow keys during `fill`; §3.6 states recovery is always forward and finishes `fill` before listener bind (`main.rs:177`)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/document.rs:112-116",
+                                              "observation":  "`canonicalize` fails immediately with `ShapeError::UnknownKey` for any key absent from `object.fields`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:1168-1190,1832,1879-1912",
+                                              "observation":  "`Kind::SoftDelete` and `Kind::Restore` clone `row.before` and push `Change::Replace` without calling `assemble_update` or `finish()`; `finish()` calls `canonicalize(object, \u0026doc)` at line 1907."
+                                          }
+                                      ],
+                         "verification":  "Audit the three-phase state machine transitions against `document.rs:canonicalize` and `write.rs:change`/`finish` before committing to §3.5.",
+                         "remedy":  "Before building §3.5: (a) add an explicit `Pending(Fill) -\u003e Abort` transition (dropping shadow keys and clearing `pending`) if `publish` fails a condition — and answer the client only after `publish` — or enforce the condition on writes during `fill`; (b) strip pending shadow/dropped keys before `canonicalize` and re-apply `Fill`/`Move` rules after `canonicalize`; (c) apply pending rules to `SoftDelete` and `Restore` too; (d) trigger a recovery driver if `current_marked()` loads a `pending` entry after an `Unknown` commit.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-agy-core-contract-gemini.md",
+                                        "thread":  "5f6bf5e9-d367-44ac-9891-53888b8d3896",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:12:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-6",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  147
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  160
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  176
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/document.rs",
+                                               "line":  206
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  514
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  1707
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  106
+                                           }
+                                       ],
+                         "claim":  "The `change_model` rule vocabulary (§3.2) omits five required operations: (1) `MapValues {key, from -\u003e to}` cannot rewrite elements inside `MULTI_SELECT` arrays or collapse a newly emptied array `[]` to `null` (`document.rs:208-212`, `group_by/dimension.rs:241`); (2) `Fill {key, value}` only supports a static value and cannot express per-record dynamic defaults like `\"uuid\"` (`write.rs:514-525`); (3) `NoNulls {key}` accepts only a top-level key (always passing on composite fields, which are stored as non-null JSON objects with nullable sub-fields, `document.rs:253-273`) and lacks `live_only`, while `NoDuplicates {paths, live_only}` omits empty-string-as-unset (`write.rs:527-533,1716`) and partial `WHERE` predicates; (4) §3.3 states a renamed field\u0027s `withheld` key in the import mark \"moves with it\", but §3.2 has no withheld-rename parameter and §3.4/Q7 forbid mutating the import mark, leaving renamed withheld fields silently un-withheld and exposing placeholder strings; (5) §3.3 drops tables on object removal, yet §3.2 lists only `tables to define` and omits synchronizing `StandaloneStore::known_tables` (`standalone.rs:106,825-839,1052`) after commit or `reconcile`.",
+                         "trigger":  "Removing/renaming a `MULTI_SELECT` option, adding a `UUID` field with default `\"uuid\"`, setting `NOT NULL` on a composite sub-field, renaming a withheld field, or removing an object.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/document.rs:206-214,253-273",
+                                              "observation":  "`FieldType::MultiSelect` collapses empty arrays to `Value::Null`; `canonical_composite` always stores an object with nullable sub-keys."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:514-533,1707-1720",
+                                              "observation":  "`default_scalar` generates a distinct `Uuid::new_v4()` per record for `\"uuid\"`; `check_unique` ignores `is_unset` (`null` or `\"\"`)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:147-182",
+                                              "observation":  "§3.2 has no withheld-key rename input and no `tables_to_remove`; §3.3 requires both; §3.4 keeps the import mark unchanged."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:106,825-839,1052",
+                                              "observation":  "`StandaloneStore` caches defined tables in `known_tables` and only calls `remember()` after `apply` or `ensure_object`."
+                                          }
+                                      ],
+                         "verification":  "Review the Step 7 `Store::change_model` Rust types against all five cases and run RC2 for `REMOVE TABLE` transaction rollback semantics.",
+                         "remedy":  "Extend §3.2: support `MULTI_SELECT` array mapping/removal with `[] -\u003e null` collapse in `MapValues`; support `FillValue::Literal(Value) | FillValue::NewUuid`; accept `path: Vec\u003cString\u003e` and `live_only: bool` on `NoNulls` and define `NoDuplicates` null/empty-string/case semantics; store withheld-key renames/drops alongside `made`/`removed` objects; add `tables_to_remove` (or defer removal) and synchronize `known_tables` after commit and `reconcile`; apply `Drop`/`Move`/`MapValues` to soft-deleted rows too.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-agy-core-contract-gemini.md",
+                                        "thread":  "5f6bf5e9-d367-44ac-9891-53888b8d3896",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:12:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-7",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  176
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  186
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  886
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  364
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-state/src/viewstate.rs",
+                                               "line":  789
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  664
+                                           }
+                                       ],
+                         "claim":  "Storing §3.4\u0027s `made`/`removed` object lists (and §3.5\u0027s `pending` entry) in `crm_state_control:current` will be silently erased by the next view write unless `State`, `to_stored`/`from_stored`, and `change_of` carry them, because `state/write.rs:886-898` and `viewstate.rs:789-799` construct `StoredControl` from scratch using only `ViewState` fields, and `standalone.rs:664-678` overwrites `crm_state_control:current` (and logs full `before`+`after` text in `crm_state_event` on every view write). Separately, `state/write.rs:364-376` (`swap`) writes into `loaded` whenever `loaded.is_none()`, so if `change_model` does not hold `StateServing::writing`, a `change_model` hitting `StateWriteError::Unknown` (setting `*loaded = None`) can be immediately overwritten by a concurrent older `view_write`\u0027s `swap`, restoring a stale revision and snapshot.",
+                         "trigger":  "Create or remove an object natively, then perform any view write, then restart the gateway; or run `view_write` and `change_model` concurrently when `change_model` returns `Unknown`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:886-898",
+                                              "observation":  "`change_of` and `State::to_stored` build `StoredControl` solely from `revision`, `next_ord`, `custom_application_id`, and `field_group_order`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:664-678",
+                                              "observation":  "`state_change_in` emits a `control` event containing full `before` and `after` strings and runs `UPSERT crm_state_control:current SET text = $control`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:364-376",
+                                              "observation":  "`swap` updates `*loaded` when `loaded.as_ref().is_none_or(|l| l.generation == generation \u0026\u0026 l.revision \u003c next.revision)`."
+                                          }
+                                      ],
+                         "verification":  "Add a Step 7 integration test performing a `change_model` that adds/removes an object followed by a view write and a gateway reload, asserting the served set survives.",
+                         "remedy":  "Keep served-set overrides (`made`/`removed` objects, withheld renames) and any `pending` record in a separate control row untouched by `write_state_change` (also avoiding bloating view-write events), or thread them through `State`, `from_stored`, `to_stored`, and `change_of` with optional defaults in `control_from_text`. Require every gateway `change_model` execution to acquire `StateServing::writing` across read -\u003e snapshot build -\u003e commit -\u003e swap -\u003e publish.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-agy-core-contract-gemini.md",
+                                        "thread":  "5f6bf5e9-d367-44ac-9891-53888b8d3896",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:12:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-8",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  332
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/schema.rs",
+                                               "line":  34
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/lib.rs",
+                                               "line":  241
+                                           },
+                                           {
+                                               "path":  "eck/docs/ARCHITECTURE.md",
+                                               "line":  148
+                                           }
+                                       ],
+                         "claim":  "Q4\u0027s preference (writing one full-document `before`+`after` `crm_event` per record under existing `crm_event.kind` values `\u0027updated\u0027`/`\u0027destroyed\u0027`, distinguished only by an untyped `actor`) creates ~3x write amplification inside `change_model`\u0027s single `apply_lock` transaction (shrinking U4\u0027s ceiling and causing earlier Q8 refusals) and fails open for every D6 consumer (timeline, webhooks, workflows, live updates): any consumer reading `crm_event` without checking the magic `actor` shape will fire N times on a field rename or drop.",
+                         "trigger":  "Renaming or dropping a field on an object with thousands of records while D6 consumers (webhooks, workflows, timeline) read `crm_event`.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/schema.rs:34-43",
+                                              "observation":  "`crm_event.kind` is constrained by `ASSERT $value IN [\u0027created\u0027, \u0027updated\u0027, \u0027deleted\u0027, \u0027restored\u0027, \u0027destroyed\u0027]`; `before`/`after` hold full objects; `actor` is `TYPE any`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/lib.rs:241-285",
+                                              "observation":  "`EventKind` enum has only `Created`, `Updated`, `Deleted`, `Restored`, `Destroyed`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/ARCHITECTURE.md:148-158",
+                                              "observation":  "D6 lists live updates, timeline, outbound webhooks, workflows, brain indexing, and mesh synchronisation as consumers of the durable record event log."
+                                          }
+                                      ],
+                         "verification":  "Run RC4 to measure the single-transaction latency/memory cost of per-record `before`/`after` events vs compact/rule events on 1k/10k/40k records.",
+                         "remedy":  "Reverse Q4\u0027s untyped-`actor` encoding: emit a single schema-change event per `change_model` batch/object (carrying its rule) for non-destructive rewrites, or at minimum add a dedicated `EventKind::ModelChanged` (`DEFINE FIELD OVERWRITE kind ON crm_event`) so user-facing D6 consumers fail closed by default. Weigh the 3x payload cost with RC4 before locking in per-record `before`/`after` payloads.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-agy-core-contract-gemini.md",
+                                        "thread":  "5f6bf5e9-d367-44ac-9891-53888b8d3896",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:12:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-9",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  298
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  262
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/checks.rs",
+                                               "line":  34
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/app.rs",
+                                               "line":  105
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/main.rs",
+                                               "line":  133
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/state.rs",
+                                               "line":  224
+                                           }
+                                       ],
+                         "claim":  "Steps 2, 4, 5, and 7 in §7 have undocumented merge-order and flag-day dependencies that break independent merges: (1) In Step 2, bumping `STATE_FORMAT` from 4 to 5 breaks `crm-migrate/src/checks.rs:34` (which asserts `upgraded.state_mark.format == STATE_FORMAT`, contradicting §6\u0027s \"nothing to do for the format\") and `State::from_stored` (`viewstate.rs:804`) rejects format 4, so `--fill-definitions` cannot load format-4 stores through it; (2) in Step 4, always loading `StateServing` in `Native::open` makes `n.state().is_some()` always true, silently turning on `/metadata` serving (`app.rs:105-110`, `main.rs:133`) even when `ECK_CRM_NATIVE_STATE=off`, while adding `snapshot` to `Loaded` without updating `state/write.rs:swap` (scheduled for Step 5) fails to compile, and `Native::new` (`native.rs:536`) loses its backing fields; (3) in Step 5, `StateMark::from_data` (`crm-store/src/state.rs:224-275`) will reject format-5 stores from Steps 2–4 unless `model_revision` defaults when absent; (4) Step 7 must also update Step 4\u0027s `from_mark` validation for `made`/`removed` objects and ensure `current_marked()` generation reloads call `ensure_objects()` for new objects (`crm-store/src/lib.rs:21-25`).",
+                         "trigger":  "Merging Steps 2, 4, 5, or 7 in the order and file scope written in §7.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/checks.rs:30-43",
+                                              "observation":  "`check_seeds` requires `upgraded.state_mark.format == STATE_FORMAT` (imported from `crm_state::viewstate::STATE_FORMAT`)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-state/src/viewstate.rs:804-812",
+                                              "observation":  "`State::from_stored` returns an error for any `stored.format != STATE_FORMAT`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/app.rs:105-110",
+                                              "observation":  "Router mounts `/metadata` and `main.rs` gates startup on `n.state().is_some()`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:364-376",
+                                              "observation":  "`state/write.rs:swap` constructs `super::Loaded` directly."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/state.rs:224-275",
+                                              "observation":  "`StateMark::from_data` uses `count(...)` (hard error when absent) for integer fields, unlike optional `change`."
+                                          }
+                                      ],
+                         "verification":  "Run RC3 before Step 2 and check that Step 4 keeps `/metadata` unserved when `ECK_CRM_NATIVE_STATE=off`.",
+                         "remedy":  "Step 2: fill/update `crm-migrate` upgraded-seed stores/fixtures and give `--fill-definitions` a dedicated format-4 reader that still checks row counts and control row. Step 4: separate `Native`\u0027s always-on state cache from a `serve_metadata_state: bool` flag checked by `app.rs`/`proxy.rs`/`main.rs`, update `state/write.rs:swap` to keep the `Arc\u003cWorkspaceSnapshot\u003e`, and adapt `Native::new`. Step 5: parse `model_revision` optionally in `StateMark::from_data` (default `0`). Step 4/7: call `ensure_objects()` on `current_marked()` generation reloads and after `Native::open` pending recovery.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-agy-core-contract-gemini.md",
+                                        "thread":  "5f6bf5e9-d367-44ac-9891-53888b8d3896",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:12:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-10",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  125
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  226
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  287
+                                           }
+                                       ],
+                         "claim":  "`StateServing::current_marked()` (`state.rs:287-326`) takes the slow reload path on any `l.revision != mark.revision` mismatch—including the window between a view write\u0027s commit and `swap`, and whenever a view write swaps between a concurrent reader\u0027s `read_state_mark()` and `loaded.read()` (`l.revision = R+1 != mark.revision = R`). Unless the reload path checks `l.generation == mark.generation \u0026\u0026 l.model_revision == mark.model_revision` and reuses `l.snapshot`, every request racing a view write pays both a full 6,084-row state reload and a full `WorkspaceSnapshot` rebuild, contradicting §2.3\u0027s claim that \"A view write therefore costs nothing new.\"",
+                         "trigger":  "Concurrent `/graphql` or `/metadata` reads overlapping a view write\u0027s commit/swap window.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:287-326",
+                                              "observation":  "`current_marked()` requires exact `l.revision == mark.revision` equality on both the read-lock and write-lock checks before falling through to `read_state()`."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:125-133,226",
+                                              "observation":  "§2.3 specifies snapshot reuse on view writes inside `swap`, while §4 states a reload in `state.rs:305-326` builds the snapshot by the same function without mentioning `model_revision` reuse."
+                                          }
+                                      ],
+                         "verification":  "Instrument snapshot build counts in Step 5 under concurrent view writes and record reads and confirm zero snapshot rebuilds occur.",
+                         "remedy":  "In `current_marked()`\u0027s slow path (under `loaded.write()`), reuse the existing `l.snapshot.clone()` whenever `l.generation == mark.generation \u0026\u0026 l.model_revision == mark.model_revision`, rebuilding only when `generation` or `model_revision` changed or `loaded` is `None`.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-agy-core-contract-gemini.md",
+                                        "thread":  "5f6bf5e9-d367-44ac-9891-53888b8d3896",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:12:23+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  233
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  249
+                                           }
+                                       ],
+                         "claim":  "The three-phase form can strand an accepted change: announce commits (change accepted, always forward), but publish rechecks NoDuplicates/NoNulls with no abort path, so concurrent writes during fill can make publish fail forever.",
+                         "trigger":  "A large model change with a uniqueness or not-null condition is in fill while ordinary record writes land values that violate the new rule; publish\u0027s recheck then fails after announce already committed.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:229-236",
+                                              "observation":  "Announce commits the entry and edits; fill copies values; publish rechecks conditions and raises model_revision; records written between batches are only kept up to date by finish()."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:249",
+                                              "observation":  "Always forward: the change was accepted when announce committed."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:1690-1756",
+                                              "observation":  "check_unique reads before the transaction, so concurrent writes that violate a future rule are not blocked today."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:240-250",
+                                              "observation":  "The crash table has no publish-refused row and no abort/drop-entry path, so a failed publish has no defined end state."
+                                          }
+                                      ],
+                         "verification":  "Ask the author to walk through a publish whose recheck fails after a successful announce and point at the step that un-sticks the entry.",
+                         "remedy":  "Define publish failure explicitly: either block conflicting writes during fill, or add an abort path (drop copied keys, remove entry, refuse the change), plus a crash-table row for it.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-muse-core-contract-meta.md",
+                                        "thread":  "01a2aaed-c7a6-7501-a348-35e519994f7b",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:07:16+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-2",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  163
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-exec/src/write.rs",
+                                               "line":  1204
+                                           }
+                                       ],
+                         "claim":  "ModelMoved has no retry wiring: the design promises a transparent whole-request rerun, but the write path only retries RevisionMismatch/Missing conflicts, so an old-model write would surface ModelMoved to the user.",
+                         "trigger":  "A record write planned under model revision N reaches apply after a model change commits N+1.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:161-164",
+                                              "observation":  "WriteBatch gains model revision, apply answers ModelMoved on mismatch, and the gateway runs the whole request again up to MAX_ATTEMPTS."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:1202-1220",
+                                              "observation":  "The update loop retries only StoreError::Conflict with RevisionMismatch or Missing; any other Fail::Store, which a new ModelMoved would be, returns immediately."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/lib.rs:189-195",
+                                              "observation":  "WriteBatch today carries only at, actor and changes, so the model field and its error mapping are both still to be added."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:80",
+                                              "observation":  "Two different MAX_ATTEMPTS constants exist (exec 5, gateway state 4), and neither is named as the ModelMoved budget owner."
+                                          }
+                                      ],
+                         "verification":  "After step 5 lands, grep for ModelMoved handling in crm-exec and the gateway and run the section-5 hook test showing a transparent rerun.",
+                         "remedy":  "Name the retry owner (gateway handle_from loop re-taking the snapshot), map ModelMoved to retryable in the executor, share one attempt budget, and implement the same check in the WMS Store.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-muse-core-contract-meta.md",
+                                        "thread":  "01a2aaed-c7a6-7501-a348-35e519994f7b",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:07:16+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  123
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/permissions.rs",
+                                               "line":  80
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  205
+                                           }
+                                       ],
+                         "claim":  "Permissions and caller computation still span several independent state reads, so a model or role change between two asks mixes two revisions; the design\u0027s one-read promise holds only if the snapshot builder never reuses ask().",
+                         "trigger":  "A role/model edit commits between any two of the four computed_for_role asks, the startup asks, or the view-write view_caller call and its state read.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/permissions.rs:80-98",
+                                              "observation":  "computed_for_role issues four separate state.ask calls (roles, flags, objects, feature flags), each its own current_marked read."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:204-211",
+                                              "observation":  "The view write computes the caller before reading the state it applies the rule to."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/startup.rs:583-611",
+                                              "observation":  "Startup composes roles, catalogue, objects and workspace parts from seven or more separate asks."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:122-123",
+                                              "observation":  "role_inputs are parsed once and computed fills on first use as a pure function of the snapshot, but the source of the parse (taken State vs fresh asks) is not pinned."
+                                          }
+                                      ],
+                         "verification":  "Inspect the step-3 diff: the snapshot builder and caller computation must contain no state.ask/current_marked calls and must derive everything from the taken State.",
+                         "remedy":  "Build role_inputs synchronously from the taken State, compute the view caller from that same snapshot after the read, and specify the memo\u0027s interior mutability (or precompute it).",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-muse-core-contract-meta.md",
+                                        "thread":  "01a2aaed-c7a6-7501-a348-35e519994f7b",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:07:16+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-4",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  158
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  224
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/state.rs",
+                                               "line":  208
+                                           }
+                                       ],
+                         "claim":  "The new model_revision mark key and the control-row served lists have no defaults for existing stores, so step 5 can refuse filled or older stores whose marks lack the new keys.",
+                         "trigger":  "Starting or swapping on a store whose mark was written before model_revision existed, or whose control predates the made/removed lists.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/state.rs:208-279",
+                                              "observation":  "StateMark from_data requires a fixed set of keys and has no model_revision; to_data writes a fixed set with no served lists in the control path shown."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:158-159",
+                                              "observation":  "model_revision is a new number in the state mark, with view writes reusing the old snapshot Arc, but no initial value for old marks."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:267-270",
+                                              "observation":  "Format 4 stores are filled to 5 offline and keep native edits, which is exactly the population whose marks would lack the new keys."
+                                          }
+                                      ],
+                         "verification":  "Read the step-5 diff of StateMark from_data/to_data and the control encoding for explicit defaults plus a test opening a pre-change mark.",
+                         "remedy":  "Default model_revision on read (for example to the fill-time revision) and default both served lists to empty, with upgrade tests.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-muse-core-contract-meta.md",
+                                        "thread":  "01a2aaed-c7a6-7501-a348-35e519994f7b",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:07:16+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  346
+                                           },
+                                           {
+                                               "path":  "eck/docs/ARCHITECTURE.md",
+                                               "line":  148
+                                           }
+                                       ],
+                         "claim":  "Q4\u0027s per-record bulk events with actor-string skipping will flood the log and will be missed by some consumer: the actor field is free-form, so skip-by-actor is an unenforceable convention, and rev-bumped/updatedAt-untouched records still trip seq-based readers.",
+                         "trigger":  "A removed field, rename, or option remap on an object with tens of thousands of records.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:346-347",
+                                              "observation":  "Preference is one event per record with before and after, updatedAt untouched, actor naming the model change so readers skip them."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/ARCHITECTURE.md:148-158",
+                                              "observation":  "D6 consumers are live updates, timeline, webhooks, workflows, indexing and mesh sync, none of which skips by actor today."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/lib.rs:189-195",
+                                              "observation":  "WriteBatch.actor is opaque to the store and copied into each event, confirming there is no actor schema to match on reliably."
+                                          }
+                                      ],
+                         "verification":  "List every current and planned crm_event consumer and show its skip rule for model-change edits; measure event bytes for a 40k-record Drop.",
+                         "remedy":  "Reverse Q4 to one versioned rule event with deterministic replay (explicit D6 amendment), or at minimum add an explicit event kind or flag for model-change edits and a consumer contract.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-muse-core-contract-meta.md",
+                                        "thread":  "01a2aaed-c7a6-7501-a348-35e519994f7b",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:07:16+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-6",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  342
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/document.rs",
+                                               "line":  371
+                                           },
+                                           {
+                                               "path":  "eck/docs/ARCHITECTURE.md",
+                                               "line":  401
+                                           }
+                                       ],
+                         "claim":  "Absent-means-null leaves two shapes in the store and its safety case cites only three query sites; unaudited NULL-without-NONE queries and the mesh hash can silently diverge, and the next update backfills null with a spurious before/after diff.",
+                         "trigger":  "A field added without a default while cold records stay missing, followed by mesh comparison or by any update of those records.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/document.rs:368-380",
+                                              "observation":  "present fills a missing key with Null, and filter/order check NONE OR NULL, so the three cited sites tolerate absence."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/document.rs:133-143",
+                                              "observation":  "canonicalize inserts every known key, so the next update converts missing to explicit null and the event records a change nobody made."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/ARCHITECTURE.md:401-404",
+                                              "observation":  "Every field is always present precisely because SurrealDB distinguishes missing from null and the mesh hashes them differently."
+                                          }
+                                      ],
+                         "verification":  "Run RC1 to enumerate every NULL-without-NONE query site, and show the mesh normalizer treating missing as null for known fields.",
+                         "remedy":  "Keep Q2(a) only with a full query audit, mesh-hash normalization, and an extended oracle condition covering sync diffs, not just read answers.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-muse-core-contract-meta.md",
+                                        "thread":  "01a2aaed-c7a6-7501-a348-35e519994f7b",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:07:16+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-7",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  244
+                                           }
+                                       ],
+                         "claim":  "The crash table omits announce-Unknown, fill-batch rerun ambiguity for MapValues, and multi-gateway finishing, so a crash at those points has no defined recovery.",
+                         "trigger":  "Crash after an announce commit of unknown outcome, crash mid-fill of a MapValues whose target value pre-exists, or two gateways sharing one store with a pending entry.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:240-250",
+                                              "observation":  "Four crash rows cover pre-commit, post-commit pre-swap, mid-fill and mid-drop, with rerun-by-skipping and forward-only finishing."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:396-437",
+                                              "observation":  "Only state changes reconcile by change id; record batches return after commit with no reread, so per-batch Unknown handling must be specified for fill/drop batches."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:238",
+                                              "observation":  "The design admits same-key option values cannot use three phases, but MapValues onto a pre-existing value has the same skip ambiguity and is not excluded."
+                                          }
+                                      ],
+                         "verification":  "Drive the step-7 fault tests over announce, one fill batch, publish and one drop batch, plus a two-gateway pending-entry test.",
+                         "remedy":  "Add the missing crash rows, require MapValues targets to be absent (or add per-record markers), and name a single finisher for pending work.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-muse-core-contract-meta.md",
+                                        "thread":  "01a2aaed-c7a6-7501-a348-35e519994f7b",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:07:16+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-8",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  194
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  210
+                                           }
+                                       ],
+                         "claim":  "The rule vocabulary and conditions do not cover type changes, composite parts, relation-target or arity changes, setting changes, or multi-column uniqueness evaluation, and the Q8 size enforcer is unnamed.",
+                         "trigger":  "A WP-076 mutation that changes a field\u0027s type, a composite part, a relation target, maxNumberOfValues, or adds a two-column unique rule on a large object.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:194-196",
+                                              "observation":  "Rules are Fill, Drop, Move, MapValues and RemoveAll with NoDuplicates and NoNulls conditions."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:202-216",
+                                              "observation":  "The kind table has no row for type, composite-part, relation-target, or settings changes."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:70-72",
+                                              "observation":  "26 of 31 unique indexes span two or three columns, but NoDuplicates evaluation and cost are never described."
+                                          }
+                                      ],
+                         "verification":  "Ask WP-076 for one example mutation of each missing kind and map it to rules, or confirm it is out of scope with its refusal.",
+                         "remedy":  "Extend the vocabulary or explicitly scope those changes out with named refusals, specify NoDuplicates over paths and its evaluation, and name where the Q8 limit is enforced.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-muse-core-contract-meta.md",
+                                        "thread":  "01a2aaed-c7a6-7501-a348-35e519994f7b",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:07:16+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-9",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  258
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  329
+                                           },
+                                           {
+                                               "path":  "eck/docs/ARCHITECTURE.md",
+                                               "line":  196
+                                           }
+                                       ],
+                         "claim":  "The steps carry rollout and merge hazards: step 4 hard-fails records-only and skewed stores, step 2 adds an import failure mode, step 7 runs side by side with its only caller, and no step names the WMS second-Store implementation.",
+                         "trigger":  "Rolling step 4 onto mixed stores, importing against a live reference, starting WP-076 before change_model merges, or serving through the WMS backend.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:254-265",
+                                              "observation":  "Records-only stores fail at start, file-must-equal-state is enforced then later ignored, and the importer gains a moved-reference exit-1 check."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:322-337",
+                                              "observation":  "Steps 1-5 gate WP-076 while step 7 goes side by side with WP-076\u0027s rules."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/ARCHITECTURE.md:196-204",
+                                              "observation":  "D10 requires two Store implementations with identical behavior above the interface, but the design never mentions the WMS side of ModelMoved or change_model."
+                                          }
+                                      ],
+                         "verification":  "Show the rollout note for step 4, the round plan for the new import failure, the step-7/WP-076 branch plan, and the WMS work items.",
+                         "remedy":  "Add a rollout note, merge step 7 before WP-076 starts (or branch explicitly), and add WMS parity tasks for the new Store surface.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-muse-core-contract-meta.md",
+                                        "thread":  "01a2aaed-c7a6-7501-a348-35e519994f7b",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:07:16+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F05-10",
+                         "status":  "proposed",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  134
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  750
+                                           }
+                                       ],
+                         "claim":  "A request that keeps its old snapshot shapes live post-migration rows with old metadata, which can transiently refuse (for example a sorted group-by over a removed option value) even though state and snapshot are mutually consistent.",
+                         "trigger":  "A read takes its snapshot, a Drop or MapValues migration commits, then the read executes against the rewritten rows.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:134-135",
+                                              "observation":  "A request keeps its model to its end and the old snapshot is freed with its last request."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:750-753",
+                                              "observation":  "Execution reads live store rows while shaping them with the snapshot-era workspace metadata."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:213",
+                                              "observation":  "A stored non-option value already refuses a sorted group-by, so the migrated-values window can hit that refusal under the old model."
+                                          }
+                                      ],
+                         "verification":  "Add a section-5 hook test where a group-by read spans a MapValues migration and record the transient behavior.",
+                         "remedy":  "Document the transient as accepted, or re-plan reads onto the new snapshot when shaping hits a model-era error.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  4,
+                                        "reply":  "handoffs/05-muse-core-contract-meta.md",
+                                        "thread":  "01a2aaed-c7a6-7501-a348-35e519994f7b",
+                                        "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                        "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T03:07:16+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "97ae5a9e05ae48f8ccf6e33552e20164ffcfbcfe",
+                                             "tree_sha256":  "a837da4ee983059e3a2ddd7c91678f8fd34544939fb864afacaa817592cb9b99",
+                                             "by_model":  "claude-fable-5-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     }
+                 ],
+    "ratings":  [
+                    {
+                        "n":  2,
+                        "consult_id":  "11def2f6-9799-487b-abf0-afcc37b75ad9",
+                        "lineage":  "zai :: GLM-5.4 [zcode]",
+                        "provider":  "zai",
+                        "model":  "GLM-5.4",
+                        "engine":  "zcode",
+                        "purpose":  "core-contract",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T03:01:55+01:00",
+                        "useful":  "yes",
+                        "note":  "Ten findings on the design, the main code claims confirmed by the judge; they decide revision 2 (Q4 reversed, Q2 kept with conditions, the three-phase form removed).",
+                        "when":  "2026-12-25T03:41:52+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "claude-fable-5-2",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1798166512
+                    },
+                    {
+                        "n":  3,
+                        "consult_id":  "f0c5af25-3c13-44a3-8da6-3739da9c4e37",
+                        "lineage":  "gemini :: gemini-4-neon-xhigh [agy]",
+                        "provider":  "gemini",
+                        "model":  "gemini-4-neon-xhigh",
+                        "engine":  "agy",
+                        "purpose":  "core-contract",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T03:01:48+01:00",
+                        "useful":  "yes",
+                        "note":  "Ten findings on the design, the main code claims confirmed by the judge; they decide revision 2 (Q4 reversed, Q2 kept with conditions, the three-phase form removed).",
+                        "when":  "2026-12-25T03:41:52+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "claude-fable-5-2",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1798166512
+                    },
+                    {
+                        "n":  4,
+                        "consult_id":  "7144ee8d-78b3-431a-8cc0-ae746b66d96f",
+                        "lineage":  "meta :: muse-spark-1.3-contributor [muse]",
+                        "provider":  "meta",
+                        "model":  "muse-spark-1.3-contributor",
+                        "engine":  "muse",
+                        "purpose":  "core-contract",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T03:00:35+01:00",
+                        "useful":  "yes",
+                        "note":  "Ten findings on the design, the main code claims confirmed by the judge; they decide revision 2 (Q4 reversed, Q2 kept with conditions, the three-phase form removed).",
+                        "when":  "2026-12-25T03:41:52+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "anthropic",
+                                      "model":  "claude-fable-5-2",
+                                      "source":  "consult_coordinator"
+                                  },
+                        "telemetry_sent":  1798166512
+                    }
+                ]
+}
