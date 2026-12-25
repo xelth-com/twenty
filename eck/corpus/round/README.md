@@ -47,6 +47,8 @@ on their own only after `cp $ECK_TARGET/debug/eck-crm $ECK_RUN/capture/writes/ec
 - `surface.sh`: what the gateway of a worker's tree answers of every operation of the frontend, against the tables of `docs/notes/surface.md`
   (`surface.sh write` puts them there). Asks no reference and starts no gateway.
 
+- `locales-twin.sh`: the state in 35 locales, refusals, event streams and a migrated store against the read clone (`docs/notes/locales.md`); it needs a store of
+  its own import (`locales-twin.sh import`, about ten minutes).
 - `files.sh`, `files-browser.sh`: not part of the round. What stock Twenty does with files, observed on the clone on 3700, which they write to (`docs/upstream/28-files-observed.md`, section 12).
 
 `sources_sha256` in `round.json` ties the build to the commit; `round-manifest.mjs` says how to make it from a checkout.

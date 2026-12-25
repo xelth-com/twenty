@@ -136,13 +136,12 @@ Of the 529 fields that are not served, 29 are refused by a sentence of their own
 |---|---:|---:|
 | WP-074 | 1 | 1 |
 | WP-075 | 12 | 23 |
-| WP-076 | 10 | 13 |
+| WP-076 | 11 | 14 |
 | WP-077 | 43 | 44 |
 | WP-078 | 4 | 7 |
 | WP-079 | 2 | 2 |
 | WP-080 |  | records: FindDuplicates, records: MergeMany |
 | WP-082 | 16 | 17 |
-| WP-083 | 1 | 1 |
 | WP-084 | 1 | 1 |
 | WP-091 | 32 | 33 |
 | WP-092 | 38 | 49 |
