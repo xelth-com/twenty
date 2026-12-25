@@ -133,7 +133,7 @@ are read and replaced under the same lock, so nobody can see one without the oth
 rows a change has just rewritten (a renamed key reads as null, a removed option makes a group-by refuse, a filter over a dropped key finds nothing and a many-write answers `[]` without ever calling `apply`, `write.rs:1134`). So:
 
 - a record request that did not commit anything reads the state mark once more **after its last store read and before it answers**, an error answer included. If generation, `model_revision` or the stale flag differ from what it started with, it is made again (2.4);
-- one that did commit was checked by `apply` in the transaction (2.4). It is never made again. The rest of its answer (the relations round the written records, `write.rs:832-851`) is read after the commit; if the mark has moved by then, or a read fails, the client is told by name that the write **was made** and its answer could not be read. That is rare and true; an answer with silent nulls would not be.
+- one that did commit was checked by `apply` in the transaction (2.4). It is never made again. The rest of its answer (the relations round the written records, `write.rs:832-851`) is read after the commit; if the mark has moved by then, or a read fails, the client gets `data: null` and an error of a code of its own, **`eck_written_answer_unread`**: the write **was made**, its answer could not be read, read the records again. No other refusal carries that code, so a frontend can tell it from a write that failed (`eck_model_moved` and `eck_conflict`: nothing written; `eck_store_error` is left for failures before or at the commit). Rare and true; an answer with silent nulls would not be.
 
 This is two reads of the mark for an authenticated request that makes four today, and one more than none in development mode. Records themselves change between two reads of one request today as well; that is not the model's business and stays.
 
@@ -370,7 +370,7 @@ gives `eck_model_moved`; a view write whose role lost the flag between two attem
 Each is one merge with the round green. Steps 1 to 3 change nothing a client can see.
 
 1. **Builder and check.** `crm-state/src/definitions.rs`, `model.rs` (`PartialEq`), `crm-import/src/check.rs`. Run on a copy of a base store: 0 differences, 82 fields missing, all of them tails.
-2. **Tails, format 5, fill.** `crm-import/src/state.rs` (the paged `fields`, the check of 1.3, the comparison at the end), `fetch.rs`, `viewstate.rs:29`, `crm-import/src/fill.rs` (new), `corpus/round/implive.sh`. In the same merge every stored seed `crm-migrate` reads as the upgraded one, and the base stores of the round, are filled once. The check is now full equality.
+2. **Tails, format 5, fill.** `crm-import/src/state.rs` (the paged `fields`, the check of 1.3, the comparison at the end), `fetch.rs`, `viewstate.rs:29`, `crm-import/src/fill.rs` (new), `corpus/round/implive.sh`. The round's scripts fill each **copy** of a base store, the upgraded seeds of `crm-migrate` among them (`eck_fill` in `corpus/round/env.sh`); the bases stay as they are while other trees read format 4. The check is now full equality.
 3. **One `Current` per request, still from the file.** `crm-gateway/src/snapshot.rs` (new), `native.rs`, `permissions.rs`, `startup.rs`, `state/write.rs` (the caller), `crm-exec/src/write.rs` (phone tables out of `WriteSetup`). Only a refactoring, and the largest diff: alone, so the oracles speak about nothing else.
 4. **Built from the state.** `state.rs` (`Loaded`, `Current`, the reload of 2.2), the snapshot in `swap` as well, `crm-store/src/state.rs` (one read), `native.rs` (`open`, `serves_state`), `app.rs`, `main.rs`. The file must equal the state. `Native::new` and the gateway's tests that open a store with a file and no state (`crm-gateway/tests/native.rs:414`, `identity.rs:402`, `writes.rs:122`) get a helper that writes a state from their definitions.
 5. **Moved model.** `model_revision` in the mark, the lists of 2.4, `ModelStamp` in `WriteBatch`, `ModelMoved` in `apply`, the gateway's loop, the check before an answer; the tests of section 5.
@@ -396,10 +396,10 @@ Each is one merge with the round green. Steps 1 to 3 change nothing a client can
 
 | | Unknown | Settled by |
 |---|---|---|
-| U1 | that file and *stored* state are equal on v2.74.0 | step 1, on a copy of the server's store |
+| U1 | that file and *stored* state are equal on v2.74.0 | **settled** on a copy of the server's store: 48 objects and 3 applications in both, 944 fields in the file and 862 in the state, the 82 missing ones all branches a head names, no other difference. Filled (section 4): 944 in both, nothing missing, 82 rows added, no other row changed |
 | U2 | whether the List and `fieldsList` hold inactive objects and fields and remote objects, as the paged queries do | on the disposable stack: deactivate a custom object and a field, then ask both. An import stops if a field is in one listing only (1.3) |
-| U3 | whether `REMOVE TABLE` takes part in a client transaction | step 1's store test; the answer goes into `docs/notes/surrealdb-4-observed.md` |
-| U4 | how many rewrites one transaction bears, and how long others wait; with and without an event per record | step 1's probe, same place; the limit of 3.6 follows |
+| U3 | whether `REMOVE TABLE` takes part in a client transaction | **settled**: it does, on Mem and SurrealKV (`docs/notes/surrealdb-4-observed.md`). `change_model` can remove a table in its transaction |
+| U4 | how many rewrites one transaction bears, and how long others wait; with and without an event per record | **owed**: `crates/crm-store/tests/edit_probe.rs` in a release build, alone on the machine, 1,000, 10,000 and 50,000 records. The slowest one-event form gives a time per record; the limit of 3.6 is two seconds divided by it, rounded down, and not above the largest size that ran within 3 GB |
 | U5 | what the reference does to existing values: default of a new field, removed or renamed option, renamed field or object (and its tails' names); whom it tells | WP-076a's observation |
 | U6 | the time of a build | the log line of step 4 (2.5) |
 | U7 | whether `options[].label` differs per locale | **settled**: 130 options on 32 fields asked in five locales, none differs; `Field.label` and `description` do. The definitions are those of the base locale |
