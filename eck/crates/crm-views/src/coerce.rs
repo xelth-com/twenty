@@ -227,6 +227,58 @@ pub fn arguments(rules: &Rules, mutation: &str, variables: &Value) -> Res<Map<St
     Ok(out)
 }
 
+/// How many faults the variables have: GraphQL reports each as an error of its own.
+pub fn faults(rules: &Rules, mutation: &str, variables: &Value) -> usize {
+    let args = rules
+        .get(&format!("mutations.{mutation}.args"))
+        .and_then(Value::as_array);
+    args.into_iter()
+        .flatten()
+        .filter_map(|a| {
+            let ty = a.get("type").and_then(Value::as_str)?;
+            Some(faults_of(
+                rules,
+                ty,
+                variables.get(a.get("name")?.as_str()?)?,
+            ))
+        })
+        .sum()
+}
+
+fn faults_of(rules: &Rules, ty: &str, v: &Value) -> usize {
+    let inner = ty.strip_suffix('!').unwrap_or(ty);
+    if let (Some(of), Value::Array(items)) =
+        (inner.strip_prefix('[').and_then(|t| t.strip_suffix(']')), v)
+    {
+        return items.iter().map(|i| faults_of(rules, of, i)).sum();
+    }
+    let fields = rules
+        .get(&format!("types.{inner}"))
+        .and_then(Value::as_array);
+    let (Some(fields), Value::Object(m)) = (fields, v) else {
+        return usize::from(value(rules, ty, v).is_err());
+    };
+    let named = |k: &str| {
+        fields
+            .iter()
+            .any(|f| f.get("name").and_then(Value::as_str) == Some(k))
+    };
+    let unknown = m.keys().filter(|k| !named(k)).count();
+    let of_fields = fields.iter().map(|f| {
+        let (Some(name), Some(ty)) = (
+            f.get("name").and_then(Value::as_str),
+            f.get("type").and_then(Value::as_str),
+        ) else {
+            return 0;
+        };
+        match m.get(name) {
+            Some(x) => faults_of(rules, ty, x),
+            None => usize::from(ty.ends_with('!')),
+        }
+    });
+    of_fields.sum::<usize>() + unknown
+}
+
 /// Used by callers that only want the refusal of a [`Stop`].
 pub fn refusal_of(stop: Stop) -> Option<crate::rules::Refusal> {
     match stop {

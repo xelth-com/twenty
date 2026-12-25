@@ -13,9 +13,14 @@
 //! runs every recorded case); what no recording settles is `unsupported`. No message, operand, fill-in or hash of the reference is
 //! a literal here: they are the data file `compat/view-rules.json`, derived by `corpus/tools/derive-view-rules.mjs`. The rule has no
 //! I/O, no engine, no clock and no random source: ids, times and hash tokens come from the caller's [`Source`].
+//!
+//! The writes of navigation menu items (WP-075) are the module [`navigation`], with a data file and recordings of their own.
 
+pub mod address;
 mod apply;
 pub mod coerce;
+pub mod condition;
+pub mod navigation;
 pub mod rows;
 pub mod rules;
 
@@ -24,8 +29,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{json, Value};
 
 pub use rows::{
-    Kind, Row, Stored, ViewFieldGroupRef, ViewFieldRow, ViewFilterGroupRow, ViewFilterRow,
-    ViewGroupRow, ViewRow, ViewSortRow,
+    Kind, NavigationMenuItemRow, Row, Stored, ViewFieldGroupRef, ViewFieldRow, ViewFilterGroupRow,
+    ViewFilterRow, ViewGroupRow, ViewRow, ViewSortRow,
 };
 pub use rules::{Refusal, Rules, Unsupported, REASONS};
 
