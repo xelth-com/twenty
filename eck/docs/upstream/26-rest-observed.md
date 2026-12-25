@@ -11,6 +11,7 @@ Recorded on the read clone (3590) on 2026-12-25 with `corpus/tools/rest-observe.
 * Every other path, known or not, is refused before anything of it is read (`credential.*`), with `Content-Type: application/json` (no charset):
   none: 403 `{"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}`;
   a bearer that is no token: 401 `{"statusCode":401,"messages":["Token invalid."],"error":"UNAUTHENTICATED"}`.
+  An access token past its 30 minutes: the same with `Token has expired.` (seen by the twin, not in the recordings).
 * A session's token works as a bearer the way it does on `/graphql`.
 
 ## 2. Three error envelopes

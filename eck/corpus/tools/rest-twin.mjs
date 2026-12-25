@@ -52,16 +52,24 @@ const refusals = [];
 const counts = {};
 const reasons = {};
 let keyOrder = 0;
-const theirs = await credentials(reference, wanted, { keyText: read('key-file'), password });
-const mine = await credentials(ours, wanted, { keyText: read('our-key-file'), password });
+// an access token lives 30 minutes, a run on a loaded machine longer: a caller signs in at its turn and again after 15 minutes
+const signedIn = [];
+const signInBoth = async (caller) => {
+  const side = async (server, keyFile) => { const c = (await credentials(server, [caller], { keyText: read(keyFile), password }))[caller]; if (c.cookie) signedIn.push([server, c]); return c; };
+  return { theirs: await side(reference, 'key-file'), mine: await side(ours, 'our-key-file') };
+};
 try {
   for (const caller of wanted) {
     const kept = new Map();
     const file = recorded && path.join(recorded, `${caller}.jsonl`);
     if (file && fs.existsSync(file)) for (const l of fs.readFileSync(file, 'utf8').split('\n').filter(Boolean)) { const r = JSON.parse(l); kept.set(r.id, r); }
     const open = cases.filter((c) => c.callers.includes(caller));
+    let current = signInBoth(caller);
+    let since = Date.now();
+    const signIns = () => { if (Date.now() - since > 900000) { since = Date.now(); current = signInBoth(caller); } return current; };
     const one = async (c) => {
-      const b = await ours.ask({ method: c.method, route: c.path, token: mine[caller].token, body: c.body });
+      const { theirs, mine } = await signIns();
+      const b = await ours.ask({ method: c.method, route: c.path, token: mine.token, body: c.body });
       const ourText = scrub(b.text);
       const our = { status: b.status, contentType: b.headers['content-type'] ?? null, body: parsed(ourText) };
       let result;
@@ -74,7 +82,7 @@ try {
       } else {
         let ref = kept.get(c.id);
         if (!ref) {
-          const a = await reference.ask({ method: c.method, route: c.path, token: theirs[caller].token, body: c.body });
+          const a = await reference.ask({ method: c.method, route: c.path, token: theirs.token, body: c.body });
           ref = { status: a.status, contentType: a.headers['content-type'] ?? null, body: parsed(scrub(a.text)) };
         }
         if (ref.sha256) our.body = digest(ourText);
@@ -96,7 +104,7 @@ try {
     await Promise.all(Array.from({ length: Number(opt('at-once', '4')) }, async () => { for (let c; (c = open.shift()); ) await one(c); }));
   }
 } finally {
-  for (const [server, creds] of [[reference, theirs], [ours, mine]]) for (const c of Object.values(creds)) if (c.cookie) await signOut(server, c);
+  for (const [server, c] of signedIn) await signOut(server, c);
 }
 const total = { equal: 0, cursor: 0, unordered: 0, refused: 0, different: 0 };
 for (const g of Object.values(counts)) for (const c of Object.values(g)) for (const k of Object.keys(total)) total[k] += c[k];
@@ -106,3 +114,4 @@ fs.writeFileSync(path.join(OUT, 'differences.jsonl'), differences.map((d) => `${
 fs.writeFileSync(path.join(OUT, 'refusals.jsonl'), refusals.map((d) => `${JSON.stringify(d)}\n`).join(''));
 console.log(JSON.stringify({ total, keyOrder }));
 for (const d of differences.slice(0, 40)) console.log(d.caller, d.id, String(d.detail).slice(0, 260));
+if (total.different > 0) process.exitCode = 1;

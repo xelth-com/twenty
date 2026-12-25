@@ -52,7 +52,7 @@ export const craftedCases = ({ definitions, ids }) => {
   for (let i = 0; i < 60; i += 1) {
     const object = pick(Object.keys(dimensions));
     const by = [...new Set([pick(dimensions[object]), pick(dimensions[object])])];
-    const aggregate = [...new Set([pick(['totalCount', 'countNotEmptyId', 'countUniqueValuesCreatedAt']), object === 'opportunities' ? pick(['sumAmountAmountMicros', 'avgAmountAmountMicros']) : 'totalCount'])];
+    const aggregate = [...new Set([pick(['totalCount', 'countNotEmptyId', 'countNotEmptyCreatedAt']), object === 'opportunities' ? pick(['sumAmountAmountMicros', 'avgAmountAmountMicros']) : 'totalCount'])];
     const params = { group_by: JSON.stringify(by.map((d) => nested(d, true))), aggregate: JSON.stringify(aggregate), order_by: JSON.stringify(by.map((d) => nested(d, pick(['AscNullsFirst', 'DescNullsLast'])))) };
     if (rnd(2) === 0) params.limit = 1 + rnd(20);
     if (rnd(3) === 0) params.filter = `createdAt[gte]:"2026-11-${10 + rnd(18)}T00:00:00.000Z"`;

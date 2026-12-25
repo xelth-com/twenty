@@ -30,6 +30,8 @@ The envelope is `{"statusCode":501,"error":"NotImplementedException","messages":
 | a group-by without a dimension | the reference answers one empty group per record (50); recorded, not built |
 | `/rest/open-api/*` | a document of 1.2 MB made from every object and field; the generator (`open-api/utils`) would have to be ported and is a package of its own |
 | the other controllers under `/rest` | outside this stage |
+| an ordering through a relation (`accountOwner.name.firstName`) | the rows are right, but the page's cursors do not hold the relation's key (the reference's do); WP-072's codec has to add it |
+| `depth=1` with a relation to the chats (`inboxThreads`, `inboxThreadTargets`) | the reference shows them to a role with the AI flag, which this server does not serve. Most objects have one: for such a role `depth=1` is served with `fields` that do not name it |
 | several one-to-many relations of one record | the reference states no order for them |
 | every method but `GET` | stage 2 |
 
