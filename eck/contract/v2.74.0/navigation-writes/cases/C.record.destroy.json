@@ -1,0 +1,68 @@
+{
+  "case": "C.record.destroy",
+  "caller": "admin (Admin)",
+  "title": "the person is destroyed",
+  "run": "7i67p",
+  "before": {
+    "rows": [
+      {
+        "id": "ee16c613-5809-4afb-b740-46ea81a28a44",
+        "type": "RECORD",
+        "userWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+        "targetRecordId": "2dd03a1d-0d6e-47a5-8d79-b6ceb34bb358",
+        "targetObjectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+        "viewId": null,
+        "parentId": null,
+        "name": null,
+        "link": null,
+        "nativePageKey": null,
+        "builtInSectionKey": null,
+        "visibleItemLimit": null,
+        "conditionalAvailability": null,
+        "icon": null,
+        "color": null,
+        "pageLayoutId": null,
+        "inboxChannelId": null,
+        "workflowId": null,
+        "agentId": null,
+        "position": 1,
+        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+        "universalIdentifier": "ee16c613-5809-4afb-b740-46ea81a28a44",
+        "isActive": true,
+        "createdAt": "2026-12-25T01:02:01.503Z",
+        "updatedAt": "2026-12-25T01:02:01.503Z",
+        "__typename": "NavigationMenuItem"
+      }
+    ],
+    "gone": []
+  },
+  "change": {
+    "rows": [],
+    "gone": []
+  },
+  "firstSeenAfterMs": null,
+  "hashes": [],
+  "identifiers": {
+    "ee16c613-5809-4afb-b740-46ea81a28a44": {
+      "admin": null
+    }
+  },
+  "frames": {},
+  "request": {
+    "query": "mutation M($id: UUID!) { destroyPerson(id: $id) { id } }",
+    "variables": {
+      "id": "2dd03a1d-0d6e-47a5-8d79-b6ceb34bb358"
+    }
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "data": {
+        "destroyPerson": {
+          "id": "2dd03a1d-0d6e-47a5-8d79-b6ceb34bb358"
+        }
+      }
+    }
+  }
+}
