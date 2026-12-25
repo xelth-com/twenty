@@ -60,9 +60,9 @@ one event per change, so the batch's `actor` says where those start: `byForeignK
 on (counted from 0) are the database's and not to be published. It is absent when there are none.
 
 The rules are made once, at the start of the gateway, from the definitions and the stored workspace state (`compat/write-effects.graphql`:
-the timeline activity types, the indexes, the navigation menu items). Without `ECK_CRM_NATIVE_STATE=on`, or with a
+the timeline activity types, the indexes). Without `ECK_CRM_NATIVE_STATE=on`, or with a
 stored state that does not hold them, the gateway starts, reads, and refuses every record write; the log says why. A change of that state
-(a new index, another menu item) is seen at the next start.
+(a new index) is seen at the next start.
 
 Reads inside a write: the rows by their join column (destroy: one statement per foreign key that points at the object, in one read), the
 targets of a note or a task, the names of the linked records, the activities of the last ten minutes on the timelines concerned.
@@ -78,7 +78,6 @@ targets of a note or a task, the names of the linked records, the activities of 
 | create, soft delete, restore, destroy of a `workspaceMember` | the reference changes the member's account and rights with it |
 | create and update of a `timelineActivity` | the reference checks its type and stamps it |
 | create, update, destroy of a `person` whose changed address, or new company, concerns a held participant | the reference matches the participants anew in jobs |
-| soft delete of a record a navigation menu item points at | the reference deletes the item |
 | restore of a note or task whose target cannot come back (a live one links the same two records) | the reference restores the record and answers with an error: half a write |
 | an update that moves `updatedBy` away from an imported actor whose context the store does not hold | the activity shows the actor before |
 | a target that names two records at once; an update of the moment of a record activities are linked to | never observed |
