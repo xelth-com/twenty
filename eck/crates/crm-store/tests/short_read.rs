@@ -9,8 +9,12 @@ use surrealdb::types::Value;
 use surrealdb::Surreal;
 
 const ROWS: usize = 4000;
-/// The engine reads ahead while at most half as many scans are open as there are cores: these open and close all the time.
-const SMALL_READERS: usize = 6;
+
+/// The engine reads ahead while at most half as many scans are open as there are cores (counted as it counts them): this many
+/// small readers, which open and close all the time, cross that line again and again.
+fn small_readers() -> usize {
+    std::thread::available_parallelism().map_or(1, |cores| cores.get()) + 3
+}
 
 async fn rows_of(db: &Surreal<Db>, query: &str) -> usize {
     let mut answer = db.query(query).await.expect("the query runs");
@@ -44,7 +48,7 @@ async fn a_whole_range_read_beside_others_returns_every_row() {
     let done = Arc::new(AtomicBool::new(false));
     let small = Arc::new(AtomicUsize::new(0));
     let mut others = Vec::new();
-    for _ in 0..SMALL_READERS {
+    for _ in 0..small_readers() {
         let (db, done, small) = (db.clone(), Arc::clone(&done), Arc::clone(&small));
         others.push(tokio::spawn(async move {
             while !done.load(Ordering::Relaxed) {
