@@ -1,0 +1,939 @@
+{
+ "case": "refusals/unknown",
+ "title": "Every mutation with an id that names nothing, and one that is no id",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T18:59:57.768Z",
+ "steps": [
+  {
+   "step": "updatePageLayout",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayout",
+    "variables": {
+     "id": "8117c0d1-5fbd-4b38-95d0-45258982ded0",
+     "input": {
+      "name": "eck-lw x"
+     }
+    }
+   },
+   "tookMs": 496,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout to update not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "destroyPageLayout",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayout",
+    "variables": {
+     "id": "8117c0d1-5fbd-4b38-95d0-45258982ded0"
+    }
+   },
+   "tookMs": 68,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout to destroy not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "updatePageLayoutWithTabsAndWidgets",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "8117c0d1-5fbd-4b38-95d0-45258982ded0",
+     "input": {
+      "name": "eck-lw x",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "tabs": [
+       {
+        "id": "2724eeac-8e06-404d-b35f-02dd57298521",
+        "title": "x",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": []
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 21,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout with ID \"8117c0d1-5fbd-4b38-95d0-45258982ded0\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "resetPageLayoutToDefault",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "ResetPageLayoutToDefault",
+    "variables": {
+     "id": "8117c0d1-5fbd-4b38-95d0-45258982ded0"
+    }
+   },
+   "tookMs": 37,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout with ID \"8117c0d1-5fbd-4b38-95d0-45258982ded0\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "resetPageLayoutTabToDefault",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "ResetPageLayoutTabToDefault",
+    "variables": {
+     "id": "8117c0d1-5fbd-4b38-95d0-45258982ded0"
+    }
+   },
+   "tookMs": 25,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout tab with ID \"8117c0d1-5fbd-4b38-95d0-45258982ded0\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "resetPageLayoutWidgetToDefault",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "ResetPageLayoutWidgetToDefault",
+    "variables": {
+     "id": "8117c0d1-5fbd-4b38-95d0-45258982ded0"
+    }
+   },
+   "tookMs": 17,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout widget with ID \"8117c0d1-5fbd-4b38-95d0-45258982ded0\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "createPageLayoutTab",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutTab",
+    "variables": {
+     "input": {
+      "title": "x",
+      "pageLayoutId": "8117c0d1-5fbd-4b38-95d0-45258982ded0"
+     }
+    }
+   },
+   "tookMs": 13,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Could not find pageLayout for given pageLayoutId",
+       "extensions": {
+        "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "updatePageLayoutTab",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutTab",
+    "variables": {
+     "id": "8117c0d1-5fbd-4b38-95d0-45258982ded0",
+     "input": {
+      "title": "x"
+     }
+    }
+   },
+   "tookMs": 20,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout tab to update not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "destroyPageLayoutTab",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayoutTab",
+    "variables": {
+     "id": "8117c0d1-5fbd-4b38-95d0-45258982ded0"
+    }
+   },
+   "tookMs": 34,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout tab to destroy not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "createPageLayoutWidget",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "8117c0d1-5fbd-4b38-95d0-45258982ded0",
+      "title": "x",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 0,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com"
+      }
+     }
+    }
+   },
+   "tookMs": 48,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Could not find pageLayoutTab for given pageLayoutTabId",
+       "extensions": {
+        "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "updatePageLayoutWidget",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdateWholePageLayoutWidget",
+    "variables": {
+     "id": "8117c0d1-5fbd-4b38-95d0-45258982ded0",
+     "input": {
+      "title": "x"
+     }
+    }
+   },
+   "tookMs": 23,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout widget with ID \"8117c0d1-5fbd-4b38-95d0-45258982ded0\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "destroyPageLayoutWidget",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayoutWidget",
+    "variables": {
+     "id": "8117c0d1-5fbd-4b38-95d0-45258982ded0"
+    }
+   },
+   "tookMs": 9,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout widget to destroy not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "upsertFieldsWidget",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertFieldsWidget",
+    "variables": {
+     "input": {
+      "widgetId": "8117c0d1-5fbd-4b38-95d0-45258982ded0",
+      "fields": []
+     }
+    }
+   },
+   "tookMs": 25,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Fields widget not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "upsertViewWidget",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "8117c0d1-5fbd-4b38-95d0-45258982ded0"
+     }
+    }
+   },
+   "tookMs": 29,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Record table widget not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "updatePageLayout, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayout",
+    "variables": {
+     "id": "not-an-id",
+     "input": {
+      "name": "eck-lw x"
+     }
+    }
+   },
+   "tookMs": 21,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout to update not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "destroyPageLayout, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayout",
+    "variables": {
+     "id": "not-an-id"
+    }
+   },
+   "tookMs": 20,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout to destroy not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "updatePageLayoutWithTabsAndWidgets, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "not-an-id",
+     "input": {
+      "name": "eck-lw x",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "tabs": [
+       {
+        "id": "e762011f-2efc-488b-bd1f-919d1b86a1b6",
+        "title": "x",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": []
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 36,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout with ID \"not-an-id\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "resetPageLayoutToDefault, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "ResetPageLayoutToDefault",
+    "variables": {
+     "id": "not-an-id"
+    }
+   },
+   "tookMs": 50,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout with ID \"not-an-id\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "resetPageLayoutTabToDefault, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "ResetPageLayoutTabToDefault",
+    "variables": {
+     "id": "not-an-id"
+    }
+   },
+   "tookMs": 27,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout tab with ID \"not-an-id\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "resetPageLayoutWidgetToDefault, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "ResetPageLayoutWidgetToDefault",
+    "variables": {
+     "id": "not-an-id"
+    }
+   },
+   "tookMs": 31,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout widget with ID \"not-an-id\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "createPageLayoutTab, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutTab",
+    "variables": {
+     "input": {
+      "title": "x",
+      "pageLayoutId": "not-an-id"
+     }
+    }
+   },
+   "tookMs": 11,
+   "response": {
+    "status": 400,
+    "body": {
+     "errors": [
+      {
+       "message": "Invalid UUID: 'not-an-id'",
+       "extensions": {
+        "value": "not-an-id",
+        "code": "GRAPHQL_VALIDATION_FAILED",
+        "http": {
+         "status": 400
+        },
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ]
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "updatePageLayoutTab, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutTab",
+    "variables": {
+     "id": "not-an-id",
+     "input": {
+      "title": "x"
+     }
+    }
+   },
+   "tookMs": 40,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout tab to update not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "destroyPageLayoutTab, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayoutTab",
+    "variables": {
+     "id": "not-an-id"
+    }
+   },
+   "tookMs": 14,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout tab to destroy not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "createPageLayoutWidget, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "not-an-id",
+      "title": "x",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 0,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com"
+      }
+     }
+    }
+   },
+   "tookMs": 14,
+   "response": {
+    "status": 400,
+    "body": {
+     "errors": [
+      {
+       "message": "Invalid UUID: 'not-an-id'",
+       "extensions": {
+        "value": "not-an-id",
+        "code": "GRAPHQL_VALIDATION_FAILED",
+        "http": {
+         "status": 400
+        },
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ]
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "updatePageLayoutWidget, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdateWholePageLayoutWidget",
+    "variables": {
+     "id": "not-an-id",
+     "input": {
+      "title": "x"
+     }
+    }
+   },
+   "tookMs": 20,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout widget with ID \"not-an-id\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "destroyPageLayoutWidget, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayoutWidget",
+    "variables": {
+     "id": "not-an-id"
+    }
+   },
+   "tookMs": 30,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout widget to destroy not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "upsertFieldsWidget, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertFieldsWidget",
+    "variables": {
+     "input": {
+      "widgetId": "not-an-id",
+      "fields": []
+     }
+    }
+   },
+   "tookMs": 32,
+   "response": {
+    "status": 400,
+    "body": {
+     "errors": [
+      {
+       "message": "Invalid UUID: 'not-an-id'",
+       "extensions": {
+        "value": "not-an-id",
+        "code": "GRAPHQL_VALIDATION_FAILED",
+        "http": {
+         "status": 400
+        },
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ]
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "upsertViewWidget, no id",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "not-an-id"
+     }
+    }
+   },
+   "tookMs": 21,
+   "response": {
+    "status": 400,
+    "body": {
+     "errors": [
+      {
+       "message": "Invalid UUID: 'not-an-id'",
+       "extensions": {
+        "value": "not-an-id",
+        "code": "GRAPHQL_VALIDATION_FAILED",
+        "http": {
+         "status": 400
+        },
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ]
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  }
+ ]
+}

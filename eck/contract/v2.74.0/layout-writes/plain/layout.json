@@ -1,0 +1,805 @@
+{
+ "case": "plain/layout",
+ "title": "createPageLayout: what the server fills in; then the name, the type and the object changed one by one",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T18:03:19.714Z",
+ "steps": [
+  {
+   "step": "only a name",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayout",
+    "variables": {
+     "input": {
+      "name": "  eck-lw smallest "
+     }
+    }
+   },
+   "tookMs": 2094,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayout": {
+       "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw smallest",
+       "objectMetadataId": null,
+       "type": "RECORD_PAGE",
+       "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:02:48.586Z",
+       "updatedAt": "2026-12-25T18:02:48.586Z",
+       "tabs": null,
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayout",
+      "name": "layout \"eck-lw smallest\"",
+      "row": {
+       "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "name": "eck-lw smallest",
+       "type": "RECORD_PAGE",
+       "width": "WIDE",
+       "createdAt": "2026-12-25T18:02:48.586+00:00",
+       "deletedAt": null,
+       "updatedAt": "2026-12-25T18:02:48.586+00:00",
+       "isFullWidth": true,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "isFirstTabPinned": true,
+       "objectMetadataId": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "defaultTabToFocusOnMobileAndSidePanelId": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "navigationMenuItem",
+    "objectMetadata",
+    "pageLayout",
+    "pageLayoutFilter",
+    "pageLayoutTab"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      7
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw smallest",
+          "type": "RECORD_PAGE",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:02:48.586Z",
+          "updatedAt": "2026-12-25T18:02:48.586Z",
+          "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      7
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "a dashboard",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayout",
+    "variables": {
+     "input": {
+      "name": "eck-lw dashboard",
+      "type": "DASHBOARD"
+     }
+    }
+   },
+   "tookMs": 671,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayout": {
+       "id": "01a2ae5e-b964-71ba-aeee-a628b8259b91",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw dashboard",
+       "objectMetadataId": null,
+       "type": "DASHBOARD",
+       "universalIdentifier": "01a2ae5e-b964-71ba-aeee-a628b8259b91",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:02:53.156Z",
+       "updatedAt": "2026-12-25T18:02:53.156Z",
+       "tabs": null,
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayout",
+      "name": "layout \"eck-lw dashboard\"",
+      "row": {
+       "id": "01a2ae5e-b964-71ba-aeee-a628b8259b91",
+       "name": "eck-lw dashboard",
+       "type": "DASHBOARD",
+       "width": "WIDE",
+       "createdAt": "2026-12-25T18:02:53.156+00:00",
+       "deletedAt": null,
+       "updatedAt": "2026-12-25T18:02:53.156+00:00",
+       "isFullWidth": true,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "isFirstTabPinned": true,
+       "objectMetadataId": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae5e-b964-71ba-aeee-a628b8259b91",
+       "defaultTabToFocusOnMobileAndSidePanelId": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "navigationMenuItem",
+    "objectMetadata",
+    "pageLayout",
+    "pageLayoutFilter",
+    "pageLayoutTab"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      33
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2ae5e-b964-71ba-aeee-a628b8259b91",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw dashboard",
+          "type": "DASHBOARD",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:02:53.156Z",
+          "updatedAt": "2026-12-25T18:02:53.156Z",
+          "id": "01a2ae5e-b964-71ba-aeee-a628b8259b91",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae5e-b964-71ba-aeee-a628b8259b91"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      33
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "a second record page of an object that has one",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayout",
+    "variables": {
+     "input": {
+      "name": "eck-lw pets",
+      "type": "RECORD_PAGE",
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316"
+     }
+    }
+   },
+   "tookMs": 478,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayout": {
+       "id": "01a2ae5e-c64e-7184-a332-75a522180700",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw pets",
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "type": "RECORD_PAGE",
+       "universalIdentifier": "01a2ae5e-c64e-7184-a332-75a522180700",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:02:56.462Z",
+       "updatedAt": "2026-12-25T18:02:56.462Z",
+       "tabs": null,
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayout",
+      "name": "layout \"eck-lw pets\" of pet",
+      "row": {
+       "id": "01a2ae5e-c64e-7184-a332-75a522180700",
+       "name": "eck-lw pets",
+       "type": "RECORD_PAGE",
+       "width": "WIDE",
+       "createdAt": "2026-12-25T18:02:56.462+00:00",
+       "deletedAt": null,
+       "updatedAt": "2026-12-25T18:02:56.462+00:00",
+       "isFullWidth": true,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "isFirstTabPinned": true,
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae5e-c64e-7184-a332-75a522180700",
+       "defaultTabToFocusOnMobileAndSidePanelId": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "navigationMenuItem",
+    "objectMetadata",
+    "pageLayout",
+    "pageLayoutFilter",
+    "pageLayoutTab"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      7
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2ae5e-c64e-7184-a332-75a522180700",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw pets",
+          "type": "RECORD_PAGE",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:02:56.462Z",
+          "updatedAt": "2026-12-25T18:02:56.462Z",
+          "id": "01a2ae5e-c64e-7184-a332-75a522180700",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae5e-c64e-7184-a332-75a522180700"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      8
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the name",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayout",
+    "variables": {
+     "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+     "input": {
+      "name": " eck-lw renamed "
+     }
+    }
+   },
+   "tookMs": 115,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayout": {
+       "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw renamed",
+       "objectMetadataId": null,
+       "type": "RECORD_PAGE",
+       "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:02:48.586Z",
+       "updatedAt": "2026-12-25T18:02:59.484Z",
+       "tabs": null,
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "pageLayout",
+      "name": "layout \"eck-lw smallest\"",
+      "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+      "changes": {
+       "name": {
+        "before": "eck-lw smallest",
+        "after": "eck-lw renamed"
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "pageLayout"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      7
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+        "properties": {
+         "updatedFields": [
+          "name"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw smallest",
+          "type": "RECORD_PAGE",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:02:48.586Z",
+          "updatedAt": "2026-12-25T18:02:48.586Z",
+          "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw renamed",
+          "type": "RECORD_PAGE",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:02:48.586Z",
+          "updatedAt": "2026-12-25T18:02:48.586Z",
+          "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293"
+         },
+         "diff": {
+          "name": {
+           "before": "eck-lw smallest",
+           "after": "eck-lw renamed"
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      6
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the same name again",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayout",
+    "variables": {
+     "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+     "input": {
+      "name": "eck-lw renamed"
+     }
+    }
+   },
+   "tookMs": 20,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayout": {
+       "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw renamed",
+       "objectMetadataId": null,
+       "type": "RECORD_PAGE",
+       "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:02:48.586Z",
+       "updatedAt": "2026-12-25T18:02:59.484Z",
+       "tabs": null,
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 5 seconds after the answer"
+  },
+  {
+   "step": "the type",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayout",
+    "variables": {
+     "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+     "input": {
+      "type": "DASHBOARD"
+     }
+    }
+   },
+   "tookMs": 1477,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayout": {
+       "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw renamed",
+       "objectMetadataId": null,
+       "type": "DASHBOARD",
+       "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:02:48.586Z",
+       "updatedAt": "2026-12-25T18:03:06.606Z",
+       "tabs": null,
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "pageLayout",
+      "name": "layout \"eck-lw smallest\"",
+      "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+      "changes": {
+       "type": {
+        "before": "RECORD_PAGE",
+        "after": "DASHBOARD"
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "pageLayout"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      7
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+        "properties": {
+         "updatedFields": [
+          "type"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw renamed",
+          "type": "RECORD_PAGE",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:02:48.586Z",
+          "updatedAt": "2026-12-25T18:02:59.484Z",
+          "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw renamed",
+          "type": "DASHBOARD",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:02:48.586Z",
+          "updatedAt": "2026-12-25T18:02:59.484Z",
+          "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293"
+         },
+         "diff": {
+          "type": {
+           "before": "RECORD_PAGE",
+           "after": "DASHBOARD"
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      8
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "an object",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayout",
+    "variables": {
+     "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+     "input": {
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316"
+     }
+    }
+   },
+   "tookMs": 706,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayout": {
+       "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw renamed",
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "type": "DASHBOARD",
+       "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:02:48.586Z",
+       "updatedAt": "2026-12-25T18:03:10.439Z",
+       "tabs": null,
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "pageLayout",
+      "name": "layout \"eck-lw smallest\"",
+      "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+      "changes": {
+       "objectMetadataId": {
+        "before": null,
+        "after": "f6b87482-d39f-4e34-8781-09b303019316"
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayout"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      17
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+        "properties": {
+         "updatedFields": [
+          "objectMetadataId"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw renamed",
+          "type": "DASHBOARD",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:02:48.586Z",
+          "updatedAt": "2026-12-25T18:03:06.606Z",
+          "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw renamed",
+          "type": "DASHBOARD",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:02:48.586Z",
+          "updatedAt": "2026-12-25T18:03:06.606Z",
+          "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293"
+         },
+         "diff": {
+          "objectMetadataId": {
+           "before": null,
+           "after": "f6b87482-d39f-4e34-8781-09b303019316"
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      24
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "nothing",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayout",
+    "variables": {
+     "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+     "input": {}
+    }
+   },
+   "tookMs": 113,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayout": {
+       "id": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw renamed",
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "type": "DASHBOARD",
+       "universalIdentifier": "01a2ae5e-a78a-74be-9b46-90dfe27f6293",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:02:48.586Z",
+       "updatedAt": "2026-12-25T18:03:10.439Z",
+       "tabs": null,
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 5 seconds after the answer"
+  }
+ ],
+ "names": {
+  "f6b87482-d39f-4e34-8781-09b303019316": "pet",
+  "20202020-1c25-4d02-bf25-6aeccf7ea419": "workspace 20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "01a2ae5e-a78a-74be-9b46-90dfe27f6293": "layout \"eck-lw smallest\"",
+  "01a2ae5e-b964-71ba-aeee-a628b8259b91": "layout \"eck-lw dashboard\"",
+  "01a2ae5e-c64e-7184-a332-75a522180700": "layout \"eck-lw pets\" of pet"
+ }
+}

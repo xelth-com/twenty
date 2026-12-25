@@ -1,0 +1,591 @@
+{
+ "case": "refusals/filters",
+ "title": "Filters of a dashboard while their feature flag is off",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T19:05:19.341Z",
+ "steps": [
+  {
+   "step": "an empty list",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-a32f-703c-8908-1bb7753849c0",
+     "input": {
+      "name": "eck-lw refusals",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+        "title": "First",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "e916f00f-c7f0-4fb0-9317-22957dde98e8",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Text",
+          "type": "STANDALONE_RICH_TEXT",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "STANDALONE_RICH_TEXT",
+           "body": {
+            "blocknote": null,
+            "markdown": "Some *text*",
+            "tiptap": null,
+            "__typename": "RichTextBody"
+           },
+           "__typename": "StandaloneRichTextConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a",
+           "__typename": "IframeConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "51976927-64ae-413e-ade5-cc9fcf0850f6",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Number",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "AGGREGATE_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "label": null,
+           "displayDataLabel": false,
+           "numberFormat": null,
+           "description": null,
+           "filter": null,
+           "prefix": null,
+           "suffix": null,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "ratioAggregateConfig": null,
+           "__typename": "AggregateChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       },
+       {
+        "id": "7539c0d1-746f-4b47-b03a-106707b389b6",
+        "title": "Second",
+        "position": 1,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "3a935587-e04c-460c-85da-d3034f607956",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "configuration": {
+           "configurationType": "BAR_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+           "primaryAxisGroupBySubFieldName": null,
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "primaryAxisManualSortOrder": null,
+           "secondaryAxisGroupByFieldMetadataId": null,
+           "secondaryAxisGroupBySubFieldName": null,
+           "secondaryAxisGroupByDateGranularity": "DAY",
+           "secondaryAxisOrderBy": null,
+           "secondaryAxisManualSortOrder": null,
+           "omitNullValues": null,
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "displayLegend": true,
+           "numberFormat": null,
+           "rangeMin": null,
+           "rangeMax": null,
+           "color": null,
+           "description": null,
+           "filter": null,
+           "groupMode": null,
+           "layout": "VERTICAL",
+           "isCumulative": null,
+           "splitMultiValueFields": true,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "__typename": "BarChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ],
+      "filters": []
+     }
+    }
+   },
+   "tookMs": 13,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Dashboard filters are disabled for this workspace",
+       "extensions": {
+        "subCode": "PAGE_LAYOUT_FILTERS_DISABLED",
+        "userFriendlyMessage": "Dashboard filters are disabled for this workspace.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "one filter",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-a32f-703c-8908-1bb7753849c0",
+     "input": {
+      "name": "eck-lw refusals",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+        "title": "First",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "e916f00f-c7f0-4fb0-9317-22957dde98e8",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Text",
+          "type": "STANDALONE_RICH_TEXT",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "STANDALONE_RICH_TEXT",
+           "body": {
+            "blocknote": null,
+            "markdown": "Some *text*",
+            "tiptap": null,
+            "__typename": "RichTextBody"
+           },
+           "__typename": "StandaloneRichTextConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a",
+           "__typename": "IframeConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "51976927-64ae-413e-ade5-cc9fcf0850f6",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Number",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "AGGREGATE_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "label": null,
+           "displayDataLabel": false,
+           "numberFormat": null,
+           "description": null,
+           "filter": null,
+           "prefix": null,
+           "suffix": null,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "ratioAggregateConfig": null,
+           "__typename": "AggregateChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       },
+       {
+        "id": "7539c0d1-746f-4b47-b03a-106707b389b6",
+        "title": "Second",
+        "position": 1,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "3a935587-e04c-460c-85da-d3034f607956",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "configuration": {
+           "configurationType": "BAR_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+           "primaryAxisGroupBySubFieldName": null,
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "primaryAxisManualSortOrder": null,
+           "secondaryAxisGroupByFieldMetadataId": null,
+           "secondaryAxisGroupBySubFieldName": null,
+           "secondaryAxisGroupByDateGranularity": "DAY",
+           "secondaryAxisOrderBy": null,
+           "secondaryAxisManualSortOrder": null,
+           "omitNullValues": null,
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "displayLegend": true,
+           "numberFormat": null,
+           "rangeMin": null,
+           "rangeMax": null,
+           "color": null,
+           "description": null,
+           "filter": null,
+           "groupMode": null,
+           "layout": "VERTICAL",
+           "isCumulative": null,
+           "splitMultiValueFields": true,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "__typename": "BarChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ],
+      "filters": [
+       {
+        "id": "dfe07e1f-a85b-4629-80e2-3c9443c298c5",
+        "label": "Species",
+        "position": 0,
+        "type": "SELECT",
+        "icon": null,
+        "fieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+        "targetObjectMetadataId": null,
+        "defaultValue": null,
+        "bindings": [
+         {
+          "pageLayoutWidgetId": "3a935587-e04c-460c-85da-d3034f607956",
+          "fieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 23,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Dashboard filters are disabled for this workspace",
+       "extensions": {
+        "subCode": "PAGE_LAYOUT_FILTERS_DISABLED",
+        "userFriendlyMessage": "Dashboard filters are disabled for this workspace.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "null",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-a32f-703c-8908-1bb7753849c0",
+     "input": {
+      "name": "eck-lw refusals",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+        "title": "First",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "e916f00f-c7f0-4fb0-9317-22957dde98e8",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Text",
+          "type": "STANDALONE_RICH_TEXT",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "STANDALONE_RICH_TEXT",
+           "body": {
+            "blocknote": null,
+            "markdown": "Some *text*",
+            "tiptap": null,
+            "__typename": "RichTextBody"
+           },
+           "__typename": "StandaloneRichTextConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a",
+           "__typename": "IframeConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "51976927-64ae-413e-ade5-cc9fcf0850f6",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Number",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "AGGREGATE_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "label": null,
+           "displayDataLabel": false,
+           "numberFormat": null,
+           "description": null,
+           "filter": null,
+           "prefix": null,
+           "suffix": null,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "ratioAggregateConfig": null,
+           "__typename": "AggregateChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       },
+       {
+        "id": "7539c0d1-746f-4b47-b03a-106707b389b6",
+        "title": "Second",
+        "position": 1,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "3a935587-e04c-460c-85da-d3034f607956",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "configuration": {
+           "configurationType": "BAR_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+           "primaryAxisGroupBySubFieldName": null,
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "primaryAxisManualSortOrder": null,
+           "secondaryAxisGroupByFieldMetadataId": null,
+           "secondaryAxisGroupBySubFieldName": null,
+           "secondaryAxisGroupByDateGranularity": "DAY",
+           "secondaryAxisOrderBy": null,
+           "secondaryAxisManualSortOrder": null,
+           "omitNullValues": null,
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "displayLegend": true,
+           "numberFormat": null,
+           "rangeMin": null,
+           "rangeMax": null,
+           "color": null,
+           "description": null,
+           "filter": null,
+           "groupMode": null,
+           "layout": "VERTICAL",
+           "isCumulative": null,
+           "splitMultiValueFields": true,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "__typename": "BarChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ],
+      "filters": null
+     }
+    }
+   },
+   "tookMs": 22,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "All filters's elements must be unique, filters must be an array, each value in nested property filters must be either object or array",
+       "extensions": {
+        "code": "BAD_USER_INPUT",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  }
+ ],
+ "names": {
+  "f6b87482-d39f-4e34-8781-09b303019316": "pet",
+  "f8cb283b-aa66-4b47-a57f-84577bd254e2": "pet.id",
+  "2ada4702-8d41-48b1-bcbb-075bbaccb378": "pet.species",
+  "01a2ae92-a32f-703c-8908-1bb7753849c0": "layout \"eck-lw refusals\"",
+  "d76966c6-7434-4a8e-96fe-393c35c1cb12": "tab \"First\" of layout \"eck-lw refusals\"",
+  "7539c0d1-746f-4b47-b03a-106707b389b6": "tab \"Second\" of layout \"eck-lw refusals\"",
+  "e916f00f-c7f0-4fb0-9317-22957dde98e8": "widget \"Text\" STANDALONE_RICH_TEXT in tab \"First\" of layout \"eck-lw refusals\"",
+  "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3": "widget \"Frame\" IFRAME in tab \"First\" of layout \"eck-lw refusals\"",
+  "51976927-64ae-413e-ade5-cc9fcf0850f6": "widget \"Number\" GRAPH in tab \"First\" of layout \"eck-lw refusals\"",
+  "3a935587-e04c-460c-85da-d3034f607956": "widget \"Bars\" GRAPH in tab \"Second\" of layout \"eck-lw refusals\""
+ }
+}

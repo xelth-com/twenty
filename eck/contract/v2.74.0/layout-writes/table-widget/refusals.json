@@ -1,0 +1,1423 @@
+{
+ "case": "table-widget/refusals",
+ "title": "Inputs that do not fit",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T18:18:03.714Z",
+ "steps": [
+  {
+   "step": "a widget of another type",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "63ba2f6c-404c-410b-a4c1-351d9c1b6940",
+      "viewFields": []
+     }
+    }
+   },
+   "tookMs": 20,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Record table widget not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "the type of a page view",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "01544ecf-93b2-4b1d-93e8-81088965bcec",
+      "view": {
+       "type": "TABLE"
+      }
+     }
+    }
+   },
+   "tookMs": 41,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Widget views must use a widget view type",
+       "extensions": {
+        "userFriendlyMessage": "A view error occurred.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "grouped by a text",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "01544ecf-93b2-4b1d-93e8-81088965bcec",
+      "view": {
+       "type": "KANBAN_WIDGET",
+       "mainGroupByFieldMetadataId": "48e32a62-92cf-429e-a354-df1a19d78ed3"
+      }
+     }
+    }
+   },
+   "tookMs": 32,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Widget group by field must be a select field",
+       "extensions": {
+        "userFriendlyMessage": "A view error occurred.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "a board without a group",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "01544ecf-93b2-4b1d-93e8-81088965bcec",
+      "view": {
+       "type": "KANBAN_WIDGET",
+       "mainGroupByFieldMetadataId": null
+      }
+     }
+    }
+   },
+   "tookMs": 121,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while upserting view widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "view": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_VIEW_DATA",
+             "message": "Kanban view must have a main group by field",
+             "userFriendlyMessage": "Kanban view must have a main group by field"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "9b8a650d-89c6-4e80-9ef2-9cdb599127d0"
+           },
+           "metadataName": "view",
+           "type": "update"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "view": 1
+        },
+        "userFriendlyMessage": "Kanban view must have a main group by field",
+        "message": "Validation failed for 1 view"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "a calendar without a date",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "01544ecf-93b2-4b1d-93e8-81088965bcec",
+      "view": {
+       "type": "CALENDAR_WIDGET",
+       "calendarFieldMetadataId": null
+      }
+     }
+    }
+   },
+   "tookMs": 151,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while upserting view widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "view": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_VIEW_DATA",
+             "message": "Calendar view must have a calendar field",
+             "userFriendlyMessage": "Calendar view must have a calendar field"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "9b8a650d-89c6-4e80-9ef2-9cdb599127d0"
+           },
+           "metadataName": "view",
+           "type": "update"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "view": 1
+        },
+        "userFriendlyMessage": "Calendar view must have a calendar field",
+        "message": "Validation failed for 1 view"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "a field of another object",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "01544ecf-93b2-4b1d-93e8-81088965bcec",
+      "viewFields": [
+       {
+        "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+        "isVisible": true,
+        "position": 0
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 2788,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "upsertViewWidget": {
+       "id": "b096c59d-9757-415d-8497-0f093f992b5c",
+       "name": "eck-lw All Pets",
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "type": "CALENDAR_WIDGET",
+       "key": null,
+       "icon": "IconTable",
+       "position": 0,
+       "isCompact": false,
+       "kanbanAggregateOperation": null,
+       "kanbanAggregateOperationFieldMetadataId": null,
+       "mainGroupByFieldMetadataId": null,
+       "shouldHideEmptyGroups": false,
+       "shouldDisplayGroupsAsTabs": false,
+       "kanbanColumnWidth": 220,
+       "groupLoadLimit": 8,
+       "anyFieldFilterValue": null,
+       "presetFilter": null,
+       "calendarFieldMetadataId": "3916d4bd-fd2d-4a18-aaa2-0b1f6fe96ad0",
+       "calendarEndFieldMetadataId": null,
+       "listPinnedFieldMetadataId": null,
+       "calendarLayout": "MONTH",
+       "isPrivate": false,
+       "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "9b8a650d-89c6-4e80-9ef2-9cdb599127d0",
+       "isActive": true,
+       "viewFields": [
+        {
+         "id": "01a2ae6b-930d-77a9-9dd1-64622d71e840",
+         "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 2,
+         "size": 150,
+         "aggregateOperation": "AVG",
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:16:55.307Z",
+         "__typename": "ViewField"
+        },
+        {
+         "id": "01a2ae6b-930d-77a9-9dd1-61ead339e433",
+         "fieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": false,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 2,
+         "size": 150,
+         "aggregateOperation": null,
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:17:04.882Z",
+         "__typename": "ViewField"
+        },
+        {
+         "id": "01a2ae6b-930d-77a9-9dd1-5c031f749304",
+         "fieldMetadataId": "48e32a62-92cf-429e-a354-df1a19d78ed3",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 0,
+         "size": 240,
+         "aggregateOperation": null,
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:17:04.882Z",
+         "__typename": "ViewField"
+        },
+        {
+         "id": "01a2ae6c-459f-710e-87a0-83550a86b189",
+         "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 0,
+         "size": 180,
+         "aggregateOperation": null,
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:17:41.022Z",
+         "updatedAt": "2026-12-25T18:17:41.022Z",
+         "__typename": "ViewField"
+        }
+       ],
+       "viewFieldGroups": [],
+       "viewFilters": [
+        {
+         "id": "068b7296-5de6-4125-bf0c-382f28aea40d",
+         "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+         "operand": "GREATER_THAN_OR_EQUAL",
+         "value": "5",
+         "viewFilterGroupId": null,
+         "positionInViewFilterGroup": null,
+         "subFieldName": null,
+         "relationTargetFieldMetadataId": null,
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:17:08.719Z",
+         "__typename": "ViewFilter"
+        }
+       ],
+       "viewFilterGroups": [],
+       "viewSorts": [],
+       "viewGroups": [],
+       "__typename": "View"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "viewField",
+      "name": "viewField company.name in view \"eck-lw All Pets\" TABLE_WIDGET of pet",
+      "row": {
+       "id": "01a2ae6c-459f-710e-87a0-83550a86b189",
+       "size": 180,
+       "label": null,
+       "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+       "isActive": true,
+       "position": 0,
+       "createdAt": "2026-12-25T18:17:41.022+00:00",
+       "isVisible": true,
+       "overrides": null,
+       "updatedAt": "2026-12-25T18:17:41.022+00:00",
+       "isCanonical": true,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "relationScope": null,
+       "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+       "viewFieldGroupId": null,
+       "aggregateOperation": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "ca439fbc-192d-4d88-8e7e-ab08352aec2a",
+       "conditionalAvailability": null,
+       "relationTargetFieldMetadataId": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "fieldMetadata",
+    "view",
+    "viewField",
+    "viewFieldGroup"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      3
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "viewField",
+        "recordId": "01a2ae6c-459f-710e-87a0-83550a86b189",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "isCanonical": true,
+          "isVisible": true,
+          "size": 180,
+          "position": 0,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "label": null,
+          "conditionalAvailability": null,
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:17:41.022Z",
+          "updatedAt": "2026-12-25T18:17:41.022Z",
+          "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+          "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+          "isActive": true,
+          "overrides": null,
+          "id": "01a2ae6c-459f-710e-87a0-83550a86b189",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "ca439fbc-192d-4d88-8e7e-ab08352aec2a"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of viewField"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      3
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "no field",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "01544ecf-93b2-4b1d-93e8-81088965bcec",
+      "viewFields": [
+       {
+        "isVisible": true,
+        "position": 0
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 153,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "upsertViewWidget": {
+       "id": "b096c59d-9757-415d-8497-0f093f992b5c",
+       "name": "eck-lw All Pets",
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "type": "CALENDAR_WIDGET",
+       "key": null,
+       "icon": "IconTable",
+       "position": 0,
+       "isCompact": false,
+       "kanbanAggregateOperation": null,
+       "kanbanAggregateOperationFieldMetadataId": null,
+       "mainGroupByFieldMetadataId": null,
+       "shouldHideEmptyGroups": false,
+       "shouldDisplayGroupsAsTabs": false,
+       "kanbanColumnWidth": 220,
+       "groupLoadLimit": 8,
+       "anyFieldFilterValue": null,
+       "presetFilter": null,
+       "calendarFieldMetadataId": "3916d4bd-fd2d-4a18-aaa2-0b1f6fe96ad0",
+       "calendarEndFieldMetadataId": null,
+       "listPinnedFieldMetadataId": null,
+       "calendarLayout": "MONTH",
+       "isPrivate": false,
+       "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "9b8a650d-89c6-4e80-9ef2-9cdb599127d0",
+       "isActive": true,
+       "viewFields": [
+        {
+         "id": "01a2ae6b-930d-77a9-9dd1-64622d71e840",
+         "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 2,
+         "size": 150,
+         "aggregateOperation": "AVG",
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:16:55.307Z",
+         "__typename": "ViewField"
+        },
+        {
+         "id": "01a2ae6b-930d-77a9-9dd1-61ead339e433",
+         "fieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": false,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 2,
+         "size": 150,
+         "aggregateOperation": null,
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:17:04.882Z",
+         "__typename": "ViewField"
+        },
+        {
+         "id": "01a2ae6b-930d-77a9-9dd1-5c031f749304",
+         "fieldMetadataId": "48e32a62-92cf-429e-a354-df1a19d78ed3",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 0,
+         "size": 240,
+         "aggregateOperation": null,
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:17:04.882Z",
+         "__typename": "ViewField"
+        },
+        {
+         "id": "01a2ae6c-459f-710e-87a0-83550a86b189",
+         "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 0,
+         "size": 180,
+         "aggregateOperation": null,
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:17:41.022Z",
+         "updatedAt": "2026-12-25T18:17:41.022Z",
+         "__typename": "ViewField"
+        }
+       ],
+       "viewFieldGroups": [],
+       "viewFilters": [
+        {
+         "id": "068b7296-5de6-4125-bf0c-382f28aea40d",
+         "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+         "operand": "GREATER_THAN_OR_EQUAL",
+         "value": "5",
+         "viewFilterGroupId": null,
+         "positionInViewFilterGroup": null,
+         "subFieldName": null,
+         "relationTargetFieldMetadataId": null,
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:17:08.719Z",
+         "__typename": "ViewFilter"
+        }
+       ],
+       "viewFilterGroups": [],
+       "viewSorts": [],
+       "viewGroups": [],
+       "__typename": "View"
+      }
+     }
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 5 seconds after the answer"
+  },
+  {
+   "step": "the name hidden",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "01544ecf-93b2-4b1d-93e8-81088965bcec",
+      "viewFields": [
+       {
+        "fieldMetadataId": "48e32a62-92cf-429e-a354-df1a19d78ed3",
+        "isVisible": false,
+        "position": 0,
+        "size": 150,
+        "aggregateOperation": null
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 1153,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while upserting view widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "viewField": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_VIEW_DATA",
+             "message": "Label identifier view field has to be in the lowest position",
+             "userFriendlyMessage": "Label identifier view field has to be in the lowest position"
+            },
+            {
+             "code": "INVALID_VIEW_DATA",
+             "message": "Label identifier view field has to be visible",
+             "userFriendlyMessage": "Label identifier view field has to be visible"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "a1c5b741-12c2-496c-956b-6bf85c69ce68",
+            "viewUniversalIdentifier": "9b8a650d-89c6-4e80-9ef2-9cdb599127d0",
+            "fieldMetadataUniversalIdentifier": "3533148e-0dc4-5c74-92da-237f7c16b297"
+           },
+           "metadataName": "viewField",
+           "type": "update"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "viewField": 1
+        },
+        "userFriendlyMessage": "Label identifier view field has to be in the lowest position",
+        "message": "Validation failed for 1 viewField"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "another in front of the name",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "01544ecf-93b2-4b1d-93e8-81088965bcec",
+      "viewFields": [
+       {
+        "fieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+        "isVisible": true,
+        "position": -1,
+        "size": 150,
+        "aggregateOperation": null
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 1895,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "upsertViewWidget": {
+       "id": "b096c59d-9757-415d-8497-0f093f992b5c",
+       "name": "eck-lw All Pets",
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "type": "CALENDAR_WIDGET",
+       "key": null,
+       "icon": "IconTable",
+       "position": 0,
+       "isCompact": false,
+       "kanbanAggregateOperation": null,
+       "kanbanAggregateOperationFieldMetadataId": null,
+       "mainGroupByFieldMetadataId": null,
+       "shouldHideEmptyGroups": false,
+       "shouldDisplayGroupsAsTabs": false,
+       "kanbanColumnWidth": 220,
+       "groupLoadLimit": 8,
+       "anyFieldFilterValue": null,
+       "presetFilter": null,
+       "calendarFieldMetadataId": "3916d4bd-fd2d-4a18-aaa2-0b1f6fe96ad0",
+       "calendarEndFieldMetadataId": null,
+       "listPinnedFieldMetadataId": null,
+       "calendarLayout": "MONTH",
+       "isPrivate": false,
+       "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "9b8a650d-89c6-4e80-9ef2-9cdb599127d0",
+       "isActive": true,
+       "viewFields": [
+        {
+         "id": "01a2ae6b-930d-77a9-9dd1-64622d71e840",
+         "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 2,
+         "size": 150,
+         "aggregateOperation": "AVG",
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:16:55.307Z",
+         "__typename": "ViewField"
+        },
+        {
+         "id": "01a2ae6b-930d-77a9-9dd1-61ead339e433",
+         "fieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": -1,
+         "size": 150,
+         "aggregateOperation": null,
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:17:54.112Z",
+         "__typename": "ViewField"
+        },
+        {
+         "id": "01a2ae6b-930d-77a9-9dd1-5c031f749304",
+         "fieldMetadataId": "48e32a62-92cf-429e-a354-df1a19d78ed3",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 0,
+         "size": 240,
+         "aggregateOperation": null,
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:17:04.882Z",
+         "__typename": "ViewField"
+        },
+        {
+         "id": "01a2ae6c-459f-710e-87a0-83550a86b189",
+         "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 0,
+         "size": 180,
+         "aggregateOperation": null,
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:17:41.022Z",
+         "updatedAt": "2026-12-25T18:17:41.022Z",
+         "__typename": "ViewField"
+        }
+       ],
+       "viewFieldGroups": [],
+       "viewFilters": [
+        {
+         "id": "068b7296-5de6-4125-bf0c-382f28aea40d",
+         "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+         "operand": "GREATER_THAN_OR_EQUAL",
+         "value": "5",
+         "viewFilterGroupId": null,
+         "positionInViewFilterGroup": null,
+         "subFieldName": null,
+         "relationTargetFieldMetadataId": null,
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:17:08.719Z",
+         "__typename": "ViewFilter"
+        }
+       ],
+       "viewFilterGroups": [],
+       "viewSorts": [],
+       "viewGroups": [],
+       "__typename": "View"
+      }
+     }
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "viewField",
+      "name": "viewField pet.species in view \"eck-lw All Pets\" TABLE_WIDGET of pet",
+      "id": "01a2ae6b-930d-77a9-9dd1-61ead339e433",
+      "changes": {
+       "position": {
+        "before": 2,
+        "after": -1
+       },
+       "isVisible": {
+        "before": false,
+        "after": true
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "viewField"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      7
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "viewField",
+        "recordId": "01a2ae6b-930d-77a9-9dd1-61ead339e433",
+        "properties": {
+         "updatedFields": [
+          "isVisible",
+          "position"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "isCanonical": true,
+          "isVisible": false,
+          "size": 150,
+          "position": 2,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "label": null,
+          "conditionalAvailability": null,
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:16:55.307Z",
+          "updatedAt": "2026-12-25T18:17:04.882Z",
+          "fieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+          "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+          "isActive": true,
+          "overrides": null,
+          "id": "01a2ae6b-930d-77a9-9dd1-61ead339e433",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "84bc6ed0-fcb0-42dd-a61a-628a9938a922"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "isCanonical": true,
+          "isVisible": true,
+          "size": 150,
+          "position": -1,
+          "aggregateOperation": null,
+          "viewFieldGroupId": null,
+          "relationTargetFieldMetadataId": null,
+          "relationScope": null,
+          "label": null,
+          "conditionalAvailability": null,
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:16:55.307Z",
+          "updatedAt": "2026-12-25T18:17:04.882Z",
+          "fieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+          "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+          "isActive": true,
+          "overrides": null,
+          "id": "01a2ae6b-930d-77a9-9dd1-61ead339e433",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "84bc6ed0-fcb0-42dd-a61a-628a9938a922"
+         },
+         "diff": {
+          "isVisible": {
+           "before": false,
+           "after": true
+          },
+          "position": {
+           "before": 2,
+           "after": -1
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of viewField"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      7
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "a filter without a value",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "01544ecf-93b2-4b1d-93e8-81088965bcec",
+      "viewFilters": [
+       {
+        "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+        "operand": "IS",
+        "value": ""
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 1427,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "upsertViewWidget": {
+       "id": "b096c59d-9757-415d-8497-0f093f992b5c",
+       "name": "eck-lw All Pets",
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "type": "CALENDAR_WIDGET",
+       "key": null,
+       "icon": "IconTable",
+       "position": 0,
+       "isCompact": false,
+       "kanbanAggregateOperation": null,
+       "kanbanAggregateOperationFieldMetadataId": null,
+       "mainGroupByFieldMetadataId": null,
+       "shouldHideEmptyGroups": false,
+       "shouldDisplayGroupsAsTabs": false,
+       "kanbanColumnWidth": 220,
+       "groupLoadLimit": 8,
+       "anyFieldFilterValue": null,
+       "presetFilter": null,
+       "calendarFieldMetadataId": "3916d4bd-fd2d-4a18-aaa2-0b1f6fe96ad0",
+       "calendarEndFieldMetadataId": null,
+       "listPinnedFieldMetadataId": null,
+       "calendarLayout": "MONTH",
+       "isPrivate": false,
+       "createdByUserWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "9b8a650d-89c6-4e80-9ef2-9cdb599127d0",
+       "isActive": true,
+       "viewFields": [
+        {
+         "id": "01a2ae6b-930d-77a9-9dd1-64622d71e840",
+         "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 2,
+         "size": 150,
+         "aggregateOperation": "AVG",
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:16:55.307Z",
+         "__typename": "ViewField"
+        },
+        {
+         "id": "01a2ae6b-930d-77a9-9dd1-61ead339e433",
+         "fieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": -1,
+         "size": 150,
+         "aggregateOperation": null,
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:17:54.112Z",
+         "__typename": "ViewField"
+        },
+        {
+         "id": "01a2ae6b-930d-77a9-9dd1-5c031f749304",
+         "fieldMetadataId": "48e32a62-92cf-429e-a354-df1a19d78ed3",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 0,
+         "size": 240,
+         "aggregateOperation": null,
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:16:55.307Z",
+         "updatedAt": "2026-12-25T18:17:04.882Z",
+         "__typename": "ViewField"
+        },
+        {
+         "id": "01a2ae6c-459f-710e-87a0-83550a86b189",
+         "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "isVisible": true,
+         "isCanonical": true,
+         "label": null,
+         "relationTargetFieldMetadataId": null,
+         "relationScope": null,
+         "position": 0,
+         "size": 180,
+         "aggregateOperation": null,
+         "viewFieldGroupId": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "createdAt": "2026-12-25T18:17:41.022Z",
+         "updatedAt": "2026-12-25T18:17:41.022Z",
+         "__typename": "ViewField"
+        }
+       ],
+       "viewFieldGroups": [],
+       "viewFilters": [
+        {
+         "id": "01a2ae6c-83da-773b-850c-ba6fe99e962d",
+         "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+         "operand": "IS",
+         "value": "",
+         "viewFilterGroupId": null,
+         "positionInViewFilterGroup": null,
+         "subFieldName": null,
+         "relationTargetFieldMetadataId": null,
+         "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+         "createdAt": "2026-12-25T18:17:56.952Z",
+         "updatedAt": "2026-12-25T18:17:56.952Z",
+         "__typename": "ViewFilter"
+        }
+       ],
+       "viewFilterGroups": [],
+       "viewSorts": [],
+       "viewGroups": [],
+       "__typename": "View"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "viewFilter",
+      "name": "viewFilter pet.age in view \"eck-lw All Pets\" TABLE_WIDGET of pet",
+      "row": {
+       "id": "01a2ae6c-83da-773b-850c-ba6fe99e962d",
+       "value": "",
+       "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+       "operand": "IS",
+       "createdAt": "2026-12-25T18:17:56.952+00:00",
+       "updatedAt": "2026-12-25T18:17:56.952+00:00",
+       "subFieldName": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+       "viewFilterGroupId": null,
+       "universalIdentifier": "cf18a4f8-7aed-47f3-a513-01f40c1c87a7",
+       "positionInViewFilterGroup": null,
+       "relationTargetFieldMetadataId": null
+      }
+     }
+    ],
+    "deleted": [
+     {
+      "kind": "viewFilter",
+      "name": "viewFilter pet.age in view \"eck-lw All Pets\" TABLE_WIDGET of pet",
+      "id": "068b7296-5de6-4125-bf0c-382f28aea40d"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "fieldMetadata",
+    "view",
+    "viewFilter",
+    "viewFilterGroup"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      2,
+      2
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "viewFilter",
+        "recordId": "068b7296-5de6-4125-bf0c-382f28aea40d",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+          "deletedAt": null,
+          "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+          "operand": "GREATER_THAN_OR_EQUAL",
+          "value": "5",
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "createdAt": "2026-12-25T18:16:55.307Z",
+          "updatedAt": "2026-12-25T18:17:08.719Z",
+          "id": "068b7296-5de6-4125-bf0c-382f28aea40d",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "54b7904d-3bed-4eef-869d-c91b5a7ad1b3"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of viewFilter"
+       }
+      ],
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "viewFilter",
+        "recordId": "01a2ae6c-83da-773b-850c-ba6fe99e962d",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "viewId": "b096c59d-9757-415d-8497-0f093f992b5c",
+          "deletedAt": null,
+          "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+          "operand": "IS",
+          "value": "",
+          "viewFilterGroupId": null,
+          "positionInViewFilterGroup": null,
+          "subFieldName": null,
+          "relationTargetFieldMetadataId": null,
+          "createdAt": "2026-12-25T18:17:56.952Z",
+          "updatedAt": "2026-12-25T18:17:56.952Z",
+          "id": "01a2ae6c-83da-773b-850c-ba6fe99e962d",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "cf18a4f8-7aed-47f3-a513-01f40c1c87a7"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of viewFilter"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      2,
+      2
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "a filter in a group that does not exist",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "01544ecf-93b2-4b1d-93e8-81088965bcec",
+      "viewFilters": [
+       {
+        "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+        "operand": "IS_EMPTY",
+        "value": "",
+        "viewFilterGroupId": "798c010d-e0ad-41da-ace7-3a68ed79ddac"
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 18,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Could not find viewFilterGroup for given viewFilterGroupId",
+       "extensions": {
+        "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "a filter of another object",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "01544ecf-93b2-4b1d-93e8-81088965bcec",
+      "viewFilters": [
+       {
+        "fieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+        "operand": "IS_EMPTY",
+        "value": ""
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 144,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while upserting view widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "viewFilter": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_VIEW_FILTER_DATA",
+             "message": "The filtered field must belong to the view object",
+             "userFriendlyMessage": "The field must belong to the object of the view"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "937c338a-a6f5-4144-84ed-b08895ecb4d2"
+           },
+           "metadataName": "viewFilter",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "viewFilter": 1
+        },
+        "userFriendlyMessage": "The field must belong to the object of the view",
+        "message": "Validation failed for 1 viewFilter"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "two sorts of one field",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "01544ecf-93b2-4b1d-93e8-81088965bcec",
+      "viewSorts": [
+       {
+        "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43"
+       },
+       {
+        "fieldMetadataId": "3ca5d145-91ba-4373-8e74-0f0ed3864a43",
+        "direction": "DESC"
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 121,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while upserting view widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "viewSort": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_VIEW_SORT_DATA",
+             "message": "View sort with same fieldMetadataId and viewId already exists",
+             "userFriendlyMessage": "View sort already exists"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "21c5e1f4-3e58-43a5-819b-11146a2b0f61",
+            "viewUniversalIdentifier": "9b8a650d-89c6-4e80-9ef2-9cdb599127d0"
+           },
+           "metadataName": "viewSort",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "viewSort": 1
+        },
+        "userFriendlyMessage": "View sort already exists",
+        "message": "Validation failed for 1 viewSort"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  }
+ ],
+ "names": {
+  "f6b87482-d39f-4e34-8781-09b303019316": "pet",
+  "48e32a62-92cf-429e-a354-df1a19d78ed3": "pet.name",
+  "2ada4702-8d41-48b1-bcbb-075bbaccb378": "pet.species",
+  "3ca5d145-91ba-4373-8e74-0f0ed3864a43": "pet.age",
+  "3916d4bd-fd2d-4a18-aaa2-0b1f6fe96ad0": "pet.birthday",
+  "d21af17c-3ba3-4892-8cc3-3cdcbd36048d": "company.name",
+  "20202020-1c25-4d02-bf25-6aeccf7ea419": "workspace 20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "63ba2f6c-404c-410b-a4c1-351d9c1b6940": "widget \"Bars\" GRAPH in tab \"Second\" of layout \"eck-lw table\"",
+  "b096c59d-9757-415d-8497-0f093f992b5c": "view \"eck-lw All Pets\" TABLE_WIDGET of pet",
+  "01544ecf-93b2-4b1d-93e8-81088965bcec": "widget \"All Pets\" RECORD_TABLE in tab \"Second\" of layout \"eck-lw table\"",
+  "01a2ae6b-930d-77a9-9dd1-5c031f749304": "viewField pet.name in view \"eck-lw All Pets\" TABLE_WIDGET of pet",
+  "01a2ae6b-930d-77a9-9dd1-61ead339e433": "viewField pet.species in view \"eck-lw All Pets\" TABLE_WIDGET of pet",
+  "01a2ae6b-930d-77a9-9dd1-64622d71e840": "viewField pet.age in view \"eck-lw All Pets\" TABLE_WIDGET of pet",
+  "068b7296-5de6-4125-bf0c-382f28aea40d": "viewFilter pet.age in view \"eck-lw All Pets\" TABLE_WIDGET of pet",
+  "01a2ae6c-459f-710e-87a0-83550a86b189": "viewField company.name in view \"eck-lw All Pets\" TABLE_WIDGET of pet",
+  "01a2ae6c-83da-773b-850c-ba6fe99e962d": "viewFilter pet.age in view \"eck-lw All Pets\" TABLE_WIDGET of pet"
+ }
+}

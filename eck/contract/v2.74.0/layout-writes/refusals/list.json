@@ -1,0 +1,2203 @@
+{
+ "case": "refusals/list",
+ "title": "Places in a vertical list, through \"Save\"",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T19:01:27.125Z",
+ "steps": [
+  {
+   "step": "an index below 0",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+     "input": {
+      "name": "eck-lw refusals, a record page",
+      "type": "RECORD_PAGE",
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+        "title": "List",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "74f735ea-d5e9-4a00-8415-cbd17530aaf1",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": -1
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 1004,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while updating page layout with tabs",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"a\": index -1 must be a non-negative integer",
+             "userFriendlyMessage": "Widget index must be a non-negative integer"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "74f735ea-d5e9-4a00-8415-cbd17530aaf1",
+            "pageLayoutTabUniversalIdentifier": "a62ad6f4-1b62-427f-9008-a4a37eebc278"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Widget index must be a non-negative integer",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "a broken index",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+     "input": {
+      "name": "eck-lw refusals, a record page",
+      "type": "RECORD_PAGE",
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+        "title": "List",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "48beb173-46d2-45d9-995c-1676bc99cb50",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0.5
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 72,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while updating page layout with tabs",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"a\": index 0.5 must be an integer",
+             "userFriendlyMessage": "Widget index must be an integer"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "48beb173-46d2-45d9-995c-1676bc99cb50",
+            "pageLayoutTabUniversalIdentifier": "a62ad6f4-1b62-427f-9008-a4a37eebc278"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Widget index must be an integer",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "two at one index",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+     "input": {
+      "name": "eck-lw refusals, a record page",
+      "type": "RECORD_PAGE",
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+        "title": "List",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "a9f4286a-6cdd-44c4-8094-7b68b8245e25",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "dca61cdf-978d-44ac-99a9-4a3b1275aad5",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "b",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 2202,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayoutWithTabsAndWidgets": {
+       "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw refusals, a record page",
+       "type": "RECORD_PAGE",
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "universalIdentifier": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:59:38.744Z",
+       "updatedAt": "2026-12-25T18:59:38.744Z",
+       "deletedAt": null,
+       "filters": [],
+       "tabs": [
+        {
+         "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+         "isSystemSideEffect": false,
+         "title": "List",
+         "icon": null,
+         "position": 0,
+         "layoutMode": "VERTICAL_LIST",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "a9f4286a-6cdd-44c4-8094-7b68b8245e25",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "a9f4286a-6cdd-44c4-8094-7b68b8245e25",
+           "isSystemSideEffect": false,
+           "title": "a",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T19:01:07.364Z",
+           "updatedAt": "2026-12-25T19:01:07.364Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "VERTICAL_LIST",
+            "index": 0,
+            "heightBehavior": null,
+            "__typename": "PageLayoutWidgetVerticalListPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "dca61cdf-978d-44ac-99a9-4a3b1275aad5",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "dca61cdf-978d-44ac-99a9-4a3b1275aad5",
+           "isSystemSideEffect": false,
+           "title": "b",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T19:01:07.364Z",
+           "updatedAt": "2026-12-25T19:01:07.364Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "VERTICAL_LIST",
+            "index": 0,
+            "heightBehavior": null,
+            "__typename": "PageLayoutWidgetVerticalListPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:59:40.072Z",
+         "updatedAt": "2026-12-25T18:59:40.072Z",
+         "__typename": "PageLayoutTab"
+        }
+       ],
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"a\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+      "row": {
+       "id": "a9f4286a-6cdd-44c4-8094-7b68b8245e25",
+       "type": "IFRAME",
+       "title": "a",
+       "isActive": true,
+       "position": {
+        "index": 0,
+        "layoutMode": "VERTICAL_LIST"
+       },
+       "createdAt": "2026-12-25T19:01:07.364+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:01:07.364+00:00",
+       "gridPosition": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 1,
+        "columnSpan": 12
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com/a",
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "a9f4286a-6cdd-44c4-8094-7b68b8245e25",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"b\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+      "row": {
+       "id": "dca61cdf-978d-44ac-99a9-4a3b1275aad5",
+       "type": "IFRAME",
+       "title": "b",
+       "isActive": true,
+       "position": {
+        "index": 0,
+        "layoutMode": "VERTICAL_LIST"
+       },
+       "createdAt": "2026-12-25T19:01:07.364+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:01:07.364+00:00",
+       "gridPosition": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 1,
+        "columnSpan": 12
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com/a",
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "dca61cdf-978d-44ac-99a9-4a3b1275aad5",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ],
+    "deleted": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Frame\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+      "id": "1489ac45-febf-42ff-b3c9-8e8634dd5e4f"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      4,
+      6
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "1489ac45-febf-42ff-b3c9-8e8634dd5e4f",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 1,
+           "columnSpan": 12
+          },
+          "position": {
+           "index": 0,
+           "layoutMode": "VERTICAL_LIST"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:59:40.283Z",
+          "updatedAt": "2026-12-25T18:59:40.283Z",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "1489ac45-febf-42ff-b3c9-8e8634dd5e4f",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "1489ac45-febf-42ff-b3c9-8e8634dd5e4f"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ],
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "a9f4286a-6cdd-44c4-8094-7b68b8245e25",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:01:07.364Z",
+          "updatedAt": "2026-12-25T19:01:07.364Z",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "a9f4286a-6cdd-44c4-8094-7b68b8245e25",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "a9f4286a-6cdd-44c4-8094-7b68b8245e25"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "dca61cdf-978d-44ac-99a9-4a3b1275aad5",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "b",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:01:07.364Z",
+          "updatedAt": "2026-12-25T19:01:07.364Z",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "dca61cdf-978d-44ac-99a9-4a3b1275aad5",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "dca61cdf-978d-44ac-99a9-4a3b1275aad5"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      5,
+      6
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "indexes with a hole",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+     "input": {
+      "name": "eck-lw refusals, a record page",
+      "type": "RECORD_PAGE",
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+        "title": "List",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "b0a3d05f-f7b2-41b4-a7ac-9361960ba9d9",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "d407ed8a-2fb3-45b0-bcc1-ed53d908f06c",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "b",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 7
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 1336,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayoutWithTabsAndWidgets": {
+       "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw refusals, a record page",
+       "type": "RECORD_PAGE",
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "universalIdentifier": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:59:38.744Z",
+       "updatedAt": "2026-12-25T18:59:38.744Z",
+       "deletedAt": null,
+       "filters": [],
+       "tabs": [
+        {
+         "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+         "isSystemSideEffect": false,
+         "title": "List",
+         "icon": null,
+         "position": 0,
+         "layoutMode": "VERTICAL_LIST",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "b0a3d05f-f7b2-41b4-a7ac-9361960ba9d9",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "b0a3d05f-f7b2-41b4-a7ac-9361960ba9d9",
+           "isSystemSideEffect": false,
+           "title": "a",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T19:01:12.063Z",
+           "updatedAt": "2026-12-25T19:01:12.063Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "VERTICAL_LIST",
+            "index": 0,
+            "heightBehavior": null,
+            "__typename": "PageLayoutWidgetVerticalListPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "d407ed8a-2fb3-45b0-bcc1-ed53d908f06c",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "d407ed8a-2fb3-45b0-bcc1-ed53d908f06c",
+           "isSystemSideEffect": false,
+           "title": "b",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T19:01:12.063Z",
+           "updatedAt": "2026-12-25T19:01:12.063Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "VERTICAL_LIST",
+            "index": 7,
+            "heightBehavior": null,
+            "__typename": "PageLayoutWidgetVerticalListPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:59:40.072Z",
+         "updatedAt": "2026-12-25T18:59:40.072Z",
+         "__typename": "PageLayoutTab"
+        }
+       ],
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"a\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+      "row": {
+       "id": "b0a3d05f-f7b2-41b4-a7ac-9361960ba9d9",
+       "type": "IFRAME",
+       "title": "a",
+       "isActive": true,
+       "position": {
+        "index": 0,
+        "layoutMode": "VERTICAL_LIST"
+       },
+       "createdAt": "2026-12-25T19:01:12.063+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:01:12.063+00:00",
+       "gridPosition": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 1,
+        "columnSpan": 12
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com/a",
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "b0a3d05f-f7b2-41b4-a7ac-9361960ba9d9",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"b\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+      "row": {
+       "id": "d407ed8a-2fb3-45b0-bcc1-ed53d908f06c",
+       "type": "IFRAME",
+       "title": "b",
+       "isActive": true,
+       "position": {
+        "index": 7,
+        "layoutMode": "VERTICAL_LIST"
+       },
+       "createdAt": "2026-12-25T19:01:12.063+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:01:12.063+00:00",
+       "gridPosition": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 1,
+        "columnSpan": 12
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com/a",
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "d407ed8a-2fb3-45b0-bcc1-ed53d908f06c",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ],
+    "deleted": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"a\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+      "id": "a9f4286a-6cdd-44c4-8094-7b68b8245e25"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"b\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+      "id": "dca61cdf-978d-44ac-99a9-4a3b1275aad5"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      7,
+      10
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "a9f4286a-6cdd-44c4-8094-7b68b8245e25",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 1,
+           "columnSpan": 12
+          },
+          "position": {
+           "index": 0,
+           "layoutMode": "VERTICAL_LIST"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:01:07.364Z",
+          "updatedAt": "2026-12-25T19:01:07.364Z",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "a9f4286a-6cdd-44c4-8094-7b68b8245e25",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "a9f4286a-6cdd-44c4-8094-7b68b8245e25"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "dca61cdf-978d-44ac-99a9-4a3b1275aad5",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "b",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 1,
+           "columnSpan": 12
+          },
+          "position": {
+           "index": 0,
+           "layoutMode": "VERTICAL_LIST"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:01:07.364Z",
+          "updatedAt": "2026-12-25T19:01:07.364Z",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "dca61cdf-978d-44ac-99a9-4a3b1275aad5",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "dca61cdf-978d-44ac-99a9-4a3b1275aad5"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ],
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "b0a3d05f-f7b2-41b4-a7ac-9361960ba9d9",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:01:12.063Z",
+          "updatedAt": "2026-12-25T19:01:12.063Z",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "b0a3d05f-f7b2-41b4-a7ac-9361960ba9d9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "b0a3d05f-f7b2-41b4-a7ac-9361960ba9d9"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "d407ed8a-2fb3-45b0-bcc1-ed53d908f06c",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "b",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 7
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:01:12.063Z",
+          "updatedAt": "2026-12-25T19:01:12.063Z",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "d407ed8a-2fb3-45b0-bcc1-ed53d908f06c",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "d407ed8a-2fb3-45b0-bcc1-ed53d908f06c"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      8,
+      10
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "an unknown height",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+     "input": {
+      "name": "eck-lw refusals, a record page",
+      "type": "RECORD_PAGE",
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+        "title": "List",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "af84d44a-3c94-4bbe-85ca-5903f8394dd3",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0,
+           "heightBehavior": "TALL"
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 155,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while updating page layout with tabs",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"a\": height behavior TALL is not supported",
+             "userFriendlyMessage": "Widget height behavior is not supported"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "af84d44a-3c94-4bbe-85ca-5903f8394dd3",
+            "pageLayoutTabUniversalIdentifier": "a62ad6f4-1b62-427f-9008-a4a37eebc278"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Widget height behavior is not supported",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "a grid position",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+     "input": {
+      "name": "eck-lw refusals, a record page",
+      "type": "RECORD_PAGE",
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+        "title": "List",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "6d875f0e-297b-4e6d-aafd-22c75f19bb4c",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 93,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while updating page layout with tabs",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Position layoutMode \"GRID\" does not match tab layoutMode \"VERTICAL_LIST\"",
+             "userFriendlyMessage": "Widget position type must match the tab layout mode"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "6d875f0e-297b-4e6d-aafd-22c75f19bb4c",
+            "pageLayoutTabUniversalIdentifier": "a62ad6f4-1b62-427f-9008-a4a37eebc278"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Widget position type must match the tab layout mode",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "no position",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+     "input": {
+      "name": "eck-lw refusals, a record page",
+      "type": "RECORD_PAGE",
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+        "title": "List",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "78a13828-0d89-42f8-acd3-70491bfb8726",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": null,
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 835,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayoutWithTabsAndWidgets": {
+       "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw refusals, a record page",
+       "type": "RECORD_PAGE",
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "universalIdentifier": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:59:38.744Z",
+       "updatedAt": "2026-12-25T18:59:38.744Z",
+       "deletedAt": null,
+       "filters": [],
+       "tabs": [
+        {
+         "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+         "isSystemSideEffect": false,
+         "title": "List",
+         "icon": null,
+         "position": 0,
+         "layoutMode": "VERTICAL_LIST",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "78a13828-0d89-42f8-acd3-70491bfb8726",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "78a13828-0d89-42f8-acd3-70491bfb8726",
+           "isSystemSideEffect": false,
+           "title": "a",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T19:01:16.857Z",
+           "updatedAt": "2026-12-25T19:01:16.857Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": null,
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:59:40.072Z",
+         "updatedAt": "2026-12-25T18:59:40.072Z",
+         "__typename": "PageLayoutTab"
+        }
+       ],
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"a\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+      "row": {
+       "id": "78a13828-0d89-42f8-acd3-70491bfb8726",
+       "type": "IFRAME",
+       "title": "a",
+       "isActive": true,
+       "position": null,
+       "createdAt": "2026-12-25T19:01:16.857+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:01:16.857+00:00",
+       "gridPosition": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 1,
+        "columnSpan": 12
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com/a",
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "78a13828-0d89-42f8-acd3-70491bfb8726",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ],
+    "deleted": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"a\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+      "id": "b0a3d05f-f7b2-41b4-a7ac-9361960ba9d9"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"b\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+      "id": "d407ed8a-2fb3-45b0-bcc1-ed53d908f06c"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      7,
+      9
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "b0a3d05f-f7b2-41b4-a7ac-9361960ba9d9",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 1,
+           "columnSpan": 12
+          },
+          "position": {
+           "index": 0,
+           "layoutMode": "VERTICAL_LIST"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:01:12.063Z",
+          "updatedAt": "2026-12-25T19:01:12.063Z",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "b0a3d05f-f7b2-41b4-a7ac-9361960ba9d9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "b0a3d05f-f7b2-41b4-a7ac-9361960ba9d9"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "d407ed8a-2fb3-45b0-bcc1-ed53d908f06c",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "b",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 1,
+           "columnSpan": 12
+          },
+          "position": {
+           "index": 7,
+           "layoutMode": "VERTICAL_LIST"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:01:12.063Z",
+          "updatedAt": "2026-12-25T19:01:12.063Z",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "d407ed8a-2fb3-45b0-bcc1-ed53d908f06c",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "d407ed8a-2fb3-45b0-bcc1-ed53d908f06c"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ],
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "78a13828-0d89-42f8-acd3-70491bfb8726",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": null,
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:01:16.857Z",
+          "updatedAt": "2026-12-25T19:01:16.857Z",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "78a13828-0d89-42f8-acd3-70491bfb8726",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "78a13828-0d89-42f8-acd3-70491bfb8726"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      8,
+      9
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "one that fills the page behind others",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+     "input": {
+      "name": "eck-lw refusals, a record page",
+      "type": "RECORD_PAGE",
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+        "title": "List",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "41f7b20e-9478-46f8-86bf-9a75e3f6d97d",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "247dd6bf-b586-4664-a1da-30d685ea861e",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "b",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 1,
+           "heightBehavior": "TAB_VIEWPORT"
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 2091,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayoutWithTabsAndWidgets": {
+       "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw refusals, a record page",
+       "type": "RECORD_PAGE",
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "universalIdentifier": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:59:38.744Z",
+       "updatedAt": "2026-12-25T18:59:38.744Z",
+       "deletedAt": null,
+       "filters": [],
+       "tabs": [
+        {
+         "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+         "isSystemSideEffect": false,
+         "title": "List",
+         "icon": null,
+         "position": 0,
+         "layoutMode": "VERTICAL_LIST",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "41f7b20e-9478-46f8-86bf-9a75e3f6d97d",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "41f7b20e-9478-46f8-86bf-9a75e3f6d97d",
+           "isSystemSideEffect": false,
+           "title": "a",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T19:01:20.232Z",
+           "updatedAt": "2026-12-25T19:01:20.232Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "VERTICAL_LIST",
+            "index": 0,
+            "heightBehavior": null,
+            "__typename": "PageLayoutWidgetVerticalListPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "247dd6bf-b586-4664-a1da-30d685ea861e",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "247dd6bf-b586-4664-a1da-30d685ea861e",
+           "isSystemSideEffect": false,
+           "title": "b",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T19:01:20.232Z",
+           "updatedAt": "2026-12-25T19:01:20.232Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "VERTICAL_LIST",
+            "index": 1,
+            "heightBehavior": "TAB_VIEWPORT",
+            "__typename": "PageLayoutWidgetVerticalListPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:59:40.072Z",
+         "updatedAt": "2026-12-25T18:59:40.072Z",
+         "__typename": "PageLayoutTab"
+        }
+       ],
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"a\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+      "row": {
+       "id": "41f7b20e-9478-46f8-86bf-9a75e3f6d97d",
+       "type": "IFRAME",
+       "title": "a",
+       "isActive": true,
+       "position": {
+        "index": 0,
+        "layoutMode": "VERTICAL_LIST"
+       },
+       "createdAt": "2026-12-25T19:01:20.232+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:01:20.232+00:00",
+       "gridPosition": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 1,
+        "columnSpan": 12
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com/a",
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "41f7b20e-9478-46f8-86bf-9a75e3f6d97d",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"b\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+      "row": {
+       "id": "247dd6bf-b586-4664-a1da-30d685ea861e",
+       "type": "IFRAME",
+       "title": "b",
+       "isActive": true,
+       "position": {
+        "index": 1,
+        "layoutMode": "VERTICAL_LIST",
+        "heightBehavior": "TAB_VIEWPORT"
+       },
+       "createdAt": "2026-12-25T19:01:20.232+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:01:20.232+00:00",
+       "gridPosition": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 1,
+        "columnSpan": 12
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com/a",
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "247dd6bf-b586-4664-a1da-30d685ea861e",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ],
+    "deleted": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"a\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+      "id": "78a13828-0d89-42f8-acd3-70491bfb8726"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      7,
+      10
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "78a13828-0d89-42f8-acd3-70491bfb8726",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 1,
+           "columnSpan": 12
+          },
+          "position": null,
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:01:16.857Z",
+          "updatedAt": "2026-12-25T19:01:16.857Z",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "78a13828-0d89-42f8-acd3-70491bfb8726",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "78a13828-0d89-42f8-acd3-70491bfb8726"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ],
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "41f7b20e-9478-46f8-86bf-9a75e3f6d97d",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:01:20.232Z",
+          "updatedAt": "2026-12-25T19:01:20.232Z",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "41f7b20e-9478-46f8-86bf-9a75e3f6d97d",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "41f7b20e-9478-46f8-86bf-9a75e3f6d97d"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "247dd6bf-b586-4664-a1da-30d685ea861e",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "b",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 1,
+           "heightBehavior": "TAB_VIEWPORT"
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:01:20.232Z",
+          "updatedAt": "2026-12-25T19:01:20.232Z",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "247dd6bf-b586-4664-a1da-30d685ea861e",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "247dd6bf-b586-4664-a1da-30d685ea861e"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      8,
+      10
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "one that fills the page in front of others",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+     "input": {
+      "name": "eck-lw refusals, a record page",
+      "type": "RECORD_PAGE",
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+        "title": "List",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "38951b17-67fc-42ab-9b11-3eead4ea8ea2",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0,
+           "heightBehavior": "TAB_VIEWPORT"
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "28915c7c-9b15-4932-b0b6-ff419b8db3f0",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "b",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 1
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 78,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while updating page layout with tabs",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"a\": TAB_VIEWPORT widgets must be ordered after fit-content widgets",
+             "userFriendlyMessage": "Full-height widgets must be placed after fit-content widgets"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "38951b17-67fc-42ab-9b11-3eead4ea8ea2",
+            "pageLayoutTabUniversalIdentifier": "a62ad6f4-1b62-427f-9008-a4a37eebc278"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          },
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"b\": TAB_VIEWPORT widgets must be ordered after fit-content widgets",
+             "userFriendlyMessage": "Full-height widgets must be placed after fit-content widgets"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "28915c7c-9b15-4932-b0b6-ff419b8db3f0",
+            "pageLayoutTabUniversalIdentifier": "a62ad6f4-1b62-427f-9008-a4a37eebc278"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 2,
+         "pageLayoutWidget": 2
+        },
+        "userFriendlyMessage": "Many validation errors",
+        "message": "Validation failed for 2 pageLayoutWidgets"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "two that fill the page",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-b078-7196-a12e-5cd4aa45841c",
+     "input": {
+      "name": "eck-lw refusals, a record page",
+      "type": "RECORD_PAGE",
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+        "title": "List",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "a3909823-7190-4724-82a9-3f7bb7875030",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "a",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0,
+           "heightBehavior": "TAB_VIEWPORT"
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "5e336114-004c-4d71-9c18-969056d43ad1",
+          "pageLayoutTabId": "a62ad6f4-1b62-427f-9008-a4a37eebc278",
+          "title": "b",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 1,
+           "heightBehavior": "TAB_VIEWPORT"
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 92,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while updating page layout with tabs",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"a\": only one active TAB_VIEWPORT widget is allowed per vertical-list tab",
+             "userFriendlyMessage": "Only one full-height widget is allowed per tab"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "a3909823-7190-4724-82a9-3f7bb7875030",
+            "pageLayoutTabUniversalIdentifier": "a62ad6f4-1b62-427f-9008-a4a37eebc278"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          },
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"b\": only one active TAB_VIEWPORT widget is allowed per vertical-list tab",
+             "userFriendlyMessage": "Only one full-height widget is allowed per tab"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "5e336114-004c-4d71-9c18-969056d43ad1",
+            "pageLayoutTabUniversalIdentifier": "a62ad6f4-1b62-427f-9008-a4a37eebc278"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 2,
+         "pageLayoutWidget": 2
+        },
+        "userFriendlyMessage": "Many validation errors",
+        "message": "Validation failed for 2 pageLayoutWidgets"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  }
+ ],
+ "names": {
+  "f6b87482-d39f-4e34-8781-09b303019316": "pet",
+  "20202020-1c25-4d02-bf25-6aeccf7ea419": "workspace 20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "01a2ae92-b078-7196-a12e-5cd4aa45841c": "layout \"eck-lw refusals, a record page\" of pet",
+  "a62ad6f4-1b62-427f-9008-a4a37eebc278": "tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+  "1489ac45-febf-42ff-b3c9-8e8634dd5e4f": "widget \"Frame\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+  "a9f4286a-6cdd-44c4-8094-7b68b8245e25": "widget \"a\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+  "dca61cdf-978d-44ac-99a9-4a3b1275aad5": "widget \"b\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+  "b0a3d05f-f7b2-41b4-a7ac-9361960ba9d9": "widget \"a\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+  "d407ed8a-2fb3-45b0-bcc1-ed53d908f06c": "widget \"b\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+  "78a13828-0d89-42f8-acd3-70491bfb8726": "widget \"a\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+  "41f7b20e-9478-46f8-86bf-9a75e3f6d97d": "widget \"a\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet",
+  "247dd6bf-b586-4664-a1da-30d685ea861e": "widget \"b\" IFRAME in tab \"List\" of layout \"eck-lw refusals, a record page\" of pet"
+ }
+}
