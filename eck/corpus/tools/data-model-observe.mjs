@@ -935,12 +935,12 @@ const run = async () => {
     fs.mkdirSync(path.join(OUT, p), { recursive: true });
     for (let attempt = 1; ; attempt += 1) {
       try { await wipe(); await PARTS[p](); await wipe(); fs.writeFileSync(DONE, JSON.stringify(done.includes(p) ? done : (done.push(p), done))); break; } catch (e) {
-        if (!e.serverGone || attempt === 8) { console.log(`== ${p} FAILED: ${e.stack}`); failed.push(p); break; }
+        if (!e.serverGone || attempt === 15) { console.log(`== ${p} FAILED: ${e.stack}`); failed.push(p); break; }
         console.log(`== ${p}: the server went away (${e.message}); the part begins again`);
         Object.keys(written).filter((k) => k.startsWith(`${p}/`)).forEach((k) => { delete written[k]; });
         fs.rmSync(path.join(OUT, p), { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, p), { recursive: true });
         stream?.close(); stream = null; Object.keys(sess).forEach((k) => { delete sess[k]; }); undo.length = 0; stale();
-        await sleep(30000);
+        await sleep(Math.min(attempt, 4) * 30000);
       }
     }
     console.log(`== ${p} done in ${Math.round((Date.now() - t0) / 1000)} s, ${D.stats.requests} requests so far, waited ${D.stats.waits} times`);
