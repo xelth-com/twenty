@@ -1350,6 +1350,156 @@
    ]
   },
   {
+   "what": "wrong password",
+   "asker": "key",
+   "route": "/metadata",
+   "query": "mutation { getLoginTokenFromCredentials(email: \"tim@apple.dev\", password: \"not the password\", origin: \"http://localhost:3590\") { loginToken { expiresAt } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Wrong password.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Falsches Passwort.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Mot de passe incorrect.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "パスワードが正しくありません。",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "bad login token",
+   "asker": "key",
+   "route": "/metadata",
+   "query": "mutation { getAuthTokensFromLoginToken(loginToken: \"not a token\", origin: \"http://localhost:3590\") { tokens { accessOrWorkspaceAgnosticToken { expiresAt } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "You must be authenticated to perform this action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "Sie müssen authentifiziert sein, um diese Aktion auszuführen.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "Vous devez être authentifié pour effectuer cette action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "このアクションを実行するには認証が必要です。",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
    "what": "record not found",
    "asker": "none",
    "route": "/graphql",
@@ -1723,6 +1873,81 @@
         "extensions": {
          "code": "INTERNAL_SERVER_ERROR",
          "userFriendlyMessage": "エラーが発生しました。"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": [
+    "errors/*/extensions/userFriendlyMessage"
+   ]
+  },
+  {
+   "what": "bad login token",
+   "asker": "none",
+   "route": "/metadata",
+   "query": "mutation { getAuthTokensFromLoginToken(loginToken: \"not a token\", origin: \"http://localhost:3590\") { tokens { accessOrWorkspaceAgnosticToken { expiresAt } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "You must be authenticated to perform this action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "Sie müssen authentifiziert sein, um diese Aktion auszuführen.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "Vous devez être authentifié pour effectuer cette action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "このアクションを実行するには認証が必要です。",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
         }
        }
       ],
@@ -2200,6 +2425,152 @@
      "status": 200,
      "body": {
       "data": "(answered)"
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "wrong password",
+   "asker": "tim",
+   "route": "/metadata",
+   "query": "mutation { getLoginTokenFromCredentials(email: \"tim@apple.dev\", password: \"not the password\", origin: \"http://localhost:3590\") { loginToken { expiresAt } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Wrong password.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Wrong password.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Wrong password.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Wrong password",
+        "extensions": {
+         "subCode": "FORBIDDEN_EXCEPTION",
+         "userFriendlyMessage": "Wrong password.",
+         "code": "FORBIDDEN"
+        }
+       }
+      ],
+      "data": null
+     }
+    }
+   },
+   "differs_at": []
+  },
+  {
+   "what": "bad login token",
+   "asker": "tim",
+   "route": "/metadata",
+   "query": "mutation { getAuthTokensFromLoginToken(loginToken: \"not a token\", origin: \"http://localhost:3590\") { tokens { accessOrWorkspaceAgnosticToken { expiresAt } } } }",
+   "answers": {
+    "en": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "You must be authenticated to perform this action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "de-DE": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "You must be authenticated to perform this action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "fr-FR": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "You must be authenticated to perform this action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
+     }
+    },
+    "ja-JP": {
+     "status": 200,
+     "body": {
+      "errors": [
+       {
+        "message": "Token invalid.",
+        "extensions": {
+         "userFriendlyMessage": "You must be authenticated to perform this action.",
+         "subCode": "UNAUTHENTICATED",
+         "code": "UNAUTHENTICATED"
+        }
+       }
+      ],
+      "data": null
      }
     }
    },

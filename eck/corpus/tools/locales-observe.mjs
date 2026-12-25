@@ -1,6 +1,6 @@
 // WP-083 part 1: what a request's `x-locale` changes in the reference's answers. QUERIES ONLY (the sign-in of a demo member aside).
 //
-//   node eck/corpus/tools/locales-observe.mjs --key-file <file> --out <dir> [--phase reads|header|callers|translations|refusals|all]
+//   node eck/corpus/tools/locales-observe.mjs --key-file <file> --out <dir> [--phase reads|header|callers|translations|refusals|stream|all]
 //        [--locales de-DE,fr-FR,...] [--ids] [--password-file <file>] [--per-minute 1500] [--parallel 4]
 //
 // reads:        every state read the engine serves (`compat/workspace-state.json`): the full-selection query of the root (its parts,
@@ -9,12 +9,14 @@
 // header:       forms of the header (absent, empty, a language alone, another case, unknown, malformed, twice) and which locale answers.
 // callers:      the demo members: the locale their user workspace and their member row hold, and whether the header changes what they get.
 // translations: `metadataTranslations` of a standard and of a custom object and field, with and without a locale, and its refusals.
-// refusals:     refused queries on /graphql and /metadata in four locales, the whole body kept.
+// refusals:     refused queries and sign-ins on /graphql and /metadata in four locales, the whole body kept.
+// stream:       the first seconds of an event stream of a member and of a key, under four headers.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { ECK, CONTRACT_DIR, CORPUS_DIR, REFERENCE_URL, GATEWAY_URL, sleep } from './lib.mjs';
 import { signIn, signOut } from './ref-client.mjs';
+import { openStream } from './locales-stream.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -256,7 +258,9 @@ const phases = {
       ['wrong password', '/metadata', login('tim@apple.dev', `http://${HOST}`)],
       ['unknown user', '/metadata', login('nobody@apple.dev', `http://${HOST}`)],
       ['wrong origin', '/metadata', login('tim@apple.dev', 'not an origin')],
+      ['bad login token', '/metadata', `mutation { getAuthTokensFromLoginToken(loginToken: "not a token", origin: "http://${HOST}") { tokens { accessOrWorkspaceAgnosticToken { expiresAt } } } }`],
     ];
+    const signIns = [strangers[0], strangers[3]];
     const client = { post: (route, body, token, extra = {}) => new Promise((resolve, reject) => {
       const req = http.request({ host: REF.hostname, port: REF.port, path: route, method: 'POST', headers: { 'content-type': 'application/json', host: HOST, origin: `http://${HOST}`, ...extra, ...(token ? { authorization: `Bearer ${token}` } : {}) } }, (res) => {
         const chunks = []; res.on('data', (c) => chunks.push(c)); res.on('end', () => { let b; try { b = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { b = {}; } resolve({ status: res.statusCode, body: b, setCookie: res.headers['set-cookie'] ?? [] }); });
@@ -265,7 +269,7 @@ const phases = {
     }) };
     const sessions = {};
     for (const who of ['tim', 'phil.schiler']) sessions[who] = await signIn(client, `${who}@apple.dev`, password ?? `${who}@apple.dev`);
-    const askers = [['key', key, cases], ['none', undefined, [cases[0], cases[12], ...strangers]], ['dead token', 'eyJhbGciOiJIUzI1NiJ9.e30.x', [cases[0], cases[12]]], ...Object.entries(sessions).filter(([, s]) => s.token).map(([who, s]) => [who, s.token, [cases[0], ...denied]])];
+    const askers = [['key', key, [...cases, ...signIns]], ['none', undefined, [cases[0], cases[12], ...strangers]], ['dead token', 'eyJhbGciOiJIUzI1NiJ9.e30.x', [cases[0], cases[12]]], ...Object.entries(sessions).filter(([, s]) => s.token).map(([who, s]) => [who, s.token, [cases[0], ...denied, ...(who === 'tim' ? signIns : [])]])];
     const rows = [];
     try {
       for (const [asker, token, list] of askers) for (const [what, route, query] of list) {
@@ -278,6 +282,25 @@ const phases = {
       }
     } finally { for (const s of Object.values(sessions)) if (s.token) await signOut(client, s); }
     write('refusals.json', { rows });
+  },
+
+  async stream() {
+    const password = fs.readFileSync(opt('password-file'), 'utf8').trim();
+    const client = { post: async (route, body, token, extra = {}) => new Promise((resolve, reject) => {
+      const req = http.request({ host: REF.hostname, port: REF.port, path: route, method: 'POST', headers: { 'content-type': 'application/json', host: HOST, origin: `http://${HOST}`, ...extra, ...(token ? { authorization: `Bearer ${token}` } : {}) } }, (res) => {
+        const chunks = []; res.on('data', (c) => chunks.push(c)); res.on('end', () => resolve({ status: res.statusCode, body: JSON.parse(Buffer.concat(chunks).toString('utf8')), setCookie: res.headers['set-cookie'] ?? [] }));
+      });
+      req.on('error', reject); req.end(JSON.stringify(body));
+    }) };
+    const tim = await signIn(client, 'tim@apple.dev', password); if (!tim.token) throw new Error(tim.error);
+    const rows = [];
+    try {
+      for (const [asker, token] of [['tim', tim.token], ['key', key]]) for (const locale of [undefined, 'en', 'de-DE', 'xx']) {
+        rows.push({ asker, locale: locale ?? null, ...await openStream(REF.href, { host: HOST, token, locale }) });
+        console.log(JSON.stringify(rows.at(-1)).slice(0, 400));
+      }
+    } finally { await signOut(client, tim); }
+    write('stream.json', { rows });
   },
 };
 for (const [name, run] of Object.entries(phases)) if (phase === 'all' || phase === name) { console.log(`== ${name}`); await run(); }
