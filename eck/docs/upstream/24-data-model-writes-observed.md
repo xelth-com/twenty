@@ -121,7 +121,7 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
     | Tried | Words |
     |---|---|
     | a name in use, own or system | `NOT_AVAILABLE` `Name "remark" is not available as it is already used by another field` |
-    | a name in use as a join column | `Name "carrierId" is not available as it is already used by another join column name` (`relations/refused-join-column-taken`) |
+    | a name in use as a join column | `Name "carrierId" is not available as it is already used by another join column name` (`relation-refusals/refused-join-column-taken`) |
     | the column of a composite part | `RESERVED_KEYWORD` `Name "priceCurrencyCode" is reserved composite field name` |
     | reserved, badly formed, too long | the words of an object's name (rule 16) |
     | name does not follow the label | `NAME_NOT_SYNCED_WITH_LABEL` "Name is not synced with label" |
@@ -144,9 +144,10 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 26. **One mutation makes both sides.** Many-to-one: the field, its inverse on the target, an index on the join column, one form widget (on the side that has the column), two view fields on **each** object (`relations/create-many-to-one`). One-to-many is the mirror image, the column on the target
     (`create-one-to-many`). Stored settings: `{relationType, onDelete: "SET_NULL", joinColumnName: "<name>Id"}` on the many side, `{relationType}` on the other. The inverse is named from its label and `isLabelSyncedWithName` false. Descriptions are made by the server ("EckDmParcels tied to the Eck Dm Carrier" on the many side, "EckDmCarriers Eck Dm Parcel" on the other). `onDelete: CASCADE` is kept as sent (`create-cascade`).
 27. A standard object, a system object (workspace member, timeline activity) and the object itself may be the target (`create-to-company`, `create-to-workspace-member`, `create-to-timeline`, `create-to-itself`). Existing records hold null (`records-after`).
-28. **Morph relations**: one head and one branch per target; `fieldsList` shows only the head; per target one inverse, one index and one form widget. One target is enough (`create-morph-many-to-one`, `create-morph-one-to-many`, `create-morph-one-target`). A target is added with `morphRelationsUpdatePayload` (`morph-add-target`).
-29. Refusals (`relations/refused-*`): "Relation creation payload is required"; "Object metadata relation target not found for relation creation payload"; "Relation creation payload is invalid: type must be one of the following values: MANY_TO_ONE, ONE_TO_MANY"; "... targetFieldIcon must be a string";
+28. **Morph relations**: one head and one branch per target; `fieldsList` shows only the head; per target one inverse, one index and one form widget. One target is enough (`create-morph-many-to-one`, `create-morph-one-to-many`, `create-morph-one-target`). A target is added with `morphRelationsUpdatePayload` (`relation-morph/morph-add-target`).
+29. Refusals (`relation-refusals/refused-*`): "Relation creation payload is required"; "Object metadata relation target not found for relation creation payload"; "Relation creation payload is invalid: type must be one of the following values: MANY_TO_ONE, ONE_TO_MANY"; "... targetFieldIcon must be a string";
     "Name is too short" for an empty target label; the words of a taken name on either side; "Morph relation creation payloads are empty"; "... must have the same relation type"; "... must have only relation to the same object metadata" (one target twice); "Source object cannot be the target object" (a morph to itself).
+    `isUnique` and a default sent with a new relation: PENDING.
 
 ## 6. A changed object
 
@@ -156,7 +157,7 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
     served under the new name (`renamed-records`, `renamed-types`), the old root field is refused (`renamed-old-name`). PENDING branches: `record-values/object-renamed-branch*`.
 32. While names follow labels, labels alone are refused "Names are not synced with labels" (`labels-only`), as is switching the link on when they do not match (`sync-on-wrong`); the frontend sends both. An empty change, a value that is already there, and a `shortcut` write nothing, send nothing and answer the object (`nothing`, `icon`, `shortcut`).
     A translation goes to `overrides` and does not show in the answer in English (`translations`).
-33. `isSearchable: false` keeps the object out of the search **unless the request names it** (`not-searchable-search*`).
+33. `isSearchable: false` keeps the object out of a search of everything, **but a search that names the object still finds its records** (`object-update/not-searchable-search-all`, `not-searchable-search`).
 34. **Label and image identifier**: PENDING (`object-identifiers/*`).
 35. **Deactivating is a mark for the frontend only.** The object keeps its rows; the command menu item gets `isActive` false; three hashes move (`object-off/deactivate`). GraphQL and REST go on reading and **writing** its records (`deactivated-records`, `deactivated-create`, `deactivated-rest`, `deactivated-types`), and it can be changed and get fields (`deactivated-rename`,
     `deactivated-new-field`). It stays in `objects` with `isActive: false`.
@@ -182,9 +183,11 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 41. **Deactivating a field removes its view fields and its form widget for good.** Activating brings back only the widget, at the end of the form; **the columns do not return** (`field-off/deactivate`, `activate`). The record API reads and writes the field meanwhile as before (`deactivated-records`, `deactivated-write`, `activated-records`). The label identifier is refused "Label identifier field metadata cannot be deactivated"
     (`label-identifier-off`).
 42. **System fields**: label and icon refused, `FORBIDDEN` / `FIELD_MUTATION_NOT_ALLOWED` `Cannot edit system-managed field "createdAt" properties: label`; yet `createdBy` and even `id` can be deactivated (`field-system/*`).
-43. **Relations**: renaming either side is one event and touches the text of the other; on the many side the index is made again, and the key of the record API follows the **name** (`haulierId`) while `settings.joinColumnName` keeps the old one (`relations/rename`, `rename-record`, `rename-other-side`). Deactivating or deleting one side does it to both (`deactivate`, `delete-many-to-one`,
-    `delete-one-to-many`, `morph-deactivate`, `delete-morph`); activating brings back neither columns nor form widget (`activate`). `isUnique` is refused "Forbidden updated properties for relation field metadata: isUnique" (`unique`).
-44. **Settings of a relation are stored unchecked, and some break it**: another `joinColumnName` or `relationType` is accepted, moves no column, and the record API then answers `Column "..." does not exist on "eckDmParcel"` (`join-column`, `turn-round` and their `*-records`). The settings screen sends neither. The engine should refuse both by name.
+43. **Relations**: renaming either side is one event and changes the text of the other; on the many side the index is made again, and the key of the record API follows the **name** (`haulierId`, its value kept) while `settings.joinColumnName` keeps the old one (`relation-update/rename`, `rename-record`, `rename-other-side`). Deactivating or deleting one side does it to both
+    (`deactivate`, `delete-many-to-one`, `relation-deletes/delete-one-to-many`, `relation-morph/*`); records go on being served from both sides (`deactivated-records`, `deactivated-other-side`); activating brings back the form widget, not the columns (`activate`). `isUnique` on an existing one is refused
+    "Forbidden updated properties for relation field metadata: isUnique" (`unique`). `onDelete` can be changed (`on-delete`).
+44. **Two settings are stored unchecked and break the relation**: another `joinColumnName` (`relation-deletes/join-column`, `join-column-records`: PENDING) and another `relationType`, after which the record API answers `INTERNAL_SERVER_ERROR` "Data validation error." on this side and `Column "secondCarrierId" does not exist on "eckDmParcel"` on the other
+    (`turn-round`, `turn-round-records`, `turn-round-other-records`). The settings screen sends neither. The engine should refuse both by name.
 
 ## 8. What hangs on a field when it goes
 
@@ -192,10 +195,10 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 
 ## 9. Deleting
 
-46. **A field**: its rows, its inverse, form widget, view fields, one-column indexes go in the same mutation (`deletes/field`, `field-composite`, `relations/delete-*`, `indexes/field-deleted`); of an index over two fields one part goes and **the index stays** with the other. The values are gone for good: a new field of the same name starts empty (`deletes/field-again`,
+46. **A field**: its rows, its inverse, form widget, view fields, one-column indexes go in the same mutation (`deletes/field`, `field-composite`, `relation-update/delete-many-to-one`, `relation-deletes/*`, `indexes/field-deleted`); of an index over two fields one part goes and **the index stays** with the other. The values are gone for good: a new field of the same name starts empty (`deletes/field-again`,
     `field-again-records`). An active field can be deleted, it need not be deactivated first; a deactivated one leaves one event (`field-off-deleted`).
 47. Refused: "Cannot delete, please update the label identifier field first"; `Cannot delete standard field "createdAt"`; `Cannot delete system-managed field "taskTargets"`; a field that is gone `NOT_FOUND` "Field to delete not found" (`deletes/refused-*`, `field-gone`).
-48. **An object** goes with everything of section 2, with every relation field that pointed at it and their widgets and columns on other objects (`relations/delete-target-object`), without a check for records. PENDING `deletes/object*`, `object-attachment`, `refused-standard-object`, `object-again*`.
+48. **An object** goes with everything of section 2, with every relation field that pointed at it and their widgets and columns on other objects (`relation-deletes/delete-target-object`), without a check for records. PENDING `deletes/object*`, `object-attachment`, `refused-standard-object`, `object-again*`.
 
 ## 10. Indexes
 
