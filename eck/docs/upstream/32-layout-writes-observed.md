@@ -15,6 +15,8 @@ milliseconds after the answer). `left.json` of a part says what the part left di
 | `thing/shared-view`, `refusals/record-page` with a view of its own | once | the first was found because the second had switched off a view of the seed in its first run |
 | `rights` | once | |
 | `browser` | once each | |
+| `dashboards`, `dashboard-life`, `commands`, `language` | twice | the later run is kept; the same step by step |
+| `duplicate`, `commands-object` | twice | the later run is kept. `duplicate/own` and `commands-object` 1 to 3 went through only after the tool was mended: `duplicate/own` twice, the switching of the object and `duplicate/rest` once. `left.json` of `commands-object` names what the run before it had left and this one swept; that of `duplicate` two layouts of refused creates (rule 62), swept by the next run |
 
 The first run had the frames of the set-up in the first step of `plain`, `save/foreign` and `save/older`, and five steps were added or corrected between the runs. One true difference: the first writes after a start of the server moved a few hashes more
 (`commandMenuItem`, `frontComponent`, `webhook`, `role` …) with no row changed. The order of rows in an answer or in a frame, and of frames that left together, is not the same from run to run.
@@ -33,7 +35,7 @@ The first run had the frames of the set-up in the first step of `plain`, `save/f
 | `upsertFieldsWidget` | the layout editor | after "Save", one per fields widget that changed: `groups` with their fields, or `fields` when it has no groups |
 | `upsertViewWidget` | both editors | after "Save", one per table widget that changed |
 | `createView`, `destroyView` | both editors | before "Save": the view of a new fields or table widget; the view of a removed table widget |
-| `duplicateDashboard`, `updateCommandMenuItem`, `resetCommandMenuItem` | the command menu; its edit mode | parts 6 and 7 |
+| `duplicateDashboard`, `updateCommandMenuItem`, `resetCommandMenuItem` | the command menu; its edit mode | sections 10 and 11 |
 
 **Never sent (10):** `createPageLayout`, `updatePageLayout`, `destroyPageLayout`, `createPageLayoutTab`, `updatePageLayoutTab`, `destroyPageLayoutTab`, `createPageLayoutWidget`,
 `destroyPageLayoutWidget`, `createCommandMenuItem`, `deleteCommandMenuItem`. Read from the code of the frontend; section 9 has one call of each.
@@ -122,7 +124,7 @@ there (3 to 5). A tab that is nowhere: NOT_FOUND / RELATION_UNIVERSAL_IDENTIFIER
 ## 5. Who
 
 25. All fifteen layout mutations and the four of the command menu ask for the one flag **`LAYOUTS`**; `canUpdateAllSettings` opens them too, nothing else does (`rights/flags`: 27 flags one at a time, then the
-    wide rights). `duplicateDashboard` asks for no flag: it needs the right to read and create dashboards.
+    wide rights). `duplicateDashboard` asks for no flag: it needs the right to read and create dashboards (rule 70).
 26. The right is asked first: before "not found", before an empty name (`callers/member`: the same requests as `callers/demo`). Refused: FORBIDDEN / PERMISSION_DENIED, HTTP 200, as note 31, rule 5. Signed out:
     UNAUTHENTICATED. Member, Guest and the role with `IMPERSONATE` are refused; the demo role (Object-restricted) and the API key are let through.
 27. Objects a caller may not read play no part: the demo user changes the layout of any object (from source, not run, for an object it may not read).
@@ -197,7 +199,7 @@ updating page layout with tabs", also for one.
 49. **The view of an own fields widget dies with it**: a Save that leaves the widget out deletes the view too, after the widget (`fields-widget/own` 14). The view of a **table** widget stays, which is why the editor destroys it itself before the
     Save (`table-widget/gone` 0, 1). A view that is destroyed first takes `viewId` out of the widget (3).
     **If the view is not the widget's alone, it goes all the same.** A fields widget may show any view of the object. Left out, it switched off the object's own table ("All …", key INDEX, `overrides: {isActive: false}`), and nothing
-    brings that back: no reset, `updateView` has no such field (`thing/shared-view` 2 to 7). The page always makes a view of its own for the widget, so this is for API callers; it happened to me on 3740 (section 11).
+    brings that back: no reset, `updateView` has no such field (`thing/shared-view` 2 to 7). The page always makes a view of its own for the widget, so this is for API callers; it happened to me on 3740 (section 14).
 50. **`upsertViewWidget`** takes any of `view`, `viewFields`, `viewFilters`, `viewFilterGroups`, `viewSorts`; what is not given is left alone. Filters, groups and sorts are the whole set: one left out is deleted. **View fields are not**: a column
     is never taken away, only hidden (`table-widget/own` 5, 6). Only for a table widget: `Record table widget not found`.
 51. `view.type` changes the view in place, and only to the widget types: `Widget views must use a widget view type`. A board needs a SELECT field (`Widget group by field must be a select field`) and gets its groups made, one per option and one
@@ -215,23 +217,85 @@ updating page layout with tabs", also for one.
     room. Destroying leaves the hole. Rich text given as markdown is stored with a `tiptap` document made from it (`plain/widget` 1); "Save" stores what it is given.
 57. `updatePageLayout`, `…Tab`, `…Widget`: only what differs is written; nothing differs, nothing happens. `isActive` is a column of an own row (`plain/widget` 10).
 58. `destroy…` deletes the row, also the last tab of a layout (`plain/destroy` 4), **and also a row of an application** (rule 23), where "Save" only switches it off. The view of a destroyed fields widget stays (`thing/destroy` 2), where "Save" deletes it.
-59. Destroying a layout of the type DASHBOARD also deletes its dashboard records: part 6.
+59. Destroying a layout of the type DASHBOARD also deletes its dashboard records: rule 67.
 
 60. **REST** has the same writes, `/rest/metadata/pageLayouts`, `pageLayoutTabs`, `pageLayoutWidgets` (GET, POST 201, PATCH, DELETE answers `true`), with the same rows, hashes and frames (`rest/writes`). The field rules are not asked there: a tab
     with an empty title is made (6), and a refused position is HTTP 500 with the bare text `"Multiple validation errors occurred while creating page layout widget"` as body (7). Not found: 404 `{statusCode, error, messages, code: "PAGE_LAYOUT_NOT_FOUND"}`.
 
-## 10. What was not observed
+## 10. Dashboards
+
+A dashboard is two things: a record (`dashboard`: title, position, `pageLayoutId`), and a layout of the type DASHBOARD, which the layout mutations change.
+
+61. **Creating the record makes the layout, before the record and outside of its transaction.** `createDashboard` without `pageLayoutId`: layout "Dashboard Layout" with one tab "Tab 1" (GRID, no widget), then the record with its id
+    (`dashboards/create` 0, 1); `createDashboards` makes one layout for each (5). With `pageLayoutId` nothing is made (3), and **the id is not checked**: a layout that does not exist is accepted (4). The title may be missing.
+62. **A create that is refused leaves its layout behind**: a taken id (`dashboards/create` 6), and a Guest or any caller who may not create dashboards (`duplicate/callers` 2, 6): FORBIDDEN, and an orphan layout with a tab, told to every stream. Nobody
+    clears them up. An engine should ask the right first; it then differs only in what is not left behind.
+63. Editing the title is an ordinary record update: no row of the layout, no hash, no frame of the metadata stream (`dashboards/create` 2). The name of the layout stays "Dashboard Layout".
+64. **Every write to the layout moves `updatedAt` of the dashboard record** (`dashboard-life/life` 3, `onlyUpdatedAt`), that of a deleted one too. No event tells it.
+65. Soft delete touches the record alone: the layout stays, can be read and saved (`dashboard-life/life` 0, 1, 3); restore brings the record back (4). Some seconds after the delete **a job removes the menu items and favorites that point at it**
+    (`dashboard-life/links` 2: DELETED `navigationMenuItem` three to five seconds after the answer; a favorite is told to its owner only); restore does not bring them back (3). An item cannot point at the layout of a dashboard: `PAGE_LAYOUT navigation menu item must reference a STANDALONE_PAGE page layout` (1).
+66. Destroy: the record goes at once, **the layout one or two seconds later by a job**, unless another dashboard still uses it, deleted ones included (`dashboard-life/life` 5, `dashboard-life/shared` 0, 1). Only layouts of the workspace's own application
+    go (from source, not run).
+67. The other way round, `destroyPageLayout` destroys **every** dashboard record that uses it, at once, without an event for the records on the metadata stream (`dashboard-life/layout-first` 0).
+
+**`duplicateDashboard`** (query document `DuplicateDashboard`; REST `POST /rest/dashboards/<id>/duplicate`):
+
+68. Makes a layout of the same name, its tabs, its widgets, and a record "<title> (Copy)" at the same `position`, created by the caller; all ids are new, everything belongs to the workspace (`duplicate/own` 0). The copy of a copy is "… (Copy)" again (3).
+    The frames: layout, tabs, widgets, each CREATED; nothing for the record.
+69. **The copy is not a full one** (`duplicate/own` 1, 2; `duplicate/standard` 1, 2):
+    - **A dashboard with a list tab cannot be duplicated at all**: the copy of a tab is always GRID, so its widgets do not fit: METADATA_VALIDATION_FAILED, `Position layoutMode "VERTICAL_LIST" does not match tab layoutMode "GRID"` (`duplicate/list`).
+    - **The table of the copy has the view of the original**, not one of its own: a column added in the copy is added in the original (4), and taking the table out of the copy, which destroys the view first, leaves the original with a table without a view (5, 6).
+    - The icon of a tab is lost; a widget that was switched off is on again; names a member gave to an application's tabs and widgets are not taken, the application's are.
+    - Kept: conditions, positions, configurations as they are stored.
+70. The refusals come before the copy: not found, also for a deleted one (`dashboard-life/life` 2) or one without a layout (`dashboards/create` 8, `Page layout for dashboard "…" not found`); no right to create, FORBIDDEN with nothing left behind
+    (`duplicate/callers` 3, 7). Member, the demo role and the key may.
+
+## 11. The command menu
+
+The page reads `commandMenuItems` once; an item is a row of an application (134 on this workspace) or of the workspace. All of it needs `LAYOUTS` (rule 25).
+
+71. **`updateCommandMenuItem`** on an application's item writes `overrides` as rule 10 says, and a value equal to the application's takes the key out (`commands/edit` 0, 2, 5). Overridable is everything it takes: `label`, `shortLabel`, `icon`, `position`,
+    `isPinned`, `hotKeys`, `engineComponentKey`, `availabilityType`, `availabilityObjectMetadataId`, `availabilityNativePageKey` (9 to 15). On an own item the columns are written (`commands/own` 10). Nothing different, nothing happens (1, 6).
+72. The page sends `{id, isPinned, position, shortLabel}` for each item that changed. **"Hide label" is `shortLabel: null`, and that null is an override** (`"shortLabel": null`), not a missing one (3). `position` is a number with a fraction: between two
+    neighbours (2). An empty short label is stored as `""` and read as null (7, 8); an empty label is accepted here (14) and refused on create (`commands/own` 8).
+73. **Object, native page and core object exclude each other**: giving one writes null for the others (`commands/edit` 10, 12). An object that does not exist: NOT_FOUND / RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND (11).
+74. **`resetCommandMenuItem`** clears the overrides, once more: nothing (`commands/reset` 0, 1). An own item: COMMAND_MENU_ITEM_CANNOT_BE_RESET (`commands/own` 12).
+75. **`deleteCommandMenuItem`** on an application's item is the override `isActive: false` (`commands/reset` 3). **It stays in the list with `isActive: false`** (4), can still be changed (6), and the reset brings it back (7). An own item is deleted (`commands/own` 14).
+76. **`createCommandMenuItem`**: `label` and `engineComponentKey` are enough; position 0, not pinned, `availabilityType` GLOBAL (`commands/own` 0). `NAVIGATION` needs an object or a payload with a path (6), `FRONT_COMPONENT_RENDERER` a component (7).
+    **`conditionalAvailabilityExpression` is not checked at all**: half an expression and an unknown name are stored (2, 3). The page evaluates them.
+77. An item is one UPDATED or CREATED or DELETED `commandMenuItem`; making and deleting also moves the hashes of frontComponent, objectMetadata and pageLayout.
+78. **An object that is switched off takes with it only the item it brought** (its NAVIGATION item): the column `isActive` false, one UPDATED beside that of the object, hashes of commandMenuItem, navigationMenuItem, objectMetadata; switched on, the way back
+    (`commands-object/life` 1, 3; note 24, rule 35). **An own item bound to that object stays `isActive: true`** and is listed as before (2): that it does not show is the page's work. Deleting the object deletes both items, and **only the brought one is told**:
+    a stream that keeps items by events keeps the other for ever, though the hash moves (4).
+
+## 12. Language
+
+The language is that of the caller's profile, for a key the header `x-locale`; names that the application brought are translated on every read (note 27).
+
+79. **"Save" by somebody who does not speak English renames the page for everybody.** The page sends the names as it read them, translated; they differ from the stored English ones, so each becomes an override: on the page of a person 8 tabs, 10 widgets and the
+    name of the layout in one Save that changed nothing (`language/german` 3). An English reader is then shown "Startseite", "Zeitleiste", "Aufgaben" (5). The reset takes the titles back (19), not the name of the layout (rule 17). The same with one item of the command
+    menu: pinning it in German stores its German short label (11, 13).
+    An engine that repeats this is exact; one that compares with the translation and drops equal names is friendlier and differs. **A decision to be made**, not an oversight to be copied unseen.
+80. Names a member gives are shown as given to everybody ("Startseite der Person", "Unsere": 8 to 10). **But an own name that happens to be an English word of the catalogue is translated**: an own tab "Notes" with a widget "Files" is "Notizen" with "Dateien" for a
+    German reader (8, 10), and "Tab 1" of a new dashboard is "Registerkarte 1" (16, 17).
+81. What the server makes is stored in English: "Dashboard Layout", "Tab 1", and " (Copy)" of a duplicate (15, 18). "Dashboard Layout" is not in the catalogue and stays English.
+82. Refusals: `message` is English, `userFriendlyMessage` is translated, those of each row too (21 to 23). One slips through: signed out on `/graphql` it is not a text but an object, `{"id": "z+7x/s", "message": "You must be authenticated …"}`; on `/metadata` a text (`duplicate/callers` 10, 11).
+
+## 13. What was not observed
 
 - Two Saves at the same moment, and how many tabs, widgets and fields one Save may carry.
 - Filters of a dashboard with the flag on (rule 38): bindings, values, their copies.
 - In the browser: moving and deleting tabs and widgets, and the editors of a fields widget and of a table widget; what they send is read from the code (section 1).
 - A caller with `LAYOUTS` who may not read the object of the layout (rule 27).
 - Rows of an application after the application is updated or removed while there are overrides on them.
+- Dashboards and the command menu in the browser beyond `browser/`: a dashboard made, renamed and duplicated there; what is sent is read from the code.
+- A dashboard destroyed whose layout belongs to an application (rule 66); two callers who make, delete or duplicate one at the same moment.
+- Menu items of an installed application, and items that run a workflow or open a front component that exists.
 - Widgets of a front component that exists; the layouts of workflows and of standalone pages, whose writes are the same mutations.
 
-## 11. What is left changed on 3740
+## 14. What is left changed on 3740
 
-- **The table view "All Pets" of `pet` (`e8cc8b16-6420-4a0e-8829-2fb464f70222`) is switched off**: `overrides` holds `{"c2a8c66c-…": {"isActive": false}}`, before it was null. The API cannot undo it (rule 49). In the database: `overrides` of that row
-  back to null, then the cached views of the workspace thrown away.
+- The table view "All Pets" of `pet`, which the first run of `refusals` had switched off, was repaired in the database on 2026-12-25, about 19:30 UTC (`overrides` back to null, the cached views thrown away).
 - `updatedAt` of the layouts, tabs, widgets and views that were changed and put back (company, person, pet, rocket and the creation form of company), and the tokens in `collectionHashes`.
 - Two revoked API keys named `eck-lw rights`. Their roles are gone.
+- The dashboards, layouts, menu items and favorites made for sections 10 to 12 are gone, the objects made for rule 78 too.
