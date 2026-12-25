@@ -1,6 +1,6 @@
 # WP-087 - one source of the definitions at run time: the stored state
 
-Status: **revision 4** (2026-12-25): section 3 typed and its open edges closed after the council's findings F07 and F08. Steps 1 and 2 are built and merged (`wave-1`, `f0cb002079`); 3, 4, 7a and the edit probe are written, not yet compiled.
+Status: **revision 4** (2026-12-25): section 3 typed and its open edges closed after the council's findings F07 and F08. All steps are built; the numbers of 3.6 are provisional until WP-097.
 The table at the end says what changed. Revision 3: `git show 1e451a0135:eck/docs/wp/WP-087-definitions-from-state.md`; revision 2, with the first 30 findings in full: `git show f0cb002079:` and the same path.
 Reason for the package: finding F03-2 of the council's plan review; WP-076 (data model), WP-077 (roles) and WP-082 (a workspace without a reference) build on it. **WP-076 codes against section 3.**
 
@@ -86,7 +86,7 @@ and a second change, or one of rights, is built over the row as the first one le
 | `/rest/metadata/<views>` (WP-081) | rows from the state (`rest/metadata.rs:149`), the universal identifiers beside them from the file (`:87-131`) | the same `Current` for both |
 | Texts by entity (WP-083) | the store at first use, kept per generation (`state.rs:272-310`) | kept per (generation, `model_revision`): a change of labels changes them (3.2). Texts of a newer model than the request's `Current`: `ModelMoved` |
 | Language of the caller | the member's record, its table from `&self` (`native.rs:517-560`), before the request itself | the id of `workspaceMember` from the snapshot loaded then. No moment to agree on: a standard object can be neither renamed nor deleted (R36, R48) |
-| Items of deleted records (WP-075), **a write no request made** | the state, read under the `writing` lock in each attempt (`state/deleted_records.rs:53-54`) | the same: its own `Current` under the lock, never the one of the request that deleted the record. It changes no definition, so its commit hands the snapshot's `Arc` on |
+| Items of deleted records (WP-075), **a write no request made** | the state, read under the `writing` lock in each attempt (`state/deleted_records.rs:53-54`) | the same: its own `Current` under the lock, never the one of the request that deleted the record. A look at a fresh one before the lock keeps a deletion without an item cheap. The reference's job goes by the ids, too, over the menu of the moment it runs. It changes no definition, so its commit hands the snapshot's `Arc` on |
 | Records that menu items name (WP-075) | the object from the `State` in hand (`state/identifiers.rs:41-87`), the records by a request of its own (`proxy.rs:453-478`) | `Callers::records` gets the `Current` whose menu is read, or the one the write starts from |
 | Caller of a view write | four reads of the state **before** the state the rule is applied to (`state/write.rs:290`, `:296`) | taken again in every attempt, under the lock, from the same `Current`: `Callers::view_caller(&Current)` |
 | Frames of a view write | the `Current` before and after the write (`state.rs:106-107`) | the same; in another language, texts of a newer model close that language's streams (as today for a new generation) |
@@ -95,7 +95,9 @@ and a second change, or one of rights, is built over the row as the first one le
 **The promise to a request**: it is answered by one model from start to end, and that model was the current one at a moment while it ran. The first half is the `Arc`. The second needs a check, because the rows are read from the live store: with the old model over rows a change has just rewritten,
 a renamed key reads as null and a filter over a dropped key finds nothing. So:
 
-- the outermost entry (`/graphql`, `/rest`, the start-up answer) reads the state mark once more **after its last store read and before it answers**, an error answer included. If generation, `model_revision` or the stale flag differ from what it started with, the request is made again (2.4). The function below it never checks and never repeats: it reports `ModelMoved`. A read of `/metadata` has this loop already, on any revision (`state.rs:705-745`);
+- the outermost entry (`/graphql`, `/rest`, the start-up answer) reads the state mark once more **after its last store read and before it answers**, an error answer included. If generation, `model_revision` or the stale flag differ from what it started with, the request is made again (2.4). The function below it never checks and never repeats: it reports `ModelMoved`. A read of `/metadata` has this loop already, on any revision (`state.rs:705-745`).
+  **What it compares with depends on what it read.** With labels of records in it (`targetRecordIdentifier`), or with an error, it asks the mark in the store, for the revision and the stale flag: the memory is behind between a commit and its swap, and never hears of a stale flag. One that touched no live record is, whole, the state that was the store's when it was taken, so the
+  state in memory is enough: the frames of every later write leave after that write's swap. The last making, with this process's view writes held back, looks in the same way and is refused where the state still moved (`eck_model_moved`, or stale). A write of the menu that changes nothing, or whose labels cannot be read, asks the mark too, and is made again;
 - a request that did commit was checked by `apply` in the transaction and is never made again. If the mark has moved before the rest of its answer is read, or that read fails, the client gets `data: null` and the error **`eck_written_answer_unread`**: the write was made, its answer could not be read. No other refusal carries that code
   (`eck_model_moved`, `eck_conflict`: nothing written; `eck_store_error` is left for failures before or at the commit). A write on which the store failed and may have landed (`Unavailable`, `Timeout`) keeps `eck_store_error` and is not made again either, whatever the mark says.
 
@@ -141,7 +143,7 @@ The events say `"***"` for a closed list of (type, field), `Webhook.secret` and 
 removed key, miss a new default or break a new unique rule. **Stale is in the stamp** because `mark_state_stale` moves no revision. `None` is for the importer, the migration and tests.
 
 **Who makes the request again.** The outermost entry, nobody below it. The executor's own loop goes on for `RevisionMismatch | Missing` with the same model (`write.rs:1188-1291`, 5 attempts); `ModelMoved` leaves it at once as `ExecError::ModelMoved`. The outer loop has the 4 attempts of view writes. Each takes a new `Current` and starts at classification, with permissions, gate and caller
-anew; the body is parsed again, the session is not authenticated again. One request holds one mutation and one batch, and an attempt that is repeated wrote nothing. Used up: refused, `eck_model_moved`, "the model of the workspace changed 4 times while the request was made", nothing written; over REST with status 503. One function holds the loop, `StateServing::settled` (`state/settled.rs`).
+anew; the body is parsed again, the session is not authenticated again. One request holds one mutation and one batch, and an attempt that is repeated wrote nothing. Used up: refused, `eck_model_moved`, "the stored state of the workspace moved each time the request was made, 4 times", nothing written; over REST with status 503. One function holds the loop, `StateServing::settled` (`state/settled.rs`).
 
 ### 2.5 What building costs
 
@@ -198,9 +200,9 @@ enum ModelRefusal { Duplicates { object, condition, values, ids }, Nulls { objec
 |---|---|---|
 | `Unsupported` | `eck_unsupported` | the entity, the key or the rule |
 | `Failed(TooLarge)` | `eck_unsupported` | the number of records and the limit |
-| `Moved` | `eck_model_moved` | as in 2.4 |
-| `Store` | `eck_store_error` | the fault; nothing written. Also a mark that **went stale** between the reading and the commit: it is no move, and planning again would not help |
-| `Unknown` | `eck_store_error` | whether it was written is not known, do not repeat it. The state in memory is dropped and the workspace's streams are closed |
+| `Moved` | `eck_model_moved` | as in 2.4; a view write that ran out of attempts says the same |
+| `Store` | `eck_store_error` | the fault; nothing written (a view write: the same). Also a mark that **went stale** between the reading and the commit: it is no move, and planning again would not help |
+| `Unknown` | `eck_store_error` | whether it was written is not known, do not repeat it. The state in memory is dropped and the workspace's streams are closed (a view write: the same) |
 
 **The answer** is made by the method. The document's selection is checked against the schema before anything is planned; `Plan.answer` is what the mutation answers in the stored form (an entity is `{"$ref": .., "id": ..}`), and the method reads it from the next state, a removed entity from the state before, puts it into the caller's language and projects it **before the commit**, as a view write does.
 A selection that cannot be satisfied is a refusal, never a change that cannot be answered. `Done.answer` is ready to send; nothing is projected after it.
@@ -216,7 +218,7 @@ A selection that cannot be satisfied is a refusal, never a change that cannot be
 2. a put entity has every key that **all** stored entities of its type have: one that lacks a key would make every list with it answer "was not imported". For a `Field` that is the fields a `fieldsList` names, not those of branches;
 3. every `$ref` of the next state points at an entity of it, the rows of views and menu items hang together (`check_links`);
 4. the next snapshot can be built, all parts of 2.1 (that is where a definition the engine cannot serve is found, and where an object without search metadata would stop the search of all objects). `effects` and `setup` are held as an `Err` and do not fail the build: where they are `Ok` in this snapshot they must be `Ok` in the next, or the change is refused by name, since it would end every record write of the workspace;
-5. no rule names a key a store index is over (`Store::indexes`; today only `createdAt` of the timeline);
+5. no rule names a key a store index is over (`Store::indexes`; today only `createdAt` of the timeline); records are edited only with a definition, which is what raises `model_revision` for whoever reads them;
 6. **the copies agree** (`State::flaws`, inside `edited`): (a) each `Object`, `Field`, `Index`, `IndexField`, `SearchField`, `MorphTail`, `PageLayout`, tab, widget, command item, role, permission of a role, application and line of an application's content is in the list of its parent or of its root, once; (b) each root of `workspace-state.json` (`ids`) names an entity that is there and says
    what it says, and an entity has its root where others of its type have theirs; `getPageLayoutWidgets` lists the widgets of a tab by `createdAt` and id, not in the tab's order; (c) `MinimalObjectMetadata`, the pages without arguments (`objects`, `fields`, `Object.fields`, `Object.indexMetadatas`: the first ten by id descending; a field on the page of all also carries its `object`), an application's own objects and command items, and the lines of its content say what the primary says;
    (d) every plain id (`fieldMetadataId`, `objectMetadataId`, `viewId`, ... , in rows, entities and `Role.objectPermissions`) names what is there.
@@ -233,8 +235,8 @@ A selection that cannot be satisfied is a refusal, never a change that cannot be
 - *Other languages.* The texts of a locale are kept beside the state (`locale.rs`): a label that is not the one they were imported for is refused, and **with it every list it is in**, for every caller in that language; a label they do not know is shown in English, which would be a guess for an object made here. So for each put entity whose translated field
   (`compat/workspace-state.json`, `translated`) is new or has another English text, the caller gives a `ShownText {type_name, id, field, shown}`, `shown` being `Shown::AsWritten`, `In(locale -> text)` or `NotKnown` (refused in other languages, by name). `MinimalObjectMetadata` has translated fields of its own and needs its texts too. One that is missing is a refusal where the store holds other locales. What the reference shows for a custom object's labels, and for the "Created at" of its fields, was not observed **[U9]**.
 
-**The store's method** is part of the trait, so the second implementation (D10) owes it, `ModelMoved` and the event kind of 3.7 (a work item of its own, section 7). One transaction under `apply_lock`, in this order: the mark (generation, revision, model revision, format, stale); the tables; per object the rules, then the conditions, counted against 3.6; the `model` events; the state
-by the function of 2.4; the row of 3.5. Tables are told to `known_tables` after the commit, removed ones forgotten, on the way of 3.1 too.
+**The store's method** is part of the trait, so the second implementation (D10) owes it, `ModelMoved` and the event kind of 3.7 (a work item of its own, section 7). One transaction under `apply_lock`, in this order: the mark (generation, revision, model revision, format, stale); the state by the function of 2.4, and the row of 3.5 with it; the tables; the looks against 3.6; per object the rules, counted against 3.6; the conditions, asked when all objects are edited; the `model` events. The state comes first because that function also reads the mark, and a change
+that moved has edited nothing. Tables are told to `known_tables` after the commit, removed ones forgotten, on the way of 3.1 too, and after an outcome nobody can tell.
 
 ### 3.3 Rules and conditions
 
@@ -300,7 +302,7 @@ What a change puts and removes besides the definition is **state**, listed by th
 
 - `made`: ids of objects made here: served, nothing withheld. Removed again, an object leaves this list and enters no other;
 - `removed`: ids **of the mark** whose objects are removed here: the mark's entry, viewer-scoped ones too, is passed over;
-- `withheld`: object id -> its withheld keys as they are now, in place of the mark's list for that object. A `Move` renames the key in it, a `Drop` takes it out, and `Fill` or `MapValues` on a withheld key is refused by name;
+- `withheld`: object id -> its withheld keys as they are now, in place of the mark's list for that object. A `Move` renames the key in it, a `Drop` takes it out, and `Fill` or `MapValues` on a withheld key, a `Move` onto one and a condition about one are refused by name;
 - `change`: the id of the last change of definitions.
 
 Served = mark - removed + made, narrowed by `ECK_CRM_NATIVE_OBJECTS` as the mark is. Not in `crm_state_control:current`: every view write builds that one from its view state alone and writes it whole. Written by every `change_model` that touches a **definition** (2.4), not by one that touches rights only; its event is `what = control`,
@@ -313,7 +315,7 @@ reference is an import into a new directory. `--identity` is allowed: it takes o
 ### 3.6 The limit
 
 A change is one transaction, held by two budgets **for the whole change**, not per object; above either it is refused with the number (`TooLarge {what, records, limit}`) and nothing is written. *Edits*: the records whose document the rules change, counted by the outcome of `apply_rules` after the whole sequence, so that nothing is counted that is not written. *Looks*: the records of every table that a
-rule or a condition passes over, found or not, as for the timeline of a renamed object. `RemoveAll` counts as neither. Both numbers come from the probe **[U4]**: other writes wait no longer than about two seconds in a release build on the server; constants of the store, printed in the refusal.
+rule or a condition passes over, found or not, as for the timeline of a renamed object. `RemoveAll` counts as neither. Both numbers come from the probe **[U4]**: other writes wait no longer than about two seconds in a release build on the server; constants of the store (`MODEL_LIMITS`), printed in the refusal. **What stands there is provisional**: 750 edits and 10,000 looks, from a development build beside other jobs (1,000 records: 2.66 ms an edit; 10,000: 2.55 ms an edit, 0.19 ms a look, the other write waited 2.1 s for them; 247 MiB). WP-097 measures the release build.
 A form in phases for larger objects was withdrawn in revision 2: a change accepted at its announcement could fail at its end. Whoever needs it designs it anew.
 
 ### 3.7 The journal: one event per change and object
@@ -384,6 +386,7 @@ Steps 1 (builder, check) and 2 (tails, format 6, fill) are merged. **3 and 4 hav
   removes the menu items of its records and is never made again), `native.rs`, `rest.rs`, `startup.rs`, `state.rs` (the loop, the check before an answer, the texts' key), the tests of section 5. `WriteBatch {..}` is written out in some twenty files, most of them tests: they get a `WriteBatch::new(at, actor, changes)`, so that the owners of WP-078 do not touch them again.
 - **6. The file is out of the gateway.** `config.rs`, the messages, `docs/notes/running-locally.md`.
 - **7. `change_model`**, in four commits: (a) the types of 3.2 and 3.3 and the function that applies rules to a document, pure, no caller; (b) absent is null (3.4); (c) the event kind; (d) the two methods, the checks 1, 4, 5 and 7, the row of 3.5, the importer's refusals, the limits, the fault tests.
+  Its method is `crm-gateway/src/state/change.rs`, the store's `crm-store/src/standalone/model_write.rs`, check 7 `crm-core/src/model_edit/follow.rs`; the tests are `crm-gateway/tests/model_changes.rs` and `crm-store/tests/model.rs`. `ModelVerdict::told` makes the bodies of the table in 3.2.
 - **Beside it, owed by the second store** (D10): `change_model` with `REMOVE TABLE` in the transaction, `ModelMoved`, the kind `model` in its log, the row of 3.5, the hash that leaves out empty keys. A work item of the WMS side; nothing here waits for it.
 
 **Builds.** 3, 4 and 7a in one, as three commits: a test that breaks names its step, 3 by start-up, 7a by its unit tests, 4 by the rest. 5 in a second one, since it changes the store. The oracles run **once, on a release build after 5**; if a number moves, the commit of 3 is built alone.
@@ -399,11 +402,12 @@ and object (3.7). Q5 `model_revision`: one number, rights included, keyed on the
 | | Unknown | Settled by |
 |---|---|---|
 | U1, U2, U3, U7 | file equals state; inactive ones in the lists; `REMOVE TABLE` in a transaction; option labels per locale | **settled**: 1, 1.2, 3.1; labels of options do not differ per locale |
-| U4 | how many edits one transaction bears, how long others wait | **owed**: `cargo test --release --workspace --test edit_probe -- --ignored --nocapture --test-threads 1 probe_edits_01000` (`10000`, `50000`), alone on the machine. Each limit of 3.6 is two seconds divided by the time per record, for edits of the slowest one-event form, for looks of the pass that finds nothing, rounded down, not above the largest size that ran within 3 GB. The probe has the two forms revision 2 lacked: a pass that finds nothing, and `REMOVE TABLE` of a full table. It runs in the release window of WP-097, after the merged round |
+| U4 | how many edits one transaction bears, how long others wait | **owed**: `cargo test --release --workspace --test edit_probe -- --ignored --nocapture --test-threads 1 probe_edits_01000` (`10000`, `50000`), alone on the machine. The probe runs `change_model` itself since step 7d. Each limit of 3.6 is two seconds divided by the time per record of the slower of its two lines ("edits", "looks"), rounded down, not above the largest size that ran within 3 GB. It runs in the release window of WP-097, after the merged round |
 | U5 | what the reference does to records | settled by R19, R20, R31, R40, R55, **but** record events and webhooks: a second session and a webhook listening while a default is filled and an option mapped |
 | U6 | the time of a build | the log line of step 4 (2.5) |
 | U8 | whether `Application.content` of "Custom" follows a new object, and what becomes of menu items that name records of a deleted object. In the recording the content lists every object, field, layout, tab and command item of the application but system ones | WP-076: two reads around `object/create` and `uses-deleted/object-delete` on the clone |
 | U9 | the labels of a custom object, of its fields and views in another language, before and after a rename | The reference shows a text by one resolver: its own catalog under the context `<metadataName>.<property>`, else as written; the names of views and menu items go through it here already (`Catalog::menu_name`, `derive-locale-messages.mjs`). The likely answer is the same table with the contexts of `objectMetadata`, `fieldMetadata`, `pageLayout*` and `commandMenuItem`: `AsWritten` or `In`. WP-076 observes it (`object/create` read with `x-locale: de-DE`) before it relies on it; until then `NotKnown` |
+| U10 | the menu items of records whose soft delete had no clear outcome (`Wrote::Unclear`). Such a delete may have landed, and its items then stay in the menu, without a label, until somebody removes them or the record is deleted again. Not a few lines: the error of `apply` names no ids, and letting the items go needs a look whether each record is deleted, in a store that has just failed | an outcome for record batches as state changes have it (3.1: the id of the batch in the mark), which also ends `Unclear` itself. Nobody owes it yet |
 
 ## 10. The council's findings
 
@@ -411,6 +415,21 @@ All 30 are answered in revision 2, section 10; none was reopened by the merged p
 F03-10, F04-9, F05-9 in 4 and 7; F04-1, F05-6 in 3.4, now with cursor pages; F04-2 in 2.4; F04-5, F05-1, F05-7 in 3.6; F04-10 in 2.2, Reload.
 The 19 of the round on section 3: F07-1, F07-3, F08-2 in 3.2, check 6; F07-2, F07-9, F08-1, F08-8 in 3.2, the types; F08-3 in check 7; F07-4, F08-4 in 3.4; F07-5, F08-6 in 2.2 and 3.5; F07-6 in 7, step 5; F07-7, F08-10 in 3.3 and 3.4; F07-8, F08-7 in 3.6; F08-5 in 3.1; F08-9 in 3.7.
 Of the third reviewer: F09-1, F09-4, F09-6 in 3.2, who judges the caller and what a client sees; F09-2, F09-3 were answered by revision 4; F09-5 in check 4; F09-7 in 3.5.
+
+**On the code of steps 3 to 7c** (reviewers 02, 03 and 12, commit 233258d9f3), all mended in 7d unless said otherwise. Tests without a file are in `crm-gateway/tests/model_moves.rs`.
+
+| | Finding | Outcome | Test |
+|---|---|---|---|
+| 1 | a `/metadata` read with labels never looked at the store's mark, and the held back one not at all | mended: `StateServing::newer_than(read, live)`, also after the held back read; 2.2 says when memory is enough | `a_menu_with_labels_is_never_of_two_states`, `the_last_making_of_a_menu_looks_at_the_store_as_well` |
+| 2 | the ids of deleted records were sifted by the request's old state | mended: a fresh state before the lock, the ids unsifted (`remove_items_of`) | `an_item_made_while_its_record_is_deleted_goes_as_well` |
+| 3 | a view write that changes nothing answered without a look | mended for the menu, whose answers show labels, and for labels that cannot be read; the answers of views read no record | `a_menu_write_that_changes_nothing_is_answered_by_one_state` |
+| 4 | absent and null apart in the order of a field that is not nullable | mended for the key of a relation, which the reference stores empty although it is required (`leaf.rs`). For every other needed field the plain path stays, since only a path is read from an index (`one-table-measured.md`, Q2): the two cannot meet there, nor either alone. The document is stored with every key (`canonicalize`), NOT NULL is checked at each write, and check 7 asks for `NoNulls` where a rule makes a key needed | `the_four_placements_in_sql` (crm-core) |
+| 5 | an all-null composite against null against absent | no change; one rule: **absent and null are the same everywhere; an all-null composite is empty (`is_empty`), but not the same bytes.** `level` uses the first two for what an event shows. `same` decides whether a document is rewritten and stays strict, or an all-null leftover would stay under a key that is gone and be read by a later field of that name. Null against an all-null composite cannot stand under one key: a composite is stored as an object (`canonical_composite`), and in RAW_JSON `null` and `{"x": null}` are two values | the tests of 7b |
+| 6 | the write lock of `loaded` was held while the store was asked | mended: loading has a lock of its own (`loading`), `loaded` is locked for the swap only and only if nobody else put something there. How long the others stood: 1.5 s for the model by the log line, after up to 14 s for the state, in a **development build** on a loaded machine; the release build is U6. It took a moved mark: a read between a view write's commit and its swap (the state only, no model), an outcome nobody could tell, an import. A request that comes anew still waits for the state it needs; one with an answer in hand, and the swap of a write, do not | `an_answer_in_hand_does_not_wait_for_a_state_being_loaded` |
+| 7 | `redact` missed a key written with escapes | mended, though every text comes from our serialiser, which escapes no letter | `the_log_shows_no_secret` (crm-store) |
+| 8 | two tests that proved less than their names | the search finds two records by the renamed field and shows their label; a newer state of the same model is read and no model built | `a_rest_read_and_a_search_are_made_again_whole`, `the_items_of_a_deleted_record_go_while_the_model_changes` |
+| 9 | a view write out of attempts, and one of unknown outcome, said `eck_unsupported` | mended: `Unsettled::Moved`, `not_written`, `perhaps_written` (`settled.rs`) speak for view writes and for `ModelVerdict::told`; a task that stopped counts as unknown | `a_view_write_says_whether_it_was_written` |
+| 10 | the items of a delete of unclear outcome stay | not mended: U10 in section 9 | - |
 
 ## 11. The addendum of `WP-087b`, point by point
 

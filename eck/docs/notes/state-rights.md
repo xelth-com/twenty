@@ -6,7 +6,7 @@ A root of the workspace state is answered only to a caller who holds the right t
 | part | where |
 |---|---|
 | root, right and recording; the field shown as null; the routes of `/rest`; the words of the refusal | `compat/state-rights.json`, made from the recordings by `corpus/tools/derive-state-rights.mjs --write` (`--check` compares), embedded |
-| the check | `crates/crm-gateway/src/state/rights.rs`: one call in the query arm of `state.rs`, one in `rest.rs` |
+| the check | `crates/crm-gateway/src/state/rights.rs`: one call in the query arm of `state.rs`, one in `rest.rs`, and one in `state/change.rs` for the fields shown as null in the answer of a change of the model. The role is looked up by `Native::role_id_of`, as for the records, and rights and answer are of one state |
 | the grouping of the errors, the field shown as null | `crates/crm-state/src/reader.rs` (`Withheld`): a root that is kept from the caller is not read |
 | a request without a credential | `identity.rs` `Gate::Nobody`, answered by `StateServing::to_nobody` |
 | the twin | `corpus/round/state-rights-twin.sh`, `corpus/tools/state-rights-twin.mjs` |
