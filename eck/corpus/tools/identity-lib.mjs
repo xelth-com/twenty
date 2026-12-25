@@ -76,6 +76,7 @@ export const cleanText = (text) => {
     .replace(INSTANT, instantText)
     .replace(/\b(wait|in) \d+ (seconds?|minutes?)/g, '$1 <n> $2')
     .replace(UUID, idText)
+    .replace(/[\w.+-]+@(?!(?:example\.com|apple\.dev|yourdomain\.com|twenty\.com)\b)([\w-]+(?:\.[\w-]+)+)/g, '<somebody>@$1')
     .replace(/workspace_[0-9a-z]{20,30}/g, (m) => (known.has(m) ? m : '<schema of the new workspace>'));
 };
 const HASH_KEY = /^updatedCollectionHash$/;
