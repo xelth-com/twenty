@@ -22,7 +22,7 @@ const final = JSON.parse(fs.readFileSync(opt('final', ''), 'utf8'));
 const REFERENCE_OWNED_UPDATES = /^(Field|NavigationMenuItem|CommandMenuItem|PageLayoutWidget|Object|Index|Skill|Role|Agent|Application|ApplicationContentItem|Workspace|MarketplaceApp|FrontComponent)$/;
 const RULES = [
   { name: 'new ids of rows the upgrade made (RANDOM: re-identified by universalIdentifier or content key, equal but for the id)', test: (c) => c.kind === 'reidentified' && c.part !== 'records' },
-  { name: 'the instant the upgrade updated a row (U4, U7-U9)', test: (c) => c.part === 'state_entities' && REFERENCE_OWNED_UPDATES.test(c.type) && /(^|\.)updatedAt$/.test(c.path) },
+  { name: 'the instant the upgrade updated a row (U4, U7-U9)', test: (c) => ((c.part === 'state_entities' && REFERENCE_OWNED_UPDATES.test(c.type)) || (c.part === 'view_rows' && c.type === 'navigationMenuItem')) && /(^|\.)updatedAt$/.test(c.path) },
   { name: 'the instant of the compacted LIST view (U5)', test: (c) => c.part === 'view_rows' && c.type === 'view' && /(^|\.)updatedAt$/.test(c.path) },
   { name: 'STACK: the host the reference serves from (logoUrl, subdomainUrl)', test: (c) => /(^|\.)(logoUrl|subdomainUrl)$/.test(c.path) },
   { name: 'the instant the upgrade made a row (createdAt, updatedAt of a re-identified row: two upgrade runs of one dump)', test: (c) => c.kind === 'reidentified-changed' && ['state_entities', 'view_rows'].includes(c.part) && /^(createdAt|updatedAt)$/.test(c.path) },
