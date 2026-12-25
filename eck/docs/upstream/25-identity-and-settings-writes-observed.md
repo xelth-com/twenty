@@ -134,8 +134,9 @@ key, a session or a password, and when somebody signs up. Read from runs of `eck
 38. The role of a member: a new role target, the old one deleted, both told; the same role writes nothing (`invitations/role`, `role-same`). Refused: the own role
     (CANNOT_UPDATE_SELF_ROLE), an unknown role (ROLE_NOT_FOUND) or member (WORKSPACE_MEMBER_NOT_FOUND) (`invitations/role-own`, `role-unknown`,
     `role-unknown-member`). The member's next request has the new rights.
-39. Taking a member away deletes membership, member, role target and sessions, and soft-deletes a user who has no other workspace; the open browser is told
-    "User or user workspace not found" (UNAUTHENTICATED, USER_NOT_FOUND) at its next request; told is only the member's record, DESTROYED (`invitations/remove`). A person who comes back is a **new user**
+39. Taking a member away deletes membership, member, role target and sessions, and soft-deletes a user who has no other workspace; the open browser is refused
+    at its next request, "Session is invalid or has expired." (`invitations/removed-read`; in the first minute, while the session is still cached, "User or user
+    workspace not found", seen in earlier runs only); told is only the member's record, DESTROYED (`invitations/remove`). A person who comes back is a **new user**
     (`invitations/removed-returns`). A member may take itself away (`remove-self`), the only administrator not (`remove-last-admin`).
 
 ## 4. Roles
@@ -167,7 +168,7 @@ key, a session or a password, and when somebody signs up. Read from runs of `eck
     workspace" (`roles/key-role`, `key-role-unknown`, `key-role-unknown-role`).
 49. `canBeAssignedToUsers` may be switched off while a member has the role: the member keeps it; giving it anew is ROLE_CANNOT_BE_ASSIGNED_TO_USERS
     (`roles/update-not-for-users`, `assign-refused`).
-50. Deleting a role in use is accepted and **its members get the default role**, one new role target each (`roles/delete-bare`). The default role is refused
+50. Deleting a role in use is accepted and **its members get the default role**, one new role target each (`roles/delete`, `delete-bare`). The default role is refused
     (DEFAULT_ROLE_CANNOT_BE_DELETED), an unknown one ROLE_NOT_FOUND (`delete-default`, `delete-again`).
 
 ## 5. Keys and webhooks
@@ -271,6 +272,8 @@ key, a session or a password, and when somebody signs up. Read from runs of `eck
   written minutes later; the tool leaves these rows and their events out. An engine without those channels needs none of it.
 - **The worker of the clone** runs out of memory (its limit is 1.5 GB) every few minutes under these runs and comes back by itself; mails and the member's
   address wait in the queue meanwhile. The tool waits for it.
+- **`currentUser` and the hidden role**: `canReadSomeRecords` and `rowLevelRecordsPermissions` of `objectRecordsPermissions` move when that role is written; the
+  recorded differences leave the two out.
 - Not run: https cookies, a multi-workspace installation, sign-in by Google or Microsoft, `RESTRICTED` languages of mails (all are `en`), the limits on
   sign-in attempts and mails (seen only as the minute of rule 72), an invited person who already is a user of another workspace.
 - The enforcement of a two-factor requirement was switched on and off, not lived through (`workspace/two-factor`).

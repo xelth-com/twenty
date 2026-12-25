@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { sleep } from './lib.mjs';
 import { ACCESS_TABLES, assertClean, clean, Client, connect, differences, disconnect, isHiddenAccess, loadContents, Mail, name, newCase, newJournal, refreshRows, rowChanges, secret, setBackgroundTables, setKnownIds,
-  setPerMinute, setRunStart, sql, stats, Stream } from './identity-lib.mjs';
+  setPerMinute, setRunStart, keepTimes, sql, stats, Stream } from './identity-lib.mjs';
 import { PHASES } from './identity-phases.mjs';
 
 const args = process.argv.slice(2);
@@ -29,7 +29,7 @@ const mail = new Mail(opt('mail-log'));
 name('20202020-0000-4000-8000-00000000dead', 'an id nobody has');
 
 // Tables the worker's own minute jobs write, whatever is asked: a change there is not the request's.
-const BACKGROUND = /^core\.(applicationRegistration|applicationRegistrationVariable|messageChannel|calendarChannel|connectedAccount|metricSnapshot|deferredWorkspaceOperation)$|\.(accessGroup\w*|timelineActivity)$/;
+const BACKGROUND = /^core\.(applicationRegistration|applicationRegistrationVariable|messageChannel|calendarChannel|connectedAccount|metricSnapshot|deferredWorkspaceOperation)$|\.(accessGroup\w*|timelineActivity|workflowRun)$/;
 const SMALL = ['user', 'userWorkspace', 'workspace', 'appToken', 'apiKey', 'webhook', 'userSession', 'keyValuePair', 'featureFlag', 'approvedAccessDomain', 'twoFactorAuthenticationMethod'].map((t) => `core.${t}`);
 
 const EMAILS = { admin: 'jane.austen@apple.dev', member: 'jony.ive@apple.dev', guest: 'phil.schiler@apple.dev', demo: 'tim@apple.dev', 'impersonate-only': 'scott.forstall@apple.dev' };
@@ -89,9 +89,7 @@ class Run {
   }
   async fromHere() { if (await refreshRows()) await rowChanges(); newJournal(); }
   async read(reads) {
-    const out = {};
-    for (const [label, client, operation, variables] of reads) out[label] = (await client.post(operation, variables ?? {})).body;
-    return out;
+    return Object.fromEntries(await Promise.all(reads.map(async ([label, client, operation, variables]) => [label, (await client.post(operation, variables ?? {})).body])));
   }
 
   /** One request and everything it did. */
@@ -115,7 +113,7 @@ class Run {
     if (rows) c.rows = changed;
     if (reads.length) {
       const readAfter = await this.read(reads);
-      c.reads = Object.fromEntries(reads.map(([label]) => { const d = differences(readBefore[label], readAfter[label]).filter((x) => !/\.loginToken$/.test(x.at)).map(lessen); return [label, d.length > 40 ? { differences: d.length, first: d.slice(0, 10) } : d]; }));
+      c.reads = Object.fromEntries(reads.map(([label]) => { const d = differences(readBefore[label], readAfter[label]).filter((x) => !UNSTEADY.test(x.at)).sort((x, y) => (clean(x.at) < clean(y.at) ? -1 : 1)).map(lessen); return [label, d.length > 40 ? { differences: d.length, first: d.slice(0, 10) } : d]; }));
     }
     if (Object.keys(this.watchers).length) {
       const frames = Object.entries(this.watchers).map(([label, s]) => [label, s.take().filter(isTold).sort((a, b) => frameOrder(a).localeCompare(frameOrder(b)))]);
@@ -178,6 +176,8 @@ const trimmed = (v) => {
   if (Array.isArray(v)) return v.length > 12 && v.every((x) => x && typeof x === 'object') ? [...v.slice(0, 2).map(trimmed), `<${v.length - 2} more>`] : v.map(trimmed);
   return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, trimmed(x)])) : v;
 };
+// A login token is new at every read; the other two follow the hidden role of the membership, which the worker writes whenever it comes to it.
+const UNSTEADY = /\.(loginToken|rowLevelRecordsPermissions|canReadSomeRecords)$/;
 const lessenValue = (v) => { const t = JSON.stringify(v); return t && t.length > 4000 ? `<${t.length > 20000 ? 'more than 20000' : 'more than 4000'} characters${Array.isArray(v) ? `, ${v.length} items` : ''}>` : v; };
 const lessen = (d) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, k === 'at' ? v : lessenValue(v)]));
 // A record event carries the whole row with every relation: a relation is told by its size.
@@ -189,6 +189,7 @@ const tally = (frames) => { const t = {}; for (const f of frames) { const x = f.
 
 fs.mkdirSync(outDir, { recursive: true });
 await loadContents([...ACCESS_TABLES, ...SMALL, ...(await sql("select table_schema || '.workspaceMember' as t from information_schema.tables where table_name = 'workspaceMember'")).map((x) => x.t)]);
+keepTimes((await sql('select "expiresAt"::text as t, "expiresAt" as d from core."apiKey" union select "expiresAt"::text, "expiresAt" from core."userSession"')).flatMap((x) => [x.t, new Date(x.d).toISOString()]));
 await refreshRows();
 newJournal();
 let failed = 0;

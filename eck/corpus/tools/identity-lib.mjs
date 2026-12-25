@@ -25,6 +25,8 @@ let runStart = Date.now();
 
 export const setKnownIds = (list) => { known = new Set(list.map((x) => x.toLowerCase())); };
 export const setRunStart = (t) => { runStart = t; };
+const seedTimes = new Set();
+export const keepTimes = (texts) => { for (const t of texts) seedTimes.add(t); };
 export const name = (id, text) => { if (id && !known.has(String(id).toLowerCase())) names.set(String(id).toLowerCase(), text); return id; };
 export const secret = (text, kind) => {
   if (typeof text === 'string' && text.length >= 8 && !secrets.has(text)) {
@@ -40,13 +42,14 @@ const CODE_KEY = /^(codes|backupcodes|recoverycode|hashedcode)$/i;
 
 const instantText = (text) => {
   const t = Date.parse(text.includes('T') ? text : text.replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00'));
-  if (!Number.isFinite(t) || t < runStart - 1000) return text; // the seed's own
+  if (!Number.isFinite(t) || t < runStart - 1000 || seedTimes.has(text)) return text; // the seed's own
   const away = t - Date.now();
   if (away < 45000) return '<now>';
-  // A length given a few minutes ago: 60 minutes read as 58.7. A far date that is no whole number of days or hours from now is the seed's own.
-  if (away < 90 * 60000) return `<now + ${Math.ceil((away / 60000 - 0.05) / 5) * 5} minutes>`;
-  const [n, unit] = away >= 36 * 3600000 ? [away / 86400000, 'days'] : [away / 3600000, 'hours'];
-  return Math.ceil(n - 0.001) - n > (unit === 'days' ? 0.01 : 0.2) ? text : `<now + ${Math.ceil(n - 0.001)} ${unit}>`;
+  // The server's lengths are 5, 15 and 60 minutes and whole hours or days, given since the run began. A far date that is none is the seed's own.
+  if (away < 60.5 * 60000) return `<now + ${[5, 15, 30, 60].find((n) => away <= (n + 0.5) * 60000)} minutes>`;
+  const [unit, length] = away >= 36 * 3600000 ? ['days', 86400000] : ['hours', 3600000];
+  const n = Math.ceil(away / length - 0.001);
+  return t - n * length < runStart - 60000 ? text : `<now + ${n} ${unit}>`;
 };
 
 let caseIds = new Map();
@@ -144,7 +147,7 @@ export const send = async ({ route = '/metadata', method = 'POST', headers = {},
 const setCookieOf = (r) => (r.headers['set-cookie'] ?? []).map((line) => {
   const [first, ...rest] = line.split(';').map((s) => s.trim());
   const i = first.indexOf('=');
-  return { name: first.slice(0, i), value: first.slice(i + 1), attributes: rest };
+  return { name: first.slice(0, i), value: first.slice(i + 1), attributes: rest.map((a) => a.replace(/^(Expires=)(.+)$/, (whole, k, v) => (instantText(new Date(v).toISOString()).startsWith('<') ? k + instantText(new Date(v).toISOString()) : whole))) };
 });
 
 /** A browser: a cookie jar and the headers the frontend sends. `bearer` makes it a program with a key instead. */
@@ -246,6 +249,8 @@ const hiddenRoles = new Set();
 export const isHiddenAccess = (row) => Boolean(row && (row.isSystemSideEffect === true && !row.nameSingular || hiddenRoles.has(row.roleId)));
 const byContent = (a, b) => JSON.stringify(sortable(a)).localeCompare(JSON.stringify(sortable(b)));
 
+const byName = (x) => `${known.has(x.id) ? x.id : names.get(x.id) ?? ''} ${JSON.stringify(sortable(x.set ?? x.row))}`;
+
 /** The journal with the content of its rows. More than `limit` rows of a table are only counted. */
 export const rowChanges = async ({ limit = 12 } = {}) => {
   const out = {};
@@ -266,8 +271,9 @@ export const rowChanges = async ({ limit = 12 } = {}) => {
       entry.updated = updated.filter((id) => rows.has(id)).map((id) => {
         const r = rows.get(id); const old = cache?.get(id);
         const set = Object.fromEntries(Object.entries(r).filter(([k, v]) => !old || !same(v, old[k])).map(([k, v]) => [k, old ? { from: old[k], to: v } : v]));
+        if (Object.keys(set).length > 1) delete set.updatedAt; // now and then the server leaves it as it was
         return { id, ...(old ? { set } : { row: r }) };
-      }).filter((u) => !(u.set && Object.keys(u.set).every((k) => k === 'lastActiveAt' || k === 'updatedAt') && t === 'userSession') && !(u.set && Object.keys(u.set).length === 0));
+      }).filter((u) => !(u.set && Object.keys(u.set).every((k) => k === 'lastActiveAt' || k === 'updatedAt') && t === 'userSession') && !(u.set && Object.keys(u.set).length === 0)).sort((a, b) => byName(a).localeCompare(byName(b)));
       if (!entry.updated.length) delete entry.updated;
     }
     if (deleted.length > limit) entry.deleted = deleted.length;

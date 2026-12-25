@@ -241,6 +241,8 @@ const invitations = async (o) => {
   await o.watch('the same user, second session', await o.another('admin'));
   await o.watch('a member', await o.another('member'));
   const list = ['findWorkspaceInvitations', admin, 'GetWorkspaceInvitations'];
+  // The list has no order of its own.
+  const byAddress = (body) => ({ ...body, data: { findWorkspaceInvitations: [...body.data.findWorkspaceInvitations].sort((a, b) => a.email.localeCompare(b.email)) } });
   let last = {};
   const I = async (id, title, variables, more = {}) => o.step(id, title, admin, 'SendInvitations', variables, { reads: [list], mails: 0, names: (data, changed) => {
     for (const x of changed['core.appToken']?.inserted ?? []) { const to = x.context?.email?.split('@')[0].toLowerCase(); last[to] = x; o.name(x.id, `invitation of ${to}`); secret(x.value, 'invitation token'); }
@@ -295,7 +297,7 @@ const invitations = async (o) => {
   await sql('update core."appToken" set "expiresAt" = now() - interval \'1 minute\' where id = $1', [last.ben.id]);
   const ben = people.ben = person('ben');
   await signUp('ben-run-out', 'with an invitation that has run out (its time was set back in the database)', ben, { workspacePersonalInviteToken: last.ben.value });
-  await o.step('list-run-out', 'the list with one that has run out', admin, 'GetWorkspaceInvitations', {}, { rows: false });
+  await o.step('list-run-out', 'the list with one that has run out', admin, 'GetWorkspaceInvitations', {}, { rows: false, answer: byAddress });
   const benJoined = await signUp('ben-link', 'by the public link', ben, { workspaceInviteHash: hash }, { names: () => member(o, ben), reads: [list] });
   await exchange(o, 'ben-session', ben, benJoined.data?.loginToken?.token);
 
@@ -320,7 +322,10 @@ const invitations = async (o) => {
   await D('remove-by-member', 'a member takes another away', ben.memberId, await o.client('member'));
   await D('remove-unknown', 'a member that does not exist', NONE);
   await D('remove-last-admin', 'the only administrator takes itself away', JANE);
-  await D('remove', 'a member is taken away', ben.memberId, admin, { reads: [me(ben.client, "ben's currentUser")], settle: 3000 });
+  await D('remove', 'a member is taken away', ben.memberId, admin, { settle: 3000 });
+  // The server keeps a session a minute in its cache: within it the browser reads "User or user workspace not found".
+  await o.pause(65000);
+  await o.step('removed-read', 'the open browser of the one taken away, a minute later', ben.client, 'GetCurrentUser', {}, { rows: false });
   await o.step('removed-exists', 'is the address known afterwards', nobody, 'CheckUserExists', { email: ben.email }, { rows: false });
   await o.step('removed-sign-in', 'the person signs in again', new Client('ben, a new browser'), 'GetLoginTokenFromCredentials', { email: ben.email, password: ben.password, origin: ORIGIN });
   ben.client = new Client('ben');
@@ -551,10 +556,10 @@ const keys = async (o) => {
   await o.whoMay('who-webhook-delete', 'who may delete a webhook (none such)', 'DeleteWebhook', { id: NONE });
 };
 const jwtPart = (token, i) => { try { return JSON.parse(Buffer.from(token.split('.')[i], 'base64url').toString('utf8')); } catch { return null; } };
-// The times of a token as lengths: the end is counted from the start, to a minute.
+// The times of a token as lengths: the end is counted from the start, to five minutes.
 const claimsOf = (token) => {
   const { iat, exp, ...payload } = jwtPart(token, 1);
-  return { claims: { header: jwtPart(token, 0), payload: { ...payload, iat: '<now>', exp: `<iat + ${Math.round((exp - iat) / 60)} minutes>` } } };
+  return { claims: { header: jwtPart(token, 0), payload: { ...payload, iat: '<now>', exp: `<iat + ${Math.round((exp - iat) / 300) * 5} minutes>` } } };
 };
 
 // ---- 6. sessions, passwords, impersonation ----------------------------------------------------------------------------------------------
