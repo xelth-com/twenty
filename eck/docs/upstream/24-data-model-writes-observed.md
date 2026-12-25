@@ -42,7 +42,7 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
    | `attachments`, `noteTargets`, `taskTargets`, `timelineActivities`, `inboxThreadTargets` | RELATION, `ONE_TO_MANY` | not system | none |
 
    The label identifier is `name`; without a name field it is `id` (`object-ways/create-without-name`).
-8. **Five branches on other objects**: `attachment`, `noteTarget`, `taskTarget`, `timelineActivity` and `inboxThreadTarget` each get `target<Object>` with the join column `target<Object>Id` and `onDelete: CASCADE`. The `fields` root lists them
+8. **Five branches on other objects**: `attachment`, `noteTarget`, `taskTarget`, `timelineActivity` and `inboxThreadTarget` each get `target<Object>` with the join column `target<Object>Id` and `onDelete: SET_NULL` (`record-values/branch`; the branches of standard objects have `CASCADE`). The `fields` root lists them
    (`object/fields-of-attachment`); `fieldsList` does not, it shows one more entry under the head's `morphRelations`. The heads' events are `UPDATED fieldMetadata` with an empty `updatedFields`.
 9. **Six indexes** (one per branch, `BTREE`; `searchVector`, `GIN`), one search field (`name`), all `isSystemSideEffect`.
 10. **Three views**: "All <plural>" with key `INDEX`, position 0; a second "All <plural>", key null, position 1, **not** a side effect; "<Singular> Record Page Fields" of type `FIELDS_WIDGET`. The table views show `name`, `createdAt`,
@@ -154,7 +154,8 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 30. Names, icon and view titles shown elsewhere are **derived when read**: a new label changes what the command menu item and the view "All ..." answer, but there is no event and no moved hash for them. Icon, colour, description, labels, `openRecordIn`, `isSearchable`: one event, `UPDATED objectMetadata`,
     and only the hash of `objectMetadata` (`object-update/icon-colour-description`, `labels-unsynced`, `open-record-in`, `not-searchable`).
 31. **A new API name** keeps the object's id, its fields, views and records, and drops and makes again all six indexes with new ids and names, changes the condition of the command menu item, and sends `UPDATED fieldMetadata` with empty `updatedFields` for the relation fields and heads (`object-update/labels-synced`, `names-unsynced`). The records are
-    served under the new name (`renamed-records`, `renamed-types`), the old root field is refused (`renamed-old-name`). PENDING branches: `record-values/object-renamed-branch*`.
+    served under the new name (`renamed-records`, `renamed-types`), the old root field is refused (`renamed-old-name`). **The branches on the five other objects are renamed too**, name and join column (`targetEckDmParcelId` becomes `targetEckDmPacketId`): an attachment keeps its record under the new key and answers null under the old one, and no event names the branch
+    (`record-values/object-renamed-branch`, `object-renamed-branch-record`, `object-renamed-old-key`).
 32. While names follow labels, labels alone are refused "Names are not synced with labels" (`labels-only`), as is switching the link on when they do not match (`sync-on-wrong`); the frontend sends both. An empty change, a value that is already there, and a `shortcut` write nothing, send nothing and answer the object (`nothing`, `icon`, `shortcut`).
     A translation goes to `overrides` and does not show in the answer in English (`translations`).
 33. `isSearchable: false` keeps the object out of a search of everything, **but a search that names the object still finds its records** (`object-update/not-searchable-search-all`, `not-searchable-search`).
@@ -217,8 +218,10 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 
 46. **A field**: its rows, its inverse, form widget, view fields, one-column indexes go in the same mutation (`deletes/field`, `field-composite`, `relation-update/delete-many-to-one`, `relation-deletes/*`, `indexes/field-deleted`); of an index over two fields one part goes and **the index stays** with the other. The values are gone for good: a new field of the same name starts empty (`deletes/field-again`,
     `field-again-records`). An active field can be deleted, it need not be deactivated first; a deactivated one leaves one event (`field-off-deleted`).
-47. Refused: "Cannot delete, please update the label identifier field first"; `Cannot delete standard field "createdAt"`; `Cannot delete system-managed field "taskTargets"`; a field that is gone `NOT_FOUND` "Field to delete not found" (`deletes/refused-*`, `field-gone`).
-48. **An object** goes with everything of section 2, with every relation field that pointed at it and their widgets and columns on other objects (`relation-deletes/delete-target-object`), without a check for records. PENDING `deletes/object*`, `object-attachment`, `refused-standard-object`, `object-again*`.
+47. **A field of a standard object can be deleted** like one's own (`delete-standard-field/field`: `company.employees`), and is then gone. Refused: "Cannot delete, please update the label identifier field first"; `Cannot delete standard field "createdAt"`; `Cannot delete system-managed field "taskTargets"`; a field that is gone `NOT_FOUND` "Field to delete not found" (`deletes/refused-*`, `field-gone`).
+48. **An object** goes with everything of section 2, with every relation field that pointed at it and their widgets and columns on other objects (`relation-deletes/delete-target-object`), without a check for records (`deletes/object`: 47 events; an active object can be deleted, it need not be deactivated first). GraphQL refuses the root field, REST answers 400 `object 'eckDmParcels' not found. eg: companies` (`object-records`, `object-rest`).
+    **Records that pointed at it stay**: its attachment is still there and not deleted (`object-attachment`). An object of the same name made again has new ids and no records (`object-again`, `object-again-records`). Standard and system objects are refused "Standard objects cannot be deleted", "System objects cannot be deleted", among
+    other errors (`refused-standard-object`, `refused-system-object`); an object that is gone: `INTERNAL_SERVER_ERROR` / `ENTITY_NOT_FOUND` (`object-gone`).
 
 ## 10. Indexes
 
@@ -231,8 +234,11 @@ each id is. Requests carry the frontend's own documents, kept once in `data-mode
 51. **Writes need the data model permission**: admin, the demo user and the API key may do everything; member, guest and impersonate-only get `FORBIDDEN` / `PERMISSION_DENIED` "Entity performing the request does not have permission" on every write and on `objectRecordCounts`, `mostlyEmptyFieldMetadataIds` and the related paths; no token: `UNAUTHENTICATED`
     "Missing authentication token". `objects` and the validation rules are readable by all. The key alone is refused the related paths, "This endpoint is not available to this caller" (`who/*`).
 52. **Events** arrive within a second of the answer, one frame per collection, in no fixed order (`timing.frames` differs between runs). A row that only changes in a relation's text is announced with empty `updatedFields`. The last `updatedCollectionHash` of a collection equals its hash read afterwards.
-53. **More hashes move than events are sent**: creating an object moves 26 collections and announces 12; a field 13 against 3. Every create or delete of a field moves `objectMetadata`.
+53. **More hashes move than events are sent**: creating an object moves 26 collections and announces 11; a field 13 against 3. Every create or delete of a field moves `objectMetadata`.
 54. **Time**: PENDING (`timing/steps`).
+
+55. **A change of definitions is not a change of records.** Filling a default, renaming a field, mapping or removing an option and renaming the object leave `updatedAt` as it was and write no timeline row (`record-values/new-field-records`, `field-renamed-records`, `option-value-records`, `option-removed-records`,
+    `object-renamed-records`: its one new row comes from the attachment made in between).
 
 ## 12. Open
 
@@ -247,7 +253,7 @@ For the supervisor, to frame stage 2. It uses the names of `docs/wp/WP-087-defin
 | Change | Definitions | The object's table and its records |
 |---|---|---|
 | New object | 61 rows of section 2 | define the empty table; it is named by the object's id |
-| Object renamed | the object, 5 branches, 6 index rows with new ids, one condition | its own table: nothing. The key `target<Object>Id` in the tables of the 5 objects of rule 8: see rule 31 |
+| Object renamed | the object, 5 branches, 6 index rows with new ids, one condition | its own table: nothing. In the tables of the 5 objects of rule 8: `Move` of `target<Old>Id` to `target<New>Id` (rule 31) |
 | New field, stored default null | field, widget, 2 view fields | nothing: an absent key reads as null, and `""` and `[]` are made when an answer is shaped |
 | New field with a stored default | the same | `Fill`, deleted records too. Not rare: every BOOLEAN and CURRENCY field of the settings screen has one |
 | Field renamed | field, its index rows | `Move` of the key; for a many-to-one `<name>Id`. `settings.joinColumnName` is kept as text and never used to find the key |
@@ -262,11 +268,13 @@ For the supervisor, to frame stage 2. It uses the names of `docs/wp/WP-087-defin
 **What follows for the design**
 
 1. *Flat rows for definitions* (WP-087, Q3) fit what was seen: names shown elsewhere are derived at the read (rule 30), and a rename touches the text of up to eleven other fields without changing them.
-2. *Absent or null* (Q2): absent is enough for a null default. `Fill` is needed for the others from the first day.
-3. *No deferred phase.* The refusal of rule 15 protects index builds and rebuilds we do not have. The engine should answer the next change at once; a client can only notice that it does not have to wait.
-4. *A failed change moves no hash.* The reference moves them (rule 39); nothing depends on it, and a reload for nothing is all a client would see. To be named as a deliberate difference.
-5. *Refused by name* (`eck_unsupported`) in the first cut: a changed `relationType` (rule 44: the reference stores it and breaks the relation), formula fields, validation rules (Enterprise), remote objects.
-6. *Words that name the database*: `pg code: 23505`, `IDX_UNIQUE_...`, "[workspaceSchema]". The frontend shows only `userFriendlyMessage`. Serve the code and that message exactly, and the technical text as far as it can be computed.
+2. *What lists hold* (U2): inactive objects and inactive fields are in `objects`, `fieldsList` and `fields` like all others, with `isActive: false` (`record-values/off-objects`, `off-paged-objects`, `off-fields`).
+3. *What happens to records* (U5): rule 55 and rule 40; the branch keys are renamed with the object.
+4. *Absent or null* (Q2): absent is enough for a null default. `Fill` is needed for the others from the first day.
+5. *No deferred phase.* The refusal of rule 15 protects index builds and rebuilds we do not have. The engine should answer the next change at once; a client can only notice that it does not have to wait.
+6. *A failed change moves no hash.* The reference moves them (rule 39); nothing depends on it, and a reload for nothing is all a client would see. To be named as a deliberate difference.
+7. *Refused by name* (`eck_unsupported`) in the first cut: a changed `relationType` (rule 44: the reference stores it and breaks the relation), formula fields, validation rules (Enterprise), remote objects.
+8. *Words that name the database*: `pg code: 23505`, `IDX_UNIQUE_...`, "[workspaceSchema]". The frontend shows only `userFriendlyMessage`. Serve the code and that message exactly, and the technical text as far as it can be computed.
 
 **Order of building**: (a) the function of a new object and a new plain field, with their deletes; (b) labels, icons, activation; (c) renames with `Move`; (d) options with `MapValues`; (e) relations, then morphs; (f) unique and index rows. Each step is proven by running this tool's part against the engine and comparing with the recordings, as section 14 compares two runs.
 

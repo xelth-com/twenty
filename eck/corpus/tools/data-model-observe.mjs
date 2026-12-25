@@ -8,6 +8,7 @@
 //
 // It WRITES to the reference (ECK_REFERENCE), so only to one that may be changed. Everything it makes is an object, field or view named `eckDm*` /
 // "Eck Dm *"; each part removes them before it starts and when it ends, and puts back what it changed on a standard object.
+// One part cannot be undone and is not in `all`: delete-standard-field.
 import fs from 'node:fs';
 import path from 'node:path';
 import { sleep } from './lib.mjs';
@@ -716,6 +717,14 @@ PARTS.uses = async () => {
   await up('deactivate-date', 'the field a calendar lies on, deactivated', due.id, { isActive: false });
   await up('activate-date', 'active again', due.id, { isActive: true });
 };
+PARTS['uses-board'] = async () => {
+  const o = await makeObject(...PARCEL); const sel = await makeField('SELECT', 'Stage', o.id); const num = await makeField('NUMBER', 'Weight', o.id); await loadState();
+  await silent('CreateView', { input: { id: crypto.randomUUID(), name: 'Eck Dm Board', objectMetadataId: o.id, icon: 'IconList', type: 'KANBAN', mainGroupByFieldMetadataId: sel.id } }, VIEWS.CreateView.query);
+  await loadState();
+  await write('delete-number', 'a field the board does not use, deleted', 'DeleteOneFieldMetadataItem', { idToDelete: num.id });
+  await write('delete-select', 'the field the board is grouped by, deleted', 'DeleteOneFieldMetadataItem', { idToDelete: sel.id });
+};
+
 PARTS['uses-deleted'] = async () => {
   const { o, text, sel, due, num, memberRole, widgets } = await useFields();
   await widgets();
@@ -762,6 +771,20 @@ PARTS.indexes = async () => {
   await del('delete-search', 'the index of the search', search.id);
   await write('field-deleted', 'an indexed field deleted', 'DeleteOneFieldMetadataItem', { idToDelete: text.id });
 };
+// what an index over two fields shows when one of them is deleted, alone and together with an index of its own
+PARTS['index-parts'] = async () => {
+  const o = await makeObject(...PARCEL); const [text, num, spare] = [await makeField('TEXT', 'Remark', o.id), await makeField('NUMBER', 'Weight', o.id), await makeField('TEXT', 'Spare', o.id)];
+  await loadState();
+  const c = (id, title, fields) => write(id, title, 'CreateOneIndexMetadataItem', { input: { index: { objectMetadataId: o.id, fields: fields.map((x) => ({ fieldMetadataId: x.id })), indexType: 'BTREE' } } });
+  const del = (id, title, field) => write(id, title, 'DeleteOneFieldMetadataItem', { idToDelete: field.id });
+  await c('two', 'an index of two fields', [text, num]);
+  await del('field-of-two', 'the first of the two deleted', text);
+  await c('another', 'any other index made', [num]);
+  await c('spare-one', 'an index of one field', [spare]);
+  await c('spare-two', 'and one of two', [num, spare]);
+  await del('field-of-both', 'the field of both deleted', spare);
+};
+
 PARTS['index-limit'] = async () => {
   const o = await makeObject(...PARCEL);
   for (let i = 0; i < 12; i += 1) {
@@ -789,7 +812,6 @@ PARTS.deletes = async () => {
   await del('refused-label-identifier', 'the label identifier', fieldOf(o.id, 'name'));
   await del('refused-system', 'a system field', fieldOf(o.id, 'createdAt'));
   await del('refused-standard-relation', 'a relation every object gets', fieldOf(o.id, 'taskTargets'));
-  await del('refused-standard', 'a field of a standard object', fieldOf(standard('company'), 'employees'));
   const drop = (id, title, idToDelete) => write(id, title, 'DeleteOneObjectMetadataItem', { idToDelete });
   await drop('refused-standard-object', 'a standard object', standard('company'));
   await drop('refused-system-object', 'a system object', standard('attachment'));
@@ -808,6 +830,13 @@ PARTS.deletes = async () => {
     const f = one === 'Note' ? 'title: { eq: "Eck Dm note" }' : 'name: { eq: "Eck Dm file" }';
     for (const e of must(await records(`query { ${list}(filter: { ${f} }) { edges { node { id } } } }`), list).edges) must(await records(`mutation D($id: UUID!) { destroy${one}(id: $id) { id } }`, { id: e.node.id }), 'destroy');
   }
+};
+
+// company.employees goes for good, and with it what part field-system needs: only by name, on a clone that is thrown away afterwards
+const ONLY_BY_NAME = ['delete-standard-field'];
+PARTS['delete-standard-field'] = async () => {
+  await loadState();
+  await write('field', 'a field of a standard object', 'DeleteOneFieldMetadataItem', { idToDelete: fieldOf(standard('company'), 'employees') });
 };
 
 // ---- 10. who may ------------------------------------------------------------------------------------------------------------------------
@@ -926,7 +955,7 @@ PARTS.timing = async () => {
 const run = async () => {
   const DONE = path.join(OUT, 'done.json'); const done = fs.existsSync(DONE) ? JSON.parse(fs.readFileSync(DONE, 'utf8')) : [];
   // a run that was cut short goes on with the parts it has not finished; a part named by itself is always done again
-  const parts = PARTS_ARG === 'all' ? Object.keys(PARTS).filter((p) => !done.includes(p)) : PARTS_ARG.split(',');
+  const parts = PARTS_ARG === 'all' ? Object.keys(PARTS).filter((p) => !done.includes(p) && !ONLY_BY_NAME.includes(p)) : PARTS_ARG.split(',');
   for (const p of parts) if (!PARTS[p]) throw new Error(`no part ${p}; there are ${Object.keys(PARTS).join(', ')}`);
   const failed = [];
   for (const p of parts) {
