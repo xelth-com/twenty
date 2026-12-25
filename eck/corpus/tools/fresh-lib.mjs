@@ -52,7 +52,7 @@ export const structureOf = async (schema) => {
   return { tables: out, enums };
 };
 
-/** Every row of `core` and of every workspace schema (of one workspace when `workspaceId` is given: then the tables that say whose a row is, and the rows they name). */
+/** Every row of `core` and of every workspace schema (with `workspaceId`: the rows of `core` that name this workspace, and how many records there are). */
 export const capture = async ({ workspaceId } = {}) => {
   const core = {};
   const owned = new Set((await sql(`select table_name t from information_schema.columns where table_schema = 'core' and column_name = 'workspaceId'`)).map((x) => x.t));
@@ -64,7 +64,7 @@ export const capture = async ({ workspaceId } = {}) => {
   }
   const records = {};
   for (const w of await sql(`select id, "databaseSchema" s from core.workspace w where "databaseSchema" <> '' ${workspaceId ? 'and id = $1' : ''}`, workspaceId ? [workspaceId] : [])) {
-    for (const t of await tablesOf(w.s)) records[t] = await rowsOf(w.s, t);
+    for (const t of await tablesOf(w.s)) records[t] = workspaceId ? (await sql(`select count(*)::int n from "${w.s}"."${t}"`))[0].n : await rowsOf(w.s, t);
   }
   return { core, records };
 };
