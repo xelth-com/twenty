@@ -1,0 +1,108 @@
+{
+  "case": "multipart/picture",
+  "title": "The deprecated mutation with the bytes in the request",
+  "steps": [
+    {
+      "step": "picture",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "headers": {
+          "content-type": "multipart/form-data; boundary=eckfilesboundary",
+          "origin": "http://localhost:3700",
+          "accept": "application/json"
+        },
+        "body": {
+          "parts": [
+            "operations",
+            "map",
+            "0; filename=old.png; image/png; 1692 bytes"
+          ],
+          "operations": {
+            "query": "mutation ($file: Upload!) { uploadWorkspaceMemberProfilePicture(file: $file) { id path size createdAt url } }",
+            "variables": {
+              "file": null
+            }
+          },
+          "map": {
+            "0": [
+              "variables.file"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "http://localhost:3700",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "744"
+        },
+        "body": {
+          "data": {
+            "uploadWorkspaceMemberProfilePicture": {
+              "id": "d7ce6152-0cdd-4839-bddb-d3418d79f95f",
+              "path": "core-picture/d7ce6152-0cdd-4839-bddb-d3418d79f95f.png",
+              "size": 1692,
+              "createdAt": "2026-12-25T07:55:50.942Z",
+              "url": "http://localhost:3700/file/core-picture/d7ce6152-0cdd-4839-bddb-d3418d79f95f?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "d7ce6152-0cdd-4839-bddb-d3418d79f95f",
+          "path": "core-picture/d7ce6152-0cdd-4839-bddb-d3418d79f95f.png",
+          "size": 1692,
+          "mimeType": "image/png",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": false
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": "e3f90b8c609a446b0a5dcbe46100d6579aefbd66976173ccee8560e8582f2af0",
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/d7ce6152-0cdd-4839-bddb-d3418d79f95f.png (1692 bytes)"
+      ],
+      "removed": []
+    }
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "d7ce6152-0cdd-4839-bddb-d3418d79f95f",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "d7ce6152-0cdd-4839-bddb-d3418d79f95f": "the file picture"
+  }
+}

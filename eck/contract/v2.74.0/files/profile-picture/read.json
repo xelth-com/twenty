@@ -1,0 +1,136 @@
+{
+  "case": "profile-picture/read",
+  "title": "currentUser, the member record and the bytes",
+  "steps": [
+    {
+      "step": "me",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "GetCurrentUser",
+          "query": "query GetCurrentUser { currentUser { id workspaceMember { id avatarUrl } currentWorkspace { id logo } } }",
+          "variables": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "currentUser": {
+              "id": "20202020-e6b5-4680-8a32-b8209737156b",
+              "workspaceMember": {
+                "id": "20202020-463f-435b-828c-107e007a2711",
+                "avatarUrl": "http://localhost:3700/file/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc?token=<redacted:jwt:444 characters>"
+              },
+              "currentWorkspace": {
+                "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                "logo": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "read the address",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/png",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1693,
+          "sha256": "15c3687ffd97b4c521997146e30e80d7cd319eebc31a5f1705940d2025c6dd5d",
+          "isTheUploadedFile": true
+        }
+      }
+    },
+    {
+      "step": "the member as a record",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOneWorkspaceMember",
+          "query": "query FindOneWorkspaceMember($objectRecordId: UUID!) { workspaceMember(filter: {id: {eq: $objectRecordId}}) { id avatarUrl } }",
+          "variables": {
+            "objectRecordId": "20202020-463f-435b-828c-107e007a2711"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "workspaceMember": {
+              "id": "20202020-463f-435b-828c-107e007a2711",
+              "avatarUrl": "http://localhost:3700/file/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the member for a guest",
+      "as": "guest (Guest)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOneWorkspaceMember",
+          "query": "query FindOneWorkspaceMember($objectRecordId: UUID!) { workspaceMember(filter: {id: {eq: $objectRecordId}}) { id avatarUrl } }",
+          "variables": {
+            "objectRecordId": "20202020-463f-435b-828c-107e007a2711"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "workspaceMember": {
+              "id": "20202020-463f-435b-828c-107e007a2711",
+              "avatarUrl": "http://localhost:3700/file/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+    "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc": "the file picture"
+  }
+}

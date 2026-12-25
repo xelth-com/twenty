@@ -1,0 +1,166 @@
+{
+  "case": "reads/as-key",
+  "title": "What key (the API key) reads",
+  "steps": [
+    {
+      "step": "the attachment",
+      "as": "key (the API key)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOneAttachment",
+          "query": "query FindOneAttachment($objectRecordId: UUID!) { attachment(filter: {id: {eq: $objectRecordId}}) { id name fileCategory file { fileId label extension url } fullPath deletedAt targetPersonId } }",
+          "variables": {
+            "objectRecordId": "09770c3d-b7e0-4f0d-aad0-f3895bfc3ac6"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "attachment": {
+              "id": "09770c3d-b7e0-4f0d-aad0-f3895bfc3ac6",
+              "name": "eck-files paper.pdf",
+              "fileCategory": "OTHER",
+              "file": [
+                {
+                  "label": "paper.pdf",
+                  "fileId": "848cb3a4-3b2b-4b95-9e9a-59ff25eae973",
+                  "extension": ".pdf",
+                  "url": "http://localhost:3700/file/files-field/848cb3a4-3b2b-4b95-9e9a-59ff25eae973?token=<redacted:jwt:444 characters>"
+                }
+              ],
+              "fullPath": "",
+              "deletedAt": null,
+              "targetPersonId": "f01c034d-aed1-4777-9e94-5ae929e885f2"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the person",
+      "as": "key (the API key)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOnePerson",
+          "query": "query FindOnePerson($objectRecordId: UUID!) { person(filter: {id: {eq: $objectRecordId}}) { id deletedAt avatarFile { fileId label extension url } } }",
+          "variables": {
+            "objectRecordId": "f01c034d-aed1-4777-9e94-5ae929e885f2"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "person": {
+              "id": "f01c034d-aed1-4777-9e94-5ae929e885f2",
+              "deletedAt": null,
+              "avatarFile": [
+                {
+                  "label": "p.png",
+                  "fileId": "cf8becf4-5f91-467c-8c0b-d7509a5c1d0a",
+                  "extension": ".png",
+                  "url": "http://localhost:3700/file/files-field/cf8becf4-5f91-467c-8c0b-d7509a5c1d0a?token=<redacted:jwt:444 characters>"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the address in the attachment",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/848cb3a4-3b2b-4b95-9e9a-59ff25eae973?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/pdf",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 157,
+          "sha256": "29296bfc3f4ba8216e73b5ea7681e162a2a2c41ef7c74a14725740c928dc85f5",
+          "text": "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\n% generated 72\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n"
+        }
+      }
+    },
+    {
+      "step": "the address in the person",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/cf8becf4-5f91-467c-8c0b-d7509a5c1d0a?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/png",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1692,
+          "sha256": "46ccb2910c7cc55d91ad9d31ba58f94bae3c3890c9382980480d7a04d9d420db"
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "848cb3a4-3b2b-4b95-9e9a-59ff25eae973",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "cf8becf4-5f91-467c-8c0b-d7509a5c1d0a",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "cf8becf4-5f91-467c-8c0b-d7509a5c1d0a": "the file portrait",
+    "f01c034d-aed1-4777-9e94-5ae929e885f2": "the person \"read by all\"",
+    "848cb3a4-3b2b-4b95-9e9a-59ff25eae973": "the file paper",
+    "09770c3d-b7e0-4f0d-aad0-f3895bfc3ac6": "the attachment \"paper\""
+  }
+}

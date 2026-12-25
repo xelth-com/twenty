@@ -1,0 +1,56 @@
+{
+  "case": "attachment/get-before-attaching",
+  "title": "The file can be read before anything points to it",
+  "steps": [
+    {
+      "step": "read",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/png",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1692,
+          "sha256": "2efba1f8ffeef65b4410b0c031053ea0d3e0b1f83013b88d4d8f618e1c7a8421",
+          "isTheUploadedFile": true
+        }
+      }
+    },
+    {
+      "step": "sha256 on the disk is that of the upload",
+      "observed": true
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "6a0fbd14-7d4c-4800-b5c3-68e31fb91d0f": "the file one"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "case": "profile-picture/set",
+  "title": "The fourth call: the address without its token goes into the member",
+  "steps": [
+    {
+      "step": "set",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "UpdateWorkspaceMemberSettings",
+          "query": "mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) { updateWorkspaceMemberSettings(input: $input) }",
+          "variables": {
+            "input": {
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "update": {
+                "avatarUrl": "http://localhost:3700/file/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updateWorkspaceMemberSettings": true
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "workspaceMember": {
+        "before": [
+          {
+            "avatarUrl": null
+          }
+        ],
+        "after": [
+          {
+            "avatarUrl": "http://localhost:3700/file/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc"
+          }
+        ]
+      },
+      "userWorkspace": {
+        "unchanged": [
+          {
+            "defaultAvatarFileId": null
+          }
+        ]
+      }
+    }
+  },
+  "names": {
+    "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+    "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc": "the file picture"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "case": "files-field/rename",
+  "title": "Another label, another order",
+  "steps": [
+    {
+      "step": "write the field",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "UpdateOneEckProbe",
+          "query": "mutation UpdateOneEckProbe($idToUpdate: UUID!, $input: EckProbeUpdateInput!) { updateEckProbe(id: $idToUpdate, data: $input) { id name deletedAt fFiles { fileId label extension url } } }",
+          "variables": {
+            "idToUpdate": "abe872a0-7de1-4f1b-a0aa-39c6ed984956",
+            "input": {
+              "fFiles": [
+                {
+                  "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+                  "label": "renamed.png"
+                },
+                {
+                  "fileId": "37e59e71-1013-4e42-961e-9f8dbba79fe5",
+                  "label": "renamed without extension"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updateEckProbe": {
+              "id": "abe872a0-7de1-4f1b-a0aa-39c6ed984956",
+              "name": "eck-files files field",
+              "deletedAt": null,
+              "fFiles": [
+                {
+                  "label": "renamed.png",
+                  "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+                  "extension": ".png",
+                  "url": "http://localhost:3700/file/files-field/9e0c2b63-69ad-4498-8672-e0b7fd5f7157?token=<redacted:jwt:444 characters>"
+                },
+                {
+                  "label": "renamed without extension",
+                  "fileId": "37e59e71-1013-4e42-961e-9f8dbba79fe5",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/37e59e71-1013-4e42-961e-9f8dbba79fe5?token=<redacted:jwt:444 characters>"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "eckProbe": {
+        "before": [
+          {
+            "fFiles": [
+              {
+                "label": "first.txt",
+                "fileId": "37e59e71-1013-4e42-961e-9f8dbba79fe5",
+                "extension": ".txt"
+              },
+              {
+                "label": "second.png",
+                "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+                "extension": ".png"
+              }
+            ],
+            "isDeleted": false
+          }
+        ],
+        "after": [
+          {
+            "fFiles": [
+              {
+                "label": "renamed.png",
+                "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+                "extension": ".png"
+              },
+              {
+                "label": "renamed without extension",
+                "fileId": "37e59e71-1013-4e42-961e-9f8dbba79fe5",
+                "extension": ".txt"
+              }
+            ],
+            "isDeleted": false
+          }
+        ]
+      }
+    }
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "9e0c2b63-69ad-4498-8672-e0b7fd5f7157",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "37e59e71-1013-4e42-961e-9f8dbba79fe5",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "abe872a0-7de1-4f1b-a0aa-39c6ed984956": "the eckProbe \"files field\"",
+    "37e59e71-1013-4e42-961e-9f8dbba79fe5": "the file first",
+    "9e0c2b63-69ad-4498-8672-e0b7fd5f7157": "the file second"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "case": "logo/complete-again",
+  "title": "The completion of the current logo sent twice",
+  "steps": [
+    {
+      "step": "logo: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteWorkspaceLogoUpload",
+          "query": "mutation CompleteWorkspaceLogoUpload($fileId: String!) { completeWorkspaceLogoUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "a4184198-aeb5-45d6-9672-c81623ee830b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeWorkspaceLogoUpload": {
+              "id": "a4184198-aeb5-45d6-9672-c81623ee830b",
+              "path": "core-picture/a4184198-aeb5-45d6-9672-c81623ee830b.png",
+              "size": 1693,
+              "createdAt": "2026-12-25T07:49:10.478Z",
+              "url": "http://localhost:3700/file/core-picture/a4184198-aeb5-45d6-9672-c81623ee830b?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "workspace": {
+        "unchanged": [
+          {
+            "logo": "https://twentyhq.github.io/placeholder-images/workspaces/apple-logo.png",
+            "logoFileId": "a4184198-aeb5-45d6-9672-c81623ee830b"
+          }
+        ]
+      }
+    }
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "a4184198-aeb5-45d6-9672-c81623ee830b",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "a4184198-aeb5-45d6-9672-c81623ee830b": "the file logo"
+  }
+}

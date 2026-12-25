@@ -1,0 +1,64 @@
+{
+  "case": "logo/put-back",
+  "title": "The seed's address is written back",
+  "steps": [
+    {
+      "step": "set",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "UpdateWorkspace",
+          "query": "mutation UpdateWorkspace($input: UpdateWorkspaceInput!) { updateWorkspace(data: $input) { id logo } }",
+          "variables": {
+            "input": {
+              "logo": "https://twentyhq.github.io/placeholder-images/workspaces/apple-logo.png"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updateWorkspace": {
+              "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+              "logo": ""
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "workspace": {
+        "before": [
+          {
+            "logo": null,
+            "logoFileId": null
+          }
+        ],
+        "after": [
+          {
+            "logo": "https://twentyhq.github.io/placeholder-images/workspaces/apple-logo.png",
+            "logoFileId": null
+          }
+        ]
+      }
+    }
+  },
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple"
+  }
+}
