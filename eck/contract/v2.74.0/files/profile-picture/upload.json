@@ -1,0 +1,170 @@
+{
+  "case": "profile-picture/upload",
+  "title": "The three calls of a profile picture",
+  "steps": [
+    {
+      "step": "picture: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "me.png",
+            "size": 1693,
+            "fileFolder": "CorePicture"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc",
+              "uploadUrl": "http://localhost:3700/file-upload/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:03:03.735Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "picture: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1693,
+          "sha256": "15c3687ffd97b4c521997146e30e80d7cd319eebc31a5f1705940d2025c6dd5d"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "picture: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteWorkspaceMemberProfilePictureUpload",
+          "query": "mutation CompleteWorkspaceMemberProfilePictureUpload($fileId: String!) { completeWorkspaceMemberProfilePictureUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeWorkspaceMemberProfilePictureUpload": {
+              "id": "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc",
+              "path": "core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc.png",
+              "size": 1693,
+              "createdAt": "2026-12-25T07:48:03.664Z",
+              "url": "http://localhost:3700/file/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc",
+          "path": "core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc.png",
+          "size": 1693,
+          "mimeType": "image/png",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": false
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc.png (1693 bytes)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/.pending/2c0b09ec-2a3e-483e-ac86-fd91e85dcafc/ (empty folder)"
+      ],
+      "removed": []
+    },
+    "stored": {
+      "workspaceMember": {
+        "unchanged": [
+          {
+            "avatarUrl": null
+          }
+        ]
+      },
+      "userWorkspace": {
+        "unchanged": [
+          {
+            "defaultAvatarFileId": null
+          }
+        ]
+      }
+    }
+  },
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "2c0b09ec-2a3e-483e-ac86-fd91e85dcafc": "the file picture"
+  }
+}

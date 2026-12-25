@@ -1,0 +1,127 @@
+{
+  "case": "person-avatar/read",
+  "title": "Where the picture is seen",
+  "steps": [
+    {
+      "step": "record",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOnePerson",
+          "query": "query FindOnePerson($objectRecordId: UUID!) { person(filter: {id: {eq: $objectRecordId}}) { id deletedAt avatarFile { fileId label extension url } } }",
+          "variables": {
+            "objectRecordId": "0330174b-9189-4a46-aef0-3da0fd36bb2a"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "person": {
+              "id": "0330174b-9189-4a46-aef0-3da0fd36bb2a",
+              "deletedAt": null,
+              "avatarFile": [
+                {
+                  "label": "portrait.png",
+                  "fileId": "1c397fb4-5ef6-4773-b40e-f4abce64e5eb",
+                  "extension": ".png",
+                  "url": "http://localhost:3700/file/files-field/1c397fb4-5ef6-4773-b40e-f4abce64e5eb?token=<redacted:jwt:444 characters>"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "search",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "Search",
+          "query": "query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!]) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars) { edges { node { recordId objectNameSingular label imageUrl } } } }",
+          "variables": {
+            "searchInput": "eck-files with a picture",
+            "limit": 5,
+            "includedObjectNameSingulars": [
+              "person"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "search": {
+              "edges": [
+                {
+                  "node": {
+                    "recordId": "0330174b-9189-4a46-aef0-3da0fd36bb2a",
+                    "objectNameSingular": "person",
+                    "label": "eck-files with a picture Person",
+                    "imageUrl": "http://localhost:3700/file/files-field/1c397fb4-5ef6-4773-b40e-f4abce64e5eb?token=<redacted:jwt:444 characters>"
+                  }
+                },
+                {
+                  "node": {
+                    "recordId": "20202020-b85d-40a0-b5cf-6419881fb4ff",
+                    "objectNameSingular": "person",
+                    "label": "Ashley Taylor",
+                    "imageUrl": ""
+                  }
+                },
+                {
+                  "node": {
+                    "recordId": "20202020-b053-4066-b446-4774e969934f",
+                    "objectNameSingular": "person",
+                    "label": "Angela Torres",
+                    "imageUrl": ""
+                  }
+                },
+                {
+                  "node": {
+                    "recordId": "20202020-b0fa-4f44-a0d6-851e1c02cfaf",
+                    "objectNameSingular": "person",
+                    "label": "Antonio Ferguson",
+                    "imageUrl": ""
+                  }
+                },
+                {
+                  "node": {
+                    "recordId": "20202020-b1cc-4c9f-91b1-68e1f2efc160",
+                    "objectNameSingular": "person",
+                    "label": "Aaron Schroeder",
+                    "imageUrl": ""
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "1c397fb4-5ef6-4773-b40e-f4abce64e5eb",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "0330174b-9189-4a46-aef0-3da0fd36bb2a": "the person \"with a picture\"",
+    "1c397fb4-5ef6-4773-b40e-f4abce64e5eb": "the file portrait"
+  }
+}

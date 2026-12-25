@@ -1,0 +1,170 @@
+{
+  "case": "logo/upload",
+  "title": "The three calls of a workspace logo: the completion binds it",
+  "steps": [
+    {
+      "step": "logo: ask for an upload",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CreateFileUpload",
+          "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+          "variables": {
+            "filename": "logo.png",
+            "size": 1693,
+            "fileFolder": "CorePicture"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createFileUpload": {
+              "fileId": "a4184198-aeb5-45d6-9672-c81623ee830b",
+              "uploadUrl": "http://localhost:3700/file-upload/a4184198-aeb5-45d6-9672-c81623ee830b?token=<redacted:jwt:454 characters>",
+              "contentType": "application/octet-stream",
+              "expiresAt": "2026-12-25T08:04:10.532Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "logo: send the bytes",
+      "as": "nobody",
+      "request": {
+        "method": "PUT",
+        "path": "/file-upload/a4184198-aeb5-45d6-9672-c81623ee830b?token=<redacted:jwt:454 characters>",
+        "headers": {
+          "content-type": "application/octet-stream"
+        },
+        "body": {
+          "bytes": 1693,
+          "sha256": "6f8c307f5034474198ed5191607372bd11874e7ae265d619eafeae4262575be8"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate"
+        },
+        "body": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      }
+    },
+    {
+      "step": "logo: complete",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "CompleteWorkspaceLogoUpload",
+          "query": "mutation CompleteWorkspaceLogoUpload($fileId: String!) { completeWorkspaceLogoUpload(fileId: $fileId) { id path size createdAt url } }",
+          "variables": {
+            "fileId": "a4184198-aeb5-45d6-9672-c81623ee830b"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "completeWorkspaceLogoUpload": {
+              "id": "a4184198-aeb5-45d6-9672-c81623ee830b",
+              "path": "core-picture/a4184198-aeb5-45d6-9672-c81623ee830b.png",
+              "size": 1693,
+              "createdAt": "2026-12-25T07:49:10.478Z",
+              "url": "http://localhost:3700/file/core-picture/a4184198-aeb5-45d6-9672-c81623ee830b?token=<redacted:jwt:444 characters>"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [
+        {
+          "id": "a4184198-aeb5-45d6-9672-c81623ee830b",
+          "path": "core-picture/a4184198-aeb5-45d6-9672-c81623ee830b.png",
+          "size": 1693,
+          "mimeType": "image/png",
+          "status": "UPLOADED",
+          "settings": {
+            "toDelete": false,
+            "isTemporaryFile": false
+          },
+          "isStaticAsset": false,
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "contentSha256": null,
+          "isDeleted": false,
+          "remoteOrigin": null
+        }
+      ],
+      "changed": [],
+      "removed": []
+    },
+    "storage": {
+      "added": [
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/.pending/a4184198-aeb5-45d6-9672-c81623ee830b/ (empty folder)",
+        "20202020-1c25-4d02-bf25-6aeccf7ea419/c2a8c66c-6085-41e3-a809-38b0d6dc515a/core-picture/a4184198-aeb5-45d6-9672-c81623ee830b.png (1693 bytes)"
+      ],
+      "removed": []
+    },
+    "stored": {
+      "workspace": {
+        "before": [
+          {
+            "logo": "https://twentyhq.github.io/placeholder-images/workspaces/apple-logo.png",
+            "logoFileId": null
+          }
+        ],
+        "after": [
+          {
+            "logo": "https://twentyhq.github.io/placeholder-images/workspaces/apple-logo.png",
+            "logoFileId": "a4184198-aeb5-45d6-9672-c81623ee830b"
+          }
+        ]
+      }
+    }
+  },
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "a4184198-aeb5-45d6-9672-c81623ee830b",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "a4184198-aeb5-45d6-9672-c81623ee830b",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "c2a8c66c-6085-41e3-a809-38b0d6dc515a": "the custom application of the workspace",
+    "a4184198-aeb5-45d6-9672-c81623ee830b": "the file logo"
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "case": "browser/files-field",
+  "title": "A record of a custom object, a FILES field",
+  "file": {
+    "name": "field.txt",
+    "bytes": 1111,
+    "sha256": "bdf142d5c407596e385efb79cba2fe28d6bfd4fb1a2a5e97ee499ca7dd21114d"
+  },
+  "order": [
+    "CreateFileUpload",
+    "FindManyTimelineActivityTypes",
+    "GetOnlineWorkspaceMemberIds",
+    "PUT /file-upload/<file id>",
+    "CompleteFileUpload",
+    "UpdateOneEckProbe",
+    "FindManyTimelineActivities",
+    "FindOneEckProbe"
+  ],
+  "steps": [
+    {
+      "request": "POST",
+      "path": "/metadata",
+      "headers": [
+        "Accept-Encoding: gzip, deflate, br, zstd",
+        "Accept-Language: en-US",
+        "Connection: keep-alive",
+        "Content-Length: 514",
+        "Cookie is sent, not kept (analyticsCookie, twenty-session, lastAuthenticateWorkspaceDomain)",
+        "Host: localhost:3700",
+        "Origin: http://localhost:3700",
+        "Referer: http://localhost:3700/object/eckProbe/a3380ef8-1a9c-450b-a602-fc20876c6695",
+        "Sec-Fetch-Dest: empty",
+        "Sec-Fetch-Mode: cors",
+        "Sec-Fetch-Site: same-origin",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "accept: application/graphql-response+json,application/json;q=0.9",
+        "content-type: application/json",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0",
+        "sec-ch-ua-platform: \"Linux\"",
+        "x-app-version: v2.74.0",
+        "x-locale: en",
+        "x-twenty-session-cookie: 1"
+      ],
+      "body": {
+        "operationName": "CreateFileUpload",
+        "variables": {
+          "filename": "field.txt",
+          "size": 1111,
+          "fileFolder": "FilesField",
+          "fieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc"
+        },
+        "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: FileFolder!, $fieldMetadataId: String) { createFileUpload( filename: $filename size: $size fileFolder: $fileFolder fieldMetadataId: $fieldMetadataId ) { fileId uploadUrl contentType expiresAt __typename } }"
+      },
+      "status": 200,
+      "answerHeaders": [
+        "Access-Control-Expose-Headers: WWW-Authenticate",
+        "Connection: keep-alive",
+        "access-control-allow-credentials: true",
+        "access-control-allow-origin: http://localhost:3700",
+        "content-length: 737",
+        "Keep-Alive: timeout=65",
+        "Date: Fri, 25 Dec 2026 08:46:01 GMT",
+        "Content-Type: application/graphql-response+json; charset=utf-8",
+        "X-Powered-By: Express",
+        "vary: Origin"
+      ],
+      "answer": {
+        "data": {
+          "createFileUpload": {
+            "fileId": "bf2615eb-485d-408a-ab00-81e7533acd66",
+            "uploadUrl": "http://localhost:3700/file-upload/bf2615eb-485d-408a-ab00-81e7533acd66?token=<redacted:jwt:454 characters>",
+            "contentType": "application/octet-stream",
+            "expiresAt": "2026-12-25T09:01:01.022Z",
+            "__typename": "FileUploadTarget"
+          }
+        }
+      }
+    },
+    {
+      "request": "POST",
+      "path": "/metadata",
+      "operation": "FindManyTimelineActivityTypes",
+      "status": 200
+    },
+    {
+      "request": "POST",
+      "path": "/metadata",
+      "operation": "GetOnlineWorkspaceMemberIds",
+      "status": 200
+    },
+    {
+      "request": "PUT",
+      "path": "/file-upload/bf2615eb-485d-408a-ab00-81e7533acd66?token=<redacted:jwt:454 characters>",
+      "headers": [
+        "Accept: */*",
+        "Accept-Encoding: gzip, deflate, br, zstd",
+        "Accept-Language: en-US",
+        "Connection: keep-alive",
+        "Content-Length: 1111",
+        "Content-Type: application/octet-stream",
+        "Cookie is sent, not kept (analyticsCookie, twenty-session, lastAuthenticateWorkspaceDomain)",
+        "Host: localhost:3700",
+        "Origin: http://localhost:3700",
+        "Referer: http://localhost:3700/object/eckProbe/a3380ef8-1a9c-450b-a602-fc20876c6695",
+        "Sec-Fetch-Dest: empty",
+        "Sec-Fetch-Mode: cors",
+        "Sec-Fetch-Site: same-origin",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0",
+        "sec-ch-ua-platform: \"Linux\""
+      ],
+      "body": "the bytes of the file",
+      "status": 204,
+      "failed": "net::ERR_ABORTED",
+      "answerHeaders": [
+        "Access-Control-Expose-Headers: WWW-Authenticate",
+        "Connection: keep-alive",
+        "Access-Control-Allow-Credentials: true",
+        "Access-Control-Allow-Origin: *",
+        "Keep-Alive: timeout=65",
+        "Date: Fri, 25 Dec 2026 08:46:01 GMT",
+        "X-Powered-By: Express",
+        "Vary: Origin"
+      ]
+    },
+    {
+      "request": "POST",
+      "path": "/metadata",
+      "headers": [
+        "x-twenty-session-cookie: 1",
+        "sec-ch-ua-platform: \"Linux\"",
+        "Referer: http://localhost:3700/object/eckProbe/a3380ef8-1a9c-450b-a602-fc20876c6695",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0",
+        "x-app-version: v2.74.0",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "accept: application/graphql-response+json,application/json;q=0.9",
+        "content-type: application/json",
+        "x-locale: en"
+      ],
+      "body": {
+        "operationName": "CompleteFileUpload",
+        "variables": {
+          "fileId": "bf2615eb-485d-408a-ab00-81e7533acd66"
+        },
+        "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url __typename } }"
+      },
+      "status": 200,
+      "answerHeaders": [
+        "Access-Control-Expose-Headers: WWW-Authenticate",
+        "Connection: keep-alive",
+        "access-control-allow-credentials: true",
+        "access-control-allow-origin: http://localhost:3700",
+        "content-length: 795",
+        "Keep-Alive: timeout=65",
+        "Date: Fri, 25 Dec 2026 08:46:01 GMT",
+        "Content-Type: application/graphql-response+json; charset=utf-8",
+        "X-Powered-By: Express",
+        "vary: Origin"
+      ],
+      "answer": {
+        "data": {
+          "completeFileUpload": {
+            "id": "bf2615eb-485d-408a-ab00-81e7533acd66",
+            "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/bf2615eb-485d-408a-ab00-81e7533acd66.txt",
+            "size": 1111,
+            "createdAt": "2026-12-25T08:46:00.960Z",
+            "url": "http://localhost:3700/file/files-field/bf2615eb-485d-408a-ab00-81e7533acd66?token=<redacted:jwt:444 characters>",
+            "__typename": "FileWithSignedUrl"
+          }
+        }
+      }
+    },
+    {
+      "request": "POST",
+      "path": "/graphql",
+      "headers": [
+        "x-twenty-session-cookie: 1",
+        "sec-ch-ua-platform: \"Linux\"",
+        "Referer: http://localhost:3700/object/eckProbe/a3380ef8-1a9c-450b-a602-fc20876c6695",
+        "sec-ch-ua: \"HeadlessChrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"",
+        "sec-ch-ua-mobile: ?0",
+        "x-app-version: v2.74.0",
+        "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+        "accept: application/graphql-response+json,application/json;q=0.9",
+        "content-type: application/json",
+        "x-locale: en"
+      ],
+      "body": {
+        "operationName": "UpdateOneEckProbe",
+        "variables": {
+          "idToUpdate": "a3380ef8-1a9c-450b-a602-fc20876c6695",
+          "input": {
+            "fFiles": [
+              {
+                "fileId": "bf2615eb-485d-408a-ab00-81e7533acd66",
+                "label": "field.txt"
+              }
+            ]
+          }
+        },
+        "query": "mutation UpdateOneEckProbe($idToUpdate: UUID!, $input: EckProbeUpdateInput!) { updateEckProbe(id: $idToUpdate, data: $input) { __typename attachments { edges { node { __typename id name } __typename } __typename } createdAt createdBy { source workspaceMemberId name context { provider applicationId __typename } __typename } deletedAt fActor { source workspaceMemberId name context { provider applicationId __typename } __typename } fAddress { addressStreet1 addressStreet2 addressCity addressState addressCountry addressPostcode addressLat addressLng __typename } fArray fBoolean fCurrency { amountMicros currencyCode __typename } fDate fDateTime fDefNumber fDefSelect fDefText fEmails { primaryEmail additionalEmails categories __typename } fFiles { fileId label extension url __typename } fFullName { firstName lastName __typename } fLinks { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } fMorphRelationCompany { __typename domainName { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } id name } fMorphRelationCompanyId fMultiSelect fNumber fOrdSelect fPhones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode primaryPhoneCategory additionalPhones { number callingCode countryCode category __typename } __typename } fRating fRawJson fRelation { __typename domainName { primaryLinkUrl primaryLinkLabel secondaryLinks { label url __typename } __typename } id name } fRelationId fReqDefNumber fReqDefText fRichText { blocknote markdown tiptap files { fileId label extension url __typename } __typename } fSelect fText fUuid id inboxThreadTargets { edges { node { __typename id thread { __typename id title } } __typename } __typename } name noteTargets { edges { node { __typename id note { __typename id title } } __typename } __typename } position taskTargets { edges { node { __typename id task { __typename id title } } __typename } __typename } timelineActivities { edges { node { __typename id linkedRecordCachedName } __typename } __typename } updatedAt updatedBy { source workspaceMemberId name context { provider applicationId __typename } __typename } } }"
+      },
+      "status": 200,
+      "answerHeaders": [
+        "Transfer-Encoding: chunked",
+        "Access-Control-Expose-Headers: WWW-Authenticate",
+        "Connection: keep-alive",
+        "access-control-allow-credentials: true",
+        "access-control-allow-origin: http://localhost:3700",
+        "Keep-Alive: timeout=65",
+        "Date: Fri, 25 Dec 2026 08:46:04 GMT",
+        "content-type: application/json",
+        "X-Powered-By: Express",
+        "vary: Origin"
+      ],
+      "answer": {
+        "data": {
+          "updateEckProbe": {
+            "__typename": "EckProbe",
+            "attachments": {
+              "edges": [],
+              "__typename": "AttachmentConnection"
+            },
+            "createdAt": "2026-12-25T08:45:48.307Z",
+            "createdBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+              "name": "Jane Austen",
+              "context": {
+                "provider": null,
+                "applicationId": null,
+                "__typename": "ActorContext"
+              },
+              "__typename": "Actor"
+            },
+            "deletedAt": null,
+            "fActor": {
+              "source": "MANUAL",
+              "workspaceMemberId": null,
+              "name": "System",
+              "context": null,
+              "__typename": "Actor"
+            },
+            "fAddress": {
+              "addressStreet1": "",
+              "addressStreet2": "",
+              "addressCity": "",
+              "addressState": "",
+              "addressCountry": "",
+              "addressPostcode": "",
+              "addressLat": null,
+              "addressLng": null,
+              "__typename": "Address"
+            },
+            "fArray": [],
+            "fBoolean": null,
+            "fCurrency": {
+              "amountMicros": null,
+              "currencyCode": null,
+              "__typename": "Currency"
+            },
+            "fDate": null,
+            "fDateTime": null,
+            "fDefNumber": 7,
+            "fDefSelect": "TWO",
+            "fDefText": "dflt",
+            "fEmails": {
+              "primaryEmail": "",
+              "additionalEmails": [],
+              "categories": null,
+              "__typename": "Emails"
+            },
+            "fFiles": [
+              {
+                "label": "field.txt",
+                "fileId": "bf2615eb-485d-408a-ab00-81e7533acd66",
+                "extension": ".txt",
+                "url": "http://localhost:3700/file/files-field/bf2615eb-485d-408a-ab00-81e7533acd66?token=<redacted:jwt:444 characters>"
+              }
+            ],
+            "fFullName": {
+              "firstName": "",
+              "lastName": "",
+              "__typename": "FullName"
+            },
+            "fLinks": {
+              "primaryLinkUrl": "",
+              "primaryLinkLabel": "",
+              "secondaryLinks": [],
+              "__typename": "Links"
+            },
+            "fMorphRelationCompany": null,
+            "fMorphRelationCompanyId": null,
+            "fMultiSelect": [],
+            "fNumber": null,
+            "fOrdSelect": null,
+            "fPhones": {
+              "primaryPhoneNumber": "",
+              "primaryPhoneCountryCode": "",
+              "primaryPhoneCallingCode": "",
+              "primaryPhoneCategory": null,
+              "additionalPhones": [],
+              "__typename": "Phones"
+            },
+            "fRating": null,
+            "fRawJson": null,
+            "fRelation": null,
+            "fRelationId": null,
+            "fReqDefNumber": 7,
+            "fReqDefText": "rd",
+            "fRichText": {
+              "blocknote": null,
+              "markdown": "",
+              "tiptap": null,
+              "files": null,
+              "__typename": "RichText"
+            },
+            "fSelect": null,
+            "fText": "",
+            "fUuid": null,
+            "id": "a3380ef8-1a9c-450b-a602-fc20876c6695",
+            "inboxThreadTargets": {
+              "edges": [],
+              "__typename": "InboxThreadTargetConnection"
+            },
+            "name": "eck-files browser",
+            "noteTargets": {
+              "edges": [],
+              "__typename": "NoteTargetConnection"
+            },
+            "position": -318,
+            "taskTargets": {
+              "edges": [],
+              "__typename": "TaskTargetConnection"
+            },
+            "timelineActivities": {
+              "edges": [
+                {
+                  "node": {
+                    "__typename": "TimelineActivity",
+                    "id": "97405d71-831b-4cbe-a878-f1ee1ffe7cf3",
+                    "linkedRecordCachedName": ""
+                  },
+                  "__typename": "TimelineActivityEdge"
+                }
+              ],
+              "__typename": "TimelineActivityConnection"
+            },
+            "updatedAt": "2026-12-25T08:46:02.638Z",
+            "updatedBy": {
+              "source": "MANUAL",
+              "workspaceMemberId": "20202020-0687-4c41-b707-ed1bfca972a7",
+              "name": "Tim Apple",
+              "context": {
+                "provider": null,
+                "applicationId": null,
+                "__typename": "ActorContext"
+              },
+              "__typename": "Actor"
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": "POST",
+      "path": "/graphql",
+      "operation": "FindManyTimelineActivities",
+      "status": null
+    },
+    {
+      "request": "POST",
+      "path": "/graphql",
+      "operation": "FindOneEckProbe",
+      "status": null
+    }
+  ],
+  "tokens": [
+    {
+      "length": 454,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "bf2615eb-485d-408a-ab00-81e7533acd66",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE_UPLOAD",
+      "livesSeconds": 900,
+      "hasIssuedAt": true
+    }
+  ]
+}

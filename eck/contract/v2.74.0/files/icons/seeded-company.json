@@ -1,0 +1,48 @@
+{
+  "case": "icons/seeded-company",
+  "title": "A company of the seed",
+  "steps": [
+    {
+      "step": "search",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "Search",
+          "query": "query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!]) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars) { edges { node { recordId objectNameSingular label imageUrl } } } }",
+          "variables": {
+            "searchInput": "Microsoft",
+            "limit": 3,
+            "includedObjectNameSingulars": [
+              "company"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "search": {
+              "edges": [
+                {
+                  "node": {
+                    "recordId": "20202020-a225-4b3d-a89c-7f6c30df998a",
+                    "objectNameSingular": "company",
+                    "label": "Microsoft",
+                    "imageUrl": "https://twenty-icons.com/microsoft.com"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "allowRequestsToTwentyIcons in /client-config",
+      "observed": true
+    }
+  ]
+}

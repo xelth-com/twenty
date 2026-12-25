@@ -1,0 +1,41 @@
+{
+  "case": "attachment/person",
+  "title": "A person to attach to",
+  "steps": [
+    {
+      "step": "attached to",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "CreateOnePerson",
+          "query": "mutation CreateOnePerson($input: PersonCreateInput!) { createPerson(data: $input) { id deletedAt avatarFile { fileId label extension url } } }",
+          "variables": {
+            "input": {
+              "name": {
+                "firstName": "eck-files attached to",
+                "lastName": "Person"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "createPerson": {
+              "id": "c202014f-5e4b-4641-aecf-d8f58855014b",
+              "deletedAt": null,
+              "avatarFile": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "names": {
+    "c202014f-5e4b-4641-aecf-d8f58855014b": "the person \"attached to\""
+  }
+}

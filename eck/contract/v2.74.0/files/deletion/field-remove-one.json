@@ -1,0 +1,197 @@
+{
+  "case": "deletion/field-remove-one",
+  "title": "One file is taken out of the list",
+  "steps": [
+    {
+      "step": "write",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "UpdateOneEckProbe",
+          "query": "mutation UpdateOneEckProbe($idToUpdate: UUID!, $input: EckProbeUpdateInput!) { updateEckProbe(id: $idToUpdate, data: $input) { id name deletedAt fFiles { fileId label extension url } } }",
+          "variables": {
+            "idToUpdate": "dff43012-0a3a-4335-9c6f-1c79271dcf40",
+            "input": {
+              "fFiles": [
+                {
+                  "fileId": "cf8d3460-4aff-4adc-b1a5-8db24a4c2a31",
+                  "label": "a.txt"
+                },
+                {
+                  "fileId": "35460b9e-dbf7-479f-b25b-86fb719c41e6",
+                  "label": "a.txt"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "updateEckProbe": {
+              "id": "dff43012-0a3a-4335-9c6f-1c79271dcf40",
+              "name": "eck-files three files",
+              "deletedAt": null,
+              "fFiles": [
+                {
+                  "label": "a.txt",
+                  "fileId": "cf8d3460-4aff-4adc-b1a5-8db24a4c2a31",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/cf8d3460-4aff-4adc-b1a5-8db24a4c2a31?token=<redacted:jwt:444 characters>"
+                },
+                {
+                  "label": "a.txt",
+                  "fileId": "35460b9e-dbf7-479f-b25b-86fb719c41e6",
+                  "extension": ".txt",
+                  "url": "http://localhost:3700/file/files-field/35460b9e-dbf7-479f-b25b-86fb719c41e6?token=<redacted:jwt:444 characters>"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "the removed file",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/ed09805b-f636-47bb-bab2-2432f58e6e27?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "88",
+          "etag": "W/\"58-pUbcQ3UpdwgGfeoDYpGdhuQceBM\""
+        },
+        "body": {
+          "statusCode": 404,
+          "error": "Error",
+          "messages": [
+            "File not found"
+          ],
+          "code": "FILE_NOT_FOUND"
+        }
+      }
+    }
+  ],
+  "effect": {
+    "fileRows": {
+      "added": [],
+      "changed": [
+        {
+          "id": "ed09805b-f636-47bb-bab2-2432f58e6e27",
+          "path": "files-field/a52aefd2-a712-4361-9779-1f236c5b5bea/ed09805b-f636-47bb-bab2-2432f58e6e27.txt",
+          "changes": {
+            "isDeleted": {
+              "before": false,
+              "after": true
+            }
+          }
+        }
+      ],
+      "removed": []
+    },
+    "storage": {
+      "added": [],
+      "removed": []
+    },
+    "stored": {
+      "eckProbe": {
+        "before": [
+          {
+            "fFiles": [
+              {
+                "label": "a.txt",
+                "fileId": "ed09805b-f636-47bb-bab2-2432f58e6e27",
+                "extension": ".txt"
+              },
+              {
+                "label": "a.txt",
+                "fileId": "cf8d3460-4aff-4adc-b1a5-8db24a4c2a31",
+                "extension": ".txt"
+              },
+              {
+                "label": "a.txt",
+                "fileId": "35460b9e-dbf7-479f-b25b-86fb719c41e6",
+                "extension": ".txt"
+              }
+            ],
+            "isDeleted": false
+          }
+        ],
+        "after": [
+          {
+            "fFiles": [
+              {
+                "label": "a.txt",
+                "fileId": "cf8d3460-4aff-4adc-b1a5-8db24a4c2a31",
+                "extension": ".txt"
+              },
+              {
+                "label": "a.txt",
+                "fileId": "35460b9e-dbf7-479f-b25b-86fb719c41e6",
+                "extension": ".txt"
+              }
+            ],
+            "isDeleted": false
+          }
+        ]
+      }
+    }
+  },
+  "effectLater": {
+    "nothingMoreWithinSeconds": 30
+  },
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "cf8d3460-4aff-4adc-b1a5-8db24a4c2a31",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "35460b9e-dbf7-479f-b25b-86fb719c41e6",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "ed09805b-f636-47bb-bab2-2432f58e6e27",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "a52aefd2-a712-4361-9779-1f236c5b5bea": "the universal identifier of the field eckProbe.fFiles",
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "ed09805b-f636-47bb-bab2-2432f58e6e27": "the file f1",
+    "cf8d3460-4aff-4adc-b1a5-8db24a4c2a31": "the file f2",
+    "35460b9e-dbf7-479f-b25b-86fb719c41e6": "the file f3",
+    "dff43012-0a3a-4335-9c6f-1c79271dcf40": "the eckProbe \"three files\""
+  }
+}

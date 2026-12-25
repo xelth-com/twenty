@@ -1,0 +1,260 @@
+{
+  "case": "reads/rest",
+  "title": "REST answers",
+  "steps": [
+    {
+      "step": "attachment",
+      "as": "key (the API key)",
+      "request": {
+        "method": "GET",
+        "path": "/rest/attachments/09770c3d-b7e0-4f0d-aad0-f3895bfc3ac6?depth=0",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "1618",
+          "etag": "W/\"652-GSPwORYgpfZ1EmxV6ZmvQMm2384\""
+        },
+        "body": {
+          "data": {
+            "attachment": {
+              "id": "09770c3d-b7e0-4f0d-aad0-f3895bfc3ac6",
+              "createdAt": "2026-12-25T07:51:41.937Z",
+              "updatedAt": "2026-12-25T07:51:41.937Z",
+              "deletedAt": null,
+              "name": "eck-files paper.pdf",
+              "file": [
+                {
+                  "label": "paper.pdf",
+                  "fileId": "848cb3a4-3b2b-4b95-9e9a-59ff25eae973",
+                  "extension": ".pdf",
+                  "url": "http://localhost:3700/file/files-field/848cb3a4-3b2b-4b95-9e9a-59ff25eae973?token=<redacted:jwt:444 characters>"
+                }
+              ],
+              "fullPath": "",
+              "fileCategory": "OTHER",
+              "createdBy": {
+                "source": "MANUAL",
+                "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                "name": "Jane Austen",
+                "context": {}
+              },
+              "updatedBy": {
+                "source": "MANUAL",
+                "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                "name": "Jane Austen",
+                "context": {}
+              },
+              "position": -1,
+              "searchVector": "'eck':2 'eck-files':1 'files':3 'paper.pdf':4",
+              "targetTaskId": null,
+              "targetNoteId": null,
+              "targetPersonId": "f01c034d-aed1-4777-9e94-5ae929e885f2",
+              "targetCompanyId": null,
+              "targetOpportunityId": null,
+              "targetDashboardId": null,
+              "targetMessageId": null,
+              "targetRocketId": null,
+              "targetPetId": null,
+              "targetSurveyResultId": null,
+              "targetEmploymentHistoryId": null,
+              "targetPetCareAgreementId": null,
+              "targetEckProbeId": null,
+              "targetDeviceId": null,
+              "targetEckProbeReqId": null,
+              "targetInboxThreadId": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "person with its attachments",
+      "as": "key (the API key)",
+      "request": {
+        "method": "GET",
+        "path": "/rest/people/f01c034d-aed1-4777-9e94-5ae929e885f2?depth=1",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "3679",
+          "etag": "W/\"e5f-KrirhNoSzRHaIGPMLTmn0HkYC18\""
+        },
+        "body": {
+          "data": {
+            "person": {
+              "id": "f01c034d-aed1-4777-9e94-5ae929e885f2",
+              "createdAt": "2026-12-25T07:51:38.613Z",
+              "updatedAt": "2026-12-25T07:51:38.613Z",
+              "deletedAt": null,
+              "name": {
+                "firstName": "eck-files read by all",
+                "lastName": "Person"
+              },
+              "emails": {
+                "primaryEmail": "",
+                "additionalEmails": [],
+                "categories": null
+              },
+              "linkedinLink": {
+                "primaryLinkLabel": "",
+                "primaryLinkUrl": "",
+                "secondaryLinks": []
+              },
+              "jobTitle": "",
+              "phones": {
+                "primaryPhoneNumber": "",
+                "primaryPhoneCountryCode": "",
+                "primaryPhoneCallingCode": "",
+                "primaryPhoneCategory": null,
+                "additionalPhones": []
+              },
+              "avatarUrl": "",
+              "avatarFile": [
+                {
+                  "label": "p.png",
+                  "fileId": "cf8becf4-5f91-467c-8c0b-d7509a5c1d0a",
+                  "extension": ".png",
+                  "url": "http://localhost:3700/file/files-field/cf8becf4-5f91-467c-8c0b-d7509a5c1d0a?token=<redacted:jwt:444 characters>"
+                }
+              ],
+              "position": 0,
+              "createdBy": {
+                "source": "MANUAL",
+                "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                "name": "Jane Austen",
+                "context": {}
+              },
+              "updatedBy": {
+                "source": "MANUAL",
+                "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                "name": "Jane Austen",
+                "context": {}
+              },
+              "searchVector": "'all':6 'by':5 'eck':2 'eck-files':1 'files':3 'person':7 'read':4",
+              "companyId": null,
+              "intro": "",
+              "whatsapp": {
+                "primaryPhoneNumber": "",
+                "primaryPhoneCountryCode": "FR",
+                "primaryPhoneCallingCode": "+33",
+                "primaryPhoneCategory": null,
+                "additionalPhones": []
+              },
+              "workPreference": [],
+              "performanceRating": null,
+              "company": null,
+              "calendarEventParticipants": [],
+              "calendarEventTargets": [],
+              "attachments": [
+                {
+                  "id": "09770c3d-b7e0-4f0d-aad0-f3895bfc3ac6",
+                  "createdAt": "2026-12-25T07:51:41.937Z",
+                  "updatedAt": "2026-12-25T07:51:41.937Z",
+                  "deletedAt": null,
+                  "name": "eck-files paper.pdf",
+                  "file": [
+                    {
+                      "label": "paper.pdf",
+                      "fileId": "848cb3a4-3b2b-4b95-9e9a-59ff25eae973",
+                      "extension": ".pdf",
+                      "url": "http://localhost:3700/file/files-field/848cb3a4-3b2b-4b95-9e9a-59ff25eae973?token=<redacted:jwt:444 characters>"
+                    }
+                  ],
+                  "fullPath": "",
+                  "fileCategory": "OTHER",
+                  "createdBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                    "name": "Jane Austen",
+                    "context": {}
+                  },
+                  "updatedBy": {
+                    "source": "MANUAL",
+                    "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                    "name": "Jane Austen",
+                    "context": {}
+                  },
+                  "position": -1,
+                  "searchVector": "'eck':2 'eck-files':1 'files':3 'paper.pdf':4",
+                  "targetTaskId": null,
+                  "targetNoteId": null,
+                  "targetPersonId": "f01c034d-aed1-4777-9e94-5ae929e885f2",
+                  "targetCompanyId": null,
+                  "targetOpportunityId": null,
+                  "targetDashboardId": null,
+                  "targetMessageId": null,
+                  "targetRocketId": null,
+                  "targetPetId": null,
+                  "targetSurveyResultId": null,
+                  "targetEmploymentHistoryId": null,
+                  "targetPetCareAgreementId": null,
+                  "targetEckProbeId": null,
+                  "targetDeviceId": null,
+                  "targetEckProbeReqId": null,
+                  "targetInboxThreadId": null
+                }
+              ],
+              "listMemberships": [],
+              "noteTargets": [],
+              "messageParticipants": [],
+              "previousCompanies": [],
+              "caredForPets": [],
+              "pointOfContactForOpportunities": [],
+              "callParticipants": [],
+              "callTargets": [],
+              "messageThreadTargets": [],
+              "taskTargets": [],
+              "inboxThreadTargets": []
+            }
+          }
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "848cb3a4-3b2b-4b95-9e9a-59ff25eae973",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    },
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "cf8becf4-5f91-467c-8c0b-d7509a5c1d0a",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+    "cf8becf4-5f91-467c-8c0b-d7509a5c1d0a": "the file portrait",
+    "f01c034d-aed1-4777-9e94-5ae929e885f2": "the person \"read by all\"",
+    "848cb3a4-3b2b-4b95-9e9a-59ff25eae973": "the file paper",
+    "09770c3d-b7e0-4f0d-aad0-f3895bfc3ac6": "the attachment \"paper\""
+  }
+}

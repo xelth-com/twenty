@@ -1,0 +1,41 @@
+{
+  "case": "profile-picture/before",
+  "title": "currentUser of a member without a picture",
+  "steps": [
+    {
+      "step": "me",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/metadata",
+        "body": {
+          "operationName": "GetCurrentUser",
+          "query": "query GetCurrentUser { currentUser { id workspaceMember { id avatarUrl } currentWorkspace { id logo } } }",
+          "variables": {}
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "currentUser": {
+              "id": "20202020-e6b5-4680-8a32-b8209737156b",
+              "workspaceMember": {
+                "id": "20202020-463f-435b-828c-107e007a2711",
+                "avatarUrl": ""
+              },
+              "currentWorkspace": {
+                "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+                "logo": ""
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "20202020-463f-435b-828c-107e007a2711": "the member of admin"
+  }
+}

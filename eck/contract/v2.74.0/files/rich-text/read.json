@@ -1,0 +1,158 @@
+{
+  "case": "rich-text/read",
+  "title": "The addresses in the text are signed at every read",
+  "steps": [
+    {
+      "step": "record",
+      "as": "admin (Admin)",
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "operationName": "FindOneNote",
+          "query": "query FindOneNote($objectRecordId: UUID!) { note(filter: {id: {eq: $objectRecordId}}) { id title deletedAt bodyV2 { blocknote markdown tiptap files { fileId label extension url } } } }",
+          "variables": {
+            "objectRecordId": "1c0ba6aa-b69c-47c0-82df-01118ff15df7"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "data": {
+            "note": {
+              "id": "1c0ba6aa-b69c-47c0-82df-01118ff15df7",
+              "title": "eck-files note",
+              "deletedAt": null,
+              "bodyV2": {
+                "blocknote": null,
+                "markdown": "above\n\n![pasted.png](http://localhost:3700/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c)",
+                "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"above\"}]},{\"type\":\"image\",\"attrs\":{\"src\":\"http://localhost:3700/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c?token=<redacted:jwt:444 characters>\",\"alt\":\"pasted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":\"d85f8962-6d1c-40c3-818f-1deccd73ab1c\",\"href\":\"\"}}]}",
+                "files": [
+                  {
+                    "label": "pasted.png",
+                    "fileId": "d85f8962-6d1c-40c3-818f-1deccd73ab1c",
+                    "extension": ".png",
+                    "url": "http://localhost:3700/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c?token=<redacted:jwt:444 characters>"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "step": "src of the image",
+      "observed": "http://localhost:3700/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c?token=<redacted:jwt:444 characters>"
+    },
+    {
+      "step": "read the address in the text",
+      "as": "nobody",
+      "request": {
+        "method": "GET",
+        "path": "/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c?token=<redacted:jwt:444 characters>",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "image/png",
+          "x-content-type-options": "nosniff",
+          "content-disposition": "inline",
+          "cache-control": "private, max-age=86400, immutable",
+          "accept-ranges": "bytes",
+          "transfer-encoding": "chunked"
+        },
+        "body": {
+          "bytes": 1692,
+          "sha256": "289466e8413264271d17efa97181abc1c1b6ba5995262867033eefceda8da8c0",
+          "isTheUploadedFile": true
+        }
+      }
+    },
+    {
+      "step": "rest",
+      "as": "key (the API key)",
+      "request": {
+        "method": "GET",
+        "path": "/rest/notes/1c0ba6aa-b69c-47c0-82df-01118ff15df7?depth=0",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-powered-by": "Express",
+          "vary": "Origin",
+          "access-control-allow-origin": "*",
+          "access-control-allow-credentials": "true",
+          "access-control-expose-headers": "WWW-Authenticate",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "2246",
+          "etag": "W/\"8c6-3KTOXWkcEkMf1abzSrsT0sZVMIc\""
+        },
+        "body": {
+          "data": {
+            "note": {
+              "id": "1c0ba6aa-b69c-47c0-82df-01118ff15df7",
+              "createdAt": "2026-12-25T07:49:49.008Z",
+              "updatedAt": "2026-12-25T07:49:51.973Z",
+              "deletedAt": null,
+              "position": 0,
+              "title": "eck-files note",
+              "bodyV2": {
+                "blocknote": null,
+                "markdown": "above\n\n![pasted.png](http://localhost:3700/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c)",
+                "tiptap": "{\"type\":\"doc\",\"attrs\":{\"schemaVersion\":1},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"above\"}]},{\"type\":\"image\",\"attrs\":{\"src\":\"http://localhost:3700/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c?token=<redacted:jwt:444 characters>\",\"alt\":\"pasted.png\",\"title\":null,\"align\":\"left\",\"width\":null,\"fileId\":\"d85f8962-6d1c-40c3-818f-1deccd73ab1c\",\"href\":\"\"}}]}",
+                "files": [
+                  {
+                    "label": "pasted.png",
+                    "fileId": "d85f8962-6d1c-40c3-818f-1deccd73ab1c",
+                    "extension": ".png",
+                    "url": "http://localhost:3700/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c?token=<redacted:jwt:444 characters>"
+                  }
+                ]
+              },
+              "createdBy": {
+                "source": "MANUAL",
+                "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                "name": "Jane Austen",
+                "context": {}
+              },
+              "updatedBy": {
+                "source": "MANUAL",
+                "workspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+                "name": "Jane Austen",
+                "context": {}
+              },
+              "searchVector": "'3700/file/files-field/d85f8962-6d1c-40c3-818f-1deccd73ab1c':8 'above':5 'eck':2 'eck-files':1 'files':3 'localhost':7 'note':4 'pasted.png':6"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "length": 444,
+      "alg": "ES256",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "fileId": "d85f8962-6d1c-40c3-818f-1deccd73ab1c",
+      "sub": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "type": "FILE",
+      "livesSeconds": 86400,
+      "hasIssuedAt": true
+    }
+  ],
+  "names": {
+    "20202020-1c25-4d02-bf25-6aeccf7ea419": "the workspace Apple",
+    "20202020-463f-435b-828c-107e007a2711": "the member of admin",
+    "1c0ba6aa-b69c-47c0-82df-01118ff15df7": "the note \"a note\"",
+    "d85f8962-6d1c-40c3-818f-1deccd73ab1c": "the file pasted"
+  }
+}
