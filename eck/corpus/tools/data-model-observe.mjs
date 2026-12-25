@@ -658,12 +658,13 @@ PARTS['field-system'] = async () => {
   await up('system-on', 'and active again', fieldOf(o.id, 'createdBy'), { isActive: true });
   await up('id-off', 'the id deactivated', fieldOf(o.id, 'id'), { isActive: false });
   await up('standard-relation-off', 'a relation every object gets deactivated', fieldOf(o.id, 'taskTargets'), { isActive: false });
-  const company = standard('company'); const employees = fieldOf(company, 'employees'); const was = state.rows.get(`field:${employees}`).row;
-  undo.push(() => silent('UpdateOneFieldMetadataItem', updateField(employees, { label: was.label, icon: was.icon, isActive: true })));
+  const company = standard('company'); const employees = fieldOf(company, 'employees'); const was = state.rows.get(`field:${employees}`).row; const back = { name: was.name, label: was.label, icon: was.icon, isLabelSyncedWithName: was.isLabelSyncedWithName };
+  undo.push(() => silent('UpdateOneFieldMetadataItem', updateField(employees, back)));
   await up('standard-label', 'label and icon of a standard field', employees, { label: 'Income', icon: 'IconTruck' });
   await up('standard-name', 'the name of a standard field', employees, { name: 'income' });
+  await query('standard-name-records', 'the values of the field under the new name', 'query { companies(first: 3, orderBy: [{ name: AscNullsLast }]) { edges { node { name income employees } } } }');
   await up('standard-sync', 'a standard field’s name said to follow', employees, { isLabelSyncedWithName: true });
-  await up('standard-back', 'its label and icon put back', employees, { label: was.label, icon: was.icon });
+  await up('standard-back', 'all of it put back', employees, back);
 };
 
 // ---- 7. what uses a field ---------------------------------------------------------------------------------------------------------------
