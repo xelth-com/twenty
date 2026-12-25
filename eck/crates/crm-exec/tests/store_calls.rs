@@ -344,6 +344,7 @@ async fn net(dir: PathBuf) {
             .collect(),
         viewer_scoped: mark.viewer_scoped.iter().copied().collect(),
         text_scan_max: crm_exec::TEXT_ORDER_SCAN_MAX,
+        search_scan_max: crm_exec::SEARCH_SCAN_MAX,
         group_by_bytes_max: crm_exec::GROUP_BY_BYTES_MAX,
     };
     let intrinsics = Intrinsics::builtin().expect("the table");

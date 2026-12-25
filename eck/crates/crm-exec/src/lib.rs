@@ -19,6 +19,7 @@
 mod access;
 mod group_by;
 mod phone;
+mod search;
 mod write;
 mod zones;
 
@@ -26,6 +27,7 @@ pub use access::{Gate, Gated};
 pub use group_by::GROUP_BY_BYTES_MAX;
 
 pub use phone::ProductionPhones;
+pub use search::{SearchDefinitions, SearchObject, SEARCH_SCAN_MAX};
 pub use write::{instant_now, instant_of_micros, Caller, WriteSetup, MAX_ATTEMPTS};
 
 use std::collections::{HashMap, HashSet};
@@ -146,6 +148,8 @@ pub struct Options {
     /// How many matching records a text ordering sorts at most
     /// ([`TEXT_ORDER_SCAN_MAX`]; a test may set it lower).
     pub text_scan_max: u64,
+    /// How many records one search reads at most ([`SEARCH_SCAN_MAX`]; a test may set it lower).
+    pub search_scan_max: u64,
     /// How many bytes of the projected values a group-by holds at most ([`GROUP_BY_BYTES_MAX`]; a test may set it lower). Checked
     /// as the rows are taken: a request over it is refused by name before the rest is held.
     pub group_by_bytes_max: usize,

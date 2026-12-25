@@ -227,6 +227,17 @@ impl StateServing {
         }
     }
 
+    /// Why a request with this `x-locale` is not answered; `None` when the stored state is in that language.
+    pub(crate) fn locale_refusal(&self, asked: &str) -> Option<String> {
+        let asked = asked.trim();
+        (!asked.eq_ignore_ascii_case(&self.config.locale)).then(|| {
+            format!(
+                "the request asks for the locale {asked:?}; the stored workspace state is in {:?}",
+                self.config.locale
+            )
+        })
+    }
+
     /// The event streams the frames of a committed write are published to (set once; a second call changes nothing).
     pub fn attach_streams(&self, streams: Arc<Streams>) {
         let _ = self.streams.set(streams);
@@ -541,14 +552,8 @@ impl StateServing {
                 if !ours {
                     return StateVerdict::Forward;
                 }
-                if let Some(asked) = locale
-                    .map(str::trim)
-                    .filter(|l| !l.eq_ignore_ascii_case(&self.config.locale))
-                {
-                    return self.unserved_verdict(format!(
-                        "the request asks for the locale {asked:?}; the stored workspace state is in {:?}",
-                        self.config.locale
-                    ));
+                if let Some(why) = locale.and_then(|asked| self.locale_refusal(asked)) {
+                    return self.unserved_verdict(why);
                 }
                 let started = std::time::Instant::now();
                 let mut current = match self.current_marked().await {

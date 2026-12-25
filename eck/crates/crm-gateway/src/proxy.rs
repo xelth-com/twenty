@@ -109,7 +109,12 @@ pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
         }
     }
     let verdict = match &authenticated {
-        Some(auth) => native.handle_authenticated(&bytes, auth).await,
+        Some(auth) => {
+            let locale = header(HeaderName::from_static("x-locale"));
+            native
+                .handle_authenticated_in(&bytes, auth, locale.as_deref())
+                .await
+        }
         None => {
             native
                 .handle_with(&bytes, authorization.as_deref(), host.as_deref())
