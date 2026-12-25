@@ -65,6 +65,10 @@ fn workspace() -> WorkspaceMetadata {
     if let Some(relation) = favorite.relation.as_mut() {
         relation.morph_id = Some("another-head".into());
     }
+    let mut tasks = to_one("tasks", COMPANY);
+    if let Some(relation) = tasks.relation.as_mut() {
+        relation.relation_type = Some(RelationType::OneToMany);
+    }
     let opportunity = object(
         OPPORTUNITY,
         "opportunity",
@@ -82,6 +86,10 @@ fn workspace() -> WorkspaceMetadata {
             field("facts", FieldType::Array),
             traits,
             field("createdBy", FieldType::Actor),
+            field("locale", FieldType::Text),
+            field("unsaid", FieldType::Text),
+            to_one("keeper", MEMBER),
+            tasks,
             field("phones", FieldType::Phones),
             field("address", FieldType::Address),
             field("closeDate", FieldType::DateTime),
@@ -113,6 +121,13 @@ fn workspace() -> WorkspaceMetadata {
         Uuid::parse_str("20202020-1c25-4d02-bf25-6aeccf7ea419").unwrap(),
         vec![opportunity, member, company],
     )
+    .with_system_fields(|field| match field.name.as_str() {
+        "unsaid" => None,
+        name => Some(matches!(
+            name,
+            "id" | "createdAt" | "deletedAt" | "createdBy" | "position" | "locale" | "keeper"
+        )),
+    })
 }
 
 /// Plans the one root field of a document as the executor does: arguments as JSON with the variables put in.
@@ -378,6 +393,51 @@ fn everything_else_is_refused_by_name_with_its_reason() {
         json!({}),
     );
     assert_eq!(p.items.len(), 2);
+}
+
+#[test]
+fn a_system_field_is_no_dimension_and_an_unsaid_one_is_refused_by_name() {
+    let answered = |dimension: &str| {
+        let query =
+            format!("{{ opportunitiesGroupBy(groupBy: [{{{dimension}}}]) {{ totalCount }} }}");
+        match plan_of(&query, json!({})) {
+            Ok(Planned::Answer(entry)) => entry,
+            other => panic!("{dimension}: {other:?}"),
+        }
+    };
+    for (dimension, name) in [
+        ("locale: true", "locale"),
+        // before the definition is looked at
+        ("locale: {granularity: DAY}", "locale"),
+        ("position: true", "position"),
+        ("id: true", "id"),
+        ("keeperId: true", "keeperId"),
+        ("tasks: {id: true}", "tasks"),
+    ] {
+        assert_eq!(
+            answered(dimension),
+            json!({"message": format!("Field \"{name}\" is not supported in groupBy"),
+                "extensions": {"subCode": "INVALID_QUERY_INPUT", "userFriendlyMessage": "An error occurred.", "code": "BAD_USER_INPUT"}})
+        );
+    }
+    let of = |dimension: &str| {
+        format!("{{ opportunitiesGroupBy(groupBy: [{{{dimension}}}]) {{ totalCount }} }}")
+    };
+    // system fields all the same: who made the record, and when
+    the_plan(&of("createdBy: {source: true}"), json!({}));
+    // no zone table in this test: past the rule, refused for its date
+    let message = refused(
+        &of("createdAt: {granularity: DAY, timeZone: \"UTC\"}"),
+        json!({}),
+    );
+    assert!(message.starts_with("group-by (date)"), "{message}");
+    // a field a morph relation stands for is a relation like another, refused for its join
+    for dimension in ["favorite: true", "favorite: {id: true}"] {
+        let message = refused(&of(dimension), json!({}));
+        assert!(message.starts_with("group-by (relation)"), "{message}");
+    }
+    let message = refused(&of("unsaid: true"), json!({}));
+    assert!(message.contains("do not say whether"), "{message}");
 }
 
 fn row(id: &str, stage: Option<&str>, position: Value, micros: Value) -> Data {

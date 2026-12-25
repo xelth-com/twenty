@@ -56,7 +56,7 @@ const RULES = {
     placeholders: {},
   },
   unidentified_field: {
-    when: 'the one key of the one grouping object names no field and no join column of the object, or a morph relation',
+    when: 'the one key of the one grouping object names no field and no join column of the object, or a morph relation by its own name',
     recordings: ['validate/validate.unknown.field', 'validate/validate.unknown.field.var', 'relations/rel.var.opp.unknownkey', 'validate/validate.rel.morph', 'relations/rel.probe.fMorph'],
     placeholders: { field: theKey },
   },
@@ -119,7 +119,7 @@ const RULES = {
 
   // ---- stage 2c: the sentences of the grouping (section 4) ----
   field_not_supported: {
-    when: '`id`, `position`, `deletedAt`, `searchVector`, a RAW_JSON or a FILES field given as a dimension (whatever the definition)',
+    when: '`id`, `position`, `deletedAt`, `searchVector`, a RAW_JSON or a FILES field, a one-to-many relation, or a system field other than createdAt, updatedAt, createdBy and updatedBy, given as a dimension (whatever the definition)',
     recordings: [
       'validate/validate.id', 'validate/validate.position', 'validate/validate.deletedAt', 'validate/validate.searchVector',
       'validate/validate.fRawJson', 'validate/validate.fFiles',

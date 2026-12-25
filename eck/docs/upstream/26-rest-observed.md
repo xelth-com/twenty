@@ -7,7 +7,8 @@ Recorded on the read clone (3590) on 2026-12-25 with `corpus/tools/rest-observe.
 
 ## 1. The credential comes first
 
-* `/rest` and `/rest/` have no route and no check: 404 `{"message":"Cannot GET /rest","error":"Not Found","statusCode":404}` (`credential.root`).
+* `/rest` and `/rest/` have no route and no check: 404 `{"message":"Cannot GET /rest","error":"Not Found","statusCode":404}` (`credential.root`); a query is part of the sentence
+  (`Cannot GET /rest/?x=1`).
 * Every other path, known or not, is refused before anything of it is read (`credential.*`), with `Content-Type: application/json` (no charset):
   none: 403 `{"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}`;
   a bearer that is no token: 401 `{"statusCode":401,"messages":["Token invalid."],"error":"UNAUTHENTICATED"}`.
@@ -68,7 +69,10 @@ filter names and values, ordering names (`order-of-errors.*`).
 `group_by`, `aggregate`, `order_by`, `order_by_for_records` are JSON text here. The answer is a bare list, `[{"groupByDimensionValues":["Austin"],"totalCount":"22"}]`. Counts, sums of
 amounts, means and percentages are **texts** (GraphQL: numbers). `limit=0` is not an empty answer but the default number of groups. A date dimension by day, week, month,
 quarter or year needs a `timeZone`. Without `aggregate` nothing is counted. `include_records_sample=true` adds `records` to each group; how many at most was not observed. An unknown name in
-`order_by` is `UserInputError`, 400.
+`order_by` is `UserInputError`, 400. A system field is no dimension: `Field "locale" is not supported in groupBy`, 400, but for `createdAt`, `updatedAt`, `createdBy` and `updatedBy`;
+the same for a one-to-many relation, whatever the definition. A field a morph relation stands for (`targetPerson`) is a relation like another: `{"id":true}` groups, `true` is the 500
+`Data validation error.`; the relation's own name (`target`) is `Unidentified field in groupBy: target`. A nested field follows the rule for itself:
+`Nested field "avatarUrl" is not supported in groupBy`. All of this is the same on GraphQL.
 
 ## 7. Where REST and GraphQL differ
 
