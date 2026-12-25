@@ -106,8 +106,13 @@ const signIn = async (s) => {
 };
 const loaded = (s, text) => s.b.waitFor(`document.body.innerText.includes(${JSON.stringify(text)})`, 120000);
 const open = async (s, p, text) => {
+  const since = Date.now();
   await s.b.send('Page.navigate', { url: `${BASE}${p}` });
-  if (!(await loaded(s, text))) throw new Error(`${s.name}: ${p} did not show ${text}`);
+  if (!(await loaded(s, text))) {
+    const standstill = await s.b.standstill(since);
+    report.notes.push({ session: s.name, path: p, standstill });
+    throw new Error(`${s.name}: ${p} did not show ${text}; ${JSON.stringify(standstill)}`);
+  }
   await sleep(2500); await s.b.settle({ quiet: 2000, timeout: 60000 });
 };
 
@@ -149,7 +154,7 @@ const step = async (name, s, fn) => {
   log(`\n== ${name}`);
   // `needsWrite`: the check needs a stored write; it alone may be exempted, and only while the write was refused by name (`groupby-browser-verdict.mjs`)
   const check = (what, ok, detail, { needsWrite = false } = {}) => { rec.checks.push({ what, ok: !!ok, ...(needsWrite ? { needsWrite: true } : {}), ...(detail === undefined ? {} : { detail }) }); log(`   ${ok ? 'ok  ' : 'FAIL'} ${what}${detail !== undefined && !ok ? ` :: ${JSON.stringify(detail).slice(0, 300)}` : ''}`); };
-  try { await fn({ rec, check }); rec.ok = rec.checks.length > 0 && rec.checks.every((c) => c.ok); /* judged again at the end, with the exemptions */ } catch (e) { rec.error = String(e.message).slice(0, 300); log(`   ERROR ${rec.error}`); try { if (s) rec.shots.push(await Promise.race([shot(s, `error-${name.slice(0, 12).replace(/\W+/g, '')}`), new Promise((_, no) => setTimeout(() => no(new Error('no shot')), 10000))])); } catch { /* no shot */ } }
+  try { await fn({ rec, check }); rec.ok = rec.checks.length > 0 && rec.checks.every((c) => c.ok); /* judged again at the end, with the exemptions */ } catch (e) { rec.error = String(e.message).slice(0, 2000); log(`   ERROR ${rec.error}`); try { if (s) rec.shots.push(await Promise.race([shot(s, `error-${name.slice(0, 12).replace(/\W+/g, '')}`), new Promise((_, no) => setTimeout(() => no(new Error('no shot')), 10000))])); } catch { /* no shot */ } }
   return rec;
 };
 const useWindow = (s) => s.b.evaluate(`(() => { window.__log = []; if (!window.__patched) { window.__patched = true; const f = window.fetch; window.fetch = (u, o) => { try { const j = JSON.parse(o?.body ?? '{}'); if (/GroupBy/.test(j.operationName ?? '')) window.__log.push({ op: j.operationName, vars: j.variables }); if (/^\s*mutation\b/.test(j.query ?? '')) (window.__muts ??= []).push({ op: j.operationName, vars: j.variables, query: j.query }); } catch {} return f(u, o); }; } })()`);

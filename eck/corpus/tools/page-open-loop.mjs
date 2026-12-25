@@ -12,20 +12,6 @@ const PAGES = [['/objects/tasks', 'By Status'], ['/objects/opportunities', 'By S
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 const b = await openBrowser({ port: 9395 });
-const open = new Map();
-const splice = b.events.splice.bind(b.events);
-b.events.splice = (...a) => {
-  const out = splice(...a);
-  for (const { method, params } of out) {
-    if (method === 'Network.requestWillBeSent') open.set(params.requestId, { url: params.request.url.slice(0, 160), type: params.type, sent: Date.now(), status: null });
-    else if (method === 'Network.responseReceived') { const entry = open.get(params.requestId); if (entry) entry.status = params.response.status; }
-    else if (['Network.loadingFinished', 'Network.loadingFailed'].includes(method)) open.delete(params.requestId);
-  }
-  return out;
-};
-const state = () => b.evaluate(`(() => { const r = performance.getEntriesByType('resource'); return { ready: document.readyState, url: location.pathname, resources: r.length, last: r.slice(-3).map((e) => e.name.split('/').pop().slice(0, 60)), slowest: r.map((e) => [Math.round(e.duration), e.name.split('/').pop().slice(0, 60)]).sort((x, y) => y[0] - x[0]).slice(0, 5), root: document.querySelector('#root')?.childElementCount ?? null, text: document.body.innerText.slice(0, 120) }; })()`);
-const waiting = () => [...open.values()].map((entry) => ({ ...entry, sent: undefined, age: Date.now() - entry.sent }));
-
 const signedIn = await b.login(BASE, EMAIL, PASSWORD);
 if (signedIn !== 'signed in') throw new Error(`sign-in: ${signedIn}`);
 await b.settle({ quiet: 1500, timeout: 60000 });
@@ -34,7 +20,6 @@ fs.mkdirSync(OUT, { recursive: true });
 const runs = [];
 for (let i = 0; i < TIMES; i += 1) {
   const [page, text] = PAGES[i % PAGES.length];
-  b.track(); open.clear();
   const started = Date.now();
   await b.send('Page.navigate', { url: `${BASE}${page}` });
   let shown = false;
@@ -44,7 +29,7 @@ for (let i = 0; i < TIMES; i += 1) {
     if (!shown) await sleep(200);
   }
   const run = { i, page, shown, ms: Date.now() - started };
-  if (!shown || run.ms > LIMIT / 4) Object.assign(run, { document: await state().catch((e) => String(e.message)), waiting: waiting() });
+  if (!shown || run.ms > LIMIT / 4) run.standstill = await b.standstill(started);
   if (!shown) await b.shot(path.join(OUT, `empty-${i}.png`));
   runs.push(run);
   console.log(JSON.stringify(run).slice(0, 3000));
