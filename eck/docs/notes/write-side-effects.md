@@ -104,6 +104,36 @@ Nothing goes missing unseen: the row count of every table is taken at every step
 knows is reported and fails the run. What this cannot see: a change of a row's `searchVector` (left out of the read; WP-074), the tables
 of the `core` schema (workspace state), files.
 
+## 5. The numbers (2026-12-25)
+
+The twin, 20 of the 21 scenes (two runs, logs `wp-073-twin3` and `wp-073-twin4`): 598 writes sent, 597 equal (36 of them the same error
+on both sides), 1 refused by name (the restore in the table above), 0 different; 251 read-backs, all equal. The whole effect of 271
+steps, after 927 jobs of the reference:
+
+| table | equal rows | different |
+| --- | --- | --- |
+| `timelineActivity` | 952 | 0 |
+| `_eckProbe` | 202 | 0 |
+| `company` | 136 | 0 |
+| `person` | 118 | 0 |
+| `noteTarget` | 110 | 0 |
+| `opportunity` | 85 | 0 |
+| `task` | 77 | 0 |
+| `note` | 73 | 0 |
+| `taskTarget` | 52 | 0 |
+| `attachment` | 15, without `_accessGroupIds` (section 7) | 0 |
+
+No row count moved without a row the comparison knows. After two steps (`life-person`, a destroy; `life-opportunity`, the destroy) the
+stack had more delayed jobs than before, 5 and 19; which jobs is not known.
+
+**Not shown by a run**: the scene `attachments`. The first try failed: the read of an activity about an attachment was refused, since
+an attachment has a row rule. The fix (`timeline_read.rs`) came after the binary of these runs. To run it:
+`bash corpus/effects/twin.sh <name> <port> -- --scenes attachments`. That binary is also older than the merge of `eck` and two later
+changes: the refusal of a destroy whose dependents are of an object not served, and the start without the rules.
+
+The twins that were there before (`corpus/effects/writes.sh`), as they were: `many,seeded` 593 sent, 564 equal, 29 refused, 0 different;
+`recorded` 808 sent, 642 equal, 166 refused, 0 different. The store-call net: 4,503 cases, 0 wrong.
+
 ## 6. What it costs
 
 The activities of the last ten minutes are looked for on every write. Without an index that read scanned the whole timeline of the test
@@ -123,3 +153,5 @@ object: a join column has no index in the store.
   since its worker reads later. A dependent made in between is safe for the rows read (their revisions are checked), not for one that is new.
 - **Workflows, webhooks, live events**: not here (WP-091, WP-079). The workflow runs the reference made for the twin's writes are counted
   and removed, not compared.
+- **The older write twin leaves rows on the clone**: `twin-write.mjs` destroys its records, not the activities whose target the database
+  emptied with them, nor the workflow runs. Its report names no ids, so they cannot be told from another worker's afterwards.
