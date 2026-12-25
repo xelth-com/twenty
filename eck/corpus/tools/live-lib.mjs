@@ -231,7 +231,7 @@ export const kase = async (id, title, body, { note, repeat = 5 } = {}) => {
         let n = 0;
         for (const f of s.frames.slice(already.get(s) ?? 0)) {
           n += 1; const w = writes.filter((x) => x.sentAt <= f.at).at(-1);
-          const plain = JSON.stringify(f.data ?? f.raw).split(s.id).join('<stream>'); const twin = f.kind === 'frame' ? seen.find((x) => x.plain === plain) : undefined; const name = `${s.name}#${n}`;
+          const plain = JSON.stringify(f.data ?? f.raw).split(s.id || '<no id>').join('<stream>'); const twin = f.kind === 'frame' ? seen.find((x) => x.plain === plain) : undefined; const name = `${s.name}#${n}`;
           if (!twin) seen.push({ plain, name });
           frames.push({ frame: name, at: iso(f.at), ...(w ? { afterSentMs: f.at - w.sentAt, afterAnswerMs: f.at - w.answeredAt } : {}), ...(f.kind === 'frame' ? { event: f.event } : { kind: f.kind }), ...(twin ? { sameAs: twin.name } : f.data === undefined ? { raw: f.raw } : { data: f.data }), atMs: f.at });
         }
