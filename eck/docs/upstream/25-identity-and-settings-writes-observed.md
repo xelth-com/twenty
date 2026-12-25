@@ -274,6 +274,7 @@ key, a session or a password, and when somebody signs up. Read from runs of `eck
   address wait in the queue meanwhile. The tool waits for it.
 - **`currentUser` and the hidden role**: `canReadSomeRecords` and `rowLevelRecordsPermissions` of `objectRecordsPermissions` move when that role is written; the
   recorded differences leave the two out.
+- The worker also touches inbox threads after a workspace is deleted (seen in one run of three); the tool leaves `inboxThread` out.
 - Not run: https cookies, a multi-workspace installation, sign-in by Google or Microsoft, `RESTRICTED` languages of mails (all are `en`), the limits on
   sign-in attempts and mails (seen only as the minute of rule 72), an invited person who already is a user of another workspace.
 - The enforcement of a two-factor requirement was switched on and off, not lived through (`workspace/two-factor`).

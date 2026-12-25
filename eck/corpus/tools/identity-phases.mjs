@@ -703,6 +703,7 @@ const signUp = async (o) => {
   // accounts
   await o.step('delete-account-admin', 'the only administrator deletes its account', admin, 'DeleteUserAccount', {});
   await o.step('delete-account', 'a member deletes its account', hugo.client, 'DeleteUserAccount', {}, { settle: 3000 });
+  await o.pause(65000);
   await o.step('delete-account-read', 'and reads afterwards', hugo.client, 'GetCurrentUser', {}, { rows: false });
   await o.step('delete-account-sign-in', 'and signs in', new Client('hugo, a new browser'), 'GetLoginTokenFromCredentials', { email: 'hugo.new@example.com', password: hugo.password, origin: ORIGIN });
   await o.step('delete-account-exists', 'and the address afterwards', nobody, 'CheckUserExists', { email: 'hugo.new@example.com' }, { rows: false });
