@@ -9,7 +9,7 @@
 //
 // The two runs make their own ids, times and tokens. An id is bound the first time the two sides show it in one place - in the
 // request, or under a key the server fills - and has to be the same pair everywhere after; an id the reference's first state holds is bound
-// to itself (a user workspace: to ours of that user). Times are bound likewise (`sameTime`). Nothing else is masked.
+// to itself; a user workspace stands for ours of that user. Times are bound likewise (`sameTime`). Nothing else is masked.
 //
 // Classes: equal; `by name` (ours is `eck_unsupported`); `follows` (the state before differs, since an earlier case was refused by name);
 // `other order` (the same rows of one position, or the same events of one frame, in another order: the reference's is the order its
@@ -75,7 +75,8 @@ if (retold.size) {
   }
   for (const c of ref.cases.values()) { retell(c, 0); if (later.has(c.run)) retell(c, 1); if (c.before) c.before.rows = c.before.rows.filter((r) => JSON.stringify(r) !== first.get(r.id)); }
 }
-for (const [who, id] of Object.entries(ref.world.userWorkspaces)) bind(id, ours.world.userWorkspaces[who]);
+// apart from the other ids: ours gives a user workspace the id of its member, which an item may point at as a record
+const owners = new Map(Object.entries(ref.world.userWorkspaces).map(([who, id]) => [id, ours.world.userWorkspaces[who]]));
 for (const row of ref.baseline) for (const v of Object.values(row)) { if (isUuid(v)) bind(v, v); if (isTime(v)) sameTime(v, v); }
 for (const o of ref.world.objects) bind(o.id, o.id);
 {
@@ -94,6 +95,7 @@ const compare = (a, b, at, out, made = false) => {
     for (const k of Object.keys(a)) compare(a[k], b[k], Array.isArray(a) ? `${at}[${k}]` : `${at}.${k}`, out, made);
     return out;
   }
+  if (owners.has(a) && key === 'userWorkspaceId') { if (owners.get(a) !== b) out.push(`${at}: the owner ${a} against ${b}`); return out; }
   if (isUuid(a) && isUuid(b)) { if (!(bound(a, b) ?? ((a === b || made || SERVER_MADE.has(key)) && bind(a, b)))) out.push(`${at}: ${a} against ${b}`); return out; }
   if (isTime(a) && isTime(b)) { if (!sameTime(a, b)) out.push(`${at}: the time ${a} against ${b}`); return out; }
   const told = typeof a === 'string' ? a.replace(UUID, (id) => forth.get(id) ?? id).replaceAll(runs[0], runs[1]) : a;

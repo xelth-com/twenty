@@ -561,8 +561,9 @@ const main = async () => {
       homeTab: rows.find((r) => r.universalIdentifier === '20202020-b01b-4b1b-8b1b-c0aba11c001b').id, workspaceSection: rows.find((r) => r.universalIdentifier === '20202020-b00e-4b0e-8b0e-c0aba11c000e').id,
       builtInSection: rows.find((r) => r.builtInSectionKey === 'favorites').id, customApplication: rows.find((r) => r.type === 'OBJECT' && r.universalIdentifier === r.id).applicationId,
       records: {}, madeRecords: [], madeViews: [] };
+    // the oldest: workflows of the reference go on making runs, which an import made earlier does not have
     for (const o of world.objects.filter((x) => x.isActive)) {
-      const r = await data('key', `query { ${o.namePlural}(first: 3) { edges { node { id } } } }`, {});
+      const r = await data('key', `query { ${o.namePlural}(first: 3, orderBy: [{ createdAt: AscNullsFirst }]) { edges { node { id } } } }`, {});
       const ids = r.body?.data?.[o.namePlural]?.edges?.map((e) => e.node.id);
       if (ids) world.records[o.nameSingular] = ids;
     }
