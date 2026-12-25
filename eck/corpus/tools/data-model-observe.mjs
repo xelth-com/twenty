@@ -421,6 +421,22 @@ PARTS.relations = async () => {
   await query('record-from-the-other-side', 'the carrier with its parcels', 'query { eckDmCarriers(first: 5) { edges { node { name parcelsCarried(first: 5) { edges { node { name } } } reserveFor { id } reserveForId } } } }');
   await rel('create-with-records', 'a further relation when records exist', 'Second carrier', relation('MANY_TO_ONE', c.id, 'Second parcels'));
   await query('records-after', 'the records that were there before', 'query { eckDmParcels(first: 5) { edges { node { name carrierId secondCarrierId secondCarrier { id } } } } }');
+};
+/** Two objects with a relation between them, a linked record on the many side, and a morph relation to company and person when `morph` is set. */
+const relatedObjects = async ({ morph = false } = {}) => {
+  const p = await makeObject(...PARCEL); const c = await makeObject(...CARRIER); await loadState();
+  const make = (type, label, more) => makeField(type, label, p.id, more);
+  const m2o = await make('RELATION', 'Carrier', { relationCreationPayload: relation('MANY_TO_ONE', c.id, 'Parcels carried') });
+  const mm = morph && await make('MORPH_RELATION', 'Payer', { isLabelSyncedWithName: false, morphRelationsCreationPayload: [relation('MANY_TO_ONE', standard('company'), 'Paid parcels'), relation('MANY_TO_ONE', standard('person'), 'Paid parcels')] });
+  const ship = must(await records('mutation C { createEckDmCarrier(data: { name: "Ship" }) { id } }'), 'carrier').id;
+  must(await records('mutation C($c: ID!) { createEckDmParcel(data: { name: "Linked", carrierId: $c }) { id } }', { c: ship }), 'parcel');
+  await loadState();
+  const up = (id, title, field, payload) => write(id, title, 'UpdateOneFieldMetadataItem', updateField(field, payload));
+  const del = (id, title, idToDelete) => write(id, title, 'DeleteOneFieldMetadataItem', { idToDelete });
+  return { p, c, m2o, mm, make, up, del };
+};
+PARTS['relation-refusals'] = async () => {
+  const { p, c } = await relatedObjects(); const person = standard('person');
   const bad = (id, title, type, change) => [id, title, 'CreateOneFieldMetadataItem', { input: fieldInput(type, 'Eck Dm Wrong', p.id, change) }];
   await refusals([
     bad('no-payload', 'a relation without its payload', 'RELATION', {}), bad('target-missing', 'a target that does not exist', 'RELATION', { relationCreationPayload: relation('MANY_TO_ONE', '00000000-0000-4000-8000-000000000001', 'Nowhere') }),
@@ -433,10 +449,9 @@ PARTS.relations = async () => {
     bad('morph-itself', 'the object itself among the targets', 'MORPH_RELATION', { morphRelationsCreationPayload: [relation('MANY_TO_ONE', person, 'Wrongs'), relation('MANY_TO_ONE', p.id, 'Wrongs')] }),
     bad('unique', 'a unique relation', 'RELATION', { isUnique: true, relationCreationPayload: relation('MANY_TO_ONE', c.id, 'Wrongs') }), bad('default', 'a relation with a default', 'RELATION', { defaultValue: "'x'", relationCreationPayload: relation('MANY_TO_ONE', c.id, 'Wrongs') }),
   ]);
-  // changing one
-  await loadState();
-  const other = fieldOf(c.id, 'parcelsCarried'); const second = fieldOf(p.id, 'secondCarrier');
-  const up = (id, title, field, payload) => write(id, title, 'UpdateOneFieldMetadataItem', updateField(field, payload));
+};
+PARTS['relation-update'] = async () => {
+  const { c, m2o, up, del } = await relatedObjects(); const other = fieldOf(c.id, 'parcelsCarried');
   await up('rename', 'the relation renamed', m2o.id, { label: 'Haulier', name: 'haulier' });
   await query('rename-record', 'the linked record under the new name', 'query { eckDmParcels(filter: { name: { eq: "Linked" } }) { edges { node { haulierId haulier { name } } } } }');
   await up('rename-other-side', 'the other side renamed', other, { label: 'Loads', name: 'loads' });
@@ -447,12 +462,21 @@ PARTS.relations = async () => {
   await query('deactivated-other-side', 'the other side meanwhile', 'query { eckDmCarriers(first: 5) { edges { node { loads(first: 5) { edges { node { name } } } } } } }');
   await up('activate', 'active again', m2o.id, { isActive: true });
   await query('activated-records', 'the record API with it', 'query { eckDmParcels(filter: { name: { eq: "Linked" } }) { edges { node { haulierId } } } }');
+  await del('delete-many-to-one', 'the relation deleted', m2o.id);
+};
+PARTS['relation-morph'] = async () => {
+  const { c, p, mm, make, up, del } = await relatedObjects({ morph: true });
+  const mo = await make('MORPH_RELATION', 'Watchers', { isLabelSyncedWithName: false, morphRelationsCreationPayload: [relation('ONE_TO_MANY', standard('company'), 'Watched parcel'), relation('ONE_TO_MANY', standard('person'), 'Watched parcel')] });
   await up('morph-add-target', 'a third target', mm.id, { morphRelationsUpdatePayload: [{ targetObjectMetadataId: c.id }] });
   await up('morph-rename', 'the morph relation renamed', mm.id, { label: 'Billed to', name: 'billedTo' });
   await up('morph-deactivate', 'the morph relation deactivated', mm.id, { isActive: false });
-  // removing them
-  const del = (id, title, idToDelete) => write(id, title, 'DeleteOneFieldMetadataItem', { idToDelete });
-  await del('delete-many-to-one', 'the relation deleted', m2o.id);
+  await del('delete-morph', 'the deactivated morph relation deleted', mm.id);
+  await del('delete-morph-active', 'an active morph relation deleted', mo.id);
+};
+PARTS['relation-deletes'] = async () => {
+  const { c, p, make, up, del } = await relatedObjects();
+  const o2m = await make('RELATION', 'Reserve carriers', { relationCreationPayload: relation('ONE_TO_MANY', c.id, 'Reserve for') });
+  const second = (await make('RELATION', 'Second carrier', { relationCreationPayload: relation('MANY_TO_ONE', c.id, 'Second parcels') })).id;
   await up('join-column', 'another join column', second, { settings: { relationType: 'MANY_TO_ONE', onDelete: 'SET_NULL', joinColumnName: 'otherId' } });
   await query('join-column-records', 'the record API after', 'query { eckDmParcels(first: 5) { edges { node { name secondCarrierId } } } }');
   await up('turn-round', 'the other direction', second, { settings: { relationType: 'ONE_TO_MANY' } });
@@ -460,8 +484,6 @@ PARTS.relations = async () => {
   await query('turn-round-other-records', 'the other object’s records after', 'query { eckDmCarriers(first: 5) { edges { node { name secondParcels(first: 1) { edges { node { name } } } } } } }');
   await del('delete-turned', 'that relation deleted', second);
   await del('delete-one-to-many', 'the one-to-many side deleted', o2m.id);
-  await del('delete-morph', 'the deactivated morph relation deleted', mm.id);
-  await del('delete-morph-active', 'an active morph relation deleted', mo.id);
   await write('delete-target-object', 'the object on the other side deleted', 'DeleteOneObjectMetadataItem', { idToDelete: c.id });
   await query('records-after-delete', 'the parcel that was linked', 'query { eckDmParcels(first: 5) { edges { node { name } } } }');
 };
@@ -900,7 +922,9 @@ PARTS.timing = async () => {
 };
 
 const run = async () => {
-  const parts = PARTS_ARG === 'all' ? Object.keys(PARTS) : PARTS_ARG.split(',');
+  const DONE = path.join(OUT, 'done.json'); const done = fs.existsSync(DONE) ? JSON.parse(fs.readFileSync(DONE, 'utf8')) : [];
+  // a run that was cut short goes on with the parts it has not finished; a part named by itself is always done again
+  const parts = PARTS_ARG === 'all' ? Object.keys(PARTS).filter((p) => !done.includes(p)) : PARTS_ARG.split(',');
   for (const p of parts) if (!PARTS[p]) throw new Error(`no part ${p}; there are ${Object.keys(PARTS).join(', ')}`);
   const failed = [];
   for (const p of parts) {
@@ -909,7 +933,7 @@ const run = async () => {
     fs.rmSync(path.join(OUT, p), { recursive: true, force: true });
     fs.mkdirSync(path.join(OUT, p), { recursive: true });
     for (let attempt = 1; ; attempt += 1) {
-      try { await wipe(); await PARTS[p](); await wipe(); break; } catch (e) {
+      try { await wipe(); await PARTS[p](); await wipe(); fs.writeFileSync(DONE, JSON.stringify(done.includes(p) ? done : (done.push(p), done))); break; } catch (e) {
         if (!e.serverGone || attempt === 8) { console.log(`== ${p} FAILED: ${e.stack}`); failed.push(p); break; }
         console.log(`== ${p}: the server went away (${e.message}); the part begins again`);
         Object.keys(written).filter((k) => k.startsWith(`${p}/`)).forEach((k) => { delete written[k]; });
