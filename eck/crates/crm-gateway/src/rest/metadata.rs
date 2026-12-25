@@ -46,6 +46,8 @@ fn not_found(kind: Kind, id: &str) -> Failure {
         Kind::ViewSort => ("View sort", "VIEW_SORT"),
         Kind::ViewGroup => ("View group", "VIEW_GROUP"),
         Kind::ViewFieldGroup => ("View field group", "VIEW_FIELD_GROUP"),
+        // no route has it
+        Kind::NavigationMenuItem => ("Navigation menu item", "NAVIGATION_MENU_ITEM"),
     };
     let mut failure = Failure::exception(404, "Error", &format!("{name} (id: {id}) not found"));
     failure.body["code"] = format!("{code}_NOT_FOUND").into();
