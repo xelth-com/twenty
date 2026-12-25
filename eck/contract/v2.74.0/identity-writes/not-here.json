@@ -1,0 +1,609 @@
+{
+ "phase": "not-here",
+ "about": "One call of each thing that is not of this package, on the plain build.",
+ "cases": [
+  {
+   "case": "sso-list",
+   "title": "single sign-on: the providers",
+   "caller": "admin",
+   "operation": "GetSSO",
+   "document": "a document of our own: the one of the frontend lies in a file we do not open",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Cannot read properties of undefined (reading 'headers')",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "sso-oidc",
+   "title": "a provider of OpenID Connect",
+   "caller": "admin",
+   "operation": "NewOIDC",
+   "document": "a document of our own: the one of the frontend lies in a file we do not open",
+   "variables": {
+    "input": {
+     "name": "x",
+     "issuer": "https://id.example.com",
+     "clientID": "x",
+     "clientSecret": "x"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Cannot read properties of undefined (reading 'headers')",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "sso-saml",
+   "title": "a provider of SAML",
+   "caller": "admin",
+   "operation": "NewSAML",
+   "document": "a document of our own: the one of the frontend lies in a file we do not open",
+   "variables": {
+    "input": {
+     "id": "<an id nobody has>",
+     "name": "x",
+     "issuer": "https://id.example.com",
+     "ssoURL": "https://id.example.com/sso",
+     "certificate": "x"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Cannot read properties of undefined (reading 'headers')",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "sso-url",
+   "title": "the address of a provider, asked by the sign-in screen",
+   "caller": "nobody",
+   "operation": "Url",
+   "document": "a document of our own: the one of the frontend lies in a file we do not open",
+   "variables": {
+    "input": {
+     "identityProviderId": "<an id nobody has>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Identity Provider not found",
+       "extensions": {
+        "subCode": "IDENTITY_PROVIDER_NOT_FOUND",
+        "userFriendlyMessage": "Identity provider not found.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "domains",
+   "title": "approved domains: the list",
+   "caller": "admin",
+   "operation": "GetApprovedAccessDomains",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getApprovedAccessDomains": []
+     }
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "domains-create",
+   "title": "approved domains: a new one",
+   "caller": "admin",
+   "operation": "CreateApprovedAccessDomain",
+   "variables": {
+    "input": {
+     "domain": "example.com",
+     "email": "jane.austen@example.com"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Approved access domain must be a company domain",
+       "extensions": {
+        "subCode": "APPROVED_ACCESS_DOMAIN_MUST_BE_A_COMPANY_DOMAIN",
+        "userFriendlyMessage": "Please use a company email domain.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "domains-validate",
+   "title": "approved domains: a wrong token",
+   "caller": "admin",
+   "operation": "ValidateApprovedAccessDomain",
+   "variables": {
+    "input": {
+     "validationToken": "x",
+     "approvedAccessDomainId": "<an id nobody has>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Invalid approved access domain validation token",
+       "extensions": {
+        "subCode": "APPROVED_ACCESS_DOMAIN_VALIDATION_TOKEN_INVALID",
+        "userFriendlyMessage": "Invalid validation token.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "domains-delete",
+   "title": "approved domains: one that does not exist",
+   "caller": "admin",
+   "operation": "DeleteApprovedAccessDomain",
+   "variables": {
+    "input": {
+     "id": "<an id nobody has>"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Approved access domain not found",
+       "extensions": {
+        "subCode": "APPROVED_ACCESS_DOMAIN_NOT_FOUND",
+        "userFriendlyMessage": "Approved access domain not found.",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "billing-plans",
+   "title": "billing: the plans",
+   "caller": "admin",
+   "operation": "BillingPlans",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "No metadata for \"BillingProductEntity\" was found.",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "billing-portal",
+   "title": "billing: the portal",
+   "caller": "admin",
+   "operation": "BillingPortalSession",
+   "variables": {
+    "returnUrlPath": "/settings/billing"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "No metadata for \"BillingSubscriptionEntity\" was found.",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "billing-checkout",
+   "title": "billing: a checkout",
+   "caller": "admin",
+   "operation": "CheckoutSession",
+   "variables": {
+    "recurringInterval": "Month",
+    "plan": "PRO",
+    "requirePaymentMethod": true
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Plan PRO is not on sale",
+       "extensions": {
+        "subCode": "BILLING_PLAN_NOT_ALLOWED",
+        "userFriendlyMessage": "This plan is not available.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "two-factor-start",
+   "title": "two-factor sign-in: a signed-in user starts",
+   "caller": "admin",
+   "operation": "initiateOTPProvisioningForAuthenticatedUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "initiateOTPProvisioningForAuthenticatedUser": {
+       "uri": "<uri: jwt>",
+       "__typename": "InitiateTwoFactorAuthenticationProvisioning"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.twoFactorAuthenticationMethod": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userWorkspaceId": "20202020-1e7c-43d9-a5db-685b5069d816",
+       "secret": "<secret: 76 characters>",
+       "status": "PENDING",
+       "strategy": "TOTP",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "two-factor-verify",
+   "title": "two-factor sign-in: a wrong code",
+   "caller": "admin",
+   "operation": "verifyTwoFactorAuthenticationMethodForAuthenticatedUser",
+   "variables": {
+    "otp": "000000"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Invalid OTP",
+       "extensions": {
+        "subCode": "INVALID_OTP",
+        "userFriendlyMessage": "Invalid verification code. Please try again.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "two-factor-delete",
+   "title": "two-factor sign-in: a method that does not exist",
+   "caller": "admin",
+   "operation": "deleteTwoFactorAuthenticationMethod",
+   "variables": {
+    "twoFactorAuthenticationMethodId": "<an id nobody has>"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Two-factor authentication method not found",
+       "extensions": {
+        "subCode": "INVALID_INPUT",
+        "userFriendlyMessage": "Invalid input provided.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "two-factor-codes",
+   "title": "two-factor sign-in: backup codes",
+   "caller": "admin",
+   "operation": "generateTwoFactorAuthenticationBackupCodes",
+   "variables": {
+    "otp": "000000"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Two-factor authentication must be enabled in the current workspace for this action",
+       "extensions": {
+        "subCode": "STEP_UP_AUTHENTICATION_REQUIRED",
+        "userFriendlyMessage": "Set up two-factor authentication before generating backup codes.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "two-factor-codes-status",
+   "title": "two-factor sign-in: how many are left",
+   "caller": "admin",
+   "operation": "twoFactorAuthenticationBackupCodeStatus",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "twoFactorAuthenticationBackupCodeStatus": {
+       "remainingBackupCodeCount": 0,
+       "__typename": "TwoFactorAuthenticationBackupCodeStatus"
+      }
+     }
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "two-factor-sign-in",
+   "title": "two-factor sign-in: a code with a login token that is none",
+   "caller": "nobody",
+   "operation": "getAuthTokensFromOTP",
+   "variables": {
+    "loginToken": "x",
+    "otp": "000000",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Token invalid.",
+       "extensions": {
+        "userFriendlyMessage": "You must be authenticated to perform this action.",
+        "subCode": "UNAUTHENTICATED",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "getting-started",
+   "title": "the first-steps list",
+   "caller": "admin",
+   "operation": "GettingStartedProgress",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Forbidden resource",
+       "extensions": {
+        "code": "FORBIDDEN",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "getting-started-update",
+   "title": "the first-steps list: hidden",
+   "caller": "admin",
+   "operation": "UpdateGettingStarted",
+   "variables": {
+    "input": {
+     "isHidden": true
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Forbidden resource",
+       "extensions": {
+        "code": "FORBIDDEN",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "getting-started-previews",
+   "title": "the first-steps list: previews of workflows",
+   "caller": "admin",
+   "operation": "GettingStartedWorkflowPreviews",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Forbidden resource",
+       "extensions": {
+        "code": "FORBIDDEN",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "embedding-camera",
+   "title": "a permission of an embedding page",
+   "caller": "admin",
+   "operation": "UpdateWorkspaceIframeMediaPermissions",
+   "variables": {
+    "input": {
+     "origin": "https://portal.example.com",
+     "microphone": true,
+     "camera": false
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWorkspaceIframeMediaPermissions": {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "iframeMediaPermissions": [
+        {
+         "origin": "https://portal.example.com",
+         "microphone": true,
+         "camera": false,
+         "__typename": "IframeMediaPermission"
+        }
+       ],
+       "__typename": "Workspace"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.workspace": {
+     "updated": [
+      {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "set": {
+        "iframeMediaPermissions": {
+         "from": [],
+         "to": [
+          {
+           "camera": false,
+           "origin": "https://portal.example.com",
+           "microphone": true
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "admin-panel",
+   "title": "the admin panel: one setting",
+   "caller": "admin",
+   "operation": "One",
+   "document": "a shorter selection than the screen has",
+   "variables": {
+    "key": "IS_MULTIWORKSPACE_ENABLED"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getDatabaseConfigVariable": {
+       "name": "IS_MULTIWORKSPACE_ENABLED",
+       "value": false,
+       "source": "DEFAULT"
+      }
+     }
+    }
+   },
+   "rows": {}
+  }
+ ]
+}

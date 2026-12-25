@@ -1,0 +1,6183 @@
+{
+ "phase": "new-workspace",
+ "about": "Both workspaces deleted, then the first person of an empty installation and the workspace it makes.",
+ "cases": [
+  {
+   "case": "delete-first",
+   "title": "the workspace is deleted by its administrator",
+   "caller": "admin",
+   "operation": "DeleteCurrentWorkspace",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "deleteCurrentWorkspace": {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "__typename": "Workspace"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.user": {
+     "updated": 1003
+    },
+    "core.userWorkspace": {
+     "updated": 1007
+    },
+    "core.workspace": {
+     "updated": [
+      {
+       "id": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "set": {
+        "deletedAt": {
+         "from": null,
+         "to": "<now>"
+        },
+        "activationStatus": {
+         "from": "ACTIVE",
+         "to": "SUSPENDED"
+        },
+        "suspendedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "deleted-admin-read",
+   "title": "the browser of the administrator reads",
+   "caller": "admin",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Workspace not found",
+       "extensions": {
+        "subCode": "WORKSPACE_NOT_FOUND",
+        "userFriendlyMessage": {
+         "id": "EhVOPs",
+         "message": "Workspace not found."
+        },
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ]
+    },
+    "cookies": [
+     {
+      "name": "__Host-twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     },
+     {
+      "name": "twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "deleted-member-read",
+   "title": "the browser of a member of another workspace too",
+   "caller": "member",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Workspace not found",
+       "extensions": {
+        "subCode": "WORKSPACE_NOT_FOUND",
+        "userFriendlyMessage": {
+         "id": "EhVOPs",
+         "message": "Workspace not found."
+        },
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ]
+    },
+    "cookies": [
+     {
+      "name": "__Host-twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     },
+     {
+      "name": "twenty-session",
+      "value": "",
+      "attributes": [
+       "Path=/",
+       "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "deleted-member-records",
+   "title": "and a company",
+   "caller": "member",
+   "operation": "Probe",
+   "variables": {
+    "id": "20202020-a000-4485-94de-70c2a98daef2"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Authentication required",
+       "extensions": {
+        "subCode": "UNAUTHENTICATED",
+        "userFriendlyMessage": {
+         "id": "z+7x/s",
+         "message": "You must be authenticated to perform this action."
+        },
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ]
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "deleted-key",
+   "title": "the API key",
+   "caller": "api key",
+   "operation": "Probe",
+   "variables": {
+    "id": "20202020-a000-4485-94de-70c2a98daef2"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Workspace not found",
+       "extensions": {
+        "subCode": "WORKSPACE_NOT_FOUND",
+        "userFriendlyMessage": {
+         "id": "EhVOPs",
+         "message": "Workspace not found."
+        },
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ]
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "deleted-public",
+   "title": "the public data of the address of the server",
+   "caller": "nobody",
+   "operation": "GetPublicWorkspaceDataByDomain",
+   "variables": {
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getPublicWorkspaceDataByDomain": {
+       "id": "3b8e6458-5fc1-4e63-8563-008ccddaa6db",
+       "logo": "",
+       "displayName": "YCombinator",
+       "accentColor": "blue",
+       "uiScale": "Normal",
+       "workspaceUrls": {
+        "subdomainUrl": "http://localhost:3570/",
+        "customUrl": null,
+        "__typename": "WorkspaceUrls"
+       },
+       "authProviders": {
+        "sso": [],
+        "google": false,
+        "magicLink": false,
+        "password": true,
+        "microsoft": false,
+        "__typename": "AuthProviders"
+       },
+       "authBypassProviders": {
+        "google": false,
+        "password": false,
+        "microsoft": false,
+        "__typename": "AuthBypassProviders"
+       },
+       "__typename": "PublicWorkspaceData"
+      }
+     }
+    }
+   },
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "deleted-sign-in-single",
+   "title": "a member of that workspace only signs in",
+   "caller": "a new browser",
+   "operation": "GetLoginTokenFromCredentials",
+   "variables": {
+    "email": "heather.rivera187@apple.dev",
+    "password": "<password: 13 characters>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "User not found",
+       "extensions": {
+        "subCode": "USER_NOT_FOUND",
+        "userFriendlyMessage": "User not found.",
+        "code": "UNAUTHENTICATED"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "stream": {
+    "the same user, second session and a member": []
+   }
+  },
+  {
+   "case": "second-read",
+   "title": "a member of both signs in: where it is now",
+   "caller": "demo",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "currentUser": {
+       "id": "20202020-9e3b-46d4-a556-88b9ddc2b034",
+       "firstName": "Tim",
+       "lastName": "Apple",
+       "email": "tim@apple.dev",
+       "hasPassword": true,
+       "canAccessFullAdminPanel": true,
+       "canImpersonate": true,
+       "canDeleteUser": true,
+       "supportUserHash": null,
+       "onboardingStatus": "COMPLETED",
+       "previousOnboardingStatus": null,
+       "isWorkspaceCreator": true,
+       "workspaceMember": {
+        "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+        "name": {
+         "firstName": "Tim",
+         "lastName": "Apple",
+         "__typename": "FullName"
+        },
+        "colorScheme": "System",
+        "uiScale": "Default",
+        "openRecordIn": "SIDE_PANEL",
+        "avatarUrl": "",
+        "locale": "en",
+        "userEmail": "tim@apple.dev",
+        "userId": "20202020-9e3b-46d4-a556-88b9ddc2b034",
+        "userWorkspaceId": "20202020-e10a-4c27-a90b-b08c57b02d44",
+        "timeZone": "system",
+        "dateFormat": "SYSTEM",
+        "timeFormat": "SYSTEM",
+        "calendarStartDay": 7,
+        "numberFormat": "SYSTEM",
+        "__typename": "WorkspaceMember",
+        "roles": [
+         {
+          "id": "3e67f119-2e13-4855-adcb-485aa61aa3c3",
+          "universalIdentifier": "20202020-02c2-43f2-b94d-cab1f2b532eb",
+          "__typename": "Role"
+         }
+        ]
+       },
+       "workspaceMembers": [
+        {
+         "id": "20202020-0687-4c41-b707-ed1bfca972a7",
+         "name": {
+          "firstName": "Tim",
+          "lastName": "Apple",
+          "__typename": "FullName"
+         },
+         "avatarUrl": "",
+         "userEmail": "tim@apple.dev",
+         "userId": "20202020-9e3b-46d4-a556-88b9ddc2b034",
+         "userWorkspaceId": "20202020-e10a-4c27-a90b-b08c57b02d44",
+         "__typename": "WorkspaceMember"
+        },
+        {
+         "id": "20202020-77d5-4cb6-b60a-f4a835a85d61",
+         "name": {
+          "firstName": "Jony",
+          "lastName": "Ive",
+          "__typename": "FullName"
+         },
+         "avatarUrl": "",
+         "userEmail": "jony.ive@apple.dev",
+         "userId": "20202020-3957-4908-9c36-2929a23f8357",
+         "userWorkspaceId": "20202020-e10a-4c27-a90b-b08c57b02d45",
+         "__typename": "WorkspaceMember"
+        },
+        {
+         "id": "20202020-1553-45c6-a028-5a9064cce07f",
+         "name": {
+          "firstName": "Phil",
+          "lastName": "Schiler",
+          "__typename": "FullName"
+         },
+         "avatarUrl": "",
+         "userEmail": "phil.schiler@apple.dev",
+         "userId": "20202020-7169-42cf-bc47-1cfef15264b8",
+         "userWorkspaceId": "20202020-e10a-4c27-a90b-b08c57b02d46",
+         "__typename": "WorkspaceMember"
+        },
+        {
+         "id": "20202020-463f-435b-828c-107e007a2711",
+         "name": {
+          "firstName": "Jane",
+          "lastName": "Austen",
+          "__typename": "FullName"
+         },
+         "avatarUrl": "",
+         "userEmail": "jane.austen@apple.dev",
+         "userId": "20202020-e6b5-4680-8a32-b8209737156b",
+         "userWorkspaceId": "20202020-ae8d-41ea-9469-f74f5d4b002e",
+         "__typename": "WorkspaceMember"
+        }
+       ],
+       "deletedWorkspaceMembers": [],
+       "currentUserWorkspace": {
+        "id": "20202020-e10a-4c27-a90b-b08c57b02d44",
+        "permissionFlags": [
+         "API_KEYS_AND_WEBHOOKS",
+         "WORKSPACE",
+         "WORKSPACE_MEMBERS",
+         "ROLES",
+         "DATA_MODEL",
+         "SECURITY",
+         "WORKFLOWS",
+         "IMPERSONATE",
+         "SSO_BYPASS",
+         "APPLICATIONS",
+         "MARKETPLACE_APPS",
+         "LAYOUTS",
+         "BILLING",
+         "AI_SETTINGS",
+         "AI",
+         "VIEWS",
+         "UPLOAD_FILE",
+         "DOWNLOAD_FILE",
+         "SEND_EMAIL_TOOL",
+         "CREATE_CALENDAR_EVENT_TOOL",
+         "HTTP_REQUEST_TOOL",
+         "CODE_INTERPRETER_TOOL",
+         "IMPORT_CSV",
+         "EXPORT_CSV",
+         "CONNECTED_ACCOUNTS",
+         "PROFILE_INFORMATION",
+         "READ_PRIVATE_CHANNELS"
+        ],
+        "isImpersonating": false,
+        "isInboxNotificationPreviewEnabled": true,
+        "inboxAttentionPreferences": {
+         "member": [],
+         "__typename": "InboxAttentionPreferences"
+        },
+        "objectRecordsPermissions": [
+         {
+          "objectMetadataId": "5c6729ec-b3e8-4baf-a0e6-7c9f9d76fad0",
+          "canCreateAllRecords": false,
+          "canReadAllRecords": false,
+          "canUpdateAllRecords": false,
+          "canSoftDeleteAllRecords": false,
+          "canDestroyAllRecords": false,
+          "unreadableFields": [],
+          "uneditableFields": [
+           "298a1b7b-8427-4d06-856c-92490ea10307",
+           "7388c3ab-d0a5-4d0f-97f7-b39367b072a4",
+           "37f7a300-aa74-4ad1-b488-503f4c17f7bd",
+           "620ddafb-caa7-42e0-acf3-4babf5c76b85",
+           "9f8ec9cf-d4ad-491d-9405-7a1ddf6592e8",
+           "32872f79-b57b-44c1-8138-fa7183c0bfe7",
+           "970660a4-ed44-4324-b28c-575c8a84a365",
+           "7e2f323b-0411-4339-9c94-43f01ff98fe9",
+           "36ff90b1-9c65-40ed-85cc-63f7843fc084",
+           "df1823bc-0ab1-41bf-b0f3-c698572b848d",
+           "681a1ecf-03a4-4248-bea4-2330d5087717",
+           "91f74ee9-f53e-4467-840e-6b29db475239",
+           "8338a22c-66fe-4e0f-9069-72ed4dcff0d8",
+           "91be9699-7d8e-40c7-a345-e469f90fcff3"
+          ],
+          "canReadSomeRecords": false,
+          "rowLevelRecordsPermissions": null,
+          "__typename": "ObjectRecordsPermissions"
+         },
+         {
+          "objectMetadataId": "390077d1-0cf2-48d9-9797-1f502d9481dd",
+          "canCreateAllRecords": false,
+          "canReadAllRecords": false,
+          "canUpdateAllRecords": false,
+          "canSoftDeleteAllRecords": false,
+          "canDestroyAllRecords": false,
+          "unreadableFields": [],
+          "uneditableFields": [
+           "c3c2ed6a-4761-4259-b765-692befa290f7",
+           "bd347253-9e3b-46ef-a656-8adbc4875821",
+           "6fee0e09-0d30-4fd3-86b1-3d4b038d1322",
+           "065d73fb-c087-4fda-9c10-3dab85c04abc",
+           "dcb216a2-49bd-4dba-99c4-e667b3d41d88",
+           "5f579d96-25b1-4446-aa29-c4dc0002d966",
+           "76d97260-f7a6-488b-b5b2-62452056e581",
+           "6dc3cf60-8ef2-4d21-b0c7-804e110288c1",
+           "00c86def-24df-4a50-a956-060594a098f1",
+           "c117fd07-9862-448c-bfc5-e71e46690358",
+           "f8ed9642-2dd2-4063-8628-cde93bc8e291",
+           "00612028-9f35-401d-bd9e-b19abb5c9bc6",
+           "42003981-b4db-47c4-9fd0-27f07baf2bd9",
+           "b4122416-147b-4049-99cb-294a877f319a",
+           "a89b42ac-6e5e-4fdf-b93e-9652251fc5a8",
+           "b704482e-71ae-400d-8874-36d8df1a5185",
+           "63549eee-e447-4ac6-ac30-fcae7a770f70",
+           "9c6808f8-8ec2-4c10-aa1a-82f14097d7d1",
+           "cc57bdd4-097c-4d79-b446-0976aac0e859"
+          ],
+          "canReadSomeRecords": false,
+          "rowLevelRecordsPermissions": null,
+          "__typename": "ObjectRecordsPermissions"
+         },
+         "<39 more>"
+        ],
+        "twoFactorAuthenticationMethodSummary": [],
+        "__typename": "UserWorkspace"
+       },
+       "currentWorkspace": {
+        "id": "3b8e6458-5fc1-4e63-8563-008ccddaa6db",
+        "displayName": "YCombinator",
+        "logo": "",
+        "accentColor": "blue",
+        "uiScale": "Normal",
+        "inviteHash": "<inviteHash: 18 other>",
+        "allowImpersonation": true,
+        "activationStatus": "ACTIVE",
+        "isPublicInviteLinkEnabled": true,
+        "isCampaignClickTrackingEnabled": false,
+        "isCampaignOpenTrackingEnabled": false,
+        "workspaceDiscoverability": "PUBLIC",
+        "isGoogleAuthEnabled": false,
+        "isMicrosoftAuthEnabled": false,
+        "isPasswordAuthEnabled": true,
+        "isGoogleAuthBypassEnabled": false,
+        "isMicrosoftAuthBypassEnabled": false,
+        "isPasswordAuthBypassEnabled": false,
+        "subdomain": "yc",
+        "customDomain": null,
+        "hasValidSignedEnterpriseKey": false,
+        "hasValidEnterpriseValidityToken": false,
+        "workspaceCustomApplication": {
+         "id": "d0966e6b-bbb2-4830-9539-eb62b1e58cb9",
+         "__typename": "Application"
+        },
+        "installedApplications": [
+         {
+          "runHealthCheckOnUserPreferences": false,
+          "id": "d0966e6b-bbb2-4830-9539-eb62b1e58cb9",
+          "name": "Custom",
+          "description": null,
+          "universalIdentifier": "d0966e6b-bbb2-4830-9539-eb62b1e58cb9",
+          "logoUrl": null,
+          "createdAt": "2026-11-18T17:06:37.911Z",
+          "__typename": "Application"
+         },
+         {
+          "runHealthCheckOnUserPreferences": false,
+          "id": "265a5829-3bd1-4875-a59e-e76f15c98117",
+          "name": "Standard",
+          "description": null,
+          "universalIdentifier": "20202020-64aa-4b6f-b003-9c74b97cee20",
+          "logoUrl": null,
+          "createdAt": "2026-11-18T17:06:37.911Z",
+          "__typename": "Application"
+         }
+        ],
+        "isCustomDomainEnabled": false,
+        "iframeMediaPermissions": [],
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "featureFlags": [
+         {
+          "key": "IS_RECORD_LEVEL_SHARING_ENABLED",
+          "value": false,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_AI_CHAT_INBOX_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_MCP_SERVERS_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_AI_DATA_POLICY_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_PRIVATE_RECORDS_ENABLED",
+          "value": false,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_RECORD_GROUP_TABS_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_INTERNAL_IMPORT_COLUMN_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         }
+        ],
+        "currentBillingSubscription": null,
+        "billingCustomer": null,
+        "billingSubscriptions": [],
+        "billingEntitlements": [
+         {
+          "key": "SSO",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "CUSTOM_DOMAIN",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "RLS",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "RECORD_SHARING",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "AUDIT_LOGS",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "USAGE_LIMIT",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "VALIDATION_RULES",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "CUSTOM_ROLES",
+          "value": true,
+          "__typename": "BillingEntitlement"
+         }
+        ],
+        "isTrialAvailable": false,
+        "workspaceMembersCount": 4,
+        "defaultRole": {
+         "id": "98faeea1-09a0-4f9c-ace5-473f72035c82",
+         "label": "Member",
+         "description": "Member role",
+         "icon": "IconUser",
+         "canUpdateAllSettings": false,
+         "canAccessAllTools": true,
+         "canAccessAllInboxChannels": true,
+         "isEditable": true,
+         "areRecordPermissionsEditable": true,
+         "canReadAllObjectRecords": true,
+         "canUpdateAllObjectRecords": true,
+         "canSoftDeleteAllObjectRecords": true,
+         "canDestroyAllObjectRecords": true,
+         "canBeAssignedToUsers": true,
+         "canBeAssignedToAgents": false,
+         "canBeAssignedToApiKeys": false,
+         "applicationId": "d0966e6b-bbb2-4830-9539-eb62b1e58cb9",
+         "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+         "__typename": "Role"
+        },
+        "aiChatModelTier": "fast",
+        "aiChatAssistantProfile": {
+         "displayName": "Marcel",
+         "avatarShape": "hexagon",
+         "avatarColor": "blue",
+         "avatarFace": "default",
+         "isAvatarAnimated": true,
+         "__typename": "AiChatAssistantProfile"
+        },
+        "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+        "aiChatInboxAssistantMode": "AUTOMATIC",
+        "aiAgentModelTier": "fast",
+        "isAutoModelSelectionEnabled": true,
+        "aiModelIdByTier": {},
+        "aiAdditionalInstructions": null,
+        "aiDataPolicy": {
+         "requiredDataResidencyRegion": null,
+         "isZeroDataRetentionRequired": false,
+         "isProductImprovementDataSharingEnabled": true,
+         "__typename": "AiDataPolicy"
+        },
+        "isTwoFactorAuthenticationEnforced": false,
+        "trashRetentionDays": 14,
+        "eventLogRetentionDays": 3,
+        "editableProfileFields": [
+         "email",
+         "profilePicture",
+         "firstName",
+         "lastName"
+        ],
+        "isInternalImportEnabled": false,
+        "__typename": "Workspace"
+       },
+       "availableWorkspaces": {
+        "availableWorkspacesForSignIn": [
+         {
+          "id": "3b8e6458-5fc1-4e63-8563-008ccddaa6db",
+          "displayName": "YCombinator",
+          "loginToken": "<loginToken: jwt>",
+          "personalInviteToken": null,
+          "workspaceUrls": {
+           "subdomainUrl": "http://localhost:3570/",
+           "customUrl": null,
+           "__typename": "WorkspaceUrls"
+          },
+          "logo": "",
+          "sso": [],
+          "__typename": "AvailableWorkspace"
+         }
+        ],
+        "availableWorkspacesForSignUp": [],
+        "__typename": "AvailableWorkspaces"
+       },
+       "userVars": {
+        "ACCOUNTS_TO_RECONNECT_INSUFFICIENT_PERMISSIONS": [
+         "30303030-9ac0-4390-9a1a-ab4d2c4e1bb7"
+        ]
+       },
+       "__typename": "User"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "delete-second",
+   "title": "the last workspace is deleted",
+   "caller": "demo",
+   "operation": "DeleteCurrentWorkspace",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "deleteCurrentWorkspace": {
+       "id": "3b8e6458-5fc1-4e63-8563-008ccddaa6db",
+       "__typename": "Workspace"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.user": {
+     "updated": [
+      {
+       "id": "20202020-3957-4908-9c36-2929a23f8357",
+       "set": {
+        "deletedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      },
+      {
+       "id": "20202020-7169-42cf-bc47-1cfef15264b8",
+       "set": {
+        "deletedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      },
+      {
+       "id": "20202020-9e3b-46d4-a556-88b9ddc2b034",
+       "set": {
+        "deletedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      },
+      {
+       "id": "20202020-e6b5-4680-8a32-b8209737156b",
+       "set": {
+        "deletedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      }
+     ]
+    },
+    "core.userWorkspace": {
+     "updated": [
+      {
+       "id": "20202020-ae8d-41ea-9469-f74f5d4b002e",
+       "set": {
+        "deletedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      },
+      {
+       "id": "20202020-e10a-4c27-a90b-b08c57b02d44",
+       "set": {
+        "deletedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      },
+      {
+       "id": "20202020-e10a-4c27-a90b-b08c57b02d45",
+       "set": {
+        "deletedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      },
+      {
+       "id": "20202020-e10a-4c27-a90b-b08c57b02d46",
+       "set": {
+        "deletedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      }
+     ]
+    },
+    "core.workspace": {
+     "updated": [
+      {
+       "id": "3b8e6458-5fc1-4e63-8563-008ccddaa6db",
+       "set": {
+        "deletedAt": {
+         "from": null,
+         "to": "<now>"
+        },
+        "activationStatus": {
+         "from": "ACTIVE",
+         "to": "SUSPENDED"
+        },
+        "suspendedAt": {
+         "from": null,
+         "to": "<now>"
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "empty-public",
+   "title": "the public data of an installation without a workspace",
+   "caller": "nobody",
+   "operation": "GetPublicWorkspaceDataByDomain",
+   "variables": {
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Workspace not found",
+       "extensions": {
+        "subCode": "WORKSPACE_NOT_FOUND",
+        "userFriendlyMessage": "Workspace not found.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  },
+  {
+   "case": "first-exists",
+   "title": "the first person: is the address known",
+   "caller": "iris",
+   "operation": "CheckUserExists",
+   "variables": {
+    "email": "iris@example.com"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "checkUserExists": {
+       "exists": false,
+       "availableWorkspacesCount": 0,
+       "isEmailVerified": false,
+       "__typename": "CheckUserExist"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "first-weak",
+   "title": "a password of five characters",
+   "caller": "iris",
+   "operation": "SignUp",
+   "variables": {
+    "email": "iris@example.com",
+    "password": "<password: 5 characters>",
+    "locale": "en"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Password too weak",
+       "extensions": {
+        "subCode": "INVALID_INPUT",
+        "userFriendlyMessage": "Password too weak",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "first-sign-up",
+   "title": "signs up without a workspace",
+   "caller": "iris",
+   "operation": "SignUp",
+   "variables": {
+    "email": "iris@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "signUp": {
+       "availableWorkspaces": {
+        "availableWorkspacesForSignIn": [],
+        "availableWorkspacesForSignUp": [],
+        "__typename": "AvailableWorkspaces"
+       },
+       "__typename": "AvailableWorkspacesAndAccessTokens"
+      }
+     }
+    },
+    "cookies": [
+     {
+      "name": "twenty-session",
+      "value": "<session cookie: 48 base64url>",
+      "attributes": [
+       "Path=/",
+       "Expires=<now + 180 days>",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "rows": {
+    "core.user": {
+     "inserted": [
+      {
+       "id": "<user of iris>",
+       "firstName": "",
+       "lastName": "",
+       "email": "iris@example.com",
+       "isEmailVerified": false,
+       "disabled": false,
+       "passwordHash": "<passwordHash: bcrypt $2b$10$>",
+       "canImpersonate": true,
+       "canAccessFullAdminPanel": true,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "locale": "en"
+      }
+     ]
+    },
+    "core.userSession": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "tokenHash": "<tokenHash: 64 characters>",
+       "userId": "<user of iris>",
+       "workspaceId": null,
+       "userWorkspaceId": null,
+       "authProvider": "password",
+       "isImpersonating": false,
+       "impersonatorUserWorkspaceId": null,
+       "impersonatedUserWorkspaceId": null,
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "expiresAt": "<now + 180 days>",
+       "lastActiveAt": "<now>",
+       "revokedAt": null,
+       "revokedReason": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "country": null,
+       "region": null,
+       "city": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "first-again",
+   "title": "the same a second time",
+   "caller": "iris, a new browser",
+   "operation": "SignUp",
+   "variables": {
+    "email": "iris@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "User already exists",
+       "extensions": {
+        "subCode": "USER_ALREADY_EXISTS",
+        "userFriendlyMessage": "User already exists",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "first-read",
+   "title": "reads itself",
+   "caller": "iris",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "currentUser": {
+       "id": "<user of iris>",
+       "firstName": "",
+       "lastName": "",
+       "email": "iris@example.com",
+       "hasPassword": true,
+       "canAccessFullAdminPanel": true,
+       "canImpersonate": true,
+       "canDeleteUser": true,
+       "supportUserHash": null,
+       "onboardingStatus": null,
+       "previousOnboardingStatus": null,
+       "isWorkspaceCreator": null,
+       "workspaceMember": null,
+       "workspaceMembers": [],
+       "deletedWorkspaceMembers": [],
+       "currentUserWorkspace": null,
+       "currentWorkspace": null,
+       "availableWorkspaces": {
+        "availableWorkspacesForSignIn": [],
+        "availableWorkspacesForSignUp": [],
+        "__typename": "AvailableWorkspaces"
+       },
+       "userVars": {},
+       "__typename": "User"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "first-defaults",
+   "title": "the proposed name",
+   "caller": "iris",
+   "operation": "GetWorkspaceCreationDefaults",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getWorkspaceCreationDefaults": {
+       "displayName": "",
+       "subdomain": "",
+       "__typename": "WorkspaceCreationDefaultsDTO"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "first-no-name",
+   "title": "a workspace without a name",
+   "caller": "iris",
+   "operation": "SignUpInNewWorkspace",
+   "variables": {
+    "input": {
+     "displayName": "",
+     "subdomain": "orchard"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Workspace name is required",
+       "extensions": {
+        "subCode": "INVALID_INPUT",
+        "userFriendlyMessage": "Workspace name is required",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "first-bad-subdomain",
+   "title": "with a subdomain that may not be",
+   "caller": "iris",
+   "operation": "SignUpInNewWorkspace",
+   "variables": {
+    "input": {
+     "displayName": "Orchard",
+     "subdomain": "Not valid!"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Subdomain is not valid",
+       "extensions": {
+        "subCode": "SUBDOMAIN_NOT_VALID",
+        "userFriendlyMessage": "Invalid subdomain.",
+        "code": "CONFLICT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "first-workspace",
+   "title": "a workspace",
+   "caller": "iris",
+   "operation": "SignUpInNewWorkspace",
+   "variables": {
+    "input": {
+     "displayName": "Orchard",
+     "subdomain": "orchard"
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "signUpInNewWorkspace": {
+       "loginToken": {
+        "token": "<token: jwt>",
+        "expiresAt": "<now + 15 minutes>",
+        "__typename": "AuthToken"
+       },
+       "workspace": {
+        "id": "<the new workspace>",
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "__typename": "WorkspaceUrlsAndId"
+       },
+       "__typename": "SignUp"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.application": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "universalIdentifier": "<new id 1>",
+       "name": "Custom",
+       "description": null,
+       "version": "1.0.1",
+       "sourceType": "local",
+       "sourcePath": "workspace-custom",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "logicFunctionLayerId": null,
+       "canBeUninstalled": false,
+       "defaultRoleId": null,
+       "packageJsonChecksum": "5acf7fb78521b773339966e4c5d989ec",
+       "packageJsonFileId": "<new id 2>",
+       "yarnLockChecksum": "51acc8ec4cf0c19299b1d5db3e2b8db2",
+       "yarnLockFileId": "<new id 3>",
+       "availablePackages": {
+        "psl": "1.15.0",
+        "uuid": "11.1.1",
+        "axios": "1.20.0",
+        "sharp": "0.35.5",
+        "bcrypt": "6.0.0",
+        "winston": "3.14.2",
+        "archiver": "8.0.0",
+        "deep-equal": "2.2.3",
+        "nodemailer": "10.6.5",
+        "body-parser": "1.20.9",
+        "lodash.omit": "4.18.0",
+        "jsonwebtoken": "9.0.2",
+        "lodash.chunk": "4.2.0",
+        "lodash.merge": "4.6.2",
+        "@types/bcrypt": "6.0.0",
+        "lodash.pickby": "4.6.0",
+        "lodash.compact": "3.0.1",
+        "lodash.groupby": "4.6.0",
+        "lodash.isempty": "4.4.0",
+        "lodash.isequal": "4.5.0",
+        "lodash.identity": "3.0.0",
+        "lodash.isobject": "3.0.2",
+        "lodash.camelcase": "4.3.0",
+        "lodash.kebabcase": "4.1.1",
+        "lodash.mapvalues": "4.6.0",
+        "lodash.snakecase": "4.1.1",
+        "@types/deep-equal": "1.0.4",
+        "lodash.upperfirst": "4.3.1",
+        "@types/lodash.omit": "4.5.9",
+        "@types/lodash.pickby": "4.6.9",
+        "@types/lodash.compact": "3.0.9",
+        "@types/lodash.groupby": "4.6.9",
+        "@types/lodash.isempty": "4.4.9",
+        "@types/lodash.isequal": "4.5.8",
+        "@types/lodash.identity": "3.0.9",
+        "@types/lodash.isobject": "3.0.9",
+        "@types/lodash.camelcase": "4.3.9",
+        "@types/lodash.kebabcase": "4.1.9",
+        "@types/lodash.mapvalues": "4.6.9",
+        "@types/lodash.snakecase": "4.1.9",
+        "@types/lodash.upperfirst": "4.3.9"
+       },
+       "settingsCustomTabFrontComponentId": null,
+       "applicationRegistrationId": "<new id 4>",
+       "isSdkLayerStale": false,
+       "logo": null,
+       "primaryPublicDomainId": null,
+       "logoFileId": null,
+       "autoUpgrade": false,
+       "sdkClientCoreChecksum": null,
+       "frontComponentSharedDependenciesChecksum": null,
+       "frontComponentSharedDependenciesBuiltPath": null,
+       "uninstallLogicFunctionId": null,
+       "uninstallHookCompletedForRequestedAt": null,
+       "state": "INSTALLED",
+       "billing": {},
+       "healthCheckLogicFunctionId": null,
+       "grantedCapabilities": [],
+       "isUserHealthCheckEnabled": false,
+       "grantedIframeMediaPermissions": [],
+       "requestedRoleId": null,
+       "acceptedBillingPrices": null,
+       "allowedOutboundHosts": null,
+       "permissionsApprovalLogicFunctionId": null
+      }
+     ]
+    },
+    "core.file": {
+     "inserted": [
+      {
+       "id": "<new id 3>",
+       "size": "122171",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "applicationId": "<new id 1>",
+       "path": "dependencies/yarn.lock",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "isStaticAsset": false,
+       "settings": {
+        "toDelete": false,
+        "isTemporaryFile": false
+       },
+       "mimeType": "application/octet-stream",
+       "status": "UPLOADED",
+       "applicationRegistrationId": null,
+       "contentSha256": null,
+       "remoteOrigin": null
+      },
+      {
+       "id": "<new id 2>",
+       "size": "2044",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "applicationId": "<new id 1>",
+       "path": "dependencies/package.json",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "isStaticAsset": false,
+       "settings": {
+        "toDelete": false,
+        "isTemporaryFile": false
+       },
+       "mimeType": "application/json",
+       "status": "UPLOADED",
+       "applicationRegistrationId": null,
+       "contentSha256": null,
+       "remoteOrigin": null
+      }
+     ]
+    },
+    "core.keyValuePair": {
+     "inserted": [
+      {
+       "id": "<new id 5>",
+       "userId": "<user of iris>",
+       "workspaceId": "<the new workspace>",
+       "key": "ONBOARDING_CONNECT_ACCOUNT_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      },
+      {
+       "id": "<new id 6>",
+       "userId": "<user of iris>",
+       "workspaceId": "<the new workspace>",
+       "key": "ONBOARDING_CREATE_PROFILE_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      },
+      {
+       "id": "<new id 7>",
+       "userId": null,
+       "workspaceId": "<the new workspace>",
+       "key": "ONBOARDING_INVITE_TEAM_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      }
+     ]
+    },
+    "core.userWorkspace": {
+     "inserted": [
+      {
+       "id": "<new id 8>",
+       "userId": "<user of iris>",
+       "workspaceId": "<the new workspace>",
+       "defaultAvatarUrl": null,
+       "locale": "en",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "inboxNotificationLevel": "ALL_FOLLOWED",
+       "isInboxNotificationPreviewEnabled": true,
+       "defaultAvatarFileId": null,
+       "inboxAttentionPreferences": {}
+      }
+     ]
+    },
+    "core.workspace": {
+     "inserted": [
+      {
+       "id": "<the new workspace>",
+       "displayName": "Orchard",
+       "logo": null,
+       "inviteHash": "<inviteHash: 36 characters>",
+       "deletedAt": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "allowImpersonation": true,
+       "isPublicInviteLinkEnabled": true,
+       "activationStatus": "PENDING_CREATION",
+       "metadataVersion": 1,
+       "databaseSchema": null,
+       "subdomain": "orchard",
+       "customDomain": null,
+       "isGoogleAuthEnabled": true,
+       "isTwoFactorAuthenticationEnforced": false,
+       "isPasswordAuthEnabled": true,
+       "isMicrosoftAuthEnabled": true,
+       "isCustomDomainEnabled": false,
+       "defaultRoleId": null,
+       "trashRetentionDays": 14,
+       "isGoogleAuthBypassEnabled": false,
+       "isPasswordAuthBypassEnabled": false,
+       "isMicrosoftAuthBypassEnabled": false,
+       "workspaceCustomApplicationId": "<new id 1>",
+       "editableProfileFields": [
+        "email",
+        "profilePicture",
+        "firstName",
+        "lastName"
+       ],
+       "eventLogRetentionDays": 3,
+       "suspendedAt": null,
+       "aiAdditionalInstructions": null,
+       "logoFileId": null,
+       "isInternalMessagesImportEnabled": false,
+       "workspaceDiscoverability": "PUBLIC",
+       "aiChatModelTier": "fast",
+       "aiAgentModelTier": "fast",
+       "isAutoModelSelectionEnabled": true,
+       "aiModelIdByTier": {},
+       "aiEvaluationModelId": null,
+       "allowedEmbeddingOrigins": [],
+       "isCampaignClickTrackingEnabled": false,
+       "isCampaignOpenTrackingEnabled": false,
+       "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+       "aiChatInboxAssistantMode": "AUTOMATIC",
+       "iframeMediaPermissions": [],
+       "aiChatAssistantProfile": {
+        "avatarFace": "default",
+        "avatarColor": "blue",
+        "avatarShape": "hexagon",
+        "displayName": "Marcel",
+        "isAvatarAnimated": true
+       },
+       "aiDataPolicy": {
+        "isZeroDataRetentionRequired": false,
+        "requiredDataResidencyRegion": null,
+        "isProductImprovementDataSharingEnabled": true
+       },
+       "isInternalImportEnabled": false,
+       "accentColor": "blue",
+       "uiScale": "Normal"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "first-session",
+   "title": "iris: the login token becomes a session",
+   "caller": "iris",
+   "operation": "getAuthTokensFromLoginToken",
+   "variables": {
+    "loginToken": "<token: jwt>",
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getAuthTokensFromLoginToken": {
+       "__typename": "AuthTokens"
+      }
+     }
+    },
+    "cookies": [
+     {
+      "name": "twenty-session",
+      "value": "<session cookie: 48 base64url>",
+      "attributes": [
+       "Path=/",
+       "Expires=<now + 180 days>",
+       "HttpOnly",
+       "SameSite=Lax"
+      ]
+     }
+    ]
+   },
+   "rows": {
+    "core.userSession": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "tokenHash": "<tokenHash: 64 characters>",
+       "userId": "<user of iris>",
+       "workspaceId": "<the new workspace>",
+       "userWorkspaceId": "<new id 2>",
+       "authProvider": "password",
+       "isImpersonating": false,
+       "impersonatorUserWorkspaceId": null,
+       "impersonatedUserWorkspaceId": null,
+       "userAgent": null,
+       "ipAddress": "<address>",
+       "expiresAt": "<now + 180 days>",
+       "lastActiveAt": "<now>",
+       "revokedAt": null,
+       "revokedReason": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "country": null,
+       "region": null,
+       "city": null
+      }
+     ],
+     "updated": [
+      {
+       "id": "<new id 3>",
+       "set": {
+        "revokedAt": {
+         "from": null,
+         "to": "<now>"
+        },
+        "revokedReason": {
+         "from": null,
+         "to": "SUPERSEDED"
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "first-before-activation",
+   "title": "reads itself before the activation",
+   "caller": "iris",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "currentUser": {
+       "id": "<user of iris>",
+       "firstName": "",
+       "lastName": "",
+       "email": "iris@example.com",
+       "hasPassword": true,
+       "canAccessFullAdminPanel": true,
+       "canImpersonate": true,
+       "canDeleteUser": true,
+       "supportUserHash": null,
+       "onboardingStatus": "WORKSPACE_ACTIVATION",
+       "previousOnboardingStatus": null,
+       "isWorkspaceCreator": true,
+       "workspaceMember": null,
+       "workspaceMembers": [],
+       "deletedWorkspaceMembers": [],
+       "currentUserWorkspace": {
+        "id": "<new id 1>",
+        "permissionFlags": [],
+        "isImpersonating": false,
+        "isInboxNotificationPreviewEnabled": true,
+        "inboxAttentionPreferences": {
+         "member": [],
+         "__typename": "InboxAttentionPreferences"
+        },
+        "objectRecordsPermissions": [],
+        "twoFactorAuthenticationMethodSummary": [],
+        "__typename": "UserWorkspace"
+       },
+       "currentWorkspace": {
+        "id": "<the new workspace>",
+        "displayName": "Orchard",
+        "logo": "",
+        "accentColor": "blue",
+        "uiScale": "Normal",
+        "inviteHash": "<inviteHash: 36 base64url>",
+        "allowImpersonation": true,
+        "activationStatus": "PENDING_CREATION",
+        "isPublicInviteLinkEnabled": true,
+        "isCampaignClickTrackingEnabled": false,
+        "isCampaignOpenTrackingEnabled": false,
+        "workspaceDiscoverability": "PUBLIC",
+        "isGoogleAuthEnabled": false,
+        "isMicrosoftAuthEnabled": false,
+        "isPasswordAuthEnabled": true,
+        "isGoogleAuthBypassEnabled": false,
+        "isMicrosoftAuthBypassEnabled": false,
+        "isPasswordAuthBypassEnabled": false,
+        "subdomain": "orchard",
+        "customDomain": null,
+        "hasValidSignedEnterpriseKey": false,
+        "hasValidEnterpriseValidityToken": false,
+        "workspaceCustomApplication": null,
+        "installedApplications": [
+         {
+          "runHealthCheckOnUserPreferences": false,
+          "id": "<new id 2>",
+          "name": "Custom",
+          "description": null,
+          "universalIdentifier": "<new id 2>",
+          "logoUrl": null,
+          "createdAt": "<now>",
+          "__typename": "Application"
+         }
+        ],
+        "isCustomDomainEnabled": false,
+        "iframeMediaPermissions": [],
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "featureFlags": [],
+        "currentBillingSubscription": null,
+        "billingCustomer": null,
+        "billingSubscriptions": [],
+        "billingEntitlements": [
+         {
+          "key": "SSO",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "CUSTOM_DOMAIN",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "RLS",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "RECORD_SHARING",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "AUDIT_LOGS",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "USAGE_LIMIT",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "VALIDATION_RULES",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "CUSTOM_ROLES",
+          "value": true,
+          "__typename": "BillingEntitlement"
+         }
+        ],
+        "isTrialAvailable": false,
+        "workspaceMembersCount": 1,
+        "defaultRole": null,
+        "aiChatModelTier": "fast",
+        "aiChatAssistantProfile": {
+         "displayName": "Marcel",
+         "avatarShape": "hexagon",
+         "avatarColor": "blue",
+         "avatarFace": "default",
+         "isAvatarAnimated": true,
+         "__typename": "AiChatAssistantProfile"
+        },
+        "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+        "aiChatInboxAssistantMode": "AUTOMATIC",
+        "aiAgentModelTier": "fast",
+        "isAutoModelSelectionEnabled": true,
+        "aiModelIdByTier": {},
+        "aiAdditionalInstructions": null,
+        "aiDataPolicy": null,
+        "isTwoFactorAuthenticationEnforced": false,
+        "trashRetentionDays": 14,
+        "eventLogRetentionDays": 3,
+        "editableProfileFields": [
+         "email",
+         "profilePicture",
+         "firstName",
+         "lastName"
+        ],
+        "isInternalImportEnabled": false,
+        "__typename": "Workspace"
+       },
+       "availableWorkspaces": {
+        "availableWorkspacesForSignIn": [
+         {
+          "id": "<the new workspace>",
+          "displayName": "Orchard",
+          "loginToken": "<loginToken: jwt>",
+          "personalInviteToken": null,
+          "workspaceUrls": {
+           "subdomainUrl": "http://localhost:3570/",
+           "customUrl": null,
+           "__typename": "WorkspaceUrls"
+          },
+          "logo": "",
+          "sso": [],
+          "__typename": "AvailableWorkspace"
+         }
+        ],
+        "availableWorkspacesForSignUp": [],
+        "__typename": "AvailableWorkspaces"
+       },
+       "userVars": {
+        "ONBOARDING_INVITE_TEAM_PENDING": true,
+        "ONBOARDING_CONNECT_ACCOUNT_PENDING": true
+       },
+       "__typename": "User"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "second-closed",
+   "title": "a second person signs up now",
+   "caller": "kurt",
+   "operation": "SignUp",
+   "variables": {
+    "email": "kurt@example.com",
+    "password": "<password: 39 characters>",
+    "locale": "en"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "New workspace setup is disabled",
+       "extensions": {
+        "subCode": "SIGNUP_DISABLED",
+        "userFriendlyMessage": "New workspace setup is disabled",
+        "code": "FORBIDDEN"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "activate",
+   "title": "the activation",
+   "caller": "iris",
+   "operation": "ActivateWorkspace",
+   "variables": {
+    "input": {}
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "activateWorkspace": {
+       "id": "<the new workspace>",
+       "__typename": "Workspace"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.application": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "universalIdentifier": "20202020-64aa-4b6f-b003-9c74b97cee20",
+       "name": "Standard",
+       "description": null,
+       "version": "1.0.1",
+       "sourceType": "local",
+       "sourcePath": "cli-sync",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "logicFunctionLayerId": null,
+       "canBeUninstalled": false,
+       "defaultRoleId": null,
+       "packageJsonChecksum": "c1bef82e20f8e38ed4ef2066c78d2eda",
+       "packageJsonFileId": "<new id 2>",
+       "yarnLockChecksum": "3fcfc406e7b77347276755b414d5fc58",
+       "yarnLockFileId": "<new id 3>",
+       "availablePackages": {
+        "psl": "1.15.0",
+        "uuid": "11.1.1",
+        "axios": "1.20.0",
+        "sharp": "0.35.5",
+        "bcrypt": "6.0.0",
+        "winston": "3.14.2",
+        "archiver": "8.0.0",
+        "deep-equal": "2.2.3",
+        "nodemailer": "10.6.5",
+        "body-parser": "1.20.9",
+        "lodash.omit": "4.18.0",
+        "jsonwebtoken": "9.0.2",
+        "lodash.chunk": "4.2.0",
+        "lodash.merge": "4.6.2",
+        "@types/bcrypt": "6.0.0",
+        "lodash.pickby": "4.6.0",
+        "lodash.compact": "3.0.1",
+        "lodash.groupby": "4.6.0",
+        "lodash.isempty": "4.4.0",
+        "lodash.isequal": "4.5.0",
+        "lodash.identity": "3.0.0",
+        "lodash.isobject": "3.0.2",
+        "lodash.camelcase": "4.3.0",
+        "lodash.kebabcase": "4.1.1",
+        "lodash.mapvalues": "4.6.0",
+        "lodash.snakecase": "4.1.1",
+        "@types/deep-equal": "1.0.4",
+        "lodash.upperfirst": "4.3.1",
+        "@types/lodash.omit": "4.5.9",
+        "@types/lodash.pickby": "4.6.9",
+        "@types/lodash.compact": "3.0.9",
+        "@types/lodash.groupby": "4.6.9",
+        "@types/lodash.isempty": "4.4.9",
+        "@types/lodash.isequal": "4.5.8",
+        "@types/lodash.identity": "3.0.9",
+        "@types/lodash.isobject": "3.0.9",
+        "@types/lodash.camelcase": "4.3.9",
+        "@types/lodash.kebabcase": "4.1.9",
+        "@types/lodash.mapvalues": "4.6.9",
+        "@types/lodash.snakecase": "4.1.9",
+        "@types/lodash.upperfirst": "4.3.9"
+       },
+       "settingsCustomTabFrontComponentId": null,
+       "applicationRegistrationId": null,
+       "isSdkLayerStale": false,
+       "logo": null,
+       "primaryPublicDomainId": null,
+       "logoFileId": null,
+       "autoUpgrade": false,
+       "sdkClientCoreChecksum": null,
+       "frontComponentSharedDependenciesChecksum": null,
+       "frontComponentSharedDependenciesBuiltPath": null,
+       "uninstallLogicFunctionId": null,
+       "uninstallHookCompletedForRequestedAt": null,
+       "state": "INSTALLED",
+       "billing": {},
+       "healthCheckLogicFunctionId": null,
+       "grantedCapabilities": [],
+       "isUserHealthCheckEnabled": false,
+       "grantedIframeMediaPermissions": [],
+       "requestedRoleId": null,
+       "acceptedBillingPrices": null,
+       "allowedOutboundHosts": null,
+       "permissionsApprovalLogicFunctionId": null
+      }
+     ],
+     "updated": [
+      {
+       "id": "<new id 4>",
+       "row": {
+        "id": "<new id 4>",
+        "universalIdentifier": "<new id 4>",
+        "name": "Custom",
+        "description": null,
+        "version": "1.0.1",
+        "sourceType": "local",
+        "sourcePath": "workspace-custom",
+        "workspaceId": "<the new workspace>",
+        "createdAt": "<now>",
+        "updatedAt": "<now>",
+        "deletedAt": null,
+        "logicFunctionLayerId": null,
+        "canBeUninstalled": false,
+        "defaultRoleId": null,
+        "packageJsonChecksum": "5acf7fb78521b773339966e4c5d989ec",
+        "packageJsonFileId": "<new id 5>",
+        "yarnLockChecksum": "51acc8ec4cf0c19299b1d5db3e2b8db2",
+        "yarnLockFileId": "<new id 6>",
+        "availablePackages": {
+         "psl": "1.15.0",
+         "uuid": "11.1.1",
+         "axios": "1.20.0",
+         "sharp": "0.35.5",
+         "bcrypt": "6.0.0",
+         "winston": "3.14.2",
+         "archiver": "8.0.0",
+         "deep-equal": "2.2.3",
+         "nodemailer": "10.6.5",
+         "body-parser": "1.20.9",
+         "lodash.omit": "4.18.0",
+         "jsonwebtoken": "9.0.2",
+         "lodash.chunk": "4.2.0",
+         "lodash.merge": "4.6.2",
+         "@types/bcrypt": "6.0.0",
+         "lodash.pickby": "4.6.0",
+         "lodash.compact": "3.0.1",
+         "lodash.groupby": "4.6.0",
+         "lodash.isempty": "4.4.0",
+         "lodash.isequal": "4.5.0",
+         "lodash.identity": "3.0.0",
+         "lodash.isobject": "3.0.2",
+         "lodash.camelcase": "4.3.0",
+         "lodash.kebabcase": "4.1.1",
+         "lodash.mapvalues": "4.6.0",
+         "lodash.snakecase": "4.1.1",
+         "@types/deep-equal": "1.0.4",
+         "lodash.upperfirst": "4.3.1",
+         "@types/lodash.omit": "4.5.9",
+         "@types/lodash.pickby": "4.6.9",
+         "@types/lodash.compact": "3.0.9",
+         "@types/lodash.groupby": "4.6.9",
+         "@types/lodash.isempty": "4.4.9",
+         "@types/lodash.isequal": "4.5.8",
+         "@types/lodash.identity": "3.0.9",
+         "@types/lodash.isobject": "3.0.9",
+         "@types/lodash.camelcase": "4.3.9",
+         "@types/lodash.kebabcase": "4.1.9",
+         "@types/lodash.mapvalues": "4.6.9",
+         "@types/lodash.snakecase": "4.1.9",
+         "@types/lodash.upperfirst": "4.3.9"
+        },
+        "settingsCustomTabFrontComponentId": null,
+        "applicationRegistrationId": "<new id 7>",
+        "isSdkLayerStale": false,
+        "logo": null,
+        "primaryPublicDomainId": null,
+        "logoFileId": null,
+        "autoUpgrade": false,
+        "sdkClientCoreChecksum": null,
+        "frontComponentSharedDependenciesChecksum": null,
+        "frontComponentSharedDependenciesBuiltPath": null,
+        "uninstallLogicFunctionId": null,
+        "uninstallHookCompletedForRequestedAt": null,
+        "state": "INSTALLED",
+        "billing": {},
+        "healthCheckLogicFunctionId": null,
+        "grantedCapabilities": [],
+        "isUserHealthCheckEnabled": false,
+        "grantedIframeMediaPermissions": [],
+        "requestedRoleId": "<new id 8>",
+        "acceptedBillingPrices": null,
+        "allowedOutboundHosts": null,
+        "permissionsApprovalLogicFunctionId": null
+       }
+      }
+     ]
+    },
+    "core.commandMenuItem": {
+     "inserted": 123
+    },
+    "core.featureFlag": {
+     "inserted": [
+      {
+       "id": "<new id 9>",
+       "key": "IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED",
+       "workspaceId": "<the new workspace>",
+       "value": true,
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      },
+      {
+       "id": "<new id 10>",
+       "key": "IS_INTERNAL_IMPORT_COLUMN_ENABLED",
+       "workspaceId": "<the new workspace>",
+       "value": true,
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      },
+      {
+       "id": "<new id 11>",
+       "key": "IS_REST_METADATA_API_NEW_FORMAT_DIRECT",
+       "workspaceId": "<the new workspace>",
+       "value": true,
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      }
+     ]
+    },
+    "core.fieldMetadata": {
+     "inserted": 699
+    },
+    "core.fieldMetadataOption": {
+     "inserted": 80
+    },
+    "core.file": {
+     "inserted": [
+      {
+       "id": "<new id 2>",
+       "size": "1381",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "applicationId": "<new id 1>",
+       "path": "dependencies/package.json",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "isStaticAsset": false,
+       "settings": {
+        "toDelete": false,
+        "isTemporaryFile": false
+       },
+       "mimeType": "application/json",
+       "status": "UPLOADED",
+       "applicationRegistrationId": null,
+       "contentSha256": "<64 hex>",
+       "remoteOrigin": null
+      },
+      {
+       "id": "<new id 3>",
+       "size": "89107",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "applicationId": "<new id 1>",
+       "path": "dependencies/yarn.lock",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "isStaticAsset": false,
+       "settings": {
+        "toDelete": false,
+        "isTemporaryFile": false
+       },
+       "mimeType": "application/octet-stream",
+       "status": "UPLOADED",
+       "applicationRegistrationId": null,
+       "contentSha256": "<64 hex>",
+       "remoteOrigin": null
+      }
+     ]
+    },
+    "core.inboxChannel": {
+     "inserted": [
+      {
+       "workspaceId": "<the new workspace>",
+       "universalIdentifier": "20202020-e50d-4c89-9cfd-ff940a0fc75d",
+       "applicationId": "<new id 1>",
+       "id": "<new id 12>",
+       "name": "General",
+       "icon": "IconMessages",
+       "color": null,
+       "position": 0,
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      }
+     ]
+    },
+    "core.indexFieldMetadata": {
+     "inserted": 169
+    },
+    "core.indexMetadata": {
+     "inserted": 137
+    },
+    "core.navigationMenuItem": {
+     "inserted": 21
+    },
+    "core.objectMetadata": {
+     "inserted": 40
+    },
+    "core.objectPermission": {
+     "inserted": 30
+    },
+    "core.pageLayout": {
+     "inserted": 64
+    },
+    "core.pageLayoutTab": {
+     "inserted": 106
+    },
+    "core.pageLayoutWidget": {
+     "inserted": 124
+    },
+    "core.permissionFlag": {
+     "inserted": 27
+    },
+    "core.relatedRecordPath": {
+     "inserted": 33
+    },
+    "core.role": {
+     "inserted": [
+      {
+       "id": "<new id 13>",
+       "label": "Admin",
+       "canUpdateAllSettings": true,
+       "canAccessAllTools": true,
+       "canReadAllObjectRecords": true,
+       "canUpdateAllObjectRecords": true,
+       "canSoftDeleteAllObjectRecords": true,
+       "canDestroyAllObjectRecords": true,
+       "description": "Admin role",
+       "icon": "IconUserCog",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "isEditable": false,
+       "canBeAssignedToUsers": true,
+       "canBeAssignedToAgents": false,
+       "canBeAssignedToApiKeys": true,
+       "universalIdentifier": "20202020-02c2-43f2-b94d-cab1f2b532eb",
+       "applicationId": "<new id 4>",
+       "canAccessAllAgentChatChannels": true,
+       "canBeAssignedToApplications": false,
+       "canCreateAllObjectRecords": true,
+       "isSystemSideEffect": false
+      },
+      {
+       "id": "<new id 14>",
+       "label": "Member",
+       "canUpdateAllSettings": false,
+       "canAccessAllTools": true,
+       "canReadAllObjectRecords": true,
+       "canUpdateAllObjectRecords": true,
+       "canSoftDeleteAllObjectRecords": true,
+       "canDestroyAllObjectRecords": true,
+       "description": "Member role",
+       "icon": "IconUser",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "isEditable": true,
+       "canBeAssignedToUsers": true,
+       "canBeAssignedToAgents": false,
+       "canBeAssignedToApiKeys": false,
+       "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+       "applicationId": "<new id 4>",
+       "canAccessAllAgentChatChannels": true,
+       "canBeAssignedToApplications": false,
+       "canCreateAllObjectRecords": true,
+       "isSystemSideEffect": false
+      },
+      {
+       "id": "<new id 8>",
+       "label": "Workspace Custom Application",
+       "canUpdateAllSettings": true,
+       "canAccessAllTools": true,
+       "canReadAllObjectRecords": true,
+       "canUpdateAllObjectRecords": true,
+       "canSoftDeleteAllObjectRecords": true,
+       "canDestroyAllObjectRecords": true,
+       "description": "Default role of the workspace custom application",
+       "icon": "IconApps",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "isEditable": false,
+       "canBeAssignedToUsers": false,
+       "canBeAssignedToAgents": false,
+       "canBeAssignedToApiKeys": false,
+       "universalIdentifier": "b5b505e2-8834-457f-a301-f1f4694fe365",
+       "applicationId": "<new id 4>",
+       "canAccessAllAgentChatChannels": true,
+       "canBeAssignedToApplications": false,
+       "canCreateAllObjectRecords": true,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.roleTarget": {
+     "inserted": [
+      {
+       "id": "<new id 15>",
+       "workspaceId": "<the new workspace>",
+       "roleId": "<new id 13>",
+       "userWorkspaceId": "<new id 16>",
+       "agentId": null,
+       "apiKeyId": null,
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "universalIdentifier": "<new id 17>",
+       "applicationId": "<new id 4>",
+       "webhookId": null,
+       "targetApplicationId": null,
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.rowLevelPermissionPredicate": {
+     "inserted": [
+      {
+       "universalIdentifier": "38bc955a-c4a2-5c61-b8a4-c88f2e3bd0f5",
+       "applicationId": "<new id 4>",
+       "id": "<new id 18>",
+       "fieldMetadataId": "<new id 19>",
+       "objectMetadataId": "<new id 20>",
+       "operand": "IS_EMPTY",
+       "value": null,
+       "subFieldName": null,
+       "workspaceMemberFieldMetadataId": null,
+       "workspaceMemberSubFieldName": null,
+       "rowLevelPermissionPredicateGroupId": "<new id 21>",
+       "positionInRowLevelPermissionPredicateGroup": null,
+       "workspaceId": "<the new workspace>",
+       "roleId": "<new id 13>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "relationFieldMetadataId": null,
+       "rowLevelPermissionRuleId": "<new id 22>",
+       "workspaceMemberRelationFieldMetadataId": null,
+       "workspaceMemberRelationFilterFieldMetadataId": null,
+       "workspaceMemberRelationFilterValues": null
+      },
+      {
+       "universalIdentifier": "896d50f8-5747-55cc-b1dd-c4199c9cc97f",
+       "applicationId": "<new id 4>",
+       "id": "<new id 23>",
+       "fieldMetadataId": "<new id 24>",
+       "objectMetadataId": "<new id 25>",
+       "operand": "IS_EMPTY",
+       "value": null,
+       "subFieldName": null,
+       "workspaceMemberFieldMetadataId": null,
+       "workspaceMemberSubFieldName": null,
+       "rowLevelPermissionPredicateGroupId": "<new id 26>",
+       "positionInRowLevelPermissionPredicateGroup": null,
+       "workspaceId": "<the new workspace>",
+       "roleId": "<new id 13>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "relationFieldMetadataId": null,
+       "rowLevelPermissionRuleId": "<new id 27>",
+       "workspaceMemberRelationFieldMetadataId": null,
+       "workspaceMemberRelationFilterFieldMetadataId": null,
+       "workspaceMemberRelationFilterValues": null
+      },
+      {
+       "universalIdentifier": "3b571098-9ada-5e90-96b5-115a9e06fd04",
+       "applicationId": "<new id 4>",
+       "id": "<new id 28>",
+       "fieldMetadataId": "<new id 19>",
+       "objectMetadataId": "<new id 20>",
+       "operand": "IS_EMPTY",
+       "value": null,
+       "subFieldName": null,
+       "workspaceMemberFieldMetadataId": null,
+       "workspaceMemberSubFieldName": null,
+       "rowLevelPermissionPredicateGroupId": "<new id 29>",
+       "positionInRowLevelPermissionPredicateGroup": null,
+       "workspaceId": "<the new workspace>",
+       "roleId": "<new id 14>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "relationFieldMetadataId": null,
+       "rowLevelPermissionRuleId": "<new id 30>",
+       "workspaceMemberRelationFieldMetadataId": null,
+       "workspaceMemberRelationFilterFieldMetadataId": null,
+       "workspaceMemberRelationFilterValues": null
+      },
+      {
+       "universalIdentifier": "615946ba-72b8-549b-9f24-db7ac8d085c6",
+       "applicationId": "<new id 4>",
+       "id": "<new id 31>",
+       "fieldMetadataId": "<new id 24>",
+       "objectMetadataId": "<new id 25>",
+       "operand": "IS_EMPTY",
+       "value": null,
+       "subFieldName": null,
+       "workspaceMemberFieldMetadataId": null,
+       "workspaceMemberSubFieldName": null,
+       "rowLevelPermissionPredicateGroupId": "<new id 32>",
+       "positionInRowLevelPermissionPredicateGroup": null,
+       "workspaceId": "<the new workspace>",
+       "roleId": "<new id 14>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "relationFieldMetadataId": null,
+       "rowLevelPermissionRuleId": "<new id 33>",
+       "workspaceMemberRelationFieldMetadataId": null,
+       "workspaceMemberRelationFilterFieldMetadataId": null,
+       "workspaceMemberRelationFilterValues": null
+      }
+     ]
+    },
+    "core.rowLevelPermissionPredicateGroup": {
+     "inserted": [
+      {
+       "universalIdentifier": "afe05b74-1322-5427-82a0-d8a104df551c",
+       "applicationId": "<new id 4>",
+       "id": "<new id 21>",
+       "parentRowLevelPermissionPredicateGroupId": null,
+       "logicalOperator": "AND",
+       "positionInRowLevelPermissionPredicateGroup": null,
+       "workspaceId": "<the new workspace>",
+       "roleId": "<new id 13>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "objectMetadataId": "<new id 20>",
+       "canReadRecords": false,
+       "canUpdateRecords": false,
+       "canSoftDeleteRecords": false,
+       "canDestroyRecords": false,
+       "canCreateRecords": false,
+       "rowLevelPermissionRuleId": "<new id 22>"
+      },
+      {
+       "universalIdentifier": "3fab70d8-d085-5656-a9b6-ded8ba46364d",
+       "applicationId": "<new id 4>",
+       "id": "<new id 26>",
+       "parentRowLevelPermissionPredicateGroupId": null,
+       "logicalOperator": "AND",
+       "positionInRowLevelPermissionPredicateGroup": null,
+       "workspaceId": "<the new workspace>",
+       "roleId": "<new id 13>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "objectMetadataId": "<new id 25>",
+       "canReadRecords": false,
+       "canUpdateRecords": false,
+       "canSoftDeleteRecords": false,
+       "canDestroyRecords": false,
+       "canCreateRecords": false,
+       "rowLevelPermissionRuleId": "<new id 27>"
+      },
+      {
+       "universalIdentifier": "d968e777-f11c-5906-9f26-2886d32923d1",
+       "applicationId": "<new id 4>",
+       "id": "<new id 29>",
+       "parentRowLevelPermissionPredicateGroupId": null,
+       "logicalOperator": "AND",
+       "positionInRowLevelPermissionPredicateGroup": null,
+       "workspaceId": "<the new workspace>",
+       "roleId": "<new id 14>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "objectMetadataId": "<new id 20>",
+       "canReadRecords": false,
+       "canUpdateRecords": false,
+       "canSoftDeleteRecords": false,
+       "canDestroyRecords": false,
+       "canCreateRecords": false,
+       "rowLevelPermissionRuleId": "<new id 30>"
+      },
+      {
+       "universalIdentifier": "b069dd5c-e129-5139-91fc-408c4dcba77d",
+       "applicationId": "<new id 4>",
+       "id": "<new id 32>",
+       "parentRowLevelPermissionPredicateGroupId": null,
+       "logicalOperator": "AND",
+       "positionInRowLevelPermissionPredicateGroup": null,
+       "workspaceId": "<the new workspace>",
+       "roleId": "<new id 14>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "objectMetadataId": "<new id 25>",
+       "canReadRecords": false,
+       "canUpdateRecords": false,
+       "canSoftDeleteRecords": false,
+       "canDestroyRecords": false,
+       "canCreateRecords": false,
+       "rowLevelPermissionRuleId": "<new id 33>"
+      }
+     ]
+    },
+    "core.rowLevelPermissionRule": {
+     "inserted": [
+      {
+       "workspaceId": "<the new workspace>",
+       "universalIdentifier": "182c0455-b162-50aa-95de-df61efc037ba",
+       "applicationId": "<new id 4>",
+       "id": "<new id 22>",
+       "roleId": "<new id 13>",
+       "objectMetadataId": "<new id 20>",
+       "canReadRecords": true,
+       "canCreateRecords": true,
+       "canUpdateRecords": true,
+       "canSoftDeleteRecords": true,
+       "canDestroyRecords": true,
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      },
+      {
+       "workspaceId": "<the new workspace>",
+       "universalIdentifier": "582370c2-f9c4-5a4c-aae7-f69d8fbf5f58",
+       "applicationId": "<new id 4>",
+       "id": "<new id 27>",
+       "roleId": "<new id 13>",
+       "objectMetadataId": "<new id 25>",
+       "canReadRecords": true,
+       "canCreateRecords": true,
+       "canUpdateRecords": true,
+       "canSoftDeleteRecords": true,
+       "canDestroyRecords": true,
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      },
+      {
+       "workspaceId": "<the new workspace>",
+       "universalIdentifier": "8e8d97be-89a3-5936-ab22-3a77838ebc4d",
+       "applicationId": "<new id 4>",
+       "id": "<new id 30>",
+       "roleId": "<new id 14>",
+       "objectMetadataId": "<new id 20>",
+       "canReadRecords": true,
+       "canCreateRecords": true,
+       "canUpdateRecords": true,
+       "canSoftDeleteRecords": true,
+       "canDestroyRecords": true,
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      },
+      {
+       "workspaceId": "<the new workspace>",
+       "universalIdentifier": "5be13d39-3a35-5c18-8f0c-1197e55648f9",
+       "applicationId": "<new id 4>",
+       "id": "<new id 33>",
+       "roleId": "<new id 14>",
+       "objectMetadataId": "<new id 25>",
+       "canReadRecords": true,
+       "canCreateRecords": true,
+       "canUpdateRecords": true,
+       "canSoftDeleteRecords": true,
+       "canDestroyRecords": true,
+       "createdAt": "<now>",
+       "updatedAt": "<now>"
+      }
+     ]
+    },
+    "core.searchFieldMetadata": {
+     "inserted": 37
+    },
+    "core.skill": {
+     "inserted": 16
+    },
+    "core.timelineActivityType": {
+     "inserted": 16
+    },
+    "core.view": {
+     "inserted": 71
+    },
+    "core.viewField": {
+     "inserted": 478
+    },
+    "core.viewFieldGroup": {
+     "inserted": 40
+    },
+    "core.viewFilter": {
+     "inserted": 15
+    },
+    "core.viewGroup": {
+     "inserted": [
+      {
+       "universalIdentifier": "20202020-af14-4a04-8a04-0aa0b2ca2bf1",
+       "id": "<new id 34>",
+       "isVisible": true,
+       "fieldValue": "NEW",
+       "position": 0,
+       "viewId": "<new id 35>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "applicationId": "<new id 1>"
+      },
+      {
+       "universalIdentifier": "20202020-af17-4a07-8a07-ba5ca551abf2",
+       "id": "<new id 36>",
+       "isVisible": true,
+       "fieldValue": "TODO",
+       "position": 0,
+       "viewId": "<new id 37>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "applicationId": "<new id 1>"
+      },
+      {
+       "universalIdentifier": "20202020-af18-4a08-8a08-ba5cba5bbf01",
+       "id": "<new id 38>",
+       "isVisible": true,
+       "fieldValue": "TODO",
+       "position": 0,
+       "viewId": "<new id 39>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "applicationId": "<new id 1>"
+      },
+      {
+       "universalIdentifier": "20202020-af14-4a04-8a04-0aa0b2ca2bf2",
+       "id": "<new id 40>",
+       "isVisible": true,
+       "fieldValue": "SCREENING",
+       "position": 1,
+       "viewId": "<new id 35>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "applicationId": "<new id 1>"
+      },
+      {
+       "universalIdentifier": "20202020-af17-4a07-8a07-ba5ca551abf3",
+       "id": "<new id 41>",
+       "isVisible": true,
+       "fieldValue": "IN_PROGRESS",
+       "position": 1,
+       "viewId": "<new id 37>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "applicationId": "<new id 1>"
+      },
+      {
+       "universalIdentifier": "20202020-af18-4a08-8a08-ba5cba5bbf02",
+       "id": "<new id 42>",
+       "isVisible": true,
+       "fieldValue": "IN_PROGRESS",
+       "position": 1,
+       "viewId": "<new id 39>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "applicationId": "<new id 1>"
+      },
+      {
+       "universalIdentifier": "20202020-af14-4a04-8a04-0aa0b2ca2bf3",
+       "id": "<new id 43>",
+       "isVisible": true,
+       "fieldValue": "MEETING",
+       "position": 2,
+       "viewId": "<new id 35>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "applicationId": "<new id 1>"
+      },
+      {
+       "universalIdentifier": "20202020-af17-4a07-8a07-ba5ca551abf4",
+       "id": "<new id 44>",
+       "isVisible": true,
+       "fieldValue": "DONE",
+       "position": 2,
+       "viewId": "<new id 37>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "applicationId": "<new id 1>"
+      },
+      {
+       "universalIdentifier": "20202020-af18-4a08-8a08-ba5cba5bbf03",
+       "id": "<new id 45>",
+       "isVisible": true,
+       "fieldValue": "DONE",
+       "position": 2,
+       "viewId": "<new id 39>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "applicationId": "<new id 1>"
+      },
+      {
+       "universalIdentifier": "20202020-af14-4a04-8a04-0aa0b2ca2bf4",
+       "id": "<new id 46>",
+       "isVisible": true,
+       "fieldValue": "PROPOSAL",
+       "position": 3,
+       "viewId": "<new id 35>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "applicationId": "<new id 1>"
+      },
+      {
+       "universalIdentifier": "20202020-af17-4a07-8a07-ba5ca551abf5",
+       "id": "<new id 47>",
+       "isVisible": true,
+       "fieldValue": "",
+       "position": 3,
+       "viewId": "<new id 37>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "applicationId": "<new id 1>"
+      },
+      {
+       "universalIdentifier": "20202020-af14-4a04-8a04-0aa0b2ca2bf5",
+       "id": "<new id 48>",
+       "isVisible": true,
+       "fieldValue": "CUSTOMER",
+       "position": 4,
+       "viewId": "<new id 35>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "applicationId": "<new id 1>"
+      }
+     ]
+    },
+    "core.viewSort": {
+     "inserted": 14
+    },
+    "core.workflow": {
+     "inserted": [
+      {
+       "id": "<new id 49>",
+       "name": "Create company when adding a new person",
+       "universalIdentifier": "<new id 50>",
+       "applicationId": "<new id 4>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "workspaceWorkflowId": null,
+       "lastPublishedCoreWorkflowVersionId": "<new id 51>",
+       "createdByUserWorkspaceId": null,
+       "versionDefinitionHash": null,
+       "isSystem": false,
+       "isPrivate": false
+      },
+      {
+       "id": "<new id 52>",
+       "name": "Quick Lead",
+       "universalIdentifier": "<new id 53>",
+       "applicationId": "<new id 4>",
+       "workspaceId": "<the new workspace>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "workspaceWorkflowId": null,
+       "lastPublishedCoreWorkflowVersionId": "<new id 54>",
+       "createdByUserWorkspaceId": null,
+       "versionDefinitionHash": null,
+       "isSystem": false,
+       "isPrivate": false
+      }
+     ]
+    },
+    "core.workflowVersion": {
+     "inserted": [
+      {
+       "id": "<new id 54>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "triggers": [
+        {
+         "name": "Launch manually",
+         "type": "MANUAL",
+         "settings": {
+          "icon": "IconUserPlus",
+          "availability": {
+           "type": "GLOBAL"
+          },
+          "outputSchema": {}
+         },
+         "nextStepIds": [
+          "6e089bc9-aabd-435f-865f-f31c01c8f4a7"
+         ]
+        }
+       ],
+       "steps": [
+        {
+         "id": "6e089bc9-aabd-435f-865f-f31c01c8f4a7",
+         "name": "Quick Lead Form",
+         "type": "FORM",
+         "valid": false,
+         "settings": {
+          "input": [
+           {
+            "id": "14d669f0-5249-4fa4-b0bb-f8bd408328d5",
+            "name": "firstName",
+            "type": "TEXT",
+            "label": "First name",
+            "placeholder": "Tim"
+           },
+           {
+            "id": "4eb6ce85-d231-4aef-9837-744490c026d0",
+            "name": "lastName",
+            "type": "TEXT",
+            "label": "Last Name",
+            "placeholder": "Apple"
+           },
+           {
+            "id": "adbf0e9f-1427-49be-b4fb-092b34d97350",
+            "name": "email",
+            "type": "TEXT",
+            "label": "Email",
+            "placeholder": "<somebody>@apple.com"
+           },
+           {
+            "id": "4ffc7992-9e65-4a4d-9baf-b52e62f2c273",
+            "name": "jobTitle",
+            "type": "TEXT",
+            "label": "Job title",
+            "placeholder": "CEO"
+           },
+           {
+            "id": "42f11926-04ea-4924-94a4-2293cc748362",
+            "name": "companyName",
+            "type": "TEXT",
+            "label": "Company name",
+            "placeholder": "Apple"
+           },
+           {
+            "id": "d6ca80ee-26cd-466d-91bf-984d7205451c",
+            "name": "companyDomain",
+            "type": "TEXT",
+            "label": "Company domain",
+            "placeholder": "https://www.apple.com"
+           }
+          ],
+          "outputSchema": {
+           "email": {
+            "type": "TEXT",
+            "label": "Email",
+            "value": "My text",
+            "isLeaf": true
+           },
+           "jobTitle": {
+            "type": "TEXT",
+            "label": "Job title",
+            "value": "My text",
+            "isLeaf": true
+           },
+           "lastName": {
+            "type": "TEXT",
+            "label": "Last Name",
+            "value": "My text",
+            "isLeaf": true
+           },
+           "firstName": {
+            "type": "TEXT",
+            "label": "First name",
+            "value": "My text",
+            "isLeaf": true
+           },
+           "companyName": {
+            "type": "TEXT",
+            "label": "Company name",
+            "value": "My text",
+            "isLeaf": true
+           },
+           "companyDomain": {
+            "type": "TEXT",
+            "label": "Company domain",
+            "value": "My text",
+            "isLeaf": true
+           }
+          },
+          "errorHandlingOptions": {
+           "retryOnFailure": {
+            "value": 0
+           },
+           "continueOnFailure": {
+            "value": false
+           }
+          }
+         },
+         "nextStepIds": [
+          "0715b6cd-7cc1-4b98-971b-00f54dfe643b"
+         ]
+        },
+        {
+         "id": "0715b6cd-7cc1-4b98-971b-00f54dfe643b",
+         "name": "Create Company",
+         "type": "CREATE_RECORD",
+         "valid": false,
+         "settings": {
+          "input": {
+           "objectName": "company",
+           "objectRecord": {
+            "name": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.companyName}}",
+            "domainName": {
+             "primaryLinkUrl": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.companyDomain}}",
+             "primaryLinkLabel": ""
+            }
+           }
+          },
+          "outputSchema": {
+           "fields": {
+            "id": {
+             "icon": "Icon123",
+             "type": "UUID",
+             "label": "ID",
+             "value": "<value: 36 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 55>"
+            },
+            "name": {
+             "icon": "IconBuildingSkyscraper",
+             "type": "TEXT",
+             "label": "Name",
+             "value": "My text",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 56>"
+            },
+            "address": {
+             "icon": "IconMap",
+             "type": "ADDRESS",
+             "label": "Address",
+             "value": {
+              "addressLat": {
+               "type": "NUMERIC",
+               "label": "Address Lat",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 57>",
+               "isCompositeSubField": true
+              },
+              "addressLng": {
+               "type": "NUMERIC",
+               "label": "Address Lng",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 57>",
+               "isCompositeSubField": true
+              },
+              "addressCity": {
+               "type": "TEXT",
+               "label": "Address City",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 57>",
+               "isCompositeSubField": true
+              },
+              "addressState": {
+               "type": "TEXT",
+               "label": "Address State",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 57>",
+               "isCompositeSubField": true
+              },
+              "addressCountry": {
+               "type": "TEXT",
+               "label": "Address Country",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 57>",
+               "isCompositeSubField": true
+              },
+              "addressStreet1": {
+               "type": "TEXT",
+               "label": "Address Street1",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 57>",
+               "isCompositeSubField": true
+              },
+              "addressStreet2": {
+               "type": "TEXT",
+               "label": "Address Street2",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 57>",
+               "isCompositeSubField": true
+              },
+              "addressPostcode": {
+               "type": "TEXT",
+               "label": "Address Postcode",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 57>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 57>"
+            },
+            "createdAt": {
+             "icon": "IconCalendar",
+             "type": "DATE_TIME",
+             "label": "Creation date",
+             "value": "<value: 16 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 58>"
+            },
+            "createdBy": {
+             "icon": "IconCreativeCommonsSa",
+             "type": "ACTOR",
+             "label": "Created by",
+             "value": {
+              "name": {
+               "type": "TEXT",
+               "label": "Name",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 59>",
+               "isCompositeSubField": true
+              },
+              "source": {
+               "type": "SELECT",
+               "label": "Source",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 59>",
+               "isCompositeSubField": true
+              },
+              "context": {
+               "type": "RAW_JSON",
+               "label": "Context",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 59>",
+               "isCompositeSubField": true
+              },
+              "workspaceMemberId": {
+               "type": "UUID",
+               "label": "Workspace Member Id",
+               "value": "<value: 36 characters>",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 59>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 59>"
+            },
+            "deletedAt": {
+             "icon": "IconCalendarMinus",
+             "type": "DATE_TIME",
+             "label": "Deleted at",
+             "value": "<value: 16 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 60>"
+            },
+            "updatedAt": {
+             "icon": "IconCalendarClock",
+             "type": "DATE_TIME",
+             "label": "Last update",
+             "value": "<value: 16 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 61>"
+            },
+            "updatedBy": {
+             "icon": "IconUserCircle",
+             "type": "ACTOR",
+             "label": "Updated by",
+             "value": {
+              "name": {
+               "type": "TEXT",
+               "label": "Name",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 62>",
+               "isCompositeSubField": true
+              },
+              "source": {
+               "type": "SELECT",
+               "label": "Source",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 62>",
+               "isCompositeSubField": true
+              },
+              "context": {
+               "type": "RAW_JSON",
+               "label": "Context",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 62>",
+               "isCompositeSubField": true
+              },
+              "workspaceMemberId": {
+               "type": "UUID",
+               "label": "Workspace Member Id",
+               "value": "<value: 36 characters>",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 62>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 62>"
+            },
+            "domainName": {
+             "icon": "IconLink",
+             "type": "LINKS",
+             "label": "Domain Name",
+             "value": {
+              "primaryLinkUrl": {
+               "type": "TEXT",
+               "label": "Primary Link Url",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 63>",
+               "isCompositeSubField": true
+              },
+              "secondaryLinks": {
+               "type": "RAW_JSON",
+               "label": "Secondary Links",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 63>",
+               "isCompositeSubField": true
+              },
+              "primaryLinkLabel": {
+               "type": "TEXT",
+               "label": "Primary Link Label",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 63>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 63>"
+            },
+            "linkedinLink": {
+             "icon": "IconBrandLinkedin",
+             "type": "LINKS",
+             "label": "Linkedin",
+             "value": {
+              "primaryLinkUrl": {
+               "type": "TEXT",
+               "label": "Primary Link Url",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 64>",
+               "isCompositeSubField": true
+              },
+              "secondaryLinks": {
+               "type": "RAW_JSON",
+               "label": "Secondary Links",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 64>",
+               "isCompositeSubField": true
+              },
+              "primaryLinkLabel": {
+               "type": "TEXT",
+               "label": "Primary Link Label",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 64>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 64>"
+            },
+            "annualRevenue": {
+             "icon": "IconMoneybag",
+             "type": "CURRENCY",
+             "label": "Annual Revenue",
+             "value": {
+              "amountMicros": {
+               "type": "NUMERIC",
+               "label": "Amount Micros",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 65>",
+               "isCompositeSubField": true
+              },
+              "currencyCode": {
+               "type": "TEXT",
+               "label": "Currency Code",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 65>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 65>"
+            },
+            "accountOwnerId": {
+             "icon": "IconUserCircle",
+             "type": "UUID",
+             "label": "Account Owner Id",
+             "value": "<value: 36 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 66>"
+            }
+           },
+           "object": {
+            "icon": "IconBuildingSkyscraper",
+            "label": "Company",
+            "value": "A company",
+            "isLeaf": true,
+            "fieldIdName": "id",
+            "nameSingular": "company"
+           },
+           "_outputSchemaType": "RECORD"
+          },
+          "errorHandlingOptions": {
+           "retryOnFailure": {
+            "value": 0
+           },
+           "continueOnFailure": {
+            "value": false
+           }
+          }
+         },
+         "nextStepIds": [
+          "6f553ea7-b00e-4371-9d88-d8298568a246"
+         ]
+        },
+        {
+         "id": "6f553ea7-b00e-4371-9d88-d8298568a246",
+         "name": "Create Person",
+         "type": "CREATE_RECORD",
+         "valid": false,
+         "settings": {
+          "input": {
+           "objectName": "person",
+           "objectRecord": {
+            "name": {
+             "lastName": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.lastName}}",
+             "firstName": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.firstName}}"
+            },
+            "emails": {
+             "primaryEmail": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.email}}",
+             "additionalEmails": []
+            },
+            "jobTitle": "{{6e089bc9-aabd-435f-865f-f31c01c8f4a7.jobTitle}}",
+            "companyId": "{{0715b6cd-7cc1-4b98-971b-00f54dfe643b.id}}"
+           }
+          },
+          "outputSchema": {
+           "fields": {
+            "id": {
+             "icon": "Icon123",
+             "type": "UUID",
+             "label": "ID",
+             "value": "<value: 36 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 67>"
+            },
+            "name": {
+             "icon": "IconUser",
+             "type": "FULL_NAME",
+             "label": "Name",
+             "value": {
+              "lastName": {
+               "type": "TEXT",
+               "label": "Last Name",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 68>",
+               "isCompositeSubField": true
+              },
+              "firstName": {
+               "type": "TEXT",
+               "label": "First Name",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 68>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 68>"
+            },
+            "emails": {
+             "icon": "IconMail",
+             "type": "EMAILS",
+             "label": "Emails",
+             "value": {
+              "categories": {
+               "type": "RAW_JSON",
+               "label": "Categories",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 69>",
+               "isCompositeSubField": true
+              },
+              "primaryEmail": {
+               "type": "TEXT",
+               "label": "Primary Email",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 69>",
+               "isCompositeSubField": true
+              },
+              "additionalEmails": {
+               "type": "RAW_JSON",
+               "label": "Additional Emails",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 69>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 69>"
+            },
+            "phones": {
+             "icon": "IconPhone",
+             "type": "PHONES",
+             "label": "Phones",
+             "value": {
+              "additionalPhones": {
+               "type": "RAW_JSON",
+               "label": "Additional Phones",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 70>",
+               "isCompositeSubField": true
+              },
+              "primaryPhoneNumber": {
+               "type": "TEXT",
+               "label": "Primary Phone Number",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 70>",
+               "isCompositeSubField": true
+              },
+              "primaryPhoneCategory": {
+               "type": "TEXT",
+               "label": "Primary Phone Category",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 70>",
+               "isCompositeSubField": true
+              },
+              "primaryPhoneCallingCode": {
+               "type": "TEXT",
+               "label": "Primary Phone Calling Code",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 70>",
+               "isCompositeSubField": true
+              },
+              "primaryPhoneCountryCode": {
+               "type": "TEXT",
+               "label": "Primary Phone Country Code",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 70>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 70>"
+            },
+            "jobTitle": {
+             "icon": "IconBriefcase",
+             "type": "TEXT",
+             "label": "Job Title",
+             "value": "My text",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 71>"
+            },
+            "avatarUrl": {
+             "icon": "IconFileUpload",
+             "type": "TEXT",
+             "label": "Avatar",
+             "value": "My text",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 72>"
+            },
+            "companyId": {
+             "icon": "IconBuildingSkyscraper",
+             "type": "UUID",
+             "label": "Company Id",
+             "value": "<value: 36 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 73>"
+            },
+            "createdAt": {
+             "icon": "IconCalendar",
+             "type": "DATE_TIME",
+             "label": "Creation date",
+             "value": "<value: 16 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 74>"
+            },
+            "createdBy": {
+             "icon": "IconCreativeCommonsSa",
+             "type": "ACTOR",
+             "label": "Created by",
+             "value": {
+              "name": {
+               "type": "TEXT",
+               "label": "Name",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 75>",
+               "isCompositeSubField": true
+              },
+              "source": {
+               "type": "SELECT",
+               "label": "Source",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 75>",
+               "isCompositeSubField": true
+              },
+              "context": {
+               "type": "RAW_JSON",
+               "label": "Context",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 75>",
+               "isCompositeSubField": true
+              },
+              "workspaceMemberId": {
+               "type": "UUID",
+               "label": "Workspace Member Id",
+               "value": "<value: 36 characters>",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 75>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 75>"
+            },
+            "deletedAt": {
+             "icon": "IconCalendarMinus",
+             "type": "DATE_TIME",
+             "label": "Deleted at",
+             "value": "<value: 16 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 76>"
+            },
+            "updatedAt": {
+             "icon": "IconCalendarClock",
+             "type": "DATE_TIME",
+             "label": "Last update",
+             "value": "<value: 16 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 77>"
+            },
+            "updatedBy": {
+             "icon": "IconUserCircle",
+             "type": "ACTOR",
+             "label": "Updated by",
+             "value": {
+              "name": {
+               "type": "TEXT",
+               "label": "Name",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 78>",
+               "isCompositeSubField": true
+              },
+              "source": {
+               "type": "SELECT",
+               "label": "Source",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 78>",
+               "isCompositeSubField": true
+              },
+              "context": {
+               "type": "RAW_JSON",
+               "label": "Context",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 78>",
+               "isCompositeSubField": true
+              },
+              "workspaceMemberId": {
+               "type": "UUID",
+               "label": "Workspace Member Id",
+               "value": "<value: 36 characters>",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 78>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 78>"
+            },
+            "avatarFile": {
+             "icon": "IconFileUpload",
+             "type": "FILES",
+             "label": "Avatar File",
+             "value": null,
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 79>"
+            },
+            "linkedinLink": {
+             "icon": "IconBrandLinkedin",
+             "type": "LINKS",
+             "label": "Linkedin",
+             "value": {
+              "primaryLinkUrl": {
+               "type": "TEXT",
+               "label": "Primary Link Url",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 80>",
+               "isCompositeSubField": true
+              },
+              "secondaryLinks": {
+               "type": "RAW_JSON",
+               "label": "Secondary Links",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 80>",
+               "isCompositeSubField": true
+              },
+              "primaryLinkLabel": {
+               "type": "TEXT",
+               "label": "Primary Link Label",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 80>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 80>"
+            }
+           }
+          },
+          "errorHandlingOptions": {
+           "retryOnFailure": {
+            "value": 0
+           },
+           "continueOnFailure": {
+            "value": false
+           }
+          }
+         },
+         "nextStepIds": null
+        }
+       ],
+       "status": "ACTIVE",
+       "workflowId": null,
+       "workspaceId": "<the new workspace>",
+       "universalIdentifier": "<new id 81>",
+       "applicationId": "<new id 4>",
+       "coreWorkflowId": "<new id 52>",
+       "isSystemSideEffect": false
+      },
+      {
+       "id": "<new id 51>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "triggers": [
+        {
+         "name": "Record is created or updated",
+         "type": "DATABASE_EVENT",
+         "settings": {
+          "fields": [
+           "emails"
+          ],
+          "filter": {
+           "stepFilters": [
+            {
+             "id": "3e8b2a4c-7c5f-4d9b-8a23-6b4c5d7e9f01",
+             "type": "ACTOR",
+             "value": "[\"EMAIL\"]",
+             "operand": "IS_NOT",
+             "stepOutputKey": "{{trigger.properties.after.createdBy.source}}",
+             "fieldMetadataId": "<new id 75>",
+             "stepFilterGroupId": "2d9c1f3a-6b4e-4c8a-9f12-7a3b5c6d8e90",
+             "positionInStepFilterGroup": 0,
+             "compositeFieldSubFieldName": "source"
+            },
+            {
+             "id": "4f9c3b5d-8d6a-4e0c-9b34-7c5d6e8f0a12",
+             "type": "ACTOR",
+             "value": "[\"CALENDAR\"]",
+             "operand": "IS_NOT",
+             "stepOutputKey": "{{trigger.properties.after.createdBy.source}}",
+             "fieldMetadataId": "<new id 75>",
+             "stepFilterGroupId": "2d9c1f3a-6b4e-4c8a-9f12-7a3b5c6d8e90",
+             "positionInStepFilterGroup": 1,
+             "compositeFieldSubFieldName": "source"
+            }
+           ],
+           "stepFilterGroups": [
+            {
+             "id": "2d9c1f3a-6b4e-4c8a-9f12-7a3b5c6d8e90",
+             "logicalOperator": "AND"
+            }
+           ]
+          },
+          "eventName": "person.upserted",
+          "outputSchema": {
+           "fields": {
+            "properties.after.id": {
+             "icon": "Icon123",
+             "type": "UUID",
+             "label": "ID",
+             "value": "<value: 36 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 67>"
+            },
+            "properties.after.name": {
+             "icon": "IconUser",
+             "type": "FULL_NAME",
+             "label": "Name",
+             "value": {
+              "lastName": {
+               "type": "TEXT",
+               "label": "Last Name",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 68>",
+               "isCompositeSubField": true
+              },
+              "firstName": {
+               "type": "TEXT",
+               "label": "First Name",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 68>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 68>"
+            },
+            "properties.after.emails": {
+             "icon": "IconMail",
+             "type": "EMAILS",
+             "label": "Emails",
+             "value": {
+              "categories": {
+               "type": "RAW_JSON",
+               "label": "Categories",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 69>",
+               "isCompositeSubField": true
+              },
+              "primaryEmail": {
+               "type": "TEXT",
+               "label": "Primary Email",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 69>",
+               "isCompositeSubField": true
+              },
+              "additionalEmails": {
+               "type": "RAW_JSON",
+               "label": "Additional Emails",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 69>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 69>"
+            },
+            "properties.after.phones": {
+             "icon": "IconPhone",
+             "type": "PHONES",
+             "label": "Phones",
+             "value": {
+              "additionalPhones": {
+               "type": "RAW_JSON",
+               "label": "Additional Phones",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 70>",
+               "isCompositeSubField": true
+              },
+              "primaryPhoneNumber": {
+               "type": "TEXT",
+               "label": "Primary Phone Number",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 70>",
+               "isCompositeSubField": true
+              },
+              "primaryPhoneCategory": {
+               "type": "TEXT",
+               "label": "Primary Phone Category",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 70>",
+               "isCompositeSubField": true
+              },
+              "primaryPhoneCallingCode": {
+               "type": "TEXT",
+               "label": "Primary Phone Calling Code",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 70>",
+               "isCompositeSubField": true
+              },
+              "primaryPhoneCountryCode": {
+               "type": "TEXT",
+               "label": "Primary Phone Country Code",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 70>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 70>"
+            },
+            "properties.after.jobTitle": {
+             "icon": "IconBriefcase",
+             "type": "TEXT",
+             "label": "Job Title",
+             "value": "My text",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 71>"
+            },
+            "properties.after.avatarUrl": {
+             "icon": "IconFileUpload",
+             "type": "TEXT",
+             "label": "Avatar",
+             "value": "My text",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 72>"
+            },
+            "properties.after.companyId": {
+             "icon": "IconBuildingSkyscraper",
+             "type": "UUID",
+             "label": "Company Id",
+             "value": "<value: 36 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 73>"
+            },
+            "properties.after.createdAt": {
+             "icon": "IconCalendar",
+             "type": "DATE_TIME",
+             "label": "Creation date",
+             "value": "<value: 16 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 74>"
+            },
+            "properties.after.createdBy": {
+             "icon": "IconCreativeCommonsSa",
+             "type": "ACTOR",
+             "label": "Created by",
+             "value": {
+              "name": {
+               "type": "TEXT",
+               "label": "Name",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 75>",
+               "isCompositeSubField": true
+              },
+              "source": {
+               "type": "SELECT",
+               "label": "Source",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 75>",
+               "isCompositeSubField": true
+              },
+              "context": {
+               "type": "RAW_JSON",
+               "label": "Context",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 75>",
+               "isCompositeSubField": true
+              },
+              "workspaceMemberId": {
+               "type": "UUID",
+               "label": "Workspace Member Id",
+               "value": "<value: 36 characters>",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 75>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 75>"
+            },
+            "properties.after.deletedAt": {
+             "icon": "IconCalendarMinus",
+             "type": "DATE_TIME",
+             "label": "Deleted at",
+             "value": "<value: 16 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 76>"
+            },
+            "properties.after.updatedAt": {
+             "icon": "IconCalendarClock",
+             "type": "DATE_TIME",
+             "label": "Last update",
+             "value": "<value: 16 characters>",
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 77>"
+            },
+            "properties.after.updatedBy": {
+             "icon": "IconUserCircle",
+             "type": "ACTOR",
+             "label": "Updated by",
+             "value": {
+              "name": {
+               "type": "TEXT",
+               "label": "Name",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 78>",
+               "isCompositeSubField": true
+              },
+              "source": {
+               "type": "SELECT",
+               "label": "Source",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 78>",
+               "isCompositeSubField": true
+              },
+              "context": {
+               "type": "RAW_JSON",
+               "label": "Context",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 78>",
+               "isCompositeSubField": true
+              },
+              "workspaceMemberId": {
+               "type": "UUID",
+               "label": "Workspace Member Id",
+               "value": "<value: 36 characters>",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 78>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 78>"
+            },
+            "properties.after.avatarFile": {
+             "icon": "IconFileUpload",
+             "type": "FILES",
+             "label": "Avatar File",
+             "value": null,
+             "isLeaf": true,
+             "fieldMetadataId": "<new id 79>"
+            },
+            "properties.after.linkedinLink": {
+             "icon": "IconBrandLinkedin",
+             "type": "LINKS",
+             "label": "Linkedin",
+             "value": {
+              "primaryLinkUrl": {
+               "type": "TEXT",
+               "label": "Primary Link Url",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 80>",
+               "isCompositeSubField": true
+              },
+              "secondaryLinks": {
+               "type": "RAW_JSON",
+               "label": "Secondary Links",
+               "value": null,
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 80>",
+               "isCompositeSubField": true
+              },
+              "primaryLinkLabel": {
+               "type": "TEXT",
+               "label": "Primary Link Label",
+               "value": "My text",
+               "isLeaf": true,
+               "fieldMetadataId": "<new id 80>",
+               "isCompositeSubField": true
+              }
+             },
+             "isLeaf": false,
+             "fieldMetadataId": "<new id 80>"
+            }
+           },
+           "object": {
+            "icon": "IconUser",
+            "label": "Person",
+            "value": "A person",
+            "isLeaf": true,
+            "fieldIdName": "properties.after.id",
+            "objectMetadataId": "<new id 82>"
+           },
+           "_outputSchemaType": "RECORD"
+          }
+         },
+         "nextStepIds": [
+          "c30d7cbe-00e0-4966-bc1a-99b0a11a2cca"
+         ]
+        }
+       ],
+       "steps": [
+        {
+         "id": "c30d7cbe-00e0-4966-bc1a-99b0a11a2cca",
+         "name": "Is this a personal email?",
+         "type": "CODE",
+         "valid": false,
+         "settings": {
+          "input": {
+           "code": "const psl = require('psl');\n\nconst PERSONAL_EMAIL_DOMAINS = new Set([\n  'aol.com',\n  'att.net',\n  'btinternet.com',\n  'comcast.net',\n  'fastmail.com',\n  'free.fr',\n  'gmx.com',\n  'gmx.de',\n  'googlemail.com',\n  'hotmail.com',\n  'hotmail.fr',\n  'icloud.com',\n  'laposte.net',\n  'live.com',\n  'mac.com',\n  'mail.com',\n  'me.com',\n  'msn.com',\n  'orange.fr',\n  'outlook.com',\n  'outlook.fr',\n  'pm.me',\n  'proton.me',\n  'protonmail.com',\n  'sfr.fr',\n  'verizon.net',\n  'wanadoo.fr',\n  'yahoo.co.jp',\n  'yahoo.co.uk',\n  'yahoo.com',\n  'yandex.com',\n  'yandex.ru',\n  'zoho.com',\n  'gmail.com',\n]);\n\nexport const main = async (params) => {\n  const email =\n    typeof params?.primaryEmail === 'string'\n      ? params.primaryEmail.trim().toLowerCase()\n      : '';\n\n  if (!email || !email.includes('@')) {\n    return { isPersonal: true };\n  }\n\n  const host = email.split('@')[1] ?? '';\n  const registrableDomain = host ? (psl.get(host) ?? '') : '';\n\n  return {\n    isPersonal:\n      !registrableDomain ||\n      PERSONAL_EMAIL_DOMAINS.has(host) ||\n      PERSONAL_EMAIL_DOMAINS.has(registrableDomain),\n  };\n};",
+           "logicFunctionInput": {
+            "primaryEmail": "{{trigger.properties.after.emails.primaryEmail}}"
+           }
+          },
+          "outputSchema": {
+           "isPersonal": {
+            "type": "boolean",
+            "label": "isPersonal",
+            "value": true,
+            "isLeaf": true
+           }
+          },
+          "errorHandlingOptions": {
+           "retryOnFailure": {
+            "value": 0
+           },
+           "continueOnFailure": {
+            "value": false
+           }
+          }
+         },
+         "nextStepIds": [
+          "01f3db05-aae5-4e4b-b361-96684f09c704"
+         ]
+        },
+        {
+         "id": "01f3db05-aae5-4e4b-b361-96684f09c704",
+         "name": "If business email",
+         "type": "FILTER",
+         "valid": false,
+         "settings": {
+          "input": {
+           "stepFilters": [
+            {
+             "id": "0e595385-9e18-4869-abfd-cf72952b124c",
+             "type": "boolean",
+             "value": "false",
+             "operand": "IS",
+             "isFullRecord": false,
+             "stepOutputKey": "{{c30d7cbe-00e0-4966-bc1a-99b0a11a2cca.isPersonal}}",
+             "stepFilterGroupId": "5204d5f5-7b23-428c-9f84-c37971d497d3",
+             "positionInStepFilterGroup": 0
+            }
+           ],
+           "stepFilterGroups": [
+            {
+             "id": "5204d5f5-7b23-428c-9f84-c37971d497d3",
+             "logicalOperator": "AND"
+            }
+           ]
+          },
+          "outputSchema": {},
+          "errorHandlingOptions": {
+           "retryOnFailure": {
+            "value": 0
+           },
+           "continueOnFailure": {
+            "value": false
+           }
+          }
+         },
+         "nextStepIds": [
+          "1b01193b-8300-4d79-940b-44464bf45505"
+         ]
+        },
+        {
+         "id": "1b01193b-8300-4d79-940b-44464bf45505",
+         "name": "Extract domain from email",
+         "type": "CODE",
+         "valid": false,
+         "settings": {
+          "input": {
+           "code": "const psl = require('psl');\n\nexport const main = async (params) => {\n  const email =\n    typeof params?.email === 'string' ? params.email.trim().toLowerCase() : '';\n  const host = email.split('@')[1] ?? '';\n  const domain = host ? (psl.get(host) ?? host) : '';\n\n  return {\n    url: domain ? `https://${domain}` : '',\n    domain,\n  };\n};",
+           "logicFunctionInput": {
+            "email": "{{trigger.properties.after.emails.primaryEmail}}"
+           }
+          },
+          "outputSchema": {
+           "url": {
+            "icon": "IconVariable",
+            "type": "string",
+            "label": "url",
+            "value": "<value: 18 characters>",
+            "isLeaf": true
+           },
+           "domain": {
+            "icon": "IconVariable",
+            "type": "string",
+            "label": "domain",
+            "value": "twenty.com",
+            "isLeaf": true
+           }
+          },
+          "errorHandlingOptions": {
+           "retryOnFailure": {
+            "value": 0
+           },
+           "continueOnFailure": {
+            "value": false
+           }
+          }
+         },
+         "nextStepIds": [
+          "becb3acf-79bb-4672-8a42-3696e94957b5"
+         ]
+        },
+        {
+         "id": "becb3acf-79bb-4672-8a42-3696e94957b5",
+         "name": "Search Company",
+         "type": "FIND_RECORDS",
+         "valid": false,
+         "settings": {
+          "input": {
+           "limit": 25,
+           "filter": {
+            "recordFilters": [
+             {
+              "id": "a9b917a0-5c4c-4e8f-bf91-160d0b888693",
+              "value": "<value: 47 characters>",
+              "operand": "CONTAINS",
+              "subFieldName": "primaryLinkUrl",
+              "fieldMetadataId": "<new id 63>",
+              "recordFilterGroupId": "194e151c-cf46-4e8f-a48b-649c36082dfa"
+             }
+            ],
+            "recordFilterGroups": [
+             {
+              "id": "194e151c-cf46-4e8f-a48b-649c36082dfa",
+              "logicalOperator": "AND"
+             }
+            ]
+           },
+           "objectName": "company"
+          },
+          "outputSchema": {},
+          "errorHandlingOptions": {
+           "retryOnFailure": {
+            "value": 0
+           },
+           "continueOnFailure": {
+            "value": false
+           }
+          }
+         },
+         "nextStepIds": [
+          "9d0b6ef2-aad2-4853-92e1-95f2abf10d5b"
+         ]
+        },
+        {
+         "id": "9d0b6ef2-aad2-4853-92e1-95f2abf10d5b",
+         "name": "Find exact company match",
+         "type": "CODE",
+         "valid": false,
+         "settings": {
+          "input": {
+           "code": "const psl = require('psl');\n\nconst normalizeHost = (value) => {\n  if (typeof value !== 'string') {\n    return '';\n  }\n\n  return value\n    .trim()\n    .toLowerCase()\n    .replace(/^https?:\\/\\//, '')\n    .replace(/^www\\./, '')\n    .split('/')[0]\n    .split('?')[0]\n    .split('#')[0]\n    .split(':')[0];\n};\n\nconst getRegistrableDomain = (value) => {\n  const host = normalizeHost(value);\n\n  if (!host) {\n    return '';\n  }\n\n  return psl.get(host) ?? host;\n};\n\nexport const main = async (params) => {\n  const domain = getRegistrableDomain(params?.domain);\n  const companies = Array.isArray(params?.companies) ? params.companies : [];\n\n  const matchingCompany = companies.find((company) => {\n    const companyDomain = getRegistrableDomain(\n      company?.domainName?.primaryLinkUrl,\n    );\n\n    return companyDomain !== '' && companyDomain === domain;\n  });\n\n  const companyId =\n    typeof matchingCompany?.id === 'string' ? matchingCompany.id : '';\n\n  return {\n    companyId,\n    hasMatch: companyId !== '',\n  };\n};",
+           "logicFunctionInput": {
+            "domain": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}",
+            "companies": "{{becb3acf-79bb-4672-8a42-3696e94957b5.all}}"
+           }
+          },
+          "outputSchema": {
+           "hasMatch": {
+            "type": "boolean",
+            "label": "hasMatch",
+            "value": true,
+            "isLeaf": true
+           },
+           "companyId": {
+            "type": "string",
+            "label": "companyId",
+            "value": "<value: 36 characters>",
+            "isLeaf": true
+           }
+          },
+          "errorHandlingOptions": {
+           "retryOnFailure": {
+            "value": 0
+           },
+           "continueOnFailure": {
+            "value": false
+           }
+          }
+         },
+         "nextStepIds": [
+          "0c99a900-656a-40e8-977e-5a7357be33b9"
+         ]
+        },
+        {
+         "id": "0c99a900-656a-40e8-977e-5a7357be33b9",
+         "name": "If a company already exists",
+         "type": "IF_ELSE",
+         "valid": false,
+         "settings": {
+          "input": {
+           "branches": [
+            {
+             "id": "1344c151-15ff-40e2-a1a3-925fabaf5b1c",
+             "nextStepIds": [
+              "ffdd4271-75d4-4805-b1f8-2167a113c3b2"
+             ],
+             "filterGroupId": "f5c41047-2a6e-49fb-968a-fa7789a90ee5"
+            },
+            {
+             "id": "fe6dd152-1103-4324-af51-3ff994d1f8a7",
+             "nextStepIds": [
+              "ddafb9db-a94f-40b9-a5c9-becce857edf7"
+             ]
+            }
+           ],
+           "stepFilters": [
+            {
+             "id": "290cc6a3-08fd-4be5-b42e-966d0bb90ff7",
+             "type": "boolean",
+             "value": "true",
+             "operand": "IS",
+             "isFullRecord": false,
+             "stepOutputKey": "{{9d0b6ef2-aad2-4853-92e1-95f2abf10d5b.hasMatch}}",
+             "stepFilterGroupId": "f5c41047-2a6e-49fb-968a-fa7789a90ee5",
+             "positionInStepFilterGroup": 0
+            }
+           ],
+           "stepFilterGroups": [
+            {
+             "id": "f5c41047-2a6e-49fb-968a-fa7789a90ee5",
+             "logicalOperator": "AND"
+            }
+           ]
+          },
+          "outputSchema": {},
+          "errorHandlingOptions": {
+           "retryOnFailure": {
+            "value": 0
+           },
+           "continueOnFailure": {
+            "value": false
+           }
+          }
+         }
+        },
+        {
+         "id": "ffdd4271-75d4-4805-b1f8-2167a113c3b2",
+         "name": "Attach person to existing company",
+         "type": "UPDATE_RECORD",
+         "valid": false,
+         "settings": {
+          "input": {
+           "objectName": "person",
+           "objectRecord": {
+            "companyId": "{{9d0b6ef2-aad2-4853-92e1-95f2abf10d5b.companyId}}"
+           },
+           "fieldsToUpdate": [
+            "companyId"
+           ],
+           "objectRecordId": "{{trigger.properties.after.id}}"
+          },
+          "outputSchema": {},
+          "errorHandlingOptions": {
+           "retryOnFailure": {
+            "value": 0
+           },
+           "continueOnFailure": {
+            "value": false
+           }
+          }
+         }
+        },
+        {
+         "id": "ddafb9db-a94f-40b9-a5c9-becce857edf7",
+         "name": "Create a new company",
+         "type": "CREATE_RECORD",
+         "valid": false,
+         "settings": {
+          "input": {
+           "objectName": "company",
+           "objectRecord": {
+            "name": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}",
+            "domainName": {
+             "primaryLinkUrl": "{{1b01193b-8300-4d79-940b-44464bf45505.url}}",
+             "primaryLinkLabel": "{{1b01193b-8300-4d79-940b-44464bf45505.domain}}"
+            }
+           }
+          },
+          "outputSchema": {},
+          "errorHandlingOptions": {
+           "retryOnFailure": {
+            "value": 0
+           },
+           "continueOnFailure": {
+            "value": false
+           }
+          }
+         },
+         "nextStepIds": [
+          "d5d5d6e1-391f-4142-83c1-670f7087f079"
+         ]
+        },
+        {
+         "id": "d5d5d6e1-391f-4142-83c1-670f7087f079",
+         "name": "Attach person to this company",
+         "type": "UPDATE_RECORD",
+         "valid": false,
+         "settings": {
+          "input": {
+           "objectName": "person",
+           "objectRecord": {
+            "companyId": "{{ddafb9db-a94f-40b9-a5c9-becce857edf7.id}}"
+           },
+           "fieldsToUpdate": [
+            "companyId"
+           ],
+           "objectRecordId": "{{trigger.properties.after.id}}"
+          },
+          "outputSchema": {},
+          "errorHandlingOptions": {
+           "retryOnFailure": {
+            "value": 0
+           },
+           "continueOnFailure": {
+            "value": false
+           }
+          }
+         }
+        }
+       ],
+       "status": "ACTIVE",
+       "workflowId": null,
+       "workspaceId": "<the new workspace>",
+       "universalIdentifier": "<new id 83>",
+       "applicationId": "<new id 4>",
+       "coreWorkflowId": "<new id 49>",
+       "isSystemSideEffect": false
+      }
+     ]
+    },
+    "core.workspace": {
+     "updated": [
+      {
+       "id": "<the new workspace>",
+       "set": {
+        "activationStatus": {
+         "from": "PENDING_CREATION",
+         "to": "ACTIVE"
+        },
+        "metadataVersion": {
+         "from": 1,
+         "to": 2
+        },
+        "databaseSchema": {
+         "from": null,
+         "to": "<schema of the new workspace>"
+        },
+        "defaultRoleId": {
+         "from": null,
+         "to": "<new id 14>"
+        }
+       }
+      }
+     ]
+    },
+    "workspace.company": {
+     "inserted": [
+      {
+       "id": "<new id 84>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "name": "Airbnb",
+       "domainNamePrimaryLinkLabel": null,
+       "domainNamePrimaryLinkUrl": "airbnb.com",
+       "domainNameSecondaryLinks": null,
+       "addressAddressStreet1": "888 Brannan St",
+       "addressAddressStreet2": null,
+       "addressAddressCity": "San Francisco",
+       "addressAddressPostcode": "94103",
+       "addressAddressState": "CA",
+       "addressAddressCountry": "United States",
+       "addressAddressLat": null,
+       "addressAddressLng": null,
+       "linkedinLinkPrimaryLinkLabel": null,
+       "linkedinLinkPrimaryLinkUrl": null,
+       "linkedinLinkSecondaryLinks": null,
+       "annualRevenueAmountMicros": null,
+       "annualRevenueCurrencyCode": null,
+       "position": 1,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'airbnb':1 'airbnb.com':2",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "accountOwnerId": null
+      },
+      {
+       "id": "<new id 85>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "name": "Anthropic",
+       "domainNamePrimaryLinkLabel": null,
+       "domainNamePrimaryLinkUrl": "anthropic.com",
+       "domainNameSecondaryLinks": null,
+       "addressAddressStreet1": "548 Market Street",
+       "addressAddressStreet2": null,
+       "addressAddressCity": "San Francisco",
+       "addressAddressPostcode": "94104",
+       "addressAddressState": "CA",
+       "addressAddressCountry": "United States",
+       "addressAddressLat": null,
+       "addressAddressLng": null,
+       "linkedinLinkPrimaryLinkLabel": null,
+       "linkedinLinkPrimaryLinkUrl": null,
+       "linkedinLinkSecondaryLinks": null,
+       "annualRevenueAmountMicros": null,
+       "annualRevenueCurrencyCode": null,
+       "position": 2,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'anthropic':1 'anthropic.com':2",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "accountOwnerId": null
+      },
+      {
+       "id": "<new id 86>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "name": "Figma",
+       "domainNamePrimaryLinkLabel": null,
+       "domainNamePrimaryLinkUrl": "figma.com",
+       "domainNameSecondaryLinks": null,
+       "addressAddressStreet1": "760 Market St",
+       "addressAddressStreet2": "Floor 10",
+       "addressAddressCity": "San Francisco",
+       "addressAddressPostcode": "94102",
+       "addressAddressState": null,
+       "addressAddressCountry": "United States",
+       "addressAddressLat": null,
+       "addressAddressLng": null,
+       "linkedinLinkPrimaryLinkLabel": null,
+       "linkedinLinkPrimaryLinkUrl": null,
+       "linkedinLinkSecondaryLinks": null,
+       "annualRevenueAmountMicros": null,
+       "annualRevenueCurrencyCode": null,
+       "position": 4,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'figma':1 'figma.com':2",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "accountOwnerId": null
+      },
+      {
+       "id": "<new id 87>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "name": "Notion",
+       "domainNamePrimaryLinkLabel": null,
+       "domainNamePrimaryLinkUrl": "notion.com",
+       "domainNameSecondaryLinks": null,
+       "addressAddressStreet1": "2300 Harrison St",
+       "addressAddressStreet2": null,
+       "addressAddressCity": "San Francisco",
+       "addressAddressPostcode": "94110",
+       "addressAddressState": "CA",
+       "addressAddressCountry": "United States",
+       "addressAddressLat": null,
+       "addressAddressLng": null,
+       "linkedinLinkPrimaryLinkLabel": null,
+       "linkedinLinkPrimaryLinkUrl": null,
+       "linkedinLinkSecondaryLinks": null,
+       "annualRevenueAmountMicros": null,
+       "annualRevenueCurrencyCode": null,
+       "position": 5,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'notion':1 'notion.com':2",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "accountOwnerId": null
+      },
+      {
+       "id": "<new id 88>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "name": "Stripe",
+       "domainNamePrimaryLinkLabel": null,
+       "domainNamePrimaryLinkUrl": "stripe.com",
+       "domainNameSecondaryLinks": null,
+       "addressAddressStreet1": "Eutaw Street",
+       "addressAddressStreet2": null,
+       "addressAddressCity": "Dublin",
+       "addressAddressPostcode": null,
+       "addressAddressState": null,
+       "addressAddressCountry": "Ireland",
+       "addressAddressLat": null,
+       "addressAddressLng": null,
+       "linkedinLinkPrimaryLinkLabel": null,
+       "linkedinLinkPrimaryLinkUrl": null,
+       "linkedinLinkSecondaryLinks": null,
+       "annualRevenueAmountMicros": null,
+       "annualRevenueCurrencyCode": null,
+       "position": 3,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'stripe':1 'stripe.com':2",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "accountOwnerId": null
+      }
+     ]
+    },
+    "workspace.dashboard": {
+     "inserted": [
+      {
+       "id": "<new id 89>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "title": "My First Dashboard",
+       "position": 0,
+       "pageLayoutId": "<new id 90>",
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": {},
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": {},
+       "searchVector": "'dashboard':3 'first':2 'my':1",
+       "_accessGroupIds": null,
+       "_isPrivate": false
+      }
+     ]
+    },
+    "workspace.opportunity": {
+     "inserted": [
+      {
+       "id": "<new id 91>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "name": "AI Model Training",
+       "amountAmountMicros": "100000000000",
+       "amountCurrencyCode": "USD",
+       "closeDate": "2026-02-15T16:25:00.000Z",
+       "stage": "CUSTOMER",
+       "position": 2,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'ai':1 'model':2 'training':3",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "companyId": "<new id 85>",
+       "pointOfContactId": "<new id 92>",
+       "ownerId": "<new id 93>"
+      },
+      {
+       "id": "<new id 94>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "name": "API Integration Deal",
+       "amountAmountMicros": "75000000000",
+       "amountCurrencyCode": "USD",
+       "closeDate": "2026-01-25T16:26:00.000Z",
+       "stage": "SCREENING",
+       "position": 4,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'api':1 'deal':3 'integration':2",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "companyId": "<new id 88>",
+       "pointOfContactId": "<new id 95>",
+       "ownerId": "<new id 93>"
+      },
+      {
+       "id": "<new id 96>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "name": "Design Partnership",
+       "amountAmountMicros": "30000000000",
+       "amountCurrencyCode": "USD",
+       "closeDate": "2026-01-15T16:27:00.000Z",
+       "stage": "NEW",
+       "position": 6,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'design':1 'partnership':2",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "companyId": "<new id 86>",
+       "pointOfContactId": "<new id 97>",
+       "ownerId": "<new id 93>"
+      },
+      {
+       "id": "<new id 98>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "name": "Enterprise Plan Upgrade",
+       "amountAmountMicros": "50000000000",
+       "amountCurrencyCode": "USD",
+       "closeDate": "2026-03-10T16:26:00.000Z",
+       "stage": "NEW",
+       "position": 5,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'enterprise':1 'plan':2 'upgrade':3",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "companyId": "<new id 84>",
+       "pointOfContactId": "<new id 99>",
+       "ownerId": "<new id 93>"
+      },
+      {
+       "id": "<new id 100>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "name": "Platform Migration",
+       "amountAmountMicros": "60000000000",
+       "amountCurrencyCode": "USD",
+       "closeDate": "2026-01-31T16:25:00.000Z",
+       "stage": "PROPOSAL",
+       "position": 1,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'migration':2 'platform':1",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "companyId": "<new id 88>",
+       "pointOfContactId": "<new id 95>",
+       "ownerId": "<new id 93>"
+      },
+      {
+       "id": "<new id 101>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "name": "Workspace Expansion",
+       "amountAmountMicros": "45000000000",
+       "amountCurrencyCode": "USD",
+       "closeDate": "2026-01-20T16:26:00.000Z",
+       "stage": "MEETING",
+       "position": 3,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'expansion':2 'workspace':1",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "companyId": "<new id 87>",
+       "pointOfContactId": "<new id 102>",
+       "ownerId": "<new id 93>"
+      }
+     ]
+    },
+    "workspace.person": {
+     "inserted": [
+      {
+       "id": "<new id 99>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "nameFirstName": "Brian",
+       "nameLastName": "Chesky",
+       "emailsPrimaryEmail": "<somebody>@airbnb.com",
+       "emailsAdditionalEmails": null,
+       "emailsCategories": null,
+       "linkedinLinkPrimaryLinkLabel": null,
+       "linkedinLinkPrimaryLinkUrl": null,
+       "linkedinLinkSecondaryLinks": null,
+       "jobTitle": null,
+       "phonesPrimaryPhoneNumber": "123456789",
+       "phonesPrimaryPhoneCountryCode": null,
+       "phonesPrimaryPhoneCallingCode": "+1",
+       "phonesPrimaryPhoneCategory": null,
+       "phonesAdditionalPhones": null,
+       "avatarUrl": "https://twentyhq.github.io/placeholder-images/founders/brian-chesky.jpg",
+       "avatarFile": null,
+       "position": 1,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'+1':6 '+1123456789':7 '0123456789':9 '1123456789':8 '123456789':5 'airbnb.com':4 'brian':1 'chesky':2 '<somebody>@airbnb.com':3",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "companyId": "<new id 84>"
+      },
+      {
+       "id": "<new id 92>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "nameFirstName": "Dario",
+       "nameLastName": "Amodei",
+       "emailsPrimaryEmail": "<somebody>@anthropic.com",
+       "emailsAdditionalEmails": null,
+       "emailsCategories": null,
+       "linkedinLinkPrimaryLinkLabel": null,
+       "linkedinLinkPrimaryLinkUrl": null,
+       "linkedinLinkSecondaryLinks": null,
+       "jobTitle": null,
+       "phonesPrimaryPhoneNumber": "555123456",
+       "phonesPrimaryPhoneCountryCode": null,
+       "phonesPrimaryPhoneCallingCode": "+1",
+       "phonesPrimaryPhoneCategory": null,
+       "phonesAdditionalPhones": null,
+       "avatarUrl": "https://twentyhq.github.io/placeholder-images/founders/dario-amodei.jpg",
+       "avatarFile": null,
+       "position": 2,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'+1':6 '+1555123456':7 '0555123456':9 '1555123456':8 '555123456':5 'amodei':2 '<somebody>@anthropic.com':3 'anthropic.com':4 'dario':1",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "companyId": "<new id 85>"
+      },
+      {
+       "id": "<new id 97>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "nameFirstName": "Dylan",
+       "nameLastName": "Field",
+       "emailsPrimaryEmail": "<somebody>@figma.com",
+       "emailsAdditionalEmails": null,
+       "emailsCategories": null,
+       "linkedinLinkPrimaryLinkLabel": null,
+       "linkedinLinkPrimaryLinkUrl": null,
+       "linkedinLinkSecondaryLinks": null,
+       "jobTitle": null,
+       "phonesPrimaryPhoneNumber": "098822619",
+       "phonesPrimaryPhoneCountryCode": null,
+       "phonesPrimaryPhoneCallingCode": "+1",
+       "phonesPrimaryPhoneCategory": null,
+       "phonesAdditionalPhones": null,
+       "avatarUrl": "https://twentyhq.github.io/placeholder-images/founders/dylan-field.jpg",
+       "avatarFile": null,
+       "position": 4,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'+1':6 '+1098822619':7 '0098822619':9 '098822619':5 '1098822619':8 'dylan':1 'field':2 '<somebody>@figma.com':3 'figma.com':4",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "companyId": "<new id 86>"
+      },
+      {
+       "id": "<new id 102>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "nameFirstName": "Ivan",
+       "nameLastName": "Zhao",
+       "emailsPrimaryEmail": "<somebody>@notion.com",
+       "emailsAdditionalEmails": null,
+       "emailsCategories": null,
+       "linkedinLinkPrimaryLinkLabel": null,
+       "linkedinLinkPrimaryLinkUrl": null,
+       "linkedinLinkSecondaryLinks": null,
+       "jobTitle": null,
+       "phonesPrimaryPhoneNumber": "882261739",
+       "phonesPrimaryPhoneCountryCode": null,
+       "phonesPrimaryPhoneCallingCode": "+1",
+       "phonesPrimaryPhoneCategory": null,
+       "phonesAdditionalPhones": null,
+       "avatarUrl": "https://twentyhq.github.io/placeholder-images/founders/ivan-zhao.jpg",
+       "avatarFile": null,
+       "position": 5,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'+1':6 '+1882261739':7 '0882261739':9 '1882261739':8 '882261739':5 'ivan':1 'notion.com':4 'zhao':2 '<somebody>@notion.com':3",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "companyId": "<new id 87>"
+      },
+      {
+       "id": "<new id 95>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "nameFirstName": "Patrick",
+       "nameLastName": "Collison",
+       "emailsPrimaryEmail": "<somebody>@stripe.com",
+       "emailsAdditionalEmails": null,
+       "emailsCategories": null,
+       "linkedinLinkPrimaryLinkLabel": null,
+       "linkedinLinkPrimaryLinkUrl": null,
+       "linkedinLinkSecondaryLinks": null,
+       "jobTitle": null,
+       "phonesPrimaryPhoneNumber": "987625341",
+       "phonesPrimaryPhoneCountryCode": null,
+       "phonesPrimaryPhoneCallingCode": "+1",
+       "phonesPrimaryPhoneCategory": null,
+       "phonesAdditionalPhones": null,
+       "avatarUrl": "https://twentyhq.github.io/placeholder-images/founders/patrick-collison.jpg",
+       "avatarFile": null,
+       "position": 3,
+       "createdBySource": "SYSTEM",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "SYSTEM",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "searchVector": "'+1':6 '+1987625341':7 '0987625341':9 '1987625341':8 '987625341':5 'collison':2 '<somebody>@stripe.com':3 'patrick':1 'stripe.com':4",
+       "_accessGroupIds": null,
+       "_isPrivate": false,
+       "companyId": "<new id 88>"
+      }
+     ]
+    },
+    "workspace.workspaceMember": {
+     "inserted": [
+      {
+       "id": "<new id 93>",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "position": 0,
+       "nameFirstName": "",
+       "nameLastName": "",
+       "colorScheme": "System",
+       "uiScale": "Default",
+       "openRecordIn": "SIDE_PANEL",
+       "locale": "en",
+       "avatarUrl": null,
+       "userEmail": "iris@example.com",
+       "jobTitle": null,
+       "calendarStartDay": 7,
+       "userId": "<user of iris>",
+       "timeZone": "system",
+       "dateFormat": "SYSTEM",
+       "timeFormat": "SYSTEM",
+       "numberFormat": "SYSTEM",
+       "searchVector": "'iris@example.com':1",
+       "createdBySource": "MANUAL",
+       "createdByWorkspaceMemberId": null,
+       "createdByName": "System",
+       "createdByContext": null,
+       "updatedBySource": "MANUAL",
+       "updatedByWorkspaceMemberId": null,
+       "updatedByName": "System",
+       "updatedByContext": null,
+       "_accessGroupIds": null,
+       "_isPrivate": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "activate-again",
+   "title": "a second time",
+   "caller": "iris",
+   "operation": "ActivateWorkspace",
+   "variables": {
+    "input": {}
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "activateWorkspace": {
+       "id": "<the new workspace>",
+       "__typename": "Workspace"
+      }
+     }
+    }
+   },
+   "rows": {}
+  },
+  {
+   "case": "activated-read",
+   "title": "reads itself after it",
+   "caller": "iris",
+   "operation": "GetCurrentUser",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "currentUser": {
+       "id": "<user of iris>",
+       "firstName": "",
+       "lastName": "",
+       "email": "iris@example.com",
+       "hasPassword": true,
+       "canAccessFullAdminPanel": true,
+       "canImpersonate": true,
+       "canDeleteUser": true,
+       "supportUserHash": null,
+       "onboardingStatus": "SYNC_EMAIL",
+       "previousOnboardingStatus": null,
+       "isWorkspaceCreator": true,
+       "workspaceMember": {
+        "id": "<member of iris>",
+        "name": {
+         "firstName": "",
+         "lastName": "",
+         "__typename": "FullName"
+        },
+        "colorScheme": "System",
+        "uiScale": "Default",
+        "openRecordIn": "SIDE_PANEL",
+        "avatarUrl": "",
+        "locale": "en",
+        "userEmail": "iris@example.com",
+        "userId": "<user of iris>",
+        "userWorkspaceId": "<membership of iris>",
+        "timeZone": "system",
+        "dateFormat": "SYSTEM",
+        "timeFormat": "SYSTEM",
+        "calendarStartDay": 7,
+        "numberFormat": "SYSTEM",
+        "__typename": "WorkspaceMember",
+        "roles": [
+         {
+          "id": "<new id 1>",
+          "universalIdentifier": "20202020-02c2-43f2-b94d-cab1f2b532eb",
+          "__typename": "Role"
+         }
+        ]
+       },
+       "workspaceMembers": [
+        {
+         "id": "<member of iris>",
+         "name": {
+          "firstName": "",
+          "lastName": "",
+          "__typename": "FullName"
+         },
+         "avatarUrl": "",
+         "userEmail": "iris@example.com",
+         "userId": "<user of iris>",
+         "userWorkspaceId": "<membership of iris>",
+         "__typename": "WorkspaceMember"
+        }
+       ],
+       "deletedWorkspaceMembers": [],
+       "currentUserWorkspace": {
+        "id": "<membership of iris>",
+        "permissionFlags": [
+         "API_KEYS_AND_WEBHOOKS",
+         "WORKSPACE",
+         "WORKSPACE_MEMBERS",
+         "ROLES",
+         "DATA_MODEL",
+         "SECURITY",
+         "WORKFLOWS",
+         "IMPERSONATE",
+         "SSO_BYPASS",
+         "APPLICATIONS",
+         "MARKETPLACE_APPS",
+         "LAYOUTS",
+         "BILLING",
+         "AI_SETTINGS",
+         "AI",
+         "VIEWS",
+         "UPLOAD_FILE",
+         "DOWNLOAD_FILE",
+         "SEND_EMAIL_TOOL",
+         "CREATE_CALENDAR_EVENT_TOOL",
+         "HTTP_REQUEST_TOOL",
+         "CODE_INTERPRETER_TOOL",
+         "IMPORT_CSV",
+         "EXPORT_CSV",
+         "CONNECTED_ACCOUNTS",
+         "PROFILE_INFORMATION",
+         "READ_PRIVATE_CHANNELS"
+        ],
+        "isImpersonating": false,
+        "isInboxNotificationPreviewEnabled": true,
+        "inboxAttentionPreferences": {
+         "member": [],
+         "__typename": "InboxAttentionPreferences"
+        },
+        "objectRecordsPermissions": [
+         {
+          "objectMetadataId": "<new id 2>",
+          "canCreateAllRecords": false,
+          "canReadAllRecords": false,
+          "canUpdateAllRecords": false,
+          "canSoftDeleteAllRecords": false,
+          "canDestroyAllRecords": false,
+          "unreadableFields": [],
+          "uneditableFields": [
+           "<new id 3>",
+           "<new id 4>",
+           "<new id 5>",
+           "<new id 6>",
+           "<new id 7>",
+           "<new id 8>",
+           "<new id 9>",
+           "<new id 10>",
+           "<new id 11>",
+           "<new id 12>",
+           "<new id 13>",
+           "<new id 14>",
+           "<new id 15>",
+           "<new id 16>",
+           "<new id 17>",
+           "<new id 18>",
+           "<new id 19>",
+           "<new id 20>",
+           "<new id 21>"
+          ],
+          "canReadSomeRecords": false,
+          "rowLevelRecordsPermissions": null,
+          "__typename": "ObjectRecordsPermissions"
+         },
+         {
+          "objectMetadataId": "<new id 22>",
+          "canCreateAllRecords": true,
+          "canReadAllRecords": true,
+          "canUpdateAllRecords": true,
+          "canSoftDeleteAllRecords": true,
+          "canDestroyAllRecords": true,
+          "unreadableFields": [],
+          "uneditableFields": [
+           "<new id 23>"
+          ],
+          "canReadSomeRecords": true,
+          "rowLevelRecordsPermissions": null,
+          "__typename": "ObjectRecordsPermissions"
+         },
+         "<38 more>"
+        ],
+        "twoFactorAuthenticationMethodSummary": [],
+        "__typename": "UserWorkspace"
+       },
+       "currentWorkspace": {
+        "id": "<the new workspace>",
+        "displayName": "Orchard",
+        "logo": "",
+        "accentColor": "blue",
+        "uiScale": "Normal",
+        "inviteHash": "<inviteHash: 36 base64url>",
+        "allowImpersonation": true,
+        "activationStatus": "ACTIVE",
+        "isPublicInviteLinkEnabled": true,
+        "isCampaignClickTrackingEnabled": false,
+        "isCampaignOpenTrackingEnabled": false,
+        "workspaceDiscoverability": "PUBLIC",
+        "isGoogleAuthEnabled": false,
+        "isMicrosoftAuthEnabled": false,
+        "isPasswordAuthEnabled": true,
+        "isGoogleAuthBypassEnabled": false,
+        "isMicrosoftAuthBypassEnabled": false,
+        "isPasswordAuthBypassEnabled": false,
+        "subdomain": "orchard",
+        "customDomain": null,
+        "hasValidSignedEnterpriseKey": false,
+        "hasValidEnterpriseValidityToken": false,
+        "workspaceCustomApplication": {
+         "id": "<new id 24>",
+         "__typename": "Application"
+        },
+        "installedApplications": [
+         {
+          "runHealthCheckOnUserPreferences": false,
+          "id": "<new id 25>",
+          "name": "Standard",
+          "description": null,
+          "universalIdentifier": "20202020-64aa-4b6f-b003-9c74b97cee20",
+          "logoUrl": null,
+          "createdAt": "<now>",
+          "__typename": "Application"
+         },
+         {
+          "runHealthCheckOnUserPreferences": false,
+          "id": "<new id 24>",
+          "name": "Custom",
+          "description": null,
+          "universalIdentifier": "<new id 24>",
+          "logoUrl": null,
+          "createdAt": "<now>",
+          "__typename": "Application"
+         }
+        ],
+        "isCustomDomainEnabled": false,
+        "iframeMediaPermissions": [],
+        "workspaceUrls": {
+         "subdomainUrl": "http://localhost:3570/",
+         "customUrl": null,
+         "__typename": "WorkspaceUrls"
+        },
+        "featureFlags": [
+         {
+          "key": "IS_REST_METADATA_API_NEW_FORMAT_DIRECT",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_INTERNAL_IMPORT_COLUMN_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         },
+         {
+          "key": "IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED",
+          "value": true,
+          "__typename": "FeatureFlag"
+         }
+        ],
+        "currentBillingSubscription": null,
+        "billingCustomer": null,
+        "billingSubscriptions": [],
+        "billingEntitlements": [
+         {
+          "key": "SSO",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "CUSTOM_DOMAIN",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "RLS",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "RECORD_SHARING",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "AUDIT_LOGS",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "USAGE_LIMIT",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "VALIDATION_RULES",
+          "value": false,
+          "__typename": "BillingEntitlement"
+         },
+         {
+          "key": "CUSTOM_ROLES",
+          "value": true,
+          "__typename": "BillingEntitlement"
+         }
+        ],
+        "isTrialAvailable": false,
+        "workspaceMembersCount": 1,
+        "defaultRole": {
+         "id": "<new id 26>",
+         "label": "Member",
+         "description": "Member role",
+         "icon": "IconUser",
+         "canUpdateAllSettings": false,
+         "canAccessAllTools": true,
+         "canAccessAllInboxChannels": true,
+         "isEditable": true,
+         "areRecordPermissionsEditable": true,
+         "canReadAllObjectRecords": true,
+         "canUpdateAllObjectRecords": true,
+         "canSoftDeleteAllObjectRecords": true,
+         "canDestroyAllObjectRecords": true,
+         "canBeAssignedToUsers": true,
+         "canBeAssignedToAgents": false,
+         "canBeAssignedToApiKeys": false,
+         "applicationId": "<new id 24>",
+         "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+         "__typename": "Role"
+        },
+        "aiChatModelTier": "fast",
+        "aiChatAssistantProfile": {
+         "displayName": "Marcel",
+         "avatarShape": "hexagon",
+         "avatarColor": "blue",
+         "avatarFace": "default",
+         "isAvatarAnimated": true,
+         "__typename": "AiChatAssistantProfile"
+        },
+        "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+        "aiChatInboxAssistantMode": "AUTOMATIC",
+        "aiAgentModelTier": "fast",
+        "isAutoModelSelectionEnabled": true,
+        "aiModelIdByTier": {},
+        "aiAdditionalInstructions": null,
+        "aiDataPolicy": null,
+        "isTwoFactorAuthenticationEnforced": false,
+        "trashRetentionDays": 14,
+        "eventLogRetentionDays": 3,
+        "editableProfileFields": [
+         "email",
+         "profilePicture",
+         "firstName",
+         "lastName"
+        ],
+        "isInternalImportEnabled": false,
+        "__typename": "Workspace"
+       },
+       "availableWorkspaces": {
+        "availableWorkspacesForSignIn": [
+         {
+          "id": "<the new workspace>",
+          "displayName": "Orchard",
+          "loginToken": "<loginToken: jwt>",
+          "personalInviteToken": null,
+          "workspaceUrls": {
+           "subdomainUrl": "http://localhost:3570/",
+           "customUrl": null,
+           "__typename": "WorkspaceUrls"
+          },
+          "logo": "",
+          "sso": [],
+          "__typename": "AvailableWorkspace"
+         }
+        ],
+        "availableWorkspacesForSignUp": [],
+        "__typename": "AvailableWorkspaces"
+       },
+       "userVars": {
+        "ONBOARDING_INVITE_TEAM_PENDING": true,
+        "ONBOARDING_CONNECT_ACCOUNT_PENDING": true
+       },
+       "__typename": "User"
+      }
+     }
+    }
+   }
+  },
+  {
+   "case": "contents",
+   "title": "what the new workspace holds",
+   "contents": {
+    "workspace": {
+     "id": "<the new workspace>",
+     "displayName": "Orchard",
+     "logo": null,
+     "inviteHash": "<inviteHash: 36 base64url>",
+     "deletedAt": null,
+     "createdAt": "<now>",
+     "updatedAt": "<now>",
+     "allowImpersonation": true,
+     "isPublicInviteLinkEnabled": true,
+     "activationStatus": "ACTIVE",
+     "metadataVersion": 2,
+     "databaseSchema": "<schema of the new workspace>",
+     "subdomain": "orchard",
+     "customDomain": null,
+     "isGoogleAuthEnabled": true,
+     "isTwoFactorAuthenticationEnforced": false,
+     "isPasswordAuthEnabled": true,
+     "isMicrosoftAuthEnabled": true,
+     "isCustomDomainEnabled": false,
+     "defaultRoleId": "<new id 1>",
+     "trashRetentionDays": 14,
+     "isGoogleAuthBypassEnabled": false,
+     "isPasswordAuthBypassEnabled": false,
+     "isMicrosoftAuthBypassEnabled": false,
+     "workspaceCustomApplicationId": "<new id 2>",
+     "editableProfileFields": [
+      "email",
+      "profilePicture",
+      "firstName",
+      "lastName"
+     ],
+     "eventLogRetentionDays": 3,
+     "suspendedAt": null,
+     "aiAdditionalInstructions": null,
+     "logoFileId": null,
+     "isInternalMessagesImportEnabled": false,
+     "workspaceDiscoverability": "PUBLIC",
+     "aiChatModelTier": "fast",
+     "aiAgentModelTier": "fast",
+     "isAutoModelSelectionEnabled": true,
+     "aiModelIdByTier": {},
+     "aiEvaluationModelId": null,
+     "allowedEmbeddingOrigins": [],
+     "isCampaignClickTrackingEnabled": false,
+     "isCampaignOpenTrackingEnabled": false,
+     "aiChatDirectMessageAssistantMode": "MENTION_ONLY",
+     "aiChatInboxAssistantMode": "AUTOMATIC",
+     "iframeMediaPermissions": [],
+     "aiChatAssistantProfile": {
+      "avatarFace": "default",
+      "avatarColor": "blue",
+      "avatarShape": "hexagon",
+      "displayName": "Marcel",
+      "isAvatarAnimated": true
+     },
+     "aiDataPolicy": {
+      "isZeroDataRetentionRequired": false,
+      "requiredDataResidencyRegion": null,
+      "isProductImprovementDataSharingEnabled": true
+     },
+     "isInternalImportEnabled": false,
+     "accentColor": "blue",
+     "uiScale": "Normal"
+    },
+    "rows of core by table": {
+     "application": 2,
+     "applicationRegistration": 1,
+     "commandMenuItem": 123,
+     "featureFlag": 3,
+     "fieldMetadata": 699,
+     "fieldMetadataOption": 80,
+     "file": 4,
+     "inboxChannel": 1,
+     "indexFieldMetadata": 169,
+     "indexMetadata": 137,
+     "keyValuePair": 3,
+     "navigationMenuItem": 21,
+     "objectMetadata": 40,
+     "pageLayout": 64,
+     "pageLayoutTab": 106,
+     "pageLayoutWidget": 124,
+     "permissionFlag": 27,
+     "relatedRecordPath": 33,
+     "searchFieldMetadata": 37,
+     "skill": 16,
+     "timelineActivityType": 16,
+     "upgradeMigration": 1,
+     "userSession": 1,
+     "userWorkspace": 1,
+     "view": 71,
+     "viewField": 478,
+     "viewFieldGroup": 40,
+     "viewFilter": 15,
+     "viewGroup": 12,
+     "viewSort": 14,
+     "workflow": 2,
+     "workflowVersion": 2
+    },
+    "records by table": {
+     "agentTurn": 0,
+     "attachment": 0,
+     "blocklist": 0,
+     "calendarChannelEventAssociation": 0,
+     "calendarEvent": 0,
+     "calendarEventParticipant": 0,
+     "calendarEventTarget": 0,
+     "call": 0,
+     "callParticipant": 0,
+     "callRecording": 0,
+     "callTarget": 0,
+     "campaignDelivery": 0,
+     "company": 5,
+     "dashboard": 1,
+     "inboxMessage": 0,
+     "inboxMessagePart": 0,
+     "inboxMessageReaction": 0,
+     "inboxThread": 0,
+     "inboxThreadParticipant": 0,
+     "inboxThreadTarget": 0,
+     "message": 0,
+     "messageCampaign": 0,
+     "messageChannelMessageAssociation": 0,
+     "messageChannelMessageAssociationMessageFolder": 0,
+     "messageList": 0,
+     "messageListMember": 0,
+     "messageParticipant": 0,
+     "messageSuppression": 0,
+     "messageThread": 0,
+     "messageThreadTarget": 0,
+     "note": 0,
+     "noteTarget": 0,
+     "opportunity": 6,
+     "person": 5,
+     "recordShare": 0,
+     "shortLink": 0,
+     "task": 0,
+     "taskTarget": 0,
+     "workflowRun": 0,
+     "workspaceMember": 1
+    },
+    "objects": [
+     "agentTurn: 19 fields, system",
+     "attachment: 21 fields, system",
+     "blocklist: 11 fields, system",
+     "calendarChannelEventAssociation: 14 fields, system",
+     "calendarEvent: 24 fields, system",
+     "calendarEventParticipant: 15 fields, system",
+     "calendarEventTarget: 15 fields, system",
+     "call: 20 fields, system",
+     "callParticipant: 14 fields, system",
+     "callRecording: 22 fields, system",
+     "callTarget: 15 fields, system",
+     "campaignDelivery: 19 fields, system",
+     "company: 24 fields, searchable",
+     "dashboard: 12 fields, searchable",
+     "inboxMessage: 14 fields, system",
+     "inboxMessagePart: 27 fields, system",
+     "inboxMessageReaction: 8 fields, system",
+     "inboxThread: 34 fields, system",
+     "inboxThreadParticipant: 13 fields, system",
+     "inboxThreadTarget: 9 fields, system",
+     "message: 19 fields, system",
+     "messageCampaign: 30 fields, system, searchable",
+     "messageChannelMessageAssociation: 17 fields, system",
+     "messageChannelMessageAssociationMessageFolder: 10 fields, system",
+     "messageList: 13 fields, system, searchable",
+     "messageListMember: 10 fields, system",
+     "messageParticipant: 15 fields, system",
+     "messageSuppression: 9 fields, system",
+     "messageThread: 12 fields, system",
+     "messageThreadTarget: 15 fields, system",
+     "note: 13 fields, searchable",
+     "noteTarget: 13 fields, system",
+     "opportunity: 23 fields, searchable",
+     "person: 29 fields, searchable",
+     "shortLink: 11 fields, system",
+     "task: 16 fields, searchable",
+     "taskTarget: 13 fields, system",
+     "timelineActivity: 26 fields, system",
+     "workflowRun: 18 fields, system",
+     "workspaceMember: 37 fields, system, searchable"
+    ],
+    "views": [
+     "attachment: All {objectLabelPlural} (TABLE, key INDEX, position 0, 10 fields)",
+     "attachment: Attachment Record Page Fields (FIELDS_WIDGET, key null, position 0, 2 fields)",
+     "blocklist: All {objectLabelPlural} (TABLE, key INDEX, position 0, 3 fields)",
+     "blocklist: Blocklist Record Page Fields (FIELDS_WIDGET, key null, position 0, 3 fields)",
+     "calendarChannelEventAssociation: All {objectLabelPlural} (TABLE, key INDEX, position 0, 4 fields)",
+     "calendarChannelEventAssociation: Calendar Channel Event Association Record Page Fields (FIELDS_WIDGET, key null, position 0, 5 fields)",
+     "calendarEvent: All {objectLabelPlural} (TABLE, key INDEX, position 0, 8 fields)",
+     "calendarEvent: Calendar Event Record Page Fields (FIELDS_WIDGET, key null, position 0, 13 fields)",
+     "calendarEventParticipant: All {objectLabelPlural} (TABLE, key INDEX, position 0, 8 fields)",
+     "calendarEventParticipant: Calendar Event Participant Record Page Fields (FIELDS_WIDGET, key null, position 0, 9 fields)",
+     "call: All {objectLabelPlural} (TABLE, key INDEX, position 0, 8 fields)",
+     "call: Call Record Page Fields (FIELDS_WIDGET, key null, position 0, 11 fields)",
+     "callParticipant: All {objectLabelPlural} (TABLE, key INDEX, position 0, 7 fields)",
+     "callParticipant: Call Participant Record Page Fields (FIELDS_WIDGET, key null, position 0, 8 fields)",
+     "callRecording: All {objectLabelPlural} (TABLE, key INDEX, position 0, 4 fields)",
+     "callRecording: Call Recording Record Page Fields (FIELDS_WIDGET, key null, position 0, 9 fields)",
+     "company: All {objectLabelPlural} (TABLE, key INDEX, position 0, 7 fields)",
+     "company: Company Record Page Fields (FIELDS_WIDGET, key null, position 0, 15 fields)",
+     "company: All Companies (TABLE, key null, position 1, 7 fields)",
+     "dashboard: All {objectLabelPlural} (TABLE, key INDEX, position 0, 4 fields)",
+     "dashboard: All Dashboards (TABLE, key null, position 1, 4 fields)",
+     "inboxThread: Open (LIST, key null, position 0, 6 fields)",
+     "inboxThread: Open (LIST, key null, position 0, 6 fields)",
+     "inboxThread: Needs input (LIST, key null, position 0.5, 6 fields)",
+     "inboxThread: Mentions (LIST, key null, position 1, 6 fields)",
+     "inboxThread: Needs input (LIST, key null, position 1, 6 fields)",
+     "inboxThread: Assigned to me (LIST, key null, position 1.25, 6 fields)",
+     "inboxThread: Unassigned (LIST, key null, position 1.75, 6 fields)",
+     "inboxThread: Mentions (LIST, key null, position 2, 6 fields)",
+     "inboxThread: Snoozed (LIST, key null, position 2, 6 fields)",
+     "inboxThread: Assigned to me (LIST, key null, position 3, 6 fields)",
+     "inboxThread: Done (LIST, key null, position 3, 6 fields)",
+     "inboxThread: Unassigned (LIST, key null, position 3.5, 6 fields)",
+     "inboxThread: Snoozed (LIST, key null, position 4, 6 fields)",
+     "inboxThread: Done (LIST, key null, position 5, 6 fields)",
+     "message: All {objectLabelPlural} (TABLE, key INDEX, position 0, 7 fields)",
+     "message: Message Record Page Fields (FIELDS_WIDGET, key null, position 0, 7 fields)",
+     "messageCampaign: All {objectLabelPlural} (TABLE, key INDEX, position 0, 9 fields)",
+     "messageCampaign: Message Campaign Record Page Fields (FIELDS_WIDGET, key null, position 0, 13 fields)",
+     "messageCampaign: All Campaigns (LIST, key null, position 1, 9 fields)",
+     "messageChannelMessageAssociation: All {objectLabelPlural} (TABLE, key INDEX, position 0, 5 fields)",
+     "messageChannelMessageAssociation: Message Channel Message Association Record Page Fields (FIELDS_WIDGET, key null, position 0, 6 fields)",
+     "messageChannelMessageAssociationMessageFolder: All {objectLabelPlural} (TABLE, key INDEX, position 0, 3 fields)",
+     "messageChannelMessageAssociationMessageFolder: Message Channel Message Association Message Folder Record Page Fields (FIELDS_WIDGET, key null, position 0, 4 fields)",
+     "messageList: All {objectLabelPlural} (TABLE, key INDEX, position 0, 5 fields)",
+     "messageListMember: All {objectLabelPlural} (TABLE, key INDEX, position 0, 4 fields)",
+     "messageParticipant: All {objectLabelPlural} (TABLE, key INDEX, position 0, 7 fields)",
+     "messageParticipant: Message Participant Record Page Fields (FIELDS_WIDGET, key null, position 0, 7 fields)",
+     "messageThread: All {objectLabelPlural} (TABLE, key INDEX, position 0, 4 fields)",
+     "note: All {objectLabelPlural} (TABLE, key INDEX, position 0, 5 fields)",
+     "note: Note Record Page Fields (FIELDS_WIDGET, key null, position 0, 3 fields)",
+     "note: All Notes (TABLE, key null, position 1, 5 fields)",
+     "noteTarget: All {objectLabelPlural} (TABLE, key INDEX, position 0, 5 fields)",
+     "opportunity: All {objectLabelPlural} (TABLE, key INDEX, position 0, 6 fields)",
+     "opportunity: Opportunity Record Page Fields (FIELDS_WIDGET, key null, position 0, 14 fields)",
+     "opportunity: By Stage (KANBAN, key null, position 2, 6 fields)",
+     "person: All {objectLabelPlural} (TABLE, key INDEX, position 0, 8 fields)",
+     "person: Person Record Page Fields (FIELDS_WIDGET, key null, position 0, 18 fields)",
+     "person: All People (TABLE, key null, position 1, 8 fields)",
+     "person: List Members Table (TABLE_WIDGET, key null, position 1, 3 fields)",
+     "task: All {objectLabelPlural} (TABLE, key INDEX, position 0, 8 fields)",
+     "task: Task Record Page Fields (FIELDS_WIDGET, key null, position 0, 6 fields)",
+     "task: All Tasks (TABLE, key null, position 1, 8 fields)",
+     "task: By Status (KANBAN, key null, position 1, 5 fields)",
+     "task: Assigned to Me (TABLE, key null, position 2, 7 fields)",
+     "taskTarget: All {objectLabelPlural} (TABLE, key INDEX, position 0, 5 fields)",
+     "timelineActivity: All {objectLabelPlural} (TABLE, key INDEX, position 0, 10 fields)",
+     "workflowRun: Runs (TABLE, key INDEX, position 0, 3 fields)",
+     "workflowRun: Workflow Run Record Page Fields (FIELDS_WIDGET, key null, position 0, 11 fields)",
+     "workspaceMember: All {objectLabelPlural} (TABLE, key INDEX, position 0, 4 fields)",
+     "workspaceMember: Workspace Member Record Page Fields (FIELDS_WIDGET, key null, position 0, 7 fields)"
+    ],
+    "roles": [
+     {
+      "label": "Admin",
+      "description": "Admin role",
+      "icon": "IconUserCog",
+      "isEditable": false,
+      "canUpdateAllSettings": true,
+      "canAccessAllTools": true,
+      "canReadAllObjectRecords": true,
+      "canUpdateAllObjectRecords": true,
+      "canSoftDeleteAllObjectRecords": true,
+      "canDestroyAllObjectRecords": true,
+      "canBeAssignedToUsers": true,
+      "canBeAssignedToAgents": false,
+      "canBeAssignedToApiKeys": true
+     },
+     {
+      "label": "Member",
+      "description": "Member role",
+      "icon": "IconUser",
+      "isEditable": true,
+      "canUpdateAllSettings": false,
+      "canAccessAllTools": true,
+      "canReadAllObjectRecords": true,
+      "canUpdateAllObjectRecords": true,
+      "canSoftDeleteAllObjectRecords": true,
+      "canDestroyAllObjectRecords": true,
+      "canBeAssignedToUsers": true,
+      "canBeAssignedToAgents": false,
+      "canBeAssignedToApiKeys": false
+     },
+     {
+      "label": "Workspace Custom Application",
+      "description": "Default role of the workspace custom application",
+      "icon": "IconApps",
+      "isEditable": false,
+      "canUpdateAllSettings": true,
+      "canAccessAllTools": true,
+      "canReadAllObjectRecords": true,
+      "canUpdateAllObjectRecords": true,
+      "canSoftDeleteAllObjectRecords": true,
+      "canDestroyAllObjectRecords": true,
+      "canBeAssignedToUsers": false,
+      "canBeAssignedToAgents": false,
+      "canBeAssignedToApiKeys": false
+     }
+    ],
+    "applications": [
+     {
+      "name": "Custom",
+      "version": "1.0.1",
+      "sourceType": "local",
+      "canBeUninstalled": false
+     },
+     {
+      "name": "Standard",
+      "version": "1.0.1",
+      "sourceType": "local",
+      "canBeUninstalled": false
+     }
+    ],
+    "flags": [
+     {
+      "key": "IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED",
+      "value": true
+     },
+     {
+      "key": "IS_INTERNAL_IMPORT_COLUMN_ENABLED",
+      "value": true
+     },
+     {
+      "key": "IS_REST_METADATA_API_NEW_FORMAT_DIRECT",
+      "value": true
+     }
+    ],
+    "navigation menu": [
+     {
+      "type": "SECTION",
+      "name": null,
+      "position": -2,
+      "nameSingular": null,
+      "view": null
+     },
+     {
+      "type": "TAB",
+      "name": "Home",
+      "position": -1,
+      "nameSingular": null,
+      "view": null
+     },
+     {
+      "type": "SECTION",
+      "name": null,
+      "position": -1,
+      "nameSingular": null,
+      "view": null
+     },
+     {
+      "type": "TAB",
+      "name": "Chats",
+      "position": 0,
+      "nameSingular": null,
+      "view": null
+     },
+     {
+      "type": "SECTION",
+      "name": "Workspace",
+      "position": 0,
+      "nameSingular": null,
+      "view": null
+     },
+     {
+      "type": "OBJECT",
+      "name": null,
+      "position": 0,
+      "nameSingular": "company",
+      "view": null
+     },
+     {
+      "type": "OBJECT",
+      "name": null,
+      "position": 0,
+      "nameSingular": "messageCampaign",
+      "view": null
+     },
+     {
+      "type": "NATIVE_PAGE",
+      "name": null,
+      "position": 0,
+      "nameSingular": null,
+      "view": null
+     },
+     {
+      "type": "OBJECT",
+      "name": null,
+      "position": 1,
+      "nameSingular": "messageList",
+      "view": null
+     },
+     {
+      "type": "OBJECT",
+      "name": null,
+      "position": 1,
+      "nameSingular": "person",
+      "view": null
+     },
+     {
+      "type": "OBJECT",
+      "name": null,
+      "position": 1,
+      "nameSingular": "workflowRun",
+      "view": null
+     },
+     {
+      "type": "SECTION",
+      "name": null,
+      "position": 1,
+      "nameSingular": null,
+      "view": null
+     },
+     {
+      "type": "SECTION",
+      "name": null,
+      "position": 1.5,
+      "nameSingular": null,
+      "view": null
+     },
+     {
+      "type": "OBJECT",
+      "name": null,
+      "position": 2,
+      "nameSingular": "opportunity",
+      "view": null
+     },
+     {
+      "type": "SECTION",
+      "name": null,
+      "position": 2,
+      "nameSingular": null,
+      "view": null
+     },
+     {
+      "type": "NATIVE_PAGE",
+      "name": null,
+      "position": 2,
+      "nameSingular": null,
+      "view": null
+     },
+     {
+      "type": "OBJECT",
+      "name": null,
+      "position": 3,
+      "nameSingular": "task",
+      "view": null
+     },
+     {
+      "type": "OBJECT",
+      "name": null,
+      "position": 4,
+      "nameSingular": "note",
+      "view": null
+     },
+     {
+      "type": "OBJECT",
+      "name": null,
+      "position": 5,
+      "nameSingular": "dashboard",
+      "view": null
+     },
+     {
+      "type": "FOLDER",
+      "name": "Automations",
+      "position": 6,
+      "nameSingular": null,
+      "view": null
+     },
+     {
+      "type": "FOLDER",
+      "name": "Campaigns",
+      "position": 7,
+      "nameSingular": null,
+      "view": null
+     }
+    ]
+   }
+  },
+  {
+   "case": "step-back-first",
+   "title": "one step back at the first step",
+   "caller": "iris",
+   "operation": "GoBackToPreviousOnboardingStep",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "No previous onboarding step to go back to for user <user of iris> in workspace <the new workspace>",
+       "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "userFriendlyMessage": "There is no previous onboarding step to go back to."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": {},
+   "reads": {
+    "currentUser": []
+   }
+  },
+  {
+   "case": "step-skip-sync",
+   "title": "the step of the mail account is skipped",
+   "caller": "iris",
+   "operation": "SkipSyncEmailOnboardingStep",
+   "variables": {
+    "isAutoSkipped": false
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "skipSyncEmailOnboardingStep": {
+       "success": true,
+       "__typename": "OnboardingStepSuccess"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.keyValuePair": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of iris>",
+       "workspaceId": "<the new workspace>",
+       "key": "ONBOARDING_REVERSIBLE_STEP_HISTORY",
+       "value": [
+        "SYNC_EMAIL"
+       ],
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      }
+     ],
+     "deleted": [
+      {
+       "id": "<new id 2>",
+       "userId": "<user of iris>",
+       "workspaceId": "<the new workspace>",
+       "key": "ONBOARDING_CONNECT_ACCOUNT_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      }
+     ]
+    }
+   },
+   "reads": {
+    "currentUser": [
+     {
+      "at": "data.currentUser.onboardingStatus",
+      "from": "SYNC_EMAIL",
+      "to": "PROFILE_CREATION"
+     },
+     {
+      "at": "data.currentUser.previousOnboardingStatus",
+      "from": null,
+      "to": "SYNC_EMAIL"
+     },
+     {
+      "at": "data.currentUser.userVars.ONBOARDING_CONNECT_ACCOUNT_PENDING",
+      "from": true
+     }
+    ]
+   }
+  },
+  {
+   "case": "step-back",
+   "title": "one step back",
+   "caller": "iris",
+   "operation": "GoBackToPreviousOnboardingStep",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "goBackToPreviousOnboardingStep": {
+       "onboardingStatus": "SYNC_EMAIL",
+       "previousOnboardingStatus": null,
+       "__typename": "OnboardingStepNavigation"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.keyValuePair": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of iris>",
+       "workspaceId": "<the new workspace>",
+       "key": "ONBOARDING_CONNECT_ACCOUNT_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      }
+     ],
+     "updated": [
+      {
+       "id": "<new id 2>",
+       "set": {
+        "value": {
+         "from": [
+          "SYNC_EMAIL"
+         ],
+         "to": []
+        }
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "currentUser": [
+     {
+      "at": "data.currentUser.onboardingStatus",
+      "from": "PROFILE_CREATION",
+      "to": "SYNC_EMAIL"
+     },
+     {
+      "at": "data.currentUser.previousOnboardingStatus",
+      "from": "SYNC_EMAIL",
+      "to": null
+     },
+     {
+      "at": "data.currentUser.userVars.ONBOARDING_CONNECT_ACCOUNT_PENDING",
+      "to": true
+     }
+    ]
+   }
+  },
+  {
+   "case": "step-skip-sync-again",
+   "title": "and skipped again",
+   "caller": "iris",
+   "operation": "SkipSyncEmailOnboardingStep",
+   "variables": {
+    "isAutoSkipped": true
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "skipSyncEmailOnboardingStep": {
+       "success": true,
+       "__typename": "OnboardingStepSuccess"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.keyValuePair": {
+     "deleted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of iris>",
+       "workspaceId": "<the new workspace>",
+       "key": "ONBOARDING_CONNECT_ACCOUNT_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      }
+     ]
+    }
+   },
+   "reads": {
+    "currentUser": [
+     {
+      "at": "data.currentUser.onboardingStatus",
+      "from": "SYNC_EMAIL",
+      "to": "PROFILE_CREATION"
+     },
+     {
+      "at": "data.currentUser.userVars.ONBOARDING_CONNECT_ACCOUNT_PENDING",
+      "from": true
+     }
+    ]
+   }
+  },
+  {
+   "case": "step-profile",
+   "title": "the step of the profile",
+   "caller": "iris",
+   "operation": "UpdateWorkspaceMemberSettings",
+   "variables": {
+    "input": {
+     "workspaceMemberId": "<member of iris>",
+     "update": {
+      "name": {
+       "firstName": "Iris",
+       "lastName": "Example"
+      }
+     }
+    }
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateWorkspaceMemberSettings": true
+     }
+    }
+   },
+   "rows": {
+    "core.keyValuePair": {
+     "updated": [
+      {
+       "id": "<new id 1>",
+       "set": {
+        "value": {
+         "from": [],
+         "to": [
+          "PROFILE_CREATION"
+         ]
+        }
+       }
+      }
+     ],
+     "deleted": [
+      {
+       "id": "<new id 2>",
+       "userId": "<user of iris>",
+       "workspaceId": "<the new workspace>",
+       "key": "ONBOARDING_CREATE_PROFILE_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      }
+     ]
+    },
+    "workspace.workspaceMember": {
+     "updated": [
+      {
+       "id": "<member of iris>",
+       "row": {
+        "id": "<member of iris>",
+        "createdAt": "<now>",
+        "updatedAt": "<now>",
+        "deletedAt": null,
+        "position": 0,
+        "nameFirstName": "Iris",
+        "nameLastName": "Example",
+        "colorScheme": "System",
+        "uiScale": "Default",
+        "openRecordIn": "SIDE_PANEL",
+        "locale": "en",
+        "avatarUrl": null,
+        "userEmail": "iris@example.com",
+        "jobTitle": null,
+        "calendarStartDay": 7,
+        "userId": "<user of iris>",
+        "timeZone": "system",
+        "dateFormat": "SYSTEM",
+        "timeFormat": "SYSTEM",
+        "numberFormat": "SYSTEM",
+        "searchVector": "'example':2 'iris':1 'iris@example.com':3",
+        "createdBySource": "MANUAL",
+        "createdByWorkspaceMemberId": null,
+        "createdByName": "System",
+        "createdByContext": null,
+        "updatedBySource": "MANUAL",
+        "updatedByWorkspaceMemberId": null,
+        "updatedByName": "System",
+        "updatedByContext": null,
+        "_accessGroupIds": null,
+        "_isPrivate": false
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "currentUser": [
+     {
+      "at": "data.currentUser.onboardingStatus",
+      "from": "PROFILE_CREATION",
+      "to": "INVITE_TEAM"
+     },
+     {
+      "at": "data.currentUser.previousOnboardingStatus",
+      "from": null,
+      "to": "PROFILE_CREATION"
+     },
+     {
+      "at": "data.currentUser.workspaceMember.name.firstName",
+      "from": "",
+      "to": "Iris"
+     },
+     {
+      "at": "data.currentUser.workspaceMember.name.lastName",
+      "from": "",
+      "to": "Example"
+     },
+     {
+      "at": "data.currentUser.workspaceMembers[<member of iris>].name.firstName",
+      "from": "",
+      "to": "Iris"
+     },
+     {
+      "at": "data.currentUser.workspaceMembers[<member of iris>].name.lastName",
+      "from": "",
+      "to": "Example"
+     }
+    ]
+   }
+  },
+  {
+   "case": "step-company",
+   "title": "the step of the company",
+   "caller": "iris",
+   "operation": "EnrichWorkspaceCompany",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "enrichWorkspaceCompany": {
+       "outcome": "unavailable",
+       "enrichment": null,
+       "personOutcome": "unavailable",
+       "personEnrichment": null,
+       "__typename": "WorkspaceCompanyEnrichmentResult"
+      }
+     }
+    }
+   },
+   "rows": {},
+   "reads": {
+    "currentUser": []
+   }
+  },
+  {
+   "case": "step-invite",
+   "title": "the step of the invitations, with nobody",
+   "caller": "iris",
+   "operation": "SendInvitations",
+   "variables": {
+    "emails": []
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "sendInvitations": {
+       "success": true,
+       "errors": [],
+       "result": [],
+       "__typename": "SendInvitations"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.keyValuePair": {
+     "updated": [
+      {
+       "id": "<new id 1>",
+       "set": {
+        "value": {
+         "from": [
+          "PROFILE_CREATION"
+         ],
+         "to": [
+          "PROFILE_CREATION",
+          "INVITE_TEAM"
+         ]
+        }
+       }
+      }
+     ],
+     "deleted": [
+      {
+       "id": "<new id 2>",
+       "userId": null,
+       "workspaceId": "<the new workspace>",
+       "key": "ONBOARDING_INVITE_TEAM_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      }
+     ]
+    }
+   },
+   "reads": {
+    "currentUser": [
+     {
+      "at": "data.currentUser.onboardingStatus",
+      "from": "INVITE_TEAM",
+      "to": "COMPLETED"
+     },
+     {
+      "at": "data.currentUser.previousOnboardingStatus",
+      "from": "PROFILE_CREATION",
+      "to": "INVITE_TEAM"
+     },
+     {
+      "at": "data.currentUser.userVars.ONBOARDING_INVITE_TEAM_PENDING",
+      "from": true
+     }
+    ]
+   }
+  },
+  {
+   "case": "step-back-end",
+   "title": "one step back at the end",
+   "caller": "iris",
+   "operation": "GoBackToPreviousOnboardingStep",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "goBackToPreviousOnboardingStep": {
+       "onboardingStatus": "INVITE_TEAM",
+       "previousOnboardingStatus": "PROFILE_CREATION",
+       "__typename": "OnboardingStepNavigation"
+      }
+     }
+    }
+   },
+   "rows": {
+    "core.keyValuePair": {
+     "inserted": [
+      {
+       "id": "<new id 1>",
+       "userId": "<user of iris>",
+       "workspaceId": "<the new workspace>",
+       "key": "ONBOARDING_INVITE_TEAM_PENDING",
+       "value": true,
+       "textValueDeprecated": null,
+       "type": "USER_VARIABLE",
+       "createdAt": "<now>",
+       "updatedAt": "<now>",
+       "deletedAt": null,
+       "applicationId": null
+      }
+     ],
+     "updated": [
+      {
+       "id": "<new id 2>",
+       "set": {
+        "value": {
+         "from": [
+          "PROFILE_CREATION",
+          "INVITE_TEAM"
+         ],
+         "to": [
+          "PROFILE_CREATION"
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   "reads": {
+    "currentUser": [
+     {
+      "at": "data.currentUser.onboardingStatus",
+      "from": "COMPLETED",
+      "to": "INVITE_TEAM"
+     },
+     {
+      "at": "data.currentUser.previousOnboardingStatus",
+      "from": "INVITE_TEAM",
+      "to": "PROFILE_CREATION"
+     },
+     {
+      "at": "data.currentUser.userVars.ONBOARDING_INVITE_TEAM_PENDING",
+      "to": true
+     }
+    ]
+   }
+  },
+  {
+   "case": "getting-started",
+   "title": "the first-steps list",
+   "caller": "iris",
+   "operation": "GettingStartedProgress",
+   "variables": {},
+   "answer": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Forbidden resource",
+       "extensions": {
+        "code": "FORBIDDEN",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   }
+  },
+  {
+   "case": "workspace-public",
+   "title": "the public data of the address of the server",
+   "caller": "nobody",
+   "operation": "GetPublicWorkspaceDataByDomain",
+   "variables": {
+    "origin": "http://localhost:3570"
+   },
+   "answer": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getPublicWorkspaceDataByDomain": {
+       "id": "<the new workspace>",
+       "logo": "",
+       "displayName": "Orchard",
+       "accentColor": "blue",
+       "uiScale": "Normal",
+       "workspaceUrls": {
+        "subdomainUrl": "http://localhost:3570/",
+        "customUrl": null,
+        "__typename": "WorkspaceUrls"
+       },
+       "authProviders": {
+        "sso": [],
+        "google": false,
+        "magicLink": false,
+        "password": true,
+        "microsoft": false,
+        "__typename": "AuthProviders"
+       },
+       "authBypassProviders": {
+        "google": false,
+        "password": false,
+        "microsoft": false,
+        "__typename": "AuthBypassProviders"
+       },
+       "__typename": "PublicWorkspaceData"
+      }
+     }
+    }
+   }
+  }
+ ]
+}
