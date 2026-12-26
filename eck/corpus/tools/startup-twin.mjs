@@ -12,6 +12,7 @@ import path from 'node:path';
 import { ECK, CONTRACT_VERSION, CONTRACT_DIR, REFERENCE_URL, REFERENCE_HOST } from './lib.mjs';
 import { makeClient } from './ref-client.mjs';
 import { HIDDEN_ENTRY, OWNERS_TITLE, emptiedEntries, isOwnersTitle } from './owners-title.mjs';
+import { whyRefused } from './refusal.mjs';
 import { alignToMany } from './to-many-sets.mjs';
 
 const args = process.argv.slice(2);
@@ -166,7 +167,7 @@ const compare = async (caller, name, body, tokens, route = '/metadata') => {
   unorder(a.body); unorder(b.body);
   named(a.body); named(b.body);
   if (b.body.errors?.[0]?.extensions?.code === 'eck_unsupported') {
-    return note(caller, name, 'refused-by-name', { why: String(b.body.errors[0].message).slice(0, 200), reference: a.body.errors ? 'error' : 'answered' });
+    return note(caller, name, 'refused-by-name', { why: whyRefused(b.body.errors[0].message).slice(0, 200), reference: a.body.errors ? 'error' : 'answered' });
   }
   const sets = RECORDS ? alignToMany(a.body, b.body) : {};
   const held = untold(a.body);

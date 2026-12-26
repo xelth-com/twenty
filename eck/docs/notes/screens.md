@@ -114,7 +114,11 @@ The counts and the list above are the walk before it.
   The people are found as it finds them (`crm-core/src/people.rs`): over at most three plain relations, system objects not passed through, deleted records left
   out, the caller's rights not asked; it states no order, so they are compared as a set. A record that has some stays refused (WP-092), and so do an API
   key and a filter by channel. `callRecordingIdForCalendarEvent` is null for an event the store holds no recording of, to a caller who may read recordings.
-  Recordings: `contract/v2.74.0/record-mail`, asked again by `corpus/tools/record-mail.mjs`.
+  Recordings: `contract/v2.74.0/record-mail`, asked again by `corpus/tools/record-mail.mjs`: of 396 questions 284 equal, 95 refused where the reference has some, 17 refused
+  where it shows none (targets or participants it does not count, and one name that is no object), 0 different.
+  Each question scans the targets and the participants, which have no index, as no relation read here has one: 0.12 to 0.4 s in a debug build over 1,776 to 3,647 rows of each, 0.6 s for a member of the
+  workspace, 0.02 s where nobody hangs on the record. No index was made for it: a table is scanned within 100 ms up to about 10,000 rows (`table-per-object-measured.md`,
+  "Small objects", an optimised build), and WP-092 replaces the question. It will want one on `personId` of the participants and on the target columns.
 - **The timeline** of a record is shown whole: an entry about a message or an event says what the reference shows to a stranger of its channel, by the row and not by the
   placeholder (`v2.74.0-permissions.md`, "The timeline").
 - **What is not built is not offered**: `GetCurrentUser` leaves `WORKFLOWS`, `APPLICATIONS` and `AI_SETTINGS` out of the caller's flags (`permissions-enforced.md`,
