@@ -240,6 +240,8 @@ fn with_writes_on_a_mutation_that_cannot_be_served_or_attributed_is_refused_and_
             body["errors"][0]["extensions"]["code"],
             "eck_caller_unresolved"
         );
+        let told = "This part is not available on this server yet.";
+        assert_eq!(body["errors"][0]["extensions"]["userFriendlyMessage"], told);
         // a refusal of the executor (upsert) and of the classifier (a root field that is not a record operation next to ours)
         let token = api_key_token();
         let (_, upsert) = post(

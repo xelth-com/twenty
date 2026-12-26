@@ -874,13 +874,9 @@ impl Native {
             Ok(caller) => caller,
             Err(error) => {
                 warn!(%error, "refused: the caller could not be resolved");
-                return unwritten(Verdict::Refused(json!({
-                    "errors": [{
-                        "message": format!("not served natively: {error}"),
-                        "extensions": { "code": "eck_caller_unresolved" }
-                    }],
-                    "data": null
-                })));
+                let mut body = refusal(&error);
+                body["errors"][0]["extensions"]["code"] = json!("eck_caller_unresolved");
+                return unwritten(Verdict::Refused(body));
             }
         };
         let computed = match self.computed_of(current, source).await {

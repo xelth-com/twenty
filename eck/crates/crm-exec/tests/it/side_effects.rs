@@ -349,6 +349,11 @@ fn what_an_activity_shows_goes_with_its_source_record() {
         );
         let shown = rig.run(&read).await.unwrap().to_string();
         assert!(shown.contains("second"), "{shown}");
+        // in the trash it is still there (`contract/v2.74.0/permissions/timeline-trash.json`)
+        rig.write(&format!(r#"deleteNote(id: "{NOTE}") {{ id }}"#))
+            .await;
+        let shown = rig.run(&read).await.unwrap().to_string();
+        assert!(shown.contains("second"), "{shown}");
         rig.write(&format!(r#"destroyNote(id: "{NOTE}") {{ id }}"#))
             .await;
         let shown = rig.run(&read).await.unwrap().to_string();
