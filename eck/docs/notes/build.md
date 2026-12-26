@@ -43,6 +43,23 @@ The tool: `cargo install --locked cargo-hakari` (0.9.39 here; on our server `~/e
 systems: `cargo fetch` once. Without the tool the check looks at the features alone. The set is made for `x86_64-unknown-linux-gnu`: on another
 system some selections compile a crate twice, and the check says that it did not look.
 
+### A branch that adds a third-party crate
+
+```bash
+have() { cargo tree --workspace --locked --offline -e no-dev --prefix none -f '{p} {f}' | sed 's/ (\*)$//' | sort -u; }
+have > /tmp/before                                       # on the tree the target was built from
+# the crate in Cargo.toml, or the merge; then
+cargo fetch && cargo hakari generate && cargo hakari manage-deps
+have > /tmp/after; diff /tmp/before /tmp/after | grep '^<'
+cargo tree --workspace --locked --offline -e no-dev --prefix none -i rustls@0.23.46 | grep -m1 '^surrealdb-core '   # for each crate named above
+bash scripts/check-features.sh                           # and commit crates/workspace-hack with Cargo.lock
+```
+
+A new crate does not touch the engine's own features, but it can turn on a feature of a crate **below** the engine, and then the engine compiles again, once in every target. The commands above show it before
+a build starts; they compile nothing. A crate that is only new has a `>` line and costs itself. A `<` line of a third-party crate is a set of features (or a version) that is gone: that crate compiles again, and so does the engine when the last command
+prints it. No `<` line, no new engine. Example: `lettre` as WP-077 adds it (`tokio1-rustls`) turns on `default` of idna, `log` and `logging` of rustls and `logging` of tokio-rustls, and the engine stands on all three. After the merge of such a branch
+a target to copy from is worth making anew.
+
 ## One test program a crate
 
 `tests/it/main.rs` names a module for each file beside it; shared helpers are `tests/it/common/`. Each program links the whole engine, so there is one a crate and not one a file.
@@ -97,7 +114,7 @@ third-party crate for the profile, but as a package from a path for freshness: a
 |---|---|---|
 | `RUSTC_WRAPPER=rustc-one-engine.sh` | compiling the engine takes 6.2 GB and ten minutes; two trees at once were killed at the 8 GB all jobs share | nothing on 16 GB with one cargo at a time. Do not build two checkouts at once |
 | `TMPDIR` on `/dev/shm` | the tests' small stores sync at every step; on spinning disks that others keep busy a close took up to a minute | nothing on an SSD. On a slow disk, a `TMPDIR` in memory makes the tests with stores five to seven times faster |
-| `RUST_MIN_STACK=16777216` | an unoptimised build now and then overflowed a database thread's 2 MiB | see "The dev profile" |
+| `RUST_MIN_STACK=16777216` | a database thread overflowed its 2 MiB; optimised it fits, with less than half a MiB to spare | set it too, see "The dev profile" |
 | `CARGO_BUILD_JOBS=2`, `RUST_TEST_THREADS=3`, `CARGO_INCREMENTAL=0` | three cores for all of us | leave them unset |
 | `CARGO_PROFILE_DEV_DEBUG=line-tables-only` | a smaller target; backtraces keep their lines | your choice, but one choice for a target: another value compiles everything again |
 
@@ -107,6 +124,32 @@ Third-party crates are compiled at `opt-level = 2`, our own at 0, and so is the 
 and was not done after 651 seconds of processor time (806 s on the clock) when it was stopped, with 7.2 of the 8 GB all jobs share in use. At 0 the same measure says 6.2 GB, 562 seconds of processor and done: that still fits beside other jobs,
 which is worth more to us than a faster debug engine. Not measured: the engine at 1, or at 2 with fewer codegen units or without line tables.
 
+**The stack.** Unoptimised, the thread `surrealkv-background` overflowed the 2 MiB a thread gets when nobody states a size: one `eck-crm user set-password` of six in a row was aborted. surrealkv is optimised now, and
+on fresh copies of the demo store, without `RUST_MIN_STACK`, none of 18 was. The room is small: at 1.75 MiB six of six passed, at 1.5, 1.25, 1 and 0.5 MiB the first of the six was aborted each time. So this is not the cure:
+the variable stays set for the jobs until the thread is given a stated size (WP-084).
+
 ## Numbers
 
-NOT MEASURED YET.
+2026-12-26, our server: 8 cores, of which all our jobs together get 3, and 8 GB; `CARGO_BUILD_JOBS=2`, `RUST_TEST_THREADS=3`. Both columns ran beside other jobs, so the times say how large
+the difference is, not how fast the machine is.
+
+| | before (aa15784ece and its parent) | now | load now |
+|---|---|---|---|
+| tests, the same by crate, file and name | 2,271 | 2,271 | |
+| test programs, without doc tests | 85, 19.3 GB, the largest 489 MB | 38, 7.5 GB, the largest 628 MB | |
+| of them with the engine in it (over 100 MB) | 48 | 16 | |
+| the suite, programs already built | 2,510 s added up over the programs; 2,261 passed, 1 failed (`t10`, the clock), 9 ignored | 1,153 s; 2,262 passed, 9 ignored | 3 to 9 |
+| target after `build`, `test` and `clippy` | 22 GB (a target of 2026-12-25), 60 GB in the tree the round is run from | 16 GB | |
+| the engine at `opt-level = 0` | 5 to 5.7 GB noted earlier, how it was read is not known | 6.2 GB, 607 s, of processor 562 s | 8 to 16 |
+| the engine under clippy | not measured | 4.4 GB, 464 s | 6 to 10 |
+| from an empty target: the third-party crates but the engine | not measured | about 50 min | 2 to 14 |
+| then the engine and ours, `build --workspace --bins` | 48 min (the engine and ours, 17 crates) | 15 min | 8 to 19 |
+| then `test --workspace --no-run` | 33 min (the engine once more, and ours) | 6 min | 10 to 21 |
+| then `clippy --workspace --all-targets` | not measured | 16 min | 3 to 15 |
+| a `-p` selection after that | 5 to 39 third-party packages with other features, the engine again | no third-party crate | |
+| a new tree from a copy of the target (4.2 GB without linked programs), `build --workspace --bins` | the engine again | 384 s, no third-party crate | 16 to 25 |
+
+The 33 minutes and then the 48 were one target on one night: between the two, one test file had changed, and the engine was compiled both times. The before column of the suite has three minutes of a stopped
+machine in it. A build from nothing should take longer than it did, 480 crates being optimised now; that was not compared. It happens once in a target, and a copied target has it already.
+
+Owed, when the machine runs nothing else: one clean run of the suite, the records twin (24 min in the round of this night), and the release build with the highest memory of its rustc.
