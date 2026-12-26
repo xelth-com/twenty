@@ -113,7 +113,7 @@ The codes (`rules::REASONS`; a test checks every code a recorded case produced i
   batch; a view that holds view field groups is answered (fine) but one is never written.
 - `row-shape`: a stored row or an input that does not fit the row types.
 
-Table (`tests/recorded.rs`, `cargo test -p crm-views --test recorded -- --nocapture`): 564 cases, 389 equal, 175 refused by name, 0
+Table (`tests/it/recorded.rs`, `cargo test -p crm-views --test it recorded:: -- --nocapture`): 564 cases, 389 equal, 175 refused by name, 0
 different. 553 are the recorded mutations of the five parts of `view-writes` plus 11 of the corpus sessions (below); the 88 reads
 (`GetView*`, lists, `W.seen.get.*`) carry no effect and are not in it.
 

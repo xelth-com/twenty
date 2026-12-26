@@ -3,7 +3,7 @@
 //!
 //! Nothing here is a second list. What is served, served in part or refused by name is read from the tables the router
 //! itself decides by (`identity`, `startup`, the state's data file, the view rules, the record methods), in the router's
-//! order; `tests/surface.rs` asks the router about every field of the released schema and compares. The listing is of the
+//! order; `tests/it/surface.rs` asks the router about every field of the released schema and compares. The listing is of the
 //! product's configuration: native records, state, identity, start-up and writes on, no reference server configured.
 
 use std::collections::{BTreeMap, BTreeSet};

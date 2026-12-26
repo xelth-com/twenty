@@ -6,11 +6,12 @@ license.workspace = true
 repository.workspace = true
 description = "What a role lets a caller do, as `currentUser.currentUserWorkspace` tells the frontend (WP-066): a pure computation from a role's definition, derived from four recorded answers, that refuses by name what those answers do not settle"
 
-# Pure: no I/O, no database engine, no async runtime, none of the other crates of the workspace.
+# Pure: no I/O, no database engine, no async runtime, none of the other crates of the workspace (`workspace-hack-pure` is empty: features only).
 [dependencies]
 serde_json.workspace = true
 thiserror.workspace = true
+workspace-hack-pure.workspace = true
 
 [dev-dependencies]
-# the recorded-case table (tests/enforced.rs) reads the recorded GraphQL requests; test-only, pure
+# the recorded-case table (tests/it/enforced.rs) reads the recorded GraphQL requests; test-only, pure
 graphql-parser.workspace = true

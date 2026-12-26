@@ -57,7 +57,8 @@ cd eck && cargo build --workspace
 ```
 
 `engine.sh` fetches the published `surrealdb-core`, checks its checksum and applies our patch to it (`patches/`). As published it now and then
-loses rows of a large read without an error: `docs/notes/surrealdb-4.0.1.md`, "Short reads".
+loses rows of a large read without an error: `docs/notes/surrealdb-4.0.1.md`, "Short reads". What to type for tests and single crates, and what to do
+when a dependency changes: `docs/notes/build.md`.
 
 ## Rules
 

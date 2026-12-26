@@ -2,7 +2,7 @@
 //! entry of its parent's list, a root under its id, a part of a page, a line of its application's content; what forgets one of them
 //! leaves an answer that is wrong or refused. [`State::flaws`] finds them all, [`State::edited`] refuses an edit that brings one.
 //!
-//! The recorded state of v2.74.0 has none but roots that were not recorded (`tests/copies.rs`). Not looked at, each for a reason:
+//! The recorded state of v2.74.0 has none but roots that were not recorded (`tests/it/copies.rs`). Not looked at, each for a reason:
 //! * the configuration and the object of a widget: a chart stays and names a field that is gone (observation 45);
 //! * `content.views`, `viewFields` and `navigationMenuItems` of an application: a view write leaves them as imported (WP-064);
 //! * `content.roles`, which lists roles `getRoles` does not, and the `count` of a line, which counts records;

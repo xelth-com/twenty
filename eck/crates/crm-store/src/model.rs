@@ -22,7 +22,7 @@ pub struct ModelLimits {
     pub looks: u64,
 }
 
-/// PROVISIONAL: from the probe of `tests/edit_probe.rs` in a DEVELOPMENT build on a busy machine, 2.66 ms an edit and 0.19 ms a look. The
+/// PROVISIONAL: from the probe of `tests/it/edit_probe.rs` in a DEVELOPMENT build on a busy machine, 2.66 ms an edit and 0.19 ms a look. The
 /// release run of WP-097 replaces both.
 pub const MODEL_LIMITS: ModelLimits = ModelLimits {
     edits: 750,

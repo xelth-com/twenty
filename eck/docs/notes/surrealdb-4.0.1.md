@@ -167,7 +167,7 @@ Identifiers as `data` path segments: same (`t7_hostile_paths`).
 
 ## 6. The two probes of the change feed (`crates/crm-store/tests/changefeed_probe.rs`, both `#[ignore]`d)
 
-Run by name: `cargo test -p crm-store --test changefeed_probe -- --ignored --nocapture probe_one_transaction_one_versionstamp`
+Run by name: `cargo test -p crm-store --test it -- --ignored --nocapture probe_one_transaction_one_versionstamp`
 and `... probe_what_the_feed_costs`. On SurrealKV, 4.0.1.
 
 **(a) One transaction, one versionstamp: YES, through the store's own write path.** The record table of an object and

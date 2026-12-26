@@ -1,4 +1,4 @@
-// WP-064 stage 2a: derives the chains behind `crates/crm-state/tests/chains.rs` - for each run (a part of the observation:
+// WP-064 stage 2a: derives the chains behind `crates/crm-state/tests/it/chains.rs` - for each run (a part of the observation:
 // gestures, mutations, effects, events) the mutations in the order the tool ran them, with the checkpoints (the `*.after.json`
 // files: the hashes after a write, and for a "full" one the difference of the 19 start-up reads against the last full read) placed
 // among them - into `crates/crm-state/tests/chains/chains.json`:

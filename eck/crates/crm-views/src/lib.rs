@@ -9,7 +9,7 @@
 //! * a [`Refusal`](rules::Refusal) in one of the reference's four forms, word for word;
 //! * [`Unsupported`](rules::Unsupported), with its reason: refused by name, never an effect.
 //!
-//! **The rule is found, not assumed**: every clause is one a recording of WP-064a shows (`tests/clauses.rs` names it; `tests/recorded.rs`
+//! **The rule is found, not assumed**: every clause is one a recording of WP-064a shows (`tests/it/clauses.rs` names it; `tests/it/recorded.rs`
 //! runs every recorded case); what no recording settles is `unsupported`. No message, operand, fill-in or hash of the reference is
 //! a literal here: they are the data file `compat/view-rules.json`, derived by `corpus/tools/derive-view-rules.mjs`. The rule has no
 //! I/O, no engine, no clock and no random source: ids, times and hash tokens come from the caller's [`Source`].

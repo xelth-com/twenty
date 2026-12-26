@@ -44,7 +44,7 @@ export const offsetAt = ([initial, transitions], epoch) => {
   return offset;
 };
 
-// The instants of the executor's end-to-end test (`crates/crm-exec/tests/group_by.rs`), asked of every zone; the zones whose five texts per
+// The instants of the executor's end-to-end test (`crates/crm-exec/tests/it/group_by.rs`), asked of every zone; the zones whose five texts per
 // instant are kept in full (the section `extra` of the file) are the ones that test groups by.
 export const EXTRA_INSTANTS = [
   '2026-11-24T17:05:34.240000Z', '2026-11-30T23:30:00.000000Z', '2026-12-31T23:59:59.999999Z', '2027-01-01T00:00:00.000000Z',
