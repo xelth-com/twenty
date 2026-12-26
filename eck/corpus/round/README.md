@@ -13,7 +13,7 @@ written to) and 3520 (edited, then upgraded).
 | `ECK_RUN` | `$ECK_W` | `$WT_TREE/run` | `stores/`, `capture/`, `logs/` of this run |
 | `ECK_REF_PINNED`, `_CLONE`, `_DISPOSABLE`, `_EDITED` | ports 3460, 3480, 3540, 3520 on 127.0.0.1 | same | the references; each has `_HOST` (`localhost:<port>`) |
 | `ECK_REF_DISPOSABLE_PROJECT` | `eck-crm-ref2740s` | same | its docker project (`row-rule.sh`) |
-| `ECK_PORT_BASE` | 3480 | same | our gateways take `base + 3` to `base + 18`, the table is in `env.sh` |
+| `ECK_PORT_BASE` | 3480 | same | our gateways take `base + 3` to `base + 19`, the table is in `env.sh` |
 | `ECK_TAG` | empty | empty | suffix of container names and of the key files under `private/` |
 | `ECK_PER_MINUTE` | each script's own | same | handed to every tool that takes `--per-minute` |
 

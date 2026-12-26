@@ -11,7 +11,13 @@ the cause, and what is proposed for it. Nothing was changed for it, neither in t
 | the comparison | `corpus/tools/screen-compare.mjs` into `screens/admin.json` and `screens/guest.json` beside this file |
 | the causes and the proposals | `screens/decisions.json`; the comparison exits 1 when a difference has none |
 
-**To run it again**, one after the other (30 to 40 minutes each):
+**In the round** (`corpus/round/screens.sh round`): ours only, every route once with the tables and record pages that differ in kind (181 visits instead
+of 284, both callers one after the other). It compares with nothing: every message, console error, empty page and loader without an end has to be named in
+`compat/screens-known.toml` with the package that ends it, or with "reference" where the reference shows the same; else it exits 1
+(`screens-known.mjs`). A message says only that something was refused, so each operation refused on that screen has to be named; an entry that named nothing is printed,
+so that a finished package takes its own out.
+
+**To run it again in full**, one after the other (30 to 40 minutes each):
 `./wt.sh runfree <tree> <label> bash corpus/round/screens.sh ref|ours admin|guest --fresh`, then `screen-compare.mjs` on the two `walk.jsonl`. `ref` is the
 read clone (3590): a write a page sends by itself is held back in the browser and named. `ours` is the built gateway (here the engine of wave 1,
 `db7c5dfe`, without WP-087 and WP-100) over a filled copy of `stores/records-2740`, which holds the same workspace. Other hosts are closed to the browser on both sides.

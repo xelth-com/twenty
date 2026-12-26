@@ -1,20 +1,21 @@
 // Opens every screen of the stock frontend and writes down what a user sees and what each request of the page was answered (WP-089).
 //
-//   bash eck/corpus/round/screens.sh ref|ours admin|guest [--only id,id | --group tables,settings] [--fresh]       on the server, through `wt.sh runfree`
+//   bash eck/corpus/round/screens.sh ref|ours admin|guest [--only id,id | --group tables,settings | --round] [--fresh]       on the server, through `wt.sh runfree`
 //
 // What is opened comes from `screen-plan.mjs`; the records are looked up once on the reference (`--make-plan`) and kept in
 // `contract/<release>/screens/plan.json`, so that both servers show the same ones. Pages are opened inside the running page, as a click on a
 // link does it, with a full load every `--reload` visits. Every tab of a page is opened too.
 //
 // One line per visit in `<out>/walk.jsonl`; a walk that was broken off goes on where it stopped; `--again` makes visits a second
-// time, and the last line of a visit counts. Nothing here is a verdict: `screen-compare.mjs` makes them.
+// time, and the last line of a visit counts. `--round` visits every route once (`roundVisits`). Nothing here is a verdict: `screen-compare.mjs` makes
+// them against the reference, `screens-known.mjs` in the round.
 //
 // Nothing is written on the reference: with `--guard` a mutation of the page that is not in READS never leaves the browser; it is answered with
 // no data and named in `withheld`. Other hosts are closed to the browser (`screens.sh`). Tokens and invitation links are left out of texts.
 import fs from 'node:fs';
 import path from 'node:path';
 import { CONTRACT_DIR, openBrowser, sleep } from './lib.mjs';
-import { buildPlan, planObjects } from './screen-plan.mjs';
+import { buildPlan, planObjects, roundVisits } from './screen-plan.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -214,7 +215,7 @@ if (args.includes('--make-plan')) {
 const plan = JSON.parse(fs.readFileSync(PLAN, 'utf8'));
 const only = opt('only')?.split(','), groups = opt('group')?.split(',');
 const done = new Set(fs.existsSync(LINES) ? fs.readFileSync(LINES, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((l) => !l.failed).map((l) => l.id) : []);
-const todo = plan.visits.filter((v) => (!only || only.includes(v.id)) && (!groups || groups.includes(v.group)) && (args.includes('--again') || !done.has(v.id)));
+const todo = (args.includes('--round') ? roundVisits(plan.visits) : plan.visits).filter((v) => (!only || only.includes(v.id)) && (!groups || groups.includes(v.group)) && (args.includes('--again') || !done.has(v.id)));
 const unknown = (only ?? []).filter((id) => !plan.visits.some((v) => v.id === id)); if (unknown.length) throw new Error(`not in the plan: ${unknown}`);
 todo.sort((x, y) => (y.group === 'signed-out') - (x.group === 'signed-out'));
 console.log(`${todo.length} visits to make, ${done.size} made before`);

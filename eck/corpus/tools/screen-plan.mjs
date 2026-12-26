@@ -100,5 +100,16 @@ export const buildPlan = (records = {}) => {
   for (const [id, says] of GESTURES) visit({ id: `gesture-${id}`, group: 'gestures', gesture: id, path: '/objects/people', route: 'a gesture', says });
   return { release, visits, skipped };
 };
+// in the round: every kind of table and of record page that is shown by other code or refused for another reason
+const OF_THE_ROUND = {
+  '/objects/:objectNamePlural': ['table-companies', 'table-rockets', 'table-eckprobes', 'table-attachments', 'table-calendarevents', 'table-workflowruns', 'view-opportunities-by-stage', 'view-tasks-by-status'],
+  '/object/:objectNameSingular/:objectRecordId': ['record-company', 'record-company-2', 'record-person', 'record-person-2', 'record-opportunity', 'record-dashboard', 'record-note', 'record-task', 'record-messagelist', 'record-calendarevent', 'record-attachment', 'record-workflowrun', 'record-rocket', 'record-pet'],
+  'a gesture': null,
+};
+/** The visits of the walk in the round: every route once, and all gestures. */
+export const roundVisits = (visits) => {
+  const ids = Object.values(OF_THE_ROUND).flat().filter(Boolean); const unknown = ids.filter((id) => !visits.some((v) => v.id === id)); if (unknown.length) throw new Error(`not in the plan: ${unknown}`);
+  const first = new Set(); return visits.filter((v) => { if (v.route in OF_THE_ROUND) return !OF_THE_ROUND[v.route] || ids.includes(v.id); const is = !first.has(v.route); first.add(v.route); return is; });
+};
 /** The objects whose records the walk has to look up, for `buildPlan`. */
 export const planObjects = () => state('minimalMetadata').objectMetadataItems.filter((o) => o.isActive !== false).map((o) => ({ singular: o.nameSingular, plural: o.namePlural }));

@@ -8,19 +8,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CONTRACT_DIR, ECK } from './lib.mjs';
 import { whyRefused } from './refusal.mjs';
+import { readWalk } from './screens-known.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
-/** The visits of a walk; a message of one page is still on the screen when the next one opens inside the same load, so each state knows those before it. */
-const walk = (file) => {
-  const by = new Map(); let before = [];
-  for (const l of fs.readFileSync(file, 'utf8').split('\n').filter(Boolean)) {
-    const v = JSON.parse(l); if (v.full) before = [];
-    for (const s of v.states ?? []) { s.state = s.state.replace(/\s+/g, ' '); s.tabs = (s.tabs ?? []).map((t) => t.replace(/\s+/g, ' ')); s.before = before; before = [...before, ...s.toasts]; }
-    by.set(v.id, v);
-  }
-  return by;
-};
+const walk = (file) => readWalk(fs.readFileSync(file, 'utf8'));
 const ref = walk(opt('ref')), ours = walk(opt('ours'));
 const why = opt('decisions') ? JSON.parse(fs.readFileSync(opt('decisions'), 'utf8')).causes : [];
 const plan = JSON.parse(fs.readFileSync(path.join(CONTRACT_DIR, 'screens', 'plan.json'), 'utf8'));
