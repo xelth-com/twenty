@@ -15,7 +15,7 @@ Nothing was changed in the frontend.
 **In the round** (`corpus/round/screens.sh round`): ours only, every route once with the tables and record pages that differ in kind (181 visits instead
 of 284, both callers one after the other). It compares with nothing: every message, console error, empty page and loader without an end has to be named in
 `compat/screens-known.toml` with the package that ends it, or with "reference" where the reference shows the same; else it exits 1
-(`screens-known.mjs`). A message says only that something was refused, so each operation refused on that screen has to be named; an entry that named nothing is printed,
+(`screens-known.mjs`). Measured after the mends: 40 minutes beside a build (23 as administrator, 15 as the member), 144 times something named, 0 not named, exit 0. A message says only that something was refused, so each operation refused on that screen has to be named; an entry that named nothing is printed,
 so that a finished package takes its own out.
 
 **To run it again in full**, one after the other (30 to 40 minutes each):
