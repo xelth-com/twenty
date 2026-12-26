@@ -16,7 +16,7 @@ use axum::response::{IntoResponse, Response};
 use axum::Router;
 use crm_gateway::{app, config::Config};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::{TcpListener, TcpStream};
+use tokio::net::{TcpListener, TcpSocket, TcpStream};
 use tokio::task::JoinHandle;
 
 /// Upper bound for any single test, so a regression hangs nothing.
@@ -58,12 +58,11 @@ async fn spawn_upstream(router: Router) -> (SocketAddr, JoinHandle<()>) {
     (addr, handle)
 }
 
-/// A port on which nothing listens.
-async fn closed_port() -> SocketAddr {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let addr = listener.local_addr().unwrap();
-    drop(listener);
-    addr
+/// A port on which nothing listens, and none of the tests beside this one while the socket is held.
+fn closed_port() -> (SocketAddr, TcpSocket) {
+    let held = TcpSocket::new_v4().unwrap();
+    held.bind("127.0.0.1:0".parse().unwrap()).unwrap();
+    (held.local_addr().unwrap(), held)
 }
 
 /// The test's own HTTP client: no system proxy, no redirects, and (the crate
@@ -502,7 +501,7 @@ async fn t08_redirect() {
 #[tokio::test]
 async fn t09_upstream_down() {
     within_deadline(async {
-        let up = closed_port().await;
+        let (up, _held) = closed_port();
         let gw = spawn_gateway(format!("http://{up}")).await;
 
         let resp = client()
