@@ -4,7 +4,7 @@
 //! `#[ignore]`d, run by name in a release build, nothing asserted about time.
 //!
 //! ```text
-//! cargo test --release --workspace --test edit_probe -- --ignored --nocapture --test-threads 1 probe_edits_01000
+//! cargo test --release -p crm-store --test it -- --ignored --nocapture --test-threads 1 probe_edits_01000
 //! ```
 
 use std::path::Path;

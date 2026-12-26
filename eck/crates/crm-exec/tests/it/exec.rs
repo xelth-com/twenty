@@ -2509,7 +2509,7 @@ fn a_stored_text_with_nul_refuses_the_ordering_by_name() {
 }
 
 /// The real limit: 50,001 matching records are refused by name and 50,000 are sorted. Slow (about 100,000 rows are written), so
-/// it is ignored by default; run it with `cargo test -p crm-exec --test exec -- --ignored the_real_scan_limit`.
+/// it is ignored by default; run it with `cargo test -p crm-exec --test it -- --ignored the_real_scan_limit`.
 #[test]
 #[ignore]
 fn the_real_scan_limit_refuses_fifty_thousand_and_one_and_sorts_fifty_thousand() {

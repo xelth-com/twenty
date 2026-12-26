@@ -6,7 +6,7 @@
 //! `docs/notes/current-user.md` lists what a signed-in caller can do whatever this says.
 //!
 //! The rule is **found, not assumed**: it is the one that reproduces the four recorded answers (Object-restricted, Admin,
-//! Guest, Member; `tests/recorded.rs`), clause by clause, and **a case the four answers do not settle is refused by name**
+//! Guest, Member; `tests/it/recorded.rs`), clause by clause, and **a case the four answers do not settle is refused by name**
 //! ([`Refusal`]), never guessed. Where the stored workspace state holds no attribute that says what an object allows - the
 //! system objects - the answer is data keyed by the object's `universalIdentifier` (`compat/permission-intrinsics.json`,
 //! derived by `corpus/tools/derive-permissions.mjs`); no role, object, field or e-mail is named in the code.

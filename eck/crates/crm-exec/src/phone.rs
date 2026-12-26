@@ -5,7 +5,7 @@
 //! numbers of ordinary shapes and not on the exotic ones. The module therefore says, per call, whether it can judge a
 //! number **as the reference does** ([`ProductionPhones::classify`]); the write path refuses a value outside that
 //! class by name. What is inside the class was replayed against every row of `eck/contract/js-golden/phone-numbers.json`
-//! (`tests/phone_golden.rs`): none may differ.
+//! (`tests/it/phone_golden.rs`): none may differ.
 
 use crm_port::phone_numbers::{ParsedPhoneNumber, PhoneNumberLibrary, PhoneParseError};
 
@@ -45,7 +45,7 @@ impl ProductionPhones {
 
     /// `Ok` when the library can judge this call as `libphonenumber-js` does; `Err(reason)` otherwise. The class
     /// was drawn from the recorded calls of the golden file (see the module documentation and
-    /// `tests/phone_golden.rs`): ASCII digits with the usual separators, at most 17 digits, regions that exist.
+    /// `tests/it/phone_golden.rs`): ASCII digits with the usual separators, at most 17 digits, regions that exist.
     pub fn classify(
         &self,
         number: &str,

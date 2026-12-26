@@ -535,7 +535,7 @@ tests!(
 );
 
 /// Not a test: what a real imported store holds, for the notes of WP-064 stage 2b-1. Run with
-/// `ECK_WP064_STORE=<store directory> cargo test -p crm-store --test state -- --ignored --nocapture inspect`
+/// `ECK_WP064_STORE=<store directory> cargo test -p crm-store --test it -- --ignored --nocapture inspect`
 /// (the store must not be open in another process).
 #[test]
 #[ignore]

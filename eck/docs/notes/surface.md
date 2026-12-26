@@ -14,7 +14,7 @@ undecided with a question. Nothing here is counted by hand.
 operation is unknown), with `write` at the end to put the new tables here. After a change of the frontend's release run
 `frontend-operations.mjs` first.
 
-**What keeps it true.** `tests/surface.rs` starts a gateway set up as the product runs and asks it all root fields of the released schema
+**What keeps it true.** `tests/it/surface.rs` starts a gateway set up as the product runs and asks it all root fields of the released schema
 and all listed fields of the other two endpoints: each answer must be what the listing says, the general refusal must end with the
 field's decision. A served field with a decision, or a field without either, fails a test of `surface.rs`.
 

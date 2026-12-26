@@ -2,8 +2,8 @@
 //! They are probes, not contract tests: both are `#[ignore]`d and run by name, with the output shown:
 //!
 //! ```text
-//! cargo test -p crm-store --test changefeed_probe -- --ignored --nocapture probe_one_transaction_one_versionstamp
-//! cargo test -p crm-store --test changefeed_probe -- --ignored --nocapture probe_what_the_feed_costs
+//! cargo test -p crm-store --test it -- --ignored --nocapture probe_one_transaction_one_versionstamp
+//! cargo test -p crm-store --test it -- --ignored --nocapture probe_what_the_feed_costs
 //! ```
 //!
 //! (a) a table of an object and the event table defined with `CHANGEFEED 1h`, then the store's own `apply` writing
