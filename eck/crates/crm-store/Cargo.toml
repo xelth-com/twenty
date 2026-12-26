@@ -22,3 +22,9 @@ workspace-hack.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+
+# A process of its own: for twenty seconds it keeps every core busy, which the tests beside it that look at the clock would feel, and
+# it proves something only on 2 to 4 cores (`taskset`, docs/notes/surrealdb-4.0.1.md, "Short reads").
+[[test]]
+name = "short_read"
+path = "tests/short_read.rs"
