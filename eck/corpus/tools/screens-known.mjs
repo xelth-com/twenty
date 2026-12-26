@@ -52,9 +52,10 @@ export const findings = (as, walk, known = []) => {
         if (!of.length) list.push({ as, at, seen, text });
         for (const op of new Set(of.map((o) => o.op))) list.push({ as, at, seen, text, operation: op, why: whyRefused(of.find((o) => o.op === op).message).slice(0, 160) });
       };
-      const old = new Set(s.before ?? []);
+      // the texts of a page are cut at 160 characters, its messages are not
+      const isMessage = (t) => [...(s.before ?? []), ...s.toasts].some((message) => message.startsWith(t));
       for (const t of new Set(s.toasts)) if (!/^Loading /.test(t)) say('message', t);
-      for (const t of new Set(s.main)) if (FAILED.test(t) && !old.has(t) && !s.toasts.includes(t)) say('message', t);
+      for (const t of new Set(s.main)) if (FAILED.test(t) && !isMessage(t)) say('message', t);
       for (const t of s.console) say('console', t);
       if (s.stillOpen) list.push({ as, at, seen: 'loader', text: `no answer: ${s.stillOpen.map((o) => o.op).join(', ')}` });
       else if (s.skeletons) say('loader', `${s.skeletons} places still being loaded`);

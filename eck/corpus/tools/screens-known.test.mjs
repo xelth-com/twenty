@@ -30,6 +30,7 @@ test('a console error is laid on a refused operation only when it repeats its re
 test('a loader without an end, an empty page and a page that was not walked count, a message of the page before does not', () => {
   assert.deepEqual(open(walk({ id: 'one', states: [state({ skeletons: 2 }), { ...state({ main: [] }), state: 'tab Two' }] }, { id: 'two', failed: 'no' })), [['one', 'loader', '2 places still being loaded'], ['one Two', 'empty', 'nothing is shown'], ['two', 'message', 'not walked: no']]);
   assert.deepEqual(open(walk({ id: 'one', states: [state({ toasts: [SENTENCE], operations: [refused('A', 'a')] })] }, { id: 'two', states: [state({ main: [SENTENCE] })] })), []);
+  assert.deepEqual(open(walk({ id: 'one', states: [state({ toasts: [`${SENTENCE} (cut on the page)`], operations: [refused('A', 'a')] })] }, { id: 'two', states: [state({ main: [SENTENCE] })] })), []);
   assert.deepEqual(open(walk({ id: 'one', states: [state({ toasts: [SENTENCE], operations: [refused('A', 'a')] })] }, { id: 'two', full: true, states: [state({ main: [SENTENCE] })] })), [['two', 'message', SENTENCE]]);
 });
 test('the file names operations the frontend has and packages the decisions name', () => {

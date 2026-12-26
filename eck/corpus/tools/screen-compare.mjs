@@ -33,7 +33,7 @@ const BANNER = /^(Sync lost with mailbox .*|Reconnect)$/;
 // the list of the caller's sessions: the walk's own and those of other runs
 const SESSIONS = /^(Last active .*|Unknown device|Log out all other devices)$/;
 const normal = (t) => t.replace(AGO, '<ago>').replace(CLOCK, '<clock>').replace(/(localhost|127\.0\.0\.1)(:\d+)?\b/g, '<here>').trim();
-const texts = (list, but = []) => { const m = new Map(), old = new Set(but.map(normal)); for (const t of list.map(normal)) if (!old.has(t) && t.length > 1 && !BANNER.test(t) && !SESSIONS.test(t)) m.set(t, (m.get(t) ?? 0) + 1); return m; };
+const texts = (list, but = []) => { const m = new Map(), old = but.map(normal); for (const t of list.map(normal)) if (!old.some((o) => o.startsWith(t)) && t.length > 1 && !BANNER.test(t) && !SESSIONS.test(t)) m.set(t, (m.get(t) ?? 0) + 1); return m; };
 const missing = (a, b) => [...a.keys()].filter((t) => !b.has(t));
 const place = (at) => normal(at).replace(/\?viewId=[\w-]+/, '');
 const ERROR_PAGE = /Sorry, something went wrong|This page isn't available|Oops|something is missing/i;
