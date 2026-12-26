@@ -1,6 +1,7 @@
 //! What a native write leaves behind (WP-073), over an in-memory store with the reference's own definitions: one transaction with the
 //! record, and nothing at all when a part of it cannot be derived. The rule itself is tested in `effects.rs`, over the recordings.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -10,7 +11,8 @@ use crm_core::classify::{
 use crm_core::metadata::{workspace_from_api_json, WorkspaceMetadata};
 use crm_core::order::TextOrder;
 use crm_exec::effects::EffectRules;
-use crm_exec::{Caller, ExecError, Executor, Options, WriteSetup};
+use crm_exec::{Caller, ExecError, Executor, Gate, Options, WriteSetup};
+use crm_perm::{CallerKind, Computed, Intrinsics, ObjectPermissions};
 use crm_store::{
     object_source, Change, IndexState, Options as StoreOptions, RecordKey, StandaloneStore, Store,
     WriteBatch,
@@ -69,6 +71,21 @@ impl Rig {
     }
 
     async fn run(&self, query: &str) -> Result<Value, String> {
+        self.run_as(query, None).await
+    }
+
+    /// As a member whose role allows `computed`; without it nobody is asked for rights.
+    async fn run_as(&self, query: &str, computed: Option<&Computed>) -> Result<Value, String> {
+        let intrinsics = Intrinsics::builtin().unwrap();
+        let objects = self.workspace.objects().iter();
+        let universal: HashMap<_, _> = objects.map(|o| (o.id, o.name_singular.clone())).collect();
+        let gate = computed.map(|computed| Gate {
+            computed,
+            enforcement: intrinsics.enforcement(),
+            universal: &universal,
+            caller: CallerKind::Session,
+            audit: None,
+        });
         let document = parse(query).unwrap();
         let options = ClassifyOptions {
             max_root_fields: DEFAULT_MAX_ROOT_FIELDS,
@@ -82,7 +99,7 @@ impl Rig {
             store: self.store.as_ref(),
             workspace: &self.workspace,
             options: &self.options,
-            gate: None,
+            gate: gate.as_ref(),
         };
         let none = serde_json::Map::new();
         let result = if query.starts_with("mutation") {
@@ -106,6 +123,25 @@ impl Rig {
         let answer = answer.unwrap_or_else(|why| panic!("{mutation}: {why}"));
         assert!(answer.get("errors").is_none(), "{mutation}: {answer}");
         answer
+    }
+
+    /// Puts a row there as an import does: no rule looks at it, nothing follows from it.
+    async fn put(&self, object: &str, id: &str, data: Value) {
+        let object = self.workspace.object_by_name_singular(object).unwrap();
+        let Value::Object(mut data) = data else {
+            unreachable!()
+        };
+        data.insert("id".into(), id.into());
+        let row = Change::Create {
+            key: RecordKey {
+                workspace: self.workspace.workspace_id(),
+                object: object.id,
+                id: id.parse().unwrap(),
+            },
+            data,
+        };
+        let batch = WriteBatch::new("2026-12-25T00:00:00.000000Z", json!({}), vec![row]);
+        self.store.apply(batch).await.unwrap();
     }
 
     async fn rows(&self, object: &str) -> Vec<Value> {
@@ -313,6 +349,88 @@ fn what_an_activity_shows_goes_with_its_source_record() {
 }
 
 #[test]
+fn an_entry_about_a_message_or_an_event_is_shown_while_its_row_is_there() {
+    run(async {
+        let rig = Rig::new().await;
+        let id = |object: usize, n: usize| format!("70000000-0000-4000-8000-0000000000{object}{n}");
+        let sources = [
+            ("message", "subject"),
+            ("calendarEvent", "title"),
+            ("messageThread", "subject"),
+        ];
+        for (at, (name, field)) in sources.into_iter().enumerate() {
+            let object = rig.workspace.object_by_name_singular(name).unwrap();
+            let (there, hidden) = (id(at, 1), id(at, 2));
+            rig.put(name, &there, json!({ field: "now" })).await;
+            for (n, source) in [(3, &there), (4, &hidden)] {
+                let entry = json!({
+                    "linkedObjectMetadataId": object.id.to_string(),
+                    "linkedRecordId": source,
+                    "properties": { "after": { field: "then" } },
+                });
+                rig.put("timelineActivity", &id(at, n), entry).await;
+            }
+        }
+        // a role as every one is recorded: it reads these objects in part, and no rule over their rows is told
+        let mut role = Computed {
+            permission_flags: vec![],
+            objects: rig
+                .workspace
+                .objects()
+                .iter()
+                .map(|object| ObjectPermissions {
+                    object_id: object.id.to_string(),
+                    can_create: false,
+                    can_read: !sources
+                        .iter()
+                        .any(|(name, _)| *name == object.name_singular),
+                    can_read_some: true,
+                    can_update: false,
+                    can_soft_delete: false,
+                    can_destroy: false,
+                    unreadable_fields: vec![],
+                    uneditable_fields: vec![],
+                    rule: None,
+                })
+                .collect(),
+        };
+        let read = |source: String| {
+            format!(
+                r#"{{ timelineActivities(filter: {{linkedRecordId: {{eq: "{source}"}}}}) {{ edges {{ node {{ properties }} }} }} }}"#
+            )
+        };
+        let after = |answer: Result<Value, String>| {
+            answer.unwrap()["timelineActivities"]["edges"][0]["node"]["properties"]["after"].clone()
+        };
+        for (at, (_, field)) in sources[..2].iter().enumerate() {
+            let shown = rig.run_as(&read(id(at, 1)), Some(&role)).await;
+            assert_eq!(after(shown), json!({ *field: "then" }));
+            let hidden = rig.run_as(&read(id(at, 2)), Some(&role)).await;
+            assert_eq!(after(hidden), json!({}));
+        }
+        // nothing says who reads a thread
+        let thread = rig.run_as(&read(id(2, 1)), Some(&role)).await;
+        assert!(thread.unwrap_err().contains("some records only"));
+
+        // the role's own rights come first: a field it may not read, an object it may not read at all
+        let message = rig.workspace.object_by_name_singular("message").unwrap();
+        let subject = message.field_by_name("subject").unwrap().id.to_string();
+        let of_message = role
+            .objects
+            .iter()
+            .position(|o| o.object_id == message.id.to_string())
+            .unwrap();
+        role.objects[of_message].unreadable_fields = vec![subject];
+        let shown = rig.run_as(&read(id(0, 1)), Some(&role)).await;
+        assert_eq!(after(shown), json!({}));
+        role.objects[of_message].unreadable_fields.clear();
+        role.objects[of_message].can_read_some = false;
+        let shown = rig.run_as(&read(id(0, 1)), Some(&role)).await;
+        assert_eq!(after(shown), json!({}));
+    });
+}
+
+#[test]
 fn the_same_link_twice_is_answered_as_the_reference_answers_it() {
     run(async {
         let rig = Rig::new().await;
@@ -345,25 +463,10 @@ fn the_timeline_never_keeps_a_title_that_was_withheld_from_the_import() {
     run(async {
         let rig = Rig::new().await;
         rig.linked_note().await;
-        let event = rig.workspace.object_by_name_singular("calendarEvent");
         for (n, title) in [(6, crm_core::select::WITHHELD_MARKER), (7, "Kick-off")] {
             let id = format!("60000000-0000-4000-8000-00000000000{n}");
-            let Value::Object(data) = json!({ "id": id, "title": title }) else {
-                unreachable!()
-            };
-            let held = WriteBatch::new(
-                "2026-12-25T00:00:00.000000Z",
-                json!({}),
-                vec![Change::Create {
-                    key: RecordKey {
-                        workspace: rig.workspace.workspace_id(),
-                        object: event.unwrap().id,
-                        id: id.parse().unwrap(),
-                    },
-                    data,
-                }],
-            );
-            rig.store.apply(held).await.unwrap();
+            rig.put("calendarEvent", &id, json!({ "title": title }))
+                .await;
             let events = rig.events().await.len();
             let link = rig
                 .run(&format!(
@@ -389,23 +492,8 @@ fn what_cannot_be_derived_is_refused_before_anything_is_written() {
     run(async {
         let mut rig = Rig::new().await;
         rig.write(&format!(r#"createPerson(data: {{id: "{OTHER}", emails: {{primaryEmail: "Ada@example.com"}}}}) {{ id }}"#)).await;
-        let participant = rig.workspace.object_by_name_singular("messageParticipant");
-        let Value::Object(data) = json!({ "id": LINK, "handle": "ada@example.com" }) else {
-            unreachable!()
-        };
-        let held = WriteBatch::new(
-            "2026-12-25T00:00:00.000000Z",
-            json!({}),
-            vec![Change::Create {
-                key: RecordKey {
-                    workspace: rig.workspace.workspace_id(),
-                    object: participant.unwrap().id,
-                    id: LINK.parse().unwrap(),
-                },
-                data,
-            }],
-        );
-        rig.store.apply(held).await.unwrap();
+        let handle = json!({ "handle": "ada@example.com" });
+        rig.put("messageParticipant", LINK, handle).await;
         let events = rig.events().await.len();
         for (mutation, why) in [
             (

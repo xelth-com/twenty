@@ -133,9 +133,9 @@ try {
   await run('timeline-tab', 'The tab Timeline', async () => { await b.click('Timeline'); await b.settle({ quiet: 3000, timeout: 20000 }); });
   await seen('timeline-tab-update', 'The company is changed while the timeline is open', () => change('Company', a, { tagline: 'told by the timeline' }), hasText('told by the timeline'), 60);
   await run('settings', 'From the page of the company to the settings: what is taken back', () => go('/settings/profile', hasText('Profile')));
-  // Last, as this browser does not survive it: of the 1171 files of a second full load it refuses some with ERR_INSUFFICIENT_RESOURCES and the page stays empty.
+  // Last, as this browser may not survive it: of the 1171 files of a second full load it refuses some with ERR_INSUFFICIENT_RESOURCES and the page stays empty.
   if (wanted('reload') && left() > 60000) { let state = {}; const t0 = Date.now(); await run('reload', 'The filtered table is loaded anew by its address', async () => {
-    await b.send('Page.navigate', { url: `${ORIGIN}${filtered(NAME)}` }); const shows = await b.waitFor(hasText(`${NAME} A`), Math.min(50000, left() - 5000)); state = { thePageShows: shows, waitsFor: diagnosis(t0) };
+    const shows = await b.load(`${ORIGIN}${filtered(NAME)}`, hasText(`${NAME} A`), Math.min(50000, (left() - 5000) / 2)); state = { thePageShows: shows, filesLost: b.filesLost(t0), waitsFor: diagnosis(t0) };
   }, () => state); }
 } catch (e) { failures.push('run'); console.log(`  FAILED: ${e.stack}`); await b.shot(path.join(work, 'failed-run.png')).catch(() => {}); }
 await b.close();

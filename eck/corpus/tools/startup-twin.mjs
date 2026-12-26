@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ECK, CONTRACT_VERSION, CONTRACT_DIR, REFERENCE_URL, REFERENCE_HOST } from './lib.mjs';
 import { makeClient } from './ref-client.mjs';
-import { OWNERS_TITLE, isOwnersTitle } from './owners-title.mjs';
+import { HIDDEN_ENTRY, OWNERS_TITLE, emptiedEntries, isOwnersTitle } from './owners-title.mjs';
 import { alignToMany } from './to-many-sets.mjs';
 
 const args = process.argv.slice(2);
@@ -116,6 +116,7 @@ const BY_DESIGN = [
   [/objectRecordsPermissions\/(calendarEvent|message)\/rowLevelRecordsPermissions$/, 'a rule over the channels of the caller, which this server does not have'],
   [/objectRecordsPermissions\/attachment\/rowLevelRecordsPermissions\/\*\/predicate(s|Groups) \(length\)$/, 'the rule names a field the metadata does not list'],
   [/^\/data\/.*\/(cursor|startCursor|endCursor)$/, 'cursor values come from our codec (corpus/ignore.toml)'],
+  [/^\/data \(entries of a hidden channel\)$/, HIDDEN_ENTRY],
   [/^\/data \((order|choice) of to-many records\)$/, 'the reference gives the records of a relation in no stated order (an update of a row moves it); ours: createdAt, then id; compared as sets'],
   [/availableWorkspaces/, 'the one workspace of the caller; no login token is ever made by a read'],
 ];
@@ -169,8 +170,15 @@ const compare = async (caller, name, body, tokens, route = '/metadata') => {
   }
   const sets = RECORDS ? alignToMany(a.body, b.body) : {};
   const held = untold(a.body);
+  // an entry whose row our server shows this caller has no excuse for being empty
+  const hidden = [];
+  for (const entry of RECORDS ? emptiedEntries(a.body, b.body, objectNames) : []) {
+    const row = await post(OURS, '/graphql', { query: `{ ${entry.object}s(filter: { id: { eq: "${entry.id}" } }) { edges { node { id } } } }` }, tokens.ours);
+    if (row.body.data?.[`${entry.object}s`]?.edges.length === 0) { entry.take(); hidden.push(`${entry.object} ${entry.id}`); }
+  }
   const d = diff(a.body, b.body);
   if (held.length) d.push(['/data/currentUser/currentUserWorkspace/permissionFlags (not told)', held, []]);
+  if (hidden.length) d.push(['/data (entries of a hidden channel)', hidden, []]);
   for (const [what, lists] of Object.entries(sets)) if (lists) d.push([`/data (${what} of to-many records)`, lists, lists]);
   const designed = d.filter(byDesign);
   const different = d.filter((x) => !byDesign(x));

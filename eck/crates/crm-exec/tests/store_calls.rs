@@ -532,7 +532,8 @@ async fn net(dir: PathBuf) {
             allowed.extend(around.of(root.id.parse().expect("an object id")));
         }
         if allowed.contains(&around.timeline) {
-            let readable = computed[case.caller].objects.iter().filter(|o| o.can_read);
+            let objects = computed[case.caller].objects.iter();
+            let readable = objects.filter(|o| o.can_read || o.can_read_some);
             allowed.extend(
                 readable.map(|o| crm_store::table_of(o.object_id.parse().expect("an object id"))),
             );

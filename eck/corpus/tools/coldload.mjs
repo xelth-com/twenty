@@ -18,10 +18,11 @@ try {
   await b.settle({ quiet: 2000 });
   await b.send('Network.setCacheDisabled', { cacheDisabled: true });
   b.netlog.length = 0;
-  await b.send('Page.navigate', { url: GATEWAY_URL + pagePath });
-  await b.waitFor('!!document.querySelector("[data-testid^=row-id]")', 90000);
+  if (!(await b.load(GATEWAY_URL + pagePath, '!!document.querySelector("[data-testid^=row-id]")', 90000))) throw new Error(`no rows: ${JSON.stringify(await b.standstill())}`);
   await b.settle({ quiet: 2500 });
   b.track();
+  // a load that lost files was made again: only the last one counts
+  b.netlog.splice(0, b.netlog.findLastIndex((n) => n.method === 'GET' && n.path === new URL(pagePath, GATEWAY_URL).pathname));
   const t0 = b.netlog[0]?.t ?? 0;
   const classify = (n) => (n.path.startsWith('/assets/') ? (n.type.includes('css') ? 'css' : 'js') : n.path.startsWith('/graphql') || n.path.startsWith('/metadata') ? 'api' : n.path.startsWith('/rest') ? 'rest' : n.type.startsWith('image/') || n.type.startsWith('font/') ? 'static' : 'other');
   let assets = 0; let n = 0;
