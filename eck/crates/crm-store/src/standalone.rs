@@ -450,7 +450,7 @@ impl Store for StandaloneStore {
         // the transaction never commits. The store does not inspect the
         // statement text, because a text check is not a boundary; what is
         // known of the mechanism is in the observations file, section
-        // "Sessions and confinement", and in `tests/it/confinement.rs`.
+        // "Sessions and confinement", and in `tests/confinement.rs`.
         let vars = serde_json::Value::Object(bindings).into_value();
         let tx = self
             .db
