@@ -33,7 +33,7 @@ const RULES = [
   { name: 'ORDER: the order of a list the reference makes by its heap (U15)', test: (c) => /\(order only\)|\(length and order\)/.test(c.path) },
   { name: 'ORDER: the place of a view row among the rows (`$ord`)', test: (c) => c.part === 'view_rows' && /\$ord/.test(c.path) },
   { name: 'the cursors of `objects` and the roots of random ids (RANDOM)', test: (c) => c.part === 'roots' && /^(objects|findManyObjects)/.test(c.type) },
-  { name: 'marks: the migration\'s own instant, generation and revision (doc 18 section 5)', test: (c) => c.part === 'marks' && /^(crm_state_mark:|crm_import_mark:)/.test(c.type) && /(^|\.)(at|generation|revision)$/.test(c.path) },
+  { name: 'marks: the migration\'s own instant, generation and revision (doc 18 section 5)', test: (c) => c.part === 'marks' && /^(crm_state_mark:|crm_import_mark:)/.test(c.type) && /(^|\.)(at|generation|revision|model_revision)$/.test(c.path) },
   { name: 'marks: the tokens, `next_ord` and the field group order of the control record (RANDOM tokens: every collection differs)', test: (c) => c.part === 'marks' && /^crm_state_control:/.test(c.type) },
   { name: 'marks: the store origin (its journal goes on)', test: (c) => c.part === 'marks' && /^crm_meta:/.test(c.type) && /(^|\.)origin$/.test(c.path) },
 ];
