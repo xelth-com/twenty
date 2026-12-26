@@ -58,7 +58,7 @@ const read = async (e) => {
   try {
     const { body, base64Encoded } = await b.send('Network.getResponseBody', { requestId: e.requestId });
     const j = JSON.parse(base64Encoded ? Buffer.from(body, 'base64').toString('utf8') : body); const first = j.errors?.[0];
-    if (ANSWERS.has(e.op)) fs.appendFileSync(path.join(OUT, 'answers.jsonl'), `${scrub(JSON.stringify({ op: e.op, at: await b.evaluate('location.pathname'), variables: e.variables, answer: j }))}\n`);
+    if (ANSWERS.has(e.op)) fs.appendFileSync(path.join(OUT, 'answers.jsonl'), `${scrub(JSON.stringify({ op: e.op, at: await b.evaluate('location.pathname'), query: e.query, variables: e.variables, answer: j }))}\n`);
     if (first) {
       e.kind = /eck_unsupported/.test(first.extensions?.code ?? '') || /not served natively/.test(first.message) ? 'refused' : 'error';
       e.code = [first.extensions?.code, first.extensions?.subCode].filter(Boolean).join('/') || null; e.message = clip(first.message, 400);
@@ -76,8 +76,8 @@ const onEvent = ({ method, params: p }) => {
   } else if (method === 'Network.requestWillBeSent') {
     const url = new URL(p.request.url); if (!url.protocol.startsWith('http')) return;
     const api = url.origin === new URL(BASE).origin && /^\/(graphql|metadata|admin-panel|rest|client-config|file|files|open-api|auth|mcp)\b/.test(url.pathname);
-    let op = null, kind = null, variables; if (api) { try { const j = JSON.parse(p.request.postData ?? '{}'); const q = j.query ?? ''; variables = j.variables; op = j.operationName ?? q.match(/(?:query|mutation|subscription)\s+(\w+)/)?.[1] ?? null; kind = /^\s*(mutation|subscription)\b/m.exec(q)?.[1] ?? null; } catch { /* not JSON */ } }
-    requests.set(p.requestId, { requestId: p.requestId, api, op: op ?? (api ? `${p.request.method} ${scrub(url.pathname)}` : null), kindOf: kind, path: url.pathname, host: url.origin === new URL(BASE).origin ? null : url.host, t: Date.now(), status: null, kind: 'open', ...(ANSWERS.has(op) ? { variables } : {}) });
+    let op = null, kind = null, query, variables; if (api) { try { const j = JSON.parse(p.request.postData ?? '{}'); const q = j.query ?? ''; query = q; variables = j.variables; op = j.operationName ?? q.match(/(?:query|mutation|subscription)\s+(\w+)/)?.[1] ?? null; kind = /^\s*(mutation|subscription)\b/m.exec(q)?.[1] ?? null; } catch { /* not JSON */ } }
+    requests.set(p.requestId, { requestId: p.requestId, api, op: op ?? (api ? `${p.request.method} ${scrub(url.pathname)}` : null), kindOf: kind, path: url.pathname, host: url.origin === new URL(BASE).origin ? null : url.host, t: Date.now(), status: null, kind: 'open', ...(ANSWERS.has(op) ? { query, variables } : {}) });
   } else if (method === 'Network.responseReceived') {
     const e = requests.get(p.requestId); if (!e) return;
     e.status = p.response.status; const h = p.response.headers ?? {}; e.served = h['x-eck-served'] ?? '';

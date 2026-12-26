@@ -209,6 +209,7 @@ impl Executor<'_> {
                             condition: "false".into(),
                             names_deleted_at: true,
                             fields: Vec::new(),
+                            related: Vec::new(),
                         },
                         Some(rejection),
                     ),

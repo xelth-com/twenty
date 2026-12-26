@@ -39,7 +39,7 @@ use crm_core::args::{to_json, variables_of};
 use crm_core::classify::{Document, RecordOperation, RecordRequest};
 use crm_core::cursor::{encode_cursor, CursorLeaf};
 use crm_core::document::{datetime_to_shown, Data};
-use crm_core::filter;
+use crm_core::filter::{self, RelatedIds};
 use crm_core::metadata::{ObjectMetadata, ResolverMethod, WorkspaceMetadata};
 use crm_core::order::{self, OrderOptions, Term, TextOrder};
 use crm_core::page::{self, Window};
@@ -215,13 +215,20 @@ fn compile_filter(
     filter_value: Option<&Value>,
     binds: &mut Binds,
 ) -> Result<(filter::Compiled, Option<Rejection>), ExecError> {
-    match filter::compile(object, filter_value, binds) {
+    or_rejection(filter::compile(object, filter_value, binds))
+}
+
+fn or_rejection(
+    compiled: Result<filter::Compiled, Unsupported>,
+) -> Result<(filter::Compiled, Option<Rejection>), ExecError> {
+    match compiled {
         Ok(compiled) => Ok((compiled, None)),
         Err(Unsupported(_, Some(rejection))) => Ok((
             filter::Compiled {
                 condition: "false".into(),
                 names_deleted_at: true,
                 fields: Vec::new(),
+                related: Vec::new(),
             },
             Some(rejection),
         )),
@@ -613,7 +620,8 @@ impl Executor<'_> {
             }
         }
         let mut binds = Binds::new();
-        let (filtered, rejection) = compile_filter(object, arguments.get("filter"), &mut binds)?;
+        let (filtered, rejection) =
+            self.compile_record_filter(object, arguments.get("filter"), &mut binds)?;
         // the arguments are looked at before the filter is
         let rejection = window_rejection.or(rejection);
         let terms = order::compile_in(
@@ -725,6 +733,8 @@ impl Executor<'_> {
         let (source, source_bindings) = object_source(object.id);
         let mut bindings: Bindings = binds.into_map();
         bindings.extend(source_bindings);
+        self.read_related_ids(&filtered.related, &mut bindings)
+            .await?;
         let ordering_bindings = match &text_keys {
             Some(keys) => &keys.bindings,
             None => &ordering.bindings,
@@ -985,7 +995,8 @@ impl Executor<'_> {
         self.guard_node(&plan)?;
         self.guard_arguments(object, &filter_value)?;
         let mut binds = Binds::new();
-        let (filtered, rejection) = compile_filter(object, Some(&filter_value), &mut binds)?;
+        let (filtered, rejection) =
+            self.compile_record_filter(object, Some(&filter_value), &mut binds)?;
         let access = match self.gate {
             None => None,
             Some(_) => {
@@ -1014,6 +1025,8 @@ impl Executor<'_> {
         let (source, source_bindings) = object_source(object.id);
         let mut bindings: Bindings = binds.into_map();
         bindings.extend(source_bindings);
+        self.read_related_ids(&filtered.related, &mut bindings)
+            .await?;
         // Two rows are enough to know the filter is not a single record's.
         let statement = format!(
             "SELECT data FROM {source} WHERE {} ORDER BY data.id ASC LIMIT 2;",
@@ -1035,6 +1048,75 @@ impl Executor<'_> {
                 object.name_singular
             )),
         }
+    }
+
+    /// The filter of a read that may go through a one-to-many relation, with what such a filter asks of both objects looked at.
+    fn compile_record_filter(
+        &self,
+        object: &ObjectMetadata,
+        filter_value: Option<&Value>,
+        binds: &mut Binds,
+    ) -> Result<(filter::Compiled, Option<Rejection>), ExecError> {
+        let compiled = filter::compile_in(self.workspace, object, filter_value, binds);
+        let (compiled, rejection) = or_rejection(compiled)?;
+        for related in &compiled.related {
+            let Some(target) = self.workspace.object_by_id(related.object) else {
+                return unsupported("an object that is not in the workspace's definitions");
+            };
+            if !self.options.served.contains(&target.id) {
+                return unsupported(format!(
+                    "a filter of `{}` through a relation: records of `{}` are not served natively",
+                    object.name_plural, target.name_singular
+                ));
+            }
+            self.guard_key(target, &related.join_key)?;
+            for side in [object, target] {
+                if self.reads_in_part(side.id) {
+                    return unsupported(format!(
+                        "a filter of `{}` through a relation: the caller may read some records of `{}` only",
+                        object.name_plural, side.name_singular
+                    ));
+                }
+            }
+        }
+        Ok((compiled, rejection))
+    }
+
+    /// Reads the parents each relation of a filter names and binds them where its condition expects them.
+    async fn read_related_ids(
+        &self,
+        related: &[RelatedIds],
+        bindings: &mut Bindings,
+    ) -> Result<(), ExecError> {
+        if related.is_empty() {
+            return Ok(());
+        }
+        let mut asked = bindings.clone();
+        asked.insert("crm_distinct_cap".into(), Value::from(DISTINCT_CAP + 1));
+        let mut statements = String::new();
+        for (index, related) in related.iter().enumerate() {
+            let key = &related.join_key;
+            asked.insert(
+                format!("crm_related{index}"),
+                Value::from(table_of(related.object)),
+            );
+            statements.push_str(&format!(
+                "SELECT data.{key} AS v FROM type::table($crm_related{index}) WHERE {} AND data.{key} != NONE AND data.{key} != NULL GROUP BY v LIMIT $crm_distinct_cap;\n",
+                related.condition
+            ));
+        }
+        let results = self.store.read(&statements, asked).await?;
+        for (index, related) in related.iter().enumerate() {
+            let rows = rows_of(&results, index)?;
+            if rows.len() as u64 > DISTINCT_CAP {
+                return unsupported(format!(
+                    "a filter through a relation that more than {DISTINCT_CAP} records meet"
+                ));
+            }
+            let ids = rows.iter().filter_map(|row| row.get("v").cloned());
+            bindings.insert(related.binding.clone(), ids.collect());
+        }
+        Ok(())
     }
 
     /// The ids of a text ordering's key read, sorted by the text terms (`terms`), those after the cursor when there is one:
@@ -1143,16 +1225,29 @@ impl Executor<'_> {
         Ok(())
     }
 
-    /// A key of a filter or an ordering that names a relation to an object whose records depend on who asks
-    /// reaches that object's records: refused by name (WP-052). (Any other relation in a filter is refused by the
-    /// compiler, with its own words.)
-    fn guard_viewer_scope(&self, object: &ObjectMetadata, key: &str) -> Result<(), ExecError> {
-        let target = object
+    /// The object a key of a filter or an ordering leads to, when it names a relation.
+    fn reached(&self, object: &ObjectMetadata, key: &str) -> Option<&ObjectMetadata> {
+        object
             .field_by_name(key)
             .filter(|field| field.field_type.is_relation())
             .and_then(|field| field.relation.as_ref())
             .and_then(|relation| relation.target_object_id)
-            .and_then(|id| self.workspace.object_by_id(id));
+            .and_then(|id| self.workspace.object_by_id(id))
+    }
+
+    /// Whether the caller may read some records of the object and not others: a rule over its rows decides which.
+    fn reads_in_part(&self, object: Uuid) -> bool {
+        let id = object.to_string();
+        self.gate.is_some_and(|gate| {
+            let rights = gate.computed.objects.iter().find(|o| o.object_id == id);
+            rights.is_some_and(|rights| !rights.can_read && rights.can_read_some)
+        })
+    }
+
+    /// A key of a filter or an ordering that names a relation to an object whose records depend on who asks
+    /// reaches that object's records: refused by name (WP-052).
+    fn guard_viewer_scope(&self, object: &ObjectMetadata, key: &str) -> Result<(), ExecError> {
+        let target = self.reached(object, key);
         if let Some(why) = target.and_then(|target| self.options.viewer_scope_refusal(target)) {
             return unsupported(format!(
                 "`{key}` of `{}` in a filter or an ordering: {why}",
@@ -1179,7 +1274,8 @@ impl Executor<'_> {
                             "`properties` of a timeline activity in a filter or an ordering, by a caller who may not read everything: they hold values of other records",
                         );
                     }
-                    self.guard_arguments(object, inner)?;
+                    // what stands below a relation are keys of the object it leads to
+                    self.guard_arguments(self.reached(object, key).unwrap_or(object), inner)?;
                 }
             }
             Value::Array(items) => {

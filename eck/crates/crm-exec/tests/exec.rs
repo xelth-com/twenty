@@ -1596,6 +1596,100 @@ fn people_of(ws: &WorkspaceMetadata, company: u128, from: u128, count: u128) -> 
         .collect()
 }
 
+// ---- WP-089: a filter through a one-to-many relation -------------------------------------------------------------------
+
+async fn companies_where(f: &Fixture, filter: Value) -> Vec<String> {
+    let query = "query Q($filter: CompanyFilterInput) { companies(filter: $filter) { edges { node { id } } totalCount } }";
+    let data = answer(f, query, json!({ "filter": filter })).await.unwrap();
+    let found = numbers(&data, "companies");
+    assert_eq!(data["companies"]["totalCount"], found.len());
+    found
+}
+
+test_with!(
+    a_filter_through_a_relation_finds_the_records_with_a_child_that_meets_all_of_it,
+    |ws: &WorkspaceMetadata| {
+        vec![
+            create(
+                ws,
+                PERSON,
+                7,
+                json!({"jobTitle": "Manager", "companyId": uuid(0xc3)}),
+            ),
+            create(
+                ws,
+                PERSON,
+                8,
+                json!({"jobTitle": "Retired", "companyId": uuid(0xc3), "deletedAt": "2026-11-19T00:00:00Z"}),
+            ),
+        ]
+    },
+    |f| {
+        let titled = |title: &str| json!({"people": {"jobTitle": {"eq": title}}});
+        assert_eq!(companies_where(&f, titled("Engineer")).await, ["c1"]);
+        assert_eq!(
+            companies_where(&f, json!({"people": {}})).await,
+            ["c1", "c3"]
+        );
+        assert_eq!(
+            companies_where(&f, json!({"not": titled("Engineer")})).await,
+            ["c3"]
+        );
+        // person 1 is the engineer, person 2 is bob: no one child is both, two filters each have their own child
+        let bob = json!({"name": {"firstName": {"eq": "bob"}}});
+        let both = json!({"people": {"jobTitle": {"eq": "Engineer"}, "name": bob["name"]}});
+        assert!(companies_where(&f, both).await.is_empty());
+        let apart = json!({"and": [titled("Engineer"), {"people": bob}]});
+        assert_eq!(companies_where(&f, apart).await, ["c1"]);
+        assert_eq!(
+            companies_where(
+                &f,
+                json!({"or": [titled("Manager"), {"name": {"eq": "Acme"}}]})
+            )
+            .await,
+            ["c1", "c3"]
+        );
+        // a deleted child counts only when the filter of the records names `deletedAt`
+        assert!(companies_where(&f, titled("Retired")).await.is_empty());
+        let mut with_deleted = titled("Retired");
+        with_deleted["deletedAt"] = json!({"is": "NULL"});
+        assert_eq!(companies_where(&f, with_deleted).await, ["c3"]);
+
+        // one read of the children and one of the records; the ids are a binding
+        let before = statements(&f).len();
+        companies_where(&f, titled("Engineer")).await;
+        let read = statements(&f).split_off(before);
+        assert_eq!(read.len(), 2, "{read:?}");
+        assert!(!read[0].0.contains("crm_r_") && !read[1].0.contains(&uuid(0xc1)));
+
+        let one = "query Q($filter: CompanyFilterInput) { company(filter: $filter) { id } }";
+        let data = answer(&f, one, json!({"filter": titled("Engineer")})).await;
+        assert_eq!(data.unwrap()["company"]["id"], uuid(0xc1));
+    }
+);
+
+test!(
+    a_filter_through_a_relation_is_refused_where_the_children_are_not_known_whole,
+    |f| {
+        let query =
+            "query Q($filter: CompanyFilterInput) { companies(filter: $filter) { totalCount } }";
+        let ask = json!({"filter": {"people": {"jobTitle": {"eq": "Engineer"}}}});
+        let refusal = |f: Fixture| {
+            let ask = ask.clone();
+            async move { answer(&f, query, ask).await.unwrap_err().to_string() }
+        };
+        for withheld in ["jobTitle", "companyId"] {
+            let mut f = fixture().await;
+            f.options.withheld =
+                HashMap::from([(Uuid::from_u128(PERSON), HashSet::from([withheld.into()]))]);
+            assert!(refusal(f).await.contains(&format!("`{withheld}`")));
+        }
+        let mut f = f;
+        f.options.served.remove(&Uuid::from_u128(PERSON));
+        assert!(refusal(f).await.contains("not served natively"));
+    }
+);
+
 test_with!(
     a_to_many_relation_is_counted_in_one_statement_and_every_record_counts,
     |ws: &WorkspaceMetadata| people_of(ws, 0xc3, 100, 70),

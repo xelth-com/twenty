@@ -1,0 +1,4143 @@
+{
+ "caller": "admin",
+ "role": "Admin",
+ "cases": [
+  {
+   "id": "in-a-list",
+   "query": "{ people(first: 3, filter: {listMemberships: {listId: {in: [\"20202020-6c69-4f2a-8b1e-4d5f00000001\"]}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 168,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-b012-44c1-9fdc-90f110962d07"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b017-4ae0-9ece-01dcfa9627e8"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b01e-4011-979d-33f260f97529"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "in-no-list",
+   "query": "{ people(first: 3, filter: {not: {listMemberships: {listId: {in: [\"20202020-6c69-4f2a-8b1e-4d5f00000001\"]}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 1032,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-b000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b003-415a-9051-133248495f7f"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b00e-4bc1-87c8-00aeb49c10f8"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "empty",
+   "query": "{ people(first: 3, filter: {listMemberships: {}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 182,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-b012-44c1-9fdc-90f110962d07"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b017-4ae0-9ece-01dcfa9627e8"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b01e-4011-979d-33f260f97529"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "or-a-field",
+   "query": "{ people(first: 3, filter: {or: [{listMemberships: {listId: {in: [\"20202020-6c69-4f2a-8b1e-4d5f00000001\"]}}}, {jobTitle: {ilike: \"%engineer%\"}}]}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 168,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-b012-44c1-9fdc-90f110962d07"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b017-4ae0-9ece-01dcfa9627e8"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b01e-4011-979d-33f260f97529"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "and-a-field",
+   "query": "{ people(first: 3, filter: {listMemberships: {listId: {eq: \"20202020-6c69-4f2a-8b1e-4d5f00000001\"}}, jobTitle: {ilike: \"%engineer%\"}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 114,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-b012-44c1-9fdc-90f110962d07"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b01e-4011-979d-33f260f97529"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b023-4c52-9a4d-e1753f8e3d64"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "two-relations",
+   "query": "{ people(first: 3, filter: {and: [{listMemberships: {listId: {eq: \"20202020-6c69-4f2a-8b1e-4d5f00000001\"}}}, {pointOfContactForOpportunities: {id: {is: NOT_NULL}}}]}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 19,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-b075-44a9-910e-3a6841c7b534"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b11e-43a0-8dc1-72225d6ac3a0"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b1d7-4279-a41a-7530ade05b5b"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "is-null",
+   "query": "{ people(first: 3, filter: {listMemberships: {listId: {is: NULL}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 0,
+      "edges": []
+     }
+    }
+   }
+  },
+  {
+   "id": "text",
+   "query": "{ companies(first: 3, filter: {people: {jobTitle: {ilike: \"%engineer%\"}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 110,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a023-4180-9da1-6b417beacf0e"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a045-4266-b9e4-0e7a0697322b"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "inner-not",
+   "query": "{ companies(first: 3, filter: {people: {not: {jobTitle: {ilike: \"%engineer%\"}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 595,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a018-492d-89de-f9cd4ee80437"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a026-43c0-b042-0123f72f6cf9"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "inner-or",
+   "query": "{ companies(first: 3, filter: {people: {or: [{jobTitle: {ilike: \"%engineer%\"}}, {name: {firstName: {eq: \"Tim\"}}}]}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 111,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a023-4180-9da1-6b417beacf0e"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a045-4266-b9e4-0e7a0697322b"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "composite",
+   "query": "{ companies(first: 3, filter: {people: {name: {firstName: {ilike: \"a%\"}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 96,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a0bc-4767-b22e-073c77abffa5"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a0db-423a-b5ed-38166d53a7f9"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "through-a-morph-head",
+   "query": "{ companies(first: 3, filter: {noteTargets: {id: {is: NOT_NULL}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 599,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a018-492d-89de-f9cd4ee80437"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a023-4180-9da1-6b417beacf0e"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "number",
+   "query": "{ companies(first: 3, filter: {opportunities: {amount: {amountMicros: {gt: 0}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 75,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a026-43c0-b042-0123f72f6cf9"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a076-43ec-a8ac-485420bd2ccf"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a0eb-4c51-aa03-c4cd2423d7cb"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "aggregates",
+   "query": "{ people(filter: {listMemberships: {listId: {in: [\"20202020-6c69-4f2a-8b1e-4d5f00000001\"]}}}) { totalCount countNotEmptyJobTitle countUniqueValuesJobTitle percentageEmptyJobTitle } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 168,
+      "countNotEmptyJobTitle": 168,
+      "countUniqueValuesJobTitle": 78,
+      "percentageEmptyJobTitle": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "one-record",
+   "query": "{ person(filter: {id: {eq: \"20202020-b8b0-422c-8fcf-5b7496f94975\"}, listMemberships: {listId: {eq: \"20202020-6c69-4f2a-8b1e-4d5f00000001\"}}}) { id } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "person": {
+      "id": "20202020-b8b0-422c-8fcf-5b7496f94975"
+     }
+    }
+   }
+  },
+  {
+   "id": "inner-deleted",
+   "query": "{ companies(first: 3, filter: {people: {deletedAt: {is: NOT_NULL}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 0,
+      "edges": []
+     }
+    }
+   }
+  },
+  {
+   "id": "inner-deleted-or-not",
+   "query": "{ companies(first: 3, filter: {people: {or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}]}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 599,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a018-492d-89de-f9cd4ee80437"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a023-4180-9da1-6b417beacf0e"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "root-deleted-or-not",
+   "query": "{ companies(first: 3, filter: {people: {jobTitle: {ilike: \"%engineer%\"}}, or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}]}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 110,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a023-4180-9da1-6b417beacf0e"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a045-4266-b9e4-0e7a0697322b"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "two-deep",
+   "query": "{ companies(first: 3, filter: {people: {noteTargets: {id: {is: NOT_NULL}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": null
+    },
+    "errors": [
+     {
+      "message": "Relation filter nesting deeper than 1 hop is not supported",
+      "extensions": {
+       "subCode": "INVALID_ARGS_FILTER",
+       "userFriendlyMessage": "Relation filters can only traverse one relation deep",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "back-again",
+   "query": "{ companies(first: 3, filter: {people: {company: {name: {eq: \"Apple\"}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": null
+    },
+    "errors": [
+     {
+      "message": "Relation filter nesting deeper than 1 hop is not supported",
+      "extensions": {
+       "subCode": "INVALID_ARGS_FILTER",
+       "userFriendlyMessage": "Relation filters can only traverse one relation deep",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "bad-id",
+   "query": "{ people(first: 3, filter: {listMemberships: {listId: {eq: \"x\"}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": null
+    },
+    "errors": [
+     {
+      "message": "Invalid UUID value 'x' for field \"listId\"",
+      "extensions": {
+       "subCode": "INVALID_ARGS_FILTER",
+       "userFriendlyMessage": "Invalid value for UUID: \"'x'\"",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "unknown-field",
+   "query": "{ people(first: 3, filter: {listMemberships: {fooBar: {eq: \"x\"}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": null
+    },
+    "errors": [
+     {
+      "message": "Object messageListMember doesn't have any \"fooBar\" field (filtering through relation \"listMemberships\"). Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }.",
+      "extensions": {
+       "subCode": "INVALID_ARGS_FILTER",
+       "userFriendlyMessage": "Invalid filter : messageListMember object doesn't have any \"fooBar\" field.",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "morph-one-to-many",
+   "query": "{ pets(first: 3, filter: {polymorphicHelperRockets: {id: {is: NOT_NULL}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "pets": null
+    },
+    "errors": [
+     {
+      "message": "Cannot filter by relation field \"polymorphicHelperRockets\"",
+      "extensions": {
+       "subCode": "INVALID_ARGS_FILTER",
+       "userFriendlyMessage": "Invalid filter: filtering by relation field \"polymorphicHelperRockets\" is not supported",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "hidden-field",
+   "query": "{ workspaceMembers(first: 3, filter: {accountOwnerForCompanies: {linkedinLink: {primaryLinkUrl: {is: NOT_NULL}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "workspaceMembers": {
+      "totalCount": 3,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-0687-4c41-b707-ed1bfca972a7"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-1553-45c6-a028-5a9064cce07f"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-77d5-4cb6-b60a-f4a835a85d61"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "hidden-object",
+   "query": "{ workspaceMembers(first: 3, filter: {inboxMessageReactions: {id: {is: NOT_NULL}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "workspaceMembers": {
+      "totalCount": 0,
+      "edges": []
+     }
+    }
+   }
+  },
+  {
+   "id": "relation-to-a-hidden-object",
+   "query": "{ pets(first: 3, filter: {noteTargets: {targetRocketId: {is: NOT_NULL}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "pets": {
+      "totalCount": 0,
+      "edges": []
+     }
+    }
+   }
+  },
+  {
+   "id": "pet-helpers",
+   "query": "{ pets(first: 5) { edges { node { id polymorphicHelperRockets { totalCount edges { node { id name } } } polymorphicHelperSurveyResults { totalCount edges { node { id name } } } } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "pets": {
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-0f2a-49d8-8aa2-ec8786153a0b",
+         "polymorphicHelperRockets": {
+          "totalCount": 0,
+          "edges": []
+         },
+         "polymorphicHelperSurveyResults": {
+          "totalCount": 0,
+          "edges": []
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "page-FindManyPeople",
+   "query": "query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) {\n  people(\n    filter: $filter\n    orderBy: $orderBy\n    first: $limit\n    after: $lastCursor\n    offset: $offset\n  ) {\n    edges {\n      node {\n        __typename\n        avatarFile {\n          fileId\n          label\n          extension\n          url\n          __typename\n        }\n        company {\n          __typename\n          domainName {\n            primaryLinkUrl\n            primaryLinkLabel\n            secondaryLinks {\n              label\n              url\n              __typename\n            }\n            __typename\n          }\n          id\n          name\n        }\n        companyId\n        createdAt\n        deletedAt\n        emails {\n          primaryEmail\n          additionalEmails\n          categories\n          __typename\n        }\n        id\n        listMemberships {\n          edges {\n            node {\n              __typename\n              id\n              list {\n                __typename\n                id\n                name\n              }\n            }\n            __typename\n          }\n          __typename\n        }\n        name {\n          firstName\n          lastName\n          __typename\n        }\n        position\n        updatedAt\n      }\n      cursor\n      __typename\n    }\n    pageInfo {\n      hasNextPage\n      hasPreviousPage\n      startCursor\n      endCursor\n      __typename\n    }\n    totalCount\n    __typename\n  }\n}",
+   "variables": {
+    "filter": {
+     "listMemberships": {
+      "listId": {
+       "in": [
+        "20202020-6c69-4f2a-8b1e-4d5f00000001"
+       ]
+      }
+     }
+    },
+    "limit": 60,
+    "orderBy": [
+     {
+      "position": "AscNullsFirst"
+     }
+    ]
+   },
+   "answer": {
+    "data": {
+     "people": {
+      "edges": [
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "microsoft.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a225-4b3d-a89c-7f6c30df998a",
+          "name": "Microsoft"
+         },
+         "companyId": "20202020-a225-4b3d-a89c-7f6c30df998a",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "kimberly.gordon@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b8b0-422c-8fcf-5b7496f94975",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0001-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Kimberly",
+          "lastName": "Gordon",
+          "__typename": "FullName"
+         },
+         "position": 3,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MywiaWQiOiIyMDIwMjAyMC1iOGIwLTQyMmMtOGZjZi01Yjc0OTZmOTQ5NzUifQ",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "uber.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a39c-4644-867d-e8e1851b3ee8",
+          "name": "Uber"
+         },
+         "companyId": "20202020-a39c-4644-867d-e8e1851b3ee8",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "vanessa.farmer@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b1d7-4279-a41a-7530ade05b5b",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0002-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Vanessa",
+          "lastName": "Farmer",
+          "__typename": "FullName"
+         },
+         "position": 11,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTEsImlkIjoiMjAyMDIwMjAtYjFkNy00Mjc5LWE0MWEtNzUzMGFkZTA1YjViIn0",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "workday.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ad85-4b32-b670-b4b020ed0e09",
+          "name": "Workday"
+         },
+         "companyId": "20202020-ad85-4b32-b670-b4b020ed0e09",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "jack.george@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-ba45-4913-878e-d7ebf66ee13e",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0003-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Jack",
+          "lastName": "George",
+          "__typename": "FullName"
+         },
+         "position": 26,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjYsImlkIjoiMjAyMDIwMjAtYmE0NS00OTEzLTg3OGUtZDdlYmY2NmVlMTNlIn0",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "synopsys.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-aba6-4097-ae47-053aa8fbb7e7",
+          "name": "Synopsys Inc"
+         },
+         "companyId": "20202020-aba6-4097-ae47-053aa8fbb7e7",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "alejandro.moran@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-be71-46fe-ad2c-f25001d4c800",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0004-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Alejandro",
+          "lastName": "Moran",
+          "__typename": "FullName"
+         },
+         "position": 31,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzEsImlkIjoiMjAyMDIwMjAtYmU3MS00NmZlLWFkMmMtZjI1MDAxZDRjODAwIn0",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "intuit.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a120-4ad9-8bf3-58f8691e66ce",
+          "name": "Intuit"
+         },
+         "companyId": "20202020-a120-4ad9-8bf3-58f8691e66ce",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "matthew.alexander@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b958-4f51-9d1e-d3799bf8bf94",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0005-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Matthew",
+          "lastName": "Alexander",
+          "__typename": "FullName"
+         },
+         "position": 38,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzgsImlkIjoiMjAyMDIwMjAtYjk1OC00ZjUxLTlkMWUtZDM3OTliZjhiZjk0In0",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "autodesk.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-aab2-4e2f-8372-cc2613fb3db8",
+          "name": "Autodesk"
+         },
+         "companyId": "20202020-aab2-4e2f-8372-cc2613fb3db8",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "kathryn.cruz@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bc61-4374-a911-cbb469541429",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0006-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Kathryn",
+          "lastName": "Cruz",
+          "__typename": "FullName"
+         },
+         "position": 42,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6NDIsImlkIjoiMjAyMDIwMjAtYmM2MS00Mzc0LWE5MTEtY2JiNDY5NTQxNDI5In0",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "juniper.net",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-aa45-4913-878e-d7ebf66ee13e",
+          "name": "Juniper Networks"
+         },
+         "companyId": "20202020-aa45-4913-878e-d7ebf66ee13e",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "jennifer.chambers@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bef1-4ca1-b636-aa3d104c9ead",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0007-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Jennifer",
+          "lastName": "Chambers",
+          "__typename": "FullName"
+         },
+         "position": 52,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6NTIsImlkIjoiMjAyMDIwMjAtYmVmMS00Y2ExLWI2MzYtYWEzZDEwNGM5ZWFkIn0",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "coxautoinc.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ae71-46fe-ad2c-f25001d4c800",
+          "name": "Cox Automotive Inc."
+         },
+         "companyId": "20202020-ae71-46fe-ad2c-f25001d4c800",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "shannon.martinez@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b11e-43a0-8dc1-72225d6ac3a0",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0008-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Shannon",
+          "lastName": "Martinez",
+          "__typename": "FullName"
+         },
+         "position": 61,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6NjEsImlkIjoiMjAyMDIwMjAtYjExZS00M2EwLThkYzEtNzIyMjVkNmFjM2EwIn0",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "trimble.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-addd-413f-a90c-5eed6658975c",
+          "name": "Trimble Inc."
+         },
+         "companyId": "20202020-addd-413f-a90c-5eed6658975c",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "willie.cannon@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bc73-4cd0-950f-5ef82ce58002",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0009-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Willie",
+          "lastName": "Cannon",
+          "__typename": "FullName"
+         },
+         "position": 63,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6NjMsImlkIjoiMjAyMDIwMjAtYmM3My00Y2QwLTk1MGYtNWVmODJjZTU4MDAyIn0",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "ceridian.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a9cb-4047-895e-045524c8c3be",
+          "name": "Ceridian"
+         },
+         "companyId": "20202020-a9cb-4047-895e-045524c8c3be",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "natalie.hansen@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bf43-4ca5-9b56-59fe182568b1",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-000a-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Natalie",
+          "lastName": "Hansen",
+          "__typename": "FullName"
+         },
+         "position": 74,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6NzQsImlkIjoiMjAyMDIwMjAtYmY0My00Y2E1LTliNTYtNTlmZTE4MjU2OGIxIn0",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "veeva.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ae0e-4528-bdca-c43796611200",
+          "name": "Veeva Systems"
+         },
+         "companyId": "20202020-ae0e-4528-bdca-c43796611200",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "amy.newton@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b24f-4519-9764-0b57479deb2c",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-000b-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Amy",
+          "lastName": "Newton",
+          "__typename": "FullName"
+         },
+         "position": 86,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6ODYsImlkIjoiMjAyMDIwMjAtYjI0Zi00NTE5LTk3NjQtMGI1NzQ3OWRlYjJjIn0",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "freshworks.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-aac2-4504-9a18-f50157ece5fb",
+          "name": "Freshworks"
+         },
+         "companyId": "20202020-aac2-4504-9a18-f50157ece5fb",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "matthew.gomez@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b586-4603-8fc0-04c85dc2053f",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-000c-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Matthew",
+          "lastName": "Gomez",
+          "__typename": "FullName"
+         },
+         "position": 89,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6ODksImlkIjoiMjAyMDIwMjAtYjU4Ni00NjAzLThmYzAtMDRjODVkYzIwNTNmIn0",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "seal-software.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a38b-447c-b98d-b21ecc37ae48",
+          "name": "Seal Software, a DocuSign Company"
+         },
+         "companyId": "20202020-a38b-447c-b98d-b21ecc37ae48",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "matthew.cummings@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bc51-4f97-bafb-e7f2ec84717e",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-000d-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Matthew",
+          "lastName": "Cummings",
+          "__typename": "FullName"
+         },
+         "position": 91,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6OTEsImlkIjoiMjAyMDIwMjAtYmM1MS00Zjk3LWJhZmItZTdmMmVjODQ3MTdlIn0",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "seal-software.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a38b-447c-b98d-b21ecc37ae48",
+          "name": "Seal Software, a DocuSign Company"
+         },
+         "companyId": "20202020-a38b-447c-b98d-b21ecc37ae48",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "joshua.richards@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b075-44a9-910e-3a6841c7b534",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-000e-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Joshua",
+          "lastName": "Richards",
+          "__typename": "FullName"
+         },
+         "position": 92,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6OTIsImlkIjoiMjAyMDIwMjAtYjA3NS00NGE5LTkxMGUtM2E2ODQxYzdiNTM0In0",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "concur.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a412-4896-9413-ffc4d443367f",
+          "name": "SAP Concur"
+         },
+         "companyId": "20202020-a412-4896-9413-ffc4d443367f",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "barry.finley@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b7f0-44a0-aa04-bc0a00bf56a5",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-000f-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Barry",
+          "lastName": "Finley",
+          "__typename": "FullName"
+         },
+         "position": 100,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTAwLCJpZCI6IjIwMjAyMDIwLWI3ZjAtNDRhMC1hYTA0LWJjMGEwMGJmNTZhNSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "altran.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a0f8-4f7a-a510-8e7c7de219ec",
+          "name": "Aricent"
+         },
+         "companyId": "20202020-a0f8-4f7a-a510-8e7c7de219ec",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "aaron.griffin@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-be4b-4b3f-826b-2d91511a0631",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0010-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Aaron",
+          "lastName": "Griffin",
+          "__typename": "FullName"
+         },
+         "position": 112,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTEyLCJpZCI6IjIwMjAyMDIwLWJlNGItNGIzZi04MjZiLTJkOTE1MTFhMDYzMSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "at.cafe",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-afa7-4546-a865-18a9cd06de4c",
+          "name": "Café"
+         },
+         "companyId": "20202020-afa7-4546-a865-18a9cd06de4c",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "elizabeth.gonzalez@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bd11-49f7-95ed-78038ef37aec",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0011-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Elizabeth",
+          "lastName": "Gonzalez",
+          "__typename": "FullName"
+         },
+         "position": 140,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTQwLCJpZCI6IjIwMjAyMDIwLWJkMTEtNDlmNy05NWVkLTc4MDM4ZWYzN2FlYyJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "allscripts.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a7a0-4d36-8914-735396c68fa5",
+          "name": "Allscripts"
+         },
+         "companyId": "20202020-a7a0-4d36-8914-735396c68fa5",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "spencer.lee@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b994-4bcb-bea6-8075b15b5685",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0012-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Spencer",
+          "lastName": "Lee",
+          "__typename": "FullName"
+         },
+         "position": 144,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTQ0LCJpZCI6IjIwMjAyMDIwLWI5OTQtNGJjYi1iZWE2LTgwNzViMTViNTY4NSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "yardi.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ab53-47eb-8dcd-afe5f7e317f2",
+          "name": "Yardi"
+         },
+         "companyId": "20202020-ab53-47eb-8dcd-afe5f7e317f2",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "amanda.jackson@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bcab-4d19-85ce-98acd979853a",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0013-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Amanda",
+          "lastName": "Jackson",
+          "__typename": "FullName"
+         },
+         "position": 146,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTQ2LCJpZCI6IjIwMjAyMDIwLWJjYWItNGQxOS04NWNlLTk4YWNkOTc5ODUzYSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "hexagonppm.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a974-4813-b37b-fb58adc77511",
+          "name": "Hexagon Asset Lifecycle Intelligence"
+         },
+         "companyId": "20202020-a974-4813-b37b-fb58adc77511",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "kara.james@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bbdd-4a7e-a556-09e8a833c9e4",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0014-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Kara",
+          "lastName": "James",
+          "__typename": "FullName"
+         },
+         "position": 152,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTUyLCJpZCI6IjIwMjAyMDIwLWJiZGQtNGE3ZS1hNTU2LTA5ZThhODMzYzllNCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "paylocity.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a9e3-4cd1-aafb-664e9290f795",
+          "name": "Paylocity"
+         },
+         "companyId": "20202020-a9e3-4cd1-aafb-664e9290f795",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "kathy.sparks@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bd8a-4b82-954c-b92e1d9c9bc9",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0015-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Kathy",
+          "lastName": "Sparks",
+          "__typename": "FullName"
+         },
+         "position": 160,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTYwLCJpZCI6IjIwMjAyMDIwLWJkOGEtNGI4Mi05NTRjLWI5MmUxZDljOWJjOSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "iac.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ade7-4068-98ac-64b580d2d5ca",
+          "name": "IAC"
+         },
+         "companyId": "20202020-ade7-4068-98ac-64b580d2d5ca",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "nicole.peterson@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b82e-42a2-90e3-ad14d68aebc5",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0016-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Nicole",
+          "lastName": "Peterson",
+          "__typename": "FullName"
+         },
+         "position": 162,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTYyLCJpZCI6IjIwMjAyMDIwLWI4MmUtNDJhMi05MGUzLWFkMTRkNjhhZWJjNSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "toasttab.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ac69-4ec9-9b44-b8baf5d45ca9",
+          "name": "Toast"
+         },
+         "companyId": "20202020-ac69-4ec9-9b44-b8baf5d45ca9",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "bryan.ward@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b4a4-4e67-9d18-6710a920a9d5",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0017-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Bryan",
+          "lastName": "Ward",
+          "__typename": "FullName"
+         },
+         "position": 163,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTYzLCJpZCI6IjIwMjAyMDIwLWI0YTQtNGU2Ny05ZDE4LTY3MTBhOTIwYTlkNSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "toasttab.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ac69-4ec9-9b44-b8baf5d45ca9",
+          "name": "Toast"
+         },
+         "companyId": "20202020-ac69-4ec9-9b44-b8baf5d45ca9",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "rebecca.howell@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bfc1-4a3c-bb84-d282b1f4814e",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0018-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Rebecca",
+          "lastName": "Howell",
+          "__typename": "FullName"
+         },
+         "position": 164,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTY0LCJpZCI6IjIwMjAyMDIwLWJmYzEtNGEzYy1iYjg0LWQyODJiMWY0ODE0ZSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "bentley.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-af10-41df-bd84-680a0c8ec306",
+          "name": "Bentley Systems"
+         },
+         "companyId": "20202020-af10-41df-bd84-680a0c8ec306",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "lori.bean@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bd6b-4dae-85b3-b1813e009b4d",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0019-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Lori",
+          "lastName": "Bean",
+          "__typename": "FullName"
+         },
+         "position": 165,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTY1LCJpZCI6IjIwMjAyMDIwLWJkNmItNGRhZS04NWIzLWIxODEzZTAwOWI0ZCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "dynatrace.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ac6b-4e3f-8118-d6474770825e",
+          "name": "Dynatrace"
+         },
+         "companyId": "20202020-ac6b-4e3f-8118-d6474770825e",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "jordan.montoya@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-beb1-435d-af27-042ac5a15fb0",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-001a-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Jordan",
+          "lastName": "Montoya",
+          "__typename": "FullName"
+         },
+         "position": 175,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTc1LCJpZCI6IjIwMjAyMDIwLWJlYjEtNDM1ZC1hZjI3LTA0MmFjNWExNWZiMCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "reyrey.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ac51-4f97-bafb-e7f2ec84717e",
+          "name": "The Reynolds and Reynolds Company"
+         },
+         "companyId": "20202020-ac51-4f97-bafb-e7f2ec84717e",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "michael.pierce@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b64b-4511-bca8-83c64bf5d358",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-001b-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Michael",
+          "lastName": "Pierce",
+          "__typename": "FullName"
+         },
+         "position": 181,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTgxLCJpZCI6IjIwMjAyMDIwLWI2NGItNDUxMS1iY2E4LTgzYzY0YmY1ZDM1OCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "stealthstartup.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a075-44a9-910e-3a6841c7b534",
+          "name": "Stealth"
+         },
+         "companyId": "20202020-a075-44a9-910e-3a6841c7b534",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "carl.wagner@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b067-457a-a39f-3bc4e052184e",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-001c-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Carl",
+          "lastName": "Wagner",
+          "__typename": "FullName"
+         },
+         "position": 183,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MTgzLCJpZCI6IjIwMjAyMDIwLWIwNjctNDU3YS1hMzlmLTNiYzRlMDUyMTg0ZSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "procore.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a95a-4cf9-99ab-795a0dcec88f",
+          "name": "Procore Technologies"
+         },
+         "companyId": "20202020-a95a-4cf9-99ab-795a0dcec88f",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "corey.thompson@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bdaf-4e9d-89be-72c6a349745a",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-001d-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Corey",
+          "lastName": "Thompson",
+          "__typename": "FullName"
+         },
+         "position": 201,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjAxLCJpZCI6IjIwMjAyMDIwLWJkYWYtNGU5ZC04OWJlLTcyYzZhMzQ5NzQ1YSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "ge.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-aff4-4f9c-8be7-7cb37d86fe76",
+          "name": "GE Digital"
+         },
+         "companyId": "20202020-aff4-4f9c-8be7-7cb37d86fe76",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "stephen.berger@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b48b-438a-83cf-14723cad1a7a",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-001e-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Stephen",
+          "lastName": "Berger",
+          "__typename": "FullName"
+         },
+         "position": 207,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjA3LCJpZCI6IjIwMjAyMDIwLWI0OGItNDM4YS04M2NmLTE0NzIzY2FkMWE3YSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "deltek.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ae1f-49f9-954a-4d75c2ad15fb",
+          "name": "Deltek"
+         },
+         "companyId": "20202020-ae1f-49f9-954a-4d75c2ad15fb",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "stacy.vasquez@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bfa0-4371-af3e-6858b75a19d0",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-001f-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Stacy",
+          "lastName": "Vasquez",
+          "__typename": "FullName"
+         },
+         "position": 226,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjI2LCJpZCI6IjIwMjAyMDIwLWJmYTAtNDM3MS1hZjNlLTY4NThiNzVhMTlkMCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "e2open.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a597-4f35-9600-d5ba68ee5325",
+          "name": "e2open"
+         },
+         "companyId": "20202020-a597-4f35-9600-d5ba68ee5325",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "amy.conner@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b514-4f6a-8f7a-8567a6703d24",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0020-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Amy",
+          "lastName": "Conner",
+          "__typename": "FullName"
+         },
+         "position": 228,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjI4LCJpZCI6IjIwMjAyMDIwLWI1MTQtNGY2YS04ZjdhLTg1NjdhNjcwM2QyNCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "elastic.co",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a25a-44ed-a64d-938d79442d24",
+          "name": "Elastic"
+         },
+         "companyId": "20202020-a25a-44ed-a64d-938d79442d24",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "carolyn.villarreal@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b561-4416-a7a1-390f3deea8cf",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0021-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Carolyn",
+          "lastName": "Villarreal",
+          "__typename": "FullName"
+         },
+         "position": 235,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjM1LCJpZCI6IjIwMjAyMDIwLWI1NjEtNDQxNi1hN2ExLTM5MGYzZGVlYThjZiJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "rbrk.co",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a63f-4e00-a49e-c202a2323efb",
+          "name": "Rubrik"
+         },
+         "companyId": "20202020-a63f-4e00-a49e-c202a2323efb",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "lucas.fisher@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bd42-4b8f-a300-c78295c5b788",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0022-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Lucas",
+          "lastName": "Fisher",
+          "__typename": "FullName"
+         },
+         "position": 247,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjQ3LCJpZCI6IjIwMjAyMDIwLWJkNDItNGI4Zi1hMzAwLWM3ODI5NWM1Yjc4OCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "axtria.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a2b3-4c99-8313-d3dbd2151825",
+          "name": "Axtria - Ingenious Insights"
+         },
+         "companyId": "20202020-a2b3-4c99-8313-d3dbd2151825",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "jon.osborne@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bfa7-4396-baef-a121a793be3b",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0023-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Jon",
+          "lastName": "Osborne",
+          "__typename": "FullName"
+         },
+         "position": 249,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjQ5LCJpZCI6IjIwMjAyMDIwLWJmYTctNDM5Ni1iYWVmLWExMjFhNzkzYmUzYiJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "cyberark.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a896-4b36-8e12-41e881df9afe",
+          "name": "CyberArk"
+         },
+         "companyId": "20202020-a896-4b36-8e12-41e881df9afe",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "brian.bell@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bf49-4994-98e0-7b9bc9062ea7",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0024-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Brian",
+          "lastName": "Bell",
+          "__typename": "FullName"
+         },
+         "position": 257,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjU3LCJpZCI6IjIwMjAyMDIwLWJmNDktNDk5NC05OGUwLTdiOWJjOTA2MmVhNyJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "redditinc.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ade4-4f96-9355-3ce52596cb9c",
+          "name": "Reddit, Inc."
+         },
+         "companyId": "20202020-ade4-4f96-9355-3ce52596cb9c",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "sarah.oneal@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b18b-4f50-9e04-809f83b14a98",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0025-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Sarah",
+          "lastName": "Oneal",
+          "__typename": "FullName"
+         },
+         "position": 262,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjYyLCJpZCI6IjIwMjAyMDIwLWIxOGItNGY1MC05ZTA0LTgwOWY4M2IxNGE5OCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "ivanti.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-aead-48ee-be7c-c33f674f3985",
+          "name": "Ivanti"
+         },
+         "companyId": "20202020-aead-48ee-be7c-c33f674f3985",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "andrea.smith@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b993-45f0-8913-64b61ae0b6ae",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0026-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Andrea",
+          "lastName": "Smith",
+          "__typename": "FullName"
+         },
+         "position": 264,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjY0LCJpZCI6IjIwMjAyMDIwLWI5OTMtNDVmMC04OTEzLTY0YjYxYWUwYjZhZSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "medidata.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a825-4ba6-9c84-6f78f8676b33",
+          "name": "Medidata Solutions"
+         },
+         "companyId": "20202020-a825-4ba6-9c84-6f78f8676b33",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "richard.jackson@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b05e-4df7-8b6e-6e9395b374fa",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0027-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Richard",
+          "lastName": "Jackson",
+          "__typename": "FullName"
+         },
+         "position": 267,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjY3LCJpZCI6IjIwMjAyMDIwLWIwNWUtNGRmNy04YjZlLTZlOTM5NWIzNzRmYSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "commvault.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a200-450c-b9ed-05d147ae4132",
+          "name": "Commvault"
+         },
+         "companyId": "20202020-a200-450c-b9ed-05d147ae4132",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "rhonda.jenkins@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bde8-4b55-a4ea-3cb5b7914382",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0028-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Rhonda",
+          "lastName": "Jenkins",
+          "__typename": "FullName"
+         },
+         "position": 270,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjcwLCJpZCI6IjIwMjAyMDIwLWJkZTgtNGI1NS1hNGVhLTNjYjViNzkxNDM4MiJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "chetu.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a487-4991-95b3-b82c40e99e48",
+          "name": "Chetu, Inc."
+         },
+         "companyId": "20202020-a487-4991-95b3-b82c40e99e48",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "michael.foley@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-baf3-41f4-bed4-3f8a816508a0",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0029-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Michael",
+          "lastName": "Foley",
+          "__typename": "FullName"
+         },
+         "position": 290,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjkwLCJpZCI6IjIwMjAyMDIwLWJhZjMtNDFmNC1iZWQ0LTNmOGE4MTY1MDhhMCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "ukg.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-acab-4d19-85ce-98acd979853a",
+          "name": "Kronos Incorporated"
+         },
+         "companyId": "20202020-acab-4d19-85ce-98acd979853a",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "amanda.booker@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bc80-4246-a1f0-e130b00faedb",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-002a-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Amanda",
+          "lastName": "Booker",
+          "__typename": "FullName"
+         },
+         "position": 292,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MjkyLCJpZCI6IjIwMjAyMDIwLWJjODAtNDI0Ni1hMWYwLWUxMzBiMDBmYWVkYiJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "jamf.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a700-46d8-97fa-5093cf00b8f4",
+          "name": "Jamf"
+         },
+         "companyId": "20202020-a700-46d8-97fa-5093cf00b8f4",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "timothy.jones@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bade-4b73-9a59-af974f40c4d4",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-002b-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Timothy",
+          "lastName": "Jones",
+          "__typename": "FullName"
+         },
+         "position": 300,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzAwLCJpZCI6IjIwMjAyMDIwLWJhZGUtNGI3My05YTU5LWFmOTc0ZjQwYzRkNCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "paycor.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a4fc-4d71-810a-e4083f89e8ca",
+          "name": "Paycor"
+         },
+         "companyId": "20202020-a4fc-4d71-810a-e4083f89e8ca",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "william.walker@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-ba2f-44a2-b657-c5c01e7351a2",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-002c-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "William",
+          "lastName": "Walker",
+          "__typename": "FullName"
+         },
+         "position": 301,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzAxLCJpZCI6IjIwMjAyMDIwLWJhMmYtNDRhMi1iNjU3LWM1YzAxZTczNTFhMiJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "paycor.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a4fc-4d71-810a-e4083f89e8ca",
+          "name": "Paycor"
+         },
+         "companyId": "20202020-a4fc-4d71-810a-e4083f89e8ca",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "jesus.santana@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b37d-4877-8711-d69cc729ae89",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-002d-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Jesus",
+          "lastName": "Santana",
+          "__typename": "FullName"
+         },
+         "position": 302,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzAyLCJpZCI6IjIwMjAyMDIwLWIzN2QtNDg3Ny04NzExLWQ2OWNjNzI5YWU4OSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "precisely.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a73e-458d-8fd0-7e433d9f9adb",
+          "name": "Precisely"
+         },
+         "companyId": "20202020-a73e-458d-8fd0-7e433d9f9adb",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "anthony.stanley@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b0db-423a-b5ed-38166d53a7f9",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-002e-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Anthony",
+          "lastName": "Stanley",
+          "__typename": "FullName"
+         },
+         "position": 306,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzA2LCJpZCI6IjIwMjAyMDIwLWIwZGItNDIzYS1iNWVkLTM4MTY2ZDUzYTdmOSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "hashicorp.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-abcd-4dc8-8340-57a5dc8a0bb7",
+          "name": "HashiCorp"
+         },
+         "companyId": "20202020-abcd-4dc8-8340-57a5dc8a0bb7",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "lisa.allen@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b3fd-41bd-9e3c-0a56337aa474",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-002f-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Lisa",
+          "lastName": "Allen",
+          "__typename": "FullName"
+         },
+         "position": 334,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzM0LCJpZCI6IjIwMjAyMDIwLWIzZmQtNDFiZC05ZTNjLTBhNTYzMzdhYTQ3NCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "bottomline.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ad66-4a74-9948-9d9b3deb43f8",
+          "name": "Bottomline Technologies"
+         },
+         "companyId": "20202020-ad66-4a74-9948-9d9b3deb43f8",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "angela.williams@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bbdd-48e9-bb2e-5b15d9a00be6",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0030-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Angela",
+          "lastName": "Williams",
+          "__typename": "FullName"
+         },
+         "position": 337,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzM3LCJpZCI6IjIwMjAyMDIwLWJiZGQtNDhlOS1iYjJlLTViMTVkOWEwMGJlNiJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "impact.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a8c1-4991-b2fc-96e56ebc65af",
+          "name": "impact.com"
+         },
+         "companyId": "20202020-a8c1-4991-b2fc-96e56ebc65af",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "lisa.bailey@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bed1-4f20-9e22-43ec4ac60a1f",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0031-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Lisa",
+          "lastName": "Bailey",
+          "__typename": "FullName"
+         },
+         "position": 351,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzUxLCJpZCI6IjIwMjAyMDIwLWJlZDEtNGYyMC05ZTIyLTQzZWM0YWM2MGExZiJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "symphonyai.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a3e9-4ec6-914c-5faba30cfa14",
+          "name": "SymphonyAI"
+         },
+         "companyId": "20202020-a3e9-4ec6-914c-5faba30cfa14",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "regina.quinn@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bfca-44b5-9c13-c8245c3a65df",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0032-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Regina",
+          "lastName": "Quinn",
+          "__typename": "FullName"
+         },
+         "position": 356,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzU2LCJpZCI6IjIwMjAyMDIwLWJmY2EtNDRiNS05YzEzLWM4MjQ1YzNhNjVkZiJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "magnitglobal.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ac49-4ad4-864d-142d6cbbef2a",
+          "name": "PRO Unlimited"
+         },
+         "companyId": "20202020-ac49-4ad4-864d-142d6cbbef2a",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "helen.gordon@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b3e6-44a2-ba1a-a9b6a45a529e",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0033-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Helen",
+          "lastName": "Gordon",
+          "__typename": "FullName"
+         },
+         "position": 364,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzY0LCJpZCI6IjIwMjAyMDIwLWIzZTYtNDRhMi1iYTFhLWE5YjZhNDVhNTI5ZSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "five9.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a067-457a-a39f-3bc4e052184e",
+          "name": "Five9"
+         },
+         "companyId": "20202020-a067-457a-a39f-3bc4e052184e",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "cameron.lopez@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b44a-4130-85bc-0899e43642c5",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0034-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Cameron",
+          "lastName": "Lopez",
+          "__typename": "FullName"
+         },
+         "position": 365,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzY1LCJpZCI6IjIwMjAyMDIwLWI0NGEtNDEzMC04NWJjLTA4OTllNDM2NDJjNSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "windriver.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a59b-475c-92d5-e0bacca3aca0",
+          "name": "Wind River"
+         },
+         "companyId": "20202020-a59b-475c-92d5-e0bacca3aca0",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "bobby.cummings@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-ba76-4c0a-b17c-4ebef1d02d85",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0035-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Bobby",
+          "lastName": "Cummings",
+          "__typename": "FullName"
+         },
+         "position": 370,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzcwLCJpZCI6IjIwMjAyMDIwLWJhNzYtNGMwYS1iMTdjLTRlYmVmMWQwMmQ4NSJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "forcepoint.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a4e5-41d7-8b81-f7b69e402f94",
+          "name": "Forcepoint"
+         },
+         "companyId": "20202020-a4e5-41d7-8b81-f7b69e402f94",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "tommy.brown@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-be79-43eb-aa92-28a4aa06df5f",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0036-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Tommy",
+          "lastName": "Brown",
+          "__typename": "FullName"
+         },
+         "position": 379,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6Mzc5LCJpZCI6IjIwMjAyMDIwLWJlNzktNDNlYi1hYTkyLTI4YTRhYTA2ZGY1ZiJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "fcutechnologies.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-aed9-4719-8750-7208603a0525",
+          "name": "WORKING BY MY SELF"
+         },
+         "companyId": "20202020-aed9-4719-8750-7208603a0525",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "jeffrey.shepard@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b4c1-4dc2-ba46-b5b06b7fb6b8",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0037-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Jeffrey",
+          "lastName": "Shepard",
+          "__typename": "FullName"
+         },
+         "position": 390,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6MzkwLCJpZCI6IjIwMjAyMDIwLWI0YzEtNGRjMi1iYTQ2LWI1YjA2YjdmYjZiOCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "duckcreek.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a0c0-4a3e-9da8-766157ea9c0b",
+          "name": "Duck Creek Technologies"
+         },
+         "companyId": "20202020-a0c0-4a3e-9da8-766157ea9c0b",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "jennifer.cox@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b4d9-4935-bc70-e183b9ae967c",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0038-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Jennifer",
+          "lastName": "Cox",
+          "__typename": "FullName"
+         },
+         "position": 420,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6NDIwLCJpZCI6IjIwMjAyMDIwLWI0ZDktNDkzNS1iYzcwLWUxODNiOWFlOTY3YyJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "alvaria.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a837-46e1-abc6-1abca9d2fbaa",
+          "name": "Alvaria, Inc."
+         },
+         "companyId": "20202020-a837-46e1-abc6-1abca9d2fbaa",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "john.jackson@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-b3b1-45db-b798-19b4bb268f4c",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-0039-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "John",
+          "lastName": "Jackson",
+          "__typename": "FullName"
+         },
+         "position": 427,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6NDI3LCJpZCI6IjIwMjAyMDIwLWIzYjEtNDVkYi1iNzk4LTE5YjRiYjI2OGY0YyJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "intersystems.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-aaae-4eb7-b9a7-83dcad70c5db",
+          "name": "InterSystems"
+         },
+         "companyId": "20202020-aaae-4eb7-b9a7-83dcad70c5db",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "kathleen.coleman@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bcd2-40db-8f19-1f2751cf4fc0",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-003a-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Kathleen",
+          "lastName": "Coleman",
+          "__typename": "FullName"
+         },
+         "position": 449,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6NDQ5LCJpZCI6IjIwMjAyMDIwLWJjZDItNDBkYi04ZjE5LTFmMjc1MWNmNGZjMCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "conga.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-ae5a-4779-a032-3aa97ddf6b71",
+          "name": "Conga"
+         },
+         "companyId": "20202020-ae5a-4779-a032-3aa97ddf6b71",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "alicia.kennedy@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bb3d-4aa9-9a30-ea0b97bec26d",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-003b-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Alicia",
+          "lastName": "Kennedy",
+          "__typename": "FullName"
+         },
+         "position": 458,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6NDU4LCJpZCI6IjIwMjAyMDIwLWJiM2QtNGFhOS05YTMwLWVhMGI5N2JlYzI2ZCJ9",
+        "__typename": "PersonEdge"
+       },
+       {
+        "node": {
+         "__typename": "Person",
+         "avatarFile": null,
+         "company": {
+          "__typename": "Company",
+          "domainName": {
+           "primaryLinkUrl": "ncino.com",
+           "primaryLinkLabel": "",
+           "secondaryLinks": [],
+           "__typename": "Links"
+          },
+          "id": "20202020-a0bc-4767-b22e-073c77abffa5",
+          "name": "nCino, Inc."
+         },
+         "companyId": "20202020-a0bc-4767-b22e-073c77abffa5",
+         "createdAt": "2026-11-18T17:06:26.453Z",
+         "deletedAt": null,
+         "emails": {
+          "primaryEmail": "anne.massey@example.com",
+          "additionalEmails": [],
+          "categories": null,
+          "__typename": "Emails"
+         },
+         "id": "20202020-bd42-494f-a634-50a167607f65",
+         "listMemberships": {
+          "edges": [
+           {
+            "node": {
+             "__typename": "MessageListMember",
+             "id": "20202020-003c-4c69-8001-123456789abc",
+             "list": {
+              "__typename": "MessageList",
+              "id": "20202020-6c69-4f2a-8b1e-4d5f00000001",
+              "name": "Developer program members"
+             }
+            },
+            "__typename": "MessageListMemberEdge"
+           }
+          ],
+          "__typename": "MessageListMemberConnection"
+         },
+         "name": {
+          "firstName": "Anne",
+          "lastName": "Massey",
+          "__typename": "FullName"
+         },
+         "position": 465,
+         "updatedAt": "2026-11-18T17:06:26.453Z"
+        },
+        "cursor": "eyJwb3NpdGlvbiI6NDY1LCJpZCI6IjIwMjAyMDIwLWJkNDItNDk0Zi1hNjM0LTUwYTE2NzYwN2Y2NSJ9",
+        "__typename": "PersonEdge"
+       }
+      ],
+      "pageInfo": {
+       "hasNextPage": true,
+       "hasPreviousPage": false,
+       "startCursor": "eyJwb3NpdGlvbiI6MywiaWQiOiIyMDIwMjAyMC1iOGIwLTQyMmMtOGZjZi01Yjc0OTZmOTQ5NzUifQ",
+       "endCursor": "eyJwb3NpdGlvbiI6NDY1LCJpZCI6IjIwMjAyMDIwLWJkNDItNDk0Zi1hNjM0LTUwYTE2NzYwN2Y2NSJ9",
+       "__typename": "PageInfo"
+      },
+      "totalCount": 168,
+      "__typename": "PersonConnection"
+     }
+    }
+   }
+  },
+  {
+   "id": "page-FindOnePet",
+   "query": "query FindOnePet($objectRecordId: UUID!) {\n  pet(\n    filter: {or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}], id: {eq: $objectRecordId}}\n  ) {\n    __typename\n    age\n    attachments {\n      edges {\n        node {\n          __typename\n          id\n          name\n        }\n        __typename\n      }\n      __typename\n    }\n    averageCostOfKibblePerMonth {\n      amountMicros\n      currencyCode\n      __typename\n    }\n    bio\n    birthday\n    caretakers {\n      edges {\n        node {\n          __typename\n          caretakerCompany {\n            __typename\n            domainName {\n              primaryLinkUrl\n              primaryLinkLabel\n              secondaryLinks {\n                label\n                url\n                __typename\n              }\n              __typename\n            }\n            id\n            name\n          }\n          caretakerPerson {\n            __typename\n            avatarFile {\n              fileId\n              label\n              extension\n              url\n              __typename\n            }\n            id\n            name {\n              firstName\n              lastName\n              __typename\n            }\n          }\n          id\n        }\n        __typename\n      }\n      __typename\n    }\n    comments\n    createdAt\n    createdBy {\n      source\n      workspaceMemberId\n      name\n      context {\n        provider\n        applicationId\n        __typename\n      }\n      __typename\n    }\n    deletedAt\n    extraData\n    id\n    inboxThreadTargets {\n      edges {\n        node {\n          __typename\n          id\n          thread {\n            __typename\n            id\n            title\n          }\n        }\n        __typename\n      }\n      __typename\n    }\n    interestingFacts\n    isGoodWithKids\n    location {\n      addressStreet1\n      addressStreet2\n      addressCity\n      addressState\n      addressCountry\n      addressPostcode\n      addressLat\n      addressLng\n      __typename\n    }\n    makesOwnerThinkOf {\n      firstName\n      lastName\n      __typename\n    }\n    name\n    noteTargets {\n      edges {\n        node {\n          __typename\n          id\n          note {\n            __typename\n            id\n            title\n          }\n        }\n        __typename\n      }\n      __typename\n    }\n    pictures {\n      primaryLinkUrl\n      primaryLinkLabel\n      secondaryLinks {\n        label\n        url\n        __typename\n      }\n      __typename\n    }\n    polymorphicHelperRockets {\n      edges {\n        node {\n          __typename\n          id\n          name\n        }\n        __typename\n      }\n      __typename\n    }\n    polymorphicHelperSurveyResults {\n      edges {\n        node {\n          __typename\n          id\n          name\n        }\n        __typename\n      }\n      __typename\n    }\n    polymorphicOwnerRocket {\n      __typename\n      id\n      name\n    }\n    polymorphicOwnerRocketId\n    polymorphicOwnerSurveyResult {\n      __typename\n      id\n      name\n    }\n    polymorphicOwnerSurveyResultId\n    position\n    soundSwag\n    species\n    taskTargets {\n      edges {\n        node {\n          __typename\n          id\n          task {\n            __typename\n            id\n            title\n          }\n        }\n        __typename\n      }\n      __typename\n    }\n    timelineActivities {\n      edges {\n        node {\n          __typename\n          id\n          linkedRecordCachedName\n        }\n        __typename\n      }\n      __typename\n    }\n    traits\n    updatedAt\n    updatedBy {\n      source\n      workspaceMemberId\n      name\n      context {\n        provider\n        applicationId\n        __typename\n      }\n      __typename\n    }\n    vetEmail {\n      primaryEmail\n      additionalEmails\n      categories\n      __typename\n    }\n    vetPhone {\n      primaryPhoneNumber\n      primaryPhoneCountryCode\n      primaryPhoneCallingCode\n      primaryPhoneCategory\n      additionalPhones {\n        number\n        callingCode\n        countryCode\n        category\n        __typename\n      }\n      __typename\n    }\n  }\n}",
+   "variables": {
+    "objectRecordId": "20202020-0f2a-49d8-8aa2-ec8786153a0b"
+   },
+   "answer": {
+    "data": {
+     "pet": {
+      "__typename": "Pet",
+      "age": 3,
+      "attachments": {
+       "edges": [],
+       "__typename": "AttachmentConnection"
+      },
+      "averageCostOfKibblePerMonth": {
+       "amountMicros": 2000000000,
+       "currencyCode": "USD",
+       "__typename": "Currency"
+      },
+      "bio": "[{\"id\":\"c2fc1fe1-8e44-41ce-a670-1819d1520fb1\",\"type\":\"heading\",\"props\":{\"textColor\":\"default\",\"backgroundColor\":\"default\",\"textAlignment\":\"left\",\"level\":1},\"content\":[{\"type\":\"text\",\"text\":\"First encounter\",\"styles\":{}}],\"children\":[]},{\"id\":\"064cb9b6-caf7-440e-8fbd-bcfa332fe909\",\"type\":\"paragraph\",\"props\":{\"textColor\":\"default\",\"backgroundColor\":\"default\",\"textAlignment\":\"left\"},\"content\":[{\"type\":\"text\",\"text\":\"It was a beautiful day; we went to the kennel because a friend of ours told us that the puppies were hoping to find their humans.\",\"styles\":{}}],\"children\":[]},{\"id\":\"45a6c6d9-a561-49e6-b64a-4555dcb72084\",\"type\":\"paragraph\",\"props\":{\"textColor\":\"default\",\"backgroundColor\":\"default\",\"textAlignment\":\"left\"},\"content\":[],\"children\":[]},{\"id\":\"3dcdfa35-d200-418d-8b67-0c8540c1fa69\",\"type\":\"heading\",\"props\":{\"textColor\":\"default\",\"backgroundColor\":\"default\",\"textAlignment\":\"left\",\"level\":2},\"content\":[{\"type\":\"text\",\"text\":\"TODO\",\"styles\":{}}],\"children\":[]},{\"id\":\"be99fc64-6cd4-4861-a81e-9096d92a6001\",\"type\":\"checkListItem\",\"props\":{\"textColor\":\"default\",\"backgroundColor\":\"default\",\"textAlignment\":\"left\",\"checked\":true},\"content\":[{\"type\":\"text\",\"text\":\"Go to the vet\",\"styles\":{}}],\"children\":[]},{\"id\":\"3ab3777a-4258-4396-8545-8acf19ebc113\",\"type\":\"checkListItem\",\"props\":{\"textColor\":\"default\",\"backgroundColor\":\"default\",\"textAlignment\":\"left\",\"checked\":false},\"content\":[{\"type\":\"text\",\"text\":\"Buy kibbles\",\"styles\":{}}],\"children\":[]},{\"id\":\"5c3a5427-4375-4154-be5a-61dceb55b87e\",\"type\":\"checkListItem\",\"props\":{\"textColor\":\"default\",\"backgroundColor\":\"default\",\"textAlignment\":\"left\",\"checked\":false},\"content\":[{\"type\":\"text\",\"text\":\"Find a cozy spot for the basket\",\"styles\":{}}],\"children\":[]},{\"id\":\"efca1bfb-59a7-4abe-8b71-a9dfd4a866cf\",\"type\":\"paragraph\",\"props\":{\"textColor\":\"default\",\"backgroundColor\":\"default\",\"textAlignment\":\"left\"},\"content\":[],\"children\":[]},{\"id\":\"b8671315-309c-4da0-8371-8f5dc96ec42f\",\"type\":\"paragraph\",\"props\":{\"textColor\":\"default\",\"backgroundColor\":\"default\",\"textAlignment\":\"left\"},\"content\":[{\"type\":\"text\",\"text\":\"What it looked like when we met :\",\"styles\":{}}],\"children\":[]},{\"id\":\"07758210-8772-4861-8398-a70b044ed42b\",\"type\":\"image\",\"props\":{\"backgroundColor\":\"default\",\"textAlignment\":\"left\",\"name\":\"photo-1530667912788-f976e8ee0bd5?q=80&w=3269&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D\",\"url\":\"https://images.unsplash.com/photo-1530667912788-f976e8ee0bd5?q=80&w=3269&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D\",\"caption\":\"\",\"showPreview\":true,\"previewWidth\":512},\"children\":[]},{\"id\":\"a61a47fa-8635-4160-b336-8459cbe15351\",\"type\":\"paragraph\",\"props\":{\"textColor\":\"default\",\"backgroundColor\":\"default\",\"textAlignment\":\"left\"},\"content\":[{\"type\":\"text\",\"text\":\"Table of data :\",\"styles\":{}}],\"children\":[]},{\"id\":\"28738ccc-5643-4497-ad66-e2e8c513bdfb\",\"type\":\"table\",\"props\":{\"textColor\":\"default\",\"backgroundColor\":\"default\"},\"content\":{\"type\":\"tableContent\",\"rows\":[{\"cells\":[[{\"type\":\"text\",\"text\":\"Header 1\",\"styles\":{\"bold\":true}}],[{\"type\":\"text\",\"text\":\"Header 2\",\"styles\":{\"bold\":true}}],[{\"type\":\"text\",\"text\":\"Header 3\",\"styles\":{\"bold\":true}}]]},{\"cells\":[[{\"type\":\"text\",\"text\":\"Row 1 - Cell 1\",\"styles\":{}}],[{\"type\":\"text\",\"text\":\"Row 1 - Cell 2\",\"styles\":{}}],[{\"type\":\"text\",\"text\":\"Row 1 - Cell 3\",\"styles\":{}}]]}]},\"children\":[]},{\"id\":\"3599afec-e653-41d8-97b6-c495afa3724e\",\"type\":\"paragraph\",\"props\":{\"textColor\":\"default\",\"backgroundColor\":\"default\",\"textAlignment\":\"left\"},\"content\":[],\"children\":[]}]",
+      "birthday": "2019-01-01",
+      "caretakers": {
+       "edges": [
+        {
+         "node": {
+          "__typename": "PetCareAgreement",
+          "caretakerCompany": null,
+          "caretakerPerson": {
+           "__typename": "Person",
+           "avatarFile": null,
+           "id": "20202020-b305-41e7-8c72-ba44072a4c58",
+           "name": {
+            "firstName": "Mark",
+            "lastName": "Young",
+            "__typename": "FullName"
+           }
+          },
+          "id": "20202020-c001-4000-8000-000000000001"
+         },
+         "__typename": "PetCareAgreementEdge"
+        },
+        {
+         "node": {
+          "__typename": "PetCareAgreement",
+          "caretakerCompany": null,
+          "caretakerPerson": {
+           "__typename": "Person",
+           "avatarFile": null,
+           "id": "20202020-b225-4b3d-a89c-7f6c30df998a",
+           "name": {
+            "firstName": "Gabriel",
+            "lastName": "Robinson",
+            "__typename": "FullName"
+           }
+          },
+          "id": "20202020-c001-4000-8000-000000000002"
+         },
+         "__typename": "PetCareAgreementEdge"
+        },
+        {
+         "node": {
+          "__typename": "PetCareAgreement",
+          "caretakerCompany": {
+           "__typename": "Company",
+           "domainName": {
+            "primaryLinkUrl": "goo.gle",
+            "primaryLinkLabel": "",
+            "secondaryLinks": [],
+            "__typename": "Links"
+           },
+           "id": "20202020-a305-41e7-8c72-ba44072a4c58",
+           "name": "Google"
+          },
+          "caretakerPerson": null,
+          "id": "20202020-c001-4000-8000-000000000003"
+         },
+         "__typename": "PetCareAgreementEdge"
+        }
+       ],
+       "__typename": "PetCareAgreementConnection"
+      },
+      "comments": "Needs to have people around.",
+      "createdAt": "2026-11-18T17:06:26.453Z",
+      "createdBy": {
+       "source": "MANUAL",
+       "workspaceMemberId": null,
+       "name": "",
+       "context": null,
+       "__typename": "Actor"
+      },
+      "deletedAt": null,
+      "extraData": {
+       "additionalData": [
+        {
+         "key": "Weight",
+         "value": "5kg"
+        },
+        {
+         "key": "Height",
+         "value": "30cm"
+        },
+        {
+         "key": "Length",
+         "value": "50cm"
+        },
+        {
+         "key": "Breed",
+         "value": "Golden Retriever"
+        },
+        {
+         "key": "Color",
+         "value": "Golden"
+        },
+        {
+         "key": "Eye color",
+         "value": "Brown"
+        },
+        {
+         "key": "Fur",
+         "value": "Long"
+        },
+        {
+         "key": "Tail",
+         "value": "Long"
+        },
+        {
+         "key": "Ears",
+         "value": "Long"
+        },
+        {
+         "key": "Paws",
+         "value": "Small"
+        },
+        {
+         "key": "Nose",
+         "value": "Wet"
+        },
+        {
+         "key": "Teeth",
+         "value": "White"
+        },
+        {
+         "key": "Habits",
+         "value": "Barks when someone is at the door"
+        },
+        {
+         "key": "Likes",
+         "value": "Belly rubs"
+        },
+        {
+         "key": "Dislikes",
+         "value": "Being alone"
+        }
+       ],
+       "settingsOnVetSoftware": {
+        "settings": [
+         {
+          "key": "Vet name",
+          "value": "Dr. John Doe"
+         },
+         {
+          "key": "Vet phone",
+          "value": "234-567-890"
+         },
+         {
+          "key": "Vet email",
+          "value": "asd@asd.com"
+         },
+         {
+          "key": "Vet address",
+          "value": "513 Batz Fork, 7344 Haley Loop, Jacksonstad, North Dakota, 32048-5208, United States"
+         }
+        ],
+        "vetSoftware": "VetLink"
+       }
+      },
+      "id": "20202020-0f2a-49d8-8aa2-ec8786153a0b",
+      "inboxThreadTargets": {
+       "edges": [],
+       "__typename": "InboxThreadTargetConnection"
+      },
+      "interestingFacts": [
+       "World’s Best Sock Thief",
+       "Expert at Puppy Eyes",
+       "Fearless Except Around Bananas",
+       "Signature Ear Flip"
+      ],
+      "isGoodWithKids": false,
+      "location": {
+       "addressStreet1": "513 Batz Fork",
+       "addressStreet2": "7344 Haley Loop",
+       "addressCity": "Jacksonstad",
+       "addressState": "North Dakota",
+       "addressCountry": "United States",
+       "addressPostcode": "32048-5208",
+       "addressLat": null,
+       "addressLng": null,
+       "__typename": "Address"
+      },
+      "makesOwnerThinkOf": {
+       "firstName": "Brad",
+       "lastName": "Pitt",
+       "__typename": "FullName"
+      },
+      "name": "Toby",
+      "noteTargets": {
+       "edges": [],
+       "__typename": "NoteTargetConnection"
+      },
+      "pictures": {
+       "primaryLinkUrl": "https://images.unsplash.com/photo-1507146426996-ef05306b995a?q=80&w=3270&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+       "primaryLinkLabel": "Picture 1",
+       "secondaryLinks": [
+        {
+         "label": "Picture 2",
+         "url": "https://images.unsplash.com/photo-1447684808650-354ae64db5b8?q=80&w=3267&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+         "__typename": "SecondaryLink"
+        }
+       ],
+       "__typename": "Links"
+      },
+      "polymorphicHelperRockets": {
+       "edges": [],
+       "__typename": "RocketConnection"
+      },
+      "polymorphicHelperSurveyResults": {
+       "edges": [],
+       "__typename": "SurveyResultConnection"
+      },
+      "polymorphicOwnerRocket": null,
+      "polymorphicOwnerRocketId": null,
+      "polymorphicOwnerSurveyResult": null,
+      "polymorphicOwnerSurveyResultId": null,
+      "position": 0,
+      "soundSwag": "RATING_3",
+      "species": "DOG",
+      "taskTargets": {
+       "edges": [],
+       "__typename": "TaskTargetConnection"
+      },
+      "timelineActivities": {
+       "edges": [],
+       "__typename": "TimelineActivityConnection"
+      },
+      "traits": [
+       "CURIOUS",
+       "FRIENDLY"
+      ],
+      "updatedAt": "2026-11-18T17:06:26.453Z",
+      "updatedBy": {
+       "source": "MANUAL",
+       "workspaceMemberId": null,
+       "name": "",
+       "context": null,
+       "__typename": "Actor"
+      },
+      "vetEmail": {
+       "primaryEmail": "john@twenty.com",
+       "additionalEmails": [
+        "tim@twenty.com",
+        "timapple@twenty.com",
+        "johnappletim@twenty.com"
+       ],
+       "categories": null,
+       "__typename": "Emails"
+      },
+      "vetPhone": {
+       "primaryPhoneNumber": "789012345",
+       "primaryPhoneCountryCode": "FR",
+       "primaryPhoneCallingCode": "+33",
+       "primaryPhoneCategory": null,
+       "additionalPhones": [],
+       "__typename": "Phones"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

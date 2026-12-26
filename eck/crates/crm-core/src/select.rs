@@ -695,7 +695,7 @@ fn plan_relation(
     };
     if !to_one {
         return Err(Unsupported::new(format!(
-            "`{name}` of {context}: a morph relation that is not a member's many-to-one (a head or a morph one-to-many)"
+            "`{name}` of {context}: the head of a morph relation, which is no field of the schema"
         )));
     }
     if !has_selection(field) {

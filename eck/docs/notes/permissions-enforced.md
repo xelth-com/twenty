@@ -219,8 +219,8 @@ different - the offline table of part B, again, with the executor's access inste
 
 **Instruction 3, `Position::Conjunctive`.** `Position::within(FilterOp)`: conjunctive only while every ancestor is `and` (or the filter's root); one `or` or `not` anywhere
 above makes it non-conjunctive for good. Tested on its own (`a_crossing_is_conjunctive_only_below_and_alone`) and through the executor's walk of a filter
-(`the_crossings_of_a_filter_are_conjunctive_only_below_and_alone`, crossings nested two levels down). The filter compiler refuses a relation in a filter today
-(`a relation field (filter or order by its id column instead)`), so no request builds a crossing; the walk is there so that the access stays right the day it does.
+(`the_crossings_of_a_filter_are_conjunctive_only_below_and_alone`, crossings nested two levels down). Since WP-089 a filter may go through a
+one-to-many relation (`record-reads-cursors-and-order.md`, 4); every other relation in a filter is still refused by the compiler.
 
 **Instruction 4, nested relation writes.** The executor accepts `connect` by id and `disconnect: true` in a write. They name another object's record inside a write and are not in
 any recording against a caller who cannot read it: **under a gate a write that carries one is refused by name** (`a nested relation write ... was never recorded`), before any

@@ -1,0 +1,646 @@
+{
+ "caller": "guest",
+ "role": "Guest",
+ "cases": [
+  {
+   "id": "in-a-list",
+   "query": "{ people(first: 3, filter: {listMemberships: {listId: {in: [\"20202020-6c69-4f2a-8b1e-4d5f00000001\"]}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 168,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-b012-44c1-9fdc-90f110962d07"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b017-4ae0-9ece-01dcfa9627e8"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b01e-4011-979d-33f260f97529"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "in-no-list",
+   "query": "{ people(first: 3, filter: {not: {listMemberships: {listId: {in: [\"20202020-6c69-4f2a-8b1e-4d5f00000001\"]}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 1032,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-b000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b003-415a-9051-133248495f7f"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b00e-4bc1-87c8-00aeb49c10f8"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "empty",
+   "query": "{ people(first: 3, filter: {listMemberships: {}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 182,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-b012-44c1-9fdc-90f110962d07"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b017-4ae0-9ece-01dcfa9627e8"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b01e-4011-979d-33f260f97529"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "or-a-field",
+   "query": "{ people(first: 3, filter: {or: [{listMemberships: {listId: {in: [\"20202020-6c69-4f2a-8b1e-4d5f00000001\"]}}}, {jobTitle: {ilike: \"%engineer%\"}}]}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 168,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-b012-44c1-9fdc-90f110962d07"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b017-4ae0-9ece-01dcfa9627e8"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b01e-4011-979d-33f260f97529"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "and-a-field",
+   "query": "{ people(first: 3, filter: {listMemberships: {listId: {eq: \"20202020-6c69-4f2a-8b1e-4d5f00000001\"}}, jobTitle: {ilike: \"%engineer%\"}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 114,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-b012-44c1-9fdc-90f110962d07"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b01e-4011-979d-33f260f97529"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b023-4c52-9a4d-e1753f8e3d64"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "two-relations",
+   "query": "{ people(first: 3, filter: {and: [{listMemberships: {listId: {eq: \"20202020-6c69-4f2a-8b1e-4d5f00000001\"}}}, {pointOfContactForOpportunities: {id: {is: NOT_NULL}}}]}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 19,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-b075-44a9-910e-3a6841c7b534"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b11e-43a0-8dc1-72225d6ac3a0"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-b1d7-4279-a41a-7530ade05b5b"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "is-null",
+   "query": "{ people(first: 3, filter: {listMemberships: {listId: {is: NULL}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 0,
+      "edges": []
+     }
+    }
+   }
+  },
+  {
+   "id": "text",
+   "query": "{ companies(first: 3, filter: {people: {jobTitle: {ilike: \"%engineer%\"}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 110,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a023-4180-9da1-6b417beacf0e"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a045-4266-b9e4-0e7a0697322b"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "inner-not",
+   "query": "{ companies(first: 3, filter: {people: {not: {jobTitle: {ilike: \"%engineer%\"}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 595,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a018-492d-89de-f9cd4ee80437"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a026-43c0-b042-0123f72f6cf9"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "inner-or",
+   "query": "{ companies(first: 3, filter: {people: {or: [{jobTitle: {ilike: \"%engineer%\"}}, {name: {firstName: {eq: \"Tim\"}}}]}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 111,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a023-4180-9da1-6b417beacf0e"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a045-4266-b9e4-0e7a0697322b"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "composite",
+   "query": "{ companies(first: 3, filter: {people: {name: {firstName: {ilike: \"a%\"}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 96,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a0bc-4767-b22e-073c77abffa5"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a0db-423a-b5ed-38166d53a7f9"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "through-a-morph-head",
+   "query": "{ companies(first: 3, filter: {noteTargets: {id: {is: NOT_NULL}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 599,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a018-492d-89de-f9cd4ee80437"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a023-4180-9da1-6b417beacf0e"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "number",
+   "query": "{ companies(first: 3, filter: {opportunities: {amount: {amountMicros: {gt: 0}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 75,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a026-43c0-b042-0123f72f6cf9"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a076-43ec-a8ac-485420bd2ccf"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a0eb-4c51-aa03-c4cd2423d7cb"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "aggregates",
+   "query": "{ people(filter: {listMemberships: {listId: {in: [\"20202020-6c69-4f2a-8b1e-4d5f00000001\"]}}}) { totalCount countNotEmptyJobTitle countUniqueValuesJobTitle percentageEmptyJobTitle } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": {
+      "totalCount": 168,
+      "countNotEmptyJobTitle": 168,
+      "countUniqueValuesJobTitle": 78,
+      "percentageEmptyJobTitle": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "one-record",
+   "query": "{ person(filter: {id: {eq: \"20202020-b8b0-422c-8fcf-5b7496f94975\"}, listMemberships: {listId: {eq: \"20202020-6c69-4f2a-8b1e-4d5f00000001\"}}}) { id } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "person": {
+      "id": "20202020-b8b0-422c-8fcf-5b7496f94975"
+     }
+    }
+   }
+  },
+  {
+   "id": "inner-deleted",
+   "query": "{ companies(first: 3, filter: {people: {deletedAt: {is: NOT_NULL}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 0,
+      "edges": []
+     }
+    }
+   }
+  },
+  {
+   "id": "inner-deleted-or-not",
+   "query": "{ companies(first: 3, filter: {people: {or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}]}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 599,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a018-492d-89de-f9cd4ee80437"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a023-4180-9da1-6b417beacf0e"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "root-deleted-or-not",
+   "query": "{ companies(first: 3, filter: {people: {jobTitle: {ilike: \"%engineer%\"}}, or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}]}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": {
+      "totalCount": 110,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-a000-4485-94de-70c2a98daef2"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a023-4180-9da1-6b417beacf0e"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-a045-4266-b9e4-0e7a0697322b"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "two-deep",
+   "query": "{ companies(first: 3, filter: {people: {noteTargets: {id: {is: NOT_NULL}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": null
+    },
+    "errors": [
+     {
+      "message": "Relation filter nesting deeper than 1 hop is not supported",
+      "extensions": {
+       "subCode": "INVALID_ARGS_FILTER",
+       "userFriendlyMessage": "Relation filters can only traverse one relation deep",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "back-again",
+   "query": "{ companies(first: 3, filter: {people: {company: {name: {eq: \"Apple\"}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "companies": null
+    },
+    "errors": [
+     {
+      "message": "Relation filter nesting deeper than 1 hop is not supported",
+      "extensions": {
+       "subCode": "INVALID_ARGS_FILTER",
+       "userFriendlyMessage": "Relation filters can only traverse one relation deep",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "bad-id",
+   "query": "{ people(first: 3, filter: {listMemberships: {listId: {eq: \"x\"}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": null
+    },
+    "errors": [
+     {
+      "message": "Invalid UUID value 'x' for field \"listId\"",
+      "extensions": {
+       "subCode": "INVALID_ARGS_FILTER",
+       "userFriendlyMessage": "Invalid value for UUID: \"'x'\"",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "unknown-field",
+   "query": "{ people(first: 3, filter: {listMemberships: {fooBar: {eq: \"x\"}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "people": null
+    },
+    "errors": [
+     {
+      "message": "Object messageListMember doesn't have any \"fooBar\" field (filtering through relation \"listMemberships\"). Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }.",
+      "extensions": {
+       "subCode": "INVALID_ARGS_FILTER",
+       "userFriendlyMessage": "Invalid filter : messageListMember object doesn't have any \"fooBar\" field.",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "morph-one-to-many",
+   "query": "{ pets(first: 3, filter: {polymorphicHelperRockets: {id: {is: NOT_NULL}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "pets": null
+    },
+    "errors": [
+     {
+      "message": "Cannot filter by relation field \"polymorphicHelperRockets\"",
+      "extensions": {
+       "subCode": "INVALID_ARGS_FILTER",
+       "userFriendlyMessage": "Invalid filter: filtering by relation field \"polymorphicHelperRockets\" is not supported",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "hidden-field",
+   "query": "{ workspaceMembers(first: 3, filter: {accountOwnerForCompanies: {linkedinLink: {primaryLinkUrl: {is: NOT_NULL}}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "workspaceMembers": {
+      "totalCount": 3,
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-0687-4c41-b707-ed1bfca972a7"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-1553-45c6-a028-5a9064cce07f"
+        }
+       },
+       {
+        "node": {
+         "id": "20202020-77d5-4cb6-b60a-f4a835a85d61"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "hidden-object",
+   "query": "{ workspaceMembers(first: 3, filter: {inboxMessageReactions: {id: {is: NOT_NULL}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "workspaceMembers": {
+      "totalCount": 0,
+      "edges": []
+     }
+    }
+   }
+  },
+  {
+   "id": "relation-to-a-hidden-object",
+   "query": "{ pets(first: 3, filter: {noteTargets: {targetRocketId: {is: NOT_NULL}}}) { totalCount edges { node { id } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "pets": {
+      "totalCount": 0,
+      "edges": []
+     }
+    }
+   }
+  },
+  {
+   "id": "pet-helpers",
+   "query": "{ pets(first: 5) { edges { node { id polymorphicHelperRockets { totalCount edges { node { id name } } } polymorphicHelperSurveyResults { totalCount edges { node { id name } } } } } } }",
+   "variables": {},
+   "answer": {
+    "data": {
+     "pets": {
+      "edges": [
+       {
+        "node": {
+         "id": "20202020-0f2a-49d8-8aa2-ec8786153a0b",
+         "polymorphicHelperRockets": {
+          "totalCount": 0,
+          "edges": []
+         },
+         "polymorphicHelperSurveyResults": {
+          "totalCount": 0,
+          "edges": []
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

@@ -70,6 +70,20 @@ by design, 194 refused by name; now 349, 92, 183; 0 different in both. Of the 40
 reason in the same request (the chat objects), 13 do reach a placeholder (answered with it since WP-089). The 2 refused for a relation's order are answered. Unchanged: 95 roots that are
 not records, 30 with the url of a stored file. The replay of the workspace-state reads: 92 of 92 equal, as before.
 
+## 4. A filter through a one-to-many relation (WP-089)
+
+The page of a list asks for its people by `{listMemberships: {listId: {in: [...]}}}`. The reference asks for each person whether a member `EXISTS`
+that meets all the conditions inside. 29 questions by three callers: `contract/v2.74.0/relation-filter/`, asked again by `corpus/tools/relation-filter.mjs`.
+
+- All conditions are asked of the same child. `{}` asks for any child, `not` is the plain opposite, `and`, `or` and `not` stand inside as outside.
+- Deleted children do not count, whatever the filter says about the child's own `deletedAt`. They do when the filter of the records names `deletedAt`.
+- A relation inside a relation, and a member of a morph one-to-many (`pet.polymorphicHelperRockets`), are errors of the reference, answered in its words.
+- Here the children are read first, one statement per relation, and the ids of their parents are bound: `data.id IN $ids`. More than 50 000 parents: refused.
+- Rights: the child's object and the fields named are asked of the caller (`permissions-enforced.md`, clause 7).
+
+Refused by name: a filter through a to-one relation (by its id column it is served), through an object of which the caller reads some records only, in a
+group-by, a search or a mutation.
+
 ## What is refused by name
 
 - An `offset` or page size the database refuses (a fraction, a negative offset), a cursor value of the wrong kind (`"abc"` for a number), an
