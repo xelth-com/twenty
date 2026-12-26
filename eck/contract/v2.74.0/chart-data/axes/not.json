@@ -1,0 +1,905 @@
+{
+ "case": "axes/not",
+ "title": "What cannot be an axis",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:01:58.095Z",
+ "steps": [
+  {
+   "step": "id",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "id"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Field \"id\" is not supported in groupBy",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "position",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "position"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "bf4a5f5d-5424-402a-8120-8467183e2f2d",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Field \"position\" is not supported in groupBy",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "deletedAt",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "deletedAt"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "4beb9628-8445-4659-a0f8-f6c03cc2f55a",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Field \"deletedAt\" is not supported in groupBy",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "fRawJson",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fRawJson"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "41f0e969-8618-4922-a9d6-74c748cda577",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Field \"fRawJson\" is not supported in groupBy",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "fFiles",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fFiles"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Field \"fFiles\" is not supported in groupBy",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "fRichText",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fRichText"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "39b1a3b1-0788-4c08-9aa3-91a46f325bbd",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Query execution failed: Bar chart data retrieval failed: Composite field fRichText requires a subfield to be specified",
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "fRichText.markdown",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fRichText.markdown"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "39b1a3b1-0788-4c08-9aa3-91a46f325bbd",
+       "primaryAxisGroupBySubFieldName": "markdown",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "fRichTextMarkdown": "  ",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "---",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "1. one\n2. two",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "a\n",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "- a\n- b",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "a\n\n\n\nb",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "a  \nb",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "| a | b |\n|---|---|\n| 1 | 2 |",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "- a\n  - b\n- c",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "<b>html</b>",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "**bold** and _italic_",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "`code`",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "from tiptap",
+        "id": 4
+       },
+       {
+        "fRichTextMarkdown": "# H1\n## H2\n### H3",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "![img](https://example.com/a.png)",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "```js\nlet a = 1;\n```",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "line1\nline2",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "[link](https://example.com)",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "> quote",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "~~strike~~",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "# Title",
+        "id": 102
+       },
+       {
+        "fRichTextMarkdown": "# Title\n\nbody",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "- [ ] todo\n- [x] done",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "ünï 日本 😀",
+        "id": 1
+       },
+       {
+        "fRichTextMarkdown": "x",
+        "id": 2
+       },
+       {
+        "fRichTextMarkdown": "X",
+        "id": 2
+       },
+       {
+        "fRichTextMarkdown": "Not Set",
+        "id": 193
+       }
+      ],
+      "indexBy": "fRichTextMarkdown",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "fRichText",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "  ": "  ",
+       "---": "---",
+       "1. one\n2. two": "1. one\n2. two",
+       "a\n": "a\n",
+       "- a\n- b": "- a\n- b",
+       "a\n\n\n\nb": "a\n\n\n\nb",
+       "a  \nb": "a  \nb",
+       "| a | b |\n|---|---|\n| 1 | 2 |": "| a | b |\n|---|---|\n| 1 | 2 |",
+       "- a\n  - b\n- c": "- a\n  - b\n- c",
+       "<b>html</b>": "<b>html</b>",
+       "**bold** and _italic_": "**bold** and _italic_",
+       "`code`": "`code`",
+       "from tiptap": "from tiptap",
+       "# H1\n## H2\n### H3": "# H1\n## H2\n### H3",
+       "![img](https://example.com/a.png)": "![img](https://example.com/a.png)",
+       "```js\nlet a = 1;\n```": "```js\nlet a = 1;\n```",
+       "line1\nline2": "line1\nline2",
+       "[link](https://example.com)": "[link](https://example.com)",
+       "> quote": "> quote",
+       "~~strike~~": "~~strike~~",
+       "# Title": "# Title",
+       "# Title\n\nbody": "# Title\n\nbody",
+       "- [ ] todo\n- [x] done": "- [ ] todo\n- [x] done",
+       "ünï 日本 😀": "ünï 日本 😀",
+       "x": "x",
+       "X": "X"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fRichText": {
+        "markdown": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fRichText": {
+        "markdown": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 27
+   },
+   "agrees": true
+  },
+  {
+   "step": "fCurrency",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fCurrency"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "42486916-8042-4170-8e10-94a6a091f506",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Query execution failed: Bar chart data retrieval failed: Composite field fCurrency requires a subfield to be specified",
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "fFullName",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fFullName"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3ae281e5-a3a3-47c8-971a-69683fc101db",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Query execution failed: Bar chart data retrieval failed: Composite field fFullName requires a subfield to be specified",
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "fAddress",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fAddress"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "c034ef61-a75c-41b0-a6ea-643ebac09540",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Query execution failed: Bar chart data retrieval failed: Composite field fAddress requires a subfield to be specified",
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "fMorphRelation",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fMorphRelation"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "850d2359-3197-46ec-97ac-d810c24d6139",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Unidentified field in groupBy: fMorphRelation",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "attachments",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "attachments"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "dc7d1387-151e-42ea-9a13-b7153b8947e6",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Unidentified field in groupBy: attachmentsId",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "searchVector",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "searchVector"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "67f37f90-83fc-4cbe-8f04-9f894edca9b4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Field \"searchVector\" is not supported in groupBy",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "fText.nothing",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fText.nothing"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+       "primaryAxisGroupBySubFieldName": "nothing",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "fTextNothing": "again by member",
+        "id": 1
+       },
+       {
+        "fTextNothing": "changed by api key",
+        "id": 1
+       },
+       {
+        "fTextNothing": "hello",
+        "id": 107
+       },
+       {
+        "fTextNothing": "upserted",
+        "id": 1
+       },
+       {
+        "fTextNothing": "x",
+        "id": 1
+       },
+       {
+        "fTextNothing": "<100000 characters: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>",
+        "id": 1
+       },
+       {
+        "fTextNothing": "Not Set",
+        "id": 213
+       }
+      ],
+      "indexBy": "fTextNothing",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "fText",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "again by member": "again by member",
+       "changed by api key": "changed by api key",
+       "hello": "hello",
+       "upserted": "upserted",
+       "x": "x",
+       "<100000 characters: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>": "<100000 characters: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fText": {
+        "nothing": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fText": {
+        "nothing": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "refused": "Field \"fText\" does not support nested subfields in groupBy"
+   },
+   "agrees": "the group-by request is refused"
+  },
+  {
+   "step": "fCurrency.nothing",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fCurrency.nothing"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "42486916-8042-4170-8e10-94a6a091f506",
+       "primaryAxisGroupBySubFieldName": "nothing",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Composite subfield \"nothing\" is not supported in groupBy for \"fCurrency\"",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "fRelation.nothing",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fRelation.nothing"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "7992006f-0dc1-499a-86bd-1d0869ad97e5",
+       "primaryAxisGroupBySubFieldName": "nothing",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Nested field \"nothing\" not found in target object \"company\"",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "fRelation.accountOwner",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fRelation.accountOwner"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "7992006f-0dc1-499a-86bd-1d0869ad97e5",
+       "primaryAxisGroupBySubFieldName": "accountOwner",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Cannot group by a relation field of the relation field: \"accountOwner\" is a relation field of \"company\"",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  }
+ ]
+}

@@ -1,0 +1,1062 @@
+{
+ "case": "refusals/grid-plain",
+ "title": "The same through createPageLayoutWidget and updatePageLayoutWidget",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T19:01:05.361Z",
+ "steps": [
+  {
+   "step": "row below 0",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": -1,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com"
+      }
+     }
+    }
+   },
+   "tookMs": 43,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating page layout widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"New\": row must be an integer greater than or equal to 0",
+             "userFriendlyMessage": "Invalid widget position"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "01a2ae93-e17d-730f-8451-e4520a257c8d",
+            "pageLayoutTabUniversalIdentifier": "7539c0d1-746f-4b47-b03a-106707b389b6"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Invalid widget position",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "column below 0",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": -1,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com"
+      }
+     }
+    }
+   },
+   "tookMs": 52,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating page layout widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"New\": column must be an integer greater than or equal to 0",
+             "userFriendlyMessage": "Invalid widget position"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "01a2ae93-e397-709b-ba64-ad610c18fb10",
+            "pageLayoutTabUniversalIdentifier": "7539c0d1-746f-4b47-b03a-106707b389b6"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Invalid widget position",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "column 12",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 12,
+       "rowSpan": 4,
+       "columnSpan": 1
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com"
+      }
+     }
+    }
+   },
+   "tookMs": 60,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating page layout widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"New\": column 12 exceeds grid width (max column is 11)",
+             "userFriendlyMessage": "Widget extends beyond grid width"
+            },
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"New\": widget extends beyond grid width (column 12 + columnSpan 1 > 12)",
+             "userFriendlyMessage": "Widget extends beyond grid width"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "01a2ae93-e607-7303-a49f-a5ec67a5518e",
+            "pageLayoutTabUniversalIdentifier": "7539c0d1-746f-4b47-b03a-106707b389b6"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Widget extends beyond grid width",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "beyond the right edge",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 9,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com"
+      }
+     }
+    }
+   },
+   "tookMs": 36,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating page layout widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"New\": widget extends beyond grid width (column 9 + columnSpan 4 > 12)",
+             "userFriendlyMessage": "Widget extends beyond grid width"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "01a2ae93-e80f-7368-aa62-3cecfcdc2dcb",
+            "pageLayoutTabUniversalIdentifier": "7539c0d1-746f-4b47-b03a-106707b389b6"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Widget extends beyond grid width",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "no height",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 0,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com"
+      }
+     }
+    }
+   },
+   "tookMs": 47,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating page layout widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"New\": rowSpan must be an integer greater than or equal to 1",
+             "userFriendlyMessage": "Invalid widget position"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "01a2ae93-ea0a-73fd-88f6-6e29986a92e4",
+            "pageLayoutTabUniversalIdentifier": "7539c0d1-746f-4b47-b03a-106707b389b6"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Invalid widget position",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "no width",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 0
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com"
+      }
+     }
+    }
+   },
+   "tookMs": 48,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating page layout widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"New\": columnSpan must be an integer greater than or equal to 1",
+             "userFriendlyMessage": "Invalid widget position"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "01a2ae93-eba5-7238-9d38-f8c51e4408fc",
+            "pageLayoutTabUniversalIdentifier": "7539c0d1-746f-4b47-b03a-106707b389b6"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Invalid widget position",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "beyond row 100",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 98,
+       "column": 0,
+       "rowSpan": 3,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com"
+      }
+     }
+    }
+   },
+   "tookMs": 76,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating page layout widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"New\": widget extends beyond grid height (row 98 + rowSpan 3 > 100)",
+             "userFriendlyMessage": "Widget extends beyond grid height"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "01a2ae93-edd7-7186-aa9f-e7bda6e3a277",
+            "pageLayoutTabUniversalIdentifier": "7539c0d1-746f-4b47-b03a-106707b389b6"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Widget extends beyond grid height",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "updated to a place below 0",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdateWholePageLayoutWidget",
+    "variables": {
+     "id": "3a935587-e04c-460c-85da-d3034f607956",
+     "input": {
+      "position": {
+       "layoutMode": "GRID",
+       "row": -1,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      }
+     }
+    }
+   },
+   "tookMs": 75,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while updating page layout widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid widget position for widget \"Bars\": row must be an integer greater than or equal to 0",
+             "userFriendlyMessage": "Invalid widget position"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "3a935587-e04c-460c-85da-d3034f607956",
+            "pageLayoutTabUniversalIdentifier": "7539c0d1-746f-4b47-b03a-106707b389b6"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "update"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Invalid widget position",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "updated to a list position",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdateWholePageLayoutWidget",
+    "variables": {
+     "id": "3a935587-e04c-460c-85da-d3034f607956",
+     "input": {
+      "position": {
+       "layoutMode": "VERTICAL_LIST",
+       "index": 0
+      }
+     }
+    }
+   },
+   "tookMs": 101,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while updating page layout widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Position layoutMode \"VERTICAL_LIST\" does not match tab layoutMode \"GRID\"",
+             "userFriendlyMessage": "Widget position type must match the tab layout mode"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "3a935587-e04c-460c-85da-d3034f607956",
+            "pageLayoutTabUniversalIdentifier": "7539c0d1-746f-4b47-b03a-106707b389b6"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "update"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Widget position type must match the tab layout mode",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "as it was",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-a32f-703c-8908-1bb7753849c0",
+     "input": {
+      "name": "eck-lw refusals",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+        "title": "First",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "e916f00f-c7f0-4fb0-9317-22957dde98e8",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Text",
+          "type": "STANDALONE_RICH_TEXT",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "STANDALONE_RICH_TEXT",
+           "body": {
+            "blocknote": null,
+            "markdown": "Some *text*",
+            "tiptap": null,
+            "__typename": "RichTextBody"
+           },
+           "__typename": "StandaloneRichTextConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a",
+           "__typename": "IframeConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "51976927-64ae-413e-ade5-cc9fcf0850f6",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Number",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "AGGREGATE_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "label": null,
+           "displayDataLabel": false,
+           "numberFormat": null,
+           "description": null,
+           "filter": null,
+           "prefix": null,
+           "suffix": null,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "ratioAggregateConfig": null,
+           "__typename": "AggregateChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       },
+       {
+        "id": "7539c0d1-746f-4b47-b03a-106707b389b6",
+        "title": "Second",
+        "position": 1,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "3a935587-e04c-460c-85da-d3034f607956",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "configuration": {
+           "configurationType": "BAR_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+           "primaryAxisGroupBySubFieldName": null,
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "primaryAxisManualSortOrder": null,
+           "secondaryAxisGroupByFieldMetadataId": null,
+           "secondaryAxisGroupBySubFieldName": null,
+           "secondaryAxisGroupByDateGranularity": "DAY",
+           "secondaryAxisOrderBy": null,
+           "secondaryAxisManualSortOrder": null,
+           "omitNullValues": null,
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "displayLegend": true,
+           "numberFormat": null,
+           "rangeMin": null,
+           "rangeMax": null,
+           "color": null,
+           "description": null,
+           "filter": null,
+           "groupMode": null,
+           "layout": "VERTICAL",
+           "isCumulative": null,
+           "splitMultiValueFields": true,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "__typename": "BarChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 226,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayoutWithTabsAndWidgets": {
+       "id": "01a2ae92-a32f-703c-8908-1bb7753849c0",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw refusals",
+       "type": "DASHBOARD",
+       "objectMetadataId": null,
+       "universalIdentifier": "01a2ae92-a32f-703c-8908-1bb7753849c0",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:59:35.343Z",
+       "updatedAt": "2026-12-25T19:00:10.189Z",
+       "deletedAt": null,
+       "filters": [],
+       "tabs": [
+        {
+         "id": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+         "isSystemSideEffect": false,
+         "title": "First",
+         "icon": null,
+         "position": 0,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "e916f00f-c7f0-4fb0-9317-22957dde98e8",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "e916f00f-c7f0-4fb0-9317-22957dde98e8",
+           "isSystemSideEffect": false,
+           "title": "Text",
+           "type": "STANDALONE_RICH_TEXT",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:59:35.924Z",
+           "updatedAt": "2026-12-25T18:59:59.124Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "STANDALONE_RICH_TEXT",
+            "body": {
+             "blocknote": null,
+             "markdown": "Some *text*",
+             "tiptap": null,
+             "__typename": "RichTextBody"
+            },
+            "__typename": "StandaloneRichTextConfiguration"
+           },
+           "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3",
+           "isSystemSideEffect": false,
+           "title": "Frame",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:59:35.924Z",
+           "updatedAt": "2026-12-25T18:59:59.124Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 4,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 4,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "51976927-64ae-413e-ade5-cc9fcf0850f6",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "51976927-64ae-413e-ade5-cc9fcf0850f6",
+           "isSystemSideEffect": false,
+           "title": "Number",
+           "type": "GRAPH",
+           "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T18:59:35.924Z",
+           "updatedAt": "2026-12-25T18:59:59.124Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 8,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 8,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "AGGREGATE_CHART",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "aggregateOperation": "COUNT",
+            "label": null,
+            "displayDataLabel": false,
+            "numberFormat": null,
+            "description": null,
+            "filter": null,
+            "prefix": null,
+            "suffix": null,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 0,
+            "ratioAggregateConfig": null,
+            "__typename": "AggregateChartConfiguration"
+           },
+           "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae92-a32f-703c-8908-1bb7753849c0",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:59:35.921Z",
+         "updatedAt": "2026-12-25T18:59:35.921Z",
+         "__typename": "PageLayoutTab"
+        },
+        {
+         "id": "7539c0d1-746f-4b47-b03a-106707b389b6",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "7539c0d1-746f-4b47-b03a-106707b389b6",
+         "isSystemSideEffect": false,
+         "title": "Second",
+         "icon": null,
+         "position": 1,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "3a935587-e04c-460c-85da-d3034f607956",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "3a935587-e04c-460c-85da-d3034f607956",
+           "isSystemSideEffect": false,
+           "title": "Bars",
+           "type": "GRAPH",
+           "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T18:59:35.925Z",
+           "updatedAt": "2026-12-25T18:59:59.124Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 6,
+            "row": 0,
+            "rowSpan": 6,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 6,
+            "columnSpan": 6,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "BAR_CHART",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "aggregateOperation": "COUNT",
+            "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+            "primaryAxisGroupBySubFieldName": null,
+            "primaryAxisDateGranularity": "DAY",
+            "primaryAxisOrderBy": "FIELD_ASC",
+            "primaryAxisManualSortOrder": null,
+            "secondaryAxisGroupByFieldMetadataId": null,
+            "secondaryAxisGroupBySubFieldName": null,
+            "secondaryAxisGroupByDateGranularity": "DAY",
+            "secondaryAxisOrderBy": null,
+            "secondaryAxisManualSortOrder": null,
+            "omitNullValues": null,
+            "axisNameDisplay": "NONE",
+            "displayDataLabel": false,
+            "displayLegend": true,
+            "numberFormat": null,
+            "rangeMin": null,
+            "rangeMax": null,
+            "color": null,
+            "description": null,
+            "filter": null,
+            "groupMode": null,
+            "layout": "VERTICAL",
+            "isCumulative": null,
+            "splitMultiValueFields": true,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 0,
+            "__typename": "BarChartConfiguration"
+           },
+           "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae92-a32f-703c-8908-1bb7753849c0",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:59:35.921Z",
+         "updatedAt": "2026-12-25T19:00:20.163Z",
+         "__typename": "PageLayoutTab"
+        }
+       ],
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  }
+ ],
+ "names": {
+  "f6b87482-d39f-4e34-8781-09b303019316": "pet",
+  "f8cb283b-aa66-4b47-a57f-84577bd254e2": "pet.id",
+  "2ada4702-8d41-48b1-bcbb-075bbaccb378": "pet.species",
+  "01a2ae92-a32f-703c-8908-1bb7753849c0": "layout \"eck-lw refusals\"",
+  "d76966c6-7434-4a8e-96fe-393c35c1cb12": "tab \"First\" of layout \"eck-lw refusals\"",
+  "7539c0d1-746f-4b47-b03a-106707b389b6": "tab \"Second\" of layout \"eck-lw refusals\"",
+  "e916f00f-c7f0-4fb0-9317-22957dde98e8": "widget \"Text\" STANDALONE_RICH_TEXT in tab \"First\" of layout \"eck-lw refusals\"",
+  "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3": "widget \"Frame\" IFRAME in tab \"First\" of layout \"eck-lw refusals\"",
+  "51976927-64ae-413e-ade5-cc9fcf0850f6": "widget \"Number\" GRAPH in tab \"First\" of layout \"eck-lw refusals\"",
+  "3a935587-e04c-460c-85da-d3034f607956": "widget \"Bars\" GRAPH in tab \"Second\" of layout \"eck-lw refusals\""
+ }
+}

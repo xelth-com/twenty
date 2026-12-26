@@ -1,0 +1,723 @@
+{
+ "case": "callers/demo",
+ "title": "Every mutation asked by demo",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T18:19:58.063Z",
+ "steps": [
+  {
+   "step": "createPageLayout",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "CreatePageLayout",
+    "variables": {
+     "input": {
+      "name": ""
+     }
+    }
+   },
+   "tookMs": 16,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "name should not be empty",
+       "extensions": {
+        "code": "BAD_USER_INPUT",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "updatePageLayout",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "UpdatePageLayout",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20",
+     "input": {
+      "name": "eck-lw x"
+     }
+    }
+   },
+   "tookMs": 25,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout to update not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "destroyPageLayout",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "DestroyPageLayout",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20"
+    }
+   },
+   "tookMs": 22,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout to destroy not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "updatePageLayoutWithTabsAndWidgets",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20",
+     "input": {
+      "name": "eck-lw x",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "tabs": [
+       {
+        "id": "86432547-0d25-453d-b1f9-ae5247279b6d",
+        "title": "x",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": []
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 32,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout with ID \"650bfe30-758f-446f-8a6b-6cac7bd9fb20\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "resetPageLayoutToDefault",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "ResetPageLayoutToDefault",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20"
+    }
+   },
+   "tookMs": 43,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout with ID \"650bfe30-758f-446f-8a6b-6cac7bd9fb20\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "resetPageLayoutTabToDefault",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "ResetPageLayoutTabToDefault",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20"
+    }
+   },
+   "tookMs": 47,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout tab with ID \"650bfe30-758f-446f-8a6b-6cac7bd9fb20\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "resetPageLayoutWidgetToDefault",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "ResetPageLayoutWidgetToDefault",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20"
+    }
+   },
+   "tookMs": 37,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout widget with ID \"650bfe30-758f-446f-8a6b-6cac7bd9fb20\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "createPageLayoutTab",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "CreatePageLayoutTab",
+    "variables": {
+     "input": {
+      "title": "x",
+      "pageLayoutId": "650bfe30-758f-446f-8a6b-6cac7bd9fb20"
+     }
+    }
+   },
+   "tookMs": 24,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Could not find pageLayout for given pageLayoutId",
+       "extensions": {
+        "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "updatePageLayoutTab",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "UpdatePageLayoutTab",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20",
+     "input": {
+      "title": "x"
+     }
+    }
+   },
+   "tookMs": 18,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout tab to update not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "destroyPageLayoutTab",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "DestroyPageLayoutTab",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20"
+    }
+   },
+   "tookMs": 7,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout tab to destroy not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "createPageLayoutWidget",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "650bfe30-758f-446f-8a6b-6cac7bd9fb20",
+      "title": "x",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 0,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com"
+      }
+     }
+    }
+   },
+   "tookMs": 39,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Could not find pageLayoutTab for given pageLayoutTabId",
+       "extensions": {
+        "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "updatePageLayoutWidget",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "UpdateWholePageLayoutWidget",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20",
+     "input": {
+      "title": "x"
+     }
+    }
+   },
+   "tookMs": 56,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout widget with ID \"650bfe30-758f-446f-8a6b-6cac7bd9fb20\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "destroyPageLayoutWidget",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "DestroyPageLayoutWidget",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20"
+    }
+   },
+   "tookMs": 34,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout widget to destroy not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "upsertFieldsWidget",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "UpsertFieldsWidget",
+    "variables": {
+     "input": {
+      "widgetId": "650bfe30-758f-446f-8a6b-6cac7bd9fb20",
+      "fields": []
+     }
+    }
+   },
+   "tookMs": 16,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Fields widget not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "upsertViewWidget",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "UpsertViewWidget",
+    "variables": {
+     "input": {
+      "widgetId": "650bfe30-758f-446f-8a6b-6cac7bd9fb20"
+     }
+    }
+   },
+   "tookMs": 28,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Record table widget not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "duplicateDashboard",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "DuplicateDashboard",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20"
+    }
+   },
+   "tookMs": 60,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Dashboard with ID \"650bfe30-758f-446f-8a6b-6cac7bd9fb20\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "createCommandMenuItem",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "query": "mutation C($input: CreateCommandMenuItemInput!) { createCommandMenuItem(input: $input) { id } }",
+    "variables": {
+     "input": {
+      "engineComponentKey": "NAVIGATION",
+      "label": "x",
+      "availabilityObjectMetadataId": "650bfe30-758f-446f-8a6b-6cac7bd9fb20",
+      "frontComponentId": "650bfe30-758f-446f-8a6b-6cac7bd9fb20"
+     }
+    }
+   },
+   "tookMs": 12,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Could not find objectMetadata for given availabilityObjectMetadataId",
+       "extensions": {
+        "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "updateCommandMenuItem",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "UpdateCommandMenuItem",
+    "variables": {
+     "input": {
+      "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20",
+      "label": "x"
+     }
+    }
+   },
+   "tookMs": 17,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Command menu item not found",
+       "extensions": {
+        "subCode": "COMMAND_MENU_ITEM_NOT_FOUND",
+        "userFriendlyMessage": "Command menu item not found.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "resetCommandMenuItem",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "ResetCommandMenuItem",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20"
+    }
+   },
+   "tookMs": 13,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Command menu item not found",
+       "extensions": {
+        "subCode": "COMMAND_MENU_ITEM_NOT_FOUND",
+        "userFriendlyMessage": "Command menu item not found.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "deleteCommandMenuItem",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "query": "mutation D($id: UUID!) { deleteCommandMenuItem(id: $id) { id } }",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20"
+    }
+   },
+   "tookMs": 27,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Command menu item not found",
+       "extensions": {
+        "subCode": "COMMAND_MENU_ITEM_NOT_FOUND",
+        "userFriendlyMessage": "Command menu item not found.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "getPageLayout",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "document": "FindOnePageLayout",
+    "variables": {
+     "id": "650bfe30-758f-446f-8a6b-6cac7bd9fb20"
+    }
+   },
+   "tookMs": 29,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout with ID \"650bfe30-758f-446f-8a6b-6cac7bd9fb20\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": {
+      "getPageLayout": null
+     }
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "getPageLayouts",
+   "as": "demo (Object-restricted)",
+   "request": {
+    "query": "query P { getPageLayouts(pageLayoutType: STANDALONE_PAGE) { id } }",
+    "variables": {}
+   },
+   "tookMs": 13,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getPageLayouts": [
+       {
+        "id": "79c58df5-acf4-45d2-b36a-d7ad03c0a88d"
+       },
+       {
+        "id": "c053a8f5-277b-43ef-ada5-5b4d60e81b1f"
+       }
+      ]
+     }
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  }
+ ],
+ "names": {
+  "79c58df5-acf4-45d2-b36a-d7ad03c0a88d": "layout \"Documentation\"",
+  "c053a8f5-277b-43ef-ada5-5b4d60e81b1f": "layout \"Warehouse\""
+ }
+}

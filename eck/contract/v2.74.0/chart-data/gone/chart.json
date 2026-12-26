@@ -1,0 +1,2700 @@
+{
+ "case": "gone/chart",
+ "title": "Six widgets over an object of their own, while its option, its fields and the object itself go",
+ "at": "2026-12-25T22:28:47.745Z",
+ "steps": [
+  {
+   "step": "at first",
+   "widgets": [
+    {
+     "title": "kinds, filtered by words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "64ec739c-7f4b-43a1-9421-80e67aab0c04",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "kind": "First",
+        "id": 1
+       },
+       {
+        "kind": "Second",
+        "id": 0
+       },
+       {
+        "kind": "Third",
+        "id": 1
+       }
+      ],
+      "indexBy": "kind",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "First": "ONE",
+       "Second": "TWO",
+       "Third": "THREE"
+      }
+     }
+    },
+    {
+     "title": "words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "PIE_CHART",
+      "groupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "groupBySubFieldName": null,
+      "dateGranularity": "DAY",
+      "orderBy": "VALUE_DESC",
+      "manualSortOrder": null,
+      "displayDataLabel": false,
+      "showCenterMetric": true,
+      "displayLegend": true,
+      "displayCategoryLabel": false,
+      "numberFormat": null,
+      "hideEmptyCategory": false,
+      "splitMultiValueFields": true,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "PieChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "key": "a",
+        "value": 2
+       },
+       {
+        "key": "b",
+        "value": 1
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "a": "a",
+       "b": "b"
+      }
+     }
+    },
+    {
+     "title": "days, the sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "LINE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "primaryAxisGroupByFieldMetadataId": "01a2af50-47be-72b0-a715-afa8f938a11b",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "MONTH",
+      "primaryAxisOrderBy": "FIELD_ASC",
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "isStacked": null,
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "LineChartConfiguration"
+     },
+     "chart": {
+      "series": [
+       {
+        "key": "lc_23ded520829c93f5:size",
+        "label": "Size",
+        "data": [
+         {
+          "x": "January 2026",
+          "y": 1
+         },
+         {
+          "x": "February 2026",
+          "y": 10
+         },
+         {
+          "x": "March 2026",
+          "y": 100
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Day",
+      "yAxisLabel": "Sum of Size",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "January 2026": "2026-01-01",
+       "February 2026": "2026-02-01",
+       "March 2026": "2026-03-01"
+      }
+     }
+    },
+    {
+     "title": "kinds and words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "groupMode": "STACKED",
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "kind": "First",
+        "a": 1,
+        "b": 0
+       },
+       {
+        "kind": "Second",
+        "a": 0,
+        "b": 1
+       },
+       {
+        "kind": "Third",
+        "a": 1,
+        "b": 0
+       }
+      ],
+      "indexBy": "kind",
+      "keys": [
+       "a",
+       "b"
+      ],
+      "series": [
+       {
+        "key": "a",
+        "label": "a"
+       },
+       {
+        "key": "b",
+        "label": "b"
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "a": "a",
+       "b": "b",
+       "First": "ONE",
+       "Second": "TWO",
+       "Third": "THREE"
+      }
+     }
+    },
+    {
+     "title": "kinds by hand, two of them",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": "MANUAL",
+      "primaryAxisManualSortOrder": [
+       "THREE",
+       "TWO",
+       "ONE"
+      ],
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "c5b65214-579e-4d19-b1c0-91589bc1647d",
+         "type": "SELECT",
+         "label": "Kind",
+         "value": "[\"ONE\",\"TWO\"]",
+         "operand": "IS",
+         "fieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "kind": "Third",
+        "id": 0
+       },
+       {
+        "kind": "Second",
+        "id": 1
+       },
+       {
+        "kind": "First",
+        "id": 1
+       }
+      ],
+      "indexBy": "kind",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "First": "ONE",
+       "Second": "TWO",
+       "Third": "THREE"
+      }
+     }
+    },
+    {
+     "title": "all sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "AGGREGATE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "label": null,
+      "displayDataLabel": false,
+      "numberFormat": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "641a76d8-eaa9-47e9-92ae-8de61db7b201",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "prefix": null,
+      "suffix": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "ratioAggregateConfig": null,
+      "__typename": "AggregateChartConfiguration"
+     },
+     "chart": "no chart query: the page asks the list of the records"
+    }
+   ],
+   "savedAsRead": "saved"
+  },
+  {
+   "step": "an option taken away",
+   "answer": {
+    "updateOneField": {
+     "id": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+     "name": "kind",
+     "isActive": true,
+     "options": [
+      {
+       "id": "00c566cf-af8c-4311-985a-5ab3b6359fcf",
+       "value": "TWO",
+       "label": "Second",
+       "position": 0,
+       "color": "green"
+      },
+      {
+       "id": "261de35e-82d4-4d9e-ae34-d737ee854ae9",
+       "value": "THREE",
+       "label": "Third",
+       "position": 1,
+       "color": "green"
+      }
+     ]
+    }
+   },
+   "widgets": [
+    {
+     "title": "kinds, filtered by words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "64ec739c-7f4b-43a1-9421-80e67aab0c04",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "kind": "Second",
+        "id": 0
+       },
+       {
+        "kind": "Third",
+        "id": 1
+       },
+       {
+        "kind": "Not Set",
+        "id": 1
+       }
+      ],
+      "indexBy": "kind",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Second": "TWO",
+       "Third": "THREE"
+      }
+     }
+    },
+    {
+     "title": "words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "PIE_CHART",
+      "groupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "groupBySubFieldName": null,
+      "dateGranularity": "DAY",
+      "orderBy": "VALUE_DESC",
+      "manualSortOrder": null,
+      "displayDataLabel": false,
+      "showCenterMetric": true,
+      "displayLegend": true,
+      "displayCategoryLabel": false,
+      "numberFormat": null,
+      "hideEmptyCategory": false,
+      "splitMultiValueFields": true,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "PieChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "key": "a",
+        "value": 2
+       },
+       {
+        "key": "b",
+        "value": 1
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "a": "a",
+       "b": "b"
+      }
+     }
+    },
+    {
+     "title": "days, the sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "LINE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "primaryAxisGroupByFieldMetadataId": "01a2af50-47be-72b0-a715-afa8f938a11b",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "MONTH",
+      "primaryAxisOrderBy": "FIELD_ASC",
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "isStacked": null,
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "LineChartConfiguration"
+     },
+     "chart": {
+      "series": [
+       {
+        "key": "lc_23ded520829c93f5:size",
+        "label": "Size",
+        "data": [
+         {
+          "x": "January 2026",
+          "y": 1
+         },
+         {
+          "x": "February 2026",
+          "y": 10
+         },
+         {
+          "x": "March 2026",
+          "y": 100
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Day",
+      "yAxisLabel": "Sum of Size",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "January 2026": "2026-01-01",
+       "February 2026": "2026-02-01",
+       "March 2026": "2026-03-01"
+      }
+     }
+    },
+    {
+     "title": "kinds and words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "groupMode": "STACKED",
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "kind": "Second",
+        "b": 1,
+        "a": 0
+       },
+       {
+        "kind": "Third",
+        "b": 0,
+        "a": 1
+       },
+       {
+        "kind": "Not Set",
+        "a": 1
+       }
+      ],
+      "indexBy": "kind",
+      "keys": [
+       "b",
+       "a"
+      ],
+      "series": [
+       {
+        "key": "b",
+        "label": "b"
+       },
+       {
+        "key": "a",
+        "label": "a"
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "b": "b",
+       "a": "a",
+       "Second": "TWO",
+       "Third": "THREE"
+      }
+     }
+    },
+    {
+     "title": "kinds by hand, two of them",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": "MANUAL",
+      "primaryAxisManualSortOrder": [
+       "THREE",
+       "TWO",
+       "ONE"
+      ],
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "c5b65214-579e-4d19-b1c0-91589bc1647d",
+         "type": "SELECT",
+         "label": "Kind",
+         "value": "[\"ONE\",\"TWO\"]",
+         "operand": "IS",
+         "fieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Query execution failed: Bar chart data retrieval failed: invalid input value for enum workspace_1wgvd1injqtife6y4rvfbu3h5.\"_eckCdGone_kind_enum\": \"ONE\"",
+        "extensions": {
+         "code": "INTERNAL_SERVER_ERROR",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "all sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "AGGREGATE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "label": null,
+      "displayDataLabel": false,
+      "numberFormat": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "641a76d8-eaa9-47e9-92ae-8de61db7b201",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "prefix": null,
+      "suffix": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "ratioAggregateConfig": null,
+      "__typename": "AggregateChartConfiguration"
+     },
+     "chart": "no chart query: the page asks the list of the records"
+    }
+   ],
+   "savedAsRead": {
+    "errors": [
+     {
+      "message": "Chart \"kinds by hand, two of them\": Filter on \"Kind\" uses option(s) \"ONE\" that do not exist. Allowed values: \"TWO\", \"THREE\".",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"kinds by hand, two of them\": Filter on \"Kind\" uses option(s) \"ONE\" that do not exist. Allowed values: \"TWO\", \"THREE\".",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "the words switched off",
+   "answer": {
+    "updateOneField": {
+     "id": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+     "name": "words",
+     "isActive": false,
+     "options": null
+    }
+   },
+   "widgets": [
+    {
+     "title": "kinds, filtered by words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "64ec739c-7f4b-43a1-9421-80e67aab0c04",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "kind": "Second",
+        "id": 0
+       },
+       {
+        "kind": "Third",
+        "id": 1
+       },
+       {
+        "kind": "Not Set",
+        "id": 1
+       }
+      ],
+      "indexBy": "kind",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Second": "TWO",
+       "Third": "THREE"
+      }
+     }
+    },
+    {
+     "title": "words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "PIE_CHART",
+      "groupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "groupBySubFieldName": null,
+      "dateGranularity": "DAY",
+      "orderBy": "VALUE_DESC",
+      "manualSortOrder": null,
+      "displayDataLabel": false,
+      "showCenterMetric": true,
+      "displayLegend": true,
+      "displayCategoryLabel": false,
+      "numberFormat": null,
+      "hideEmptyCategory": false,
+      "splitMultiValueFields": true,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "PieChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "key": "a",
+        "value": 2
+       },
+       {
+        "key": "b",
+        "value": 1
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "a": "a",
+       "b": "b"
+      }
+     }
+    },
+    {
+     "title": "days, the sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "LINE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "primaryAxisGroupByFieldMetadataId": "01a2af50-47be-72b0-a715-afa8f938a11b",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "MONTH",
+      "primaryAxisOrderBy": "FIELD_ASC",
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "isStacked": null,
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "LineChartConfiguration"
+     },
+     "chart": {
+      "series": [
+       {
+        "key": "lc_23ded520829c93f5:size",
+        "label": "Size",
+        "data": [
+         {
+          "x": "January 2026",
+          "y": 1
+         },
+         {
+          "x": "February 2026",
+          "y": 10
+         },
+         {
+          "x": "March 2026",
+          "y": 100
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Day",
+      "yAxisLabel": "Sum of Size",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "January 2026": "2026-01-01",
+       "February 2026": "2026-02-01",
+       "March 2026": "2026-03-01"
+      }
+     }
+    },
+    {
+     "title": "kinds and words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "groupMode": "STACKED",
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "kind": "Second",
+        "b": 1,
+        "a": 0
+       },
+       {
+        "kind": "Third",
+        "b": 0,
+        "a": 1
+       },
+       {
+        "kind": "Not Set",
+        "a": 1
+       }
+      ],
+      "indexBy": "kind",
+      "keys": [
+       "b",
+       "a"
+      ],
+      "series": [
+       {
+        "key": "b",
+        "label": "b"
+       },
+       {
+        "key": "a",
+        "label": "a"
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "b": "b",
+       "a": "a",
+       "Second": "TWO",
+       "Third": "THREE"
+      }
+     }
+    },
+    {
+     "title": "kinds by hand, two of them",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": "MANUAL",
+      "primaryAxisManualSortOrder": [
+       "THREE",
+       "TWO",
+       "ONE"
+      ],
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "c5b65214-579e-4d19-b1c0-91589bc1647d",
+         "type": "SELECT",
+         "label": "Kind",
+         "value": "[\"ONE\",\"TWO\"]",
+         "operand": "IS",
+         "fieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Query execution failed: Bar chart data retrieval failed: invalid input value for enum workspace_1wgvd1injqtife6y4rvfbu3h5.\"_eckCdGone_kind_enum\": \"ONE\"",
+        "extensions": {
+         "code": "INTERNAL_SERVER_ERROR",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "all sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "AGGREGATE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "label": null,
+      "displayDataLabel": false,
+      "numberFormat": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "641a76d8-eaa9-47e9-92ae-8de61db7b201",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "prefix": null,
+      "suffix": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "ratioAggregateConfig": null,
+      "__typename": "AggregateChartConfiguration"
+     },
+     "chart": "no chart query: the page asks the list of the records"
+    }
+   ],
+   "savedAsRead": {
+    "errors": [
+     {
+      "message": "Chart \"kinds by hand, two of them\": Filter on \"Kind\" uses option(s) \"ONE\" that do not exist. Allowed values: \"TWO\", \"THREE\".",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"kinds by hand, two of them\": Filter on \"Kind\" uses option(s) \"ONE\" that do not exist. Allowed values: \"TWO\", \"THREE\".",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "and on",
+   "answer": {
+    "updateOneField": {
+     "id": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+     "name": "words",
+     "isActive": true,
+     "options": null
+    }
+   },
+   "widgets": [
+    {
+     "title": "kinds, filtered by words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "64ec739c-7f4b-43a1-9421-80e67aab0c04",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "kind": "Second",
+        "id": 0
+       },
+       {
+        "kind": "Third",
+        "id": 1
+       },
+       {
+        "kind": "Not Set",
+        "id": 1
+       }
+      ],
+      "indexBy": "kind",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Second": "TWO",
+       "Third": "THREE"
+      }
+     }
+    },
+    {
+     "title": "words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "PIE_CHART",
+      "groupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "groupBySubFieldName": null,
+      "dateGranularity": "DAY",
+      "orderBy": "VALUE_DESC",
+      "manualSortOrder": null,
+      "displayDataLabel": false,
+      "showCenterMetric": true,
+      "displayLegend": true,
+      "displayCategoryLabel": false,
+      "numberFormat": null,
+      "hideEmptyCategory": false,
+      "splitMultiValueFields": true,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "PieChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "key": "a",
+        "value": 2
+       },
+       {
+        "key": "b",
+        "value": 1
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "a": "a",
+       "b": "b"
+      }
+     }
+    },
+    {
+     "title": "days, the sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "LINE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "primaryAxisGroupByFieldMetadataId": "01a2af50-47be-72b0-a715-afa8f938a11b",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "MONTH",
+      "primaryAxisOrderBy": "FIELD_ASC",
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "isStacked": null,
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "LineChartConfiguration"
+     },
+     "chart": {
+      "series": [
+       {
+        "key": "lc_23ded520829c93f5:size",
+        "label": "Size",
+        "data": [
+         {
+          "x": "January 2026",
+          "y": 1
+         },
+         {
+          "x": "February 2026",
+          "y": 10
+         },
+         {
+          "x": "March 2026",
+          "y": 100
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Day",
+      "yAxisLabel": "Sum of Size",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "January 2026": "2026-01-01",
+       "February 2026": "2026-02-01",
+       "March 2026": "2026-03-01"
+      }
+     }
+    },
+    {
+     "title": "kinds and words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "groupMode": "STACKED",
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "kind": "Second",
+        "b": 1,
+        "a": 0
+       },
+       {
+        "kind": "Third",
+        "b": 0,
+        "a": 1
+       },
+       {
+        "kind": "Not Set",
+        "a": 1
+       }
+      ],
+      "indexBy": "kind",
+      "keys": [
+       "b",
+       "a"
+      ],
+      "series": [
+       {
+        "key": "b",
+        "label": "b"
+       },
+       {
+        "key": "a",
+        "label": "a"
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "b": "b",
+       "a": "a",
+       "Second": "TWO",
+       "Third": "THREE"
+      }
+     }
+    },
+    {
+     "title": "kinds by hand, two of them",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": "MANUAL",
+      "primaryAxisManualSortOrder": [
+       "THREE",
+       "TWO",
+       "ONE"
+      ],
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "c5b65214-579e-4d19-b1c0-91589bc1647d",
+         "type": "SELECT",
+         "label": "Kind",
+         "value": "[\"ONE\",\"TWO\"]",
+         "operand": "IS",
+         "fieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Query execution failed: Bar chart data retrieval failed: invalid input value for enum workspace_1wgvd1injqtife6y4rvfbu3h5.\"_eckCdGone_kind_enum\": \"ONE\"",
+        "extensions": {
+         "code": "INTERNAL_SERVER_ERROR",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "all sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "AGGREGATE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "label": null,
+      "displayDataLabel": false,
+      "numberFormat": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "641a76d8-eaa9-47e9-92ae-8de61db7b201",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "prefix": null,
+      "suffix": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "ratioAggregateConfig": null,
+      "__typename": "AggregateChartConfiguration"
+     },
+     "chart": "no chart query: the page asks the list of the records"
+    }
+   ]
+  },
+  {
+   "step": "the words deleted",
+   "answer": {
+    "deleteOneField": {
+     "id": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+    }
+   },
+   "widgets": [
+    {
+     "title": "kinds, filtered by words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "64ec739c-7f4b-43a1-9421-80e67aab0c04",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "kind": "Second",
+        "id": 1
+       },
+       {
+        "kind": "Third",
+        "id": 1
+       },
+       {
+        "kind": "Not Set",
+        "id": 1
+       }
+      ],
+      "indexBy": "kind",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Second": "TWO",
+       "Third": "THREE"
+      }
+     }
+    },
+    {
+     "title": "words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "PIE_CHART",
+      "groupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "groupBySubFieldName": null,
+      "dateGranularity": "DAY",
+      "orderBy": "VALUE_DESC",
+      "manualSortOrder": null,
+      "displayDataLabel": false,
+      "showCenterMetric": true,
+      "displayLegend": true,
+      "displayCategoryLabel": false,
+      "numberFormat": null,
+      "hideEmptyCategory": false,
+      "splitMultiValueFields": true,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "PieChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Field metadata not found: 01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "days, the sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "LINE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "primaryAxisGroupByFieldMetadataId": "01a2af50-47be-72b0-a715-afa8f938a11b",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "MONTH",
+      "primaryAxisOrderBy": "FIELD_ASC",
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "isStacked": null,
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "LineChartConfiguration"
+     },
+     "chart": {
+      "series": [
+       {
+        "key": "lc_23ded520829c93f5:size",
+        "label": "Size",
+        "data": [
+         {
+          "x": "January 2026",
+          "y": 1
+         },
+         {
+          "x": "February 2026",
+          "y": 10
+         },
+         {
+          "x": "March 2026",
+          "y": 100
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Day",
+      "yAxisLabel": "Sum of Size",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "January 2026": "2026-01-01",
+       "February 2026": "2026-02-01",
+       "March 2026": "2026-03-01"
+      }
+     }
+    },
+    {
+     "title": "kinds and words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "groupMode": "STACKED",
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Field metadata not found: 01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "kinds by hand, two of them",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": "MANUAL",
+      "primaryAxisManualSortOrder": [
+       "THREE",
+       "TWO",
+       "ONE"
+      ],
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "c5b65214-579e-4d19-b1c0-91589bc1647d",
+         "type": "SELECT",
+         "label": "Kind",
+         "value": "[\"ONE\",\"TWO\"]",
+         "operand": "IS",
+         "fieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Query execution failed: Bar chart data retrieval failed: invalid input value for enum workspace_1wgvd1injqtife6y4rvfbu3h5.\"_eckCdGone_kind_enum\": \"ONE\"",
+        "extensions": {
+         "code": "INTERNAL_SERVER_ERROR",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "all sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "AGGREGATE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "label": null,
+      "displayDataLabel": false,
+      "numberFormat": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "641a76d8-eaa9-47e9-92ae-8de61db7b201",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "prefix": null,
+      "suffix": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "ratioAggregateConfig": null,
+      "__typename": "AggregateChartConfiguration"
+     },
+     "chart": "no chart query: the page asks the list of the records"
+    }
+   ],
+   "savedAsRead": {
+    "errors": [
+     {
+      "message": "Chart \"kinds, filtered by words\": One of the chart filters uses field id \"01a2af4f-fb45-72c1-9c0d-3c30ecea5548\", but it was deleted. Please remove or replace this filter rule.",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"kinds, filtered by words\": One of the chart filters uses field id \"01a2af4f-fb45-72c1-9c0d-3c30ecea5548\", but it was deleted. Please remove or replace this filter rule.",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "the sizes deleted",
+   "answer": {
+    "deleteOneField": {
+     "id": "01a2af50-2727-74e2-b5b3-594c6f51c5c3"
+    }
+   },
+   "widgets": [
+    {
+     "title": "kinds, filtered by words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "64ec739c-7f4b-43a1-9421-80e67aab0c04",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "kind": "Second",
+        "id": 1
+       },
+       {
+        "kind": "Third",
+        "id": 1
+       },
+       {
+        "kind": "Not Set",
+        "id": 1
+       }
+      ],
+      "indexBy": "kind",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Second": "TWO",
+       "Third": "THREE"
+      }
+     }
+    },
+    {
+     "title": "words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "PIE_CHART",
+      "groupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "groupBySubFieldName": null,
+      "dateGranularity": "DAY",
+      "orderBy": "VALUE_DESC",
+      "manualSortOrder": null,
+      "displayDataLabel": false,
+      "showCenterMetric": true,
+      "displayLegend": true,
+      "displayCategoryLabel": false,
+      "numberFormat": null,
+      "hideEmptyCategory": false,
+      "splitMultiValueFields": true,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "PieChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Field metadata not found: 01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "days, the sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "LINE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "primaryAxisGroupByFieldMetadataId": "01a2af50-47be-72b0-a715-afa8f938a11b",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "MONTH",
+      "primaryAxisOrderBy": "FIELD_ASC",
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "isStacked": null,
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "LineChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Field metadata not found: 01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "kinds and words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "groupMode": "STACKED",
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Field metadata not found: 01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "kinds by hand, two of them",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": "MANUAL",
+      "primaryAxisManualSortOrder": [
+       "THREE",
+       "TWO",
+       "ONE"
+      ],
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "c5b65214-579e-4d19-b1c0-91589bc1647d",
+         "type": "SELECT",
+         "label": "Kind",
+         "value": "[\"ONE\",\"TWO\"]",
+         "operand": "IS",
+         "fieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Query execution failed: Bar chart data retrieval failed: invalid input value for enum workspace_1wgvd1injqtife6y4rvfbu3h5.\"_eckCdGone_kind_enum\": \"ONE\"",
+        "extensions": {
+         "code": "INTERNAL_SERVER_ERROR",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "all sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "AGGREGATE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "label": null,
+      "displayDataLabel": false,
+      "numberFormat": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "641a76d8-eaa9-47e9-92ae-8de61db7b201",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "prefix": null,
+      "suffix": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "ratioAggregateConfig": null,
+      "__typename": "AggregateChartConfiguration"
+     },
+     "chart": "no chart query: the page asks the list of the records"
+    }
+   ],
+   "savedAsRead": {
+    "errors": [
+     {
+      "message": "Chart \"kinds, filtered by words\": One of the chart filters uses field id \"01a2af4f-fb45-72c1-9c0d-3c30ecea5548\", but it was deleted. Please remove or replace this filter rule.",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"kinds, filtered by words\": One of the chart filters uses field id \"01a2af4f-fb45-72c1-9c0d-3c30ecea5548\", but it was deleted. Please remove or replace this filter rule.",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "the object switched off",
+   "answer": {
+    "updateOneObject": {
+     "id": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": false
+    }
+   },
+   "widgets": [
+    {
+     "title": "kinds, filtered by words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "64ec739c-7f4b-43a1-9421-80e67aab0c04",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "data": [
+       {
+        "kind": "Second",
+        "id": 1
+       },
+       {
+        "kind": "Third",
+        "id": 1
+       },
+       {
+        "kind": "Not Set",
+        "id": 1
+       }
+      ],
+      "indexBy": "kind",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Kind",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Second": "TWO",
+       "Third": "THREE"
+      }
+     }
+    },
+    {
+     "title": "words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "PIE_CHART",
+      "groupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "groupBySubFieldName": null,
+      "dateGranularity": "DAY",
+      "orderBy": "VALUE_DESC",
+      "manualSortOrder": null,
+      "displayDataLabel": false,
+      "showCenterMetric": true,
+      "displayLegend": true,
+      "displayCategoryLabel": false,
+      "numberFormat": null,
+      "hideEmptyCategory": false,
+      "splitMultiValueFields": true,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "PieChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Field metadata not found: 01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "days, the sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "LINE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "primaryAxisGroupByFieldMetadataId": "01a2af50-47be-72b0-a715-afa8f938a11b",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "MONTH",
+      "primaryAxisOrderBy": "FIELD_ASC",
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "isStacked": null,
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "LineChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Field metadata not found: 01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "kinds and words",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": null,
+      "groupMode": "STACKED",
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Field metadata not found: 01a2af4f-fb45-72c1-9c0d-3c30ecea5548",
+        "extensions": {
+         "code": "NOT_FOUND",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "kinds by hand, two of them",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af4f-17c7-77ac-aae4-87ecf1beb889",
+      "aggregateOperation": "COUNT",
+      "primaryAxisGroupByFieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": "MANUAL",
+      "primaryAxisManualSortOrder": [
+       "THREE",
+       "TWO",
+       "ONE"
+      ],
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "axisNameDisplay": "NONE",
+      "displayDataLabel": false,
+      "displayLegend": true,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "color": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "c5b65214-579e-4d19-b1c0-91589bc1647d",
+         "type": "SELECT",
+         "label": "Kind",
+         "value": "[\"ONE\",\"TWO\"]",
+         "operand": "IS",
+         "fieldMetadataId": "01a2af4f-d1ff-7550-82ca-9fa20d99e698"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     },
+     "chart": {
+      "errors": [
+       {
+        "message": "Query execution failed: Bar chart data retrieval failed: invalid input value for enum workspace_1wgvd1injqtife6y4rvfbu3h5.\"_eckCdGone_kind_enum\": \"ONE\"",
+        "extensions": {
+         "code": "INTERNAL_SERVER_ERROR",
+         "userFriendlyMessage": "An error occurred."
+        }
+       }
+      ]
+     }
+    },
+    {
+     "title": "all sizes",
+     "objectMetadataId": "01a2af4f-1265-7481-ba19-9eb637ebec7b",
+     "isActive": true,
+     "configuration": {
+      "configurationType": "AGGREGATE_CHART",
+      "aggregateFieldMetadataId": "01a2af50-2727-74e2-b5b3-594c6f51c5c3",
+      "aggregateOperation": "SUM",
+      "label": null,
+      "displayDataLabel": false,
+      "numberFormat": null,
+      "description": null,
+      "filter": {
+       "recordFilters": [
+        {
+         "id": "641a76d8-eaa9-47e9-92ae-8de61db7b201",
+         "type": "TEXT",
+         "label": "Words",
+         "value": "a",
+         "operand": "CONTAINS",
+         "fieldMetadataId": "01a2af4f-fb45-72c1-9c0d-3c30ecea5548"
+        }
+       ],
+       "recordFilterGroups": []
+      },
+      "prefix": null,
+      "suffix": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "ratioAggregateConfig": null,
+      "__typename": "AggregateChartConfiguration"
+     },
+     "chart": "no chart query: the page asks the list of the records"
+    }
+   ],
+   "savedAsRead": {
+    "errors": [
+     {
+      "message": "Chart \"kinds, filtered by words\": objectMetadataId \"01a2af4f-1265-7481-ba19-9eb637ebec7b\" not found.",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"kinds, filtered by words\": objectMetadataId \"01a2af4f-1265-7481-ba19-9eb637ebec7b\" not found.",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "the object deleted",
+   "answer": {
+    "deleteOneObject": {
+     "id": "01a2af4f-1265-7481-ba19-9eb637ebec7b"
+    }
+   },
+   "widgets": [],
+   "savedAsRead": "saved"
+  }
+ ]
+}

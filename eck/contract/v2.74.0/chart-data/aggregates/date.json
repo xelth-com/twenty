@@ -1,0 +1,948 @@
+{
+ "case": "aggregates/date",
+ "title": "The aggregates of a time and of a date",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:02:13.111Z",
+ "steps": [
+  {
+   "step": "closeDate MIN",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "stage",
+    "of": "closeDate",
+    "op": "MIN"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "aggregateOperation": "MIN",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "closeDate": 1795280734240
+       },
+       {
+        "stage": "Screening",
+        "closeDate": 1795194334240
+       },
+       {
+        "stage": "Meeting",
+        "closeDate": 1795194334240
+       },
+       {
+        "stage": "Proposal",
+        "closeDate": 1795194334240
+       },
+       {
+        "stage": "Customer",
+        "closeDate": 1795453534240
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "closeDate"
+      ],
+      "series": [
+       {
+        "key": "closeDate",
+        "label": "Close date"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Min of Close date",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues minCloseDate } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "stage": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "NEW"
+      ],
+      "minCloseDate": "2026-11-21T17:05:34.240Z"
+     },
+     {
+      "groupByDimensionValues": [
+       "SCREENING"
+      ],
+      "minCloseDate": "2026-11-20T17:05:34.240Z"
+     },
+     {
+      "groupByDimensionValues": [
+       "MEETING"
+      ],
+      "minCloseDate": "2026-11-20T17:05:34.240Z"
+     },
+     {
+      "groupByDimensionValues": [
+       "PROPOSAL"
+      ],
+      "minCloseDate": "2026-11-20T17:05:34.240Z"
+     },
+     {
+      "groupByDimensionValues": [
+       "CUSTOMER"
+      ],
+      "minCloseDate": "2026-11-23T17:05:34.240Z"
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate MIN",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "of": "fDate",
+    "op": "MIN"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+       "aggregateOperation": "MIN",
+       "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "fSelect": "one",
+        "fDate": 0
+       },
+       {
+        "fSelect": "two",
+        "fDate": 0
+       },
+       {
+        "fSelect": "three",
+        "fDate": 0
+       },
+       {
+        "fSelect": "Not Set",
+        "fDate": 0
+       }
+      ],
+      "indexBy": "fSelect",
+      "keys": [
+       "fDate"
+      ],
+      "series": [
+       {
+        "key": "fDate",
+        "label": "fDate"
+       }
+      ],
+      "xAxisLabel": "fSelect",
+      "yAxisLabel": "Min of fDate",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "one": "ONE",
+       "two": "TWO",
+       "three": "THREE"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues minFDate } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TWO"
+      ],
+      "minFDate": "2024-05-01"
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "minFDate": "2024-05-01"
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "closeDate MAX",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "stage",
+    "of": "closeDate",
+    "op": "MAX"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "aggregateOperation": "MAX",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "closeDate": 1802192734240
+       },
+       {
+        "stage": "Screening",
+        "closeDate": 1802624734240
+       },
+       {
+        "stage": "Meeting",
+        "closeDate": 1802711134241
+       },
+       {
+        "stage": "Proposal",
+        "closeDate": 1802538334240
+       },
+       {
+        "stage": "Customer",
+        "closeDate": 1802624734240
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "closeDate"
+      ],
+      "series": [
+       {
+        "key": "closeDate",
+        "label": "Close date"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Max of Close date",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues maxCloseDate } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "stage": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "NEW"
+      ],
+      "maxCloseDate": "2027-02-09T17:05:34.240Z"
+     },
+     {
+      "groupByDimensionValues": [
+       "SCREENING"
+      ],
+      "maxCloseDate": "2027-02-14T17:05:34.240Z"
+     },
+     {
+      "groupByDimensionValues": [
+       "MEETING"
+      ],
+      "maxCloseDate": "2027-02-15T17:05:34.241Z"
+     },
+     {
+      "groupByDimensionValues": [
+       "PROPOSAL"
+      ],
+      "maxCloseDate": "2027-02-13T17:05:34.240Z"
+     },
+     {
+      "groupByDimensionValues": [
+       "CUSTOMER"
+      ],
+      "maxCloseDate": "2027-02-14T17:05:34.240Z"
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate MAX",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "of": "fDate",
+    "op": "MAX"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+       "aggregateOperation": "MAX",
+       "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "fSelect": "one",
+        "fDate": 0
+       },
+       {
+        "fSelect": "two",
+        "fDate": 0
+       },
+       {
+        "fSelect": "three",
+        "fDate": 0
+       },
+       {
+        "fSelect": "Not Set",
+        "fDate": 0
+       }
+      ],
+      "indexBy": "fSelect",
+      "keys": [
+       "fDate"
+      ],
+      "series": [
+       {
+        "key": "fDate",
+        "label": "fDate"
+       }
+      ],
+      "xAxisLabel": "fSelect",
+      "yAxisLabel": "Max of fDate",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "one": "ONE",
+       "two": "TWO",
+       "three": "THREE"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues maxFDate } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TWO"
+      ],
+      "maxFDate": "2024-05-01"
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "maxFDate": "2024-05-01"
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "closeDate COUNT_UNIQUE_VALUES",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "stage",
+    "of": "closeDate",
+    "op": "COUNT_UNIQUE_VALUES"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "aggregateOperation": "COUNT_UNIQUE_VALUES",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "closeDate": 28
+       },
+       {
+        "stage": "Screening",
+        "closeDate": 24
+       },
+       {
+        "stage": "Meeting",
+        "closeDate": 31
+       },
+       {
+        "stage": "Proposal",
+        "closeDate": 34
+       },
+       {
+        "stage": "Customer",
+        "closeDate": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "closeDate"
+      ],
+      "series": [
+       {
+        "key": "closeDate",
+        "label": "Close date"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count unique values of Close date",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues countUniqueValuesCloseDate } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "stage": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "NEW"
+      ],
+      "countUniqueValuesCloseDate": 28
+     },
+     {
+      "groupByDimensionValues": [
+       "SCREENING"
+      ],
+      "countUniqueValuesCloseDate": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "MEETING"
+      ],
+      "countUniqueValuesCloseDate": 31
+     },
+     {
+      "groupByDimensionValues": [
+       "PROPOSAL"
+      ],
+      "countUniqueValuesCloseDate": 34
+     },
+     {
+      "groupByDimensionValues": [
+       "CUSTOMER"
+      ],
+      "countUniqueValuesCloseDate": 21
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate COUNT_UNIQUE_VALUES",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "of": "fDate",
+    "op": "COUNT_UNIQUE_VALUES"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+       "aggregateOperation": "COUNT_UNIQUE_VALUES",
+       "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "fSelect": "one",
+        "fDate": 0
+       },
+       {
+        "fSelect": "two",
+        "fDate": 1
+       },
+       {
+        "fSelect": "three",
+        "fDate": 0
+       },
+       {
+        "fSelect": "Not Set",
+        "fDate": 1
+       }
+      ],
+      "indexBy": "fSelect",
+      "keys": [
+       "fDate"
+      ],
+      "series": [
+       {
+        "key": "fDate",
+        "label": "fDate"
+       }
+      ],
+      "xAxisLabel": "fSelect",
+      "yAxisLabel": "Count unique values of fDate",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "one": "ONE",
+       "two": "TWO",
+       "three": "THREE"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues countUniqueValuesFDate } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TWO"
+      ],
+      "countUniqueValuesFDate": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "countUniqueValuesFDate": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "closeDate PERCENTAGE_EMPTY",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "stage",
+    "of": "closeDate",
+    "op": "PERCENTAGE_EMPTY"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "aggregateOperation": "PERCENTAGE_EMPTY",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "closeDate": 0
+       },
+       {
+        "stage": "Screening",
+        "closeDate": 0
+       },
+       {
+        "stage": "Meeting",
+        "closeDate": 0
+       },
+       {
+        "stage": "Proposal",
+        "closeDate": 0
+       },
+       {
+        "stage": "Customer",
+        "closeDate": 0
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "closeDate"
+      ],
+      "series": [
+       {
+        "key": "closeDate",
+        "label": "Close date"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Percent empty of Close date",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues percentageEmptyCloseDate } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "stage": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "NEW"
+      ],
+      "percentageEmptyCloseDate": 0
+     },
+     {
+      "groupByDimensionValues": [
+       "SCREENING"
+      ],
+      "percentageEmptyCloseDate": 0
+     },
+     {
+      "groupByDimensionValues": [
+       "MEETING"
+      ],
+      "percentageEmptyCloseDate": 0
+     },
+     {
+      "groupByDimensionValues": [
+       "PROPOSAL"
+      ],
+      "percentageEmptyCloseDate": 0
+     },
+     {
+      "groupByDimensionValues": [
+       "CUSTOMER"
+      ],
+      "percentageEmptyCloseDate": 0
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate PERCENTAGE_EMPTY",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "of": "fDate",
+    "op": "PERCENTAGE_EMPTY"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+       "aggregateOperation": "PERCENTAGE_EMPTY",
+       "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "fSelect": "one",
+        "fDate": 0
+       },
+       {
+        "fSelect": "two",
+        "fDate": 0
+       },
+       {
+        "fSelect": "three",
+        "fDate": 0
+       },
+       {
+        "fSelect": "Not Set",
+        "fDate": 98.14814814814815
+       }
+      ],
+      "indexBy": "fSelect",
+      "keys": [
+       "fDate"
+      ],
+      "series": [
+       {
+        "key": "fDate",
+        "label": "fDate"
+       }
+      ],
+      "xAxisLabel": "fSelect",
+      "yAxisLabel": "Percent empty of fDate",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "one": "ONE",
+       "two": "TWO",
+       "three": "THREE"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues percentageEmptyFDate } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TWO"
+      ],
+      "percentageEmptyFDate": 0
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "percentageEmptyFDate": 0.9814814814814815
+     }
+    ]
+   },
+   "agrees": true
+  }
+ ]
+}

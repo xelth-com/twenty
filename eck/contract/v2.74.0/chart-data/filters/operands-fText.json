@@ -1,0 +1,671 @@
+{
+ "case": "filters/operands-fText",
+ "title": "Every operand of the page for fText; the filter of the group-by request is what the shared function makes of it",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:02:54.695Z",
+ "steps": [
+  {
+   "step": "CONTAINS",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "a7ffa60c-ac5c-4719-9acb-b13c647b6cb5",
+       "fieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+       "operand": "CONTAINS",
+       "value": "el",
+       "type": "TEXT",
+       "label": "fText"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "a7ffa60c-ac5c-4719-9acb-b13c647b6cb5",
+          "fieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+          "operand": "CONTAINS",
+          "value": "el",
+          "type": "TEXT",
+          "label": "fText"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "two",
+        "value": 107
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "two": "TWO"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "fText": {
+       "ilike": "%el%"
+      }
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TWO"
+      ],
+      "totalCount": 107
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "DOES_NOT_CONTAIN",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "9242273e-9770-463c-8d31-c6c72202c8bf",
+       "fieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+       "operand": "DOES_NOT_CONTAIN",
+       "value": "el",
+       "type": "TEXT",
+       "label": "fText"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "9242273e-9770-463c-8d31-c6c72202c8bf",
+          "fieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+          "operand": "DOES_NOT_CONTAIN",
+          "value": "el",
+          "type": "TEXT",
+          "label": "fText"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "two",
+        "value": 2
+       },
+       {
+        "key": "Not Set",
+        "value": 3
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "two": "TWO"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "not": {
+       "fText": {
+        "ilike": "%el%"
+       }
+      }
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TWO"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 3
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "b2fe1a9a-d8b5-401e-9117-2a8c0290d30e",
+       "fieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+       "operand": "IS",
+       "value": "hello",
+       "type": "TEXT",
+       "label": "fText"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "b2fe1a9a-d8b5-401e-9117-2a8c0290d30e",
+          "fieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+          "operand": "IS",
+          "value": "hello",
+          "type": "TEXT",
+          "label": "fText"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "two",
+        "value": 107
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "two": "TWO"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "fText": {
+       "eq": "hello"
+      }
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TWO"
+      ],
+      "totalCount": 107
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_NOT",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "e2b70670-5ee9-498b-9711-4b035f8a400f",
+       "fieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+       "operand": "IS_NOT",
+       "value": "hello",
+       "type": "TEXT",
+       "label": "fText"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "e2b70670-5ee9-498b-9711-4b035f8a400f",
+          "fieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+          "operand": "IS_NOT",
+          "value": "hello",
+          "type": "TEXT",
+          "label": "fText"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "two",
+        "value": 2
+       },
+       {
+        "key": "Not Set",
+        "value": 216
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "two": "TWO"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "or": [
+       {
+        "fText": {
+         "neq": "hello"
+        }
+       },
+       {
+        "fText": {
+         "is": "NULL"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TWO"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 216
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_EMPTY",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "98154031-4c7d-4f23-ae5a-e4875ca74f74",
+       "fieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+       "operand": "IS_EMPTY",
+       "value": "",
+       "type": "TEXT",
+       "label": "fText"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "98154031-4c7d-4f23-ae5a-e4875ca74f74",
+          "fieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+          "operand": "IS_EMPTY",
+          "value": "",
+          "type": "TEXT",
+          "label": "fText"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Not Set",
+        "value": 213
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {}
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "or": [
+       {
+        "fText": {
+         "ilike": ""
+        }
+       },
+       {
+        "fText": {
+         "is": "NULL"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 213
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_NOT_EMPTY",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "6ba7d5c9-d181-47d4-aa79-e0933b98e9ab",
+       "fieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+       "operand": "IS_NOT_EMPTY",
+       "value": "",
+       "type": "TEXT",
+       "label": "fText"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "6ba7d5c9-d181-47d4-aa79-e0933b98e9ab",
+          "fieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+          "operand": "IS_NOT_EMPTY",
+          "value": "",
+          "type": "TEXT",
+          "label": "fText"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "two",
+        "value": 109
+       },
+       {
+        "key": "Not Set",
+        "value": 3
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "two": "TWO"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "not": {
+       "or": [
+        {
+         "fText": {
+          "ilike": ""
+         }
+        },
+        {
+         "fText": {
+          "is": "NULL"
+         }
+        }
+       ]
+      }
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TWO"
+      ],
+      "totalCount": 109
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 3
+     }
+    ]
+   },
+   "agrees": true
+  }
+ ]
+}

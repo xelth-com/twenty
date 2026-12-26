@@ -1,0 +1,2717 @@
+{
+ "case": "axes/probe-line",
+ "title": "One axis of every type, counted (line)",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:01:54.064Z",
+ "steps": [
+  {
+   "step": "fSelect",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fSelect"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_c268abb546836db6:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "one",
+          "y": 0
+         },
+         {
+          "x": "two",
+          "y": 109
+         },
+         {
+          "x": "three",
+          "y": 0
+         },
+         {
+          "x": "Not Set",
+          "y": 216
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fSelect",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "one": "ONE",
+       "two": "TWO",
+       "three": "THREE"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fSelect": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TWO"
+      ],
+      "totalCount": 109
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 216
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fRating",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fRating"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "c728dc0b-7063-480e-a7d4-145901d3b178"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_728f5ea13b4e1939:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "RATING_4",
+          "y": 109
+         },
+         {
+          "x": "Not Set",
+          "y": 216
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fRating",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "RATING_4": "RATING_4"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fRating": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fRating": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "RATING_4"
+      ],
+      "totalCount": 109
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 216
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fMultiSelect",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fMultiSelect"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d837b92d-a435-40fd-8478-a808186a6de3"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_1963857511da47a5:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "one",
+          "y": 112
+         },
+         {
+          "x": "two",
+          "y": 0
+         },
+         {
+          "x": "three",
+          "y": 109
+         },
+         {
+          "x": "Not Set",
+          "y": 214
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fMultiSelect",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "one": "ONE",
+       "two": "TWO",
+       "three": "THREE"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fMultiSelect": {
+        "unnest": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fMultiSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "ONE"
+      ],
+      "totalCount": 112
+     },
+     {
+      "groupByDimensionValues": [
+       "THREE"
+      ],
+      "totalCount": 109
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 214
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fArray",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fArray"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "0fd29115-84e4-4278-b75d-8ee70280a236"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_8c32ed9f63801fec:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "",
+          "y": 2
+         },
+         {
+          "x": "a",
+          "y": 110
+         },
+         {
+          "x": "b",
+          "y": 109
+         },
+         {
+          "x": "c",
+          "y": 109
+         },
+         {
+          "x": "x",
+          "y": 1
+         },
+         {
+          "x": "Not Set",
+          "y": 212
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fArray",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "": "",
+       "a": "a",
+       "b": "b",
+       "c": "c",
+       "x": "x"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fArray": {
+        "unnest": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fArray": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       ""
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "a"
+      ],
+      "totalCount": 110
+     },
+     {
+      "groupByDimensionValues": [
+       "b"
+      ],
+      "totalCount": 109
+     },
+     {
+      "groupByDimensionValues": [
+       "c"
+      ],
+      "totalCount": 109
+     },
+     {
+      "groupByDimensionValues": [
+       "x"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 212
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fBoolean",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fBoolean"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "69088f12-f648-400f-a39a-ff3eacd66e09"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_e92384d8b0de883f:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "Yes",
+          "y": 110
+         },
+         {
+          "x": "Not Set",
+          "y": 215
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fBoolean",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Yes": true
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fBoolean": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fBoolean": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       true
+      ],
+      "totalCount": 110
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 215
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fText",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fText"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_7990c342576e9682:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "again by member",
+          "y": 1
+         },
+         {
+          "x": "changed by api key",
+          "y": 1
+         },
+         {
+          "x": "hello",
+          "y": 107
+         },
+         {
+          "x": "upserted",
+          "y": 1
+         },
+         {
+          "x": "x",
+          "y": 1
+         },
+         {
+          "x": "<100000 characters: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>",
+          "y": 1
+         },
+         {
+          "x": "Not Set",
+          "y": 213
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fText",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "again by member": "again by member",
+       "changed by api key": "changed by api key",
+       "hello": "hello",
+       "upserted": "upserted",
+       "x": "x",
+       "<100000 characters: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>": "<100000 characters: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fText": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fText": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "again by member"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "changed by api key"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "hello"
+      ],
+      "totalCount": 107
+     },
+     {
+      "groupByDimensionValues": [
+       "upserted"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "x"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "<100000 characters: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 213
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fNumber",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fNumber"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "8ef25d79-f2bb-48ed-a32f-9ddc1b559aae"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_e6f688d60ce1de97:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "0",
+          "y": 1
+         },
+         {
+          "x": "0",
+          "y": 1
+         },
+         {
+          "x": "1",
+          "y": 2
+         },
+         {
+          "x": "2.5",
+          "y": 1
+         },
+         {
+          "x": "5",
+          "y": 1
+         },
+         {
+          "x": "42.5",
+          "y": 109
+         },
+         {
+          "x": "9007199.3b",
+          "y": 2
+         },
+         {
+          "x": "1000000000000b",
+          "y": 1
+         },
+         {
+          "x": "Not Set",
+          "y": 207
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fNumber",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "0": 1.5e-7,
+       "1": 1,
+       "5": 5,
+       "2.5": 2.5,
+       "42.5": 42.5,
+       "9007199.3b": 9007199254740992,
+       "1000000000000b": 1e+21
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fNumber": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fNumber": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       0
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       1.5e-7
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       1
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       2.5
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       5
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       42.5
+      ],
+      "totalCount": 109
+     },
+     {
+      "groupByDimensionValues": [
+       9007199254740992
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       1e+21
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 207
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fUuid",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fUuid"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "fe32b8c4-c352-4128-9725-8cccae7341d3"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_7e6f369e455b884c:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "22222222-2222-4222-8222-222222222222",
+          "y": 109
+         },
+         {
+          "x": "22222222-2222-4222-8222-22222222222a",
+          "y": 1
+         },
+         {
+          "x": "Not Set",
+          "y": 215
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fUuid",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "22222222-2222-4222-8222-222222222222": "22222222-2222-4222-8222-222222222222",
+       "22222222-2222-4222-8222-22222222222a": "22222222-2222-4222-8222-22222222222a"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fUuid": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fUuid": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "22222222-2222-4222-8222-222222222222"
+      ],
+      "totalCount": 109
+     },
+     {
+      "groupByDimensionValues": [
+       "22222222-2222-4222-8222-22222222222a"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 215
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fDate"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_d23c40813be66039:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "May 1, 2024",
+          "y": 113
+         },
+         {
+          "x": "Not Set",
+          "y": 212
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fDate",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "May 1, 2024": "2024-05-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2024-05-01"
+      ],
+      "totalCount": 113
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 212
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDateTime",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fDateTime"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "ff2f6b3a-cbd0-40c3-a440-120cd9e569ff"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_fe6c0de7e0a2cea1:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "May 1, 2024",
+          "y": 115
+         },
+         {
+          "x": "Not Set",
+          "y": 210
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fDateTime",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "May 1, 2024": "2024-05-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fDateTime": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fDateTime": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2024-05-01"
+      ],
+      "totalCount": 115
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 210
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fCurrency.amountMicros",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fCurrency.amountMicros"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "42486916-8042-4170-8e10-94a6a091f506",
+       "primaryAxisGroupBySubFieldName": "amountMicros"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_9dae690297874e46:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "-5",
+          "y": 1
+         },
+         {
+          "x": "1.5",
+          "y": 1
+         },
+         {
+          "x": "5",
+          "y": 4
+         },
+         {
+          "x": "1.2b",
+          "y": 107
+         },
+         {
+          "x": "9007199.3b",
+          "y": 1
+         },
+         {
+          "x": "1000000000000b",
+          "y": 1
+         },
+         {
+          "x": "123456789012345683968b",
+          "y": 1
+         },
+         {
+          "x": "Not Set",
+          "y": 209
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fCurrency",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "5": "5",
+       "-5": "-5",
+       "1.5": "1.5",
+       "1.2b": "1234560000",
+       "9007199.3b": "9007199254740992",
+       "1000000000000b": "1000000000000000000000",
+       "123456789012345683968b": "123456789012345680000000000000"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fCurrency": {
+        "amountMicros": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fCurrency": {
+        "amountMicros": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "-5"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "1.5"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "5"
+      ],
+      "totalCount": 4
+     },
+     {
+      "groupByDimensionValues": [
+       "1234560000"
+      ],
+      "totalCount": 107
+     },
+     {
+      "groupByDimensionValues": [
+       "9007199254740992"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "1000000000000000000000"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "123456789012345680000000000000"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 209
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fCurrency.currencyCode",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fCurrency.currencyCode"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "42486916-8042-4170-8e10-94a6a091f506",
+       "primaryAxisGroupBySubFieldName": "currencyCode"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_35d8cabd6ff5a3c0:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "EUR",
+          "y": 113
+         },
+         {
+          "x": "USD",
+          "y": 2
+         },
+         {
+          "x": "Not Set",
+          "y": 210
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fCurrency",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "EUR": "EUR",
+       "USD": "USD"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fCurrency": {
+        "currencyCode": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fCurrency": {
+        "currencyCode": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "EUR"
+      ],
+      "totalCount": 113
+     },
+     {
+      "groupByDimensionValues": [
+       "USD"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 210
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fAddress.addressCity",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fAddress.addressCity"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "c034ef61-a75c-41b0-a6ea-643ebac09540",
+       "primaryAxisGroupBySubFieldName": "addressCity"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_137df2ecab5bb10d:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "A",
+          "y": 1
+         },
+         {
+          "x": "Berlin",
+          "y": 108
+         },
+         {
+          "x": "X",
+          "y": 1
+         },
+         {
+          "x": "Not Set",
+          "y": 215
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fAddress",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "A": "A",
+       "Berlin": "Berlin",
+       "X": "X"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fAddress": {
+        "addressCity": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fAddress": {
+        "addressCity": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "A"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Berlin"
+      ],
+      "totalCount": 108
+     },
+     {
+      "groupByDimensionValues": [
+       "X"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 215
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fAddress.addressLat",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fAddress.addressLat"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "c034ef61-a75c-41b0-a6ea-643ebac09540",
+       "primaryAxisGroupBySubFieldName": "addressLat"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_7555f08b074d0f0e:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "1",
+          "y": 4
+         },
+         {
+          "x": "1.5",
+          "y": 1
+         },
+         {
+          "x": "52.517",
+          "y": 107
+         },
+         {
+          "x": "999",
+          "y": 1
+         },
+         {
+          "x": "Not Set",
+          "y": 212
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fAddress",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "1": "1",
+       "999": "999",
+       "1.5": "1.5",
+       "52.517": "52.517"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fAddress": {
+        "addressLat": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fAddress": {
+        "addressLat": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "1"
+      ],
+      "totalCount": 4
+     },
+     {
+      "groupByDimensionValues": [
+       "1.5"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "52.517"
+      ],
+      "totalCount": 107
+     },
+     {
+      "groupByDimensionValues": [
+       "999"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 212
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fFullName.firstName",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fFullName.firstName"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3ae281e5-a3a3-47c8-971a-69683fc101db",
+       "primaryAxisGroupBySubFieldName": "firstName"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_6e9767495fcb1617:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "A",
+          "y": 1
+         },
+         {
+          "x": "Ada",
+          "y": 107
+         },
+         {
+          "x": "Not Set",
+          "y": 217
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fFullName",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "A": "A",
+       "Ada": "Ada"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fFullName": {
+        "firstName": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fFullName": {
+        "firstName": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "A"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "Ada"
+      ],
+      "totalCount": 107
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 217
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fEmails.primaryEmail",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fEmails.primaryEmail"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "f01e5cf4-54ca-401a-8b66-8543a195f54f",
+       "primaryAxisGroupBySubFieldName": "primaryEmail"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_6d2444c28d91cd69:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "a@b",
+          "y": 1
+         },
+         {
+          "x": "a@b.com",
+          "y": 1
+         },
+         {
+          "x": "ada@example.com",
+          "y": 102
+         },
+         {
+          "x": "d@example.com",
+          "y": 1
+         },
+         {
+          "x": "first.last+tag@mail.example.co.uk",
+          "y": 1
+         },
+         {
+          "x": "n@example.com",
+          "y": 2
+         },
+         {
+          "x": "Not Set",
+          "y": 217
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fEmails",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "a@b": "a@b",
+       "a@b.com": "a@b.com",
+       "ada@example.com": "ada@example.com",
+       "d@example.com": "d@example.com",
+       "first.last+tag@mail.example.co.uk": "first.last+tag@mail.example.co.uk",
+       "n@example.com": "n@example.com"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fEmails": {
+        "primaryEmail": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fEmails": {
+        "primaryEmail": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "a@b"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "a@b.com"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "ada@example.com"
+      ],
+      "totalCount": 102
+     },
+     {
+      "groupByDimensionValues": [
+       "d@example.com"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "first.last+tag@mail.example.co.uk"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "n@example.com"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 217
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fPhones.primaryPhoneNumber",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fPhones.primaryPhoneNumber"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "92173f46-496b-4539-94cc-501ccad84c60",
+       "primaryAxisGroupBySubFieldName": "primaryPhoneNumber"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_a7a9856141d5dd47:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "301234567",
+          "y": 112
+         },
+         {
+          "x": "301234568",
+          "y": 2
+         },
+         {
+          "x": "301234569",
+          "y": 1
+         },
+         {
+          "x": "301234999",
+          "y": 1
+         },
+         {
+          "x": "Not Set",
+          "y": 209
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fPhones",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "301234567": "301234567",
+       "301234568": "301234568",
+       "301234569": "301234569",
+       "301234999": "301234999"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fPhones": {
+        "primaryPhoneNumber": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fPhones": {
+        "primaryPhoneNumber": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "301234567"
+      ],
+      "totalCount": 112
+     },
+     {
+      "groupByDimensionValues": [
+       "301234568"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "301234569"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "301234999"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 209
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fLinks.primaryLinkUrl",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fLinks.primaryLinkUrl"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "02dbe73d-3e45-4fb5-a34e-9513aa45bac5",
+       "primaryAxisGroupBySubFieldName": "primaryLinkUrl"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_90955420e5eda16e:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "example.com",
+          "y": 1
+         },
+         {
+          "x": "https://example.com",
+          "y": 101
+         },
+         {
+          "x": "https://example.com/a",
+          "y": 2
+         },
+         {
+          "x": "https://example.com/Path?Q=1#Frag",
+          "y": 1
+         },
+         {
+          "x": "https://one.example.com",
+          "y": 2
+         },
+         {
+          "x": "https://x.example.com",
+          "y": 2
+         },
+         {
+          "x": "https://z.example.com",
+          "y": 1
+         },
+         {
+          "x": "nulla@example.com",
+          "y": 1
+         },
+         {
+          "x": "www.example.com",
+          "y": 1
+         },
+         {
+          "x": "Not Set",
+          "y": 213
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fLinks",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "example.com": "example.com",
+       "https://example.com": "https://example.com",
+       "https://example.com/a": "https://example.com/a",
+       "https://example.com/Path?Q=1#Frag": "https://example.com/Path?Q=1#Frag",
+       "https://one.example.com": "https://one.example.com",
+       "https://x.example.com": "https://x.example.com",
+       "https://z.example.com": "https://z.example.com",
+       "nulla@example.com": "nulla@example.com",
+       "www.example.com": "www.example.com"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fLinks": {
+        "primaryLinkUrl": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fLinks": {
+        "primaryLinkUrl": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "example.com"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "https://example.com"
+      ],
+      "totalCount": 101
+     },
+     {
+      "groupByDimensionValues": [
+       "https://example.com/a"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "https://example.com/Path?Q=1#Frag"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "https://one.example.com"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "https://x.example.com"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "https://z.example.com"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "nulla@example.com"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "www.example.com"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 213
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fActor.source",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fActor.source"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "9b7ad67b-5a1f-4275-8a62-359f85189f34",
+       "primaryAxisGroupBySubFieldName": "source"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_80c4dfb6249186b9:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "EMAIL",
+          "y": 1
+         },
+         {
+          "x": "CALENDAR",
+          "y": 1
+         },
+         {
+          "x": "WORKFLOW",
+          "y": 1
+         },
+         {
+          "x": "AGENT",
+          "y": 1
+         },
+         {
+          "x": "API",
+          "y": 1
+         },
+         {
+          "x": "IMPORT",
+          "y": 113
+         },
+         {
+          "x": "MANUAL",
+          "y": 200
+         },
+         {
+          "x": "SYSTEM",
+          "y": 1
+         },
+         {
+          "x": "WEBHOOK",
+          "y": 3
+         },
+         {
+          "x": "APPLICATION",
+          "y": 1
+         },
+         {
+          "x": "Not Set",
+          "y": 2
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fActor",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "EMAIL": "EMAIL",
+       "CALENDAR": "CALENDAR",
+       "WORKFLOW": "WORKFLOW",
+       "AGENT": "AGENT",
+       "API": "API",
+       "IMPORT": "IMPORT",
+       "MANUAL": "MANUAL",
+       "SYSTEM": "SYSTEM",
+       "WEBHOOK": "WEBHOOK",
+       "APPLICATION": "APPLICATION"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fActor": {
+        "source": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fActor": {
+        "source": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "EMAIL"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "CALENDAR"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "WORKFLOW"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "AGENT"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "API"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "IMPORT"
+      ],
+      "totalCount": 113
+     },
+     {
+      "groupByDimensionValues": [
+       "MANUAL"
+      ],
+      "totalCount": 200
+     },
+     {
+      "groupByDimensionValues": [
+       "SYSTEM"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "WEBHOOK"
+      ],
+      "totalCount": 3
+     },
+     {
+      "groupByDimensionValues": [
+       "APPLICATION"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fActor.name",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fActor.name"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "9b7ad67b-5a1f-4275-8a62-359f85189f34",
+       "primaryAxisGroupBySubFieldName": "name"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_c895d008bb1bb2eb:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "Bob",
+          "y": 1
+         },
+         {
+          "x": "System",
+          "y": 323
+         },
+         {
+          "x": "x",
+          "y": 1
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fActor",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Bob": "Bob",
+       "System": "System",
+       "x": "x"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fActor": {
+        "name": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fActor": {
+        "name": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Bob"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "System"
+      ],
+      "totalCount": 323
+     },
+     {
+      "groupByDimensionValues": [
+       "x"
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fRelation",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fRelation"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "7992006f-0dc1-499a-86bd-1d0869ad97e5"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_cb4458829b09e0b3:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "Housecall Pro",
+          "y": 112
+         },
+         {
+          "x": "Not Set",
+          "y": 213
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fRelation",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Housecall Pro": "20202020-a000-4485-94de-70c2a98daef2"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fRelationId": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fRelation": {
+        "name": "AscNullsLast"
+       }
+      },
+      {
+       "fRelation": {
+        "id": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "20202020-a000-4485-94de-70c2a98daef2"
+      ],
+      "totalCount": 112
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 213
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fRelation.name",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fRelation.name"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "7992006f-0dc1-499a-86bd-1d0869ad97e5",
+       "primaryAxisGroupBySubFieldName": "name"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_fff7c122d498ab3c:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "Housecall Pro",
+          "y": 112
+         },
+         {
+          "x": "Not Set",
+          "y": 213
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fRelation",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Housecall Pro": "Housecall Pro"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fRelation": {
+        "name": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fRelation": {
+        "name": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Housecall Pro"
+      ],
+      "totalCount": 112
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 213
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fMorphRelationCompany",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fMorphRelationCompany"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "2e3cd0f0-3771-4730-9ddb-ca2e2336a4fb"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_59470e8fb56b8c8b:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "Housecall Pro",
+          "y": 110
+         },
+         {
+          "x": "Not Set",
+          "y": 215
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "fMorphRelation",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Housecall Pro": "20202020-a000-4485-94de-70c2a98daef2"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fMorphRelationCompanyId": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fMorphRelationCompany": {
+        "name": "AscNullsLast"
+       }
+      },
+      {
+       "fMorphRelationCompany": {
+        "id": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "20202020-a000-4485-94de-70c2a98daef2"
+      ],
+      "totalCount": 110
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 215
+     }
+    ]
+   },
+   "agrees": true
+  }
+ ]
+}

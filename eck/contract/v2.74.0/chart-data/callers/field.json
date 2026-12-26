@@ -1,0 +1,2509 @@
+{
+ "case": "callers/field",
+ "title": "A field the caller may not read (company.linkedinLink for the demo user)",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:03:28.695Z",
+ "steps": [
+  {
+   "step": "the axis, demo",
+   "as": "demo (Object-restricted)",
+   "chart": "bar",
+   "object": "company",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "a0474805-365e-4695-9eb4-1561a89493da",
+       "primaryAxisGroupBySubFieldName": "primaryLinkUrl",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Permission denied: Entity performing the request does not have permission",
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "the axis, admin",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "company",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "a0474805-365e-4695-9eb4-1561a89493da",
+       "primaryAxisGroupBySubFieldName": "primaryLinkUrl",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/2020spaces",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/24-7-ai",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/3pillar-global",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/6sense",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/accolitedigital",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/accountantsworld",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/accruent",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/acquia",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/acs-technologies",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/actimize",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/activecampaign-inc-",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/acv-auctions",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/addepar",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/aderant",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/adobemarketoengage",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/advancedmd",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/agilysys",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/agora-lab-inc",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/airslate",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/airtable",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/akamai-technologies",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/akvelon",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/alation",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/algolia",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/allscripts",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/alphasense",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/altair-engineering",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/alteryx",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/altimetrik",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/altium",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/alvaria-inc",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/amdocs",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/amplitude-analytics",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/anaplan",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/ancestry.com",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/ansys-inc",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/anyone-home-inc",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/apolloio",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/appdynamics",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/appfolio-inc",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/appian-corporation",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/applied-systems",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/applovin",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/apptio",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/aptean",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/aptos-retail",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/aras-corporation",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/arbisoft",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/aricent",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/aris-global",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/asana",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/asap",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/asg",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/aspect-software",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/aspen-technology",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/atg",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/atlashxm",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/attachmate",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/auctane",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/audible",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/auditboard",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/aurora-inc.",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/autodesk",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/automation-anywhere",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/avalara",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/avasoft",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/avature",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/avepoint",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/avid-technology",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/avidxchange-inc-",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/axtria",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/axway",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/azuga-inc-",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/bandwidth-inc",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/bazaarvoice",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/benchling",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/benefitfocus",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/bentley-systems",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/beyondtrust",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/bigcommerce",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/bill",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/birdeye",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/bitsight",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/blackbaud",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/blackline",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/blend-",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/blue-prism-limited",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/blueyonder",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/bolt-com",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/boomi-inc",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/boschusa",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/bottomline-technologies",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/branch-metrics",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/braze-",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/brightlysoftware",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/broadcomsoftware",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/buildertrend",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/bullhorn",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/c3-ai",
+        "id": 1
+       },
+       {
+        "linkedinLinkPrimaryLinkUrl": "https://linkedin.com/company/cadence-design-systems",
+        "id": 1
+       }
+      ],
+      "indexBy": "linkedinLinkPrimaryLinkUrl",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Linkedin",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": true,
+      "formattedToRawLookup": {
+       "https://linkedin.com/company/2020spaces": "https://linkedin.com/company/2020spaces",
+       "https://linkedin.com/company/24-7-ai": "https://linkedin.com/company/24-7-ai",
+       "https://linkedin.com/company/3pillar-global": "https://linkedin.com/company/3pillar-global",
+       "https://linkedin.com/company/6sense": "https://linkedin.com/company/6sense",
+       "https://linkedin.com/company/accolitedigital": "https://linkedin.com/company/accolitedigital",
+       "https://linkedin.com/company/accountantsworld": "https://linkedin.com/company/accountantsworld",
+       "https://linkedin.com/company/accruent": "https://linkedin.com/company/accruent",
+       "https://linkedin.com/company/acquia": "https://linkedin.com/company/acquia",
+       "https://linkedin.com/company/acs-technologies": "https://linkedin.com/company/acs-technologies",
+       "https://linkedin.com/company/actimize": "https://linkedin.com/company/actimize",
+       "https://linkedin.com/company/activecampaign-inc-": "https://linkedin.com/company/activecampaign-inc-",
+       "https://linkedin.com/company/acv-auctions": "https://linkedin.com/company/acv-auctions",
+       "https://linkedin.com/company/addepar": "https://linkedin.com/company/addepar",
+       "https://linkedin.com/company/aderant": "https://linkedin.com/company/aderant",
+       "https://linkedin.com/company/adobemarketoengage": "https://linkedin.com/company/adobemarketoengage",
+       "https://linkedin.com/company/advancedmd": "https://linkedin.com/company/advancedmd",
+       "https://linkedin.com/company/agilysys": "https://linkedin.com/company/agilysys",
+       "https://linkedin.com/company/agora-lab-inc": "https://linkedin.com/company/agora-lab-inc",
+       "https://linkedin.com/company/airslate": "https://linkedin.com/company/airslate",
+       "https://linkedin.com/company/airtable": "https://linkedin.com/company/airtable",
+       "https://linkedin.com/company/akamai-technologies": "https://linkedin.com/company/akamai-technologies",
+       "https://linkedin.com/company/akvelon": "https://linkedin.com/company/akvelon",
+       "https://linkedin.com/company/alation": "https://linkedin.com/company/alation",
+       "https://linkedin.com/company/algolia": "https://linkedin.com/company/algolia",
+       "https://linkedin.com/company/allscripts": "https://linkedin.com/company/allscripts",
+       "https://linkedin.com/company/alphasense": "https://linkedin.com/company/alphasense",
+       "https://linkedin.com/company/altair-engineering": "https://linkedin.com/company/altair-engineering",
+       "https://linkedin.com/company/alteryx": "https://linkedin.com/company/alteryx",
+       "https://linkedin.com/company/altimetrik": "https://linkedin.com/company/altimetrik",
+       "https://linkedin.com/company/altium": "https://linkedin.com/company/altium",
+       "https://linkedin.com/company/alvaria-inc": "https://linkedin.com/company/alvaria-inc",
+       "https://linkedin.com/company/amdocs": "https://linkedin.com/company/amdocs",
+       "https://linkedin.com/company/amplitude-analytics": "https://linkedin.com/company/amplitude-analytics",
+       "https://linkedin.com/company/anaplan": "https://linkedin.com/company/anaplan",
+       "https://linkedin.com/company/ancestry.com": "https://linkedin.com/company/ancestry.com",
+       "https://linkedin.com/company/ansys-inc": "https://linkedin.com/company/ansys-inc",
+       "https://linkedin.com/company/anyone-home-inc": "https://linkedin.com/company/anyone-home-inc",
+       "https://linkedin.com/company/apolloio": "https://linkedin.com/company/apolloio",
+       "https://linkedin.com/company/appdynamics": "https://linkedin.com/company/appdynamics",
+       "https://linkedin.com/company/appfolio-inc": "https://linkedin.com/company/appfolio-inc",
+       "https://linkedin.com/company/appian-corporation": "https://linkedin.com/company/appian-corporation",
+       "https://linkedin.com/company/applied-systems": "https://linkedin.com/company/applied-systems",
+       "https://linkedin.com/company/applovin": "https://linkedin.com/company/applovin",
+       "https://linkedin.com/company/apptio": "https://linkedin.com/company/apptio",
+       "https://linkedin.com/company/aptean": "https://linkedin.com/company/aptean",
+       "https://linkedin.com/company/aptos-retail": "https://linkedin.com/company/aptos-retail",
+       "https://linkedin.com/company/aras-corporation": "https://linkedin.com/company/aras-corporation",
+       "https://linkedin.com/company/arbisoft": "https://linkedin.com/company/arbisoft",
+       "https://linkedin.com/company/aricent": "https://linkedin.com/company/aricent",
+       "https://linkedin.com/company/aris-global": "https://linkedin.com/company/aris-global",
+       "https://linkedin.com/company/asana": "https://linkedin.com/company/asana",
+       "https://linkedin.com/company/asap": "https://linkedin.com/company/asap",
+       "https://linkedin.com/company/asg": "https://linkedin.com/company/asg",
+       "https://linkedin.com/company/aspect-software": "https://linkedin.com/company/aspect-software",
+       "https://linkedin.com/company/aspen-technology": "https://linkedin.com/company/aspen-technology",
+       "https://linkedin.com/company/atg": "https://linkedin.com/company/atg",
+       "https://linkedin.com/company/atlashxm": "https://linkedin.com/company/atlashxm",
+       "https://linkedin.com/company/attachmate": "https://linkedin.com/company/attachmate",
+       "https://linkedin.com/company/auctane": "https://linkedin.com/company/auctane",
+       "https://linkedin.com/company/audible": "https://linkedin.com/company/audible",
+       "https://linkedin.com/company/auditboard": "https://linkedin.com/company/auditboard",
+       "https://linkedin.com/company/aurora-inc.": "https://linkedin.com/company/aurora-inc.",
+       "https://linkedin.com/company/autodesk": "https://linkedin.com/company/autodesk",
+       "https://linkedin.com/company/automation-anywhere": "https://linkedin.com/company/automation-anywhere",
+       "https://linkedin.com/company/avalara": "https://linkedin.com/company/avalara",
+       "https://linkedin.com/company/avasoft": "https://linkedin.com/company/avasoft",
+       "https://linkedin.com/company/avature": "https://linkedin.com/company/avature",
+       "https://linkedin.com/company/avepoint": "https://linkedin.com/company/avepoint",
+       "https://linkedin.com/company/avid-technology": "https://linkedin.com/company/avid-technology",
+       "https://linkedin.com/company/avidxchange-inc-": "https://linkedin.com/company/avidxchange-inc-",
+       "https://linkedin.com/company/axtria": "https://linkedin.com/company/axtria",
+       "https://linkedin.com/company/axway": "https://linkedin.com/company/axway",
+       "https://linkedin.com/company/azuga-inc-": "https://linkedin.com/company/azuga-inc-",
+       "https://linkedin.com/company/bandwidth-inc": "https://linkedin.com/company/bandwidth-inc",
+       "https://linkedin.com/company/bazaarvoice": "https://linkedin.com/company/bazaarvoice",
+       "https://linkedin.com/company/benchling": "https://linkedin.com/company/benchling",
+       "https://linkedin.com/company/benefitfocus": "https://linkedin.com/company/benefitfocus",
+       "https://linkedin.com/company/bentley-systems": "https://linkedin.com/company/bentley-systems",
+       "https://linkedin.com/company/beyondtrust": "https://linkedin.com/company/beyondtrust",
+       "https://linkedin.com/company/bigcommerce": "https://linkedin.com/company/bigcommerce",
+       "https://linkedin.com/company/bill": "https://linkedin.com/company/bill",
+       "https://linkedin.com/company/birdeye": "https://linkedin.com/company/birdeye",
+       "https://linkedin.com/company/bitsight": "https://linkedin.com/company/bitsight",
+       "https://linkedin.com/company/blackbaud": "https://linkedin.com/company/blackbaud",
+       "https://linkedin.com/company/blackline": "https://linkedin.com/company/blackline",
+       "https://linkedin.com/company/blend-": "https://linkedin.com/company/blend-",
+       "https://linkedin.com/company/blue-prism-limited": "https://linkedin.com/company/blue-prism-limited",
+       "https://linkedin.com/company/blueyonder": "https://linkedin.com/company/blueyonder",
+       "https://linkedin.com/company/bolt-com": "https://linkedin.com/company/bolt-com",
+       "https://linkedin.com/company/boomi-inc": "https://linkedin.com/company/boomi-inc",
+       "https://linkedin.com/company/boschusa": "https://linkedin.com/company/boschusa",
+       "https://linkedin.com/company/bottomline-technologies": "https://linkedin.com/company/bottomline-technologies",
+       "https://linkedin.com/company/branch-metrics": "https://linkedin.com/company/branch-metrics",
+       "https://linkedin.com/company/braze-": "https://linkedin.com/company/braze-",
+       "https://linkedin.com/company/brightlysoftware": "https://linkedin.com/company/brightlysoftware",
+       "https://linkedin.com/company/broadcomsoftware": "https://linkedin.com/company/broadcomsoftware",
+       "https://linkedin.com/company/buildertrend": "https://linkedin.com/company/buildertrend",
+       "https://linkedin.com/company/bullhorn": "https://linkedin.com/company/bullhorn",
+       "https://linkedin.com/company/c3-ai": "https://linkedin.com/company/c3-ai",
+       "https://linkedin.com/company/cadence-design-systems": "https://linkedin.com/company/cadence-design-systems",
+       "https://linkedin.com/company/calamp-corp": "https://linkedin.com/company/calamp-corp"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "the second axis, demo",
+   "as": "demo (Object-restricted)",
+   "chart": "bar",
+   "object": "company",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "0d42fe2c-9d0a-49ae-925a-a375263eccb7",
+       "secondaryAxisGroupByFieldMetadataId": "a0474805-365e-4695-9eb4-1561a89493da",
+       "secondaryAxisGroupBySubFieldName": "primaryLinkUrl",
+       "layout": "VERTICAL",
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Permission denied: Entity performing the request does not have permission",
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "the second axis, admin",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "company",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "0d42fe2c-9d0a-49ae-925a-a375263eccb7",
+       "secondaryAxisGroupByFieldMetadataId": "a0474805-365e-4695-9eb4-1561a89493da",
+       "secondaryAxisGroupBySubFieldName": "primaryLinkUrl",
+       "layout": "VERTICAL",
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "workPolicy": "Not Set",
+        "https://linkedin.com/company/2020spaces": 1,
+        "https://linkedin.com/company/24-7-ai": 1,
+        "https://linkedin.com/company/3pillar-global": 1,
+        "https://linkedin.com/company/6sense": 1,
+        "https://linkedin.com/company/accolitedigital": 1,
+        "https://linkedin.com/company/accountantsworld": 1,
+        "https://linkedin.com/company/accruent": 1,
+        "https://linkedin.com/company/acquia": 1,
+        "https://linkedin.com/company/acs-technologies": 1,
+        "https://linkedin.com/company/actimize": 1,
+        "https://linkedin.com/company/activecampaign-inc-": 1,
+        "https://linkedin.com/company/acv-auctions": 1,
+        "https://linkedin.com/company/addepar": 1,
+        "https://linkedin.com/company/aderant": 1,
+        "https://linkedin.com/company/adobemarketoengage": 1,
+        "https://linkedin.com/company/advancedmd": 1,
+        "https://linkedin.com/company/agilysys": 1,
+        "https://linkedin.com/company/agora-lab-inc": 1,
+        "https://linkedin.com/company/airslate": 1,
+        "https://linkedin.com/company/airtable": 1,
+        "https://linkedin.com/company/akamai-technologies": 1,
+        "https://linkedin.com/company/akvelon": 1,
+        "https://linkedin.com/company/alation": 1,
+        "https://linkedin.com/company/algolia": 1,
+        "https://linkedin.com/company/allscripts": 1,
+        "https://linkedin.com/company/alphasense": 1,
+        "https://linkedin.com/company/altair-engineering": 1,
+        "https://linkedin.com/company/alteryx": 1,
+        "https://linkedin.com/company/altimetrik": 1,
+        "https://linkedin.com/company/altium": 1,
+        "https://linkedin.com/company/alvaria-inc": 1,
+        "https://linkedin.com/company/amdocs": 1,
+        "https://linkedin.com/company/amplitude-analytics": 1,
+        "https://linkedin.com/company/anaplan": 1,
+        "https://linkedin.com/company/ancestry.com": 1,
+        "https://linkedin.com/company/ansys-inc": 1,
+        "https://linkedin.com/company/anyone-home-inc": 1,
+        "https://linkedin.com/company/apolloio": 1,
+        "https://linkedin.com/company/appdynamics": 1,
+        "https://linkedin.com/company/appfolio-inc": 1,
+        "https://linkedin.com/company/appian-corporation": 1,
+        "https://linkedin.com/company/applied-systems": 1,
+        "https://linkedin.com/company/applovin": 1,
+        "https://linkedin.com/company/apptio": 1,
+        "https://linkedin.com/company/aptean": 1,
+        "https://linkedin.com/company/aptos-retail": 1,
+        "https://linkedin.com/company/aras-corporation": 1,
+        "https://linkedin.com/company/arbisoft": 1,
+        "https://linkedin.com/company/aricent": 1,
+        "https://linkedin.com/company/aris-global": 1,
+        "https://linkedin.com/company/asana": 1,
+        "https://linkedin.com/company/asap": 1,
+        "https://linkedin.com/company/asg": 1,
+        "https://linkedin.com/company/aspect-software": 1,
+        "https://linkedin.com/company/aspen-technology": 1,
+        "https://linkedin.com/company/atg": 1,
+        "https://linkedin.com/company/atlashxm": 1,
+        "https://linkedin.com/company/attachmate": 1,
+        "https://linkedin.com/company/auctane": 1,
+        "https://linkedin.com/company/audible": 1,
+        "https://linkedin.com/company/auditboard": 1,
+        "https://linkedin.com/company/aurora-inc.": 1,
+        "https://linkedin.com/company/autodesk": 1,
+        "https://linkedin.com/company/automation-anywhere": 1,
+        "https://linkedin.com/company/avalara": 1,
+        "https://linkedin.com/company/avasoft": 1,
+        "https://linkedin.com/company/avature": 1,
+        "https://linkedin.com/company/avepoint": 1,
+        "https://linkedin.com/company/avid-technology": 1,
+        "https://linkedin.com/company/avidxchange-inc-": 1,
+        "https://linkedin.com/company/axtria": 1,
+        "https://linkedin.com/company/axway": 1,
+        "https://linkedin.com/company/azuga-inc-": 1,
+        "https://linkedin.com/company/bandwidth-inc": 1,
+        "https://linkedin.com/company/bazaarvoice": 1,
+        "https://linkedin.com/company/benchling": 1,
+        "https://linkedin.com/company/benefitfocus": 1,
+        "https://linkedin.com/company/bentley-systems": 1,
+        "https://linkedin.com/company/beyondtrust": 1,
+        "https://linkedin.com/company/bigcommerce": 1,
+        "https://linkedin.com/company/bill": 1,
+        "https://linkedin.com/company/birdeye": 1,
+        "https://linkedin.com/company/bitsight": 1,
+        "https://linkedin.com/company/blackbaud": 1,
+        "https://linkedin.com/company/blackline": 1,
+        "https://linkedin.com/company/blend-": 1,
+        "https://linkedin.com/company/blue-prism-limited": 1,
+        "https://linkedin.com/company/blueyonder": 1,
+        "https://linkedin.com/company/bolt-com": 1,
+        "https://linkedin.com/company/boomi-inc": 1,
+        "https://linkedin.com/company/boschusa": 1,
+        "https://linkedin.com/company/bottomline-technologies": 1,
+        "https://linkedin.com/company/branch-metrics": 1,
+        "https://linkedin.com/company/braze-": 1,
+        "https://linkedin.com/company/brightlysoftware": 1,
+        "https://linkedin.com/company/broadcomsoftware": 1,
+        "https://linkedin.com/company/buildertrend": 1,
+        "https://linkedin.com/company/bullhorn": 1,
+        "https://linkedin.com/company/c3-ai": 1,
+        "https://linkedin.com/company/cadence-design-systems": 1,
+        "https://linkedin.com/company/calamp-corp": 1,
+        "https://linkedin.com/company/calendly": 1,
+        "https://linkedin.com/company/calsoft": 1,
+        "https://linkedin.com/company/calypso-technology": 1,
+        "https://linkedin.com/company/cantaloupeinc": 1,
+        "https://linkedin.com/company/carfax": 1,
+        "https://linkedin.com/company/cast": 1,
+        "https://linkedin.com/company/ca-technologies": 1,
+        "https://linkedin.com/company/ccc-intelligent-solutions": 1,
+        "https://linkedin.com/company/ceipal": 1,
+        "https://linkedin.com/company/celigo-inc": 1,
+        "https://linkedin.com/company/celonis": 1,
+        "https://linkedin.com/company/centralsqtech": 1,
+        "https://linkedin.com/company/centric-software": 1,
+        "https://linkedin.com/company/cerence": 1,
+        "https://linkedin.com/company/ceridian": 1,
+        "https://linkedin.com/company/channeladvisor": 1,
+        "https://linkedin.com/company/charles-river-development": 1,
+        "https://linkedin.com/company/checkr-com": 1,
+        "https://linkedin.com/company/chegg-inc-": 1,
+        "https://linkedin.com/company/chetu-inc-": 1,
+        "https://linkedin.com/company/cisco": 1,
+        "https://linkedin.com/company/citrix": 1,
+        "https://linkedin.com/company/clari": 1,
+        "https://linkedin.com/company/clearwateranalytics": 1,
+        "https://linkedin.com/company/cloudera": 1,
+        "https://linkedin.com/company/cloudsoftwaregroup": 1,
+        "https://linkedin.com/company/coherent-solutions": 1,
+        "https://linkedin.com/company/cohesity": 1,
+        "https://linkedin.com/company/collibra": 1,
+        "https://linkedin.com/company/communitybrands": 1,
+        "https://linkedin.com/company/commvault": 1,
+        "https://linkedin.com/company/compuware": 1,
+        "https://linkedin.com/company/confluent": 1,
+        "https://linkedin.com/company/conga": 1,
+        "https://linkedin.com/company/connectrn": 1,
+        "https://linkedin.com/company/connectwise": 1,
+        "https://linkedin.com/company/constructconnect": 1,
+        "https://linkedin.com/company/cornerstone-ondemand": 1,
+        "https://linkedin.com/company/couchbase": 1,
+        "https://linkedin.com/company/cox-automotive-inc-": 1,
+        "https://linkedin.com/company/creatioglobal": 1,
+        "https://linkedin.com/company/crmnext": 1,
+        "https://linkedin.com/company/cs-disco-llc": 1,
+        "https://linkedin.com/company/csg-": 1,
+        "https://linkedin.com/company/curemd": 1,
+        "https://linkedin.com/company/cyber-ark-software": 1,
+        "https://linkedin.com/company/dandyofficial": 1,
+        "https://linkedin.com/company/databricks": 1,
+        "https://linkedin.com/company/datadog": 1,
+        "https://linkedin.com/company/dataiku": 1,
+        "https://linkedin.com/company/datarobot": 1,
+        "https://linkedin.com/company/datasiteglobal": 1,
+        "https://linkedin.com/company/datastax": 1,
+        "https://linkedin.com/company/daxko": 1,
+        "https://linkedin.com/company/ddn-storage": 1,
+        "https://linkedin.com/company/dealer-com": 1,
+        "https://linkedin.com/company/dealertrack": 1,
+        "https://linkedin.com/company/dell-compellent": 1,
+        "https://linkedin.com/company/delphix": 1,
+        "https://linkedin.com/company/deltek": 1,
+        "https://linkedin.com/company/demandbase": 1,
+        "https://linkedin.com/company/denodo-technologies": 1,
+        "https://linkedin.com/company/devoinc": 1,
+        "https://linkedin.com/company/dialpad": 1,
+        "https://linkedin.com/company/diligent-board-member-services": 1,
+        "https://linkedin.com/company/discord": 1,
+        "https://linkedin.com/company/diverselynx": 1,
+        "https://linkedin.com/company/docusign": 1,
+        "https://linkedin.com/company/domotalk": 1,
+        "https://linkedin.com/company/downey-unified-school-district": 1,
+        "https://linkedin.com/company/doximity": 1,
+        "https://linkedin.com/company/draupplatform": 1,
+        "https://linkedin.com/company/dropbox": 1,
+        "https://linkedin.com/company/druva": 1,
+        "https://linkedin.com/company/duck-creek-technologies": 1,
+        "https://linkedin.com/company/dynatrace": 1,
+        "https://linkedin.com/company/e2open": 1,
+        "https://linkedin.com/company/eagleview-technologies-inc": 1,
+        "https://linkedin.com/company/ebix": 1,
+        "https://linkedin.com/company/eci-software--solutions": 1,
+        "https://linkedin.com/company/eclinicalworks": 1,
+        "https://linkedin.com/company/edbpostgres": 1,
+        "https://linkedin.com/company/edifecs": 1,
+        "https://linkedin.com/company/egain-corporation": 1,
+        "https://linkedin.com/company/egnyte": 1,
+        "https://linkedin.com/company/eightfoldai": 1,
+        "https://linkedin.com/company/eisgroupltd": 1,
+        "https://linkedin.com/company/elastic-co": 1,
+        "https://linkedin.com/company/emburse": 1,
+        "https://linkedin.com/company/employee-based-software": 1,
+        "https://linkedin.com/company/engineer.ai": 1,
+        "https://linkedin.com/company/entratasoftware": 1,
+        "https://linkedin.com/company/enverus-energy": 1,
+        "https://linkedin.com/company/epic1979": 1,
+        "https://linkedin.com/company/epicor-software-corp": 1,
+        "https://linkedin.com/company/eq-technologic": 1,
+        "https://linkedin.com/company/eso-solutions": 1,
+        "https://linkedin.com/company/esri": 1,
+        "https://linkedin.com/company/ess": 1,
+        "https://linkedin.com/company/everbridge": 1,
+        "https://linkedin.com/company/evercommerce": 1,
+        "https://linkedin.com/company/exabeam": 1,
+        "https://linkedin.com/company/exadel": 1,
+        "https://linkedin.com/company/exiger": 1,
+        "https://linkedin.com/company/extreme-networks": 1,
+        "https://linkedin.com/company/ezesoftware": 1,
+        "https://linkedin.com/company/fast-enterprises": 1,
+        "https://linkedin.com/company/fastly": 1,
+        "https://linkedin.com/company/fever-up": 1,
+        "https://linkedin.com/company/fico": 1,
+        "https://linkedin.com/company/five9": 1,
+        "https://linkedin.com/company/fivetran": 1,
+        "https://linkedin.com/company/flexera": 1,
+        "https://linkedin.com/company/folio3": 1,
+        "https://linkedin.com/company/forcepoint": 1,
+        "https://linkedin.com/company/forgerock": 1,
+        "https://linkedin.com/company/fourkites-inc": 1,
+        "https://linkedin.com/company/foursquare": 1,
+        "https://linkedin.com/company/freshworks-inc": 1,
+        "https://linkedin.com/company/frontline-education": 1,
+        "https://linkedin.com/company/gainsight": 1,
+        "https://linkedin.com/company/ge-digital": 1,
+        "https://linkedin.com/company/genesys": 1,
+        "https://linkedin.com/company/get-cafe": 1,
+        "https://linkedin.com/company/getweave": 1,
+        "https://linkedin.com/company/gigamon": 1,
+        "https://linkedin.com/company/globallogic": 1,
+        "https://linkedin.com/company/gogreyorange": 1,
+        "https://linkedin.com/company/gong-io": 1,
+        "https://linkedin.com/company/google": 1,
+        "https://linkedin.com/company/gopuff": 1,
+        "https://linkedin.com/company/goto": 1,
+        "https://linkedin.com/company/grafana-labs": 1,
+        "https://linkedin.com/company/granicusinc": 1,
+        "https://linkedin.com/company/greenhouse-inc-": 1,
+        "https://linkedin.com/company/hackerrank": 1,
+        "https://linkedin.com/company/harnessinc": 1,
+        "https://linkedin.com/company/hashicorp": 1,
+        "https://linkedin.com/company/healthedge": 1,
+        "https://linkedin.com/company/henry-schein-one": 1,
+        "https://linkedin.com/company/hexagonassetlifecycleintelligence": 1,
+        "https://linkedin.com/company/hexagon-geospatial": 1,
+        "https://linkedin.com/company/hhaexchange": 1,
+        "https://linkedin.com/company/highradius": 1,
+        "https://linkedin.com/company/highspot": 1,
+        "https://linkedin.com/company/homebase-app": 1,
+        "https://linkedin.com/company/homecare-homebase": 1,
+        "https://linkedin.com/company/housecallpro": 1,
+        "https://linkedin.com/company/houzz": 1,
+        "https://linkedin.com/company/hpe-security-data-security": 1,
+        "https://linkedin.com/company/hsc": 1,
+        "https://linkedin.com/company/hudl": 1,
+        "https://linkedin.com/company/hyland-software": 1,
+        "https://linkedin.com/company/iac": 1,
+        "https://linkedin.com/company/icertis": 1,
+        "https://linkedin.com/company/id.me": 1,
+        "https://linkedin.com/company/imanage": 1,
+        "https://linkedin.com/company/impactdotcom": 1,
+        "https://linkedin.com/company/imprivata": 1,
+        "https://linkedin.com/company/infobeans": 1,
+        "https://linkedin.com/company/informatica": 1,
+        "https://linkedin.com/company/information-builders": 1,
+        "https://linkedin.com/company/infotech-inc": 1,
+        "https://linkedin.com/company/inhabit-iq": 1,
+        "https://linkedin.com/company/inovalon": 1,
+        "https://linkedin.com/company/insurity": 1,
+        "https://linkedin.com/company/intapp": 1,
+        "https://linkedin.com/company/intelycare": 1,
+        "https://linkedin.com/company/intersystems": 1,
+        "https://linkedin.com/company/in-time-tec": 1,
+        "https://linkedin.com/company/intuit": 1,
+        "https://linkedin.com/company/ipipeline": 1,
+        "https://linkedin.com/company/isolved": 1,
+        "https://linkedin.com/company/iterable": 1,
+        "https://linkedin.com/company/ivanti": 1,
+        "https://linkedin.com/company/jaggaer": 1,
+        "https://linkedin.com/company/jamf-software": 1,
+        "https://linkedin.com/company/jellysmack": 1,
+        "https://linkedin.com/company/jfrog-ltd": 1,
+        "https://linkedin.com/company/jmp": 1,
+        "https://linkedin.com/company/joinsquare": 1,
+        "https://linkedin.com/company/jumio-corporation": 1,
+        "https://linkedin.com/company/jumpcloud": 1,
+        "https://linkedin.com/company/juniper-networks": 1,
+        "https://linkedin.com/company/kanini": 1,
+        "https://linkedin.com/company/kaseya": 1,
+        "https://linkedin.com/company/khoros": 1,
+        "https://linkedin.com/company/kingsoft": 1,
+        "https://linkedin.com/company/kms-technology": 1,
+        "https://linkedin.com/company/kofax": 1,
+        "https://linkedin.com/company/komodo-health": 1,
+        "https://linkedin.com/company/kore-inc": 1,
+        "https://linkedin.com/company/kpa-llc": 1,
+        "https://linkedin.com/company/kronos": 1,
+        "https://linkedin.com/company/kyriba": 1,
+        "https://linkedin.com/company/labvantage": 1,
+        "https://linkedin.com/company/lastpass": 1,
+        "https://linkedin.com/company/lattice-hq": 1,
+        "https://linkedin.com/company/lawson-software": 1,
+        "https://linkedin.com/company/liferay-inc-": 1,
+        "https://linkedin.com/company/literamicrosystems": 1,
+        "https://linkedin.com/company/liveperson": 1,
+        "https://linkedin.com/company/logicmonitor": 1,
+        "https://linkedin.com/company/logmein": 1,
+        "https://linkedin.com/company/lohika": 1,
+        "https://linkedin.com/company/lucidsoftware": 1,
+        "https://linkedin.com/company/lytxinc": 1,
+        "https://linkedin.com/company/macrosoft": 1,
+        "https://linkedin.com/company/majesco": 1,
+        "https://linkedin.com/company/manhattan-associates": 1,
+        "https://linkedin.com/company/market-america-inc-": 1,
+        "https://linkedin.com/company/mastercontrol": 1,
+        "https://linkedin.com/company/matrixcare": 1,
+        "https://linkedin.com/company/matterport": 1,
+        "https://linkedin.com/company/mavenir": 1,
+        "https://linkedin.com/company/mbo-partners": 1,
+        "https://linkedin.com/company/medallia-inc.": 1,
+        "https://linkedin.com/company/mediaocean": 1,
+        "https://linkedin.com/company/medidata-solutions": 1,
+        "https://linkedin.com/company/mendix": 1,
+        "https://linkedin.com/company/meta": 1,
+        "https://linkedin.com/company/metricstream": 1,
+        "https://linkedin.com/company/m-files-corporation": 1,
+        "https://linkedin.com/company/mhcautomation": 1,
+        "https://linkedin.com/company/microsoft": 1,
+        "https://linkedin.com/company/micros-systems-inc": 1,
+        "https://linkedin.com/company/microstrategy": 1,
+        "https://linkedin.com/company/microworkers.com": 1,
+        "https://linkedin.com/company/mindtickle": 1,
+        "https://linkedin.com/company/mirantis": 1,
+        "https://linkedin.com/company/mirohq": 1,
+        "https://linkedin.com/company/mitchell-international": 1,
+        "https://linkedin.com/company/miteksystems": 1,
+        "https://linkedin.com/company/mnc-software": 1,
+        "https://linkedin.com/company/modeln": 1,
+        "https://linkedin.com/company/modernizing-medicine": 1,
+        "https://linkedin.com/company/mongodbinc": 1,
+        "https://linkedin.com/company/motive-inc": 1,
+        "https://linkedin.com/company/mozilla-corporation": 1,
+        "https://linkedin.com/company/mresult": 1,
+        "https://linkedin.com/company/mri-software-llc": 1,
+        "https://linkedin.com/company/msc-software": 1,
+        "https://linkedin.com/company/mural.co": 1,
+        "https://linkedin.com/company/navan": 1,
+        "https://linkedin.com/company/navis": 1,
+        "https://linkedin.com/company/navitaire": 1,
+        "https://linkedin.com/company/ncino-inc-": 1,
+        "https://linkedin.com/company/neo4j": 1,
+        "https://linkedin.com/company/neogov": 1,
+        "https://linkedin.com/company/netscout": 1,
+        "https://linkedin.com/company/netsmart": 1,
+        "https://linkedin.com/company/netsuite": 1,
+        "https://linkedin.com/company/netwrix-corporation": 1,
+        "https://linkedin.com/company/newfold": 1,
+        "https://linkedin.com/company/new-relic-inc-": 1,
+        "https://linkedin.com/company/nice-systems": 1,
+        "https://linkedin.com/company/ninjaone": 1,
+        "https://linkedin.com/company/nintex": 1,
+        "https://linkedin.com/company/nisc": 1,
+        "https://linkedin.com/company/nuance-communications": 1,
+        "https://linkedin.com/company/nutanix": 1,
+        "https://linkedin.com/company/o9solutions": 1,
+        "https://linkedin.com/company/oati": 1,
+        "https://linkedin.com/company/oclc": 1,
+        "https://linkedin.com/company/odessa-inc-": 1,
+        "https://linkedin.com/company/oeconnection": 1,
+        "https://linkedin.com/company/okta-inc-": 1,
+        "https://linkedin.com/company/omdena": 1,
+        "https://linkedin.com/company/omnitracs": 1,
+        "https://linkedin.com/company/on24": 1,
+        "https://linkedin.com/company/onespan": 1,
+        "https://linkedin.com/company/onestream-software": 1,
+        "https://linkedin.com/company/onetrust": 1,
+        "https://linkedin.com/company/opengov-inc": 1,
+        "https://linkedin.com/company/operative": 1,
+        "https://linkedin.com/company/outbrain": 1,
+        "https://linkedin.com/company/outcomes-by-insightsoftware": 1,
+        "https://linkedin.com/company/outreach-saas": 1,
+        "https://linkedin.com/company/outsystems": 1,
+        "https://linkedin.com/company/palantir-technologies": 1,
+        "https://linkedin.com/company/pandadoc": 1,
+        "https://linkedin.com/company/paradoxolivia": 1,
+        "https://linkedin.com/company/pas": 1,
+        "https://linkedin.com/company/patientpoint": 1,
+        "https://linkedin.com/company/paycom": 1,
+        "https://linkedin.com/company/paycor": 1,
+        "https://linkedin.com/company/paylocity": 1,
+        "https://linkedin.com/company/payscale": 1,
+        "https://linkedin.com/company/pdf-solutions": 1,
+        "https://linkedin.com/company/pdi-technologies": 1,
+        "https://linkedin.com/company/pendo-io": 1,
+        "https://linkedin.com/company/perforce": 1,
+        "https://linkedin.com/company/phenomtxm": 1,
+        "https://linkedin.com/company/picsart-photo-studio": 1,
+        "https://linkedin.com/company/ping-identity": 1,
+        "https://linkedin.com/company/pitney-bowes": 1,
+        "https://linkedin.com/company/placer": 1,
+        "https://linkedin.com/company/plaid-": 1,
+        "https://linkedin.com/company/planet-labs": 1,
+        "https://linkedin.com/company/planview": 1,
+        "https://linkedin.com/company/pluralsight": 1,
+        "https://linkedin.com/company/podium": 1,
+        "https://linkedin.com/company/postman-platform": 1,
+        "https://linkedin.com/company/preciselydata": 1,
+        "https://linkedin.com/company/private-access-inc.": 1,
+        "https://linkedin.com/company/procore-technologies": 1,
+        "https://linkedin.com/company/profitboss": 1,
+        "https://linkedin.com/company/pro-freelance": 1,
+        "https://linkedin.com/company/programmer": 1,
+        "https://linkedin.com/company/progress-software": 1,
+        "https://linkedin.com/company/project-44": 1,
+        "https://linkedin.com/company/prometheusgroup": 1,
+        "https://linkedin.com/company/pros": 1,
+        "https://linkedin.com/company/prounlimited": 1,
+        "https://linkedin.com/company/ptcinc": 1,
+        "https://linkedin.com/company/python-software-foundation": 1,
+        "https://linkedin.com/company/qad": 1,
+        "https://linkedin.com/company/qasource": 1,
+        "https://linkedin.com/company/qlik": 1,
+        "https://linkedin.com/company/qualifacts": 1,
+        "https://linkedin.com/company/quark": 1,
+        "https://linkedin.com/company/quest-software": 1,
+        "https://linkedin.com/company/quickbase": 1,
+        "https://linkedin.com/company/quotient-technology": 1,
+        "https://linkedin.com/company/radancy": 1,
+        "https://linkedin.com/company/realpage": 1,
+        "https://linkedin.com/company/reddit-com": 1,
+        "https://linkedin.com/company/red-hat": 1,
+        "https://linkedin.com/company/redisinc": 1,
+        "https://linkedin.com/company/relativityhq": 1,
+        "https://linkedin.com/company/relevantz": 1,
+        "https://linkedin.com/company/rentsolutions": 1,
+        "https://linkedin.com/company/reputation-com": 1,
+        "https://linkedin.com/company/restaurant365-cloud-erp-for-restaurants": 1,
+        "https://linkedin.com/company/retired-life": 1,
+        "https://linkedin.com/company/revenue-solutions-inc-": 1,
+        "https://linkedin.com/company/ridewithvia": 1,
+        "https://linkedin.com/company/riskified": 1,
+        "https://linkedin.com/company/riskonnect-inc": 1,
+        "https://linkedin.com/company/riverbed-technology": 1,
+        "https://linkedin.com/company/rldatix": 1,
+        "https://linkedin.com/company/rms": 1,
+        "https://linkedin.com/company/roblox": 1,
+        "https://linkedin.com/company/rovi": 1,
+        "https://linkedin.com/company/rubrik-inc": 1,
+        "https://linkedin.com/company/ruckus-networks": 1,
+        "https://linkedin.com/company/saama-technologies": 1,
+        "https://linkedin.com/company/sageintacct": 1,
+        "https://linkedin.com/company/sagent-lending-technologies": 1,
+        "https://linkedin.com/company/sagitec-solutions": 1,
+        "https://linkedin.com/company/sailpoint-technologies": 1,
+        "https://linkedin.com/company/salarydotcom": 1,
+        "https://linkedin.com/company/salesforce": 1,
+        "https://linkedin.com/company/salesloft": 1,
+        "https://linkedin.com/company/samsara": 1,
+        "https://linkedin.com/company/sapconcur": 1,
+        "https://linkedin.com/company/sas": 1,
+        "https://linkedin.com/company/saviynt": 1,
+        "https://linkedin.com/company/scaleai": 1,
+        "https://linkedin.com/company/schr-dinger": 1,
+        "https://linkedin.com/company/seal-software-group": 1,
+        "https://linkedin.com/company/securitiai": 1,
+        "https://linkedin.com/company/securonix": 1,
+        "https://linkedin.com/company/seismic": 1,
+        "https://linkedin.com/company/semrush": 1,
+        "https://linkedin.com/company/servicenow": 1,
+        "https://linkedin.com/company/servicetitan": 1,
+        "https://linkedin.com/company/shipt": 1,
+        "https://linkedin.com/company/shopkeeperapp": 1,
+        "https://linkedin.com/company/shutterfly": 1,
+        "https://linkedin.com/company/siemenssoftware": 1,
+        "https://linkedin.com/company/simplifyhealthcare": 1,
+        "https://linkedin.com/company/sirionlabs": 1,
+        "https://linkedin.com/company/sisense": 1,
+        "https://linkedin.com/company/sitecore": 1,
+        "https://linkedin.com/company/slbglobal": 1,
+        "https://linkedin.com/company/slice": 1,
+        "https://linkedin.com/company/smarsh": 1,
+        "https://linkedin.com/company/smartbear": 1,
+        "https://linkedin.com/company/smartrecruiters": 1,
+        "https://linkedin.com/company/smartsheet-com": 1,
+        "https://linkedin.com/company/snap-inc-co": 1,
+        "https://linkedin.com/company/snap-on-business-solutions": 1,
+        "https://linkedin.com/company/soci-inc-": 1,
+        "https://linkedin.com/company/software-engineering-institute": 1,
+        "https://linkedin.com/company/solarwinds": 1,
+        "https://linkedin.com/company/sovos": 1,
+        "https://linkedin.com/company/splunk": 1,
+        "https://linkedin.com/company/spoton": 1,
+        "https://linkedin.com/company/sprinklr": 1,
+        "https://linkedin.com/company/sprout-social-inc-": 1,
+        "https://linkedin.com/company/sra-samsungreasearchamerica": 1,
+        "https://linkedin.com/company/ss-c-technologies": 1,
+        "https://linkedin.com/company/stack-overflow": 1,
+        "https://linkedin.com/company/stealthstartup": 1,
+        "https://linkedin.com/company/stratus-technologies": 1,
+        "https://linkedin.com/company/stripe": 1,
+        "https://linkedin.com/company/stubhub": 1,
+        "https://linkedin.com/company/successfactors": 1,
+        "https://linkedin.com/company/sumo-logic": 1,
+        "https://linkedin.com/company/sumtotal-systems": 1,
+        "https://linkedin.com/company/symphonyai": 1,
+        "https://linkedin.com/company/symphonyretailcpg": 1,
+        "https://linkedin.com/company/syncfusion": 1,
+        "https://linkedin.com/company/syndigo": 1,
+        "https://linkedin.com/company/synitidata": 1,
+        "https://linkedin.com/company/synopsys": 1,
+        "https://linkedin.com/company/tableau-software": 1,
+        "https://linkedin.com/company/taboola": 1,
+        "https://linkedin.com/company/talent-systems-llc": 1,
+        "https://linkedin.com/company/talkdesk": 1,
+        "https://linkedin.com/company/taller-technologies": 1,
+        "https://linkedin.com/company/taskrabbit": 1,
+        "https://linkedin.com/company/tcpsoftware": 1,
+        "https://linkedin.com/company/tealium": 1,
+        "https://linkedin.com/company/team-handshake": 1,
+        "https://linkedin.com/company/tebra": 1,
+        "https://linkedin.com/company/technisys": 1,
+        "https://linkedin.com/company/tecsys-inc": 1,
+        "https://linkedin.com/company/tekion": 1,
+        "https://linkedin.com/company/teletrac": 1,
+        "https://linkedin.com/company/teradata": 1,
+        "https://linkedin.com/company/the-active-network": 1,
+        "https://linkedin.com/company/the-apache-software-foundation": 1,
+        "https://linkedin.com/company/the-linux-foundation": 1,
+        "https://linkedin.com/company/the-mathworks_2": 1,
+        "https://linkedin.com/company/the-reynolds-and-reynolds-company": 1,
+        "https://linkedin.com/company/thoughtspot": 1,
+        "https://linkedin.com/company/thousandeyes": 1,
+        "https://linkedin.com/company/tibco": 1,
+        "https://linkedin.com/company/tipalti": 1,
+        "https://linkedin.com/company/toast-inc": 1,
+        "https://linkedin.com/company/toshibacommerce": 1,
+        "https://linkedin.com/company/tracelink": 1,
+        "https://linkedin.com/company/trading-technologies": 1,
+        "https://linkedin.com/company/tricentis": 1,
+        "https://linkedin.com/company/trilogy": 1,
+        "https://linkedin.com/company/trimble": 1,
+        "https://linkedin.com/company/turnitin": 1,
+        "https://linkedin.com/company/tusimple": 1,
+        "https://linkedin.com/company/twilio-inc-": 1,
+        "https://linkedin.com/company/tyler-technologies": 1,
+        "https://linkedin.com/company/uber-com": 1,
+        "https://linkedin.com/company/uipath": 1,
+        "https://linkedin.com/company/ultimate-software": 1,
+        "https://linkedin.com/company/unilog-inc": 1,
+        "https://linkedin.com/company/uniphore": 1,
+        "https://linkedin.com/company/unity": 1,
+        "https://linkedin.com/company/upland-software": 1,
+        "https://linkedin.com/company/utest": 1,
+        "https://linkedin.com/company/varonis": 1,
+        "https://linkedin.com/company/veeva-systems": 1,
+        "https://linkedin.com/company/veritas-technologies-llc": 1,
+        "https://linkedin.com/company/verkada": 1,
+        "https://linkedin.com/company/versa-networks": 1,
+        "https://linkedin.com/company/vertafore": 1,
+        "https://linkedin.com/company/vertex-inc.": 1,
+        "https://linkedin.com/company/vertex-one": 1,
+        "https://linkedin.com/company/viewpoint-construction-software": 1,
+        "https://linkedin.com/company/virgin-pulse": 1,
+        "https://linkedin.com/company/vistex": 1,
+        "https://linkedin.com/company/vitech-systems-group": 1,
+        "https://linkedin.com/company/vmware": 1,
+        "https://linkedin.com/company/waitr-inc-": 1,
+        "https://linkedin.com/company/walkme": 1,
+        "https://linkedin.com/company/waystar": 1,
+        "https://linkedin.com/company/wbem-solutions": 1,
+        "https://linkedin.com/company/weareinmoment": 1,
+        "https://linkedin.com/company/we-are-vts": 1,
+        "https://linkedin.com/company/webflow-inc-": 1,
+        "https://linkedin.com/company/webos": 1,
+        "https://linkedin.com/company/webpt": 1,
+        "https://linkedin.com/company/wellsky": 1,
+        "https://linkedin.com/company/wexinc": 1,
+        "https://linkedin.com/company/wikimedia-foundation": 1,
+        "https://linkedin.com/company/willowtreeapps": 1,
+        "https://linkedin.com/company/wind-river": 1,
+        "https://linkedin.com/company/wishshopping": 1,
+        "https://linkedin.com/company/wolfram-research": 1,
+        "https://linkedin.com/company/workato": 1,
+        "https://linkedin.com/company/workday": 1,
+        "https://linkedin.com/company/workforce-software": 1,
+        "https://linkedin.com/company/working-by-my-self": 1,
+        "https://linkedin.com/company/wrike": 1,
+        "https://linkedin.com/company/wso2": 1,
+        "https://linkedin.com/company/xactly-corporation": 1,
+        "https://linkedin.com/company/xometry": 1,
+        "https://linkedin.com/company/xoxoday": 1,
+        "https://linkedin.com/company/yardi": 1,
+        "https://linkedin.com/company/ymlco": 1,
+        "https://linkedin.com/company/zapier": 1,
+        "https://linkedin.com/company/zendesk": 1,
+        "https://linkedin.com/company/zenoti": 1,
+        "https://linkedin.com/company/zinniatm": 1,
+        "https://linkedin.com/company/zoominfo": 1,
+        "https://linkedin.com/company/zuora": 1,
+        "https://linkedin.com/company/zycus": 1,
+        "https://linkedin.com/company/zywave": 1
+       }
+      ],
+      "indexBy": "workPolicy",
+      "keys": [
+       "https://linkedin.com/company/2020spaces",
+       "https://linkedin.com/company/24-7-ai",
+       "https://linkedin.com/company/3pillar-global",
+       "https://linkedin.com/company/6sense",
+       "https://linkedin.com/company/accolitedigital",
+       "https://linkedin.com/company/accountantsworld",
+       "https://linkedin.com/company/accruent",
+       "https://linkedin.com/company/acquia",
+       "https://linkedin.com/company/acs-technologies",
+       "https://linkedin.com/company/actimize",
+       "https://linkedin.com/company/activecampaign-inc-",
+       "https://linkedin.com/company/acv-auctions",
+       "https://linkedin.com/company/addepar",
+       "https://linkedin.com/company/aderant",
+       "https://linkedin.com/company/adobemarketoengage",
+       "https://linkedin.com/company/advancedmd",
+       "https://linkedin.com/company/agilysys",
+       "https://linkedin.com/company/agora-lab-inc",
+       "https://linkedin.com/company/airslate",
+       "https://linkedin.com/company/airtable",
+       "https://linkedin.com/company/akamai-technologies",
+       "https://linkedin.com/company/akvelon",
+       "https://linkedin.com/company/alation",
+       "https://linkedin.com/company/algolia",
+       "https://linkedin.com/company/allscripts",
+       "https://linkedin.com/company/alphasense",
+       "https://linkedin.com/company/altair-engineering",
+       "https://linkedin.com/company/alteryx",
+       "https://linkedin.com/company/altimetrik",
+       "https://linkedin.com/company/altium",
+       "https://linkedin.com/company/alvaria-inc",
+       "https://linkedin.com/company/amdocs",
+       "https://linkedin.com/company/amplitude-analytics",
+       "https://linkedin.com/company/anaplan",
+       "https://linkedin.com/company/ancestry.com",
+       "https://linkedin.com/company/ansys-inc",
+       "https://linkedin.com/company/anyone-home-inc",
+       "https://linkedin.com/company/apolloio",
+       "https://linkedin.com/company/appdynamics",
+       "https://linkedin.com/company/appfolio-inc",
+       "https://linkedin.com/company/appian-corporation",
+       "https://linkedin.com/company/applied-systems",
+       "https://linkedin.com/company/applovin",
+       "https://linkedin.com/company/apptio",
+       "https://linkedin.com/company/aptean",
+       "https://linkedin.com/company/aptos-retail",
+       "https://linkedin.com/company/aras-corporation",
+       "https://linkedin.com/company/arbisoft",
+       "https://linkedin.com/company/aricent",
+       "https://linkedin.com/company/aris-global"
+      ],
+      "series": [
+       {
+        "key": "https://linkedin.com/company/2020spaces",
+        "label": "https://linkedin.com/company/2020spaces"
+       },
+       {
+        "key": "https://linkedin.com/company/24-7-ai",
+        "label": "https://linkedin.com/company/24-7-ai"
+       },
+       {
+        "key": "https://linkedin.com/company/3pillar-global",
+        "label": "https://linkedin.com/company/3pillar-global"
+       },
+       {
+        "key": "https://linkedin.com/company/6sense",
+        "label": "https://linkedin.com/company/6sense"
+       },
+       {
+        "key": "https://linkedin.com/company/accolitedigital",
+        "label": "https://linkedin.com/company/accolitedigital"
+       },
+       {
+        "key": "https://linkedin.com/company/accountantsworld",
+        "label": "https://linkedin.com/company/accountantsworld"
+       },
+       {
+        "key": "https://linkedin.com/company/accruent",
+        "label": "https://linkedin.com/company/accruent"
+       },
+       {
+        "key": "https://linkedin.com/company/acquia",
+        "label": "https://linkedin.com/company/acquia"
+       },
+       {
+        "key": "https://linkedin.com/company/acs-technologies",
+        "label": "https://linkedin.com/company/acs-technologies"
+       },
+       {
+        "key": "https://linkedin.com/company/actimize",
+        "label": "https://linkedin.com/company/actimize"
+       },
+       {
+        "key": "https://linkedin.com/company/activecampaign-inc-",
+        "label": "https://linkedin.com/company/activecampaign-inc-"
+       },
+       {
+        "key": "https://linkedin.com/company/acv-auctions",
+        "label": "https://linkedin.com/company/acv-auctions"
+       },
+       {
+        "key": "https://linkedin.com/company/addepar",
+        "label": "https://linkedin.com/company/addepar"
+       },
+       {
+        "key": "https://linkedin.com/company/aderant",
+        "label": "https://linkedin.com/company/aderant"
+       },
+       {
+        "key": "https://linkedin.com/company/adobemarketoengage",
+        "label": "https://linkedin.com/company/adobemarketoengage"
+       },
+       {
+        "key": "https://linkedin.com/company/advancedmd",
+        "label": "https://linkedin.com/company/advancedmd"
+       },
+       {
+        "key": "https://linkedin.com/company/agilysys",
+        "label": "https://linkedin.com/company/agilysys"
+       },
+       {
+        "key": "https://linkedin.com/company/agora-lab-inc",
+        "label": "https://linkedin.com/company/agora-lab-inc"
+       },
+       {
+        "key": "https://linkedin.com/company/airslate",
+        "label": "https://linkedin.com/company/airslate"
+       },
+       {
+        "key": "https://linkedin.com/company/airtable",
+        "label": "https://linkedin.com/company/airtable"
+       },
+       {
+        "key": "https://linkedin.com/company/akamai-technologies",
+        "label": "https://linkedin.com/company/akamai-technologies"
+       },
+       {
+        "key": "https://linkedin.com/company/akvelon",
+        "label": "https://linkedin.com/company/akvelon"
+       },
+       {
+        "key": "https://linkedin.com/company/alation",
+        "label": "https://linkedin.com/company/alation"
+       },
+       {
+        "key": "https://linkedin.com/company/algolia",
+        "label": "https://linkedin.com/company/algolia"
+       },
+       {
+        "key": "https://linkedin.com/company/allscripts",
+        "label": "https://linkedin.com/company/allscripts"
+       },
+       {
+        "key": "https://linkedin.com/company/alphasense",
+        "label": "https://linkedin.com/company/alphasense"
+       },
+       {
+        "key": "https://linkedin.com/company/altair-engineering",
+        "label": "https://linkedin.com/company/altair-engineering"
+       },
+       {
+        "key": "https://linkedin.com/company/alteryx",
+        "label": "https://linkedin.com/company/alteryx"
+       },
+       {
+        "key": "https://linkedin.com/company/altimetrik",
+        "label": "https://linkedin.com/company/altimetrik"
+       },
+       {
+        "key": "https://linkedin.com/company/altium",
+        "label": "https://linkedin.com/company/altium"
+       },
+       {
+        "key": "https://linkedin.com/company/alvaria-inc",
+        "label": "https://linkedin.com/company/alvaria-inc"
+       },
+       {
+        "key": "https://linkedin.com/company/amdocs",
+        "label": "https://linkedin.com/company/amdocs"
+       },
+       {
+        "key": "https://linkedin.com/company/amplitude-analytics",
+        "label": "https://linkedin.com/company/amplitude-analytics"
+       },
+       {
+        "key": "https://linkedin.com/company/anaplan",
+        "label": "https://linkedin.com/company/anaplan"
+       },
+       {
+        "key": "https://linkedin.com/company/ancestry.com",
+        "label": "https://linkedin.com/company/ancestry.com"
+       },
+       {
+        "key": "https://linkedin.com/company/ansys-inc",
+        "label": "https://linkedin.com/company/ansys-inc"
+       },
+       {
+        "key": "https://linkedin.com/company/anyone-home-inc",
+        "label": "https://linkedin.com/company/anyone-home-inc"
+       },
+       {
+        "key": "https://linkedin.com/company/apolloio",
+        "label": "https://linkedin.com/company/apolloio"
+       },
+       {
+        "key": "https://linkedin.com/company/appdynamics",
+        "label": "https://linkedin.com/company/appdynamics"
+       },
+       {
+        "key": "https://linkedin.com/company/appfolio-inc",
+        "label": "https://linkedin.com/company/appfolio-inc"
+       },
+       {
+        "key": "https://linkedin.com/company/appian-corporation",
+        "label": "https://linkedin.com/company/appian-corporation"
+       },
+       {
+        "key": "https://linkedin.com/company/applied-systems",
+        "label": "https://linkedin.com/company/applied-systems"
+       },
+       {
+        "key": "https://linkedin.com/company/applovin",
+        "label": "https://linkedin.com/company/applovin"
+       },
+       {
+        "key": "https://linkedin.com/company/apptio",
+        "label": "https://linkedin.com/company/apptio"
+       },
+       {
+        "key": "https://linkedin.com/company/aptean",
+        "label": "https://linkedin.com/company/aptean"
+       },
+       {
+        "key": "https://linkedin.com/company/aptos-retail",
+        "label": "https://linkedin.com/company/aptos-retail"
+       },
+       {
+        "key": "https://linkedin.com/company/aras-corporation",
+        "label": "https://linkedin.com/company/aras-corporation"
+       },
+       {
+        "key": "https://linkedin.com/company/arbisoft",
+        "label": "https://linkedin.com/company/arbisoft"
+       },
+       {
+        "key": "https://linkedin.com/company/aricent",
+        "label": "https://linkedin.com/company/aricent"
+       },
+       {
+        "key": "https://linkedin.com/company/aris-global",
+        "label": "https://linkedin.com/company/aris-global"
+       }
+      ],
+      "xAxisLabel": "Work Policy",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": true,
+      "formattedToRawLookup": {
+       "https://linkedin.com/company/2020spaces": "https://linkedin.com/company/2020spaces",
+       "https://linkedin.com/company/24-7-ai": "https://linkedin.com/company/24-7-ai",
+       "https://linkedin.com/company/3pillar-global": "https://linkedin.com/company/3pillar-global",
+       "https://linkedin.com/company/6sense": "https://linkedin.com/company/6sense",
+       "https://linkedin.com/company/accolitedigital": "https://linkedin.com/company/accolitedigital",
+       "https://linkedin.com/company/accountantsworld": "https://linkedin.com/company/accountantsworld",
+       "https://linkedin.com/company/accruent": "https://linkedin.com/company/accruent",
+       "https://linkedin.com/company/acquia": "https://linkedin.com/company/acquia",
+       "https://linkedin.com/company/acs-technologies": "https://linkedin.com/company/acs-technologies",
+       "https://linkedin.com/company/actimize": "https://linkedin.com/company/actimize",
+       "https://linkedin.com/company/activecampaign-inc-": "https://linkedin.com/company/activecampaign-inc-",
+       "https://linkedin.com/company/acv-auctions": "https://linkedin.com/company/acv-auctions",
+       "https://linkedin.com/company/addepar": "https://linkedin.com/company/addepar",
+       "https://linkedin.com/company/aderant": "https://linkedin.com/company/aderant",
+       "https://linkedin.com/company/adobemarketoengage": "https://linkedin.com/company/adobemarketoengage",
+       "https://linkedin.com/company/advancedmd": "https://linkedin.com/company/advancedmd",
+       "https://linkedin.com/company/agilysys": "https://linkedin.com/company/agilysys",
+       "https://linkedin.com/company/agora-lab-inc": "https://linkedin.com/company/agora-lab-inc",
+       "https://linkedin.com/company/airslate": "https://linkedin.com/company/airslate",
+       "https://linkedin.com/company/airtable": "https://linkedin.com/company/airtable",
+       "https://linkedin.com/company/akamai-technologies": "https://linkedin.com/company/akamai-technologies",
+       "https://linkedin.com/company/akvelon": "https://linkedin.com/company/akvelon",
+       "https://linkedin.com/company/alation": "https://linkedin.com/company/alation",
+       "https://linkedin.com/company/algolia": "https://linkedin.com/company/algolia",
+       "https://linkedin.com/company/allscripts": "https://linkedin.com/company/allscripts",
+       "https://linkedin.com/company/alphasense": "https://linkedin.com/company/alphasense",
+       "https://linkedin.com/company/altair-engineering": "https://linkedin.com/company/altair-engineering",
+       "https://linkedin.com/company/alteryx": "https://linkedin.com/company/alteryx",
+       "https://linkedin.com/company/altimetrik": "https://linkedin.com/company/altimetrik",
+       "https://linkedin.com/company/altium": "https://linkedin.com/company/altium",
+       "https://linkedin.com/company/alvaria-inc": "https://linkedin.com/company/alvaria-inc",
+       "https://linkedin.com/company/amdocs": "https://linkedin.com/company/amdocs",
+       "https://linkedin.com/company/amplitude-analytics": "https://linkedin.com/company/amplitude-analytics",
+       "https://linkedin.com/company/anaplan": "https://linkedin.com/company/anaplan",
+       "https://linkedin.com/company/ancestry.com": "https://linkedin.com/company/ancestry.com",
+       "https://linkedin.com/company/ansys-inc": "https://linkedin.com/company/ansys-inc",
+       "https://linkedin.com/company/anyone-home-inc": "https://linkedin.com/company/anyone-home-inc",
+       "https://linkedin.com/company/apolloio": "https://linkedin.com/company/apolloio",
+       "https://linkedin.com/company/appdynamics": "https://linkedin.com/company/appdynamics",
+       "https://linkedin.com/company/appfolio-inc": "https://linkedin.com/company/appfolio-inc",
+       "https://linkedin.com/company/appian-corporation": "https://linkedin.com/company/appian-corporation",
+       "https://linkedin.com/company/applied-systems": "https://linkedin.com/company/applied-systems",
+       "https://linkedin.com/company/applovin": "https://linkedin.com/company/applovin",
+       "https://linkedin.com/company/apptio": "https://linkedin.com/company/apptio",
+       "https://linkedin.com/company/aptean": "https://linkedin.com/company/aptean",
+       "https://linkedin.com/company/aptos-retail": "https://linkedin.com/company/aptos-retail",
+       "https://linkedin.com/company/aras-corporation": "https://linkedin.com/company/aras-corporation",
+       "https://linkedin.com/company/arbisoft": "https://linkedin.com/company/arbisoft",
+       "https://linkedin.com/company/aricent": "https://linkedin.com/company/aricent",
+       "https://linkedin.com/company/aris-global": "https://linkedin.com/company/aris-global",
+       "https://linkedin.com/company/asana": "https://linkedin.com/company/asana",
+       "https://linkedin.com/company/asap": "https://linkedin.com/company/asap",
+       "https://linkedin.com/company/asg": "https://linkedin.com/company/asg",
+       "https://linkedin.com/company/aspect-software": "https://linkedin.com/company/aspect-software",
+       "https://linkedin.com/company/aspen-technology": "https://linkedin.com/company/aspen-technology",
+       "https://linkedin.com/company/atg": "https://linkedin.com/company/atg",
+       "https://linkedin.com/company/atlashxm": "https://linkedin.com/company/atlashxm",
+       "https://linkedin.com/company/attachmate": "https://linkedin.com/company/attachmate",
+       "https://linkedin.com/company/auctane": "https://linkedin.com/company/auctane",
+       "https://linkedin.com/company/audible": "https://linkedin.com/company/audible",
+       "https://linkedin.com/company/auditboard": "https://linkedin.com/company/auditboard",
+       "https://linkedin.com/company/aurora-inc.": "https://linkedin.com/company/aurora-inc.",
+       "https://linkedin.com/company/autodesk": "https://linkedin.com/company/autodesk",
+       "https://linkedin.com/company/automation-anywhere": "https://linkedin.com/company/automation-anywhere",
+       "https://linkedin.com/company/avalara": "https://linkedin.com/company/avalara",
+       "https://linkedin.com/company/avasoft": "https://linkedin.com/company/avasoft",
+       "https://linkedin.com/company/avature": "https://linkedin.com/company/avature",
+       "https://linkedin.com/company/avepoint": "https://linkedin.com/company/avepoint",
+       "https://linkedin.com/company/avid-technology": "https://linkedin.com/company/avid-technology",
+       "https://linkedin.com/company/avidxchange-inc-": "https://linkedin.com/company/avidxchange-inc-",
+       "https://linkedin.com/company/axtria": "https://linkedin.com/company/axtria",
+       "https://linkedin.com/company/axway": "https://linkedin.com/company/axway",
+       "https://linkedin.com/company/azuga-inc-": "https://linkedin.com/company/azuga-inc-",
+       "https://linkedin.com/company/bandwidth-inc": "https://linkedin.com/company/bandwidth-inc",
+       "https://linkedin.com/company/bazaarvoice": "https://linkedin.com/company/bazaarvoice",
+       "https://linkedin.com/company/benchling": "https://linkedin.com/company/benchling",
+       "https://linkedin.com/company/benefitfocus": "https://linkedin.com/company/benefitfocus",
+       "https://linkedin.com/company/bentley-systems": "https://linkedin.com/company/bentley-systems",
+       "https://linkedin.com/company/beyondtrust": "https://linkedin.com/company/beyondtrust",
+       "https://linkedin.com/company/bigcommerce": "https://linkedin.com/company/bigcommerce",
+       "https://linkedin.com/company/bill": "https://linkedin.com/company/bill",
+       "https://linkedin.com/company/birdeye": "https://linkedin.com/company/birdeye",
+       "https://linkedin.com/company/bitsight": "https://linkedin.com/company/bitsight",
+       "https://linkedin.com/company/blackbaud": "https://linkedin.com/company/blackbaud",
+       "https://linkedin.com/company/blackline": "https://linkedin.com/company/blackline",
+       "https://linkedin.com/company/blend-": "https://linkedin.com/company/blend-",
+       "https://linkedin.com/company/blue-prism-limited": "https://linkedin.com/company/blue-prism-limited",
+       "https://linkedin.com/company/blueyonder": "https://linkedin.com/company/blueyonder",
+       "https://linkedin.com/company/bolt-com": "https://linkedin.com/company/bolt-com",
+       "https://linkedin.com/company/boomi-inc": "https://linkedin.com/company/boomi-inc",
+       "https://linkedin.com/company/boschusa": "https://linkedin.com/company/boschusa",
+       "https://linkedin.com/company/bottomline-technologies": "https://linkedin.com/company/bottomline-technologies",
+       "https://linkedin.com/company/branch-metrics": "https://linkedin.com/company/branch-metrics",
+       "https://linkedin.com/company/braze-": "https://linkedin.com/company/braze-",
+       "https://linkedin.com/company/brightlysoftware": "https://linkedin.com/company/brightlysoftware",
+       "https://linkedin.com/company/broadcomsoftware": "https://linkedin.com/company/broadcomsoftware",
+       "https://linkedin.com/company/buildertrend": "https://linkedin.com/company/buildertrend",
+       "https://linkedin.com/company/bullhorn": "https://linkedin.com/company/bullhorn",
+       "https://linkedin.com/company/c3-ai": "https://linkedin.com/company/c3-ai",
+       "https://linkedin.com/company/cadence-design-systems": "https://linkedin.com/company/cadence-design-systems",
+       "https://linkedin.com/company/calamp-corp": "https://linkedin.com/company/calamp-corp",
+       "https://linkedin.com/company/calendly": "https://linkedin.com/company/calendly",
+       "https://linkedin.com/company/calsoft": "https://linkedin.com/company/calsoft",
+       "https://linkedin.com/company/calypso-technology": "https://linkedin.com/company/calypso-technology",
+       "https://linkedin.com/company/cantaloupeinc": "https://linkedin.com/company/cantaloupeinc",
+       "https://linkedin.com/company/carfax": "https://linkedin.com/company/carfax",
+       "https://linkedin.com/company/cast": "https://linkedin.com/company/cast",
+       "https://linkedin.com/company/ca-technologies": "https://linkedin.com/company/ca-technologies",
+       "https://linkedin.com/company/ccc-intelligent-solutions": "https://linkedin.com/company/ccc-intelligent-solutions",
+       "https://linkedin.com/company/ceipal": "https://linkedin.com/company/ceipal",
+       "https://linkedin.com/company/celigo-inc": "https://linkedin.com/company/celigo-inc",
+       "https://linkedin.com/company/celonis": "https://linkedin.com/company/celonis",
+       "https://linkedin.com/company/centralsqtech": "https://linkedin.com/company/centralsqtech",
+       "https://linkedin.com/company/centric-software": "https://linkedin.com/company/centric-software",
+       "https://linkedin.com/company/cerence": "https://linkedin.com/company/cerence",
+       "https://linkedin.com/company/ceridian": "https://linkedin.com/company/ceridian",
+       "https://linkedin.com/company/channeladvisor": "https://linkedin.com/company/channeladvisor",
+       "https://linkedin.com/company/charles-river-development": "https://linkedin.com/company/charles-river-development",
+       "https://linkedin.com/company/checkr-com": "https://linkedin.com/company/checkr-com",
+       "https://linkedin.com/company/chegg-inc-": "https://linkedin.com/company/chegg-inc-",
+       "https://linkedin.com/company/chetu-inc-": "https://linkedin.com/company/chetu-inc-",
+       "https://linkedin.com/company/cisco": "https://linkedin.com/company/cisco",
+       "https://linkedin.com/company/citrix": "https://linkedin.com/company/citrix",
+       "https://linkedin.com/company/clari": "https://linkedin.com/company/clari",
+       "https://linkedin.com/company/clearwateranalytics": "https://linkedin.com/company/clearwateranalytics",
+       "https://linkedin.com/company/cloudera": "https://linkedin.com/company/cloudera",
+       "https://linkedin.com/company/cloudsoftwaregroup": "https://linkedin.com/company/cloudsoftwaregroup",
+       "https://linkedin.com/company/coherent-solutions": "https://linkedin.com/company/coherent-solutions",
+       "https://linkedin.com/company/cohesity": "https://linkedin.com/company/cohesity",
+       "https://linkedin.com/company/collibra": "https://linkedin.com/company/collibra",
+       "https://linkedin.com/company/communitybrands": "https://linkedin.com/company/communitybrands",
+       "https://linkedin.com/company/commvault": "https://linkedin.com/company/commvault",
+       "https://linkedin.com/company/compuware": "https://linkedin.com/company/compuware",
+       "https://linkedin.com/company/confluent": "https://linkedin.com/company/confluent",
+       "https://linkedin.com/company/conga": "https://linkedin.com/company/conga",
+       "https://linkedin.com/company/connectrn": "https://linkedin.com/company/connectrn",
+       "https://linkedin.com/company/connectwise": "https://linkedin.com/company/connectwise",
+       "https://linkedin.com/company/constructconnect": "https://linkedin.com/company/constructconnect",
+       "https://linkedin.com/company/cornerstone-ondemand": "https://linkedin.com/company/cornerstone-ondemand",
+       "https://linkedin.com/company/couchbase": "https://linkedin.com/company/couchbase",
+       "https://linkedin.com/company/cox-automotive-inc-": "https://linkedin.com/company/cox-automotive-inc-",
+       "https://linkedin.com/company/creatioglobal": "https://linkedin.com/company/creatioglobal",
+       "https://linkedin.com/company/crmnext": "https://linkedin.com/company/crmnext",
+       "https://linkedin.com/company/cs-disco-llc": "https://linkedin.com/company/cs-disco-llc",
+       "https://linkedin.com/company/csg-": "https://linkedin.com/company/csg-",
+       "https://linkedin.com/company/curemd": "https://linkedin.com/company/curemd",
+       "https://linkedin.com/company/cyber-ark-software": "https://linkedin.com/company/cyber-ark-software",
+       "https://linkedin.com/company/dandyofficial": "https://linkedin.com/company/dandyofficial",
+       "https://linkedin.com/company/databricks": "https://linkedin.com/company/databricks",
+       "https://linkedin.com/company/datadog": "https://linkedin.com/company/datadog",
+       "https://linkedin.com/company/dataiku": "https://linkedin.com/company/dataiku",
+       "https://linkedin.com/company/datarobot": "https://linkedin.com/company/datarobot",
+       "https://linkedin.com/company/datasiteglobal": "https://linkedin.com/company/datasiteglobal",
+       "https://linkedin.com/company/datastax": "https://linkedin.com/company/datastax",
+       "https://linkedin.com/company/daxko": "https://linkedin.com/company/daxko",
+       "https://linkedin.com/company/ddn-storage": "https://linkedin.com/company/ddn-storage",
+       "https://linkedin.com/company/dealer-com": "https://linkedin.com/company/dealer-com",
+       "https://linkedin.com/company/dealertrack": "https://linkedin.com/company/dealertrack",
+       "https://linkedin.com/company/dell-compellent": "https://linkedin.com/company/dell-compellent",
+       "https://linkedin.com/company/delphix": "https://linkedin.com/company/delphix",
+       "https://linkedin.com/company/deltek": "https://linkedin.com/company/deltek",
+       "https://linkedin.com/company/demandbase": "https://linkedin.com/company/demandbase",
+       "https://linkedin.com/company/denodo-technologies": "https://linkedin.com/company/denodo-technologies",
+       "https://linkedin.com/company/devoinc": "https://linkedin.com/company/devoinc",
+       "https://linkedin.com/company/dialpad": "https://linkedin.com/company/dialpad",
+       "https://linkedin.com/company/diligent-board-member-services": "https://linkedin.com/company/diligent-board-member-services",
+       "https://linkedin.com/company/discord": "https://linkedin.com/company/discord",
+       "https://linkedin.com/company/diverselynx": "https://linkedin.com/company/diverselynx",
+       "https://linkedin.com/company/docusign": "https://linkedin.com/company/docusign",
+       "https://linkedin.com/company/domotalk": "https://linkedin.com/company/domotalk",
+       "https://linkedin.com/company/downey-unified-school-district": "https://linkedin.com/company/downey-unified-school-district",
+       "https://linkedin.com/company/doximity": "https://linkedin.com/company/doximity",
+       "https://linkedin.com/company/draupplatform": "https://linkedin.com/company/draupplatform",
+       "https://linkedin.com/company/dropbox": "https://linkedin.com/company/dropbox",
+       "https://linkedin.com/company/druva": "https://linkedin.com/company/druva",
+       "https://linkedin.com/company/duck-creek-technologies": "https://linkedin.com/company/duck-creek-technologies",
+       "https://linkedin.com/company/dynatrace": "https://linkedin.com/company/dynatrace",
+       "https://linkedin.com/company/e2open": "https://linkedin.com/company/e2open",
+       "https://linkedin.com/company/eagleview-technologies-inc": "https://linkedin.com/company/eagleview-technologies-inc",
+       "https://linkedin.com/company/ebix": "https://linkedin.com/company/ebix",
+       "https://linkedin.com/company/eci-software--solutions": "https://linkedin.com/company/eci-software--solutions",
+       "https://linkedin.com/company/eclinicalworks": "https://linkedin.com/company/eclinicalworks",
+       "https://linkedin.com/company/edbpostgres": "https://linkedin.com/company/edbpostgres",
+       "https://linkedin.com/company/edifecs": "https://linkedin.com/company/edifecs",
+       "https://linkedin.com/company/egain-corporation": "https://linkedin.com/company/egain-corporation",
+       "https://linkedin.com/company/egnyte": "https://linkedin.com/company/egnyte",
+       "https://linkedin.com/company/eightfoldai": "https://linkedin.com/company/eightfoldai",
+       "https://linkedin.com/company/eisgroupltd": "https://linkedin.com/company/eisgroupltd",
+       "https://linkedin.com/company/elastic-co": "https://linkedin.com/company/elastic-co",
+       "https://linkedin.com/company/emburse": "https://linkedin.com/company/emburse",
+       "https://linkedin.com/company/employee-based-software": "https://linkedin.com/company/employee-based-software",
+       "https://linkedin.com/company/engineer.ai": "https://linkedin.com/company/engineer.ai",
+       "https://linkedin.com/company/entratasoftware": "https://linkedin.com/company/entratasoftware",
+       "https://linkedin.com/company/enverus-energy": "https://linkedin.com/company/enverus-energy",
+       "https://linkedin.com/company/epic1979": "https://linkedin.com/company/epic1979",
+       "https://linkedin.com/company/epicor-software-corp": "https://linkedin.com/company/epicor-software-corp",
+       "https://linkedin.com/company/eq-technologic": "https://linkedin.com/company/eq-technologic",
+       "https://linkedin.com/company/eso-solutions": "https://linkedin.com/company/eso-solutions",
+       "https://linkedin.com/company/esri": "https://linkedin.com/company/esri",
+       "https://linkedin.com/company/ess": "https://linkedin.com/company/ess",
+       "https://linkedin.com/company/everbridge": "https://linkedin.com/company/everbridge",
+       "https://linkedin.com/company/evercommerce": "https://linkedin.com/company/evercommerce",
+       "https://linkedin.com/company/exabeam": "https://linkedin.com/company/exabeam",
+       "https://linkedin.com/company/exadel": "https://linkedin.com/company/exadel",
+       "https://linkedin.com/company/exiger": "https://linkedin.com/company/exiger",
+       "https://linkedin.com/company/extreme-networks": "https://linkedin.com/company/extreme-networks",
+       "https://linkedin.com/company/ezesoftware": "https://linkedin.com/company/ezesoftware",
+       "https://linkedin.com/company/fast-enterprises": "https://linkedin.com/company/fast-enterprises",
+       "https://linkedin.com/company/fastly": "https://linkedin.com/company/fastly",
+       "https://linkedin.com/company/fever-up": "https://linkedin.com/company/fever-up",
+       "https://linkedin.com/company/fico": "https://linkedin.com/company/fico",
+       "https://linkedin.com/company/five9": "https://linkedin.com/company/five9",
+       "https://linkedin.com/company/fivetran": "https://linkedin.com/company/fivetran",
+       "https://linkedin.com/company/flexera": "https://linkedin.com/company/flexera",
+       "https://linkedin.com/company/folio3": "https://linkedin.com/company/folio3",
+       "https://linkedin.com/company/forcepoint": "https://linkedin.com/company/forcepoint",
+       "https://linkedin.com/company/forgerock": "https://linkedin.com/company/forgerock",
+       "https://linkedin.com/company/fourkites-inc": "https://linkedin.com/company/fourkites-inc",
+       "https://linkedin.com/company/foursquare": "https://linkedin.com/company/foursquare",
+       "https://linkedin.com/company/freshworks-inc": "https://linkedin.com/company/freshworks-inc",
+       "https://linkedin.com/company/frontline-education": "https://linkedin.com/company/frontline-education",
+       "https://linkedin.com/company/gainsight": "https://linkedin.com/company/gainsight",
+       "https://linkedin.com/company/ge-digital": "https://linkedin.com/company/ge-digital",
+       "https://linkedin.com/company/genesys": "https://linkedin.com/company/genesys",
+       "https://linkedin.com/company/get-cafe": "https://linkedin.com/company/get-cafe",
+       "https://linkedin.com/company/getweave": "https://linkedin.com/company/getweave",
+       "https://linkedin.com/company/gigamon": "https://linkedin.com/company/gigamon",
+       "https://linkedin.com/company/globallogic": "https://linkedin.com/company/globallogic",
+       "https://linkedin.com/company/gogreyorange": "https://linkedin.com/company/gogreyorange",
+       "https://linkedin.com/company/gong-io": "https://linkedin.com/company/gong-io",
+       "https://linkedin.com/company/google": "https://linkedin.com/company/google",
+       "https://linkedin.com/company/gopuff": "https://linkedin.com/company/gopuff",
+       "https://linkedin.com/company/goto": "https://linkedin.com/company/goto",
+       "https://linkedin.com/company/grafana-labs": "https://linkedin.com/company/grafana-labs",
+       "https://linkedin.com/company/granicusinc": "https://linkedin.com/company/granicusinc",
+       "https://linkedin.com/company/greenhouse-inc-": "https://linkedin.com/company/greenhouse-inc-",
+       "https://linkedin.com/company/hackerrank": "https://linkedin.com/company/hackerrank",
+       "https://linkedin.com/company/harnessinc": "https://linkedin.com/company/harnessinc",
+       "https://linkedin.com/company/hashicorp": "https://linkedin.com/company/hashicorp",
+       "https://linkedin.com/company/healthedge": "https://linkedin.com/company/healthedge",
+       "https://linkedin.com/company/henry-schein-one": "https://linkedin.com/company/henry-schein-one",
+       "https://linkedin.com/company/hexagonassetlifecycleintelligence": "https://linkedin.com/company/hexagonassetlifecycleintelligence",
+       "https://linkedin.com/company/hexagon-geospatial": "https://linkedin.com/company/hexagon-geospatial",
+       "https://linkedin.com/company/hhaexchange": "https://linkedin.com/company/hhaexchange",
+       "https://linkedin.com/company/highradius": "https://linkedin.com/company/highradius",
+       "https://linkedin.com/company/highspot": "https://linkedin.com/company/highspot",
+       "https://linkedin.com/company/homebase-app": "https://linkedin.com/company/homebase-app",
+       "https://linkedin.com/company/homecare-homebase": "https://linkedin.com/company/homecare-homebase",
+       "https://linkedin.com/company/housecallpro": "https://linkedin.com/company/housecallpro",
+       "https://linkedin.com/company/houzz": "https://linkedin.com/company/houzz",
+       "https://linkedin.com/company/hpe-security-data-security": "https://linkedin.com/company/hpe-security-data-security",
+       "https://linkedin.com/company/hsc": "https://linkedin.com/company/hsc",
+       "https://linkedin.com/company/hudl": "https://linkedin.com/company/hudl",
+       "https://linkedin.com/company/hyland-software": "https://linkedin.com/company/hyland-software",
+       "https://linkedin.com/company/iac": "https://linkedin.com/company/iac",
+       "https://linkedin.com/company/icertis": "https://linkedin.com/company/icertis",
+       "https://linkedin.com/company/id.me": "https://linkedin.com/company/id.me",
+       "https://linkedin.com/company/imanage": "https://linkedin.com/company/imanage",
+       "https://linkedin.com/company/impactdotcom": "https://linkedin.com/company/impactdotcom",
+       "https://linkedin.com/company/imprivata": "https://linkedin.com/company/imprivata",
+       "https://linkedin.com/company/infobeans": "https://linkedin.com/company/infobeans",
+       "https://linkedin.com/company/informatica": "https://linkedin.com/company/informatica",
+       "https://linkedin.com/company/information-builders": "https://linkedin.com/company/information-builders",
+       "https://linkedin.com/company/infotech-inc": "https://linkedin.com/company/infotech-inc",
+       "https://linkedin.com/company/inhabit-iq": "https://linkedin.com/company/inhabit-iq",
+       "https://linkedin.com/company/inovalon": "https://linkedin.com/company/inovalon",
+       "https://linkedin.com/company/insurity": "https://linkedin.com/company/insurity",
+       "https://linkedin.com/company/intapp": "https://linkedin.com/company/intapp",
+       "https://linkedin.com/company/intelycare": "https://linkedin.com/company/intelycare",
+       "https://linkedin.com/company/intersystems": "https://linkedin.com/company/intersystems",
+       "https://linkedin.com/company/in-time-tec": "https://linkedin.com/company/in-time-tec",
+       "https://linkedin.com/company/intuit": "https://linkedin.com/company/intuit",
+       "https://linkedin.com/company/ipipeline": "https://linkedin.com/company/ipipeline",
+       "https://linkedin.com/company/isolved": "https://linkedin.com/company/isolved",
+       "https://linkedin.com/company/iterable": "https://linkedin.com/company/iterable",
+       "https://linkedin.com/company/ivanti": "https://linkedin.com/company/ivanti",
+       "https://linkedin.com/company/jaggaer": "https://linkedin.com/company/jaggaer",
+       "https://linkedin.com/company/jamf-software": "https://linkedin.com/company/jamf-software",
+       "https://linkedin.com/company/jellysmack": "https://linkedin.com/company/jellysmack",
+       "https://linkedin.com/company/jfrog-ltd": "https://linkedin.com/company/jfrog-ltd",
+       "https://linkedin.com/company/jmp": "https://linkedin.com/company/jmp",
+       "https://linkedin.com/company/joinsquare": "https://linkedin.com/company/joinsquare",
+       "https://linkedin.com/company/jumio-corporation": "https://linkedin.com/company/jumio-corporation",
+       "https://linkedin.com/company/jumpcloud": "https://linkedin.com/company/jumpcloud",
+       "https://linkedin.com/company/juniper-networks": "https://linkedin.com/company/juniper-networks",
+       "https://linkedin.com/company/kanini": "https://linkedin.com/company/kanini",
+       "https://linkedin.com/company/kaseya": "https://linkedin.com/company/kaseya",
+       "https://linkedin.com/company/khoros": "https://linkedin.com/company/khoros",
+       "https://linkedin.com/company/kingsoft": "https://linkedin.com/company/kingsoft",
+       "https://linkedin.com/company/kms-technology": "https://linkedin.com/company/kms-technology",
+       "https://linkedin.com/company/kofax": "https://linkedin.com/company/kofax",
+       "https://linkedin.com/company/komodo-health": "https://linkedin.com/company/komodo-health",
+       "https://linkedin.com/company/kore-inc": "https://linkedin.com/company/kore-inc",
+       "https://linkedin.com/company/kpa-llc": "https://linkedin.com/company/kpa-llc",
+       "https://linkedin.com/company/kronos": "https://linkedin.com/company/kronos",
+       "https://linkedin.com/company/kyriba": "https://linkedin.com/company/kyriba",
+       "https://linkedin.com/company/labvantage": "https://linkedin.com/company/labvantage",
+       "https://linkedin.com/company/lastpass": "https://linkedin.com/company/lastpass",
+       "https://linkedin.com/company/lattice-hq": "https://linkedin.com/company/lattice-hq",
+       "https://linkedin.com/company/lawson-software": "https://linkedin.com/company/lawson-software",
+       "https://linkedin.com/company/liferay-inc-": "https://linkedin.com/company/liferay-inc-",
+       "https://linkedin.com/company/literamicrosystems": "https://linkedin.com/company/literamicrosystems",
+       "https://linkedin.com/company/liveperson": "https://linkedin.com/company/liveperson",
+       "https://linkedin.com/company/logicmonitor": "https://linkedin.com/company/logicmonitor",
+       "https://linkedin.com/company/logmein": "https://linkedin.com/company/logmein",
+       "https://linkedin.com/company/lohika": "https://linkedin.com/company/lohika",
+       "https://linkedin.com/company/lucidsoftware": "https://linkedin.com/company/lucidsoftware",
+       "https://linkedin.com/company/lytxinc": "https://linkedin.com/company/lytxinc",
+       "https://linkedin.com/company/macrosoft": "https://linkedin.com/company/macrosoft",
+       "https://linkedin.com/company/majesco": "https://linkedin.com/company/majesco",
+       "https://linkedin.com/company/manhattan-associates": "https://linkedin.com/company/manhattan-associates",
+       "https://linkedin.com/company/market-america-inc-": "https://linkedin.com/company/market-america-inc-",
+       "https://linkedin.com/company/mastercontrol": "https://linkedin.com/company/mastercontrol",
+       "https://linkedin.com/company/matrixcare": "https://linkedin.com/company/matrixcare",
+       "https://linkedin.com/company/matterport": "https://linkedin.com/company/matterport",
+       "https://linkedin.com/company/mavenir": "https://linkedin.com/company/mavenir",
+       "https://linkedin.com/company/mbo-partners": "https://linkedin.com/company/mbo-partners",
+       "https://linkedin.com/company/medallia-inc.": "https://linkedin.com/company/medallia-inc.",
+       "https://linkedin.com/company/mediaocean": "https://linkedin.com/company/mediaocean",
+       "https://linkedin.com/company/medidata-solutions": "https://linkedin.com/company/medidata-solutions",
+       "https://linkedin.com/company/mendix": "https://linkedin.com/company/mendix",
+       "https://linkedin.com/company/meta": "https://linkedin.com/company/meta",
+       "https://linkedin.com/company/metricstream": "https://linkedin.com/company/metricstream",
+       "https://linkedin.com/company/m-files-corporation": "https://linkedin.com/company/m-files-corporation",
+       "https://linkedin.com/company/mhcautomation": "https://linkedin.com/company/mhcautomation",
+       "https://linkedin.com/company/microsoft": "https://linkedin.com/company/microsoft",
+       "https://linkedin.com/company/micros-systems-inc": "https://linkedin.com/company/micros-systems-inc",
+       "https://linkedin.com/company/microstrategy": "https://linkedin.com/company/microstrategy",
+       "https://linkedin.com/company/microworkers.com": "https://linkedin.com/company/microworkers.com",
+       "https://linkedin.com/company/mindtickle": "https://linkedin.com/company/mindtickle",
+       "https://linkedin.com/company/mirantis": "https://linkedin.com/company/mirantis",
+       "https://linkedin.com/company/mirohq": "https://linkedin.com/company/mirohq",
+       "https://linkedin.com/company/mitchell-international": "https://linkedin.com/company/mitchell-international",
+       "https://linkedin.com/company/miteksystems": "https://linkedin.com/company/miteksystems",
+       "https://linkedin.com/company/mnc-software": "https://linkedin.com/company/mnc-software",
+       "https://linkedin.com/company/modeln": "https://linkedin.com/company/modeln",
+       "https://linkedin.com/company/modernizing-medicine": "https://linkedin.com/company/modernizing-medicine",
+       "https://linkedin.com/company/mongodbinc": "https://linkedin.com/company/mongodbinc",
+       "https://linkedin.com/company/motive-inc": "https://linkedin.com/company/motive-inc",
+       "https://linkedin.com/company/mozilla-corporation": "https://linkedin.com/company/mozilla-corporation",
+       "https://linkedin.com/company/mresult": "https://linkedin.com/company/mresult",
+       "https://linkedin.com/company/mri-software-llc": "https://linkedin.com/company/mri-software-llc",
+       "https://linkedin.com/company/msc-software": "https://linkedin.com/company/msc-software",
+       "https://linkedin.com/company/mural.co": "https://linkedin.com/company/mural.co",
+       "https://linkedin.com/company/navan": "https://linkedin.com/company/navan",
+       "https://linkedin.com/company/navis": "https://linkedin.com/company/navis",
+       "https://linkedin.com/company/navitaire": "https://linkedin.com/company/navitaire",
+       "https://linkedin.com/company/ncino-inc-": "https://linkedin.com/company/ncino-inc-",
+       "https://linkedin.com/company/neo4j": "https://linkedin.com/company/neo4j",
+       "https://linkedin.com/company/neogov": "https://linkedin.com/company/neogov",
+       "https://linkedin.com/company/netscout": "https://linkedin.com/company/netscout",
+       "https://linkedin.com/company/netsmart": "https://linkedin.com/company/netsmart",
+       "https://linkedin.com/company/netsuite": "https://linkedin.com/company/netsuite",
+       "https://linkedin.com/company/netwrix-corporation": "https://linkedin.com/company/netwrix-corporation",
+       "https://linkedin.com/company/newfold": "https://linkedin.com/company/newfold",
+       "https://linkedin.com/company/new-relic-inc-": "https://linkedin.com/company/new-relic-inc-",
+       "https://linkedin.com/company/nice-systems": "https://linkedin.com/company/nice-systems",
+       "https://linkedin.com/company/ninjaone": "https://linkedin.com/company/ninjaone",
+       "https://linkedin.com/company/nintex": "https://linkedin.com/company/nintex",
+       "https://linkedin.com/company/nisc": "https://linkedin.com/company/nisc",
+       "https://linkedin.com/company/nuance-communications": "https://linkedin.com/company/nuance-communications",
+       "https://linkedin.com/company/nutanix": "https://linkedin.com/company/nutanix",
+       "https://linkedin.com/company/o9solutions": "https://linkedin.com/company/o9solutions",
+       "https://linkedin.com/company/oati": "https://linkedin.com/company/oati",
+       "https://linkedin.com/company/oclc": "https://linkedin.com/company/oclc",
+       "https://linkedin.com/company/odessa-inc-": "https://linkedin.com/company/odessa-inc-",
+       "https://linkedin.com/company/oeconnection": "https://linkedin.com/company/oeconnection",
+       "https://linkedin.com/company/okta-inc-": "https://linkedin.com/company/okta-inc-",
+       "https://linkedin.com/company/omdena": "https://linkedin.com/company/omdena",
+       "https://linkedin.com/company/omnitracs": "https://linkedin.com/company/omnitracs",
+       "https://linkedin.com/company/on24": "https://linkedin.com/company/on24",
+       "https://linkedin.com/company/onespan": "https://linkedin.com/company/onespan",
+       "https://linkedin.com/company/onestream-software": "https://linkedin.com/company/onestream-software",
+       "https://linkedin.com/company/onetrust": "https://linkedin.com/company/onetrust",
+       "https://linkedin.com/company/opengov-inc": "https://linkedin.com/company/opengov-inc",
+       "https://linkedin.com/company/operative": "https://linkedin.com/company/operative",
+       "https://linkedin.com/company/outbrain": "https://linkedin.com/company/outbrain",
+       "https://linkedin.com/company/outcomes-by-insightsoftware": "https://linkedin.com/company/outcomes-by-insightsoftware",
+       "https://linkedin.com/company/outreach-saas": "https://linkedin.com/company/outreach-saas",
+       "https://linkedin.com/company/outsystems": "https://linkedin.com/company/outsystems",
+       "https://linkedin.com/company/palantir-technologies": "https://linkedin.com/company/palantir-technologies",
+       "https://linkedin.com/company/pandadoc": "https://linkedin.com/company/pandadoc",
+       "https://linkedin.com/company/paradoxolivia": "https://linkedin.com/company/paradoxolivia",
+       "https://linkedin.com/company/pas": "https://linkedin.com/company/pas",
+       "https://linkedin.com/company/patientpoint": "https://linkedin.com/company/patientpoint",
+       "https://linkedin.com/company/paycom": "https://linkedin.com/company/paycom",
+       "https://linkedin.com/company/paycor": "https://linkedin.com/company/paycor",
+       "https://linkedin.com/company/paylocity": "https://linkedin.com/company/paylocity",
+       "https://linkedin.com/company/payscale": "https://linkedin.com/company/payscale",
+       "https://linkedin.com/company/pdf-solutions": "https://linkedin.com/company/pdf-solutions",
+       "https://linkedin.com/company/pdi-technologies": "https://linkedin.com/company/pdi-technologies",
+       "https://linkedin.com/company/pendo-io": "https://linkedin.com/company/pendo-io",
+       "https://linkedin.com/company/perforce": "https://linkedin.com/company/perforce",
+       "https://linkedin.com/company/phenomtxm": "https://linkedin.com/company/phenomtxm",
+       "https://linkedin.com/company/picsart-photo-studio": "https://linkedin.com/company/picsart-photo-studio",
+       "https://linkedin.com/company/ping-identity": "https://linkedin.com/company/ping-identity",
+       "https://linkedin.com/company/pitney-bowes": "https://linkedin.com/company/pitney-bowes",
+       "https://linkedin.com/company/placer": "https://linkedin.com/company/placer",
+       "https://linkedin.com/company/plaid-": "https://linkedin.com/company/plaid-",
+       "https://linkedin.com/company/planet-labs": "https://linkedin.com/company/planet-labs",
+       "https://linkedin.com/company/planview": "https://linkedin.com/company/planview",
+       "https://linkedin.com/company/pluralsight": "https://linkedin.com/company/pluralsight",
+       "https://linkedin.com/company/podium": "https://linkedin.com/company/podium",
+       "https://linkedin.com/company/postman-platform": "https://linkedin.com/company/postman-platform",
+       "https://linkedin.com/company/preciselydata": "https://linkedin.com/company/preciselydata",
+       "https://linkedin.com/company/private-access-inc.": "https://linkedin.com/company/private-access-inc.",
+       "https://linkedin.com/company/procore-technologies": "https://linkedin.com/company/procore-technologies",
+       "https://linkedin.com/company/profitboss": "https://linkedin.com/company/profitboss",
+       "https://linkedin.com/company/pro-freelance": "https://linkedin.com/company/pro-freelance",
+       "https://linkedin.com/company/programmer": "https://linkedin.com/company/programmer",
+       "https://linkedin.com/company/progress-software": "https://linkedin.com/company/progress-software",
+       "https://linkedin.com/company/project-44": "https://linkedin.com/company/project-44",
+       "https://linkedin.com/company/prometheusgroup": "https://linkedin.com/company/prometheusgroup",
+       "https://linkedin.com/company/pros": "https://linkedin.com/company/pros",
+       "https://linkedin.com/company/prounlimited": "https://linkedin.com/company/prounlimited",
+       "https://linkedin.com/company/ptcinc": "https://linkedin.com/company/ptcinc",
+       "https://linkedin.com/company/python-software-foundation": "https://linkedin.com/company/python-software-foundation",
+       "https://linkedin.com/company/qad": "https://linkedin.com/company/qad",
+       "https://linkedin.com/company/qasource": "https://linkedin.com/company/qasource",
+       "https://linkedin.com/company/qlik": "https://linkedin.com/company/qlik",
+       "https://linkedin.com/company/qualifacts": "https://linkedin.com/company/qualifacts",
+       "https://linkedin.com/company/quark": "https://linkedin.com/company/quark",
+       "https://linkedin.com/company/quest-software": "https://linkedin.com/company/quest-software",
+       "https://linkedin.com/company/quickbase": "https://linkedin.com/company/quickbase",
+       "https://linkedin.com/company/quotient-technology": "https://linkedin.com/company/quotient-technology",
+       "https://linkedin.com/company/radancy": "https://linkedin.com/company/radancy",
+       "https://linkedin.com/company/realpage": "https://linkedin.com/company/realpage",
+       "https://linkedin.com/company/reddit-com": "https://linkedin.com/company/reddit-com",
+       "https://linkedin.com/company/red-hat": "https://linkedin.com/company/red-hat",
+       "https://linkedin.com/company/redisinc": "https://linkedin.com/company/redisinc",
+       "https://linkedin.com/company/relativityhq": "https://linkedin.com/company/relativityhq",
+       "https://linkedin.com/company/relevantz": "https://linkedin.com/company/relevantz",
+       "https://linkedin.com/company/rentsolutions": "https://linkedin.com/company/rentsolutions",
+       "https://linkedin.com/company/reputation-com": "https://linkedin.com/company/reputation-com",
+       "https://linkedin.com/company/restaurant365-cloud-erp-for-restaurants": "https://linkedin.com/company/restaurant365-cloud-erp-for-restaurants",
+       "https://linkedin.com/company/retired-life": "https://linkedin.com/company/retired-life",
+       "https://linkedin.com/company/revenue-solutions-inc-": "https://linkedin.com/company/revenue-solutions-inc-",
+       "https://linkedin.com/company/ridewithvia": "https://linkedin.com/company/ridewithvia",
+       "https://linkedin.com/company/riskified": "https://linkedin.com/company/riskified",
+       "https://linkedin.com/company/riskonnect-inc": "https://linkedin.com/company/riskonnect-inc",
+       "https://linkedin.com/company/riverbed-technology": "https://linkedin.com/company/riverbed-technology",
+       "https://linkedin.com/company/rldatix": "https://linkedin.com/company/rldatix",
+       "https://linkedin.com/company/rms": "https://linkedin.com/company/rms",
+       "https://linkedin.com/company/roblox": "https://linkedin.com/company/roblox",
+       "https://linkedin.com/company/rovi": "https://linkedin.com/company/rovi",
+       "https://linkedin.com/company/rubrik-inc": "https://linkedin.com/company/rubrik-inc",
+       "https://linkedin.com/company/ruckus-networks": "https://linkedin.com/company/ruckus-networks",
+       "https://linkedin.com/company/saama-technologies": "https://linkedin.com/company/saama-technologies",
+       "https://linkedin.com/company/sageintacct": "https://linkedin.com/company/sageintacct",
+       "https://linkedin.com/company/sagent-lending-technologies": "https://linkedin.com/company/sagent-lending-technologies",
+       "https://linkedin.com/company/sagitec-solutions": "https://linkedin.com/company/sagitec-solutions",
+       "https://linkedin.com/company/sailpoint-technologies": "https://linkedin.com/company/sailpoint-technologies",
+       "https://linkedin.com/company/salarydotcom": "https://linkedin.com/company/salarydotcom",
+       "https://linkedin.com/company/salesforce": "https://linkedin.com/company/salesforce",
+       "https://linkedin.com/company/salesloft": "https://linkedin.com/company/salesloft",
+       "https://linkedin.com/company/samsara": "https://linkedin.com/company/samsara",
+       "https://linkedin.com/company/sapconcur": "https://linkedin.com/company/sapconcur",
+       "https://linkedin.com/company/sas": "https://linkedin.com/company/sas",
+       "https://linkedin.com/company/saviynt": "https://linkedin.com/company/saviynt",
+       "https://linkedin.com/company/scaleai": "https://linkedin.com/company/scaleai",
+       "https://linkedin.com/company/schr-dinger": "https://linkedin.com/company/schr-dinger",
+       "https://linkedin.com/company/seal-software-group": "https://linkedin.com/company/seal-software-group",
+       "https://linkedin.com/company/securitiai": "https://linkedin.com/company/securitiai",
+       "https://linkedin.com/company/securonix": "https://linkedin.com/company/securonix",
+       "https://linkedin.com/company/seismic": "https://linkedin.com/company/seismic",
+       "https://linkedin.com/company/semrush": "https://linkedin.com/company/semrush",
+       "https://linkedin.com/company/servicenow": "https://linkedin.com/company/servicenow",
+       "https://linkedin.com/company/servicetitan": "https://linkedin.com/company/servicetitan",
+       "https://linkedin.com/company/shipt": "https://linkedin.com/company/shipt",
+       "https://linkedin.com/company/shopkeeperapp": "https://linkedin.com/company/shopkeeperapp",
+       "https://linkedin.com/company/shutterfly": "https://linkedin.com/company/shutterfly",
+       "https://linkedin.com/company/siemenssoftware": "https://linkedin.com/company/siemenssoftware",
+       "https://linkedin.com/company/simplifyhealthcare": "https://linkedin.com/company/simplifyhealthcare",
+       "https://linkedin.com/company/sirionlabs": "https://linkedin.com/company/sirionlabs",
+       "https://linkedin.com/company/sisense": "https://linkedin.com/company/sisense",
+       "https://linkedin.com/company/sitecore": "https://linkedin.com/company/sitecore",
+       "https://linkedin.com/company/slbglobal": "https://linkedin.com/company/slbglobal",
+       "https://linkedin.com/company/slice": "https://linkedin.com/company/slice",
+       "https://linkedin.com/company/smarsh": "https://linkedin.com/company/smarsh",
+       "https://linkedin.com/company/smartbear": "https://linkedin.com/company/smartbear",
+       "https://linkedin.com/company/smartrecruiters": "https://linkedin.com/company/smartrecruiters",
+       "https://linkedin.com/company/smartsheet-com": "https://linkedin.com/company/smartsheet-com",
+       "https://linkedin.com/company/snap-inc-co": "https://linkedin.com/company/snap-inc-co",
+       "https://linkedin.com/company/snap-on-business-solutions": "https://linkedin.com/company/snap-on-business-solutions",
+       "https://linkedin.com/company/soci-inc-": "https://linkedin.com/company/soci-inc-",
+       "https://linkedin.com/company/software-engineering-institute": "https://linkedin.com/company/software-engineering-institute",
+       "https://linkedin.com/company/solarwinds": "https://linkedin.com/company/solarwinds",
+       "https://linkedin.com/company/sovos": "https://linkedin.com/company/sovos",
+       "https://linkedin.com/company/splunk": "https://linkedin.com/company/splunk",
+       "https://linkedin.com/company/spoton": "https://linkedin.com/company/spoton",
+       "https://linkedin.com/company/sprinklr": "https://linkedin.com/company/sprinklr",
+       "https://linkedin.com/company/sprout-social-inc-": "https://linkedin.com/company/sprout-social-inc-",
+       "https://linkedin.com/company/sra-samsungreasearchamerica": "https://linkedin.com/company/sra-samsungreasearchamerica",
+       "https://linkedin.com/company/ss-c-technologies": "https://linkedin.com/company/ss-c-technologies",
+       "https://linkedin.com/company/stack-overflow": "https://linkedin.com/company/stack-overflow",
+       "https://linkedin.com/company/stealthstartup": "https://linkedin.com/company/stealthstartup",
+       "https://linkedin.com/company/stratus-technologies": "https://linkedin.com/company/stratus-technologies",
+       "https://linkedin.com/company/stripe": "https://linkedin.com/company/stripe",
+       "https://linkedin.com/company/stubhub": "https://linkedin.com/company/stubhub",
+       "https://linkedin.com/company/successfactors": "https://linkedin.com/company/successfactors",
+       "https://linkedin.com/company/sumo-logic": "https://linkedin.com/company/sumo-logic",
+       "https://linkedin.com/company/sumtotal-systems": "https://linkedin.com/company/sumtotal-systems",
+       "https://linkedin.com/company/symphonyai": "https://linkedin.com/company/symphonyai",
+       "https://linkedin.com/company/symphonyretailcpg": "https://linkedin.com/company/symphonyretailcpg",
+       "https://linkedin.com/company/syncfusion": "https://linkedin.com/company/syncfusion",
+       "https://linkedin.com/company/syndigo": "https://linkedin.com/company/syndigo",
+       "https://linkedin.com/company/synitidata": "https://linkedin.com/company/synitidata",
+       "https://linkedin.com/company/synopsys": "https://linkedin.com/company/synopsys",
+       "https://linkedin.com/company/tableau-software": "https://linkedin.com/company/tableau-software",
+       "https://linkedin.com/company/taboola": "https://linkedin.com/company/taboola",
+       "https://linkedin.com/company/talent-systems-llc": "https://linkedin.com/company/talent-systems-llc",
+       "https://linkedin.com/company/talkdesk": "https://linkedin.com/company/talkdesk",
+       "https://linkedin.com/company/taller-technologies": "https://linkedin.com/company/taller-technologies",
+       "https://linkedin.com/company/taskrabbit": "https://linkedin.com/company/taskrabbit",
+       "https://linkedin.com/company/tcpsoftware": "https://linkedin.com/company/tcpsoftware",
+       "https://linkedin.com/company/tealium": "https://linkedin.com/company/tealium",
+       "https://linkedin.com/company/team-handshake": "https://linkedin.com/company/team-handshake",
+       "https://linkedin.com/company/tebra": "https://linkedin.com/company/tebra",
+       "https://linkedin.com/company/technisys": "https://linkedin.com/company/technisys",
+       "https://linkedin.com/company/tecsys-inc": "https://linkedin.com/company/tecsys-inc",
+       "https://linkedin.com/company/tekion": "https://linkedin.com/company/tekion",
+       "https://linkedin.com/company/teletrac": "https://linkedin.com/company/teletrac",
+       "https://linkedin.com/company/teradata": "https://linkedin.com/company/teradata",
+       "https://linkedin.com/company/the-active-network": "https://linkedin.com/company/the-active-network",
+       "https://linkedin.com/company/the-apache-software-foundation": "https://linkedin.com/company/the-apache-software-foundation",
+       "https://linkedin.com/company/the-linux-foundation": "https://linkedin.com/company/the-linux-foundation",
+       "https://linkedin.com/company/the-mathworks_2": "https://linkedin.com/company/the-mathworks_2",
+       "https://linkedin.com/company/the-reynolds-and-reynolds-company": "https://linkedin.com/company/the-reynolds-and-reynolds-company",
+       "https://linkedin.com/company/thoughtspot": "https://linkedin.com/company/thoughtspot",
+       "https://linkedin.com/company/thousandeyes": "https://linkedin.com/company/thousandeyes",
+       "https://linkedin.com/company/tibco": "https://linkedin.com/company/tibco",
+       "https://linkedin.com/company/tipalti": "https://linkedin.com/company/tipalti",
+       "https://linkedin.com/company/toast-inc": "https://linkedin.com/company/toast-inc",
+       "https://linkedin.com/company/toshibacommerce": "https://linkedin.com/company/toshibacommerce",
+       "https://linkedin.com/company/tracelink": "https://linkedin.com/company/tracelink",
+       "https://linkedin.com/company/trading-technologies": "https://linkedin.com/company/trading-technologies",
+       "https://linkedin.com/company/tricentis": "https://linkedin.com/company/tricentis",
+       "https://linkedin.com/company/trilogy": "https://linkedin.com/company/trilogy",
+       "https://linkedin.com/company/trimble": "https://linkedin.com/company/trimble",
+       "https://linkedin.com/company/turnitin": "https://linkedin.com/company/turnitin",
+       "https://linkedin.com/company/tusimple": "https://linkedin.com/company/tusimple",
+       "https://linkedin.com/company/twilio-inc-": "https://linkedin.com/company/twilio-inc-",
+       "https://linkedin.com/company/tyler-technologies": "https://linkedin.com/company/tyler-technologies",
+       "https://linkedin.com/company/uber-com": "https://linkedin.com/company/uber-com",
+       "https://linkedin.com/company/uipath": "https://linkedin.com/company/uipath",
+       "https://linkedin.com/company/ultimate-software": "https://linkedin.com/company/ultimate-software",
+       "https://linkedin.com/company/unilog-inc": "https://linkedin.com/company/unilog-inc",
+       "https://linkedin.com/company/uniphore": "https://linkedin.com/company/uniphore",
+       "https://linkedin.com/company/unity": "https://linkedin.com/company/unity",
+       "https://linkedin.com/company/upland-software": "https://linkedin.com/company/upland-software",
+       "https://linkedin.com/company/utest": "https://linkedin.com/company/utest",
+       "https://linkedin.com/company/varonis": "https://linkedin.com/company/varonis",
+       "https://linkedin.com/company/veeva-systems": "https://linkedin.com/company/veeva-systems",
+       "https://linkedin.com/company/veritas-technologies-llc": "https://linkedin.com/company/veritas-technologies-llc",
+       "https://linkedin.com/company/verkada": "https://linkedin.com/company/verkada",
+       "https://linkedin.com/company/versa-networks": "https://linkedin.com/company/versa-networks",
+       "https://linkedin.com/company/vertafore": "https://linkedin.com/company/vertafore",
+       "https://linkedin.com/company/vertex-inc.": "https://linkedin.com/company/vertex-inc.",
+       "https://linkedin.com/company/vertex-one": "https://linkedin.com/company/vertex-one",
+       "https://linkedin.com/company/viewpoint-construction-software": "https://linkedin.com/company/viewpoint-construction-software",
+       "https://linkedin.com/company/virgin-pulse": "https://linkedin.com/company/virgin-pulse",
+       "https://linkedin.com/company/vistex": "https://linkedin.com/company/vistex",
+       "https://linkedin.com/company/vitech-systems-group": "https://linkedin.com/company/vitech-systems-group",
+       "https://linkedin.com/company/vmware": "https://linkedin.com/company/vmware",
+       "https://linkedin.com/company/waitr-inc-": "https://linkedin.com/company/waitr-inc-",
+       "https://linkedin.com/company/walkme": "https://linkedin.com/company/walkme",
+       "https://linkedin.com/company/waystar": "https://linkedin.com/company/waystar",
+       "https://linkedin.com/company/wbem-solutions": "https://linkedin.com/company/wbem-solutions",
+       "https://linkedin.com/company/weareinmoment": "https://linkedin.com/company/weareinmoment",
+       "https://linkedin.com/company/we-are-vts": "https://linkedin.com/company/we-are-vts",
+       "https://linkedin.com/company/webflow-inc-": "https://linkedin.com/company/webflow-inc-",
+       "https://linkedin.com/company/webos": "https://linkedin.com/company/webos",
+       "https://linkedin.com/company/webpt": "https://linkedin.com/company/webpt",
+       "https://linkedin.com/company/wellsky": "https://linkedin.com/company/wellsky",
+       "https://linkedin.com/company/wexinc": "https://linkedin.com/company/wexinc",
+       "https://linkedin.com/company/wikimedia-foundation": "https://linkedin.com/company/wikimedia-foundation",
+       "https://linkedin.com/company/willowtreeapps": "https://linkedin.com/company/willowtreeapps",
+       "https://linkedin.com/company/wind-river": "https://linkedin.com/company/wind-river",
+       "https://linkedin.com/company/wishshopping": "https://linkedin.com/company/wishshopping",
+       "https://linkedin.com/company/wolfram-research": "https://linkedin.com/company/wolfram-research",
+       "https://linkedin.com/company/workato": "https://linkedin.com/company/workato",
+       "https://linkedin.com/company/workday": "https://linkedin.com/company/workday",
+       "https://linkedin.com/company/workforce-software": "https://linkedin.com/company/workforce-software",
+       "https://linkedin.com/company/working-by-my-self": "https://linkedin.com/company/working-by-my-self",
+       "https://linkedin.com/company/wrike": "https://linkedin.com/company/wrike",
+       "https://linkedin.com/company/wso2": "https://linkedin.com/company/wso2",
+       "https://linkedin.com/company/xactly-corporation": "https://linkedin.com/company/xactly-corporation",
+       "https://linkedin.com/company/xometry": "https://linkedin.com/company/xometry",
+       "https://linkedin.com/company/xoxoday": "https://linkedin.com/company/xoxoday",
+       "https://linkedin.com/company/yardi": "https://linkedin.com/company/yardi",
+       "https://linkedin.com/company/ymlco": "https://linkedin.com/company/ymlco",
+       "https://linkedin.com/company/zapier": "https://linkedin.com/company/zapier",
+       "https://linkedin.com/company/zendesk": "https://linkedin.com/company/zendesk",
+       "https://linkedin.com/company/zenoti": "https://linkedin.com/company/zenoti",
+       "https://linkedin.com/company/zinniatm": "https://linkedin.com/company/zinniatm",
+       "https://linkedin.com/company/zoominfo": "https://linkedin.com/company/zoominfo",
+       "https://linkedin.com/company/zuora": "https://linkedin.com/company/zuora",
+       "https://linkedin.com/company/zycus": "https://linkedin.com/company/zycus",
+       "https://linkedin.com/company/zywave": "https://linkedin.com/company/zywave"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "the aggregate, demo",
+   "as": "demo (Object-restricted)",
+   "chart": "bar",
+   "object": "company",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "a0474805-365e-4695-9eb4-1561a89493da",
+       "aggregateOperation": "COUNT_NOT_EMPTY",
+       "primaryAxisGroupByFieldMetadataId": "0d42fe2c-9d0a-49ae-925a-a375263eccb7",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Permission denied: Entity performing the request does not have permission: no permission to read field \"linkedinLink\" on \"company\"",
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "the aggregate, admin",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "company",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "a0474805-365e-4695-9eb4-1561a89493da",
+       "aggregateOperation": "COUNT_NOT_EMPTY",
+       "primaryAxisGroupByFieldMetadataId": "0d42fe2c-9d0a-49ae-925a-a375263eccb7",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "workPolicy": "On-Site",
+        "linkedinLink": 0
+       },
+       {
+        "workPolicy": "Hybrid",
+        "linkedinLink": 0
+       },
+       {
+        "workPolicy": "Remote Work",
+        "linkedinLink": 0
+       },
+       {
+        "workPolicy": "Not Set",
+        "linkedinLink": 599
+       }
+      ],
+      "indexBy": "workPolicy",
+      "keys": [
+       "linkedinLink"
+      ],
+      "series": [
+       {
+        "key": "linkedinLink",
+        "label": "Linkedin"
+       }
+      ],
+      "xAxisLabel": "Work Policy",
+      "yAxisLabel": "Count not empty of Linkedin",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "On-Site": "ON_SITE",
+       "Hybrid": "HYBRID",
+       "Remote Work": "REMOTE_WORK"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "a filter on it, demo",
+   "as": "demo (Object-restricted)",
+   "chart": "bar",
+   "object": "company",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "0d42fe2c-9d0a-49ae-925a-a375263eccb7",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "ed344350-bd63-4433-86bf-d06dfa376b68",
+          "fieldMetadataId": "a0474805-365e-4695-9eb4-1561a89493da",
+          "operand": "IS_NOT_EMPTY",
+          "value": "",
+          "type": "LINKS",
+          "label": "Linkedin"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Permission denied: Entity performing the request does not have permission",
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "a filter on it, admin",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "company",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "0d42fe2c-9d0a-49ae-925a-a375263eccb7",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "ed344350-bd63-4433-86bf-d06dfa376b68",
+          "fieldMetadataId": "a0474805-365e-4695-9eb4-1561a89493da",
+          "operand": "IS_NOT_EMPTY",
+          "value": "",
+          "type": "LINKS",
+          "label": "Linkedin"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "workPolicy": "On-Site",
+        "id": 0
+       },
+       {
+        "workPolicy": "Hybrid",
+        "id": 0
+       },
+       {
+        "workPolicy": "Remote Work",
+        "id": 0
+       },
+       {
+        "workPolicy": "Not Set",
+        "id": 599
+       }
+      ],
+      "indexBy": "workPolicy",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Work Policy",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "On-Site": "ON_SITE",
+       "Hybrid": "HYBRID",
+       "Remote Work": "REMOTE_WORK"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "none of it, demo",
+   "as": "demo (Object-restricted)",
+   "chart": "bar",
+   "object": "company",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "0d42fe2c-9d0a-49ae-925a-a375263eccb7",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "workPolicy": "On-Site",
+        "id": 0
+       },
+       {
+        "workPolicy": "Hybrid",
+        "id": 0
+       },
+       {
+        "workPolicy": "Remote Work",
+        "id": 0
+       },
+       {
+        "workPolicy": "Not Set",
+        "id": 599
+       }
+      ],
+      "indexBy": "workPolicy",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Work Policy",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "On-Site": "ON_SITE",
+       "Hybrid": "HYBRID",
+       "Remote Work": "REMOTE_WORK"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "none of it, admin",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "company",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "0d42fe2c-9d0a-49ae-925a-a375263eccb7",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "workPolicy": "On-Site",
+        "id": 0
+       },
+       {
+        "workPolicy": "Hybrid",
+        "id": 0
+       },
+       {
+        "workPolicy": "Remote Work",
+        "id": 0
+       },
+       {
+        "workPolicy": "Not Set",
+        "id": 599
+       }
+      ],
+      "indexBy": "workPolicy",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Work Policy",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "On-Site": "ON_SITE",
+       "Hybrid": "HYBRID",
+       "Remote Work": "REMOTE_WORK"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

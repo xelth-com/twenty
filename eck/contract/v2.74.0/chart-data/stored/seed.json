@@ -1,0 +1,5292 @@
+{
+ "case": "stored/seed",
+ "title": "The charts of the three dashboards of the seed, asked as the page asks them",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:03:32.075Z",
+ "steps": [
+  {
+   "step": "My First Dashboard: Deals by Company",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "stored": {
+     "configurationType": "PIE_CHART",
+     "groupByFieldMetadataId": "a4fcef0a-d548-40f2-88a8-758ba2912725",
+     "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+     "aggregateOperation": "COUNT",
+     "groupBySubFieldName": "name",
+     "dateGranularity": "DAY",
+     "orderBy": "FIELD_ASC",
+     "manualSortOrder": null,
+     "numberFormat": null,
+     "hideEmptyCategory": false,
+     "splitMultiValueFields": true,
+     "filter": null,
+     "timezone": "UTC",
+     "firstDayOfTheWeek": 0,
+     "__typename": "PieChartConfiguration"
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "groupByFieldMetadataId": "a4fcef0a-d548-40f2-88a8-758ba2912725",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupBySubFieldName": "name",
+       "dateGranularity": "DAY",
+       "orderBy": "FIELD_ASC",
+       "manualSortOrder": null,
+       "numberFormat": null,
+       "hideEmptyCategory": false,
+       "splitMultiValueFields": true,
+       "filter": null,
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 0,
+       "__typename": "PieChartConfiguration"
+      },
+      "widgetId": "65bc08f8-9d25-4d2a-87ec-bf1a4f4dbdfb"
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "[24]7.ai",
+        "value": 2
+       },
+       {
+        "key": "Akamai Technologies",
+        "value": 2
+       },
+       {
+        "key": "Allscripts",
+        "value": 2
+       },
+       {
+        "key": "Amdocs",
+        "value": 2
+       },
+       {
+        "key": "Ansys",
+        "value": 2
+       },
+       {
+        "key": "Aricent",
+        "value": 2
+       },
+       {
+        "key": "Autodesk",
+        "value": 2
+       },
+       {
+        "key": "Bosch USA",
+        "value": 2
+       },
+       {
+        "key": "Broadcom Software",
+        "value": 2
+       },
+       {
+        "key": "Cadence Design Systems",
+        "value": 2
+       },
+       {
+        "key": "Café",
+        "value": 2
+       },
+       {
+        "key": "Ceridian",
+        "value": 2
+       },
+       {
+        "key": "Chegg Inc.",
+        "value": 2
+       },
+       {
+        "key": "Cisco",
+        "value": 2
+       },
+       {
+        "key": "Citrix",
+        "value": 2
+       },
+       {
+        "key": "Cloud Software Group",
+        "value": 2
+       },
+       {
+        "key": "Cox Automotive Inc.",
+        "value": 2
+       },
+       {
+        "key": "CSG",
+        "value": 2
+       },
+       {
+        "key": "Databricks",
+        "value": 2
+       },
+       {
+        "key": "Datadog",
+        "value": 2
+       },
+       {
+        "key": "DocuSign",
+        "value": 2
+       },
+       {
+        "key": "Epic",
+        "value": 2
+       },
+       {
+        "key": "Epicor",
+        "value": 2
+       },
+       {
+        "key": "Esri",
+        "value": 2
+       },
+       {
+        "key": "Freelance",
+        "value": 2
+       },
+       {
+        "key": "Freshworks",
+        "value": 2
+       },
+       {
+        "key": "Genesys",
+        "value": 2
+       },
+       {
+        "key": "GlobalLogic",
+        "value": 2
+       },
+       {
+        "key": "Google",
+        "value": 2
+       },
+       {
+        "key": "Informatica",
+        "value": 2
+       },
+       {
+        "key": "Intuit",
+        "value": 2
+       },
+       {
+        "key": "Juniper Networks",
+        "value": 2
+       },
+       {
+        "key": "MathWorks",
+        "value": 2
+       },
+       {
+        "key": "Mavenir",
+        "value": 2
+       },
+       {
+        "key": "Meta",
+        "value": 2
+       },
+       {
+        "key": "Microsoft",
+        "value": 2
+       },
+       {
+        "key": "NetSuite",
+        "value": 2
+       },
+       {
+        "key": "Newfold Digital",
+        "value": 2
+       },
+       {
+        "key": "NICE",
+        "value": 2
+       },
+       {
+        "key": "Nuance Communications",
+        "value": 2
+       },
+       {
+        "key": "Nutanix",
+        "value": 2
+       },
+       {
+        "key": "Okta",
+        "value": 2
+       },
+       {
+        "key": "Paycom",
+        "value": 2
+       },
+       {
+        "key": "Pitney Bowes",
+        "value": 2
+       },
+       {
+        "key": "PTC",
+        "value": 2
+       },
+       {
+        "key": "RealPage, Inc.",
+        "value": 2
+       },
+       {
+        "key": "Red Hat",
+        "value": 2
+       },
+       {
+        "key": "Roblox",
+        "value": 2
+       },
+       {
+        "key": "Salesforce",
+        "value": 2
+       },
+       {
+        "key": "SAP Concur",
+        "value": 2
+       },
+       {
+        "key": "SAS",
+        "value": 2
+       },
+       {
+        "key": "Seal Software, a DocuSign Company",
+        "value": 2
+       },
+       {
+        "key": "ServiceNow",
+        "value": 2
+       },
+       {
+        "key": "Shipt",
+        "value": 2
+       },
+       {
+        "key": "Shutterfly",
+        "value": 2
+       },
+       {
+        "key": "Siemens Digital Industries Software",
+        "value": 2
+       },
+       {
+        "key": "SLB",
+        "value": 2
+       },
+       {
+        "key": "Snap Inc.",
+        "value": 2
+       },
+       {
+        "key": "Splunk",
+        "value": 2
+       },
+       {
+        "key": "Square",
+        "value": 2
+       },
+       {
+        "key": "SS&C Technologies",
+        "value": 2
+       },
+       {
+        "key": "Stripe",
+        "value": 2
+       },
+       {
+        "key": "Synopsys Inc",
+        "value": 2
+       },
+       {
+        "key": "Teradata",
+        "value": 2
+       },
+       {
+        "key": "Trimble Inc.",
+        "value": 2
+       },
+       {
+        "key": "Twilio",
+        "value": 2
+       },
+       {
+        "key": "Tyler Technologies",
+        "value": 2
+       },
+       {
+        "key": "Uber",
+        "value": 2
+       },
+       {
+        "key": "Unity",
+        "value": 2
+       },
+       {
+        "key": "Veeva Systems",
+        "value": 2
+       },
+       {
+        "key": "Veritas Technologies LLC",
+        "value": 2
+       },
+       {
+        "key": "VMware",
+        "value": 2
+       },
+       {
+        "key": "Workday",
+        "value": 2
+       },
+       {
+        "key": "Yardi",
+        "value": 2
+       },
+       {
+        "key": "Zendesk",
+        "value": 2
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "[24]7.ai": "[24]7.ai",
+       "Akamai Technologies": "Akamai Technologies",
+       "Allscripts": "Allscripts",
+       "Amdocs": "Amdocs",
+       "Ansys": "Ansys",
+       "Aricent": "Aricent",
+       "Autodesk": "Autodesk",
+       "Bosch USA": "Bosch USA",
+       "Broadcom Software": "Broadcom Software",
+       "Cadence Design Systems": "Cadence Design Systems",
+       "Café": "Café",
+       "Ceridian": "Ceridian",
+       "Chegg Inc.": "Chegg Inc.",
+       "Cisco": "Cisco",
+       "Citrix": "Citrix",
+       "Cloud Software Group": "Cloud Software Group",
+       "Cox Automotive Inc.": "Cox Automotive Inc.",
+       "CSG": "CSG",
+       "Databricks": "Databricks",
+       "Datadog": "Datadog",
+       "DocuSign": "DocuSign",
+       "Epic": "Epic",
+       "Epicor": "Epicor",
+       "Esri": "Esri",
+       "Freelance": "Freelance",
+       "Freshworks": "Freshworks",
+       "Genesys": "Genesys",
+       "GlobalLogic": "GlobalLogic",
+       "Google": "Google",
+       "Informatica": "Informatica",
+       "Intuit": "Intuit",
+       "Juniper Networks": "Juniper Networks",
+       "MathWorks": "MathWorks",
+       "Mavenir": "Mavenir",
+       "Meta": "Meta",
+       "Microsoft": "Microsoft",
+       "NetSuite": "NetSuite",
+       "Newfold Digital": "Newfold Digital",
+       "NICE": "NICE",
+       "Nuance Communications": "Nuance Communications",
+       "Nutanix": "Nutanix",
+       "Okta": "Okta",
+       "Paycom": "Paycom",
+       "Pitney Bowes": "Pitney Bowes",
+       "PTC": "PTC",
+       "RealPage, Inc.": "RealPage, Inc.",
+       "Red Hat": "Red Hat",
+       "Roblox": "Roblox",
+       "Salesforce": "Salesforce",
+       "SAP Concur": "SAP Concur",
+       "SAS": "SAS",
+       "Seal Software, a DocuSign Company": "Seal Software, a DocuSign Company",
+       "ServiceNow": "ServiceNow",
+       "Shipt": "Shipt",
+       "Shutterfly": "Shutterfly",
+       "Siemens Digital Industries Software": "Siemens Digital Industries Software",
+       "SLB": "SLB",
+       "Snap Inc.": "Snap Inc.",
+       "Splunk": "Splunk",
+       "Square": "Square",
+       "SS&C Technologies": "SS&C Technologies",
+       "Stripe": "Stripe",
+       "Synopsys Inc": "Synopsys Inc",
+       "Teradata": "Teradata",
+       "Trimble Inc.": "Trimble Inc.",
+       "Twilio": "Twilio",
+       "Tyler Technologies": "Tyler Technologies",
+       "Uber": "Uber",
+       "Unity": "Unity",
+       "Veeva Systems": "Veeva Systems",
+       "Veritas Technologies LLC": "Veritas Technologies LLC",
+       "VMware": "VMware",
+       "Workday": "Workday",
+       "Yardi": "Yardi",
+       "Zendesk": "Zendesk"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "company": {
+        "name": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "company": {
+        "name": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 75
+   },
+   "agrees": true
+  },
+  {
+   "step": "My First Dashboard: Pipeline Value by Stage",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "stored": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+     "aggregateOperation": "SUM",
+     "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+     "primaryAxisGroupBySubFieldName": null,
+     "primaryAxisDateGranularity": "DAY",
+     "primaryAxisOrderBy": "FIELD_POSITION_ASC",
+     "primaryAxisManualSortOrder": null,
+     "secondaryAxisGroupByFieldMetadataId": "a4fcef0a-d548-40f2-88a8-758ba2912725",
+     "secondaryAxisGroupBySubFieldName": "name",
+     "secondaryAxisGroupByDateGranularity": "DAY",
+     "secondaryAxisOrderBy": "FIELD_ASC",
+     "secondaryAxisManualSortOrder": null,
+     "omitNullValues": null,
+     "numberFormat": null,
+     "rangeMin": null,
+     "rangeMax": null,
+     "filter": null,
+     "groupMode": null,
+     "layout": "VERTICAL",
+     "isCumulative": null,
+     "splitMultiValueFields": true,
+     "timezone": "UTC",
+     "firstDayOfTheWeek": 0,
+     "__typename": "BarChartConfiguration"
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "primaryAxisGroupBySubFieldName": null,
+       "primaryAxisDateGranularity": "DAY",
+       "primaryAxisOrderBy": "FIELD_POSITION_ASC",
+       "primaryAxisManualSortOrder": null,
+       "secondaryAxisGroupByFieldMetadataId": "a4fcef0a-d548-40f2-88a8-758ba2912725",
+       "secondaryAxisGroupBySubFieldName": "name",
+       "secondaryAxisGroupByDateGranularity": "DAY",
+       "secondaryAxisOrderBy": "FIELD_ASC",
+       "secondaryAxisManualSortOrder": null,
+       "omitNullValues": null,
+       "numberFormat": null,
+       "rangeMin": null,
+       "rangeMax": null,
+       "filter": null,
+       "groupMode": null,
+       "layout": "VERTICAL",
+       "isCumulative": null,
+       "splitMultiValueFields": true,
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 0,
+       "__typename": "BarChartConfiguration"
+      },
+      "widgetId": "1889de7c-e9bd-444c-928c-4e60e3ae0890"
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "[24]7.ai": 620000,
+        "Akamai Technologies": 0,
+        "Allscripts": 95000,
+        "Amdocs": 620000,
+        "Ansys": 0,
+        "Aricent": 85000,
+        "Autodesk": 0,
+        "Bosch USA": 0,
+        "Broadcom Software": 0,
+        "Cadence Design Systems": 0,
+        "Café": 0,
+        "Ceridian": 0,
+        "Chegg Inc.": 3200000,
+        "Cisco": 0,
+        "Citrix": 0,
+        "Cloud Software Group": 0,
+        "Cox Automotive Inc.": 85000,
+        "CSG": 0,
+        "Databricks": 0,
+        "Datadog": 0,
+        "DocuSign": 95000,
+        "Epic": 95000,
+        "Epicor": 680000,
+        "Esri": 0,
+        "Freelance": 0,
+        "Freshworks": 0,
+        "Genesys": 0,
+        "GlobalLogic": 125000,
+        "Google": 0,
+        "Informatica": 195000,
+        "Intuit": 195000,
+        "Juniper Networks": 0,
+        "MathWorks": 0,
+        "Mavenir": 0,
+        "Meta": 0,
+        "Microsoft": 3200000,
+        "NetSuite": 0,
+        "Newfold Digital": 0,
+        "NICE": 320000,
+        "Nuance Communications": 195000,
+        "Nutanix": 0,
+        "Okta": 0,
+        "Paycom": 0,
+        "Pitney Bowes": 680000,
+        "PTC": 320000,
+        "RealPage, Inc.": 65000,
+        "Red Hat": 0,
+        "Roblox": 85000,
+        "Salesforce": 0,
+        "SAP Concur": 680000,
+        "SAS": 0
+       },
+       {
+        "stage": "Screening",
+        "[24]7.ai": 0,
+        "Akamai Technologies": 75000,
+        "Allscripts": 0,
+        "Amdocs": 0,
+        "Ansys": 0,
+        "Aricent": 2100000,
+        "Autodesk": 165000,
+        "Bosch USA": 0,
+        "Broadcom Software": 0,
+        "Cadence Design Systems": 0,
+        "Café": 0,
+        "Ceridian": 850000,
+        "Chegg Inc.": 450000,
+        "Cisco": 0,
+        "Citrix": 850000,
+        "Cloud Software Group": 240000,
+        "Cox Automotive Inc.": 2100000,
+        "CSG": 75000,
+        "Databricks": 0,
+        "Datadog": 240000,
+        "DocuSign": 0,
+        "Epic": 0,
+        "Epicor": 0,
+        "Esri": 0,
+        "Freelance": 0,
+        "Freshworks": 0,
+        "Genesys": 240000,
+        "GlobalLogic": 0,
+        "Google": 0,
+        "Informatica": 0,
+        "Intuit": 0,
+        "Juniper Networks": 0,
+        "MathWorks": 0,
+        "Mavenir": 165000,
+        "Meta": 0,
+        "Microsoft": 450000,
+        "NetSuite": 210000,
+        "Newfold Digital": 280000,
+        "NICE": 0,
+        "Nuance Communications": 0,
+        "Nutanix": 0,
+        "Okta": 0,
+        "Paycom": 210000,
+        "Pitney Bowes": 0,
+        "PTC": 0,
+        "RealPage, Inc.": 0,
+        "Red Hat": 0,
+        "Roblox": 0,
+        "Salesforce": 0,
+        "SAP Concur": 0,
+        "SAS": 280000
+       },
+       {
+        "stage": "Meeting",
+        "[24]7.ai": 0,
+        "Akamai Technologies": 0,
+        "Allscripts": 420000,
+        "Amdocs": 0,
+        "Ansys": 950000,
+        "Aricent": 0,
+        "Autodesk": 0,
+        "Bosch USA": 0,
+        "Broadcom Software": 2800000,
+        "Cadence Design Systems": 950000,
+        "Café": 2800000,
+        "Ceridian": 1600000,
+        "Chegg Inc.": 0,
+        "Cisco": 950000,
+        "Citrix": 1600000,
+        "Cloud Software Group": 1100000,
+        "Cox Automotive Inc.": 0,
+        "CSG": 0,
+        "Databricks": 1500000,
+        "Datadog": 1100000,
+        "DocuSign": 420000,
+        "Epic": 420000,
+        "Epicor": 0,
+        "Esri": 290000,
+        "Freelance": 290000,
+        "Freshworks": 2800000,
+        "Genesys": 1100000,
+        "GlobalLogic": 540000,
+        "Google": 1800000,
+        "Informatica": 0,
+        "Intuit": 0,
+        "Juniper Networks": 1800000,
+        "MathWorks": 670000,
+        "Mavenir": 0,
+        "Meta": 670000,
+        "Microsoft": 0,
+        "NetSuite": 0,
+        "Newfold Digital": 750000,
+        "NICE": 0,
+        "Nuance Communications": 0,
+        "Nutanix": 0,
+        "Okta": 0,
+        "Paycom": 0,
+        "Pitney Bowes": 0,
+        "PTC": 0,
+        "RealPage, Inc.": 0,
+        "Red Hat": 290000,
+        "Roblox": 180000,
+        "Salesforce": 1500000,
+        "SAP Concur": 0,
+        "SAS": 0
+       },
+       {
+        "stage": "Proposal",
+        "[24]7.ai": 0,
+        "Akamai Technologies": 430000,
+        "Allscripts": 0,
+        "Amdocs": 0,
+        "Ansys": 180000,
+        "Aricent": 0,
+        "Autodesk": 580000,
+        "Bosch USA": 350000,
+        "Broadcom Software": 0,
+        "Cadence Design Systems": 180000,
+        "Café": 0,
+        "Ceridian": 0,
+        "Chegg Inc.": 0,
+        "Cisco": 180000,
+        "Citrix": 0,
+        "Cloud Software Group": 0,
+        "Cox Automotive Inc.": 0,
+        "CSG": 430000,
+        "Databricks": 780000,
+        "Datadog": 0,
+        "DocuSign": 0,
+        "Epic": 0,
+        "Epicor": 1950000,
+        "Esri": 0,
+        "Freelance": 0,
+        "Freshworks": 0,
+        "Genesys": 0,
+        "GlobalLogic": 0,
+        "Google": 2500000,
+        "Informatica": 340000,
+        "Intuit": 340000,
+        "Juniper Networks": 2500000,
+        "MathWorks": 890000,
+        "Mavenir": 580000,
+        "Meta": 890000,
+        "Microsoft": 0,
+        "NetSuite": 1350000,
+        "Newfold Digital": 0,
+        "NICE": 0,
+        "Nuance Communications": 340000,
+        "Nutanix": 350000,
+        "Okta": 380000,
+        "Paycom": 1350000,
+        "Pitney Bowes": 1950000,
+        "PTC": 0,
+        "RealPage, Inc.": 155000,
+        "Red Hat": 0,
+        "Roblox": 0,
+        "Salesforce": 780000,
+        "SAP Concur": 1950000,
+        "SAS": 0
+       },
+       {
+        "stage": "Customer",
+        "[24]7.ai": 95000,
+        "Akamai Technologies": 0,
+        "Allscripts": 0,
+        "Amdocs": 95000,
+        "Ansys": 0,
+        "Aricent": 0,
+        "Autodesk": 0,
+        "Bosch USA": 75000,
+        "Broadcom Software": 120000,
+        "Cadence Design Systems": 0,
+        "Café": 120000,
+        "Ceridian": 0,
+        "Chegg Inc.": 0,
+        "Cisco": 0,
+        "Citrix": 0,
+        "Cloud Software Group": 0,
+        "Cox Automotive Inc.": 0,
+        "CSG": 0,
+        "Databricks": 0,
+        "Datadog": 0,
+        "DocuSign": 0,
+        "Epic": 0,
+        "Epicor": 0,
+        "Esri": 720000,
+        "Freelance": 720000,
+        "Freshworks": 120000,
+        "Genesys": 0,
+        "GlobalLogic": 0,
+        "Google": 0,
+        "Informatica": 0,
+        "Intuit": 0,
+        "Juniper Networks": 0,
+        "MathWorks": 0,
+        "Mavenir": 0,
+        "Meta": 0,
+        "Microsoft": 0,
+        "NetSuite": 0,
+        "Newfold Digital": 0,
+        "NICE": 1200000,
+        "Nuance Communications": 0,
+        "Nutanix": 75000,
+        "Okta": 45000,
+        "Paycom": 0,
+        "Pitney Bowes": 0,
+        "PTC": 1200000,
+        "RealPage, Inc.": 0,
+        "Red Hat": 720000,
+        "Roblox": 0,
+        "Salesforce": 0,
+        "SAP Concur": 0,
+        "SAS": 0
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "[24]7.ai",
+       "Akamai Technologies",
+       "Allscripts",
+       "Amdocs",
+       "Ansys",
+       "Aricent",
+       "Autodesk",
+       "Bosch USA",
+       "Broadcom Software",
+       "Cadence Design Systems",
+       "Café",
+       "Ceridian",
+       "Chegg Inc.",
+       "Cisco",
+       "Citrix",
+       "Cloud Software Group",
+       "Cox Automotive Inc.",
+       "CSG",
+       "Databricks",
+       "Datadog",
+       "DocuSign",
+       "Epic",
+       "Epicor",
+       "Esri",
+       "Freelance",
+       "Freshworks",
+       "Genesys",
+       "GlobalLogic",
+       "Google",
+       "Informatica",
+       "Intuit",
+       "Juniper Networks",
+       "MathWorks",
+       "Mavenir",
+       "Meta",
+       "Microsoft",
+       "NetSuite",
+       "Newfold Digital",
+       "NICE",
+       "Nuance Communications",
+       "Nutanix",
+       "Okta",
+       "Paycom",
+       "Pitney Bowes",
+       "PTC",
+       "RealPage, Inc.",
+       "Red Hat",
+       "Roblox",
+       "Salesforce",
+       "SAP Concur"
+      ],
+      "series": [
+       {
+        "key": "[24]7.ai",
+        "label": "[24]7.ai"
+       },
+       {
+        "key": "Akamai Technologies",
+        "label": "Akamai Technologies"
+       },
+       {
+        "key": "Allscripts",
+        "label": "Allscripts"
+       },
+       {
+        "key": "Amdocs",
+        "label": "Amdocs"
+       },
+       {
+        "key": "Ansys",
+        "label": "Ansys"
+       },
+       {
+        "key": "Aricent",
+        "label": "Aricent"
+       },
+       {
+        "key": "Autodesk",
+        "label": "Autodesk"
+       },
+       {
+        "key": "Bosch USA",
+        "label": "Bosch USA"
+       },
+       {
+        "key": "Broadcom Software",
+        "label": "Broadcom Software"
+       },
+       {
+        "key": "Cadence Design Systems",
+        "label": "Cadence Design Systems"
+       },
+       {
+        "key": "Café",
+        "label": "Café"
+       },
+       {
+        "key": "Ceridian",
+        "label": "Ceridian"
+       },
+       {
+        "key": "Chegg Inc.",
+        "label": "Chegg Inc."
+       },
+       {
+        "key": "Cisco",
+        "label": "Cisco"
+       },
+       {
+        "key": "Citrix",
+        "label": "Citrix"
+       },
+       {
+        "key": "Cloud Software Group",
+        "label": "Cloud Software Group"
+       },
+       {
+        "key": "Cox Automotive Inc.",
+        "label": "Cox Automotive Inc."
+       },
+       {
+        "key": "CSG",
+        "label": "CSG"
+       },
+       {
+        "key": "Databricks",
+        "label": "Databricks"
+       },
+       {
+        "key": "Datadog",
+        "label": "Datadog"
+       },
+       {
+        "key": "DocuSign",
+        "label": "DocuSign"
+       },
+       {
+        "key": "Epic",
+        "label": "Epic"
+       },
+       {
+        "key": "Epicor",
+        "label": "Epicor"
+       },
+       {
+        "key": "Esri",
+        "label": "Esri"
+       },
+       {
+        "key": "Freelance",
+        "label": "Freelance"
+       },
+       {
+        "key": "Freshworks",
+        "label": "Freshworks"
+       },
+       {
+        "key": "Genesys",
+        "label": "Genesys"
+       },
+       {
+        "key": "GlobalLogic",
+        "label": "GlobalLogic"
+       },
+       {
+        "key": "Google",
+        "label": "Google"
+       },
+       {
+        "key": "Informatica",
+        "label": "Informatica"
+       },
+       {
+        "key": "Intuit",
+        "label": "Intuit"
+       },
+       {
+        "key": "Juniper Networks",
+        "label": "Juniper Networks"
+       },
+       {
+        "key": "MathWorks",
+        "label": "MathWorks"
+       },
+       {
+        "key": "Mavenir",
+        "label": "Mavenir"
+       },
+       {
+        "key": "Meta",
+        "label": "Meta"
+       },
+       {
+        "key": "Microsoft",
+        "label": "Microsoft"
+       },
+       {
+        "key": "NetSuite",
+        "label": "NetSuite"
+       },
+       {
+        "key": "Newfold Digital",
+        "label": "Newfold Digital"
+       },
+       {
+        "key": "NICE",
+        "label": "NICE"
+       },
+       {
+        "key": "Nuance Communications",
+        "label": "Nuance Communications"
+       },
+       {
+        "key": "Nutanix",
+        "label": "Nutanix"
+       },
+       {
+        "key": "Okta",
+        "label": "Okta"
+       },
+       {
+        "key": "Paycom",
+        "label": "Paycom"
+       },
+       {
+        "key": "Pitney Bowes",
+        "label": "Pitney Bowes"
+       },
+       {
+        "key": "PTC",
+        "label": "PTC"
+       },
+       {
+        "key": "RealPage, Inc.",
+        "label": "RealPage, Inc."
+       },
+       {
+        "key": "Red Hat",
+        "label": "Red Hat"
+       },
+       {
+        "key": "Roblox",
+        "label": "Roblox"
+       },
+       {
+        "key": "Salesforce",
+        "label": "Salesforce"
+       },
+       {
+        "key": "SAP Concur",
+        "label": "SAP Concur"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": true,
+      "formattedToRawLookup": {
+       "[24]7.ai": "[24]7.ai",
+       "Akamai Technologies": "Akamai Technologies",
+       "Allscripts": "Allscripts",
+       "Amdocs": "Amdocs",
+       "Ansys": "Ansys",
+       "Aricent": "Aricent",
+       "Autodesk": "Autodesk",
+       "Bosch USA": "Bosch USA",
+       "Broadcom Software": "Broadcom Software",
+       "Cadence Design Systems": "Cadence Design Systems",
+       "Café": "Café",
+       "Ceridian": "Ceridian",
+       "Chegg Inc.": "Chegg Inc.",
+       "Cisco": "Cisco",
+       "Citrix": "Citrix",
+       "Cloud Software Group": "Cloud Software Group",
+       "Cox Automotive Inc.": "Cox Automotive Inc.",
+       "CSG": "CSG",
+       "Databricks": "Databricks",
+       "Datadog": "Datadog",
+       "DocuSign": "DocuSign",
+       "Epic": "Epic",
+       "Epicor": "Epicor",
+       "Esri": "Esri",
+       "Freelance": "Freelance",
+       "Freshworks": "Freshworks",
+       "Genesys": "Genesys",
+       "GlobalLogic": "GlobalLogic",
+       "Google": "Google",
+       "Informatica": "Informatica",
+       "Intuit": "Intuit",
+       "Juniper Networks": "Juniper Networks",
+       "MathWorks": "MathWorks",
+       "Mavenir": "Mavenir",
+       "Meta": "Meta",
+       "Microsoft": "Microsoft",
+       "NetSuite": "NetSuite",
+       "Newfold Digital": "Newfold Digital",
+       "NICE": "NICE",
+       "Nuance Communications": "Nuance Communications",
+       "Nutanix": "Nutanix",
+       "Okta": "Okta",
+       "Paycom": "Paycom",
+       "Pitney Bowes": "Pitney Bowes",
+       "PTC": "PTC",
+       "RealPage, Inc.": "RealPage, Inc.",
+       "Red Hat": "Red Hat",
+       "Roblox": "Roblox",
+       "Salesforce": "Salesforce",
+       "SAP Concur": "SAP Concur",
+       "SAS": "SAS",
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      },
+      {
+       "company": {
+        "name": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "company": {
+        "name": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 101
+   },
+   "agrees": true
+  },
+  {
+   "step": "My First Dashboard: Revenue Timeline",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "opportunity",
+   "fields": {
+    "stored": {
+     "configurationType": "LINE_CHART",
+     "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+     "aggregateOperation": "SUM",
+     "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+     "primaryAxisGroupBySubFieldName": null,
+     "primaryAxisDateGranularity": "DAY",
+     "primaryAxisOrderBy": "FIELD_ASC",
+     "primaryAxisManualSortOrder": null,
+     "secondaryAxisGroupByFieldMetadataId": null,
+     "secondaryAxisGroupBySubFieldName": null,
+     "secondaryAxisGroupByDateGranularity": "DAY",
+     "secondaryAxisOrderBy": null,
+     "secondaryAxisManualSortOrder": null,
+     "omitNullValues": null,
+     "numberFormat": null,
+     "rangeMin": null,
+     "rangeMax": null,
+     "filter": null,
+     "isStacked": null,
+     "isCumulative": false,
+     "splitMultiValueFields": true,
+     "timezone": "UTC",
+     "firstDayOfTheWeek": 0,
+     "__typename": "LineChartConfiguration"
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisGroupBySubFieldName": null,
+       "primaryAxisDateGranularity": "DAY",
+       "primaryAxisOrderBy": "FIELD_ASC",
+       "primaryAxisManualSortOrder": null,
+       "secondaryAxisGroupByFieldMetadataId": null,
+       "secondaryAxisGroupBySubFieldName": null,
+       "secondaryAxisGroupByDateGranularity": "DAY",
+       "secondaryAxisOrderBy": null,
+       "secondaryAxisManualSortOrder": null,
+       "omitNullValues": null,
+       "numberFormat": null,
+       "rangeMin": null,
+       "rangeMax": null,
+       "filter": null,
+       "isStacked": null,
+       "isCumulative": false,
+       "splitMultiValueFields": true,
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 0,
+       "__typename": "LineChartConfiguration"
+      },
+      "widgetId": "29ac243c-f37a-4fa4-a941-5ed2660789ed"
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_65297ecdbc69767f:amount",
+        "label": "Amount",
+        "data": [
+         {
+          "x": "Nov 20, 2026",
+          "y": 1595000
+         },
+         {
+          "x": "Nov 21, 2026",
+          "y": 95000
+         },
+         {
+          "x": "Nov 22, 2026",
+          "y": 2380000
+         },
+         {
+          "x": "Nov 23, 2026",
+          "y": 2005000
+         },
+         {
+          "x": "Nov 24, 2026",
+          "y": 780000
+         },
+         {
+          "x": "Nov 25, 2026",
+          "y": 0
+         },
+         {
+          "x": "Nov 26, 2026",
+          "y": 0
+         },
+         {
+          "x": "Nov 27, 2026",
+          "y": 6110000
+         },
+         {
+          "x": "Nov 28, 2026",
+          "y": 1050000
+         },
+         {
+          "x": "Nov 29, 2026",
+          "y": 1970000
+         },
+         {
+          "x": "Nov 30, 2026",
+          "y": 95000
+         },
+         {
+          "x": "Dec 1, 2026",
+          "y": 2025000
+         },
+         {
+          "x": "Dec 2, 2026",
+          "y": 350000
+         },
+         {
+          "x": "Dec 3, 2026",
+          "y": 2220000
+         },
+         {
+          "x": "Dec 4, 2026",
+          "y": 900000
+         },
+         {
+          "x": "Dec 5, 2026",
+          "y": 45000
+         },
+         {
+          "x": "Dec 6, 2026",
+          "y": 1695000
+         },
+         {
+          "x": "Dec 7, 2026",
+          "y": 1200000
+         },
+         {
+          "x": "Dec 8, 2026",
+          "y": 2965000
+         },
+         {
+          "x": "Dec 9, 2026",
+          "y": 420000
+         },
+         {
+          "x": "Dec 10, 2026",
+          "y": 3070000
+         },
+         {
+          "x": "Dec 11, 2026",
+          "y": 155000
+         },
+         {
+          "x": "Dec 12, 2026",
+          "y": 1200000
+         },
+         {
+          "x": "Dec 13, 2026",
+          "y": 0
+         },
+         {
+          "x": "Dec 14, 2026",
+          "y": 2100000
+         },
+         {
+          "x": "Dec 15, 2026",
+          "y": 180000
+         },
+         {
+          "x": "Dec 16, 2026",
+          "y": 2615000
+         },
+         {
+          "x": "Dec 17, 2026",
+          "y": 0
+         },
+         {
+          "x": "Dec 18, 2026",
+          "y": 2955000
+         },
+         {
+          "x": "Dec 19, 2026",
+          "y": 710000
+         },
+         {
+          "x": "Dec 20, 2026",
+          "y": 180000
+         },
+         {
+          "x": "Dec 21, 2026",
+          "y": 580000
+         },
+         {
+          "x": "Dec 22, 2026",
+          "y": 0
+         },
+         {
+          "x": "Dec 23, 2026",
+          "y": 75000
+         },
+         {
+          "x": "Dec 24, 2026",
+          "y": 340000
+         },
+         {
+          "x": "Dec 25, 2026",
+          "y": 0
+         },
+         {
+          "x": "Dec 26, 2026",
+          "y": 160000
+         },
+         {
+          "x": "Dec 27, 2026",
+          "y": 2070000
+         },
+         {
+          "x": "Dec 28, 2026",
+          "y": 1465000
+         },
+         {
+          "x": "Dec 29, 2026",
+          "y": 0
+         },
+         {
+          "x": "Dec 30, 2026",
+          "y": 180000
+         },
+         {
+          "x": "Dec 31, 2026",
+          "y": 2740000
+         },
+         {
+          "x": "Jan 1, 2027",
+          "y": 750000
+         },
+         {
+          "x": "Jan 2, 2027",
+          "y": 5950000
+         },
+         {
+          "x": "Jan 3, 2027",
+          "y": 0
+         },
+         {
+          "x": "Jan 4, 2027",
+          "y": 1265000
+         },
+         {
+          "x": "Jan 5, 2027",
+          "y": 495000
+         },
+         {
+          "x": "Jan 6, 2027",
+          "y": 2240000
+         },
+         {
+          "x": "Jan 7, 2027",
+          "y": 75000
+         },
+         {
+          "x": "Jan 8, 2027",
+          "y": 615000
+         },
+         {
+          "x": "Jan 9, 2027",
+          "y": 0
+         },
+         {
+          "x": "Jan 10, 2027",
+          "y": 0
+         },
+         {
+          "x": "Jan 11, 2027",
+          "y": 0
+         },
+         {
+          "x": "Jan 12, 2027",
+          "y": 485000
+         },
+         {
+          "x": "Jan 13, 2027",
+          "y": 0
+         },
+         {
+          "x": "Jan 14, 2027",
+          "y": 450000
+         },
+         {
+          "x": "Jan 15, 2027",
+          "y": 590000
+         },
+         {
+          "x": "Jan 16, 2027",
+          "y": 1755000
+         },
+         {
+          "x": "Jan 17, 2027",
+          "y": 3490000
+         },
+         {
+          "x": "Jan 18, 2027",
+          "y": 320000
+         },
+         {
+          "x": "Jan 19, 2027",
+          "y": 85000
+         },
+         {
+          "x": "Jan 20, 2027",
+          "y": 240000
+         },
+         {
+          "x": "Jan 21, 2027",
+          "y": 850000
+         },
+         {
+          "x": "Jan 22, 2027",
+          "y": 180000
+         },
+         {
+          "x": "Jan 23, 2027",
+          "y": 815000
+         },
+         {
+          "x": "Jan 24, 2027",
+          "y": 195000
+         },
+         {
+          "x": "Jan 25, 2027",
+          "y": 3530000
+         },
+         {
+          "x": "Jan 26, 2027",
+          "y": 680000
+         },
+         {
+          "x": "Jan 27, 2027",
+          "y": 980000
+         },
+         {
+          "x": "Jan 28, 2027",
+          "y": 525000
+         },
+         {
+          "x": "Jan 29, 2027",
+          "y": 810000
+         },
+         {
+          "x": "Jan 30, 2027",
+          "y": 1780000
+         },
+         {
+          "x": "Jan 31, 2027",
+          "y": 3755000
+         },
+         {
+          "x": "Feb 1, 2027",
+          "y": 900000
+         },
+         {
+          "x": "Feb 2, 2027",
+          "y": 95000
+         },
+         {
+          "x": "Feb 3, 2027",
+          "y": 6800000
+         },
+         {
+          "x": "Feb 4, 2027",
+          "y": 2900000
+         },
+         {
+          "x": "Feb 5, 2027",
+          "y": 190000
+         },
+         {
+          "x": "Feb 6, 2027",
+          "y": 2525000
+         },
+         {
+          "x": "Feb 7, 2027",
+          "y": 750000
+         },
+         {
+          "x": "Feb 8, 2027",
+          "y": 4735000
+         },
+         {
+          "x": "Feb 9, 2027",
+          "y": 935000
+         },
+         {
+          "x": "Feb 10, 2027",
+          "y": 0
+         },
+         {
+          "x": "Feb 11, 2027",
+          "y": 1840000
+         },
+         {
+          "x": "Feb 12, 2027",
+          "y": 1430000
+         },
+         {
+          "x": "Feb 13, 2027",
+          "y": 380000
+         },
+         {
+          "x": "Feb 14, 2027",
+          "y": 930000
+         },
+         {
+          "x": "Feb 15, 2027",
+          "y": 180000
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 20, 2026": "2026-11-20",
+       "Nov 21, 2026": "2026-11-21",
+       "Nov 22, 2026": "2026-11-22",
+       "Nov 23, 2026": "2026-11-23",
+       "Nov 24, 2026": "2026-11-24",
+       "Nov 25, 2026": "2026-11-25",
+       "Nov 26, 2026": "2026-11-26",
+       "Nov 27, 2026": "2026-11-27",
+       "Nov 28, 2026": "2026-11-28",
+       "Nov 29, 2026": "2026-11-29",
+       "Nov 30, 2026": "2026-11-30",
+       "Dec 1, 2026": "2026-12-01",
+       "Dec 2, 2026": "2026-12-02",
+       "Dec 3, 2026": "2026-12-03",
+       "Dec 4, 2026": "2026-12-04",
+       "Dec 5, 2026": "2026-12-05",
+       "Dec 6, 2026": "2026-12-06",
+       "Dec 7, 2026": "2026-12-07",
+       "Dec 8, 2026": "2026-12-08",
+       "Dec 9, 2026": "2026-12-09",
+       "Dec 10, 2026": "2026-12-10",
+       "Dec 11, 2026": "2026-12-11",
+       "Dec 12, 2026": "2026-12-12",
+       "Dec 13, 2026": "2026-12-13",
+       "Dec 14, 2026": "2026-12-14",
+       "Dec 15, 2026": "2026-12-15",
+       "Dec 16, 2026": "2026-12-16",
+       "Dec 17, 2026": "2026-12-17",
+       "Dec 18, 2026": "2026-12-18",
+       "Dec 19, 2026": "2026-12-19",
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 22, 2026": "2026-12-22",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 25, 2026": "2026-12-25",
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27",
+       "Dec 28, 2026": "2026-12-28",
+       "Dec 29, 2026": "2026-12-29",
+       "Dec 30, 2026": "2026-12-30",
+       "Dec 31, 2026": "2026-12-31",
+       "Jan 1, 2027": "2027-01-01",
+       "Jan 2, 2027": "2027-01-02",
+       "Jan 3, 2027": "2027-01-03",
+       "Jan 4, 2027": "2027-01-04",
+       "Jan 5, 2027": "2027-01-05",
+       "Jan 6, 2027": "2027-01-06",
+       "Jan 7, 2027": "2027-01-07",
+       "Jan 8, 2027": "2027-01-08",
+       "Jan 9, 2027": "2027-01-09",
+       "Jan 10, 2027": "2027-01-10",
+       "Jan 11, 2027": "2027-01-11",
+       "Jan 12, 2027": "2027-01-12",
+       "Jan 13, 2027": "2027-01-13",
+       "Jan 14, 2027": "2027-01-14",
+       "Jan 15, 2027": "2027-01-15",
+       "Jan 16, 2027": "2027-01-16",
+       "Jan 17, 2027": "2027-01-17",
+       "Jan 18, 2027": "2027-01-18",
+       "Jan 19, 2027": "2027-01-19",
+       "Jan 20, 2027": "2027-01-20",
+       "Jan 21, 2027": "2027-01-21",
+       "Jan 22, 2027": "2027-01-22",
+       "Jan 23, 2027": "2027-01-23",
+       "Jan 24, 2027": "2027-01-24",
+       "Jan 25, 2027": "2027-01-25",
+       "Jan 26, 2027": "2027-01-26",
+       "Jan 27, 2027": "2027-01-27",
+       "Jan 28, 2027": "2027-01-28",
+       "Jan 29, 2027": "2027-01-29",
+       "Jan 30, 2027": "2027-01-30",
+       "Jan 31, 2027": "2027-01-31",
+       "Feb 1, 2027": "2027-02-01",
+       "Feb 2, 2027": "2027-02-02",
+       "Feb 3, 2027": "2027-02-03",
+       "Feb 4, 2027": "2027-02-04",
+       "Feb 5, 2027": "2027-02-05",
+       "Feb 6, 2027": "2027-02-06",
+       "Feb 7, 2027": "2027-02-07",
+       "Feb 8, 2027": "2027-02-08",
+       "Feb 9, 2027": "2027-02-09",
+       "Feb 10, 2027": "2027-02-10",
+       "Feb 11, 2027": "2027-02-11",
+       "Feb 12, 2027": "2027-02-12",
+       "Feb 13, 2027": "2027-02-13",
+       "Feb 14, 2027": "2027-02-14",
+       "Feb 15, 2027": "2027-02-15"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 75
+   },
+   "agrees": true
+  },
+  {
+   "step": "My First Dashboard: Opportunities by Owner",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "stored": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "c69ebd01-9f05-4a4a-9c13-1f5949931563",
+     "primaryAxisGroupBySubFieldName": null,
+     "primaryAxisDateGranularity": "DAY",
+     "primaryAxisOrderBy": "FIELD_ASC",
+     "primaryAxisManualSortOrder": null,
+     "secondaryAxisGroupByFieldMetadataId": "c69ebd01-9f05-4a4a-9c13-1f5949931563",
+     "secondaryAxisGroupBySubFieldName": null,
+     "secondaryAxisGroupByDateGranularity": "DAY",
+     "secondaryAxisOrderBy": "FIELD_ASC",
+     "secondaryAxisManualSortOrder": null,
+     "omitNullValues": null,
+     "numberFormat": null,
+     "rangeMin": null,
+     "rangeMax": null,
+     "filter": null,
+     "groupMode": null,
+     "layout": "HORIZONTAL",
+     "isCumulative": false,
+     "splitMultiValueFields": true,
+     "timezone": "UTC",
+     "firstDayOfTheWeek": 0,
+     "__typename": "BarChartConfiguration"
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "c69ebd01-9f05-4a4a-9c13-1f5949931563",
+       "primaryAxisGroupBySubFieldName": null,
+       "primaryAxisDateGranularity": "DAY",
+       "primaryAxisOrderBy": "FIELD_ASC",
+       "primaryAxisManualSortOrder": null,
+       "secondaryAxisGroupByFieldMetadataId": "c69ebd01-9f05-4a4a-9c13-1f5949931563",
+       "secondaryAxisGroupBySubFieldName": null,
+       "secondaryAxisGroupByDateGranularity": "DAY",
+       "secondaryAxisOrderBy": "FIELD_ASC",
+       "secondaryAxisManualSortOrder": null,
+       "omitNullValues": null,
+       "numberFormat": null,
+       "rangeMin": null,
+       "rangeMax": null,
+       "filter": null,
+       "groupMode": null,
+       "layout": "HORIZONTAL",
+       "isCumulative": false,
+       "splitMultiValueFields": true,
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 0,
+       "__typename": "BarChartConfiguration"
+      },
+      "widgetId": "ba35675b-d159-43d8-bf6e-0ff81fdd034a"
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "owner": "Tim Apple",
+        "Tim Apple": 150
+       }
+      ],
+      "indexBy": "owner",
+      "keys": [
+       "Tim Apple"
+      ],
+      "series": [
+       {
+        "key": "Tim Apple",
+        "label": "Tim Apple"
+       }
+      ],
+      "xAxisLabel": "Count all of ID",
+      "yAxisLabel": "Owner",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "HORIZONTAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Tim Apple": "20202020-0687-4c41-b707-ed1bfca972a7"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "ownerId": true
+      },
+      {
+       "ownerId": true
+      }
+     ],
+     "orderBy": [
+      {
+       "owner": {
+        "name": {
+         "firstName": "AscNullsLast"
+        }
+       }
+      },
+      {
+       "owner": {
+        "name": {
+         "lastName": "AscNullsLast"
+        }
+       }
+      },
+      {
+       "owner": {
+        "id": "AscNullsLast"
+       }
+      },
+      {
+       "owner": {
+        "name": {
+         "firstName": "AscNullsLast"
+        }
+       }
+      },
+      {
+       "owner": {
+        "name": {
+         "lastName": "AscNullsLast"
+        }
+       }
+      },
+      {
+       "owner": {
+        "id": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "20202020-0687-4c41-b707-ed1bfca972a7",
+       "20202020-0687-4c41-b707-ed1bfca972a7"
+      ],
+      "totalCount": 150
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "Customer Dashboard Layout: New Customers Over Time",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "company",
+   "fields": {
+    "stored": {
+     "configurationType": "LINE_CHART",
+     "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "0b8bff54-3fa3-48d2-b5b9-bf768514c2ae",
+     "primaryAxisGroupBySubFieldName": null,
+     "primaryAxisDateGranularity": "DAY",
+     "primaryAxisOrderBy": "FIELD_ASC",
+     "primaryAxisManualSortOrder": null,
+     "secondaryAxisGroupByFieldMetadataId": null,
+     "secondaryAxisGroupBySubFieldName": null,
+     "secondaryAxisGroupByDateGranularity": "DAY",
+     "secondaryAxisOrderBy": null,
+     "secondaryAxisManualSortOrder": null,
+     "omitNullValues": null,
+     "numberFormat": null,
+     "rangeMin": null,
+     "rangeMax": null,
+     "filter": null,
+     "isStacked": null,
+     "isCumulative": null,
+     "splitMultiValueFields": true,
+     "timezone": "UTC",
+     "firstDayOfTheWeek": 1,
+     "__typename": "LineChartConfiguration"
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "0b8bff54-3fa3-48d2-b5b9-bf768514c2ae",
+       "primaryAxisGroupBySubFieldName": null,
+       "primaryAxisDateGranularity": "DAY",
+       "primaryAxisOrderBy": "FIELD_ASC",
+       "primaryAxisManualSortOrder": null,
+       "secondaryAxisGroupByFieldMetadataId": null,
+       "secondaryAxisGroupBySubFieldName": null,
+       "secondaryAxisGroupByDateGranularity": "DAY",
+       "secondaryAxisOrderBy": null,
+       "secondaryAxisManualSortOrder": null,
+       "omitNullValues": null,
+       "numberFormat": null,
+       "rangeMin": null,
+       "rangeMax": null,
+       "filter": null,
+       "isStacked": null,
+       "isCumulative": null,
+       "splitMultiValueFields": true,
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 1,
+       "__typename": "LineChartConfiguration"
+      },
+      "widgetId": "9112348c-a7c8-462c-938d-5d6fcff62827"
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_41dd44f982d91ac8:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "Nov 18, 2026",
+          "y": 599
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Creation date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 18, 2026": "2026-11-18"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [CompanyGroupByInput!]!, $filter: CompanyFilterInput, $orderBy: [CompanyOrderByWithGroupByInput!], $limit: Int) { companiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "createdAt": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "createdAt": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-11-18"
+      ],
+      "totalCount": 599
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "Customer Dashboard Layout: Companies by LinkedIn (Field Permission Test)",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "company",
+   "fields": {
+    "stored": {
+     "configurationType": "PIE_CHART",
+     "groupByFieldMetadataId": "a0474805-365e-4695-9eb4-1561a89493da",
+     "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+     "aggregateOperation": "COUNT",
+     "groupBySubFieldName": "primaryLinkUrl",
+     "dateGranularity": "DAY",
+     "orderBy": "VALUE_DESC",
+     "manualSortOrder": null,
+     "numberFormat": null,
+     "hideEmptyCategory": false,
+     "splitMultiValueFields": true,
+     "filter": null,
+     "timezone": "UTC",
+     "firstDayOfTheWeek": 1,
+     "__typename": "PieChartConfiguration"
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "groupByFieldMetadataId": "a0474805-365e-4695-9eb4-1561a89493da",
+       "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+       "aggregateOperation": "COUNT",
+       "groupBySubFieldName": "primaryLinkUrl",
+       "dateGranularity": "DAY",
+       "orderBy": "VALUE_DESC",
+       "manualSortOrder": null,
+       "numberFormat": null,
+       "hideEmptyCategory": false,
+       "splitMultiValueFields": true,
+       "filter": null,
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 1,
+       "__typename": "PieChartConfiguration"
+      },
+      "widgetId": "562b3161-7d25-4445-a20f-748a2ea5e9bf"
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "https://linkedin.com/company/securonix",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/audible",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/quotient-technology",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/teradata",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/intuit",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/wishshopping",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/versa-networks",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/datasiteglobal",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/bentley-systems",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/eci-software--solutions",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/smartsheet-com",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/tricentis",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/newfold",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/teletrac",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/reddit-com",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/wolfram-research",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/neogov",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/walkme",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/edbpostgres",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/agora-lab-inc",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/benchling",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/ceridian",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/mirantis",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/oati",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/syncfusion",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/the-linux-foundation",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/cox-automotive-inc-",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/oclc",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/taskrabbit",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/vertafore",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/paradoxolivia",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/m-files-corporation",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/pandadoc",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/sailpoint-technologies",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/epic1979",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/talent-systems-llc",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/sumo-logic",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/qad",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/edifecs",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/housecallpro",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/prometheusgroup",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/sprinklr",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/lohika",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/rovi",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/anyone-home-inc",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/dynatrace",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/smartbear",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/technisys",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/channeladvisor",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/oeconnection",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/ymlco",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/turnitin",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/greenhouse-inc-",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/prounlimited",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/applied-systems",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/hhaexchange",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/frontline-education",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/qlik",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/bitsight",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/miteksystems",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/spoton",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/meta",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/in-time-tec",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/confluent",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/ceipal",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/everbridge",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/synopsys",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/dandyofficial",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/zuora",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/mri-software-llc",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/datastax",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/eisgroupltd",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/operative",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/avasoft",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/mozilla-corporation",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/servicenow",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/unity",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/viewpoint-construction-software",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/altium",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/servicetitan",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/nice-systems",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/snap-inc-co",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/tekion",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/aspen-technology",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/diverselynx",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/calypso-technology",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/homebase-app",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/goto",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/the-reynolds-and-reynolds-company",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/ansys-inc",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/o9solutions",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/charles-river-development",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/jellysmack",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/24-7-ai",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/zoominfo",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/grafana-labs",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/mavenir",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/outreach-saas",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/planview",
+        "value": 1
+       },
+       {
+        "key": "https://linkedin.com/company/celonis",
+        "value": 1
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": true,
+      "formattedToRawLookup": {
+       "https://linkedin.com/company/securonix": "https://linkedin.com/company/securonix",
+       "https://linkedin.com/company/audible": "https://linkedin.com/company/audible",
+       "https://linkedin.com/company/quotient-technology": "https://linkedin.com/company/quotient-technology",
+       "https://linkedin.com/company/teradata": "https://linkedin.com/company/teradata",
+       "https://linkedin.com/company/intuit": "https://linkedin.com/company/intuit",
+       "https://linkedin.com/company/wishshopping": "https://linkedin.com/company/wishshopping",
+       "https://linkedin.com/company/versa-networks": "https://linkedin.com/company/versa-networks",
+       "https://linkedin.com/company/datasiteglobal": "https://linkedin.com/company/datasiteglobal",
+       "https://linkedin.com/company/bentley-systems": "https://linkedin.com/company/bentley-systems",
+       "https://linkedin.com/company/eci-software--solutions": "https://linkedin.com/company/eci-software--solutions",
+       "https://linkedin.com/company/smartsheet-com": "https://linkedin.com/company/smartsheet-com",
+       "https://linkedin.com/company/tricentis": "https://linkedin.com/company/tricentis",
+       "https://linkedin.com/company/newfold": "https://linkedin.com/company/newfold",
+       "https://linkedin.com/company/teletrac": "https://linkedin.com/company/teletrac",
+       "https://linkedin.com/company/reddit-com": "https://linkedin.com/company/reddit-com",
+       "https://linkedin.com/company/wolfram-research": "https://linkedin.com/company/wolfram-research",
+       "https://linkedin.com/company/neogov": "https://linkedin.com/company/neogov",
+       "https://linkedin.com/company/walkme": "https://linkedin.com/company/walkme",
+       "https://linkedin.com/company/edbpostgres": "https://linkedin.com/company/edbpostgres",
+       "https://linkedin.com/company/agora-lab-inc": "https://linkedin.com/company/agora-lab-inc",
+       "https://linkedin.com/company/benchling": "https://linkedin.com/company/benchling",
+       "https://linkedin.com/company/ceridian": "https://linkedin.com/company/ceridian",
+       "https://linkedin.com/company/mirantis": "https://linkedin.com/company/mirantis",
+       "https://linkedin.com/company/oati": "https://linkedin.com/company/oati",
+       "https://linkedin.com/company/syncfusion": "https://linkedin.com/company/syncfusion",
+       "https://linkedin.com/company/the-linux-foundation": "https://linkedin.com/company/the-linux-foundation",
+       "https://linkedin.com/company/cox-automotive-inc-": "https://linkedin.com/company/cox-automotive-inc-",
+       "https://linkedin.com/company/oclc": "https://linkedin.com/company/oclc",
+       "https://linkedin.com/company/taskrabbit": "https://linkedin.com/company/taskrabbit",
+       "https://linkedin.com/company/vertafore": "https://linkedin.com/company/vertafore",
+       "https://linkedin.com/company/paradoxolivia": "https://linkedin.com/company/paradoxolivia",
+       "https://linkedin.com/company/m-files-corporation": "https://linkedin.com/company/m-files-corporation",
+       "https://linkedin.com/company/pandadoc": "https://linkedin.com/company/pandadoc",
+       "https://linkedin.com/company/sailpoint-technologies": "https://linkedin.com/company/sailpoint-technologies",
+       "https://linkedin.com/company/epic1979": "https://linkedin.com/company/epic1979",
+       "https://linkedin.com/company/talent-systems-llc": "https://linkedin.com/company/talent-systems-llc",
+       "https://linkedin.com/company/sumo-logic": "https://linkedin.com/company/sumo-logic",
+       "https://linkedin.com/company/qad": "https://linkedin.com/company/qad",
+       "https://linkedin.com/company/edifecs": "https://linkedin.com/company/edifecs",
+       "https://linkedin.com/company/housecallpro": "https://linkedin.com/company/housecallpro",
+       "https://linkedin.com/company/prometheusgroup": "https://linkedin.com/company/prometheusgroup",
+       "https://linkedin.com/company/sprinklr": "https://linkedin.com/company/sprinklr",
+       "https://linkedin.com/company/lohika": "https://linkedin.com/company/lohika",
+       "https://linkedin.com/company/rovi": "https://linkedin.com/company/rovi",
+       "https://linkedin.com/company/anyone-home-inc": "https://linkedin.com/company/anyone-home-inc",
+       "https://linkedin.com/company/dynatrace": "https://linkedin.com/company/dynatrace",
+       "https://linkedin.com/company/smartbear": "https://linkedin.com/company/smartbear",
+       "https://linkedin.com/company/technisys": "https://linkedin.com/company/technisys",
+       "https://linkedin.com/company/channeladvisor": "https://linkedin.com/company/channeladvisor",
+       "https://linkedin.com/company/oeconnection": "https://linkedin.com/company/oeconnection",
+       "https://linkedin.com/company/ymlco": "https://linkedin.com/company/ymlco",
+       "https://linkedin.com/company/turnitin": "https://linkedin.com/company/turnitin",
+       "https://linkedin.com/company/greenhouse-inc-": "https://linkedin.com/company/greenhouse-inc-",
+       "https://linkedin.com/company/prounlimited": "https://linkedin.com/company/prounlimited",
+       "https://linkedin.com/company/applied-systems": "https://linkedin.com/company/applied-systems",
+       "https://linkedin.com/company/hhaexchange": "https://linkedin.com/company/hhaexchange",
+       "https://linkedin.com/company/frontline-education": "https://linkedin.com/company/frontline-education",
+       "https://linkedin.com/company/qlik": "https://linkedin.com/company/qlik",
+       "https://linkedin.com/company/bitsight": "https://linkedin.com/company/bitsight",
+       "https://linkedin.com/company/miteksystems": "https://linkedin.com/company/miteksystems",
+       "https://linkedin.com/company/spoton": "https://linkedin.com/company/spoton",
+       "https://linkedin.com/company/meta": "https://linkedin.com/company/meta",
+       "https://linkedin.com/company/in-time-tec": "https://linkedin.com/company/in-time-tec",
+       "https://linkedin.com/company/confluent": "https://linkedin.com/company/confluent",
+       "https://linkedin.com/company/ceipal": "https://linkedin.com/company/ceipal",
+       "https://linkedin.com/company/everbridge": "https://linkedin.com/company/everbridge",
+       "https://linkedin.com/company/synopsys": "https://linkedin.com/company/synopsys",
+       "https://linkedin.com/company/dandyofficial": "https://linkedin.com/company/dandyofficial",
+       "https://linkedin.com/company/zuora": "https://linkedin.com/company/zuora",
+       "https://linkedin.com/company/mri-software-llc": "https://linkedin.com/company/mri-software-llc",
+       "https://linkedin.com/company/datastax": "https://linkedin.com/company/datastax",
+       "https://linkedin.com/company/eisgroupltd": "https://linkedin.com/company/eisgroupltd",
+       "https://linkedin.com/company/operative": "https://linkedin.com/company/operative",
+       "https://linkedin.com/company/avasoft": "https://linkedin.com/company/avasoft",
+       "https://linkedin.com/company/mozilla-corporation": "https://linkedin.com/company/mozilla-corporation",
+       "https://linkedin.com/company/servicenow": "https://linkedin.com/company/servicenow",
+       "https://linkedin.com/company/unity": "https://linkedin.com/company/unity",
+       "https://linkedin.com/company/viewpoint-construction-software": "https://linkedin.com/company/viewpoint-construction-software",
+       "https://linkedin.com/company/altium": "https://linkedin.com/company/altium",
+       "https://linkedin.com/company/servicetitan": "https://linkedin.com/company/servicetitan",
+       "https://linkedin.com/company/nice-systems": "https://linkedin.com/company/nice-systems",
+       "https://linkedin.com/company/snap-inc-co": "https://linkedin.com/company/snap-inc-co",
+       "https://linkedin.com/company/tekion": "https://linkedin.com/company/tekion",
+       "https://linkedin.com/company/aspen-technology": "https://linkedin.com/company/aspen-technology",
+       "https://linkedin.com/company/diverselynx": "https://linkedin.com/company/diverselynx",
+       "https://linkedin.com/company/calypso-technology": "https://linkedin.com/company/calypso-technology",
+       "https://linkedin.com/company/homebase-app": "https://linkedin.com/company/homebase-app",
+       "https://linkedin.com/company/goto": "https://linkedin.com/company/goto",
+       "https://linkedin.com/company/the-reynolds-and-reynolds-company": "https://linkedin.com/company/the-reynolds-and-reynolds-company",
+       "https://linkedin.com/company/ansys-inc": "https://linkedin.com/company/ansys-inc",
+       "https://linkedin.com/company/o9solutions": "https://linkedin.com/company/o9solutions",
+       "https://linkedin.com/company/charles-river-development": "https://linkedin.com/company/charles-river-development",
+       "https://linkedin.com/company/jellysmack": "https://linkedin.com/company/jellysmack",
+       "https://linkedin.com/company/24-7-ai": "https://linkedin.com/company/24-7-ai",
+       "https://linkedin.com/company/zoominfo": "https://linkedin.com/company/zoominfo",
+       "https://linkedin.com/company/grafana-labs": "https://linkedin.com/company/grafana-labs",
+       "https://linkedin.com/company/mavenir": "https://linkedin.com/company/mavenir",
+       "https://linkedin.com/company/outreach-saas": "https://linkedin.com/company/outreach-saas",
+       "https://linkedin.com/company/planview": "https://linkedin.com/company/planview",
+       "https://linkedin.com/company/celonis": "https://linkedin.com/company/celonis",
+       "https://linkedin.com/company/jumpcloud": "https://linkedin.com/company/jumpcloud"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [CompanyGroupByInput!]!, $filter: CompanyFilterInput, $orderBy: [CompanyOrderByWithGroupByInput!], $limit: Int) { companiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "linkedinLink": {
+        "primaryLinkUrl": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "aggregate": {
+        "totalCount": "DescNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 101
+   },
+   "agrees": true
+  },
+  {
+   "step": "Customer Dashboard Layout: Revenue Distribution",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "company",
+   "fields": {
+    "stored": {
+     "configurationType": "PIE_CHART",
+     "groupByFieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+     "aggregateFieldMetadataId": "7d160795-c118-488e-aa94-dcba8bdb54d2",
+     "aggregateOperation": "SUM",
+     "groupBySubFieldName": null,
+     "dateGranularity": "DAY",
+     "orderBy": "VALUE_DESC",
+     "manualSortOrder": null,
+     "numberFormat": null,
+     "hideEmptyCategory": false,
+     "splitMultiValueFields": true,
+     "filter": null,
+     "timezone": "UTC",
+     "firstDayOfTheWeek": 1,
+     "__typename": "PieChartConfiguration"
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "groupByFieldMetadataId": "d21af17c-3ba3-4892-8cc3-3cdcbd36048d",
+       "aggregateFieldMetadataId": "7d160795-c118-488e-aa94-dcba8bdb54d2",
+       "aggregateOperation": "SUM",
+       "groupBySubFieldName": null,
+       "dateGranularity": "DAY",
+       "orderBy": "VALUE_DESC",
+       "manualSortOrder": null,
+       "numberFormat": null,
+       "hideEmptyCategory": false,
+       "splitMultiValueFields": true,
+       "filter": null,
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 1,
+       "__typename": "PieChartConfiguration"
+      },
+      "widgetId": "e5075176-c19e-42a2-910c-e4332275c27e"
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "SailPoint",
+        "value": 0
+       },
+       {
+        "key": "Planet",
+        "value": 0
+       },
+       {
+        "key": "NetSuite",
+        "value": 0
+       },
+       {
+        "key": "LogMeIn",
+        "value": 0
+       },
+       {
+        "key": "Fast Enterprises, LLC",
+        "value": 0
+       },
+       {
+        "key": "The Apache Software Foundation",
+        "value": 0
+       },
+       {
+        "key": "Appian Corporation",
+        "value": 0
+       },
+       {
+        "key": "Plaid",
+        "value": 0
+       },
+       {
+        "key": "airSlate",
+        "value": 0
+       },
+       {
+        "key": "Meta",
+        "value": 0
+       },
+       {
+        "key": "Jamf",
+        "value": 0
+       },
+       {
+        "key": "Airtable",
+        "value": 0
+       },
+       {
+        "key": "Versa Networks",
+        "value": 0
+       },
+       {
+        "key": "Weave",
+        "value": 0
+       },
+       {
+        "key": "Accruent",
+        "value": 0
+       },
+       {
+        "key": "Alvaria, Inc.",
+        "value": 0
+       },
+       {
+        "key": "Khoros",
+        "value": 0
+       },
+       {
+        "key": "Intapp",
+        "value": 0
+       },
+       {
+        "key": "AdvancedMD",
+        "value": 0
+       },
+       {
+        "key": "Exabeam",
+        "value": 0
+       },
+       {
+        "key": "ServiceNow",
+        "value": 0
+       },
+       {
+        "key": "Zendesk",
+        "value": 0
+       },
+       {
+        "key": "Relativity",
+        "value": 0
+       },
+       {
+        "key": "Aspen Technology",
+        "value": 0
+       },
+       {
+        "key": "DocuSign",
+        "value": 0
+       },
+       {
+        "key": "Seal Software, a DocuSign Company",
+        "value": 0
+       },
+       {
+        "key": "LabVantage Solutions, Inc",
+        "value": 0
+       },
+       {
+        "key": "Braze",
+        "value": 0
+       },
+       {
+        "key": "Blend",
+        "value": 0
+       },
+       {
+        "key": "Dynatrace",
+        "value": 0
+       },
+       {
+        "key": "Zenoti",
+        "value": 0
+       },
+       {
+        "key": "Sagent",
+        "value": 0
+       },
+       {
+        "key": "Retired Life",
+        "value": 0
+       },
+       {
+        "key": "Domo",
+        "value": 0
+       },
+       {
+        "key": "e2open",
+        "value": 0
+       },
+       {
+        "key": "Kronos Incorporated",
+        "value": 0
+       },
+       {
+        "key": "Chetu, Inc.",
+        "value": 0
+       },
+       {
+        "key": "RealPage, Inc.",
+        "value": 0
+       },
+       {
+        "key": "Highspot",
+        "value": 0
+       },
+       {
+        "key": "Toast",
+        "value": 0
+       },
+       {
+        "key": "Calendly",
+        "value": 0
+       },
+       {
+        "key": "ESO",
+        "value": 0
+       },
+       {
+        "key": "ForgeRock",
+        "value": 0
+       },
+       {
+        "key": "SymphonyAI",
+        "value": 0
+       },
+       {
+        "key": "Dialpad",
+        "value": 0
+       },
+       {
+        "key": "AuditBoard",
+        "value": 0
+       },
+       {
+        "key": "Couchbase",
+        "value": 0
+       },
+       {
+        "key": "The Reynolds and Reynolds Company",
+        "value": 0
+       },
+       {
+        "key": "Confluent",
+        "value": 0
+       },
+       {
+        "key": "CyberArk",
+        "value": 0
+       },
+       {
+        "key": "Paycom",
+        "value": 0
+       },
+       {
+        "key": "uTest",
+        "value": 0
+       },
+       {
+        "key": "Allscripts",
+        "value": 0
+       },
+       {
+        "key": "Boomi",
+        "value": 0
+       },
+       {
+        "key": "Cantaloupe Inc",
+        "value": 0
+       },
+       {
+        "key": "PRO Unlimited",
+        "value": 0
+       },
+       {
+        "key": "Medidata Solutions",
+        "value": 0
+       },
+       {
+        "key": "Charles River Development",
+        "value": 0
+       },
+       {
+        "key": "Motive",
+        "value": 0
+       },
+       {
+        "key": "Deltek",
+        "value": 0
+       },
+       {
+        "key": "Avalara",
+        "value": 0
+       },
+       {
+        "key": "Altimetrik",
+        "value": 0
+       },
+       {
+        "key": "SmartBear",
+        "value": 0
+       },
+       {
+        "key": "Ceridian",
+        "value": 0
+       },
+       {
+        "key": "Five9",
+        "value": 0
+       },
+       {
+        "key": "Vitech Systems Group",
+        "value": 0
+       },
+       {
+        "key": "MSC Software",
+        "value": 0
+       },
+       {
+        "key": "Granicus",
+        "value": 0
+       },
+       {
+        "key": "DataStax",
+        "value": 0
+       },
+       {
+        "key": "Branch",
+        "value": 0
+       },
+       {
+        "key": "Ceipal",
+        "value": 0
+       },
+       {
+        "key": "Epicor",
+        "value": 0
+       },
+       {
+        "key": "Mural",
+        "value": 0
+       },
+       {
+        "key": "CA Technologies",
+        "value": 0
+       },
+       {
+        "key": "nCino, Inc.",
+        "value": 0
+       },
+       {
+        "key": "SS&C Blue Prism",
+        "value": 0
+       },
+       {
+        "key": "UiPath",
+        "value": 0
+       },
+       {
+        "key": "Stack Overflow",
+        "value": 0
+       },
+       {
+        "key": "Arbisoft",
+        "value": 0
+       },
+       {
+        "key": "Nintex",
+        "value": 0
+       },
+       {
+        "key": "OpenGov Inc.",
+        "value": 0
+       },
+       {
+        "key": "Saama",
+        "value": 0
+       },
+       {
+        "key": "Dropbox",
+        "value": 0
+       },
+       {
+        "key": "Wikimedia Foundation",
+        "value": 0
+       },
+       {
+        "key": "isolved",
+        "value": 0
+       },
+       {
+        "key": "Model N",
+        "value": 0
+       },
+       {
+        "key": "Cohesity",
+        "value": 0
+       },
+       {
+        "key": "Tecsys Inc.",
+        "value": 0
+       },
+       {
+        "key": "Progress",
+        "value": 0
+       },
+       {
+        "key": "ibi | Information Builders",
+        "value": 0
+       },
+       {
+        "key": "Qualifacts",
+        "value": 0
+       },
+       {
+        "key": "[24]7.ai",
+        "value": 0
+       },
+       {
+        "key": "Unilog",
+        "value": 0
+       },
+       {
+        "key": "Hexagon Asset Lifecycle Intelligence",
+        "value": 0
+       },
+       {
+        "key": "Frontline Education",
+        "value": 0
+       },
+       {
+        "key": "Splunk",
+        "value": 0
+       },
+       {
+        "key": "Sisense",
+        "value": 0
+       },
+       {
+        "key": "SAP SuccessFactors",
+        "value": 0
+       },
+       {
+        "key": "MBO Partners",
+        "value": 0
+       },
+       {
+        "key": "Birdeye",
+        "value": 0
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": true,
+      "formattedToRawLookup": {
+       "SailPoint": "SailPoint",
+       "Planet": "Planet",
+       "NetSuite": "NetSuite",
+       "LogMeIn": "LogMeIn",
+       "Fast Enterprises, LLC": "Fast Enterprises, LLC",
+       "The Apache Software Foundation": "The Apache Software Foundation",
+       "Appian Corporation": "Appian Corporation",
+       "Plaid": "Plaid",
+       "airSlate": "airSlate",
+       "Meta": "Meta",
+       "Jamf": "Jamf",
+       "Airtable": "Airtable",
+       "Versa Networks": "Versa Networks",
+       "Weave": "Weave",
+       "Accruent": "Accruent",
+       "Alvaria, Inc.": "Alvaria, Inc.",
+       "Khoros": "Khoros",
+       "Intapp": "Intapp",
+       "AdvancedMD": "AdvancedMD",
+       "Exabeam": "Exabeam",
+       "ServiceNow": "ServiceNow",
+       "Zendesk": "Zendesk",
+       "Relativity": "Relativity",
+       "Aspen Technology": "Aspen Technology",
+       "DocuSign": "DocuSign",
+       "Seal Software, a DocuSign Company": "Seal Software, a DocuSign Company",
+       "LabVantage Solutions, Inc": "LabVantage Solutions, Inc",
+       "Braze": "Braze",
+       "Blend": "Blend",
+       "Dynatrace": "Dynatrace",
+       "Zenoti": "Zenoti",
+       "Sagent": "Sagent",
+       "Retired Life": "Retired Life",
+       "Domo": "Domo",
+       "e2open": "e2open",
+       "Kronos Incorporated": "Kronos Incorporated",
+       "Chetu, Inc.": "Chetu, Inc.",
+       "RealPage, Inc.": "RealPage, Inc.",
+       "Highspot": "Highspot",
+       "Toast": "Toast",
+       "Calendly": "Calendly",
+       "ESO": "ESO",
+       "ForgeRock": "ForgeRock",
+       "SymphonyAI": "SymphonyAI",
+       "Dialpad": "Dialpad",
+       "AuditBoard": "AuditBoard",
+       "Couchbase": "Couchbase",
+       "The Reynolds and Reynolds Company": "The Reynolds and Reynolds Company",
+       "Confluent": "Confluent",
+       "CyberArk": "CyberArk",
+       "Paycom": "Paycom",
+       "uTest": "uTest",
+       "Allscripts": "Allscripts",
+       "Boomi": "Boomi",
+       "Cantaloupe Inc": "Cantaloupe Inc",
+       "PRO Unlimited": "PRO Unlimited",
+       "Medidata Solutions": "Medidata Solutions",
+       "Charles River Development": "Charles River Development",
+       "Motive": "Motive",
+       "Deltek": "Deltek",
+       "Avalara": "Avalara",
+       "Altimetrik": "Altimetrik",
+       "SmartBear": "SmartBear",
+       "Ceridian": "Ceridian",
+       "Five9": "Five9",
+       "Vitech Systems Group": "Vitech Systems Group",
+       "MSC Software": "MSC Software",
+       "Granicus": "Granicus",
+       "DataStax": "DataStax",
+       "Branch": "Branch",
+       "Ceipal": "Ceipal",
+       "Epicor": "Epicor",
+       "Mural": "Mural",
+       "CA Technologies": "CA Technologies",
+       "nCino, Inc.": "nCino, Inc.",
+       "SS&C Blue Prism": "SS&C Blue Prism",
+       "UiPath": "UiPath",
+       "Stack Overflow": "Stack Overflow",
+       "Arbisoft": "Arbisoft",
+       "Nintex": "Nintex",
+       "OpenGov Inc.": "OpenGov Inc.",
+       "Saama": "Saama",
+       "Dropbox": "Dropbox",
+       "Wikimedia Foundation": "Wikimedia Foundation",
+       "isolved": "isolved",
+       "Model N": "Model N",
+       "Cohesity": "Cohesity",
+       "Tecsys Inc.": "Tecsys Inc.",
+       "Progress": "Progress",
+       "ibi | Information Builders": "ibi | Information Builders",
+       "Qualifacts": "Qualifacts",
+       "[24]7.ai": "[24]7.ai",
+       "Unilog": "Unilog",
+       "Hexagon Asset Lifecycle Intelligence": "Hexagon Asset Lifecycle Intelligence",
+       "Frontline Education": "Frontline Education",
+       "Splunk": "Splunk",
+       "Sisense": "Sisense",
+       "SAP SuccessFactors": "SAP SuccessFactors",
+       "MBO Partners": "MBO Partners",
+       "Birdeye": "Birdeye",
+       "WebPT": "WebPT"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [CompanyGroupByInput!]!, $filter: CompanyFilterInput, $orderBy: [CompanyOrderByWithGroupByInput!], $limit: Int) { companiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAnnualRevenueAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "name": true
+      }
+     ],
+     "orderBy": [
+      {
+       "aggregate": {
+        "sumAnnualRevenueAmountMicros": "DescNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 101
+   },
+   "agrees": true
+  },
+  {
+   "step": "Team Dashboard Layout: Contact Roles",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "person",
+   "fields": {
+    "stored": {
+     "configurationType": "PIE_CHART",
+     "groupByFieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+     "aggregateFieldMetadataId": "f749cf7e-bc71-44fb-a4b7-b514d3c10a8d",
+     "aggregateOperation": "COUNT",
+     "groupBySubFieldName": null,
+     "dateGranularity": "DAY",
+     "orderBy": "VALUE_DESC",
+     "manualSortOrder": null,
+     "numberFormat": null,
+     "hideEmptyCategory": false,
+     "splitMultiValueFields": true,
+     "filter": null,
+     "timezone": "UTC",
+     "firstDayOfTheWeek": 1,
+     "__typename": "PieChartConfiguration"
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "2ab92952-e431-4607-ae85-0cee76f46de2",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "groupByFieldMetadataId": "a28878e0-1492-4fd8-bc93-831ee8d5adeb",
+       "aggregateFieldMetadataId": "f749cf7e-bc71-44fb-a4b7-b514d3c10a8d",
+       "aggregateOperation": "COUNT",
+       "groupBySubFieldName": null,
+       "dateGranularity": "DAY",
+       "orderBy": "VALUE_DESC",
+       "manualSortOrder": null,
+       "numberFormat": null,
+       "hideEmptyCategory": false,
+       "splitMultiValueFields": true,
+       "filter": null,
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 1,
+       "__typename": "PieChartConfiguration"
+      },
+      "widgetId": "0daa1a14-d45f-414a-9c31-56f501a71233"
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Learning disability nurse",
+        "value": 7
+       },
+       {
+        "key": "Chief Marketing Officer",
+        "value": 7
+       },
+       {
+        "key": "Logistics and distribution manager",
+        "value": 6
+       },
+       {
+        "key": "Ecologist",
+        "value": 6
+       },
+       {
+        "key": "Clinical cytogeneticist",
+        "value": 6
+       },
+       {
+        "key": "Therapeutic radiographer",
+        "value": 6
+       },
+       {
+        "key": "Catering manager",
+        "value": 6
+       },
+       {
+        "key": "Nutritional therapist",
+        "value": 6
+       },
+       {
+        "key": "Public house manager",
+        "value": 6
+       },
+       {
+        "key": "General practice doctor",
+        "value": 6
+       },
+       {
+        "key": "Mechanical engineer",
+        "value": 5
+       },
+       {
+        "key": "Chiropodist",
+        "value": 5
+       },
+       {
+        "key": "Graphic designer",
+        "value": 5
+       },
+       {
+        "key": "Sports development officer",
+        "value": 5
+       },
+       {
+        "key": "Wellsite geologist",
+        "value": 5
+       },
+       {
+        "key": "Ranger/warden",
+        "value": 5
+       },
+       {
+        "key": "Patent attorney",
+        "value": 5
+       },
+       {
+        "key": "Osteopath",
+        "value": 5
+       },
+       {
+        "key": "Metallurgist",
+        "value": 5
+       },
+       {
+        "key": "Multimedia specialist",
+        "value": 5
+       },
+       {
+        "key": "Corporate treasurer",
+        "value": 5
+       },
+       {
+        "key": "Automotive engineer",
+        "value": 5
+       },
+       {
+        "key": "Production engineer",
+        "value": 5
+       },
+       {
+        "key": "Media buyer",
+        "value": 5
+       },
+       {
+        "key": "Counselling psychologist",
+        "value": 5
+       },
+       {
+        "key": "Press sub",
+        "value": 5
+       },
+       {
+        "key": "Community development worker",
+        "value": 4
+       },
+       {
+        "key": "Press photographer",
+        "value": 4
+       },
+       {
+        "key": "Conservation officer, nature",
+        "value": 4
+       },
+       {
+        "key": "Sports therapist",
+        "value": 4
+       },
+       {
+        "key": "Industrial buyer",
+        "value": 4
+       },
+       {
+        "key": "Psychologist, clinical",
+        "value": 4
+       },
+       {
+        "key": "Farm manager",
+        "value": 4
+       },
+       {
+        "key": "Armed forces operational officer",
+        "value": 4
+       },
+       {
+        "key": "Environmental health practitioner",
+        "value": 4
+       },
+       {
+        "key": "Designer, furniture",
+        "value": 4
+       },
+       {
+        "key": "Water engineer",
+        "value": 4
+       },
+       {
+        "key": "Psychotherapist, child",
+        "value": 4
+       },
+       {
+        "key": "Theatre stage manager",
+        "value": 4
+       },
+       {
+        "key": "Environmental manager",
+        "value": 4
+       },
+       {
+        "key": "Financial controller",
+        "value": 4
+       },
+       {
+        "key": "Research officer, trade union",
+        "value": 4
+       },
+       {
+        "key": "Site engineer",
+        "value": 4
+       },
+       {
+        "key": "Surveyor, mining",
+        "value": 4
+       },
+       {
+        "key": "Lecturer, higher education",
+        "value": 4
+       },
+       {
+        "key": "Agricultural engineer",
+        "value": 4
+       },
+       {
+        "key": "Surveyor, insurance",
+        "value": 4
+       },
+       {
+        "key": "Trading standards officer",
+        "value": 4
+       },
+       {
+        "key": "Herpetologist",
+        "value": 4
+       },
+       {
+        "key": "Engineer, water",
+        "value": 4
+       },
+       {
+        "key": "Pharmacist, community",
+        "value": 4
+       },
+       {
+        "key": "Exercise physiologist",
+        "value": 4
+       },
+       {
+        "key": "Therapist, drama",
+        "value": 4
+       },
+       {
+        "key": "Civil engineer, consulting",
+        "value": 4
+       },
+       {
+        "key": "Lecturer, further education",
+        "value": 4
+       },
+       {
+        "key": "Production assistant, television",
+        "value": 4
+       },
+       {
+        "key": "Immunologist",
+        "value": 4
+       },
+       {
+        "key": "Bonds trader",
+        "value": 4
+       },
+       {
+        "key": "Waste management officer",
+        "value": 4
+       },
+       {
+        "key": "Optometrist",
+        "value": 4
+       },
+       {
+        "key": "Engineer, biomedical",
+        "value": 4
+       },
+       {
+        "key": "Historic buildings inspector/conservation officer",
+        "value": 4
+       },
+       {
+        "key": "Radiographer, therapeutic",
+        "value": 4
+       },
+       {
+        "key": "Surveyor, land/geomatics",
+        "value": 4
+       },
+       {
+        "key": "Theatre director",
+        "value": 4
+       },
+       {
+        "key": "Public relations officer",
+        "value": 4
+       },
+       {
+        "key": "Pathologist",
+        "value": 4
+       },
+       {
+        "key": "Exhibition designer",
+        "value": 3
+       },
+       {
+        "key": "Art therapist",
+        "value": 3
+       },
+       {
+        "key": "Ergonomist",
+        "value": 3
+       },
+       {
+        "key": "Artist",
+        "value": 3
+       },
+       {
+        "key": "Freight forwarder",
+        "value": 3
+       },
+       {
+        "key": "Scientific laboratory technician",
+        "value": 3
+       },
+       {
+        "key": "Sound technician, broadcasting/film/video",
+        "value": 3
+       },
+       {
+        "key": "Editorial assistant",
+        "value": 3
+       },
+       {
+        "key": "Plant breeder/geneticist",
+        "value": 3
+       },
+       {
+        "key": "Runner, broadcasting/film/video",
+        "value": 3
+       },
+       {
+        "key": "Media planner",
+        "value": 3
+       },
+       {
+        "key": "Personal assistant",
+        "value": 3
+       },
+       {
+        "key": "Camera operator",
+        "value": 3
+       },
+       {
+        "key": "Call centre manager",
+        "value": 3
+       },
+       {
+        "key": "Investment banker, corporate",
+        "value": 3
+       },
+       {
+        "key": "Environmental education officer",
+        "value": 3
+       },
+       {
+        "key": "Product manager",
+        "value": 3
+       },
+       {
+        "key": "Medical secretary",
+        "value": 3
+       },
+       {
+        "key": "Engineer, automotive",
+        "value": 3
+       },
+       {
+        "key": "Merchandiser, retail",
+        "value": 3
+       },
+       {
+        "key": "Homeopath",
+        "value": 3
+       },
+       {
+        "key": "Legal secretary",
+        "value": 3
+       },
+       {
+        "key": "Chartered public finance accountant",
+        "value": 3
+       },
+       {
+        "key": "Tourism officer",
+        "value": 3
+       },
+       {
+        "key": "Ship broker",
+        "value": 3
+       },
+       {
+        "key": "Research scientist (maths)",
+        "value": 3
+       },
+       {
+        "key": "Commercial/residential surveyor",
+        "value": 3
+       },
+       {
+        "key": "Financial trader",
+        "value": 3
+       },
+       {
+        "key": "Clinical embryologist",
+        "value": 3
+       },
+       {
+        "key": "Forest/woodland manager",
+        "value": 3
+       },
+       {
+        "key": "Social researcher",
+        "value": 3
+       },
+       {
+        "key": "Engineer, energy",
+        "value": 3
+       },
+       {
+        "key": "Radio producer",
+        "value": 3
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": true,
+      "formattedToRawLookup": {
+       "Learning disability nurse": "Learning disability nurse",
+       "Chief Marketing Officer": "Chief Marketing Officer",
+       "Logistics and distribution manager": "Logistics and distribution manager",
+       "Ecologist": "Ecologist",
+       "Clinical cytogeneticist": "Clinical cytogeneticist",
+       "Therapeutic radiographer": "Therapeutic radiographer",
+       "Catering manager": "Catering manager",
+       "Nutritional therapist": "Nutritional therapist",
+       "Public house manager": "Public house manager",
+       "General practice doctor": "General practice doctor",
+       "Mechanical engineer": "Mechanical engineer",
+       "Chiropodist": "Chiropodist",
+       "Graphic designer": "Graphic designer",
+       "Sports development officer": "Sports development officer",
+       "Wellsite geologist": "Wellsite geologist",
+       "Ranger/warden": "Ranger/warden",
+       "Patent attorney": "Patent attorney",
+       "Osteopath": "Osteopath",
+       "Metallurgist": "Metallurgist",
+       "Multimedia specialist": "Multimedia specialist",
+       "Corporate treasurer": "Corporate treasurer",
+       "Automotive engineer": "Automotive engineer",
+       "Production engineer": "Production engineer",
+       "Media buyer": "Media buyer",
+       "Counselling psychologist": "Counselling psychologist",
+       "Press sub": "Press sub",
+       "Community development worker": "Community development worker",
+       "Press photographer": "Press photographer",
+       "Conservation officer, nature": "Conservation officer, nature",
+       "Sports therapist": "Sports therapist",
+       "Industrial buyer": "Industrial buyer",
+       "Psychologist, clinical": "Psychologist, clinical",
+       "Farm manager": "Farm manager",
+       "Armed forces operational officer": "Armed forces operational officer",
+       "Environmental health practitioner": "Environmental health practitioner",
+       "Designer, furniture": "Designer, furniture",
+       "Water engineer": "Water engineer",
+       "Psychotherapist, child": "Psychotherapist, child",
+       "Theatre stage manager": "Theatre stage manager",
+       "Environmental manager": "Environmental manager",
+       "Financial controller": "Financial controller",
+       "Research officer, trade union": "Research officer, trade union",
+       "Site engineer": "Site engineer",
+       "Surveyor, mining": "Surveyor, mining",
+       "Lecturer, higher education": "Lecturer, higher education",
+       "Agricultural engineer": "Agricultural engineer",
+       "Surveyor, insurance": "Surveyor, insurance",
+       "Trading standards officer": "Trading standards officer",
+       "Herpetologist": "Herpetologist",
+       "Engineer, water": "Engineer, water",
+       "Pharmacist, community": "Pharmacist, community",
+       "Exercise physiologist": "Exercise physiologist",
+       "Therapist, drama": "Therapist, drama",
+       "Civil engineer, consulting": "Civil engineer, consulting",
+       "Lecturer, further education": "Lecturer, further education",
+       "Production assistant, television": "Production assistant, television",
+       "Immunologist": "Immunologist",
+       "Bonds trader": "Bonds trader",
+       "Waste management officer": "Waste management officer",
+       "Optometrist": "Optometrist",
+       "Engineer, biomedical": "Engineer, biomedical",
+       "Historic buildings inspector/conservation officer": "Historic buildings inspector/conservation officer",
+       "Radiographer, therapeutic": "Radiographer, therapeutic",
+       "Surveyor, land/geomatics": "Surveyor, land/geomatics",
+       "Theatre director": "Theatre director",
+       "Public relations officer": "Public relations officer",
+       "Pathologist": "Pathologist",
+       "Exhibition designer": "Exhibition designer",
+       "Art therapist": "Art therapist",
+       "Ergonomist": "Ergonomist",
+       "Artist": "Artist",
+       "Freight forwarder": "Freight forwarder",
+       "Scientific laboratory technician": "Scientific laboratory technician",
+       "Sound technician, broadcasting/film/video": "Sound technician, broadcasting/film/video",
+       "Editorial assistant": "Editorial assistant",
+       "Plant breeder/geneticist": "Plant breeder/geneticist",
+       "Runner, broadcasting/film/video": "Runner, broadcasting/film/video",
+       "Media planner": "Media planner",
+       "Personal assistant": "Personal assistant",
+       "Camera operator": "Camera operator",
+       "Call centre manager": "Call centre manager",
+       "Investment banker, corporate": "Investment banker, corporate",
+       "Environmental education officer": "Environmental education officer",
+       "Product manager": "Product manager",
+       "Medical secretary": "Medical secretary",
+       "Engineer, automotive": "Engineer, automotive",
+       "Merchandiser, retail": "Merchandiser, retail",
+       "Homeopath": "Homeopath",
+       "Legal secretary": "Legal secretary",
+       "Chartered public finance accountant": "Chartered public finance accountant",
+       "Tourism officer": "Tourism officer",
+       "Ship broker": "Ship broker",
+       "Research scientist (maths)": "Research scientist (maths)",
+       "Commercial/residential surveyor": "Commercial/residential surveyor",
+       "Financial trader": "Financial trader",
+       "Clinical embryologist": "Clinical embryologist",
+       "Forest/woodland manager": "Forest/woodland manager",
+       "Social researcher": "Social researcher",
+       "Engineer, energy": "Engineer, energy",
+       "Radio producer": "Radio producer",
+       "Physiotherapist": "Physiotherapist"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [PersonGroupByInput!]!, $filter: PersonFilterInput, $orderBy: [PersonOrderByWithGroupByInput!], $limit: Int) { peopleGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "jobTitle": true
+      }
+     ],
+     "orderBy": [
+      {
+       "aggregate": {
+        "totalCount": "DescNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 101
+   },
+   "agrees": true
+  },
+  {
+   "step": "Sales Dashboard Layout: Pipeline Value by Close Date (Stacked by Stage)",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "stored": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+     "aggregateOperation": "SUM",
+     "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+     "primaryAxisGroupBySubFieldName": null,
+     "primaryAxisDateGranularity": "DAY",
+     "primaryAxisOrderBy": "FIELD_ASC",
+     "primaryAxisManualSortOrder": null,
+     "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+     "secondaryAxisGroupBySubFieldName": null,
+     "secondaryAxisGroupByDateGranularity": "DAY",
+     "secondaryAxisOrderBy": null,
+     "secondaryAxisManualSortOrder": null,
+     "omitNullValues": null,
+     "numberFormat": null,
+     "rangeMin": null,
+     "rangeMax": null,
+     "filter": null,
+     "groupMode": null,
+     "layout": "VERTICAL",
+     "isCumulative": null,
+     "splitMultiValueFields": true,
+     "timezone": "UTC",
+     "firstDayOfTheWeek": 1,
+     "__typename": "BarChartConfiguration"
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisGroupBySubFieldName": null,
+       "primaryAxisDateGranularity": "DAY",
+       "primaryAxisOrderBy": "FIELD_ASC",
+       "primaryAxisManualSortOrder": null,
+       "secondaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "secondaryAxisGroupBySubFieldName": null,
+       "secondaryAxisGroupByDateGranularity": "DAY",
+       "secondaryAxisOrderBy": null,
+       "secondaryAxisManualSortOrder": null,
+       "omitNullValues": null,
+       "numberFormat": null,
+       "rangeMin": null,
+       "rangeMax": null,
+       "filter": null,
+       "groupMode": null,
+       "layout": "VERTICAL",
+       "isCumulative": null,
+       "splitMultiValueFields": true,
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 1,
+       "__typename": "BarChartConfiguration"
+      },
+      "widgetId": "d2885278-c48d-44e7-a28f-5bce4287b6b4"
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Nov 20, 2026",
+        "Proposal": 890000,
+        "Screening": 165000,
+        "Meeting": 540000,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Nov 21, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 95000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Nov 22, 2026",
+        "Proposal": 780000,
+        "Screening": 0,
+        "Meeting": 1600000,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Nov 23, 2026",
+        "Proposal": 0,
+        "Screening": 615000,
+        "Meeting": 670000,
+        "New": 0,
+        "Customer": 720000
+       },
+       {
+        "closeDate": "Nov 24, 2026",
+        "Proposal": 780000,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Nov 25, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Nov 26, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Nov 27, 2026",
+        "Proposal": 340000,
+        "Screening": 0,
+        "Meeting": 5050000,
+        "New": 0,
+        "Customer": 720000
+       },
+       {
+        "closeDate": "Nov 28, 2026",
+        "Proposal": 770000,
+        "Screening": 280000,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Nov 29, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 1800000,
+        "New": 170000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Nov 30, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 95000
+       },
+       {
+        "closeDate": "Dec 1, 2026",
+        "Proposal": 1950000,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 75000
+       },
+       {
+        "closeDate": "Dec 2, 2026",
+        "Proposal": 350000,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 3, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 1600000,
+        "New": 620000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 4, 2026",
+        "Proposal": 0,
+        "Screening": 280000,
+        "Meeting": 0,
+        "New": 620000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 5, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 45000
+       },
+       {
+        "closeDate": "Dec 6, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 1500000,
+        "New": 195000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 7, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 1200000
+       },
+       {
+        "closeDate": "Dec 8, 2026",
+        "Proposal": 350000,
+        "Screening": 0,
+        "Meeting": 2550000,
+        "New": 65000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 9, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 420000,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 10, 2026",
+        "Proposal": 2220000,
+        "Screening": 850000,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 11, 2026",
+        "Proposal": 155000,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 12, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 1200000
+       },
+       {
+        "closeDate": "Dec 13, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 14, 2026",
+        "Proposal": 0,
+        "Screening": 2100000,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 15, 2026",
+        "Proposal": 180000,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 16, 2026",
+        "Proposal": 1950000,
+        "Screening": 0,
+        "Meeting": 540000,
+        "New": 125000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 17, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 18, 2026",
+        "Proposal": 155000,
+        "Screening": 0,
+        "Meeting": 2800000,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 19, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 710000,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 20, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 180000,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 21, 2026",
+        "Proposal": 580000,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 22, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 23, 2026",
+        "Proposal": 0,
+        "Screening": 75000,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 24, 2026",
+        "Proposal": 340000,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 25, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 26, 2026",
+        "Proposal": 0,
+        "Screening": 75000,
+        "Meeting": 0,
+        "New": 85000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 27, 2026",
+        "Proposal": 1950000,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 120000
+       },
+       {
+        "closeDate": "Dec 28, 2026",
+        "Proposal": 350000,
+        "Screening": 0,
+        "Meeting": 670000,
+        "New": 445000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 29, 2026",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 30, 2026",
+        "Proposal": 180000,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Dec 31, 2026",
+        "Proposal": 2500000,
+        "Screening": 240000,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 1, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 750000,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 2, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 2750000,
+        "New": 3200000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 3, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 4, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 65000,
+        "Customer": 1200000
+       },
+       {
+        "closeDate": "Jan 5, 2027",
+        "Proposal": 0,
+        "Screening": 450000,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 45000
+       },
+       {
+        "closeDate": "Jan 6, 2027",
+        "Proposal": 2240000,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 7, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 75000
+       },
+       {
+        "closeDate": "Jan 8, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 540000,
+        "New": 0,
+        "Customer": 75000
+       },
+       {
+        "closeDate": "Jan 9, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 10, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 11, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 12, 2027",
+        "Proposal": 0,
+        "Screening": 165000,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 320000
+       },
+       {
+        "closeDate": "Jan 13, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 14, 2027",
+        "Proposal": 0,
+        "Screening": 450000,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 15, 2027",
+        "Proposal": 380000,
+        "Screening": 210000,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 16, 2027",
+        "Proposal": 580000,
+        "Screening": 75000,
+        "Meeting": 1100000,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 17, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 290000,
+        "New": 3200000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 18, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 320000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 19, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 85000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 20, 2027",
+        "Proposal": 0,
+        "Screening": 240000,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 21, 2027",
+        "Proposal": 0,
+        "Screening": 850000,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 22, 2027",
+        "Proposal": 180000,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 23, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 815000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 24, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 195000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 25, 2027",
+        "Proposal": 0,
+        "Screening": 2100000,
+        "Meeting": 1240000,
+        "New": 190000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 26, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 680000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 27, 2027",
+        "Proposal": 0,
+        "Screening": 240000,
+        "Meeting": 420000,
+        "New": 0,
+        "Customer": 320000
+       },
+       {
+        "closeDate": "Jan 28, 2027",
+        "Proposal": 430000,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 0,
+        "Customer": 95000
+       },
+       {
+        "closeDate": "Jan 29, 2027",
+        "Proposal": 490000,
+        "Screening": 0,
+        "Meeting": 0,
+        "New": 320000,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 30, 2027",
+        "Proposal": 0,
+        "Screening": 280000,
+        "Meeting": 1500000,
+        "New": 0,
+        "Customer": 0
+       },
+       {
+        "closeDate": "Jan 31, 2027",
+        "Proposal": 0,
+        "Screening": 0,
+        "Meeting": 1100000,
+        "New": 0,
+        "Customer": 0
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "Proposal",
+       "Screening",
+       "Meeting",
+       "New",
+       "Customer"
+      ],
+      "series": [
+       {
+        "key": "Proposal",
+        "label": "Proposal"
+       },
+       {
+        "key": "Screening",
+        "label": "Screening"
+       },
+       {
+        "key": "Meeting",
+        "label": "Meeting"
+       },
+       {
+        "key": "New",
+        "label": "New"
+       },
+       {
+        "key": "Customer",
+        "label": "Customer"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Proposal": "PROPOSAL",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "New": "NEW",
+       "Customer": "CUSTOMER",
+       "Nov 20, 2026": "2026-11-20",
+       "Nov 21, 2026": "2026-11-21",
+       "Nov 22, 2026": "2026-11-22",
+       "Nov 23, 2026": "2026-11-23",
+       "Nov 24, 2026": "2026-11-24",
+       "Nov 25, 2026": "2026-11-25",
+       "Nov 26, 2026": "2026-11-26",
+       "Nov 27, 2026": "2026-11-27",
+       "Nov 28, 2026": "2026-11-28",
+       "Nov 29, 2026": "2026-11-29",
+       "Nov 30, 2026": "2026-11-30",
+       "Dec 1, 2026": "2026-12-01",
+       "Dec 2, 2026": "2026-12-02",
+       "Dec 3, 2026": "2026-12-03",
+       "Dec 4, 2026": "2026-12-04",
+       "Dec 5, 2026": "2026-12-05",
+       "Dec 6, 2026": "2026-12-06",
+       "Dec 7, 2026": "2026-12-07",
+       "Dec 8, 2026": "2026-12-08",
+       "Dec 9, 2026": "2026-12-09",
+       "Dec 10, 2026": "2026-12-10",
+       "Dec 11, 2026": "2026-12-11",
+       "Dec 12, 2026": "2026-12-12",
+       "Dec 13, 2026": "2026-12-13",
+       "Dec 14, 2026": "2026-12-14",
+       "Dec 15, 2026": "2026-12-15",
+       "Dec 16, 2026": "2026-12-16",
+       "Dec 17, 2026": "2026-12-17",
+       "Dec 18, 2026": "2026-12-18",
+       "Dec 19, 2026": "2026-12-19",
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 22, 2026": "2026-12-22",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 25, 2026": "2026-12-25",
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27",
+       "Dec 28, 2026": "2026-12-28",
+       "Dec 29, 2026": "2026-12-29",
+       "Dec 30, 2026": "2026-12-30",
+       "Dec 31, 2026": "2026-12-31",
+       "Jan 1, 2027": "2027-01-01",
+       "Jan 2, 2027": "2027-01-02",
+       "Jan 3, 2027": "2027-01-03",
+       "Jan 4, 2027": "2027-01-04",
+       "Jan 5, 2027": "2027-01-05",
+       "Jan 6, 2027": "2027-01-06",
+       "Jan 7, 2027": "2027-01-07",
+       "Jan 8, 2027": "2027-01-08",
+       "Jan 9, 2027": "2027-01-09",
+       "Jan 10, 2027": "2027-01-10",
+       "Jan 11, 2027": "2027-01-11",
+       "Jan 12, 2027": "2027-01-12",
+       "Jan 13, 2027": "2027-01-13",
+       "Jan 14, 2027": "2027-01-14",
+       "Jan 15, 2027": "2027-01-15",
+       "Jan 16, 2027": "2027-01-16",
+       "Jan 17, 2027": "2027-01-17",
+       "Jan 18, 2027": "2027-01-18",
+       "Jan 19, 2027": "2027-01-19",
+       "Jan 20, 2027": "2027-01-20",
+       "Jan 21, 2027": "2027-01-21",
+       "Jan 22, 2027": "2027-01-22",
+       "Jan 23, 2027": "2027-01-23",
+       "Jan 24, 2027": "2027-01-24",
+       "Jan 25, 2027": "2027-01-25",
+       "Jan 26, 2027": "2027-01-26",
+       "Jan 27, 2027": "2027-01-27",
+       "Jan 28, 2027": "2027-01-28",
+       "Jan 29, 2027": "2027-01-29",
+       "Jan 30, 2027": "2027-01-30",
+       "Jan 31, 2027": "2027-01-31"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      },
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 101
+   },
+   "agrees": true
+  },
+  {
+   "step": "Sales Dashboard Layout: Revenue Forecast",
+   "as": "admin (Admin)",
+   "chart": "line",
+   "object": "opportunity",
+   "fields": {
+    "stored": {
+     "configurationType": "LINE_CHART",
+     "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+     "aggregateOperation": "SUM",
+     "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+     "primaryAxisGroupBySubFieldName": null,
+     "primaryAxisDateGranularity": "DAY",
+     "primaryAxisOrderBy": "FIELD_ASC",
+     "primaryAxisManualSortOrder": null,
+     "secondaryAxisGroupByFieldMetadataId": null,
+     "secondaryAxisGroupBySubFieldName": null,
+     "secondaryAxisGroupByDateGranularity": "DAY",
+     "secondaryAxisOrderBy": null,
+     "secondaryAxisManualSortOrder": null,
+     "omitNullValues": null,
+     "numberFormat": null,
+     "rangeMin": null,
+     "rangeMax": null,
+     "filter": null,
+     "isStacked": null,
+     "isCumulative": null,
+     "splitMultiValueFields": true,
+     "timezone": "UTC",
+     "firstDayOfTheWeek": 1,
+     "__typename": "LineChartConfiguration"
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisGroupBySubFieldName": null,
+       "primaryAxisDateGranularity": "DAY",
+       "primaryAxisOrderBy": "FIELD_ASC",
+       "primaryAxisManualSortOrder": null,
+       "secondaryAxisGroupByFieldMetadataId": null,
+       "secondaryAxisGroupBySubFieldName": null,
+       "secondaryAxisGroupByDateGranularity": "DAY",
+       "secondaryAxisOrderBy": null,
+       "secondaryAxisManualSortOrder": null,
+       "omitNullValues": null,
+       "numberFormat": null,
+       "rangeMin": null,
+       "rangeMax": null,
+       "filter": null,
+       "isStacked": null,
+       "isCumulative": null,
+       "splitMultiValueFields": true,
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 1,
+       "__typename": "LineChartConfiguration"
+      },
+      "widgetId": "31eca2de-dba2-457a-bc7d-de7e3f00625c"
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_35f07c67bbf6ecde:amount",
+        "label": "Amount",
+        "data": [
+         {
+          "x": "Nov 20, 2026",
+          "y": 1595000
+         },
+         {
+          "x": "Nov 21, 2026",
+          "y": 95000
+         },
+         {
+          "x": "Nov 22, 2026",
+          "y": 2380000
+         },
+         {
+          "x": "Nov 23, 2026",
+          "y": 2005000
+         },
+         {
+          "x": "Nov 24, 2026",
+          "y": 780000
+         },
+         {
+          "x": "Nov 25, 2026",
+          "y": 0
+         },
+         {
+          "x": "Nov 26, 2026",
+          "y": 0
+         },
+         {
+          "x": "Nov 27, 2026",
+          "y": 6110000
+         },
+         {
+          "x": "Nov 28, 2026",
+          "y": 1050000
+         },
+         {
+          "x": "Nov 29, 2026",
+          "y": 1970000
+         },
+         {
+          "x": "Nov 30, 2026",
+          "y": 95000
+         },
+         {
+          "x": "Dec 1, 2026",
+          "y": 2025000
+         },
+         {
+          "x": "Dec 2, 2026",
+          "y": 350000
+         },
+         {
+          "x": "Dec 3, 2026",
+          "y": 2220000
+         },
+         {
+          "x": "Dec 4, 2026",
+          "y": 900000
+         },
+         {
+          "x": "Dec 5, 2026",
+          "y": 45000
+         },
+         {
+          "x": "Dec 6, 2026",
+          "y": 1695000
+         },
+         {
+          "x": "Dec 7, 2026",
+          "y": 1200000
+         },
+         {
+          "x": "Dec 8, 2026",
+          "y": 2965000
+         },
+         {
+          "x": "Dec 9, 2026",
+          "y": 420000
+         },
+         {
+          "x": "Dec 10, 2026",
+          "y": 3070000
+         },
+         {
+          "x": "Dec 11, 2026",
+          "y": 155000
+         },
+         {
+          "x": "Dec 12, 2026",
+          "y": 1200000
+         },
+         {
+          "x": "Dec 13, 2026",
+          "y": 0
+         },
+         {
+          "x": "Dec 14, 2026",
+          "y": 2100000
+         },
+         {
+          "x": "Dec 15, 2026",
+          "y": 180000
+         },
+         {
+          "x": "Dec 16, 2026",
+          "y": 2615000
+         },
+         {
+          "x": "Dec 17, 2026",
+          "y": 0
+         },
+         {
+          "x": "Dec 18, 2026",
+          "y": 2955000
+         },
+         {
+          "x": "Dec 19, 2026",
+          "y": 710000
+         },
+         {
+          "x": "Dec 20, 2026",
+          "y": 180000
+         },
+         {
+          "x": "Dec 21, 2026",
+          "y": 580000
+         },
+         {
+          "x": "Dec 22, 2026",
+          "y": 0
+         },
+         {
+          "x": "Dec 23, 2026",
+          "y": 75000
+         },
+         {
+          "x": "Dec 24, 2026",
+          "y": 340000
+         },
+         {
+          "x": "Dec 25, 2026",
+          "y": 0
+         },
+         {
+          "x": "Dec 26, 2026",
+          "y": 160000
+         },
+         {
+          "x": "Dec 27, 2026",
+          "y": 2070000
+         },
+         {
+          "x": "Dec 28, 2026",
+          "y": 1465000
+         },
+         {
+          "x": "Dec 29, 2026",
+          "y": 0
+         },
+         {
+          "x": "Dec 30, 2026",
+          "y": 180000
+         },
+         {
+          "x": "Dec 31, 2026",
+          "y": 2740000
+         },
+         {
+          "x": "Jan 1, 2027",
+          "y": 750000
+         },
+         {
+          "x": "Jan 2, 2027",
+          "y": 5950000
+         },
+         {
+          "x": "Jan 3, 2027",
+          "y": 0
+         },
+         {
+          "x": "Jan 4, 2027",
+          "y": 1265000
+         },
+         {
+          "x": "Jan 5, 2027",
+          "y": 495000
+         },
+         {
+          "x": "Jan 6, 2027",
+          "y": 2240000
+         },
+         {
+          "x": "Jan 7, 2027",
+          "y": 75000
+         },
+         {
+          "x": "Jan 8, 2027",
+          "y": 615000
+         },
+         {
+          "x": "Jan 9, 2027",
+          "y": 0
+         },
+         {
+          "x": "Jan 10, 2027",
+          "y": 0
+         },
+         {
+          "x": "Jan 11, 2027",
+          "y": 0
+         },
+         {
+          "x": "Jan 12, 2027",
+          "y": 485000
+         },
+         {
+          "x": "Jan 13, 2027",
+          "y": 0
+         },
+         {
+          "x": "Jan 14, 2027",
+          "y": 450000
+         },
+         {
+          "x": "Jan 15, 2027",
+          "y": 590000
+         },
+         {
+          "x": "Jan 16, 2027",
+          "y": 1755000
+         },
+         {
+          "x": "Jan 17, 2027",
+          "y": 3490000
+         },
+         {
+          "x": "Jan 18, 2027",
+          "y": 320000
+         },
+         {
+          "x": "Jan 19, 2027",
+          "y": 85000
+         },
+         {
+          "x": "Jan 20, 2027",
+          "y": 240000
+         },
+         {
+          "x": "Jan 21, 2027",
+          "y": 850000
+         },
+         {
+          "x": "Jan 22, 2027",
+          "y": 180000
+         },
+         {
+          "x": "Jan 23, 2027",
+          "y": 815000
+         },
+         {
+          "x": "Jan 24, 2027",
+          "y": 195000
+         },
+         {
+          "x": "Jan 25, 2027",
+          "y": 3530000
+         },
+         {
+          "x": "Jan 26, 2027",
+          "y": 680000
+         },
+         {
+          "x": "Jan 27, 2027",
+          "y": 980000
+         },
+         {
+          "x": "Jan 28, 2027",
+          "y": 525000
+         },
+         {
+          "x": "Jan 29, 2027",
+          "y": 810000
+         },
+         {
+          "x": "Jan 30, 2027",
+          "y": 1780000
+         },
+         {
+          "x": "Jan 31, 2027",
+          "y": 3755000
+         },
+         {
+          "x": "Feb 1, 2027",
+          "y": 900000
+         },
+         {
+          "x": "Feb 2, 2027",
+          "y": 95000
+         },
+         {
+          "x": "Feb 3, 2027",
+          "y": 6800000
+         },
+         {
+          "x": "Feb 4, 2027",
+          "y": 2900000
+         },
+         {
+          "x": "Feb 5, 2027",
+          "y": 190000
+         },
+         {
+          "x": "Feb 6, 2027",
+          "y": 2525000
+         },
+         {
+          "x": "Feb 7, 2027",
+          "y": 750000
+         },
+         {
+          "x": "Feb 8, 2027",
+          "y": 4735000
+         },
+         {
+          "x": "Feb 9, 2027",
+          "y": 935000
+         },
+         {
+          "x": "Feb 10, 2027",
+          "y": 0
+         },
+         {
+          "x": "Feb 11, 2027",
+          "y": 1840000
+         },
+         {
+          "x": "Feb 12, 2027",
+          "y": 1430000
+         },
+         {
+          "x": "Feb 13, 2027",
+          "y": 380000
+         },
+         {
+          "x": "Feb 14, 2027",
+          "y": 930000
+         },
+         {
+          "x": "Feb 15, 2027",
+          "y": 180000
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 20, 2026": "2026-11-20",
+       "Nov 21, 2026": "2026-11-21",
+       "Nov 22, 2026": "2026-11-22",
+       "Nov 23, 2026": "2026-11-23",
+       "Nov 24, 2026": "2026-11-24",
+       "Nov 25, 2026": "2026-11-25",
+       "Nov 26, 2026": "2026-11-26",
+       "Nov 27, 2026": "2026-11-27",
+       "Nov 28, 2026": "2026-11-28",
+       "Nov 29, 2026": "2026-11-29",
+       "Nov 30, 2026": "2026-11-30",
+       "Dec 1, 2026": "2026-12-01",
+       "Dec 2, 2026": "2026-12-02",
+       "Dec 3, 2026": "2026-12-03",
+       "Dec 4, 2026": "2026-12-04",
+       "Dec 5, 2026": "2026-12-05",
+       "Dec 6, 2026": "2026-12-06",
+       "Dec 7, 2026": "2026-12-07",
+       "Dec 8, 2026": "2026-12-08",
+       "Dec 9, 2026": "2026-12-09",
+       "Dec 10, 2026": "2026-12-10",
+       "Dec 11, 2026": "2026-12-11",
+       "Dec 12, 2026": "2026-12-12",
+       "Dec 13, 2026": "2026-12-13",
+       "Dec 14, 2026": "2026-12-14",
+       "Dec 15, 2026": "2026-12-15",
+       "Dec 16, 2026": "2026-12-16",
+       "Dec 17, 2026": "2026-12-17",
+       "Dec 18, 2026": "2026-12-18",
+       "Dec 19, 2026": "2026-12-19",
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 22, 2026": "2026-12-22",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 25, 2026": "2026-12-25",
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27",
+       "Dec 28, 2026": "2026-12-28",
+       "Dec 29, 2026": "2026-12-29",
+       "Dec 30, 2026": "2026-12-30",
+       "Dec 31, 2026": "2026-12-31",
+       "Jan 1, 2027": "2027-01-01",
+       "Jan 2, 2027": "2027-01-02",
+       "Jan 3, 2027": "2027-01-03",
+       "Jan 4, 2027": "2027-01-04",
+       "Jan 5, 2027": "2027-01-05",
+       "Jan 6, 2027": "2027-01-06",
+       "Jan 7, 2027": "2027-01-07",
+       "Jan 8, 2027": "2027-01-08",
+       "Jan 9, 2027": "2027-01-09",
+       "Jan 10, 2027": "2027-01-10",
+       "Jan 11, 2027": "2027-01-11",
+       "Jan 12, 2027": "2027-01-12",
+       "Jan 13, 2027": "2027-01-13",
+       "Jan 14, 2027": "2027-01-14",
+       "Jan 15, 2027": "2027-01-15",
+       "Jan 16, 2027": "2027-01-16",
+       "Jan 17, 2027": "2027-01-17",
+       "Jan 18, 2027": "2027-01-18",
+       "Jan 19, 2027": "2027-01-19",
+       "Jan 20, 2027": "2027-01-20",
+       "Jan 21, 2027": "2027-01-21",
+       "Jan 22, 2027": "2027-01-22",
+       "Jan 23, 2027": "2027-01-23",
+       "Jan 24, 2027": "2027-01-24",
+       "Jan 25, 2027": "2027-01-25",
+       "Jan 26, 2027": "2027-01-26",
+       "Jan 27, 2027": "2027-01-27",
+       "Jan 28, 2027": "2027-01-28",
+       "Jan 29, 2027": "2027-01-29",
+       "Jan 30, 2027": "2027-01-30",
+       "Jan 31, 2027": "2027-01-31",
+       "Feb 1, 2027": "2027-02-01",
+       "Feb 2, 2027": "2027-02-02",
+       "Feb 3, 2027": "2027-02-03",
+       "Feb 4, 2027": "2027-02-04",
+       "Feb 5, 2027": "2027-02-05",
+       "Feb 6, 2027": "2027-02-06",
+       "Feb 7, 2027": "2027-02-07",
+       "Feb 8, 2027": "2027-02-08",
+       "Feb 9, 2027": "2027-02-09",
+       "Feb 10, 2027": "2027-02-10",
+       "Feb 11, 2027": "2027-02-11",
+       "Feb 12, 2027": "2027-02-12",
+       "Feb 13, 2027": "2027-02-13",
+       "Feb 14, 2027": "2027-02-14",
+       "Feb 15, 2027": "2027-02-15"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 75
+   },
+   "agrees": true
+  },
+  {
+   "step": "Sales Dashboard Layout: Rockets by Created Date (Object Permission Test)",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "rocket",
+   "fields": {
+    "stored": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "752b30bf-d530-4588-af4e-5f147f7f8a61",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "9a771d6d-78f4-4a74-bef5-c36d0ae9577b",
+     "primaryAxisGroupBySubFieldName": null,
+     "primaryAxisDateGranularity": "DAY",
+     "primaryAxisOrderBy": "FIELD_ASC",
+     "primaryAxisManualSortOrder": null,
+     "secondaryAxisGroupByFieldMetadataId": null,
+     "secondaryAxisGroupBySubFieldName": null,
+     "secondaryAxisGroupByDateGranularity": "DAY",
+     "secondaryAxisOrderBy": null,
+     "secondaryAxisManualSortOrder": null,
+     "omitNullValues": null,
+     "numberFormat": null,
+     "rangeMin": null,
+     "rangeMax": null,
+     "filter": null,
+     "groupMode": null,
+     "layout": "VERTICAL",
+     "isCumulative": null,
+     "splitMultiValueFields": true,
+     "timezone": "UTC",
+     "firstDayOfTheWeek": 1,
+     "__typename": "BarChartConfiguration"
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "752b30bf-d530-4588-af4e-5f147f7f8a61",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "9a771d6d-78f4-4a74-bef5-c36d0ae9577b",
+       "primaryAxisGroupBySubFieldName": null,
+       "primaryAxisDateGranularity": "DAY",
+       "primaryAxisOrderBy": "FIELD_ASC",
+       "primaryAxisManualSortOrder": null,
+       "secondaryAxisGroupByFieldMetadataId": null,
+       "secondaryAxisGroupBySubFieldName": null,
+       "secondaryAxisGroupByDateGranularity": "DAY",
+       "secondaryAxisOrderBy": null,
+       "secondaryAxisManualSortOrder": null,
+       "omitNullValues": null,
+       "numberFormat": null,
+       "rangeMin": null,
+       "rangeMax": null,
+       "filter": null,
+       "groupMode": null,
+       "layout": "VERTICAL",
+       "isCumulative": null,
+       "splitMultiValueFields": true,
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 1,
+       "__typename": "BarChartConfiguration"
+      },
+      "widgetId": "0909c768-b926-487c-ab3d-eea3f3a19e4b"
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "createdAt": "Nov 18, 2026",
+        "id": 3
+       }
+      ],
+      "indexBy": "createdAt",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Creation date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 18, 2026": "2026-11-18"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [RocketGroupByInput!]!, $filter: RocketFilterInput, $orderBy: [RocketOrderByWithGroupByInput!], $limit: Int) { rocketsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "createdAt": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "createdAt": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-11-18"
+      ],
+      "totalCount": 3
+     }
+    ]
+   },
+   "agrees": true
+  }
+ ]
+}

@@ -1,0 +1,3437 @@
+{
+ "case": "save/foreign",
+ "title": "Ids that belong to another layout, ids named twice",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T18:08:17.478Z",
+ "steps": [
+  {
+   "step": "a tab of another layout, empty",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+     "input": {
+      "name": "eck-lw mine",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "45ff566f-f616-4866-95ec-61013f58bd83",
+        "title": "First",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Text",
+          "type": "STANDALONE_RICH_TEXT",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "STANDALONE_RICH_TEXT",
+           "body": {
+            "blocknote": null,
+            "markdown": "Some *text*",
+            "tiptap": null,
+            "__typename": "RichTextBody"
+           },
+           "__typename": "StandaloneRichTextConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a",
+           "__typename": "IframeConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Number",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "AGGREGATE_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "label": null,
+           "displayDataLabel": false,
+           "numberFormat": null,
+           "description": null,
+           "filter": null,
+           "prefix": null,
+           "suffix": null,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "ratioAggregateConfig": null,
+           "__typename": "AggregateChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       },
+       {
+        "id": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+        "title": "Second",
+        "position": 1,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+          "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "configuration": {
+           "configurationType": "BAR_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+           "primaryAxisGroupBySubFieldName": null,
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "primaryAxisManualSortOrder": null,
+           "secondaryAxisGroupByFieldMetadataId": null,
+           "secondaryAxisGroupBySubFieldName": null,
+           "secondaryAxisGroupByDateGranularity": "DAY",
+           "secondaryAxisOrderBy": null,
+           "secondaryAxisManualSortOrder": null,
+           "omitNullValues": null,
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "displayLegend": true,
+           "numberFormat": null,
+           "rangeMin": null,
+           "rangeMax": null,
+           "color": null,
+           "description": null,
+           "filter": null,
+           "groupMode": null,
+           "layout": "VERTICAL",
+           "isCumulative": null,
+           "splitMultiValueFields": true,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "__typename": "BarChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       },
+       {
+        "id": "68861f08-6d31-4674-a627-f9eab6eba582",
+        "title": "Second",
+        "position": 2,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": []
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 835,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "addFlatEntityToFlatEntityMapsOrThrow: flat entity to add already exists (universalIdentifier: 68861f08-6d31-4674-a627-f9eab6eba582)",
+       "extensions": {
+        "subCode": "ENTITY_ALREADY_EXISTS",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "INTERNAL_SERVER_ERROR"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "a new tab holds a widget of another layout",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+     "input": {
+      "name": "eck-lw mine",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "45ff566f-f616-4866-95ec-61013f58bd83",
+        "title": "First",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Text",
+          "type": "STANDALONE_RICH_TEXT",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "STANDALONE_RICH_TEXT",
+           "body": {
+            "blocknote": null,
+            "markdown": "Some *text*",
+            "tiptap": null,
+            "__typename": "RichTextBody"
+           },
+           "__typename": "StandaloneRichTextConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a",
+           "__typename": "IframeConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Number",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "AGGREGATE_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "label": null,
+           "displayDataLabel": false,
+           "numberFormat": null,
+           "description": null,
+           "filter": null,
+           "prefix": null,
+           "suffix": null,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "ratioAggregateConfig": null,
+           "__typename": "AggregateChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       },
+       {
+        "id": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+        "title": "Second",
+        "position": 1,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+          "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "configuration": {
+           "configurationType": "BAR_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+           "primaryAxisGroupBySubFieldName": null,
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "primaryAxisManualSortOrder": null,
+           "secondaryAxisGroupByFieldMetadataId": null,
+           "secondaryAxisGroupBySubFieldName": null,
+           "secondaryAxisGroupByDateGranularity": "DAY",
+           "secondaryAxisOrderBy": null,
+           "secondaryAxisManualSortOrder": null,
+           "omitNullValues": null,
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "displayLegend": true,
+           "numberFormat": null,
+           "rangeMin": null,
+           "rangeMax": null,
+           "color": null,
+           "description": null,
+           "filter": null,
+           "groupMode": null,
+           "layout": "VERTICAL",
+           "isCumulative": null,
+           "splitMultiValueFields": true,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "__typename": "BarChartConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "377fa999-95d8-4e90-9b37-db742b180a72",
+          "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 10,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a",
+           "__typename": "IframeConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 1835,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayoutWithTabsAndWidgets": {
+       "id": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw mine",
+       "type": "DASHBOARD",
+       "objectMetadataId": null,
+       "universalIdentifier": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:08:00.295Z",
+       "updatedAt": "2026-12-25T18:08:00.295Z",
+       "deletedAt": null,
+       "filters": [],
+       "tabs": [
+        {
+         "id": "45ff566f-f616-4866-95ec-61013f58bd83",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "45ff566f-f616-4866-95ec-61013f58bd83",
+         "isSystemSideEffect": false,
+         "title": "First",
+         "icon": null,
+         "position": 0,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+           "isSystemSideEffect": false,
+           "title": "Number",
+           "type": "GRAPH",
+           "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T18:08:00.823Z",
+           "updatedAt": "2026-12-25T18:08:06.572Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 8,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 8,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "AGGREGATE_CHART",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "aggregateOperation": "COUNT",
+            "label": null,
+            "displayDataLabel": false,
+            "numberFormat": null,
+            "description": null,
+            "filter": null,
+            "prefix": null,
+            "suffix": null,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 0,
+            "ratioAggregateConfig": null,
+            "__typename": "AggregateChartConfiguration"
+           },
+           "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+           "isSystemSideEffect": false,
+           "title": "Text",
+           "type": "STANDALONE_RICH_TEXT",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:08:00.823Z",
+           "updatedAt": "2026-12-25T18:08:06.572Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "STANDALONE_RICH_TEXT",
+            "body": {
+             "blocknote": null,
+             "markdown": "Some *text*",
+             "tiptap": null,
+             "__typename": "RichTextBody"
+            },
+            "__typename": "StandaloneRichTextConfiguration"
+           },
+           "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+           "isSystemSideEffect": false,
+           "title": "Frame",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:08:00.823Z",
+           "updatedAt": "2026-12-25T18:08:06.572Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 4,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 4,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:08:00.820Z",
+         "updatedAt": "2026-12-25T18:08:00.820Z",
+         "__typename": "PageLayoutTab"
+        },
+        {
+         "id": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+         "isSystemSideEffect": false,
+         "title": "Second",
+         "icon": null,
+         "position": 1,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "377fa999-95d8-4e90-9b37-db742b180a72",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "377fa999-95d8-4e90-9b37-db742b180a72",
+           "isSystemSideEffect": false,
+           "title": "Frame",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:07:58.067Z",
+           "updatedAt": "2026-12-25T18:08:06.572Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 4,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 10,
+            "column": 0,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "3102ec00-7359-4608-af43-89cd02c8b9de",
+           "isSystemSideEffect": false,
+           "title": "Bars",
+           "type": "GRAPH",
+           "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T18:08:00.824Z",
+           "updatedAt": "2026-12-25T18:08:06.572Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 6,
+            "row": 0,
+            "rowSpan": 6,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 6,
+            "columnSpan": 6,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "BAR_CHART",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "aggregateOperation": "COUNT",
+            "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+            "primaryAxisGroupBySubFieldName": null,
+            "primaryAxisDateGranularity": "DAY",
+            "primaryAxisOrderBy": "FIELD_ASC",
+            "primaryAxisManualSortOrder": null,
+            "secondaryAxisGroupByFieldMetadataId": null,
+            "secondaryAxisGroupBySubFieldName": null,
+            "secondaryAxisGroupByDateGranularity": "DAY",
+            "secondaryAxisOrderBy": null,
+            "secondaryAxisManualSortOrder": null,
+            "omitNullValues": null,
+            "axisNameDisplay": "NONE",
+            "displayDataLabel": false,
+            "displayLegend": true,
+            "numberFormat": null,
+            "rangeMin": null,
+            "rangeMax": null,
+            "color": null,
+            "description": null,
+            "filter": null,
+            "groupMode": null,
+            "layout": "VERTICAL",
+            "isCumulative": null,
+            "splitMultiValueFields": true,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 0,
+            "__typename": "BarChartConfiguration"
+           },
+           "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:08:00.820Z",
+         "updatedAt": "2026-12-25T18:08:00.820Z",
+         "__typename": "PageLayoutTab"
+        }
+       ],
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Bars\" GRAPH in tab \"Second\" of layout \"eck-lw mine\"",
+      "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+      "changes": {
+       "configuration": {
+        "before": {
+         "layout": "VERTICAL",
+         "timezone": "UTC",
+         "axisNameDisplay": "NONE",
+         "displayDataLabel": false,
+         "configurationType": "BAR_CHART",
+         "firstDayOfTheWeek": 0,
+         "aggregateOperation": "COUNT",
+         "primaryAxisOrderBy": "FIELD_ASC",
+         "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+         "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378"
+        },
+        "after": {
+         "color": null,
+         "layout": "VERTICAL",
+         "rangeMax": null,
+         "rangeMin": null,
+         "timezone": "UTC",
+         "groupMode": null,
+         "__typename": "BarChartConfiguration",
+         "description": null,
+         "isCumulative": null,
+         "numberFormat": null,
+         "displayLegend": true,
+         "omitNullValues": null,
+         "axisNameDisplay": "NONE",
+         "displayDataLabel": false,
+         "configurationType": "BAR_CHART",
+         "firstDayOfTheWeek": 0,
+         "aggregateOperation": "COUNT",
+         "primaryAxisOrderBy": "FIELD_ASC",
+         "secondaryAxisOrderBy": null,
+         "splitMultiValueFields": true,
+         "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+         "primaryAxisDateGranularity": "DAY",
+         "primaryAxisManualSortOrder": null,
+         "secondaryAxisManualSortOrder": null,
+         "primaryAxisGroupBySubFieldName": null,
+         "secondaryAxisGroupBySubFieldName": null,
+         "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+         "secondaryAxisGroupByDateGranularity": "DAY"
+        }
+       }
+      },
+      "updatedAtMoved": true
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Frame\" IFRAME in tab \"First\" of layout \"eck-lw mine\"",
+      "id": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+      "changes": {
+       "configuration": {
+        "before": {
+         "url": "https://example.com/a",
+         "configurationType": "IFRAME"
+        },
+        "after": {
+         "url": "https://example.com/a",
+         "__typename": "IframeConfiguration",
+         "configurationType": "IFRAME"
+        }
+       }
+      },
+      "updatedAtMoved": true
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Frame\" IFRAME in tab \"First\" of layout \"eck-lw the other\"",
+      "id": "377fa999-95d8-4e90-9b37-db742b180a72",
+      "changes": {
+       "position": {
+        "before": {
+         "row": 0,
+         "column": 4,
+         "rowSpan": 4,
+         "columnSpan": 4,
+         "layoutMode": "GRID"
+        },
+        "after": {
+         "row": 10,
+         "column": 0,
+         "rowSpan": 4,
+         "columnSpan": 4,
+         "layoutMode": "GRID"
+        }
+       },
+       "configuration": {
+        "before": {
+         "url": "https://example.com/a",
+         "configurationType": "IFRAME"
+        },
+        "after": {
+         "url": "https://example.com/a",
+         "__typename": "IframeConfiguration",
+         "configurationType": "IFRAME"
+        }
+       },
+       "pageLayoutTabId": {
+        "before": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+        "after": "beca88b7-165e-40f2-ae4b-a52a05aebec3"
+       }
+      },
+      "updatedAtMoved": true
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Number\" GRAPH in tab \"First\" of layout \"eck-lw mine\"",
+      "id": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+      "changes": {
+       "configuration": {
+        "before": {
+         "timezone": "UTC",
+         "displayDataLabel": false,
+         "configurationType": "AGGREGATE_CHART",
+         "firstDayOfTheWeek": 0,
+         "aggregateOperation": "COUNT",
+         "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2"
+        },
+        "after": {
+         "label": null,
+         "prefix": null,
+         "suffix": null,
+         "timezone": "UTC",
+         "__typename": "AggregateChartConfiguration",
+         "description": null,
+         "numberFormat": null,
+         "displayDataLabel": false,
+         "configurationType": "AGGREGATE_CHART",
+         "firstDayOfTheWeek": 0,
+         "aggregateOperation": "COUNT",
+         "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2"
+        }
+       }
+      },
+      "updatedAtMoved": true
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Text\" STANDALONE_RICH_TEXT in tab \"First\" of layout \"eck-lw mine\"",
+      "id": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+      "changes": {
+       "configuration": {
+        "before": {
+         "body": {
+          "tiptap": null,
+          "markdown": "Some *text*",
+          "blocknote": null
+         },
+         "configurationType": "STANDALONE_RICH_TEXT"
+        },
+        "after": {
+         "body": {
+          "tiptap": null,
+          "markdown": "Some *text*",
+          "blocknote": null,
+          "__typename": "RichTextBody"
+         },
+         "__typename": "StandaloneRichTextConfiguration",
+         "configurationType": "STANDALONE_RICH_TEXT"
+        }
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      6
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+        "properties": {
+         "updatedFields": [
+          "configuration"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "Text",
+          "type": "STANDALONE_RICH_TEXT",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "body": {
+            "tiptap": null,
+            "markdown": "Some *text*",
+            "blocknote": null
+           },
+           "configurationType": "STANDALONE_RICH_TEXT"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:08:00.823Z",
+          "updatedAt": "2026-12-25T18:08:00.823Z",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "dd901564-9500-4ecf-903b-213cbf4d03a4"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "Text",
+          "type": "STANDALONE_RICH_TEXT",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "__typename": "StandaloneRichTextConfiguration",
+           "body": {
+            "__typename": "RichTextBody",
+            "blocknote": null,
+            "markdown": "Some *text*",
+            "tiptap": null
+           },
+           "configurationType": "STANDALONE_RICH_TEXT"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:08:00.823Z",
+          "updatedAt": "2026-12-25T18:08:00.823Z",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "dd901564-9500-4ecf-903b-213cbf4d03a4"
+         },
+         "diff": {
+          "configuration": {
+           "before": {
+            "body": {
+             "tiptap": null,
+             "markdown": "Some *text*",
+             "blocknote": null
+            },
+            "configurationType": "STANDALONE_RICH_TEXT"
+           },
+           "after": {
+            "__typename": "StandaloneRichTextConfiguration",
+            "body": {
+             "__typename": "RichTextBody",
+             "blocknote": null,
+             "markdown": "Some *text*",
+             "tiptap": null
+            },
+            "configurationType": "STANDALONE_RICH_TEXT"
+           }
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+        "properties": {
+         "updatedFields": [
+          "configuration"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:08:00.823Z",
+          "updatedAt": "2026-12-25T18:08:00.823Z",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "c1c43375-b6f5-4b93-9033-c7ad5359c16d"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "__typename": "IframeConfiguration",
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:08:00.823Z",
+          "updatedAt": "2026-12-25T18:08:00.823Z",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "c1c43375-b6f5-4b93-9033-c7ad5359c16d"
+         },
+         "diff": {
+          "configuration": {
+           "before": {
+            "url": "https://example.com/a",
+            "configurationType": "IFRAME"
+           },
+           "after": {
+            "__typename": "IframeConfiguration",
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a"
+           }
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+        "properties": {
+         "updatedFields": [
+          "configuration"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "Number",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "gridPosition": {
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "timezone": "UTC",
+           "displayDataLabel": false,
+           "configurationType": "AGGREGATE_CHART",
+           "firstDayOfTheWeek": 0,
+           "aggregateOperation": "COUNT",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:08:00.823Z",
+          "updatedAt": "2026-12-25T18:08:00.823Z",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "6759f9c0-4170-4758-8929-d3c8f37cf2c9"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "Number",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "gridPosition": {
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "__typename": "AggregateChartConfiguration",
+           "aggregateOperation": "COUNT",
+           "configurationType": "AGGREGATE_CHART",
+           "description": null,
+           "displayDataLabel": false,
+           "firstDayOfTheWeek": 0,
+           "label": null,
+           "numberFormat": null,
+           "prefix": null,
+           "suffix": null,
+           "timezone": "UTC",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:08:00.823Z",
+          "updatedAt": "2026-12-25T18:08:00.823Z",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "6759f9c0-4170-4758-8929-d3c8f37cf2c9"
+         },
+         "diff": {
+          "configuration": {
+           "before": {
+            "timezone": "UTC",
+            "displayDataLabel": false,
+            "configurationType": "AGGREGATE_CHART",
+            "firstDayOfTheWeek": 0,
+            "aggregateOperation": "COUNT",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2"
+           },
+           "after": {
+            "__typename": "AggregateChartConfiguration",
+            "aggregateOperation": "COUNT",
+            "configurationType": "AGGREGATE_CHART",
+            "description": null,
+            "displayDataLabel": false,
+            "firstDayOfTheWeek": 0,
+            "label": null,
+            "numberFormat": null,
+            "prefix": null,
+            "suffix": null,
+            "timezone": "UTC",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2"
+           }
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "3102ec00-7359-4608-af43-89cd02c8b9de",
+        "properties": {
+         "updatedFields": [
+          "configuration"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "position": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "layout": "VERTICAL",
+           "timezone": "UTC",
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "configurationType": "BAR_CHART",
+           "firstDayOfTheWeek": 0,
+           "aggregateOperation": "COUNT",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:08:00.824Z",
+          "updatedAt": "2026-12-25T18:08:00.824Z",
+          "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "3102ec00-7359-4608-af43-89cd02c8b9de"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "position": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "__typename": "BarChartConfiguration",
+           "aggregateOperation": "COUNT",
+           "axisNameDisplay": "NONE",
+           "color": null,
+           "configurationType": "BAR_CHART",
+           "description": null,
+           "displayDataLabel": false,
+           "displayLegend": true,
+           "firstDayOfTheWeek": 0,
+           "groupMode": null,
+           "isCumulative": null,
+           "layout": "VERTICAL",
+           "numberFormat": null,
+           "omitNullValues": null,
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisGroupBySubFieldName": null,
+           "primaryAxisManualSortOrder": null,
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "rangeMax": null,
+           "rangeMin": null,
+           "secondaryAxisGroupByDateGranularity": "DAY",
+           "secondaryAxisGroupBySubFieldName": null,
+           "secondaryAxisManualSortOrder": null,
+           "secondaryAxisOrderBy": null,
+           "splitMultiValueFields": true,
+           "timezone": "UTC",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:08:00.824Z",
+          "updatedAt": "2026-12-25T18:08:00.824Z",
+          "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "3102ec00-7359-4608-af43-89cd02c8b9de"
+         },
+         "diff": {
+          "configuration": {
+           "before": {
+            "layout": "VERTICAL",
+            "timezone": "UTC",
+            "axisNameDisplay": "NONE",
+            "displayDataLabel": false,
+            "configurationType": "BAR_CHART",
+            "firstDayOfTheWeek": 0,
+            "aggregateOperation": "COUNT",
+            "primaryAxisOrderBy": "FIELD_ASC",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378"
+           },
+           "after": {
+            "__typename": "BarChartConfiguration",
+            "aggregateOperation": "COUNT",
+            "axisNameDisplay": "NONE",
+            "color": null,
+            "configurationType": "BAR_CHART",
+            "description": null,
+            "displayDataLabel": false,
+            "displayLegend": true,
+            "firstDayOfTheWeek": 0,
+            "groupMode": null,
+            "isCumulative": null,
+            "layout": "VERTICAL",
+            "numberFormat": null,
+            "omitNullValues": null,
+            "primaryAxisDateGranularity": "DAY",
+            "primaryAxisGroupBySubFieldName": null,
+            "primaryAxisManualSortOrder": null,
+            "primaryAxisOrderBy": "FIELD_ASC",
+            "rangeMax": null,
+            "rangeMin": null,
+            "secondaryAxisGroupByDateGranularity": "DAY",
+            "secondaryAxisGroupBySubFieldName": null,
+            "secondaryAxisManualSortOrder": null,
+            "secondaryAxisOrderBy": null,
+            "splitMultiValueFields": true,
+            "timezone": "UTC",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378"
+           }
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "377fa999-95d8-4e90-9b37-db742b180a72",
+        "properties": {
+         "updatedFields": [
+          "position",
+          "pageLayoutTabId",
+          "configuration"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:07:58.067Z",
+          "updatedAt": "2026-12-25T18:07:58.067Z",
+          "pageLayoutTabId": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "377fa999-95d8-4e90-9b37-db742b180a72",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "377fa999-95d8-4e90-9b37-db742b180a72"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "column": 0,
+           "columnSpan": 4,
+           "layoutMode": "GRID",
+           "row": 10,
+           "rowSpan": 4
+          },
+          "configuration": {
+           "__typename": "IframeConfiguration",
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:07:58.067Z",
+          "updatedAt": "2026-12-25T18:07:58.067Z",
+          "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "377fa999-95d8-4e90-9b37-db742b180a72",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "377fa999-95d8-4e90-9b37-db742b180a72"
+         },
+         "diff": {
+          "position": {
+           "before": {
+            "row": 0,
+            "column": 4,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "layoutMode": "GRID"
+           },
+           "after": {
+            "column": 0,
+            "columnSpan": 4,
+            "layoutMode": "GRID",
+            "row": 10,
+            "rowSpan": 4
+           }
+          },
+          "pageLayoutTabId": {
+           "before": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+           "after": "beca88b7-165e-40f2-ae4b-a52a05aebec3"
+          },
+          "configuration": {
+           "before": {
+            "url": "https://example.com/a",
+            "configurationType": "IFRAME"
+           },
+           "after": {
+            "__typename": "IframeConfiguration",
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a"
+           }
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      7
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the other layout then",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "FindOnePageLayout",
+    "variables": {
+     "id": "01a2ae63-5ea1-7629-b09d-10c9127b2cca"
+    }
+   },
+   "tookMs": 22,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getPageLayout": {
+       "id": "01a2ae63-5ea1-7629-b09d-10c9127b2cca",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw the other",
+       "objectMetadataId": null,
+       "type": "DASHBOARD",
+       "universalIdentifier": "01a2ae63-5ea1-7629-b09d-10c9127b2cca",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:07:57.601Z",
+       "updatedAt": "2026-12-25T18:07:57.601Z",
+       "tabs": [
+        {
+         "id": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+         "isSystemSideEffect": false,
+         "title": "First",
+         "icon": null,
+         "position": 0,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "e98814d0-8e09-417a-919f-3d0c3e3da169",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "e98814d0-8e09-417a-919f-3d0c3e3da169",
+           "isSystemSideEffect": false,
+           "title": "Text",
+           "type": "STANDALONE_RICH_TEXT",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:07:58.067Z",
+           "updatedAt": "2026-12-25T18:07:58.067Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "STANDALONE_RICH_TEXT",
+            "body": {
+             "blocknote": null,
+             "markdown": "Some *text*",
+             "tiptap": null,
+             "__typename": "RichTextBody"
+            },
+            "__typename": "StandaloneRichTextConfiguration"
+           },
+           "pageLayoutTabId": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "429c9d31-4873-4f64-8b2a-b35ca68e944f",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "429c9d31-4873-4f64-8b2a-b35ca68e944f",
+           "isSystemSideEffect": false,
+           "title": "Number",
+           "type": "GRAPH",
+           "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T18:07:58.067Z",
+           "updatedAt": "2026-12-25T18:07:58.067Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 8,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 8,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "AGGREGATE_CHART",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "aggregateOperation": "COUNT",
+            "label": null,
+            "displayDataLabel": false,
+            "numberFormat": null,
+            "description": null,
+            "filter": null,
+            "prefix": null,
+            "suffix": null,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 0,
+            "ratioAggregateConfig": null,
+            "__typename": "AggregateChartConfiguration"
+           },
+           "pageLayoutTabId": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae63-5ea1-7629-b09d-10c9127b2cca",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:07:58.064Z",
+         "updatedAt": "2026-12-25T18:07:58.064Z",
+         "__typename": "PageLayoutTab"
+        },
+        {
+         "id": "68861f08-6d31-4674-a627-f9eab6eba582",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "68861f08-6d31-4674-a627-f9eab6eba582",
+         "isSystemSideEffect": false,
+         "title": "Second",
+         "icon": null,
+         "position": 1,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "2ac36fae-832f-4836-bffa-41d7453e64d6",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "2ac36fae-832f-4836-bffa-41d7453e64d6",
+           "isSystemSideEffect": false,
+           "title": "Bars",
+           "type": "GRAPH",
+           "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T18:07:58.068Z",
+           "updatedAt": "2026-12-25T18:07:58.068Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 6,
+            "row": 0,
+            "rowSpan": 6,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 6,
+            "columnSpan": 6,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "BAR_CHART",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "aggregateOperation": "COUNT",
+            "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+            "primaryAxisGroupBySubFieldName": null,
+            "primaryAxisDateGranularity": "DAY",
+            "primaryAxisOrderBy": "FIELD_ASC",
+            "primaryAxisManualSortOrder": null,
+            "secondaryAxisGroupByFieldMetadataId": null,
+            "secondaryAxisGroupBySubFieldName": null,
+            "secondaryAxisGroupByDateGranularity": "DAY",
+            "secondaryAxisOrderBy": null,
+            "secondaryAxisManualSortOrder": null,
+            "omitNullValues": null,
+            "axisNameDisplay": "NONE",
+            "displayDataLabel": false,
+            "displayLegend": true,
+            "numberFormat": null,
+            "rangeMin": null,
+            "rangeMax": null,
+            "color": null,
+            "description": null,
+            "filter": null,
+            "groupMode": null,
+            "layout": "VERTICAL",
+            "isCumulative": null,
+            "splitMultiValueFields": true,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 0,
+            "__typename": "BarChartConfiguration"
+           },
+           "pageLayoutTabId": "68861f08-6d31-4674-a627-f9eab6eba582",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae63-5ea1-7629-b09d-10c9127b2cca",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:07:58.064Z",
+         "updatedAt": "2026-12-25T18:07:58.064Z",
+         "__typename": "PageLayoutTab"
+        }
+       ],
+       "__typename": "PageLayout",
+       "filters": []
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "a widget points at a tab of the other layout",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+     "input": {
+      "name": "eck-lw mine",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "45ff566f-f616-4866-95ec-61013f58bd83",
+        "title": "First",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Text",
+          "type": "STANDALONE_RICH_TEXT",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "STANDALONE_RICH_TEXT",
+           "body": {
+            "blocknote": null,
+            "markdown": "Some *text*",
+            "tiptap": null,
+            "__typename": "RichTextBody"
+           },
+           "__typename": "StandaloneRichTextConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a",
+           "__typename": "IframeConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Number",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "AGGREGATE_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "label": null,
+           "displayDataLabel": false,
+           "numberFormat": null,
+           "description": null,
+           "filter": null,
+           "prefix": null,
+           "suffix": null,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "ratioAggregateConfig": null,
+           "__typename": "AggregateChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       },
+       {
+        "id": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+        "title": "Second",
+        "position": 1,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+          "pageLayoutTabId": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "configuration": {
+           "configurationType": "BAR_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+           "primaryAxisGroupBySubFieldName": null,
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "primaryAxisManualSortOrder": null,
+           "secondaryAxisGroupByFieldMetadataId": null,
+           "secondaryAxisGroupBySubFieldName": null,
+           "secondaryAxisGroupByDateGranularity": "DAY",
+           "secondaryAxisOrderBy": null,
+           "secondaryAxisManualSortOrder": null,
+           "omitNullValues": null,
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "displayLegend": true,
+           "numberFormat": null,
+           "rangeMin": null,
+           "rangeMax": null,
+           "color": null,
+           "description": null,
+           "filter": null,
+           "groupMode": null,
+           "layout": "VERTICAL",
+           "isCumulative": null,
+           "splitMultiValueFields": true,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "__typename": "BarChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 945,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayoutWithTabsAndWidgets": {
+       "id": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw mine",
+       "type": "DASHBOARD",
+       "objectMetadataId": null,
+       "universalIdentifier": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:08:00.295Z",
+       "updatedAt": "2026-12-25T18:08:00.295Z",
+       "deletedAt": null,
+       "filters": [],
+       "tabs": [
+        {
+         "id": "45ff566f-f616-4866-95ec-61013f58bd83",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "45ff566f-f616-4866-95ec-61013f58bd83",
+         "isSystemSideEffect": false,
+         "title": "First",
+         "icon": null,
+         "position": 0,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+           "isSystemSideEffect": false,
+           "title": "Number",
+           "type": "GRAPH",
+           "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T18:08:00.823Z",
+           "updatedAt": "2026-12-25T18:08:06.572Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 8,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 8,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "AGGREGATE_CHART",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "aggregateOperation": "COUNT",
+            "label": null,
+            "displayDataLabel": false,
+            "numberFormat": null,
+            "description": null,
+            "filter": null,
+            "prefix": null,
+            "suffix": null,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 0,
+            "ratioAggregateConfig": null,
+            "__typename": "AggregateChartConfiguration"
+           },
+           "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+           "isSystemSideEffect": false,
+           "title": "Text",
+           "type": "STANDALONE_RICH_TEXT",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:08:00.823Z",
+           "updatedAt": "2026-12-25T18:08:06.572Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "STANDALONE_RICH_TEXT",
+            "body": {
+             "blocknote": null,
+             "markdown": "Some *text*",
+             "tiptap": null,
+             "__typename": "RichTextBody"
+            },
+            "__typename": "StandaloneRichTextConfiguration"
+           },
+           "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+           "isSystemSideEffect": false,
+           "title": "Frame",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:08:00.823Z",
+           "updatedAt": "2026-12-25T18:08:06.572Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 4,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 4,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:08:00.820Z",
+         "updatedAt": "2026-12-25T18:08:00.820Z",
+         "__typename": "PageLayoutTab"
+        },
+        {
+         "id": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+         "isSystemSideEffect": false,
+         "title": "Second",
+         "icon": null,
+         "position": 1,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [],
+         "pageLayoutId": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:08:00.820Z",
+         "updatedAt": "2026-12-25T18:08:00.820Z",
+         "__typename": "PageLayoutTab"
+        }
+       ],
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Bars\" GRAPH in tab \"Second\" of layout \"eck-lw mine\"",
+      "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+      "changes": {
+       "pageLayoutTabId": {
+        "before": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+        "after": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f"
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ],
+    "deleted": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Frame\" IFRAME in tab \"First\" of layout \"eck-lw the other\"",
+      "id": "377fa999-95d8-4e90-9b37-db742b180a72"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      1,
+      4
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "377fa999-95d8-4e90-9b37-db742b180a72",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 10,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "__typename": "IframeConfiguration",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:07:58.067Z",
+          "updatedAt": "2026-12-25T18:08:06.572Z",
+          "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "377fa999-95d8-4e90-9b37-db742b180a72",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "377fa999-95d8-4e90-9b37-db742b180a72"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ],
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "3102ec00-7359-4608-af43-89cd02c8b9de",
+        "properties": {
+         "updatedFields": [
+          "pageLayoutTabId"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "position": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "color": null,
+           "layout": "VERTICAL",
+           "rangeMax": null,
+           "rangeMin": null,
+           "timezone": "UTC",
+           "groupMode": null,
+           "__typename": "BarChartConfiguration",
+           "description": null,
+           "isCumulative": null,
+           "numberFormat": null,
+           "displayLegend": true,
+           "omitNullValues": null,
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "configurationType": "BAR_CHART",
+           "firstDayOfTheWeek": 0,
+           "aggregateOperation": "COUNT",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "secondaryAxisOrderBy": null,
+           "splitMultiValueFields": true,
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisManualSortOrder": null,
+           "secondaryAxisManualSortOrder": null,
+           "primaryAxisGroupBySubFieldName": null,
+           "secondaryAxisGroupBySubFieldName": null,
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+           "secondaryAxisGroupByDateGranularity": "DAY"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:08:00.824Z",
+          "updatedAt": "2026-12-25T18:08:06.572Z",
+          "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "3102ec00-7359-4608-af43-89cd02c8b9de"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "position": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "color": null,
+           "layout": "VERTICAL",
+           "rangeMax": null,
+           "rangeMin": null,
+           "timezone": "UTC",
+           "groupMode": null,
+           "__typename": "BarChartConfiguration",
+           "description": null,
+           "isCumulative": null,
+           "numberFormat": null,
+           "displayLegend": true,
+           "omitNullValues": null,
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "configurationType": "BAR_CHART",
+           "firstDayOfTheWeek": 0,
+           "aggregateOperation": "COUNT",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "secondaryAxisOrderBy": null,
+           "splitMultiValueFields": true,
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisManualSortOrder": null,
+           "secondaryAxisManualSortOrder": null,
+           "primaryAxisGroupBySubFieldName": null,
+           "secondaryAxisGroupBySubFieldName": null,
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+           "secondaryAxisGroupByDateGranularity": "DAY"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:08:00.824Z",
+          "updatedAt": "2026-12-25T18:08:06.572Z",
+          "pageLayoutTabId": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "3102ec00-7359-4608-af43-89cd02c8b9de"
+         },
+         "diff": {
+          "pageLayoutTabId": {
+           "before": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+           "after": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f"
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      1,
+      3
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "this layout then",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "FindOnePageLayout",
+    "variables": {
+     "id": "01a2ae63-6927-774b-8a4d-5581e2b17e10"
+    }
+   },
+   "tookMs": 29,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getPageLayout": {
+       "id": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw mine",
+       "objectMetadataId": null,
+       "type": "DASHBOARD",
+       "universalIdentifier": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:08:00.295Z",
+       "updatedAt": "2026-12-25T18:08:00.295Z",
+       "tabs": [
+        {
+         "id": "45ff566f-f616-4866-95ec-61013f58bd83",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "45ff566f-f616-4866-95ec-61013f58bd83",
+         "isSystemSideEffect": false,
+         "title": "First",
+         "icon": null,
+         "position": 0,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+           "isSystemSideEffect": false,
+           "title": "Number",
+           "type": "GRAPH",
+           "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T18:08:00.823Z",
+           "updatedAt": "2026-12-25T18:08:06.572Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 8,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 8,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "AGGREGATE_CHART",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "aggregateOperation": "COUNT",
+            "label": null,
+            "displayDataLabel": false,
+            "numberFormat": null,
+            "description": null,
+            "filter": null,
+            "prefix": null,
+            "suffix": null,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 0,
+            "ratioAggregateConfig": null,
+            "__typename": "AggregateChartConfiguration"
+           },
+           "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+           "isSystemSideEffect": false,
+           "title": "Text",
+           "type": "STANDALONE_RICH_TEXT",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:08:00.823Z",
+           "updatedAt": "2026-12-25T18:08:06.572Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "STANDALONE_RICH_TEXT",
+            "body": {
+             "blocknote": null,
+             "markdown": "Some *text*",
+             "tiptap": null,
+             "__typename": "RichTextBody"
+            },
+            "__typename": "StandaloneRichTextConfiguration"
+           },
+           "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+           "isSystemSideEffect": false,
+           "title": "Frame",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:08:00.823Z",
+           "updatedAt": "2026-12-25T18:08:06.572Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 4,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 4,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:08:00.820Z",
+         "updatedAt": "2026-12-25T18:08:00.820Z",
+         "__typename": "PageLayoutTab"
+        },
+        {
+         "id": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+         "isSystemSideEffect": false,
+         "title": "Second",
+         "icon": null,
+         "position": 1,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [],
+         "pageLayoutId": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:08:00.820Z",
+         "updatedAt": "2026-12-25T18:08:00.820Z",
+         "__typename": "PageLayoutTab"
+        }
+       ],
+       "__typename": "PageLayout",
+       "filters": []
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "the other layout then",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "FindOnePageLayout",
+    "variables": {
+     "id": "01a2ae63-5ea1-7629-b09d-10c9127b2cca"
+    }
+   },
+   "tookMs": 45,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getPageLayout": {
+       "id": "01a2ae63-5ea1-7629-b09d-10c9127b2cca",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw the other",
+       "objectMetadataId": null,
+       "type": "DASHBOARD",
+       "universalIdentifier": "01a2ae63-5ea1-7629-b09d-10c9127b2cca",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:07:57.601Z",
+       "updatedAt": "2026-12-25T18:07:57.601Z",
+       "tabs": [
+        {
+         "id": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+         "isSystemSideEffect": false,
+         "title": "First",
+         "icon": null,
+         "position": 0,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "e98814d0-8e09-417a-919f-3d0c3e3da169",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "e98814d0-8e09-417a-919f-3d0c3e3da169",
+           "isSystemSideEffect": false,
+           "title": "Text",
+           "type": "STANDALONE_RICH_TEXT",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:07:58.067Z",
+           "updatedAt": "2026-12-25T18:07:58.067Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "STANDALONE_RICH_TEXT",
+            "body": {
+             "blocknote": null,
+             "markdown": "Some *text*",
+             "tiptap": null,
+             "__typename": "RichTextBody"
+            },
+            "__typename": "StandaloneRichTextConfiguration"
+           },
+           "pageLayoutTabId": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "429c9d31-4873-4f64-8b2a-b35ca68e944f",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "429c9d31-4873-4f64-8b2a-b35ca68e944f",
+           "isSystemSideEffect": false,
+           "title": "Number",
+           "type": "GRAPH",
+           "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T18:07:58.067Z",
+           "updatedAt": "2026-12-25T18:07:58.067Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 8,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 8,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "AGGREGATE_CHART",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "aggregateOperation": "COUNT",
+            "label": null,
+            "displayDataLabel": false,
+            "numberFormat": null,
+            "description": null,
+            "filter": null,
+            "prefix": null,
+            "suffix": null,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 0,
+            "ratioAggregateConfig": null,
+            "__typename": "AggregateChartConfiguration"
+           },
+           "pageLayoutTabId": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "3102ec00-7359-4608-af43-89cd02c8b9de",
+           "isSystemSideEffect": false,
+           "title": "Bars",
+           "type": "GRAPH",
+           "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T18:08:00.824Z",
+           "updatedAt": "2026-12-25T18:08:10.783Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 6,
+            "row": 0,
+            "rowSpan": 6,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 6,
+            "columnSpan": 6,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "BAR_CHART",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "aggregateOperation": "COUNT",
+            "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+            "primaryAxisGroupBySubFieldName": null,
+            "primaryAxisDateGranularity": "DAY",
+            "primaryAxisOrderBy": "FIELD_ASC",
+            "primaryAxisManualSortOrder": null,
+            "secondaryAxisGroupByFieldMetadataId": null,
+            "secondaryAxisGroupBySubFieldName": null,
+            "secondaryAxisGroupByDateGranularity": "DAY",
+            "secondaryAxisOrderBy": null,
+            "secondaryAxisManualSortOrder": null,
+            "omitNullValues": null,
+            "axisNameDisplay": "NONE",
+            "displayDataLabel": false,
+            "displayLegend": true,
+            "numberFormat": null,
+            "rangeMin": null,
+            "rangeMax": null,
+            "color": null,
+            "description": null,
+            "filter": null,
+            "groupMode": null,
+            "layout": "VERTICAL",
+            "isCumulative": null,
+            "splitMultiValueFields": true,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 0,
+            "__typename": "BarChartConfiguration"
+           },
+           "pageLayoutTabId": "b19c2e7c-1408-4ba1-9754-cd374d2cd93f",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae63-5ea1-7629-b09d-10c9127b2cca",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:07:58.064Z",
+         "updatedAt": "2026-12-25T18:07:58.064Z",
+         "__typename": "PageLayoutTab"
+        },
+        {
+         "id": "68861f08-6d31-4674-a627-f9eab6eba582",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "68861f08-6d31-4674-a627-f9eab6eba582",
+         "isSystemSideEffect": false,
+         "title": "Second",
+         "icon": null,
+         "position": 1,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "2ac36fae-832f-4836-bffa-41d7453e64d6",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "2ac36fae-832f-4836-bffa-41d7453e64d6",
+           "isSystemSideEffect": false,
+           "title": "Bars",
+           "type": "GRAPH",
+           "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T18:07:58.068Z",
+           "updatedAt": "2026-12-25T18:07:58.068Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 6,
+            "row": 0,
+            "rowSpan": 6,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 6,
+            "columnSpan": 6,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "BAR_CHART",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "aggregateOperation": "COUNT",
+            "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+            "primaryAxisGroupBySubFieldName": null,
+            "primaryAxisDateGranularity": "DAY",
+            "primaryAxisOrderBy": "FIELD_ASC",
+            "primaryAxisManualSortOrder": null,
+            "secondaryAxisGroupByFieldMetadataId": null,
+            "secondaryAxisGroupBySubFieldName": null,
+            "secondaryAxisGroupByDateGranularity": "DAY",
+            "secondaryAxisOrderBy": null,
+            "secondaryAxisManualSortOrder": null,
+            "omitNullValues": null,
+            "axisNameDisplay": "NONE",
+            "displayDataLabel": false,
+            "displayLegend": true,
+            "numberFormat": null,
+            "rangeMin": null,
+            "rangeMax": null,
+            "color": null,
+            "description": null,
+            "filter": null,
+            "groupMode": null,
+            "layout": "VERTICAL",
+            "isCumulative": null,
+            "splitMultiValueFields": true,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 0,
+            "__typename": "BarChartConfiguration"
+           },
+           "pageLayoutTabId": "68861f08-6d31-4674-a627-f9eab6eba582",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae63-5ea1-7629-b09d-10c9127b2cca",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:07:58.064Z",
+         "updatedAt": "2026-12-25T18:07:58.064Z",
+         "__typename": "PageLayoutTab"
+        }
+       ],
+       "__typename": "PageLayout",
+       "filters": []
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "one id for two tabs",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+     "input": {
+      "name": "eck-lw mine",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "45ff566f-f616-4866-95ec-61013f58bd83",
+        "title": "First",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Text",
+          "type": "STANDALONE_RICH_TEXT",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "STANDALONE_RICH_TEXT",
+           "body": {
+            "blocknote": null,
+            "markdown": "Some *text*",
+            "tiptap": null,
+            "__typename": "RichTextBody"
+           },
+           "__typename": "StandaloneRichTextConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a",
+           "__typename": "IframeConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Number",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "AGGREGATE_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "label": null,
+           "displayDataLabel": false,
+           "numberFormat": null,
+           "description": null,
+           "filter": null,
+           "prefix": null,
+           "suffix": null,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "ratioAggregateConfig": null,
+           "__typename": "AggregateChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       },
+       {
+        "id": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+        "title": "Second",
+        "position": 1,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+          "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "configuration": {
+           "configurationType": "BAR_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+           "primaryAxisGroupBySubFieldName": null,
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "primaryAxisManualSortOrder": null,
+           "secondaryAxisGroupByFieldMetadataId": null,
+           "secondaryAxisGroupBySubFieldName": null,
+           "secondaryAxisGroupByDateGranularity": "DAY",
+           "secondaryAxisOrderBy": null,
+           "secondaryAxisManualSortOrder": null,
+           "omitNullValues": null,
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "displayLegend": true,
+           "numberFormat": null,
+           "rangeMin": null,
+           "rangeMax": null,
+           "color": null,
+           "description": null,
+           "filter": null,
+           "groupMode": null,
+           "layout": "VERTICAL",
+           "isCumulative": null,
+           "splitMultiValueFields": true,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "__typename": "BarChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       },
+       {
+        "id": "aab26839-896e-443a-9fc5-83e7a3e1a358",
+        "title": "Twin one",
+        "position": 2,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": []
+       },
+       {
+        "id": "aab26839-896e-443a-9fc5-83e7a3e1a358",
+        "title": "Twin two",
+        "position": 3,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": []
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 71,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "addFlatEntityToFlatEntityMapsOrThrow: flat entity to add already exists (universalIdentifier: aab26839-896e-443a-9fc5-83e7a3e1a358)",
+       "extensions": {
+        "subCode": "ENTITY_ALREADY_EXISTS",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "INTERNAL_SERVER_ERROR"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "one id for two widgets of one tab",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+     "input": {
+      "name": "eck-lw mine",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "45ff566f-f616-4866-95ec-61013f58bd83",
+        "title": "First",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Text",
+          "type": "STANDALONE_RICH_TEXT",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "STANDALONE_RICH_TEXT",
+           "body": {
+            "blocknote": null,
+            "markdown": "Some *text*",
+            "tiptap": null,
+            "__typename": "RichTextBody"
+           },
+           "__typename": "StandaloneRichTextConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a",
+           "__typename": "IframeConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Number",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "AGGREGATE_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "label": null,
+           "displayDataLabel": false,
+           "numberFormat": null,
+           "description": null,
+           "filter": null,
+           "prefix": null,
+           "suffix": null,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "ratioAggregateConfig": null,
+           "__typename": "AggregateChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       },
+       {
+        "id": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+        "title": "Second",
+        "position": 1,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+          "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "configuration": {
+           "configurationType": "BAR_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+           "primaryAxisGroupBySubFieldName": null,
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "primaryAxisManualSortOrder": null,
+           "secondaryAxisGroupByFieldMetadataId": null,
+           "secondaryAxisGroupBySubFieldName": null,
+           "secondaryAxisGroupByDateGranularity": "DAY",
+           "secondaryAxisOrderBy": null,
+           "secondaryAxisManualSortOrder": null,
+           "omitNullValues": null,
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "displayLegend": true,
+           "numberFormat": null,
+           "rangeMin": null,
+           "rangeMax": null,
+           "color": null,
+           "description": null,
+           "filter": null,
+           "groupMode": null,
+           "layout": "VERTICAL",
+           "isCumulative": null,
+           "splitMultiValueFields": true,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "__typename": "BarChartConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "c56733d9-8908-4db5-a584-47824bf9d294",
+          "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+          "title": "Twin one",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 20,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "c56733d9-8908-4db5-a584-47824bf9d294",
+          "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+          "title": "Twin two",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 20,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 41,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Duplicate universalIdentifier \"c56733d9-8908-4db5-a584-47824bf9d294\" in flatEntityToCreate for metadata \"pageLayoutWidget\"",
+       "extensions": {
+        "subCode": "ENTITY_ALREADY_EXISTS",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "INTERNAL_SERVER_ERROR"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "a widget points at a tab that is nowhere",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae63-6927-774b-8a4d-5581e2b17e10",
+     "input": {
+      "name": "eck-lw mine",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "45ff566f-f616-4866-95ec-61013f58bd83",
+        "title": "First",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "dd901564-9500-4ecf-903b-213cbf4d03a4",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Text",
+          "type": "STANDALONE_RICH_TEXT",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "STANDALONE_RICH_TEXT",
+           "body": {
+            "blocknote": null,
+            "markdown": "Some *text*",
+            "tiptap": null,
+            "__typename": "RichTextBody"
+           },
+           "__typename": "StandaloneRichTextConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "c1c43375-b6f5-4b93-9033-c7ad5359c16d",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a",
+           "__typename": "IframeConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "6759f9c0-4170-4758-8929-d3c8f37cf2c9",
+          "pageLayoutTabId": "45ff566f-f616-4866-95ec-61013f58bd83",
+          "title": "Number",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "AGGREGATE_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "label": null,
+           "displayDataLabel": false,
+           "numberFormat": null,
+           "description": null,
+           "filter": null,
+           "prefix": null,
+           "suffix": null,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "ratioAggregateConfig": null,
+           "__typename": "AggregateChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       },
+       {
+        "id": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+        "title": "Second",
+        "position": 1,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "3102ec00-7359-4608-af43-89cd02c8b9de",
+          "pageLayoutTabId": "beca88b7-165e-40f2-ae4b-a52a05aebec3",
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "configuration": {
+           "configurationType": "BAR_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+           "primaryAxisGroupBySubFieldName": null,
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "primaryAxisManualSortOrder": null,
+           "secondaryAxisGroupByFieldMetadataId": null,
+           "secondaryAxisGroupBySubFieldName": null,
+           "secondaryAxisGroupByDateGranularity": "DAY",
+           "secondaryAxisOrderBy": null,
+           "secondaryAxisManualSortOrder": null,
+           "omitNullValues": null,
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "displayLegend": true,
+           "numberFormat": null,
+           "rangeMin": null,
+           "rangeMax": null,
+           "color": null,
+           "description": null,
+           "filter": null,
+           "groupMode": null,
+           "layout": "VERTICAL",
+           "isCumulative": null,
+           "splitMultiValueFields": true,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "__typename": "BarChartConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "99110d34-91d8-411e-8ecf-dceac009cca6",
+          "pageLayoutTabId": "67bda511-58d7-4d6d-8030-acbb87d69c99",
+          "title": "Lost",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 30,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 38,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Could not find pageLayoutTab for given pageLayoutTabId",
+       "extensions": {
+        "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  }
+ ],
+ "names": {
+  "f6b87482-d39f-4e34-8781-09b303019316": "pet",
+  "f8cb283b-aa66-4b47-a57f-84577bd254e2": "pet.id",
+  "2ada4702-8d41-48b1-bcbb-075bbaccb378": "pet.species",
+  "20202020-1c25-4d02-bf25-6aeccf7ea419": "workspace 20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "01a2ae63-5ea1-7629-b09d-10c9127b2cca": "layout \"eck-lw the other\"",
+  "01a2ae63-6927-774b-8a4d-5581e2b17e10": "layout \"eck-lw mine\"",
+  "45ff566f-f616-4866-95ec-61013f58bd83": "tab \"First\" of layout \"eck-lw mine\"",
+  "beca88b7-165e-40f2-ae4b-a52a05aebec3": "tab \"Second\" of layout \"eck-lw mine\"",
+  "b19c2e7c-1408-4ba1-9754-cd374d2cd93f": "tab \"First\" of layout \"eck-lw the other\"",
+  "68861f08-6d31-4674-a627-f9eab6eba582": "tab \"Second\" of layout \"eck-lw the other\"",
+  "e98814d0-8e09-417a-919f-3d0c3e3da169": "widget \"Text\" STANDALONE_RICH_TEXT in tab \"First\" of layout \"eck-lw the other\"",
+  "377fa999-95d8-4e90-9b37-db742b180a72": "widget \"Frame\" IFRAME in tab \"First\" of layout \"eck-lw the other\"",
+  "429c9d31-4873-4f64-8b2a-b35ca68e944f": "widget \"Number\" GRAPH in tab \"First\" of layout \"eck-lw the other\"",
+  "2ac36fae-832f-4836-bffa-41d7453e64d6": "widget \"Bars\" GRAPH in tab \"Second\" of layout \"eck-lw the other\"",
+  "dd901564-9500-4ecf-903b-213cbf4d03a4": "widget \"Text\" STANDALONE_RICH_TEXT in tab \"First\" of layout \"eck-lw mine\"",
+  "c1c43375-b6f5-4b93-9033-c7ad5359c16d": "widget \"Frame\" IFRAME in tab \"First\" of layout \"eck-lw mine\"",
+  "6759f9c0-4170-4758-8929-d3c8f37cf2c9": "widget \"Number\" GRAPH in tab \"First\" of layout \"eck-lw mine\"",
+  "3102ec00-7359-4608-af43-89cd02c8b9de": "widget \"Bars\" GRAPH in tab \"Second\" of layout \"eck-lw mine\""
+ }
+}

@@ -1,0 +1,245 @@
+{
+ "case": "duplicate/rest",
+ "title": "The same through REST",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T20:07:43.598Z",
+ "steps": [
+  {
+   "step": "the dashboard",
+   "as": "admin (Admin)",
+   "request": {
+    "route": "/rest/dashboards/1a5d08fb-d102-49d4-96b9-b9227fc8c627/duplicate",
+    "method": "POST",
+    "body": {}
+   },
+   "tookMs": 4974,
+   "response": {
+    "status": 201,
+    "body": {
+     "id": "e47d40b5-7e76-4e19-b29e-7dad1cb385dd",
+     "title": "eck-lw by REST (Copy)",
+     "pageLayoutId": "01a2aed0-e0a2-7069-a8a0-940eae04d918",
+     "position": -3,
+     "createdAt": "2026-12-25T20:07:35.930Z",
+     "updatedAt": "2026-12-25T20:07:35.930Z"
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "dashboard",
+      "name": "dashboard \"eck-lw by REST (Copy)\"",
+      "row": {
+       "id": "e47d40b5-7e76-4e19-b29e-7dad1cb385dd",
+       "title": "eck-lw by REST (Copy)",
+       "position": -3,
+       "createdAt": "2026-12-25T20:07:35.930938+00:00",
+       "deletedAt": null,
+       "updatedAt": "2026-12-25T20:07:35.930938+00:00",
+       "_isPrivate": false,
+       "pageLayoutId": "01a2aed0-e0a2-7069-a8a0-940eae04d918",
+       "createdByName": "Jane Austen",
+       "updatedByName": "Jane Austen",
+       "_accessGroupIds": null,
+       "createdBySource": "MANUAL",
+       "updatedBySource": "MANUAL",
+       "createdByContext": {},
+       "updatedByContext": {},
+       "createdByWorkspaceMemberId": "20202020-463f-435b-828c-107e007a2711",
+       "updatedByWorkspaceMemberId": "20202020-463f-435b-828c-107e007a2711"
+      }
+     },
+     {
+      "kind": "pageLayout",
+      "name": "layout \"Dashboard Layout\"",
+      "row": {
+       "id": "01a2aed0-e0a2-7069-a8a0-940eae04d918",
+       "name": "Dashboard Layout",
+       "type": "DASHBOARD",
+       "width": "WIDE",
+       "createdAt": "2026-12-25T20:07:34.306+00:00",
+       "deletedAt": null,
+       "updatedAt": "2026-12-25T20:07:34.306+00:00",
+       "isFullWidth": true,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "isFirstTabPinned": true,
+       "objectMetadataId": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2aed0-e0a2-7069-a8a0-940eae04d918",
+       "defaultTabToFocusOnMobileAndSidePanelId": null
+      }
+     },
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"Tab 1\" of layout \"Dashboard Layout\"",
+      "row": {
+       "id": "01a2aed0-e0a2-7069-a8a0-9a08db557bc7",
+       "icon": null,
+       "title": "Tab 1",
+       "isActive": true,
+       "position": 0,
+       "createdAt": "2026-12-25T20:07:34.306+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T20:07:34.306+00:00",
+       "layoutMode": "GRID",
+       "pageLayoutId": "01a2aed0-e0a2-7069-a8a0-940eae04d918",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2aed0-e0a2-7069-a8a0-9a08db557bc7",
+       "conditionalAvailability": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "navigationMenuItem",
+    "objectMetadata",
+    "pageLayout",
+    "pageLayoutFilter",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      36,
+      53
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2aed0-e0a2-7069-a8a0-940eae04d918",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "name": "Dashboard Layout",
+          "type": "DASHBOARD",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T20:07:34.306Z",
+          "updatedAt": "2026-12-25T20:07:34.306Z",
+          "id": "01a2aed0-e0a2-7069-a8a0-940eae04d918",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2aed0-e0a2-7069-a8a0-940eae04d918"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ],
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutTab",
+        "recordId": "01a2aed0-e0a2-7069-a8a0-9a08db557bc7",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "Tab 1",
+          "position": 0,
+          "deletedAt": null,
+          "icon": null,
+          "createdAt": "2026-12-25T20:07:34.306Z",
+          "updatedAt": "2026-12-25T20:07:34.306Z",
+          "pageLayoutId": "01a2aed0-e0a2-7069-a8a0-940eae04d918",
+          "layoutMode": "GRID",
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2aed0-e0a2-7069-a8a0-9a08db557bc7",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2aed0-e0a2-7069-a8a0-9a08db557bc7"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutTab"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      42,
+      55
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "one that does not exist",
+   "as": "admin (Admin)",
+   "request": {
+    "route": "/rest/dashboards/b73fda1e-b2b3-4a42-b0d1-d386684eb07b/duplicate",
+    "method": "POST",
+    "body": {}
+   },
+   "tookMs": 50,
+   "response": {
+    "status": 404,
+    "body": {
+     "statusCode": 404,
+     "error": "Error",
+     "messages": [
+      "Dashboard with ID \"b73fda1e-b2b3-4a42-b0d1-d386684eb07b\" not found"
+     ],
+     "code": "DASHBOARD_NOT_FOUND"
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "by a Guest",
+   "as": "guest (Guest)",
+   "request": {
+    "route": "/rest/dashboards/1a5d08fb-d102-49d4-96b9-b9227fc8c627/duplicate",
+    "method": "POST",
+    "body": {}
+   },
+   "tookMs": 53,
+   "response": {
+    "status": 403,
+    "body": {
+     "statusCode": 403,
+     "error": "Error",
+     "messages": [
+      "Entity performing the request does not have permission"
+     ],
+     "code": "PERMISSION_DENIED"
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  }
+ ],
+ "names": {
+  "20202020-1c25-4d02-bf25-6aeccf7ea419": "workspace 20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "1a5d08fb-d102-49d4-96b9-b9227fc8c627": "dashboard \"eck-lw by REST\"",
+  "01a2aed0-e0a2-7069-a8a0-940eae04d918": "layout \"Dashboard Layout\"",
+  "01a2aed0-e0a2-7069-a8a0-9a08db557bc7": "tab \"Tab 1\" of layout \"Dashboard Layout\"",
+  "e47d40b5-7e76-4e19-b29e-7dad1cb385dd": "dashboard \"eck-lw by REST (Copy)\""
+ }
+}

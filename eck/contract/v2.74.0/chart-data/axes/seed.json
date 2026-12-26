@@ -1,0 +1,1569 @@
+{
+ "case": "axes/seed",
+ "title": "The axes a dashboard would have",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:01:59.314Z",
+ "steps": [
+  {
+   "step": "stages",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "stage"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "id": 30
+       },
+       {
+        "stage": "Screening",
+        "id": 24
+       },
+       {
+        "stage": "Meeting",
+        "id": 36
+       },
+       {
+        "stage": "Proposal",
+        "id": 39
+       },
+       {
+        "stage": "Customer",
+        "id": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "stage": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "NEW"
+      ],
+      "totalCount": 30
+     },
+     {
+      "groupByDimensionValues": [
+       "SCREENING"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "MEETING"
+      ],
+      "totalCount": 36
+     },
+     {
+      "groupByDimensionValues": [
+       "PROPOSAL"
+      ],
+      "totalCount": 39
+     },
+     {
+      "groupByDimensionValues": [
+       "CUSTOMER"
+      ],
+      "totalCount": 21
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "stages, the amount",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "stage",
+    "of": "amount",
+    "op": "SUM"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "aggregateOperation": "SUM",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "amount": 16410000
+       },
+       {
+        "stage": "Screening",
+        "amount": 13110000
+       },
+       {
+        "stage": "Meeting",
+        "amount": 37800000
+       },
+       {
+        "stage": "Proposal",
+        "amount": 31125000
+       },
+       {
+        "stage": "Customer",
+        "amount": 7725000
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "amount"
+      ],
+      "series": [
+       {
+        "key": "amount",
+        "label": "Amount"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Sum of Amount",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues sumAmountAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "stage": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "NEW"
+      ],
+      "sumAmountAmountMicros": 16410000000000
+     },
+     {
+      "groupByDimensionValues": [
+       "SCREENING"
+      ],
+      "sumAmountAmountMicros": 13110000000000
+     },
+     {
+      "groupByDimensionValues": [
+       "MEETING"
+      ],
+      "sumAmountAmountMicros": 37800000000000
+     },
+     {
+      "groupByDimensionValues": [
+       "PROPOSAL"
+      ],
+      "sumAmountAmountMicros": 31125000000000
+     },
+     {
+      "groupByDimensionValues": [
+       "CUSTOMER"
+      ],
+      "sumAmountAmountMicros": 7725000000000
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the stages of a pie",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "stage"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "New",
+        "value": 30
+       },
+       {
+        "key": "Screening",
+        "value": 24
+       },
+       {
+        "key": "Meeting",
+        "value": 36
+       },
+       {
+        "key": "Proposal",
+        "value": 39
+       },
+       {
+        "key": "Customer",
+        "value": 21
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "stage": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "NEW"
+      ],
+      "totalCount": 30
+     },
+     {
+      "groupByDimensionValues": [
+       "SCREENING"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "MEETING"
+      ],
+      "totalCount": 36
+     },
+     {
+      "groupByDimensionValues": [
+       "PROPOSAL"
+      ],
+      "totalCount": 39
+     },
+     {
+      "groupByDimensionValues": [
+       "CUSTOMER"
+      ],
+      "totalCount": 21
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the traits of the pets",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "pet",
+   "fields": {
+    "x": "traits"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "a26fe3bd-b3a1-4a89-bc4d-efa7b2046bc1",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "traits": "Playful",
+        "id": 0
+       },
+       {
+        "traits": "Friendly",
+        "id": 1
+       },
+       {
+        "traits": "Protective",
+        "id": 0
+       },
+       {
+        "traits": "Shy",
+        "id": 0
+       },
+       {
+        "traits": "Brave",
+        "id": 0
+       },
+       {
+        "traits": "Curious",
+        "id": 1
+       }
+      ],
+      "indexBy": "traits",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Traits",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Playful": "PLAYFUL",
+       "Friendly": "FRIENDLY",
+       "Protective": "PROTECTIVE",
+       "Shy": "SHY",
+       "Brave": "BRAVE",
+       "Curious": "CURIOUS"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [PetGroupByInput!]!, $filter: PetFilterInput, $orderBy: [PetOrderByWithGroupByInput!], $limit: Int) { petsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "traits": {
+        "unnest": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "traits": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "FRIENDLY"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "CURIOUS"
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the traits together",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "pet",
+   "fields": {
+    "x": "traits",
+    "splitMultiValueFields": false
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "a26fe3bd-b3a1-4a89-bc4d-efa7b2046bc1",
+       "layout": "VERTICAL",
+       "splitMultiValueFields": false
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "traits": "Curious, Friendly",
+        "id": 1
+       }
+      ],
+      "indexBy": "traits",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Traits",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Curious, Friendly": "{CURIOUS,FRIENDLY}"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [PetGroupByInput!]!, $filter: PetFilterInput, $orderBy: [PetOrderByWithGroupByInput!], $limit: Int) { petsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "traits": true
+      }
+     ],
+     "orderBy": [
+      {
+       "traits": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "{CURIOUS,FRIENDLY}"
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the species",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "pet",
+   "fields": {
+    "x": "species"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "species": "Dog",
+        "id": 1
+       },
+       {
+        "species": "Cat",
+        "id": 0
+       },
+       {
+        "species": "Bird",
+        "id": 0
+       },
+       {
+        "species": "Fish",
+        "id": 0
+       },
+       {
+        "species": "Rabbit",
+        "id": 0
+       },
+       {
+        "species": "Hamster",
+        "id": 0
+       }
+      ],
+      "indexBy": "species",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Species",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dog": "DOG",
+       "Cat": "CAT",
+       "Bird": "BIRD",
+       "Fish": "FISH",
+       "Rabbit": "RABBIT",
+       "Hamster": "HAMSTER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [PetGroupByInput!]!, $filter: PetFilterInput, $orderBy: [PetOrderByWithGroupByInput!], $limit: Int) { petsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "species": true
+      }
+     ],
+     "orderBy": [
+      {
+       "species": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "DOG"
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "kibble",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "pet",
+   "fields": {
+    "x": "species",
+    "of": "averageCostOfKibblePerMonth",
+    "op": "AVG"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "44d782de-a42d-4173-bcdf-08ab7664eeb3",
+       "aggregateOperation": "AVG",
+       "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "species": "Dog",
+        "averageCostOfKibblePerMonth": 2000
+       },
+       {
+        "species": "Cat",
+        "averageCostOfKibblePerMonth": 0
+       },
+       {
+        "species": "Bird",
+        "averageCostOfKibblePerMonth": 0
+       },
+       {
+        "species": "Fish",
+        "averageCostOfKibblePerMonth": 0
+       },
+       {
+        "species": "Rabbit",
+        "averageCostOfKibblePerMonth": 0
+       },
+       {
+        "species": "Hamster",
+        "averageCostOfKibblePerMonth": 0
+       }
+      ],
+      "indexBy": "species",
+      "keys": [
+       "averageCostOfKibblePerMonth"
+      ],
+      "series": [
+       {
+        "key": "averageCostOfKibblePerMonth",
+        "label": "Average cost of kibble per month"
+       }
+      ],
+      "xAxisLabel": "Species",
+      "yAxisLabel": "Average of Average cost of kibble per month",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dog": "DOG",
+       "Cat": "CAT",
+       "Bird": "BIRD",
+       "Fish": "FISH",
+       "Rabbit": "RABBIT",
+       "Hamster": "HAMSTER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [PetGroupByInput!]!, $filter: PetFilterInput, $orderBy: [PetOrderByWithGroupByInput!], $limit: Int) { petsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues avgAverageCostOfKibblePerMonthAmountMicros } }",
+    "variables": {
+     "groupBy": [
+      {
+       "species": true
+      }
+     ],
+     "orderBy": [
+      {
+       "species": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "DOG"
+      ],
+      "avgAverageCostOfKibblePerMonthAmountMicros": 2000000000
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the state of the tasks",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "task",
+   "fields": {
+    "x": "status"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "728a32ca-f876-496b-a326-687063a336f3",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "35dbd877-8f39-42ae-9f28-b3d3b48ce775",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "09f5d846-1284-4f9f-b546-453e1dfbd5b8"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "To do",
+        "value": 1050
+       },
+       {
+        "key": "In progress",
+        "value": 525
+       },
+       {
+        "key": "Done",
+        "value": 225
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "To do": "TODO",
+       "In progress": "IN_PROGRESS",
+       "Done": "DONE"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [TaskGroupByInput!]!, $filter: TaskFilterInput, $orderBy: [TaskOrderByWithGroupByInput!], $limit: Int) { tasksGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "status": true
+      }
+     ],
+     "orderBy": [
+      {
+       "status": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TODO"
+      ],
+      "totalCount": 1050
+     },
+     {
+      "groupByDimensionValues": [
+       "IN_PROGRESS"
+      ],
+      "totalCount": 525
+     },
+     {
+      "groupByDimensionValues": [
+       "DONE"
+      ],
+      "totalCount": 225
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "work policy",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "company",
+   "fields": {
+    "x": "workPolicy"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "0d42fe2c-9d0a-49ae-925a-a375263eccb7",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "workPolicy": "On-Site",
+        "id": 0
+       },
+       {
+        "workPolicy": "Hybrid",
+        "id": 0
+       },
+       {
+        "workPolicy": "Remote Work",
+        "id": 0
+       },
+       {
+        "workPolicy": "Not Set",
+        "id": 599
+       }
+      ],
+      "indexBy": "workPolicy",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Work Policy",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "On-Site": "ON_SITE",
+       "Hybrid": "HYBRID",
+       "Remote Work": "REMOTE_WORK"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [CompanyGroupByInput!]!, $filter: CompanyFilterInput, $orderBy: [CompanyOrderByWithGroupByInput!], $limit: Int) { companiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "workPolicy": {
+        "unnest": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "workPolicy": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 599
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "cities",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "company",
+   "fields": {
+    "x": "address.addressCity",
+    "order": "VALUE_DESC"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f12ef4cf-b267-4d1f-b833-3f9932b0ac0f",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "e57c0ce0-08e3-466e-a056-9b9739d69568",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "c8fc4395-7bb9-4e1e-affd-6a6d7747379d",
+       "primaryAxisGroupBySubFieldName": "addressCity",
+       "primaryAxisOrderBy": "VALUE_DESC",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "addressAddressCity": "San Francisco",
+        "id": 70
+       },
+       {
+        "addressAddressCity": "New York",
+        "id": 42
+       },
+       {
+        "addressAddressCity": "Austin",
+        "id": 22
+       },
+       {
+        "addressAddressCity": "San Jose",
+        "id": 16
+       },
+       {
+        "addressAddressCity": "Santa Clara",
+        "id": 15
+       },
+       {
+        "addressAddressCity": "Chicago",
+        "id": 15
+       },
+       {
+        "addressAddressCity": "Boston",
+        "id": 15
+       },
+       {
+        "addressAddressCity": "Palo Alto",
+        "id": 14
+       },
+       {
+        "addressAddressCity": "Mountain View",
+        "id": 12
+       },
+       {
+        "addressAddressCity": "San Diego",
+        "id": 11
+       },
+       {
+        "addressAddressCity": "Bellevue",
+        "id": 10
+       },
+       {
+        "addressAddressCity": "Sunnyvale",
+        "id": 9
+       },
+       {
+        "addressAddressCity": "Burlington",
+        "id": 9
+       },
+       {
+        "addressAddressCity": "Redwood City",
+        "id": 9
+       },
+       {
+        "addressAddressCity": "Atlanta",
+        "id": 8
+       },
+       {
+        "addressAddressCity": "San Mateo",
+        "id": 8
+       },
+       {
+        "addressAddressCity": "Minneapolis",
+        "id": 8
+       },
+       {
+        "addressAddressCity": "Irvine",
+        "id": 6
+       },
+       {
+        "addressAddressCity": "Raleigh",
+        "id": 6
+       },
+       {
+        "addressAddressCity": "Fort Lauderdale",
+        "id": 6
+       },
+       {
+        "addressAddressCity": "Denver",
+        "id": 6
+       },
+       {
+        "addressAddressCity": "Alpharetta",
+        "id": 6
+       },
+       {
+        "addressAddressCity": "Seattle",
+        "id": 6
+       },
+       {
+        "addressAddressCity": "Pleasanton",
+        "id": 5
+       },
+       {
+        "addressAddressCity": "South Jordan",
+        "id": 4
+       },
+       {
+        "addressAddressCity": "San Ramon",
+        "id": 4
+       },
+       {
+        "addressAddressCity": "Houston",
+        "id": 4
+       },
+       {
+        "addressAddressCity": "Wilmington",
+        "id": 4
+       },
+       {
+        "addressAddressCity": "Westford",
+        "id": 4
+       },
+       {
+        "addressAddressCity": "Lehi",
+        "id": 4
+       },
+       {
+        "addressAddressCity": "Broomfield",
+        "id": 4
+       },
+       {
+        "addressAddressCity": "Cambridge",
+        "id": 4
+       },
+       {
+        "addressAddressCity": "Morrisville",
+        "id": 4
+       },
+       {
+        "addressAddressCity": "Dallas",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "Alviso",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "Miami",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "Windsor",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "Santa Barbara",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "King Of Prussia",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "Cary",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "Waltham",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "Birmingham",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "Frisco",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "Scottsdale",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "Plano",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "Cincinnati",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "Campbell",
+        "id": 3
+       },
+       {
+        "addressAddressCity": "Charlotte",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Englewood",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Addison",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Malvern",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Newark",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "South San Francisco",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Charleston",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Portland",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Bedford",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Walnut Creek",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Mc Lean",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Menlo Park",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Wayne",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Santa Monica",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Goleta",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Richfield",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Los Angeles",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Exton",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "American Fork",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Gainesville",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Princeton",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Hoboken",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Louisville",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Richardson",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "El Segundo",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Nashville",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Duluth",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Philadelphia",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Salt Lake City",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Oakland",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Rockville",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Madison",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Lafayette",
+        "id": 2
+       },
+       {
+        "addressAddressCity": "Newport Beach",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Itasca",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Needham Heights",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Natick",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Rochester",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Charlottesville",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Lincoln",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Danville",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Durham",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Naples",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Woodland Hills",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Mckinney",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Greenwich",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Eatontown",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "University Park",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Carpinteria",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Centreville",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Southfield",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Orlando",
+        "id": 1
+       },
+       {
+        "addressAddressCity": "Florence",
+        "id": 1
+       }
+      ],
+      "indexBy": "addressAddressCity",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Address",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": true,
+      "formattedToRawLookup": {
+       "San Francisco": "San Francisco",
+       "New York": "New York",
+       "Austin": "Austin",
+       "San Jose": "San Jose",
+       "Santa Clara": "Santa Clara",
+       "Chicago": "Chicago",
+       "Boston": "Boston",
+       "Palo Alto": "Palo Alto",
+       "Mountain View": "Mountain View",
+       "San Diego": "San Diego",
+       "Bellevue": "Bellevue",
+       "Sunnyvale": "Sunnyvale",
+       "Burlington": "Burlington",
+       "Redwood City": "Redwood City",
+       "Atlanta": "Atlanta",
+       "San Mateo": "San Mateo",
+       "Minneapolis": "Minneapolis",
+       "Irvine": "Irvine",
+       "Raleigh": "Raleigh",
+       "Fort Lauderdale": "Fort Lauderdale",
+       "Denver": "Denver",
+       "Alpharetta": "Alpharetta",
+       "Seattle": "Seattle",
+       "Pleasanton": "Pleasanton",
+       "South Jordan": "South Jordan",
+       "San Ramon": "San Ramon",
+       "Houston": "Houston",
+       "Wilmington": "Wilmington",
+       "Westford": "Westford",
+       "Lehi": "Lehi",
+       "Broomfield": "Broomfield",
+       "Cambridge": "Cambridge",
+       "Morrisville": "Morrisville",
+       "Dallas": "Dallas",
+       "Alviso": "Alviso",
+       "Miami": "Miami",
+       "Windsor": "Windsor",
+       "Santa Barbara": "Santa Barbara",
+       "King Of Prussia": "King Of Prussia",
+       "Cary": "Cary",
+       "Waltham": "Waltham",
+       "Birmingham": "Birmingham",
+       "Frisco": "Frisco",
+       "Scottsdale": "Scottsdale",
+       "Plano": "Plano",
+       "Cincinnati": "Cincinnati",
+       "Campbell": "Campbell",
+       "Charlotte": "Charlotte",
+       "Englewood": "Englewood",
+       "Addison": "Addison",
+       "Malvern": "Malvern",
+       "Newark": "Newark",
+       "South San Francisco": "South San Francisco",
+       "Charleston": "Charleston",
+       "Portland": "Portland",
+       "Bedford": "Bedford",
+       "Walnut Creek": "Walnut Creek",
+       "Mc Lean": "Mc Lean",
+       "Menlo Park": "Menlo Park",
+       "Wayne": "Wayne",
+       "Santa Monica": "Santa Monica",
+       "Goleta": "Goleta",
+       "Richfield": "Richfield",
+       "Los Angeles": "Los Angeles",
+       "Exton": "Exton",
+       "American Fork": "American Fork",
+       "Gainesville": "Gainesville",
+       "Princeton": "Princeton",
+       "Hoboken": "Hoboken",
+       "Louisville": "Louisville",
+       "Richardson": "Richardson",
+       "El Segundo": "El Segundo",
+       "Nashville": "Nashville",
+       "Duluth": "Duluth",
+       "Philadelphia": "Philadelphia",
+       "Salt Lake City": "Salt Lake City",
+       "Oakland": "Oakland",
+       "Rockville": "Rockville",
+       "Madison": "Madison",
+       "Lafayette": "Lafayette",
+       "Newport Beach": "Newport Beach",
+       "Itasca": "Itasca",
+       "Needham Heights": "Needham Heights",
+       "Natick": "Natick",
+       "Rochester": "Rochester",
+       "Charlottesville": "Charlottesville",
+       "Lincoln": "Lincoln",
+       "Danville": "Danville",
+       "Durham": "Durham",
+       "Naples": "Naples",
+       "Woodland Hills": "Woodland Hills",
+       "Mckinney": "Mckinney",
+       "Greenwich": "Greenwich",
+       "Eatontown": "Eatontown",
+       "University Park": "University Park",
+       "Carpinteria": "Carpinteria",
+       "Centreville": "Centreville",
+       "Southfield": "Southfield",
+       "Orlando": "Orlando",
+       "Florence": "Florence",
+       "Fairfax": "Fairfax"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [CompanyGroupByInput!]!, $filter: CompanyFilterInput, $orderBy: [CompanyOrderByWithGroupByInput!], $limit: Int) { companiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "address": {
+        "addressCity": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "aggregate": {
+        "totalCount": "DescNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 101
+   },
+   "agrees": true
+  }
+ ]
+}

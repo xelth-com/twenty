@@ -1,0 +1,3563 @@
+{
+ "case": "filters/zones",
+ "title": "Relative days, by the zone of the chart and its first day",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:03:11.136Z",
+ "steps": [
+  {
+   "step": "IS_RELATIVE THIS_1_WEEK in UTC",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "f608a8c5-da7d-4521-ac19-58269fd730aa",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_RELATIVE",
+       "value": "THIS_1_WEEK",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "f608a8c5-da7d-4521-ac19-58269fd730aa",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_RELATIVE",
+          "value": "THIS_1_WEEK",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Dec 21, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 22, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 23, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 24, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 25, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 26, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 27, 2026",
+        "id": 2
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 22, 2026": "2026-12-22",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 25, 2026": "2026-12-25",
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-21T00:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-28T00:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-12-21"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-23"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-24"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-26"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-27"
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_RELATIVE THIS_1_WEEK;;Asia/Tokyo;;SUNDAY in UTC",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "cf9de0c4-a374-495e-b648-6d21e33adc53",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_RELATIVE",
+       "value": "THIS_1_WEEK;;Asia/Tokyo;;SUNDAY",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "cf9de0c4-a374-495e-b648-6d21e33adc53",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_RELATIVE",
+          "value": "THIS_1_WEEK;;Asia/Tokyo;;SUNDAY",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Dec 20, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 21, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 22, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 23, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 24, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 25, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 26, 2026",
+        "id": 2
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 22, 2026": "2026-12-22",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 25, 2026": "2026-12-25",
+       "Dec 26, 2026": "2026-12-26"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-20T15:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-27T15:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-12-20"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-21"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-23"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-24"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-26"
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_RELATIVE NEXT_10_DAY in UTC",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "5d70e55d-1d95-420e-ae56-c99e7c8af6e4",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_RELATIVE",
+       "value": "NEXT_10_DAY",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "5d70e55d-1d95-420e-ae56-c99e7c8af6e4",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_RELATIVE",
+          "value": "NEXT_10_DAY",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Dec 26, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 27, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 28, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 29, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 30, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 31, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 1, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 2, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Jan 3, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Jan 4, 2027",
+        "id": 2
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27",
+       "Dec 28, 2026": "2026-12-28",
+       "Dec 29, 2026": "2026-12-29",
+       "Dec 30, 2026": "2026-12-30",
+       "Dec 31, 2026": "2026-12-31",
+       "Jan 1, 2027": "2027-01-01",
+       "Jan 2, 2027": "2027-01-02",
+       "Jan 3, 2027": "2027-01-03",
+       "Jan 4, 2027": "2027-01-04"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-26T00:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2027-01-05T00:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-12-26"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-27"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-28"
+      ],
+      "totalCount": 4
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-30"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-31"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-01-01"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-01-02"
+      ],
+      "totalCount": 3
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-01-04"
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_RELATIVE PAST_1_MONTH in UTC",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "13415154-17ff-4f86-999f-0665abcf7e75",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_RELATIVE",
+       "value": "PAST_1_MONTH",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "13415154-17ff-4f86-999f-0665abcf7e75",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_RELATIVE",
+          "value": "PAST_1_MONTH",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Nov 20, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 21, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Nov 22, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Nov 23, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Nov 24, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Nov 25, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Nov 26, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Nov 27, 2026",
+        "id": 5
+       },
+       {
+        "closeDate": "Nov 28, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 29, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 30, 2026",
+        "id": 1
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 20, 2026": "2026-11-20",
+       "Nov 21, 2026": "2026-11-21",
+       "Nov 22, 2026": "2026-11-22",
+       "Nov 23, 2026": "2026-11-23",
+       "Nov 24, 2026": "2026-11-24",
+       "Nov 25, 2026": "2026-11-25",
+       "Nov 26, 2026": "2026-11-26",
+       "Nov 27, 2026": "2026-11-27",
+       "Nov 28, 2026": "2026-11-28",
+       "Nov 29, 2026": "2026-11-29",
+       "Nov 30, 2026": "2026-11-30"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-11-01T00:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-01T00:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-11-20"
+      ],
+      "totalCount": 3
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-21"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-22"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-23"
+      ],
+      "totalCount": 4
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-24"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-27"
+      ],
+      "totalCount": 5
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-28"
+      ],
+      "totalCount": 3
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-29"
+      ],
+      "totalCount": 3
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-30"
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_TODAY  in UTC",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "c7acc645-e0df-43d9-811d-d20b9fbd978d",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_TODAY",
+       "value": "",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "c7acc645-e0df-43d9-811d-d20b9fbd978d",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_TODAY",
+          "value": "",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {}
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-25T00:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-26T00:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": []
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_BETWEEN {\"start\":\"2026-12-01\",\"end\":\"2026-12-22\"} in UTC",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "52f68678-202d-4596-a2fa-71f63514dadf",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_BETWEEN",
+       "value": "{\"start\":\"2026-12-01\",\"end\":\"2026-12-22\"}",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "UTC",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "52f68678-202d-4596-a2fa-71f63514dadf",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_BETWEEN",
+          "value": "{\"start\":\"2026-12-01\",\"end\":\"2026-12-22\"}",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Dec 1, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 2, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 3, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 4, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 5, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 6, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 7, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 8, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 9, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 10, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 11, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 12, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 13, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 14, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 15, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 16, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Dec 17, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 18, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 19, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 20, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 21, 2026",
+        "id": 1
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dec 1, 2026": "2026-12-01",
+       "Dec 2, 2026": "2026-12-02",
+       "Dec 3, 2026": "2026-12-03",
+       "Dec 4, 2026": "2026-12-04",
+       "Dec 5, 2026": "2026-12-05",
+       "Dec 6, 2026": "2026-12-06",
+       "Dec 7, 2026": "2026-12-07",
+       "Dec 8, 2026": "2026-12-08",
+       "Dec 9, 2026": "2026-12-09",
+       "Dec 10, 2026": "2026-12-10",
+       "Dec 11, 2026": "2026-12-11",
+       "Dec 12, 2026": "2026-12-12",
+       "Dec 13, 2026": "2026-12-13",
+       "Dec 14, 2026": "2026-12-14",
+       "Dec 15, 2026": "2026-12-15",
+       "Dec 16, 2026": "2026-12-16",
+       "Dec 17, 2026": "2026-12-17",
+       "Dec 18, 2026": "2026-12-18",
+       "Dec 19, 2026": "2026-12-19",
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-01T00:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-23T00:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "groups": 19
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_RELATIVE THIS_1_WEEK in Pacific/Kiritimati",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "Pacific/Kiritimati",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "983d109e-fcfb-4a08-9ed2-40740587ee07",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_RELATIVE",
+       "value": "THIS_1_WEEK",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "Pacific/Kiritimati",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "983d109e-fcfb-4a08-9ed2-40740587ee07",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_RELATIVE",
+          "value": "THIS_1_WEEK",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Dec 22, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 23, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 24, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 25, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 26, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 27, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 28, 2026",
+        "id": 2
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dec 22, 2026": "2026-12-22",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 25, 2026": "2026-12-25",
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27",
+       "Dec 28, 2026": "2026-12-28"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "Pacific/Kiritimati"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-21T00:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-28T00:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-12-22"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-24"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-25"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-27"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-28"
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_RELATIVE THIS_1_WEEK;;Asia/Tokyo;;SUNDAY in Pacific/Kiritimati",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "Pacific/Kiritimati",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "e384a37b-0cff-4134-a59a-53c2efea04f8",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_RELATIVE",
+       "value": "THIS_1_WEEK;;Asia/Tokyo;;SUNDAY",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "Pacific/Kiritimati",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "e384a37b-0cff-4134-a59a-53c2efea04f8",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_RELATIVE",
+          "value": "THIS_1_WEEK;;Asia/Tokyo;;SUNDAY",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Dec 21, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 22, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 23, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 24, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 25, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 26, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 27, 2026",
+        "id": 2
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 22, 2026": "2026-12-22",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 25, 2026": "2026-12-25",
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "Pacific/Kiritimati"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-20T15:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-27T15:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-12-21"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-22"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-24"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-25"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-27"
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_RELATIVE NEXT_10_DAY in Pacific/Kiritimati",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "Pacific/Kiritimati",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "eb685ddc-113d-4b3b-9efc-28501e824c46",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_RELATIVE",
+       "value": "NEXT_10_DAY",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "Pacific/Kiritimati",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "eb685ddc-113d-4b3b-9efc-28501e824c46",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_RELATIVE",
+          "value": "NEXT_10_DAY",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Dec 27, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 28, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 29, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 30, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 31, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 1, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 2, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 3, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Jan 4, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Jan 5, 2027",
+        "id": 2
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dec 27, 2026": "2026-12-27",
+       "Dec 28, 2026": "2026-12-28",
+       "Dec 29, 2026": "2026-12-29",
+       "Dec 30, 2026": "2026-12-30",
+       "Dec 31, 2026": "2026-12-31",
+       "Jan 1, 2027": "2027-01-01",
+       "Jan 2, 2027": "2027-01-02",
+       "Jan 3, 2027": "2027-01-03",
+       "Jan 4, 2027": "2027-01-04",
+       "Jan 5, 2027": "2027-01-05"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "Pacific/Kiritimati"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-26T00:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2027-01-05T00:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-12-27"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-28"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-29"
+      ],
+      "totalCount": 4
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-31"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-01-01"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-01-02"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-01-03"
+      ],
+      "totalCount": 3
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-01-05"
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_RELATIVE PAST_1_MONTH in Pacific/Kiritimati",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "Pacific/Kiritimati",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "88d59f57-623b-4f3c-b042-d620ccd1df05",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_RELATIVE",
+       "value": "PAST_1_MONTH",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "Pacific/Kiritimati",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "88d59f57-623b-4f3c-b042-d620ccd1df05",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_RELATIVE",
+          "value": "PAST_1_MONTH",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Nov 21, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 22, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Nov 23, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Nov 24, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Nov 25, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Nov 26, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Nov 27, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Nov 28, 2026",
+        "id": 5
+       },
+       {
+        "closeDate": "Nov 29, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 30, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Dec 1, 2026",
+        "id": 1
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 21, 2026": "2026-11-21",
+       "Nov 22, 2026": "2026-11-22",
+       "Nov 23, 2026": "2026-11-23",
+       "Nov 24, 2026": "2026-11-24",
+       "Nov 25, 2026": "2026-11-25",
+       "Nov 26, 2026": "2026-11-26",
+       "Nov 27, 2026": "2026-11-27",
+       "Nov 28, 2026": "2026-11-28",
+       "Nov 29, 2026": "2026-11-29",
+       "Nov 30, 2026": "2026-11-30",
+       "Dec 1, 2026": "2026-12-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "Pacific/Kiritimati"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-11-01T00:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-01T00:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-11-21"
+      ],
+      "totalCount": 3
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-22"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-23"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-24"
+      ],
+      "totalCount": 4
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-25"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-28"
+      ],
+      "totalCount": 5
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-29"
+      ],
+      "totalCount": 3
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-30"
+      ],
+      "totalCount": 3
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-01"
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_TODAY  in Pacific/Kiritimati",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "Pacific/Kiritimati",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "3f180940-2147-4bd4-afd3-b4d05643bc94",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_TODAY",
+       "value": "",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "Pacific/Kiritimati",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "3f180940-2147-4bd4-afd3-b4d05643bc94",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_TODAY",
+          "value": "",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {}
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "Pacific/Kiritimati"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-25T10:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-26T10:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": []
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_BETWEEN {\"start\":\"2026-12-01\",\"end\":\"2026-12-22\"} in Pacific/Kiritimati",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "Pacific/Kiritimati",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "22ebadf4-19fb-4aae-988e-8584bcd9fcf9",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_BETWEEN",
+       "value": "{\"start\":\"2026-12-01\",\"end\":\"2026-12-22\"}",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "Pacific/Kiritimati",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "22ebadf4-19fb-4aae-988e-8584bcd9fcf9",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_BETWEEN",
+          "value": "{\"start\":\"2026-12-01\",\"end\":\"2026-12-22\"}",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Dec 1, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 2, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 3, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 4, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 5, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 6, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 7, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 8, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 9, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 10, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 11, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 12, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 13, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 14, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 15, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 16, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 17, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Dec 18, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 19, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 20, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 21, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 22, 2026",
+        "id": 1
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dec 1, 2026": "2026-12-01",
+       "Dec 2, 2026": "2026-12-02",
+       "Dec 3, 2026": "2026-12-03",
+       "Dec 4, 2026": "2026-12-04",
+       "Dec 5, 2026": "2026-12-05",
+       "Dec 6, 2026": "2026-12-06",
+       "Dec 7, 2026": "2026-12-07",
+       "Dec 8, 2026": "2026-12-08",
+       "Dec 9, 2026": "2026-12-09",
+       "Dec 10, 2026": "2026-12-10",
+       "Dec 11, 2026": "2026-12-11",
+       "Dec 12, 2026": "2026-12-12",
+       "Dec 13, 2026": "2026-12-13",
+       "Dec 14, 2026": "2026-12-14",
+       "Dec 15, 2026": "2026-12-15",
+       "Dec 16, 2026": "2026-12-16",
+       "Dec 17, 2026": "2026-12-17",
+       "Dec 18, 2026": "2026-12-18",
+       "Dec 19, 2026": "2026-12-19",
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 22, 2026": "2026-12-22"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "Pacific/Kiritimati"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-11-30T10:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-22T10:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "groups": 20
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_RELATIVE THIS_1_WEEK in America/Los_Angeles",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "America/Los_Angeles",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "edcd602f-bc36-448b-85b1-ad55a2611ee7",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_RELATIVE",
+       "value": "THIS_1_WEEK",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "America/Los_Angeles",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "edcd602f-bc36-448b-85b1-ad55a2611ee7",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_RELATIVE",
+          "value": "THIS_1_WEEK",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Dec 21, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 22, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 23, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 24, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 25, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 26, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 27, 2026",
+        "id": 2
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 22, 2026": "2026-12-22",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 25, 2026": "2026-12-25",
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "America/Los_Angeles"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-21T00:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-28T00:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-12-21"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-23"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-24"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-26"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-27"
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_RELATIVE THIS_1_WEEK;;Asia/Tokyo;;SUNDAY in America/Los_Angeles",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "America/Los_Angeles",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "f739ac81-b79c-4c3f-82bc-3fc8f5a76d9f",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_RELATIVE",
+       "value": "THIS_1_WEEK;;Asia/Tokyo;;SUNDAY",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "America/Los_Angeles",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "f739ac81-b79c-4c3f-82bc-3fc8f5a76d9f",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_RELATIVE",
+          "value": "THIS_1_WEEK;;Asia/Tokyo;;SUNDAY",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Dec 20, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 21, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 22, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 23, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 24, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 25, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 26, 2026",
+        "id": 2
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 22, 2026": "2026-12-22",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 25, 2026": "2026-12-25",
+       "Dec 26, 2026": "2026-12-26"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "America/Los_Angeles"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-20T15:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-27T15:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-12-20"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-21"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-23"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-24"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-26"
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_RELATIVE NEXT_10_DAY in America/Los_Angeles",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "America/Los_Angeles",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "a515d213-3257-4692-aa46-eb484849348a",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_RELATIVE",
+       "value": "NEXT_10_DAY",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "America/Los_Angeles",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "a515d213-3257-4692-aa46-eb484849348a",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_RELATIVE",
+          "value": "NEXT_10_DAY",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Dec 26, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 27, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 28, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 29, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 30, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 31, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 1, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 2, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Jan 3, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Jan 4, 2027",
+        "id": 2
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27",
+       "Dec 28, 2026": "2026-12-28",
+       "Dec 29, 2026": "2026-12-29",
+       "Dec 30, 2026": "2026-12-30",
+       "Dec 31, 2026": "2026-12-31",
+       "Jan 1, 2027": "2027-01-01",
+       "Jan 2, 2027": "2027-01-02",
+       "Jan 3, 2027": "2027-01-03",
+       "Jan 4, 2027": "2027-01-04"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "America/Los_Angeles"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-26T00:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2027-01-05T00:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-12-26"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-27"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-28"
+      ],
+      "totalCount": 4
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-30"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-31"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-01-01"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-01-02"
+      ],
+      "totalCount": 3
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-01-04"
+      ],
+      "totalCount": 2
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_RELATIVE PAST_1_MONTH in America/Los_Angeles",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "America/Los_Angeles",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "3f8aa157-8bfb-42b0-8e3c-11ad7215e755",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_RELATIVE",
+       "value": "PAST_1_MONTH",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "America/Los_Angeles",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "3f8aa157-8bfb-42b0-8e3c-11ad7215e755",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_RELATIVE",
+          "value": "PAST_1_MONTH",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Nov 20, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 21, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Nov 22, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Nov 23, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Nov 24, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Nov 25, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Nov 26, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Nov 27, 2026",
+        "id": 5
+       },
+       {
+        "closeDate": "Nov 28, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 29, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 30, 2026",
+        "id": 1
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 20, 2026": "2026-11-20",
+       "Nov 21, 2026": "2026-11-21",
+       "Nov 22, 2026": "2026-11-22",
+       "Nov 23, 2026": "2026-11-23",
+       "Nov 24, 2026": "2026-11-24",
+       "Nov 25, 2026": "2026-11-25",
+       "Nov 26, 2026": "2026-11-26",
+       "Nov 27, 2026": "2026-11-27",
+       "Nov 28, 2026": "2026-11-28",
+       "Nov 29, 2026": "2026-11-29",
+       "Nov 30, 2026": "2026-11-30"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "America/Los_Angeles"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-11-01T00:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-01T00:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-11-20"
+      ],
+      "totalCount": 3
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-21"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-22"
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-23"
+      ],
+      "totalCount": 4
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-24"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-27"
+      ],
+      "totalCount": 5
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-28"
+      ],
+      "totalCount": 3
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-29"
+      ],
+      "totalCount": 3
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-11-30"
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_TODAY  in America/Los_Angeles",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "America/Los_Angeles",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "f04c6a80-6069-49e4-95d8-e70d5f70d0f9",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_TODAY",
+       "value": "",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "America/Los_Angeles",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "f04c6a80-6069-49e4-95d8-e70d5f70d0f9",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_TODAY",
+          "value": "",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {}
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "America/Los_Angeles"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-25T08:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-26T08:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": []
+   },
+   "agrees": true
+  },
+  {
+   "step": "IS_BETWEEN {\"start\":\"2026-12-01\",\"end\":\"2026-12-22\"} in America/Los_Angeles",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "timezone": "America/Los_Angeles",
+    "firstDayOfTheWeek": 0,
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "b9f72e6a-bbc7-48d5-9fb2-25016787a793",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_BETWEEN",
+       "value": "{\"start\":\"2026-12-01\",\"end\":\"2026-12-22\"}",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "timezone": "America/Los_Angeles",
+       "firstDayOfTheWeek": 0,
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "b9f72e6a-bbc7-48d5-9fb2-25016787a793",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_BETWEEN",
+          "value": "{\"start\":\"2026-12-01\",\"end\":\"2026-12-22\"}",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Dec 1, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 2, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 3, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 4, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 5, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 6, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 7, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 8, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 9, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 10, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 11, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 12, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 13, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 14, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 15, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 16, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Dec 17, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 18, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 19, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 20, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 21, 2026",
+        "id": 1
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dec 1, 2026": "2026-12-01",
+       "Dec 2, 2026": "2026-12-02",
+       "Dec 3, 2026": "2026-12-03",
+       "Dec 4, 2026": "2026-12-04",
+       "Dec 5, 2026": "2026-12-05",
+       "Dec 6, 2026": "2026-12-06",
+       "Dec 7, 2026": "2026-12-07",
+       "Dec 8, 2026": "2026-12-08",
+       "Dec 9, 2026": "2026-12-09",
+       "Dec 10, 2026": "2026-12-10",
+       "Dec 11, 2026": "2026-12-11",
+       "Dec 12, 2026": "2026-12-12",
+       "Dec 13, 2026": "2026-12-13",
+       "Dec 14, 2026": "2026-12-14",
+       "Dec 15, 2026": "2026-12-15",
+       "Dec 16, 2026": "2026-12-16",
+       "Dec 17, 2026": "2026-12-17",
+       "Dec 18, 2026": "2026-12-18",
+       "Dec 19, 2026": "2026-12-19",
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "America/Los_Angeles"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-01T08:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-23T08:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "groups": 19
+   },
+   "agrees": true
+  }
+ ]
+}

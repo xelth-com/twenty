@@ -1,0 +1,90 @@
+{
+ "case": "duplicate/list",
+ "title": "A dashboard with a tab that is a list, duplicated",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T20:07:12.121Z",
+ "steps": [
+  {
+   "step": "the dashboard",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DuplicateDashboard",
+    "variables": {
+     "id": "e23b5eaf-9232-4714-b0b1-99c66cf10ce0"
+    }
+   },
+   "tookMs": 350,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while duplicating page layout",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Position layoutMode \"VERTICAL_LIST\" does not match tab layoutMode \"GRID\"",
+             "userFriendlyMessage": "Widget position type must match the tab layout mode"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "01a2aed0-811f-730c-a268-c390baef1a4b",
+            "pageLayoutTabUniversalIdentifier": "01a2aed0-8118-7259-99ef-ca4e5c98f8d0"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          },
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Position layoutMode \"VERTICAL_LIST\" does not match tab layoutMode \"GRID\"",
+             "userFriendlyMessage": "Widget position type must match the tab layout mode"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "01a2aed0-8120-738d-8fb5-f157cda8788e",
+            "pageLayoutTabUniversalIdentifier": "01a2aed0-8118-7259-99ef-ca4e5c98f8d0"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 2,
+         "pageLayoutWidget": 2
+        },
+        "userFriendlyMessage": "Many validation errors",
+        "message": "Validation failed for 2 pageLayoutWidgets"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  }
+ ],
+ "names": {
+  "e23b5eaf-9232-4714-b0b1-99c66cf10ce0": "dashboard \"eck-lw with a list\""
+ }
+}
