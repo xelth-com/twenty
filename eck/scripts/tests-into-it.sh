@@ -9,24 +9,9 @@ check=; [ "${1:-}" != --check ] || check=1
 found=
 note() { found=1; echo "tests-into-it: $*"; }
 
-# A file one directory deeper: the shared helpers belong to the program, a file read at compile time is one step further up.
-# Prints the names of the files it changes (or would change).
-rewrite='
-  use File::Basename;
-  for my $file (@ARGV) {
-    open(my $in, "<:raw", $file) or die "$file: $!"; local $/; my $old = <$in>; close $in;
-    my ($new, $dir) = ($old, dirname($file));
-    $new =~ s/^mod common;/use crate::common;/mg;
-    $new =~ s{(include_(?:str|bytes)!\(\s*")([^"]+)(")}{ $1 . (!-e "$dir/$2" && -e "$dir/../$2" ? "../" : "") . $2 . $3 }ge;
-    next if $new eq $old;
-    print "$file\n"; next if $ENV{CHECK};
-    open(my $out, ">:raw", $file) or die "$file: $!"; print $out $new; close $out;
-  }'
-
 for crate in crates/*; do
-  [ -d "$crate/tests" ] || continue
-  it=$crate/tests/it; main=$it/main.rs
   for path in "$crate"/tests/*; do
+    [ -e "$path" ] || continue
     name=$(basename "$path" .rs)
     case "$path" in
       */it) continue;;
@@ -34,10 +19,30 @@ for crate in crates/*; do
       # a directory of modules goes along, one of data stays
       *) ls "$path"/*.rs > /dev/null 2>&1 || continue;;
     esac
-    note "$path belongs in $it"
-    [ -n "$check" ] || { mkdir -p "$it"; git mv "$path" "$it/" 2> /dev/null || mv "$path" "$it/"; }
+    note "$path belongs in $crate/tests/it"
+    [ -n "$check" ] || { mkdir -p "$crate/tests/it"; git mv "$path" "$crate/tests/it/" 2> /dev/null || mv "$path" "$crate/tests/it/"; }
   done
-  [ -d "$it" ] || continue
+done
+
+# A file one directory deeper: the shared helpers belong to the program, a path in it goes one step further up, one into another
+# crate's tests one step further down. Prints the names of the files it changes (or would change).
+rewrite='
+  use File::Basename;
+  my $dir;
+  sub found { my ($path) = @_; (my $moved = $path) =~ s{/tests/(?!it/)}{/tests/it/};
+    for my $new ($path, "../$path", $moved, "../$moved") { return $new if -e "$dir/$new" } return $path }
+  for my $file (@ARGV) {
+    open(my $in, "<:raw", $file) or die "$file: $!"; local $/; my $old = <$in>; close $in;
+    my $new = $old; $dir = dirname($file);
+    $new =~ s{^mod (\w+);}{ -e "$dir/$1.rs" || -e "$dir/$1/mod.rs" ? "use crate::$1;" : $& }gem if basename($dir) eq "it";
+    $new =~ s{(include_(?:str|bytes)!\(\s*"|^\s*#\[path = ")([^"]+)}{ $1 . found($2) }gem;
+    next if $new eq $old;
+    print "$file\n"; next if $ENV{CHECK};
+    open(my $out, ">:raw", $file) or die "$file: $!"; print $out $new; close $out;
+  }'
+
+for crate in crates/*; do
+  it=$crate/tests/it; main=$it/main.rs; [ -d "$it" ] || continue
   [ -e "$main" ] || printf '%s\n\n' '//! The integration tests of this crate, one program: a module for each file (`eck/docs/notes/build.md`).' > "$main"
   while read -r path; do note "$path is written for the old place"; done < <(find "$it" -name '*.rs' ! -path "$main" -print0 | CHECK=$check xargs -0 perl -e "$rewrite")
   for path in "$it"/*.rs "$it"/*/mod.rs; do
