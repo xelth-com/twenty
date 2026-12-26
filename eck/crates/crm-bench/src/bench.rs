@@ -28,11 +28,7 @@ pub trait Bench: Store {
 }
 
 fn batch(changes: Vec<Change>) -> WriteBatch {
-    WriteBatch {
-        at: NOW.to_string(),
-        actor: json!({"source": "crm-bench"}),
-        changes,
-    }
+    WriteBatch::new(NOW, json!({"source": "crm-bench"}), changes)
 }
 
 const STATUSES: [&str; 3] = ["NEW", "CONTACTED", "QUALIFIED"];

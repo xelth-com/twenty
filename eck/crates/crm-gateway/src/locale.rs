@@ -300,6 +300,10 @@ mod tests {
                 "permission-intrinsics.json",
                 include_str!("../../../compat/permission-intrinsics.json"),
             ),
+            (
+                "state-rights.json",
+                include_str!("../../../compat/state-rights.json"),
+            ),
         ] {
             walk(&serde_json::from_str(text).unwrap(), at);
         }

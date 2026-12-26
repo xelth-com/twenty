@@ -36,7 +36,8 @@ use tokio::sync::OwnedMutexGuard;
 use tracing::{info, warn};
 use uuid::Uuid;
 
-use super::{identifiers, Current, StateServing, StateVerdict};
+use super::settled::{not_written, perhaps_written, Unsettled};
+use super::{identifiers, Current, Frames, StateServing, StateVerdict};
 use crate::native::refusal;
 
 /// The deepest selection below a view mutation that is served (WP-064 stage 5, part A): objects, fragments and inline fragments
@@ -70,21 +71,38 @@ pub struct ViewCaller {
 /// refuses...): the write is refused by name with it.
 #[async_trait]
 pub trait Callers: Send + Sync {
-    async fn view_caller(&self) -> Result<ViewCaller, String>;
+    /// By the state the answer is made from: a view write asks again in every attempt.
+    async fn view_caller(&self, current: &Current) -> Result<ViewCaller, String>;
 
     /// Whether the writes of this caller are served at all.
     fn writes(&self) -> bool {
         true
     }
 
+    /// Who acts, as the events of the records name it.
+    async fn actor(&self, _current: &Current) -> Result<Value, String> {
+        Err("nobody says who acts".into())
+    }
+
     /// Who the navigation menu is read for.
-    async fn viewer(&self) -> Result<Viewer, String> {
-        let who = self.view_caller().await?;
+    async fn viewer(&self, current: &Current) -> Result<Viewer, String> {
+        let who = self.view_caller(current).await?;
         Ok(who.user_workspace_id.map_or(Viewer::Key, Viewer::User))
     }
 
+    /// The permission flags the caller holds as the reference has them, with those this server answers off (WP-100). Computed at
+    /// every call, by the state the answer is made from: a right is there, and gone, from the next request on.
+    async fn flags_held(&self, _current: &Current) -> Result<BTreeSet<String>, String> {
+        Err("what the caller may read of the settings is not known".into())
+    }
+
     /// The answer to a read of records (the body of a `POST /graphql`): as this caller, or as nobody in particular.
-    async fn records(&self, _body: &Value, _as_caller: bool) -> Result<Value, String> {
+    async fn records(
+        &self,
+        _current: &Current,
+        _body: &Value,
+        _as_caller: bool,
+    ) -> Result<Value, String> {
         Err("the records are not served natively".into())
     }
 }
@@ -242,8 +260,8 @@ impl StateServing {
             .await
     }
 
-    /// The write, attempt by attempt. Each attempt takes the lock, then computes **who asks** (the caller's permissions are
-    /// those of this moment, never of an earlier attempt: WP-064 stage 3, part E), reads the state and applies the rule; the
+    /// The write, attempt by attempt. Each attempt takes the lock, then reads the state, computes **who asks** from it (the
+    /// caller's permissions are those of this moment, never of an earlier attempt: WP-064 stage 3, part E) and applies the rule; the
     /// commit, the swap and the queueing of the frames run in a task of their own that holds the lock to its end, so a client that goes away
     /// after the commit does not leave it unannounced, and before it leaves nothing behind.
     async fn run_view_write(
@@ -287,24 +305,23 @@ impl StateServing {
 
         for attempt in 1..=MAX_ATTEMPTS {
             let one_at_a_time = self.writing.clone().lock_owned().await;
-            let who = match callers.view_caller().await {
-                Ok(w) => w,
-                Err(why) => {
-                    return by_name(format!("view writes are refused to this caller: {why}"))
-                }
-            };
-            let current = match self.current_marked().await {
+            let current = match self.current().await {
                 Ok(c) => c,
                 Err(e) => {
                     return by_name(format!("the stored workspace state cannot be read: {e}"))
                 }
             };
-            if let Some(s) = &current.stale {
-                return by_name(format!(
-                    "the stored workspace state is stale since {}: {}",
-                    s.at, s.reason
-                ));
+            if let Err(why) = current.fresh() {
+                return by_name(why);
             }
+            #[cfg(feature = "test-hooks")]
+            self.at(super::ReadStage::Taken).await;
+            let who = match callers.view_caller(&current).await {
+                Ok(w) => w,
+                Err(why) => {
+                    return by_name(format!("view writes are refused to this caller: {why}"))
+                }
+            };
             let Some(application_id) = current.state.views.custom_application_id.clone() else {
                 return by_name(
                     "the stored state does not know the workspace's own application, which a new view is made under",
@@ -357,7 +374,11 @@ impl StateServing {
                 Written::Applied { state, effects } => (*state, effects),
             };
             if is_navigation_mutation(&name) {
-                if let Err(why) = identify(&next, &mut effects, callers).await {
+                if let Err(why) = identify(&current, &next, &mut effects, callers).await {
+                    // the records may be ahead of this state
+                    if matches!(self.newer_than(&current, true).await, Ok(Some(_))) {
+                        continue;
+                    }
                     return by_name(format!("{name}: {why}"));
                 }
             }
@@ -385,7 +406,18 @@ impl StateServing {
                 && effects.removes.is_empty()
                 && effects.hash_moves.is_empty()
             {
-                // nothing changes (an update of nothing): no row, no event, no hash, no store call
+                // nothing changes (an update of nothing): no row, no event, no hash. The answer to a write of the menu shows records.
+                if is_navigation_mutation(&name) {
+                    match self.newer_than(&current, true).await {
+                        Ok(None) => {}
+                        Ok(Some(_)) => continue,
+                        Err(e) => {
+                            return by_name(format!(
+                                "the stored workspace state cannot be read: {e}"
+                            ))
+                        }
+                    }
+                }
                 return StateVerdict::Reply { status: 200, body };
             }
             if next.revision != current.revision + 1 {
@@ -424,23 +456,20 @@ impl StateServing {
                 }
                 Err(StateWriteError::Fault(e)) => {
                     warn!(mutation = %name, error = %e, "the store could not write a view change; the state in memory is as it was");
-                    return by_name(format!("{name}: the store could not write the change: {e}"));
+                    return StateVerdict::Refused(not_written(e));
                 }
                 Err(StateWriteError::Unknown(why)) => {
                     warn!(mutation = %name, %why, "the outcome of a view write is unknown: the state in memory is dropped and the workspace's streams are closed");
-                    return by_name(format!(
-                        "{name}: the outcome of the write is unknown ({why}); the state in memory was dropped and every event stream of the workspace was closed, so that everybody reads the state again"
-                    ));
+                    return StateVerdict::Refused(perhaps_written(why));
                 }
             }
         }
-        by_name(format!(
-            "{name}: the stored state moved {MAX_ATTEMPTS} times while the write was made; it is refused, not guessed"
-        ))
+        info!(mutation = %name, "refused: the stored state moved in every attempt");
+        StateVerdict::Refused(Unsettled::Moved.refusal())
     }
 
     /// The store's write, the swap and the queueing of the frames, in a task of its own that holds the lock to its end. `Err`:
-    /// the change could not be made or its task stopped.
+    /// the change could not be made.
     pub(super) async fn commit(
         self: &Arc<Self>,
         held: OwnedMutexGuard<()>,
@@ -455,50 +484,61 @@ impl StateServing {
         let after = Current {
             generation: current.generation.clone(),
             revision: next.revision,
+            model_revision: current.model_revision,
             state: Arc::new(next),
+            snapshot: current.snapshot.clone(),
+            beside: current.beside.clone(),
             stale: None,
         };
-        tokio::spawn(async move {
+        let of = workspace.clone();
+        let task = tokio::spawn(async move {
             let _held = held;
             let written = this.store.write_state_change(change).await;
             match &written {
                 Ok(_) => {
-                    this.swap(&after).await;
-                    this.publish(&workspace, &effects, before, after);
+                    this.swap(before.revision, &after).await;
+                    let frames = Frames::Views(effects.frames);
+                    this.publish(&workspace, frames, before, after);
                 }
-                Err(StateWriteError::Unknown(_)) => {
-                    // nobody may keep a view of a state that may be wrong: the state in memory is dropped (the next
-                    // read loads it from the store) and every stream of the workspace is closed (its client reads again)
-                    *this.loaded.write().await = None;
-                    this.cuts.fetch_add(1, Ordering::SeqCst);
-                    if let Some(s) = this.streams.get() {
-                        s.close_workspace(&workspace);
-                    }
-                }
+                Err(StateWriteError::Unknown(_)) => this.forget(&workspace).await,
                 Err(_) => {}
             }
             written
-        })
-        .await
-        .map_err(|e| {
-            warn!(error = %e, "a view write stopped unexpectedly");
-            "the write stopped unexpectedly; see the gateway's log".to_owned()
-        })
+        });
+        match task.await {
+            Ok(written) => Ok(written),
+            Err(error) => {
+                warn!(%error, "a view write stopped unexpectedly");
+                self.forget(&of).await;
+                Ok(Err(StateWriteError::Unknown(
+                    "the write stopped unexpectedly; see the gateway's log".into(),
+                )))
+            }
+        }
     }
 
-    /// The in-memory state after a committed write: the new one, unless an import (another generation) or a reload that
-    /// already saw this revision has replaced it.
-    async fn swap(&self, next: &Current) {
+    /// Nobody may keep a view of a state that may be wrong: the state in memory is dropped (the next read loads it from the store) and
+    /// every stream of the workspace is closed (its client reads again).
+    pub(super) async fn forget(&self, workspace: &str) {
+        *self.loaded.write().await = None;
+        self.cuts.fetch_add(1, Ordering::SeqCst);
+        if let Some(streams) = self.streams.get() {
+            streams.close_workspace(workspace);
+        }
+    }
+
+    /// The in-memory state after a committed write: the new one in the place of the one it was made from. Another one there is an
+    /// import's or a reload's that saw this write; an empty place was emptied so that the store is read.
+    pub(super) async fn swap(&self, made_from: u64, next: &Current) {
         let mut loaded = self.loaded.write().await;
-        let newer = loaded
-            .as_ref()
-            .is_none_or(|l| l.generation == next.generation && l.revision < next.revision);
-        if newer {
-            *loaded = Some(super::Loaded {
-                generation: next.generation.clone(),
-                revision: next.revision,
-                state: next.state.clone(),
-            });
+        if let Some(held) = loaded.as_mut() {
+            if held.generation == next.generation && held.revision == made_from {
+                held.revision = next.revision;
+                held.model_revision = next.model_revision;
+                held.state = next.state.clone();
+                held.snapshot = next.snapshot.clone();
+                held.beside = next.beside.clone();
+            }
         }
     }
 
@@ -507,10 +547,10 @@ impl StateServing {
     ///
     /// A stream receives them in the language it was opened in; one whose language they cannot be told in is closed, so that its client
     /// reads the state again.
-    fn publish(
+    pub(super) fn publish(
         self: &Arc<Self>,
         workspace: &str,
-        effects: &Effects,
+        frames: Frames,
         before: Current,
         after: Current,
     ) {
@@ -527,12 +567,26 @@ impl StateServing {
                     if next.cut != cuts.load(Ordering::SeqCst) {
                         continue;
                     }
+                    let events = match &next.frames {
+                        Frames::Views(events) => events,
+                        Frames::Model(events) => {
+                            // in another language they were not observed: those streams are closed
+                            let sent = streams.publish_owned(&next.workspace, events);
+                            info!(
+                                frames = events.len(),
+                                delivered = sent.delivered,
+                                closed = sent.closed,
+                                "the frames of a change of the model published"
+                            );
+                            continue;
+                        }
+                    };
                     let mut spoken = HashMap::new();
                     for locale in streams.locales_of(&next.workspace) {
                         let Some(serving) = serving.upgrade() else {
                             return;
                         };
-                        match serving.frames_in(&next, &locale).await {
+                        match serving.frames_in(&next, events, &locale).await {
                             Ok(frames) => {
                                 spoken.insert(locale, frames);
                             }
@@ -541,9 +595,9 @@ impl StateServing {
                             }
                         }
                     }
-                    let sent = streams.publish_events(&next.workspace, &next.frames, &spoken);
+                    let sent = streams.publish_events(&next.workspace, events, &spoken);
                     info!(
-                        frames = next.frames.len(),
+                        frames = events.len(),
                         delivered = sent.delivered,
                         closed = sent.closed,
                         "the frames of a view write published"
@@ -556,7 +610,7 @@ impl StateServing {
             due: tokio::time::Instant::now() + super::FRAME_DELAY,
             cut: self.cuts.load(Ordering::SeqCst),
             workspace: workspace.to_owned(),
-            frames: effects.frames.clone(),
+            frames,
             before,
             after,
         });
@@ -613,6 +667,7 @@ impl StateServing {
     async fn frames_in(
         &self,
         due: &super::DueFrames,
+        events: &[Vec<crm_views::Event>],
         locale: &str,
     ) -> Result<Vec<Vec<crm_views::Event>>, String> {
         let texts = self
@@ -620,7 +675,7 @@ impl StateServing {
             .await
             .map_err(|r| r.to_string())?;
         let language = super::language(texts.as_deref());
-        let mut frames = due.frames.clone();
+        let mut frames = events.to_vec();
         for event in frames.iter_mut().flatten() {
             for (side, state) in [
                 (&mut event.before, &due.before.state),
@@ -890,6 +945,7 @@ impl StateServing {
 
 /// Puts the identifiers of the target records into the answer, as the caller sees them, and into the events.
 async fn identify(
+    current: &Current,
     next: &State,
     effects: &mut Effects,
     callers: &dyn Callers,
@@ -911,8 +967,8 @@ async fn identify(
         .flatten()
         .filter_map(navigation::target_of)
         .collect();
-    let shown = identifiers::read(next, answered, callers, true).await?;
-    let known = identifiers::read(next, told, callers, false).await?;
+    let shown = identifiers::read(current, next, answered, callers, true).await?;
+    let known = identifiers::read(current, next, told, callers, false).await?;
     for item in effects.answer.as_array_mut().into_iter().flatten() {
         item[IDENTIFIER] = of_item(item)
             .and_then(|target| shown.get(&target).cloned())

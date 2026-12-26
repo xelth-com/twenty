@@ -546,11 +546,7 @@ pub fn writes_person(i: u64, status_name: &str) -> (RecordKey, Data) {
 // ---- loading ------------------------------------------------------------
 
 fn batch_of(changes: Vec<Change>) -> WriteBatch {
-    WriteBatch {
-        at: NOW.to_string(),
-        actor: json!({"source": "crm-bench"}),
-        changes,
-    }
+    WriteBatch::new(NOW, json!({"source": "crm-bench"}), changes)
 }
 
 async fn flush(

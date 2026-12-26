@@ -526,8 +526,8 @@ fn the_other_locales_are_kept_as_what_differs() {
         assert!(done.fetch.failures.is_empty(), "{:?}", done.fetch.failures);
         let mark = read_state_mark(&store).await.unwrap().unwrap();
         assert_eq!(mark.locales, locales);
-        let (generation, text) = read_state_locale(&store, "de-DE").await.unwrap().unwrap();
-        assert_eq!(generation, mark.generation);
+        let (under, text) = read_state_locale(&store, "de-DE").await.unwrap().unwrap();
+        assert_eq!(under, mark);
         let texts = LocaleTexts::from_text("de-DE", &text).unwrap();
         let state = &done.fetch.state;
         let counts = state.entity_counts();
@@ -1080,4 +1080,59 @@ fn a_stale_a_damaged_and_an_older_state_are_not_filled() {
             assert!(why.to_string().contains(said), "{why}");
         }
     });
+}
+
+/// A model changed in the store: every run that would take `definitions.json` for its model, or bring one, is refused before it calls the
+/// reference (there is none here) or writes a file.
+#[test]
+fn a_store_whose_model_was_changed_is_not_imported_into() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("store");
+    let file = dir.path().join("definitions.json");
+    let key = dir.path().join("key");
+    std::fs::write(&file, "{}").unwrap();
+    std::fs::write(&key, "a-key").unwrap();
+    let at = path.clone();
+    run(async move {
+        drop(
+            StandaloneStore::open(&at, Options::default())
+                .await
+                .unwrap(),
+        );
+        crm_store::wait_until_closed(&at).await.unwrap();
+        {
+            let db = Surreal::new::<SurrealKv>(at.clone()).await.unwrap();
+            db.use_ns("eck").use_db("crm").await.unwrap();
+            let row = "UPSERT crm_state_control:model SET text = '{\"made\":[],\"removed\":[],\"withheld\":{},\"change\":\"c\"}'";
+            db.query(row).await.unwrap().check().unwrap();
+        }
+        crm_store::wait_until_closed(&at).await.unwrap();
+    });
+    let online = ["--from", "http://127.0.0.1:9", "--key-file"];
+    let online = online.map(str::to_owned).into_iter();
+    let online: Vec<String> = online.chain([key.display().to_string()]).collect();
+    let modes: [&[&str]; 6] = [
+        &[],
+        &["--verify"],
+        &["--state-only"],
+        &["--mark-only", "--objects", "notes"],
+        &["--check-definitions"],
+        &["--fill-definitions"],
+    ];
+    for mode in modes {
+        let done = std::process::Command::new(env!("CARGO_BIN_EXE_crm-import"))
+            .args(&online)
+            .args(["--to", &path.display().to_string()])
+            .args(["--eck", &eck().display().to_string()])
+            .args(mode)
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&done.stderr);
+        assert!(
+            said.contains("the data model was changed"),
+            "{mode:?}: {said}"
+        );
+        assert_eq!(done.status.code(), Some(2), "{mode:?}");
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "{}", "{mode:?}");
+    }
 }

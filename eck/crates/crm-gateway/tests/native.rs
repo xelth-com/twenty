@@ -2,6 +2,8 @@
 //! `Native` on an in-memory store, a mock upstream on an ephemeral port, and
 //! real HTTP between them.
 
+mod common;
+
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
 
@@ -15,7 +17,8 @@ use crm_core::metadata::{FieldType, RelationType};
 use crm_core::order::TextOrder;
 use crm_gateway::app;
 use crm_gateway::config::{Config, NativeConfig, Unserved};
-use crm_gateway::native::{Native, SERVED_HEADER, UNSUPPORTED_CODE};
+use crm_gateway::native::{Native, Verdict, SERVED_HEADER, UNSUPPORTED_CODE};
+use crm_gateway::snapshot::Models;
 use crm_store::{Change, Options as StoreOptions, RecordKey, StandaloneStore, Store, WriteBatch};
 use serde_json::{json, Value};
 use tokio::net::TcpListener;
@@ -124,11 +127,15 @@ async fn store_with_three_people(ws: &WorkspaceMetadata) -> Arc<dyn Store> {
         })
         .collect();
     store
-        .apply(WriteBatch {
-            at: "2026-11-19T00:00:00.000000Z".into(),
-            actor: json!({}),
+        .apply(WriteBatch::new(
+            "2026-11-19T00:00:00.000000Z",
+            json!({}),
             changes,
-        })
+        ))
+        .await
+        .unwrap();
+    store
+        .replace_state(common::import_of(&crm_state::norm::State::default()))
         .await
         .unwrap();
     Arc::new(store)
@@ -172,7 +179,9 @@ async fn rig(objects: &[&str], unserved: Unserved) -> Rig {
     let ws = workspace();
     let store = store_with_three_people(&ws).await;
     let objects: Vec<String> = objects.iter().map(|s| s.to_string()).collect();
-    let native = Native::new(store, ws, &objects, unserved, TextOrder::Refuse).unwrap();
+    let native = Native::new(store, ws, &objects, unserved, TextOrder::Refuse)
+        .await
+        .unwrap();
     native.ensure_objects().await.unwrap();
     let upstream = Upstream::default();
     let upstream_addr = serve(
@@ -354,15 +363,19 @@ fn what_is_not_a_record_request_is_forwarded_whatever_the_mode() {
 
 const PET: u128 = 0x3000;
 
-/// `definitions.json` in the metadata API's form: three objects, no fields
-/// (start-up looks at ids and names only).
+/// Definitions in the metadata API's form: three objects with the least fields a read needs.
 fn definitions_json(workspace: u128) -> Value {
+    let object = |id: u128, singular: &str, plural: &str| {
+        let id = Uuid::from_u128(id).to_string();
+        json!({"id": id, "universalIdentifier": id, "nameSingular": singular, "namePlural": plural,
+               "isActive": true, "isSystem": false, "isRemote": false, "applicationId": null})
+    };
     json!({
         "workspaceId": Uuid::from_u128(workspace).to_string(),
         "objects": [
-            {"id": Uuid::from_u128(PERSON).to_string(), "nameSingular": "person", "namePlural": "people", "isActive": true},
-            {"id": Uuid::from_u128(COMPANY).to_string(), "nameSingular": "company", "namePlural": "companies", "isActive": true},
-            {"id": Uuid::from_u128(PET).to_string(), "nameSingular": "pet", "namePlural": "pets", "isActive": true},
+            object(PERSON, "person", "people"),
+            object(COMPANY, "company", "companies"),
+            object(PET, "pet", "pets"),
         ],
         "fields": definition_fields(),
         "applications": []
@@ -381,7 +394,7 @@ fn definition_fields() -> Vec<Value> {
             fields.push(json!({
                 "id": id, "universalIdentifier": id,
                 "objectMetadataId": Uuid::from_u128(object).to_string(),
-                "name": name, "type": field_type, "isNullable": true, "isActive": true,
+                "name": name, "type": field_type, "isNullable": true, "isUnique": false, "isActive": true, "isSystem": false,
                 "defaultValue": null, "options": null, "settings": null, "morphId": null,
                 "relation": null, "morphRelations": null
             }));
@@ -410,24 +423,21 @@ fn mark_of(workspace: u128, objects: Vec<crm_store::MarkedObject>) -> crm_store:
     }
 }
 
-/// A directory holding `definitions.json` and, when `mark` is given or
-/// `empty_store` is set, `store/` made by the real store.
+/// A directory holding, when `store` is given, `store/` made by the real store: with a mark and the
+/// workspace state of those definitions, or empty.
 async fn imported(
     definitions_workspace: u128,
     store: Option<Option<crm_store::ImportMark>>,
 ) -> (tempfile::TempDir, NativeConfig) {
     let dir = tempfile::tempdir().unwrap();
-    std::fs::write(
-        dir.path().join("definitions.json"),
-        definitions_json(definitions_workspace).to_string(),
-    )
-    .unwrap();
+    let state = common::state_of(&definitions_json(definitions_workspace));
     if let Some(mark) = store {
         let s = StandaloneStore::open(&dir.path().join("store"), StoreOptions::default())
             .await
             .unwrap();
         if let Some(mark) = mark {
             s.set_import_mark(&mark).await.unwrap();
+            s.replace_state(common::import_of(&state)).await.unwrap();
         }
     }
     crm_store::wait_until_closed(&dir.path().join("store"))
@@ -435,7 +445,6 @@ async fn imported(
         .unwrap();
     let config = NativeConfig {
         store: dir.path().join("store"),
-        definitions: dir.path().join("definitions.json"),
         objects: None,
         unserved: Unserved::Refuse,
         text_order: TextOrder::Refuse,
@@ -484,19 +493,6 @@ fn native_serving_will_not_start_on_a_non_loopback_address() {
                 .unwrap();
             assert!(format!("{err:#}").contains("loopback"), "{bad}: {err:#}");
         }
-    });
-}
-
-#[test]
-fn start_up_needs_the_definitions_file() {
-    run(async {
-        let (dir, config) = imported(WORKSPACE, None).await;
-        std::fs::remove_file(dir.path().join("definitions.json")).unwrap();
-        let err = Native::open(&config, LOOPBACK.parse().unwrap())
-            .await
-            .err()
-            .unwrap();
-        assert!(format!("{err:#}").contains("definitions.json"), "{err:#}");
     });
 }
 
@@ -689,6 +685,34 @@ fn start_up_refuses_by_name_a_store_whose_last_migration_did_not_finish_and_serv
 }
 
 #[test]
+fn start_up_on_a_store_without_a_workspace_state_is_refused_and_names_the_command() {
+    run(async {
+        let (dir, config) = imported(WORKSPACE, Some(None)).await;
+        let store = StandaloneStore::open_existing(&config.store, StoreOptions::default())
+            .await
+            .unwrap();
+        store
+            .set_import_mark(&mark_of(WORKSPACE, vec![marked(PERSON, "person", 3)]))
+            .await
+            .unwrap();
+        drop(store);
+        crm_store::wait_until_closed(&dir.path().join("store"))
+            .await
+            .unwrap();
+        let err = Native::open(&config, LOOPBACK.parse().unwrap())
+            .await
+            .err()
+            .unwrap();
+        let text = format!("{err:#}");
+        assert!(
+            text.contains("no imported workspace state")
+                && text.contains("crm-import --state-only --from"),
+            "{text}"
+        );
+    });
+}
+
+#[test]
 fn start_up_on_a_store_marked_for_another_workspace_is_refused() {
     run(async {
         let other: u128 = 0x7777;
@@ -849,6 +873,44 @@ fn a_viewer_scoped_object_of_the_mark_is_refused_by_name_and_the_others_are_serv
     });
 }
 
+/// State and records imported again while the gateway runs: the next request is answered by the model of that import.
+#[test]
+fn a_state_imported_again_is_served_by_its_own_model() {
+    run(async {
+        let definitions = definitions_json(WORKSPACE);
+        let store = Arc::new(
+            StandaloneStore::in_memory(StoreOptions::default())
+                .await
+                .unwrap(),
+        );
+        common::hold_model(&store, &definitions).await;
+        let models = Models::OfState(common::serving(&["person"]));
+        let native = Native::over(store.clone(), models, Unserved::Refuse)
+            .await
+            .unwrap();
+        native.ensure_objects().await.unwrap();
+        let counted = |plural: &str| {
+            let text = format!("query Q {{ {plural} {{ totalCount }} }}");
+            serde_json::to_vec(&json!({ "query": text })).unwrap()
+        };
+        let answer = json!({"data": {"people": {"totalCount": 0}}});
+        assert_eq!(
+            native.handle(&counted("people")).await,
+            Verdict::Answer(answer)
+        );
+        assert_eq!(native.handle(&counted("folk")).await, Verdict::Forward);
+
+        let renamed = definitions.to_string().replace("\"people\"", "\"folk\"");
+        common::hold_model(&store, &serde_json::from_str(&renamed).unwrap()).await;
+        let answer = json!({"data": {"folk": {"totalCount": 0}}});
+        assert_eq!(
+            native.handle(&counted("folk")).await,
+            Verdict::Answer(answer)
+        );
+        assert_eq!(native.handle(&counted("people")).await, Verdict::Forward);
+    });
+}
+
 #[test]
 fn an_object_named_but_unknown_is_a_start_up_error() {
     run(async {
@@ -861,6 +923,7 @@ fn an_object_named_but_unknown_is_a_start_up_error() {
             Unserved::Refuse,
             TextOrder::Refuse,
         )
+        .await
         .err()
         .unwrap();
         assert!(format!("{err:#}").contains("rocket"), "{err:#}");

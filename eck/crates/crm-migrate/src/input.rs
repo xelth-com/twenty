@@ -9,8 +9,8 @@ use anyhow::{anyhow, bail, Context, Result};
 use crm_state::viewstate::StoredState;
 use crm_store::seed::{canonical_text, Digester};
 use crm_store::{
-    read_import_mark, read_seed_record, read_state, read_state_locales, Bindings, ImportMark,
-    Options, SeedRecord, StandaloneStore, StateMark, Store,
+    read_import_mark, read_model_row, read_seed_record, read_state, read_state_locales, Bindings,
+    ImportMark, Options, SeedRecord, StandaloneStore, StateMark, Store,
 };
 use serde_json::Value;
 use uuid::Uuid;
@@ -40,6 +40,8 @@ pub struct Input {
     pub locales: Vec<(String, String)>,
     pub seed: Option<SeedRecord>,
     pub import_mark: Option<ImportMark>,
+    /// The model was changed in this store: its `definitions.json` is the old one.
+    pub model_changed: bool,
 }
 
 pub fn store_dir(dir: &Path) -> PathBuf {
@@ -79,6 +81,9 @@ pub async fn open_input(dir: &Path, label: &'static str) -> Result<Input> {
     let import_mark = read_import_mark(&store)
         .await
         .with_context(|| format!("reading the import mark of the {label}"))?;
+    let model_row = read_model_row(&store)
+        .await
+        .with_context(|| format!("reading the row beside the model of the {label}"))?;
     Ok(Input {
         dir: dir.to_path_buf(),
         label,
@@ -89,6 +94,7 @@ pub async fn open_input(dir: &Path, label: &'static str) -> Result<Input> {
         locales,
         seed,
         import_mark,
+        model_changed: model_row.is_some(),
     })
 }
 

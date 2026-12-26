@@ -219,6 +219,8 @@ pub enum Authenticated {
 pub enum Gate {
     /// Answered here (an identity operation, or a refusal): nothing else is read or sent.
     Reply(Reply),
+    /// No credential was presented, and the operation needs one: the refusal.
+    Nobody(Reply),
     /// There is a caller: the request goes on to native serving or to the proxy.
     Pass(Authenticated),
 }
@@ -685,7 +687,7 @@ impl Identity {
         }
         match self.authenticate(ctx).await {
             Ok(Some(auth)) => Gate::Pass(auth),
-            Ok(None) => Gate::Reply(self.no_credential(ctx.endpoint, accepts)),
+            Ok(None) => Gate::Nobody(self.no_credential(ctx.endpoint, accepts)),
             Err(reply) => Gate::Reply(reply),
         }
     }

@@ -1,5 +1,6 @@
 //! WP-087, unknown U4: how many record edits, each with its event, one transaction on SurrealKV bears, and for how
-//! long other writes wait meanwhile; and the same edits with one event for all of them. Probes, not contract tests:
+//! long other writes wait meanwhile; the same edits with one event for all of them; a pass over the table that finds nothing,
+//! and the removal of a full table. Probes, not contract tests:
 //! `#[ignore]`d, run by name in a release build, nothing asserted about time.
 //!
 //! ```text
@@ -11,9 +12,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use crm_core::model_edit::{Condition, RecordEdit, Rule};
+use crm_state::viewstate::{StoredControl, STATE_FORMAT};
+use crm_store::model::{ModelChange, ModelExpected, ModelLimits, ModelRow, StateRows};
 use crm_store::{
-    Bindings, Change, Data, IndexSpec, IndexState, Options, RecordKey, ReplaceKind,
-    StandaloneStore, Store, WriteBatch,
+    read_state_mark, Bindings, Change, Data, IndexSpec, IndexState, Options, RecordKey,
+    ReplaceKind, StandaloneStore, StateImport, Store, WriteBatch,
 };
 use serde_json::{json, Value};
 use surrealdb::engine::local::SurrealKv;
@@ -67,11 +71,11 @@ fn person(n: u64, round: u64) -> Data {
 }
 
 fn batch(changes: Vec<Change>) -> WriteBatch {
-    WriteBatch {
-        at: "2026-12-25T09:30:00.000000Z".to_string(),
-        actor: json!({ "workspaceMemberId": "m1" }),
+    WriteBatch::new(
+        "2026-12-25T09:30:00.000000Z",
+        json!({ "workspaceMemberId": "m1" }),
         changes,
-    }
+    )
 }
 
 async fn open_at(path: &Path) -> StandaloneStore {
@@ -226,89 +230,120 @@ async fn edits(records: u64, indexes: &'static [&'static [&'static str]]) {
     }
 }
 
-/// The same edits without an event per record, as `change_model` would make them (the store has no such call yet, so
-/// around it): `in_rust` reads the rows, writes them back whole and reads the revisions, as `apply` does; otherwise
-/// the database applies the rule. The other writes would wait for the whole of it: the store's lock is held.
-async fn edits_with_one_event(records: u64, in_rust: bool) {
+const STATE: &str = "2026-12-25T09:30:00.000000Z";
+
+async fn hold_state(store: &StandaloneStore) {
+    let import = StateImport {
+        format: STATE_FORMAT,
+        entities: vec![(
+            "Object".into(),
+            "o1".into(),
+            json!({ "id": "o1" }).to_string(),
+        )],
+        roots: vec![],
+        view_rows: vec![],
+        hashes: vec![],
+        control: StoredControl::default(),
+        reference: "Twenty v2.74.0".into(),
+        source: "http://127.0.0.1:3700".into(),
+        at: STATE.into(),
+        left_out: vec![],
+        locales: vec![],
+    };
+    store.replace_state(import).await.unwrap();
+}
+
+async fn change_of(store: &StandaloneStore, edit: RecordEdit) -> ModelChange {
+    let mark = read_state_mark(store).await.unwrap().unwrap();
+    let revision = mark.revision + 1;
+    let object = json!({ "id": "o1", "changed": revision }).to_string();
+    ModelChange {
+        id: format!("change {revision}"),
+        at: STATE.into(),
+        actor: json!({}),
+        expect: ModelExpected {
+            generation: mark.generation,
+            revision: mark.revision,
+            model_revision: mark.model_revision,
+        },
+        state: StateRows {
+            put_entities: vec![("Object".into(), "o1".into(), object)],
+            remove_entities: vec![],
+            put_roots: vec![],
+            remove_roots: vec![],
+            put_rows: vec![],
+            remove_rows: vec![],
+            locales: vec![],
+            hashes: vec![],
+            control: StoredControl {
+                revision,
+                ..StoredControl::default()
+            },
+            view_rows: 0,
+        },
+        model: Some(ModelRow::default()),
+        tables: vec![],
+        records: vec![edit],
+    }
+}
+
+/// `change_model` itself: rules that edit every record, passes that edit none, and the removal of the table; and how long another write
+/// waits for each.
+async fn changes(records: u64) {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("store");
     seed(&path, records).await;
-    let raw = Surreal::new::<SurrealKv>(path.clone()).await.unwrap();
-    raw.use_ns("eck").use_db("crm").await.unwrap();
-    let table = key(EDITED, 1).table();
-    println!(
-        "{records} records, one event, the rule applied by {}; {}",
-        if in_rust {
-            "this process"
-        } else {
-            "the database"
-        },
-        memory()
-    );
-    let started = Instant::now();
-    for round in 1..=3u64 {
-        if started.elapsed() > ENOUGH {
-            break;
-        }
+    let store = Arc::new(open_at(&path).await);
+    hold_state(&store).await;
+    let (edits, looks) = (u64::MAX, u64::MAX);
+    store.set_model_limits(ModelLimits { edits, looks });
+    let vip = || "vip".to_owned();
+    let fill = Rule::Fill {
+        key: vip(),
+        value: json!(false),
+    };
+    let nobody = Rule::Drop { key: "gone".into() };
+    let mail = ["emails", "primaryEmail"].map(str::to_owned).to_vec();
+    let unique = Condition::NoDuplicates {
+        paths: vec![mail],
+        live_only: true,
+    };
+    let steps = [
+        ("edits: a key filled", vec![fill], vec![], records),
+        (
+            "edits: a key dropped",
+            vec![Rule::Drop { key: vip() }],
+            vec![],
+            records,
+        ),
+        ("looks: a key nobody holds", vec![nobody], vec![], 0),
+        ("looks: values held twice", vec![], vec![unique], 0),
+        ("the table removed", vec![Rule::RemoveAll], vec![], records),
+    ];
+    println!("{records} records, change_model; {}", memory());
+    for (n, (what, rules, conditions, edited)) in (1..).zip(steps) {
+        let edit = RecordEdit {
+            object: uuid(EDITED),
+            rules,
+            conditions,
+        };
+        let change = change_of(&store, edit).await;
+        let other = tokio::spawn({
+            let store = store.clone();
+            async move {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+                let at = Instant::now();
+                store.apply(create_other(n)).await.unwrap();
+                at.elapsed()
+            }
+        });
         let at = Instant::now();
-        let tx = raw.clone().begin().await.unwrap();
-        if in_rust {
-            let mut read = tx
-                .query("SELECT record::id(id) AS id, rev, workspace, data FROM type::table($t)")
-                .bind(("t", table.clone()))
-                .await
-                .unwrap();
-            let Value::Array(rows) = read
-                .take::<surrealdb::types::Value>(0)
-                .unwrap()
-                .into_json_value()
-            else {
-                panic!("rows");
-            };
-            assert_eq!(rows.len() as u64, records);
-            let rows: Vec<Value> = rows
-                .into_iter()
-                .map(|mut row| {
-                    row["rev"] = json!(row["rev"].as_u64().unwrap() + 1);
-                    row["data"]["added"] = json!(format!("value {round}"));
-                    json!({ "id": row["id"].take(), "row": { "rev": row["rev"].take(),
-                            "workspace": row["workspace"].take(), "data": row["data"].take() } })
-                })
-                .collect();
-            tx.query(
-                "FOR $x IN $rows { UPDATE type::record($t, $x.id) CONTENT $x.row RETURN NONE; }",
-            )
-            .bind(("t", table.clone()))
-            .bind(("rows", Value::Array(rows).into_value()))
-            .await
-            .unwrap()
-            .check()
-            .unwrap();
-        } else {
-            tx.query("UPDATE type::table($t) SET data.added = $value, rev += 1 RETURN NONE")
-                .bind(("t", table.clone()))
-                .bind(("value", format!("value {round}")))
-                .await
-                .unwrap()
-                .check()
-                .unwrap();
-        }
-        let mut back = tx
-            .query("SELECT VALUE count() FROM type::table($t) WHERE rev = $rev AND data.added = $value GROUP ALL")
-            .bind(("t", table.clone()))
-            .bind(("rev", round as i64 + 1))
-            .bind(("value", format!("value {round}")))
-            .await
-            .unwrap();
-        let back = back
-            .take::<surrealdb::types::Value>(0)
-            .unwrap()
-            .into_json_value();
-        assert!(back.to_string().contains(&records.to_string()), "{back}");
-        tx.commit().await.unwrap();
+        let written = store.change_model(change).await.unwrap();
         let took = at.elapsed();
+        let waited = other.await.unwrap();
+        assert_eq!(written.edited.first().map_or(0, |e| e.records), edited);
         println!(
-            "  round {round}: {took:.2?} ({:.0} us a record); {}",
+            "  {what}: {took:.2?} ({:.0} us a record); the other write waited {waited:.2?}; {}",
             took.as_secs_f64() * 1e6 / records as f64,
             memory()
         );
@@ -327,8 +362,7 @@ fn run(records: u64) {
     let spawn = |body: std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send>>| {
         runtime.block_on(async { tokio::spawn(body).await.unwrap() });
     };
-    spawn(Box::pin(edits_with_one_event(records, false)));
-    spawn(Box::pin(edits_with_one_event(records, true)));
+    spawn(Box::pin(changes(records)));
     spawn(Box::pin(edits(records, &INDEXES[..0])));
     spawn(Box::pin(edits(records, &INDEXES[..])));
 }

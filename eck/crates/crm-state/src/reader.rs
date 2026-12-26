@@ -9,7 +9,7 @@
 //! not null; a field that differs by where it is reached, at a path it was not seen at.
 
 use std::borrow::Cow;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use serde_json::{Map, Value};
 
@@ -28,10 +28,21 @@ pub enum Outcome {
     /// The `data` of the answer, the keys in the order of the request.
     Answered(Value),
     /// A read by id of a view row that is not there (WP-064): the reference answers `NOT_FOUND` with `data.<root>` null, the
-    /// other roots as they are. `errors` are the entries of the answer, `data` its `data`.
+    /// other roots as they are. Or a root that is withheld from the caller ([`Withheld`]). `errors` are the entries of the answer,
+    /// `data` its `data`.
     AnsweredWithErrors { errors: Vec<Value>, data: Value },
     /// The request is invalid; this is the reference's error for it.
     Invalid(Invalid),
+}
+
+/// What is kept from the caller of a read (WP-100, `docs/upstream/31-state-rights-observed.md`): the roots that are refused, each with
+/// `error`, and the fields that are shown as null.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Withheld {
+    pub roots: BTreeSet<String>,
+    /// (type, field)
+    pub fields: BTreeSet<(String, String)>,
+    pub error: Value,
 }
 
 pub struct Reader<'a> {
@@ -40,14 +51,18 @@ pub struct Reader<'a> {
     pub state: &'a State,
     /// The language of the answer; `None`: the state as it is stored.
     pub language: Option<Language<'a>>,
+    /// The state before a write and its language: what the write removed is read from it.
+    before: Option<(&'a State, Option<Language<'a>>)>,
     viewer: Viewer,
     /// Per navigation menu item, the identifier of its target record as the viewer is shown it.
     identifiers: BTreeMap<String, Value>,
+    withheld: Withheld,
 }
 
 struct Ctx<'d> {
     fragments: HashMap<&'d str, &'d query::FragDef>,
-    variables: Map<String, Value>,
+    /// `None`: nothing is known of their values.
+    variables: Option<Map<String, Value>>,
 }
 
 impl<'a> Reader<'a> {
@@ -57,9 +72,16 @@ impl<'a> Reader<'a> {
             config,
             state,
             language: None,
+            before: None,
             viewer: Viewer::Unknown,
             identifiers: BTreeMap::new(),
+            withheld: Withheld::default(),
         }
+    }
+
+    /// Without what this caller is not shown.
+    pub fn withholding(self, withheld: Withheld) -> Self {
+        Reader { withheld, ..self }
     }
 
     /// For the navigation menu items: who asks, and what is read from the records for that caller.
@@ -75,6 +97,36 @@ impl<'a> Reader<'a> {
     pub fn in_language(mut self, language: Language<'a>) -> Self {
         self.language = Some(language);
         self
+    }
+
+    /// What this state does not hold is read from the state before the write, in its language.
+    pub fn after(mut self, before: &'a State, language: Language<'a>) -> Self {
+        self.before = Some((before, Some(language)));
+        self
+    }
+
+    /// The `data` of the answer of a mutation: `answer`, in the stored form, through the selection of the document's one root field.
+    /// Everything it asks for is there, or it is refused.
+    pub fn answer(
+        &self,
+        query_text: &str,
+        operation_name: Option<&str>,
+        answer: &Value,
+    ) -> Result<Value, Refusal> {
+        let doc = query::parse(query_text)?;
+        let op = query::pick_operation(&doc, operation_name)?;
+        let (parent, root) = mutation_of(self.schema, &op)?;
+        let field = self
+            .schema
+            .field(parent, &root.name)
+            .ok_or_else(|| Refusal::new("root", format!("{parent} has no field {}", root.name)))?;
+        let ctx = Ctx {
+            fragments: op.fragments.clone(),
+            variables: None,
+        };
+        let mut path = vec![root.name.clone()];
+        let shown = self.project(&ctx, &field.ty, &root.selections, answer, &mut path)?;
+        Ok(Value::Object(Map::from_iter([(root.key, shown)])))
     }
 
     /// The root fields of a request and whether each is a served state read, without answering:
@@ -116,7 +168,7 @@ impl<'a> Reader<'a> {
         let vars = query::effective_variables(&op, variables)?;
         let ctx = Ctx {
             fragments: op.fragments.clone(),
-            variables: vars,
+            variables: Some(vars.clone()),
         };
         let roots = collect_fields(
             self.schema,
@@ -140,18 +192,40 @@ impl<'a> Reader<'a> {
                     format!("{} is not a served state read", c.name),
                 ));
             }
+            if c.selections.len() > 1 {
+                return Err(Refusal::new(
+                    "root",
+                    format!(
+                        "{} is asked twice, which the reference does not answer",
+                        c.name
+                    ),
+                ));
+            }
         }
-        if let Some(invalid) = validate::check(self.schema, &doc, &op, &ctx.variables)? {
+        if let Some(invalid) = validate::check(self.schema, &doc, &op, &vars)? {
             return Ok(Outcome::Invalid(invalid));
         }
         let mut data = Map::new();
         let mut errors: Vec<Value> = Vec::new();
+        // The reference's order: first what is not there, then the refusals - one for all roots that may not be null, which make
+        // `data` null, and one for each root that may.
+        let mut refusals = 0;
+        let mut whole = false;
         for c in roots {
             let fdef = self
                 .schema
                 .field(&self.schema.query, &c.name)
                 .ok_or_else(|| Refusal::new("root", format!("Query has no field {}", c.name)))?;
-            let args = resolve_args(&c.field.arguments, &ctx.variables)?;
+            if self.withheld.roots.contains(&c.name) {
+                if fdef.ty.is_non_null() {
+                    whole = true;
+                } else {
+                    refusals += 1;
+                }
+                data.insert(c.name.clone(), Value::Null);
+                continue;
+            }
+            let args = resolve_args(&c.field.arguments, &vars)?;
             if let Some(message) = self.state.not_found(&c.name, &args) {
                 errors.push(serde_json::json!({
                     "message": message,
@@ -167,13 +241,17 @@ impl<'a> Reader<'a> {
                 self.project(&ctx, &fdef.ty, &c.selections, &top, &mut path)?,
             );
         }
+        refusals += usize::from(whole);
+        errors.extend(vec![self.withheld.error.clone(); refusals]);
         if errors.is_empty() {
             Ok(Outcome::Answered(Value::Object(data)))
         } else {
-            Ok(Outcome::AnsweredWithErrors {
-                errors,
-                data: Value::Object(data),
-            })
+            let data = if whole {
+                Value::Null
+            } else {
+                Value::Object(data)
+            };
+            Ok(Outcome::AnsweredWithErrors { errors, data })
         }
     }
 
@@ -372,9 +450,15 @@ impl<'a> Reader<'a> {
         stored: &Value,
         path: &mut Vec<String>,
     ) -> Result<Value, Refusal> {
+        let mut from = (self.state, self.language);
         let (concrete, doc, is_entity): (String, Cow<'_, Map<String, Value>>, bool) =
             if let Some((t, id)) = ref_of(stored) {
-                let doc = self.state.doc(t, id).ok_or_else(|| {
+                let gone = || {
+                    let before = self.before?;
+                    from = before;
+                    before.0.doc(t, id)
+                };
+                let doc = self.state.doc(t, id).or_else(gone).ok_or_else(|| {
                     Refusal::new(
                         "not-imported",
                         format!("{t}:{id} is referred to and not stored"),
@@ -417,7 +501,24 @@ impl<'a> Reader<'a> {
             let fdef = self.schema.field(&concrete, &c.name).ok_or_else(|| {
                 Refusal::new("validation", format!("{concrete} has no field {}", c.name))
             })?;
-            let args = resolve_args(&c.field.arguments, &ctx.variables)?;
+            let withheld = |(of, field): &(String, String)| *of == concrete && *field == c.name;
+            if self.withheld.fields.iter().any(withheld) {
+                out.insert(c.key, Value::Null);
+                continue;
+            }
+            let args = match &ctx.variables {
+                Some(variables) => resolve_args(&c.field.arguments, variables)?,
+                None => resolve_args(&c.field.arguments, &Map::new())?,
+            };
+            if ctx.variables.is_none() && args.len() < c.field.arguments.len() {
+                return Err(Refusal::new(
+                    "argument-form",
+                    format!(
+                        "{concrete}.{} is asked with a variable below a mutation",
+                        c.name
+                    ),
+                ));
+            }
             let key = field_key(&c.name, &args);
             let identifier = (concrete == navigation::TYPE && key == navigation::IDENTIFIER)
                 .then(|| self.identifiers.get(doc.get("id")?.as_str()?))
@@ -456,9 +557,9 @@ impl<'a> Reader<'a> {
                     ),
                 ));
             }
-            let translated = match (&self.language, ref_of(stored)) {
-                (Some(language), Some((t, id))) => {
-                    language.shown(self.config, self.state, t, id, &key, value)?
+            let translated = match (from, ref_of(stored)) {
+                ((state, Some(language)), Some((t, id))) => {
+                    language.shown(self.config, state, t, id, &key, value)?
                 }
                 _ => None,
             };
@@ -469,6 +570,41 @@ impl<'a> Reader<'a> {
             out.insert(c.key, shown?);
         }
         Ok(Value::Object(out))
+    }
+}
+
+/// The mutation type and the one root field of a mutation, whatever fragment holds it.
+fn mutation_of<'s, 'd>(
+    schema: &'s Schema,
+    op: &query::Operation<'d>,
+) -> Result<(&'s str, query::Collected<'d>), Refusal> {
+    let parent = schema
+        .mutation
+        .as_deref()
+        .filter(|_| op.kind == OpKind::Mutation)
+        .ok_or_else(|| Refusal::new("operation", "not a mutation"))?;
+    let mut roots = collect_aliased(schema, &op.fragments, &[op.selection], parent)?;
+    match (roots.pop(), roots.is_empty()) {
+        (Some(root), true) => Ok((parent, root)),
+        _ => Err(Refusal::new(
+            "root",
+            "one mutation is served in a document, and no other field beside it",
+        )),
+    }
+}
+
+/// Whether the answer of a mutation can be asked for as the document does, before anything is planned.
+pub fn check_answer(
+    schema: &Schema,
+    query_text: &str,
+    operation_name: Option<&str>,
+) -> Result<(), Refusal> {
+    let doc = query::parse(query_text)?;
+    let op = query::pick_operation(&doc, operation_name)?;
+    mutation_of(schema, &op)?;
+    match validate::check_mutation(schema, &doc, &op)? {
+        Some(invalid) => Err(Refusal::new("validation", invalid.to_json().to_string())),
+        None => Ok(()),
     }
 }
 

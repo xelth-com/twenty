@@ -30,12 +30,14 @@
 //! debug build overflows its stack (`eck/docs/notes/surrealdb-4-observed.md`).
 
 use async_trait::async_trait;
+use crm_core::model_edit::Rule;
 use uuid::Uuid;
 
 pub mod auth;
 mod index;
 pub mod key;
 pub mod mark;
+pub mod model;
 mod schema;
 pub mod seed;
 mod standalone;
@@ -53,9 +55,10 @@ pub use mark::{
 pub use seed::{read_seed_record, SeedRecord};
 pub use standalone::{is_held, wait_until_closed, CommitFault, Options, StandaloneStore};
 pub use state::{
-    control_from_text, control_text, read_state, read_state_locale, read_state_locales,
-    read_state_mark, read_state_rows, StateChange, StateChangeWritten, StateImport, StateMark,
-    StateStale, StateWriteError, StateWritten,
+    control_from_text, control_text, read_model_row, read_state, read_state_locale,
+    read_state_locales, read_state_mark, read_state_rows, read_workspace, StateChange,
+    StateChangeWritten, StateImport, StateMark, StateStale, StateWriteError, StateWritten,
+    StoredWorkspace,
 };
 
 /// Named parameters of a read statement.
@@ -148,6 +151,16 @@ pub trait Store: Send + Sync {
         )))
     }
 
+    /// Write a change of the data model (WP-087, 3.2, see [`model`]), all or nothing. The default refuses, as above.
+    async fn change_model(
+        &self,
+        _change: model::ModelChange,
+    ) -> Result<model::ModelChanged, model::ModelError> {
+        Err(model::ModelError::Fault(StoreError::Unavailable(
+            "this store keeps no workspace state".into(),
+        )))
+    }
+
     /// Say that the stored workspace state is no longer the reference's (a mutation was forwarded
     /// to it): sets the stale flag of the state mark, with the instant and the reason. Does
     /// nothing when the store holds no state. Cleared by the next [`Store::replace_state`].
@@ -193,6 +206,28 @@ pub struct WriteBatch {
     /// Who did it; opaque to the store, copied into each event.
     pub actor: serde_json::Value,
     pub changes: Vec<Change>,
+    /// The model the batch was made from. The store refuses it with [`StoreError::ModelMoved`] when it holds another one now.
+    /// `None` for who makes records without a model: the import, the migration, tests.
+    pub model: Option<ModelStamp>,
+}
+
+impl WriteBatch {
+    pub fn new(at: impl Into<String>, actor: serde_json::Value, changes: Vec<Change>) -> Self {
+        WriteBatch {
+            at: at.into(),
+            actor,
+            changes,
+            model: None,
+        }
+    }
+}
+
+/// Which model a store holds, as its state mark says ([`StateMark::model`]). The stale flag is part of it: setting it moves no revision.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModelStamp {
+    pub generation: String,
+    pub model_revision: u64,
+    pub stale: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -239,28 +274,44 @@ pub struct Applied {
     pub last_seq: u64,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EventKind {
     Created,
     Updated,
     Deleted,
     Restored,
     Destroyed,
+    /// Many records of one object at once, by a change of the data model (WP-087, 3.7). It is no edit by a user: nobody is told of it.
+    Model(ModelEdit),
+}
+
+/// What a change of the data model did to the records of one object. The record after it is [`crm_core::model_edit::apply_rules`] of the
+/// record before it; where that is another document, the record's revision is one higher.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModelEdit {
+    /// The id of the change, as in the events of the state.
+    pub change: String,
+    pub rules: Vec<Rule>,
+    pub revision_before: u64,
+    pub revision_after: u64,
+    /// The number of records edited.
+    pub edited: u64,
 }
 
 impl EventKind {
     /// The name stored in `crm_event.kind`.
-    pub fn as_str(self) -> &'static str {
+    pub fn as_str(&self) -> &'static str {
         match self {
             EventKind::Created => "created",
             EventKind::Updated => "updated",
             EventKind::Deleted => "deleted",
             EventKind::Restored => "restored",
             EventKind::Destroyed => "destroyed",
+            EventKind::Model(_) => "model",
         }
     }
 
-    /// The inverse of [`EventKind::as_str`].
+    /// The inverse of [`EventKind::as_str`], for the kinds that are told by their name alone.
     pub fn parse(s: &str) -> Option<Self> {
         Some(match s {
             "created" => EventKind::Created,
@@ -283,13 +334,31 @@ impl From<ReplaceKind> for EventKind {
     }
 }
 
+/// What an event is about: a record, or an object with all its records ([`EventKind::Model`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct EventKey {
+    pub workspace: Uuid,
+    pub object: Uuid,
+    pub id: Option<Uuid>,
+}
+
+impl From<RecordKey> for EventKey {
+    fn from(key: RecordKey) -> Self {
+        EventKey {
+            workspace: key.workspace,
+            object: key.object,
+            id: Some(key.id),
+        }
+    }
+}
+
 /// One entry of the durable event log.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Event {
     pub origin: String,
     pub seq: u64,
     pub batch: String,
-    pub key: RecordKey,
+    pub key: EventKey,
     pub kind: EventKind,
     pub before: Option<Data>,
     pub after: Option<Data>,
@@ -302,6 +371,9 @@ pub enum StoreError {
     /// `apply` refused; nothing was changed.
     #[error("the batch conflicts with the stored rows: {0:?}")]
     Conflict(Vec<Conflict>),
+    /// `apply` refused; nothing was changed: the batch was made from another model than the store holds.
+    #[error("the model of the workspace is no longer the one the batch was made from")]
+    ModelMoved,
     /// The batch itself is malformed.
     #[error("invalid batch: {0}")]
     Invalid(String),

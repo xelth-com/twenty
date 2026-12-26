@@ -70,6 +70,12 @@ async fn run() -> anyhow::Result<()> {
 
     let native = match &native_config {
         Some(native_config) => {
+            if std::env::var_os(config::ENV_NATIVE_DEFINITIONS).is_some() {
+                tracing::warn!(
+                    "{} is ignored: the definitions are those of the stored workspace state",
+                    config::ENV_NATIVE_DEFINITIONS
+                );
+            }
             let mut native = Native::open(native_config, config.listen).await?;
             if identity_config.is_none() {
                 tracing::warn!(
@@ -77,7 +83,12 @@ async fn run() -> anyhow::Result<()> {
                 );
             }
             if config::native_state_from_env()? {
-                native.enable_state().await?;
+                native.enable_state();
+            } else {
+                tracing::warn!(
+                    "{} is off: reads of workspace state on /metadata are not answered here, they go to the reference (development only). The state is loaded all the same: the definitions, the permissions and what a write leaves behind come from it.",
+                    config::ENV_NATIVE_STATE
+                );
             }
             if let Some(identity_config) = identity_config {
                 native
@@ -85,22 +96,20 @@ async fn run() -> anyhow::Result<()> {
                     .await?;
             }
             if native_config.writes {
-                native
-                    .enable_writes(native_config, &config.upstream)
-                    .await?;
+                native.enable_writes(&config.upstream).await?;
             }
             Some(Arc::new(native))
         }
         None => {
             if identity_config.is_some() {
                 anyhow::bail!(
-                    "{}=on needs a store: set ECK_CRM_NATIVE_STORE and ECK_CRM_NATIVE_DEFINITIONS",
+                    "{}=on needs a store: set ECK_CRM_NATIVE_STORE",
                     crm_gateway::identity::ENV_NATIVE_IDENTITY
                 );
             }
             if config::native_state_from_env()? {
                 anyhow::bail!(
-                    "{}=on needs a store: set ECK_CRM_NATIVE_STORE and ECK_CRM_NATIVE_DEFINITIONS",
+                    "{}=on needs a store: set ECK_CRM_NATIVE_STORE",
                     config::ENV_NATIVE_STATE
                 );
             }
@@ -131,7 +140,7 @@ async fn run() -> anyhow::Result<()> {
     if wp066.startup {
         let native_ref = native
             .as_ref()
-            .filter(|n| n.identity().is_some() && n.state().is_some())
+            .filter(|n| n.identity().is_some() && n.serves_state())
             .context(format!(
                 "{}=on needs native identity and native state ({}=on)",
                 config::ENV_STARTUP,
@@ -141,9 +150,7 @@ async fn run() -> anyhow::Result<()> {
             std::env::var(name).ok()
         })?)?);
         // the frames of a view write go to the streams this layer opens
-        if let Some(state) = native_ref.state() {
-            state.attach_streams(startup.streams().clone());
-        }
+        native_ref.state().attach_streams(startup.streams().clone());
         // a session that is signed out gets nothing more: its streams are closed at once (WP-064 stage 3, part G)
         if let Some(identity) = native_ref.identity() {
             let streams = startup.streams().clone();

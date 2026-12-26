@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use crm_state::norm::State;
 use serde_json::{json, Map, Value};
 
-use super::Callers;
+use super::{Callers, Current};
 
 /// An object and a record of it.
 pub(super) type Target = (String, String);
@@ -177,8 +177,10 @@ fn favicon(address: &str) -> Option<String> {
 }
 
 /// The identifiers of `targets`, null for a record that is not there or that the caller may not read. Without `as_caller`: as events
-/// carry them, which nobody is asked for.
+/// carry them, which nobody is asked for. The records are read by the model of `current`; the objects are described by `state`,
+/// which is that of `current` or what a view write makes of it.
 pub(super) async fn read(
+    current: &Current,
     state: &State,
     targets: BTreeSet<Target>,
     callers: &dyn Callers,
@@ -195,7 +197,7 @@ pub(super) async fn read(
         for page in records.chunks(PAGE) {
             let body = json!({"operationName": "RecordIdentifiers", "query": document,
                 "variables": {"filter": {"id": {"in": page}}, "first": PAGE}});
-            let answer = callers.records(&body, as_caller).await?;
+            let answer = callers.records(current, &body, as_caller).await?;
             if answer["errors"][0]["message"] == DENIED {
                 let hidden = page.iter().map(|r| (object_id.clone(), r.clone()));
                 found.extend(hidden.map(|target| (target, Value::Null)));
