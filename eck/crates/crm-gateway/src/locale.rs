@@ -15,7 +15,7 @@ use std::sync::OnceLock;
 
 use axum::http::header::{HeaderMap, AUTHORIZATION, COOKIE};
 use crm_state::locale::{normalised, Catalog};
-use serde_json::{json, Value};
+use serde_json::Value;
 use tracing::info;
 
 use crate::caller::claims_of;
@@ -174,6 +174,7 @@ mod tests {
     use super::*;
     use axum::http::{HeaderName, HeaderValue};
     use base64::Engine as _;
+    use serde_json::json;
 
     fn headers(pairs: &[(&'static str, &str)]) -> HeaderMap {
         let mut out = HeaderMap::new();

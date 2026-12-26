@@ -36,6 +36,7 @@ fn recorded(name: &str) -> Value {
 
 struct Rig {
     store: Arc<dyn Store>,
+    definitions: Value,
     workspace: WorkspaceMetadata,
     options: Options,
     setup: WriteSetup,
@@ -67,6 +68,7 @@ impl Rig {
             store,
             workspace,
             setup,
+            definitions,
         }
     }
 
@@ -77,8 +79,17 @@ impl Rig {
     /// As a member whose role allows `computed`; without it nobody is asked for rights.
     async fn run_as(&self, query: &str, computed: Option<&Computed>) -> Result<Value, String> {
         let intrinsics = Intrinsics::builtin().unwrap();
-        let objects = self.workspace.objects().iter();
-        let universal: HashMap<_, _> = objects.map(|o| (o.id, o.name_singular.clone())).collect();
+        let intrinsics = intrinsics.with_fields(&self.definitions);
+        let text = |object: &Value, key: &str| object[key].as_str().unwrap().to_owned();
+        let objects = self.definitions["objects"].as_array().unwrap().iter();
+        let universal: HashMap<_, _> = objects
+            .map(|o| {
+                (
+                    text(o, "id").parse().unwrap(),
+                    text(o, "universalIdentifier"),
+                )
+            })
+            .collect();
         let gate = computed.map(|computed| Gate {
             computed,
             enforcement: intrinsics.enforcement(),
@@ -470,7 +481,7 @@ fn the_timeline_never_keeps_a_title_that_was_withheld_from_the_import() {
             let events = rig.events().await.len();
             let link = rig
                 .run(&format!(
-                    r#"mutation {{ createCalendarEventTarget(data: {{calendarEventId: "{id}", targetPersonId: "{PERSON}"}}) {{ id }} }}"#
+                    r#"mutation {{ createCalendarEventParticipant(data: {{calendarEventId: "{id}", personId: "{PERSON}"}}) {{ id }} }}"#
                 ))
                 .await;
             if title == "Kick-off" {

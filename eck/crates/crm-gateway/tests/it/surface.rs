@@ -434,7 +434,7 @@ fn compare(endpoint: &str, kind: &str, field: &str, said: &Answer, got: &Got) ->
                 got.status == 200
                     && got.code() == UNSUPPORTED_CODE
                     && message.contains(GENERIC)
-                    && message.ends_with(&format!("; `{field}`: {}", d.text()))
+                    && message.ends_with(&format!("; `{field}`: {})", d.text()))
             }),
         Answer::Refused { reason } => {
             got.code() == UNSUPPORTED_CODE
