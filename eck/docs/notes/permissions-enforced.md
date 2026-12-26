@@ -196,6 +196,9 @@ Stage 2 is the only place where the rule meets the engine. The coordinator accep
   the reason. Without native identity (development mode, loopback only) nothing is checked, as before.
 * `not_served` (decision 6, data in the permission table): `AI` is held by nobody (the chat object is all-false for everybody), `IS_MCP_SERVERS_ENABLED` and the entitlement
   `CUSTOM_ROLES` are answered `false` in `GetCurrentUser`. Named differences from the reference; every other stored value stays as stored.
+  `hidden_permission_flags` (WP-089): `WORKFLOWS` (until WP-091), `APPLICATIONS` (WP-094) and `AI_SETTINGS` (WP-093) are held as the role says and left out of
+  `currentUserWorkspace.permissionFlags` only: the frontend shows no menu item and no page for them, while the runs of workflows stay readable by whoever could
+  read them, and `findManyApplications` and `agentRunSummaries` answer whoever holds the right.
 * The sign-in page's `TrackAnalytics` before sign-in is a public operation (`identity.rs`, `identity/ops.rs`): answered `{ success: true }`, **kept nowhere**, the body
   limit is the gateway's, and each address is throttled in memory to the window and `max_per_address` of the sign-in limits. Tested without a credential, with the store's
   and the reference's counters not moving.

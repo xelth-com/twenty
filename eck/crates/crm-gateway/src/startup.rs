@@ -816,7 +816,7 @@ impl Startup {
             "deletedWorkspaceMembers": deleted,
             "currentUserWorkspace": {
                 "id": membership.membership.id.as_str(),
-                "permissionFlags": computed.permission_flags,
+                "permissionFlags": self.intrinsics.not_served().told(&computed.permission_flags),
                 "isImpersonating": false,
                 // what every member starts with; `updateInboxNotificationSettings` is not served, so nobody has changed it
                 "inboxNotificationLevel": "ALL_FOLLOWED",

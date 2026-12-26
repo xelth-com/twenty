@@ -31,7 +31,7 @@
   "operations": ["GetCoreWorkflows", "GetCoreWorkflow", "GetCoreWorkflowVersions", "GetCoreWorkflowVersion", "GetCoreWorkflowRunInsights"],
   "screens": "^record-workflowrun",
   "sees": "the menu item Workflows leads to \"Something went wrong. We could not load your Workflows.\"; a run without the name of its workflow",
-  "flag": "the permission flag WORKFLOWS held by nobody (compat/permission-intrinsics.json, not_served, as AI is); read by modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts:30, modules/navigation-menu-item/common/utils/isNavigationMenuItemReadable.ts:43 and modules/object-core/workflows/components/CoreWorkflowsPermissionGate.tsx:16. The price: the runs, readable today, go with it" },
+  "flag": "the permission flag WORKFLOWS held by nobody (compat/permission-intrinsics.json, not_served, as AI is); read by modules/navigation-menu-item/display/native-page/constants/NativePageNavigationMenuItemConfigs.ts:30, modules/navigation-menu-item/common/utils/isNavigationMenuItemReadable.ts:43 and modules/object-core/workflows/components/CoreWorkflowsPermissionGate.tsx:16. Done so that the runs stay readable: the flag is held and not told (hidden_permission_flags)" },
 { "id": "charts", "decision": "c", "package": "WP-099",
   "operations": ["PieChartData", "LineChartData", "BarChartData"],
   "sees": "\"Error\" in the frame of every chart of a dashboard",

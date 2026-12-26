@@ -107,7 +107,8 @@ const BY_DESIGN = [
   [/userVars/, 'this server holds no user variables and no connected accounts'],
   [/workspaceUrls\/subdomainUrl$/, "the workspace address is this gateway's configured public origin"],
   [/currentUser\/workspaceMembers$/, 'the order of the member list (the reference: the order the rows were inserted; ours: creation time, then id), compared as sets'],
-  [/permissionFlags/, 'AI is not served: nobody holds its flag'],
+  [/permissionFlags \(not told\)$/, 'the flags whose pages are not built are not told (compat/permission-intrinsics.json, not_served)'],
+  [/^\/data\/my(ConnectedAccounts|MessageChannels|CalendarChannels) \(length\)$/, 'nothing is connected here until WP-092: the empty list'],
   [/featureFlags\/\*\/value$/, 'a feature this server does not serve is off (not_served)'],
   [/billingEntitlements\/\*\/value$/, 'an entitlement this server does not serve is off (not_served)'],
   [/objectRecordsPermissions\/inboxThread(Target|Participant)?\//, 'the chats come with the AI flag, which is not served'],
@@ -130,6 +131,15 @@ const named = (j) => {
     w.objectOrder = list.map((p) => p.objectMetadataId).join(' ');
     w.objectRecordsPermissions = Object.fromEntries(list.map((p) => [objectNames[p.objectMetadataId] ?? p.objectMetadataId, p]));
   }
+};
+const { not_served: off } = JSON.parse(fs.readFileSync(path.join(ECK, 'compat/permission-intrinsics.json'), 'utf8'));
+const UNTOLD = new Set([...off.permission_flags, ...off.hidden_permission_flags]);
+/** Takes the flags we do not tell of out of the reference's answer: which ones it held. */
+const untold = (j) => {
+  const w = j?.data?.currentUser?.currentUserWorkspace;
+  const held = (w?.permissionFlags ?? []).filter((f) => UNTOLD.has(f));
+  if (held.length) w.permissionFlags = w.permissionFlags.filter((f) => !UNTOLD.has(f));
+  return held;
 };
 const results = [];
 const note = (caller, name, kind, detail) => { results.push({ caller, name, kind, ...detail }); console.log(`${caller.padEnd(7)} ${name.padEnd(46)} ${kind}${detail.count !== undefined ? ` (${detail.count})` : ''}${detail.why ? ` - ${detail.why}` : ''}`); };
@@ -158,7 +168,9 @@ const compare = async (caller, name, body, tokens, route = '/metadata') => {
     return note(caller, name, 'refused-by-name', { why: String(b.body.errors[0].message).slice(0, 200), reference: a.body.errors ? 'error' : 'answered' });
   }
   const sets = RECORDS ? alignToMany(a.body, b.body) : {};
+  const held = untold(a.body);
   const d = diff(a.body, b.body);
+  if (held.length) d.push(['/data/currentUser/currentUserWorkspace/permissionFlags (not told)', held, []]);
   for (const [what, lists] of Object.entries(sets)) if (lists) d.push([`/data (${what} of to-many records)`, lists, lists]);
   const designed = d.filter(byDesign);
   const different = d.filter((x) => !byDesign(x));

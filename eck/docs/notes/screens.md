@@ -107,6 +107,9 @@ The counts and the list above are the walk before it.
   out, the caller's rights not asked; it states no order, so they are compared as a set. A record that has some stays refused (WP-092), and so do an API
   key and a filter by channel. `callRecordingIdForCalendarEvent` is null for an event the store holds no recording of, to a caller who may read recordings.
   Recordings: `contract/v2.74.0/record-mail`, asked again by `corpus/tools/record-mail.mjs`.
+- **What is not built is not offered**: `GetCurrentUser` leaves `WORKFLOWS`, `APPLICATIONS` and `AI_SETTINGS` out of the caller's flags (`permissions-enforced.md`,
+  `hidden_permission_flags`), so the menu item Workflows, the settings of applications and of the assistant and their pages are gone until WP-091, WP-094 and
+  WP-093. The rights themselves stay: a run of a workflow opens at its address. Read from the frontend; the walk has to show it.
 
 **Refused, and nothing is seen**: `UpdateWorkspace` (the page of general settings sends it by itself when it opens), `GetUsageAnalytics`,
 `FindManyValidationRules`, `FindValidationRulesReadingField` (files of the paid plan upstream), `GetConnectedImapSmtpCaldavAccount`,
