@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ECK, REFERENCE_URL, REFERENCE_HOST } from './lib.mjs';
 import { makeServer, parsed, signIn, signOut, sleep } from './rest-lib.mjs';
+import { withCollectionHashesByDesign } from './state-by-design.mjs';
 import { CALLERS, KEYS, PEOPLE, bodyOf, comparable, differences, masked, minimalQuery, questions, restQuestions, together } from './state-rights-lib.mjs';
 
 const args = process.argv.slice(2);
@@ -24,6 +25,9 @@ const refused = Object.entries(TABLE.roots).filter(([, a]) => a.needs).map(([roo
 // the reference reads these without an order (`docs/notes/view-editing.md`); the rows themselves are compared
 const VIEW_ROWS_OUT_OF_ORDER = /(\.getViews|\.minimalMetadata\.views|\.getViewGroups|\.viewGroups) \(order\)$/;
 const TOO_SLOW = /Query read timeout|timeout exceeded when trying to connect|canceling statement due to statement timeout/;
+
+// what the reference's cache holds at that moment, as in the state replay; a list of another shape is compared as it is
+const byDesign = (body) => { const { json, problems } = withCollectionHashesByDesign(body); return problems.length ? body : json; };
 
 const side = (server, keyFile) => {
   const sessions = new Map();
@@ -40,7 +44,7 @@ const side = (server, keyFile) => {
     for (let attempt = 0; ; attempt++) {
       const r = await server.ask({ method, route, body, headers: { origin: server.origin, 'x-locale': locale }, ...(await headersOf(caller)) });
       if (TOO_SLOW.test(r.text.slice(0, 2000)) && attempt < 30) { await sleep(10000); continue; }
-      return { status: r.status, body: r.text === '' ? '' : comparable(parsed(r.text)) };
+      return { status: r.status, body: r.text === '' ? '' : byDesign(comparable(parsed(r.text))) };
     }
   };
   return { ask, leave: async () => { for (const s of sessions.values()) await signOut(server, s); } };
