@@ -95,7 +95,7 @@ third-party crate for the profile, but as a package from a path for freshness: a
 
 | set there | why | without our server |
 |---|---|---|
-| `RUSTC_WRAPPER=rustc-one-engine.sh` | compiling the engine takes 5 to 6 GB; two trees at once were killed at the 8 GB all jobs share | nothing on 16 GB with one cargo at a time. Do not build two checkouts at once |
+| `RUSTC_WRAPPER=rustc-one-engine.sh` | compiling the engine takes 6.2 GB and ten minutes; two trees at once were killed at the 8 GB all jobs share | nothing on 16 GB with one cargo at a time. Do not build two checkouts at once |
 | `TMPDIR` on `/dev/shm` | the tests' small stores sync at every step; on spinning disks that others keep busy a close took up to a minute | nothing on an SSD. On a slow disk, a `TMPDIR` in memory makes the tests with stores five to seven times faster |
 | `RUST_MIN_STACK=16777216` | an unoptimised build now and then overflowed a database thread's 2 MiB | see "The dev profile" |
 | `CARGO_BUILD_JOBS=2`, `RUST_TEST_THREADS=3`, `CARGO_INCREMENTAL=0` | three cores for all of us | leave them unset |
@@ -103,7 +103,9 @@ third-party crate for the profile, but as a package from a path for freshness: a
 
 ## The dev profile
 
-NOT MEASURED YET.
+Third-party crates are compiled at `opt-level = 2`, our own at 0, and so is the engine, `surrealdb-core`. **Do not try the engine at 2 again on this server:** on 2026-12-26 its rustc held 6.9 GB
+and was not done after 651 seconds of processor time (806 s on the clock) when it was stopped, with 7.2 of the 8 GB all jobs share in use. At 0 the same measure says 6.2 GB, 562 seconds of processor and done: that still fits beside other jobs,
+which is worth more to us than a faster debug engine. Not measured: the engine at 1, or at 2 with fewer codegen units or without line tables.
 
 ## Numbers
 

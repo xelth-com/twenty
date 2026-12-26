@@ -50,13 +50,14 @@ workspace-hack-pure = { path = "crates/workspace-hack-pure" }
 [patch.crates-io]
 surrealdb-core = { path = "vendor/surrealdb-core" }
 
-# Tests, twins and a development gateway spend their time in the engine, and unoptimised its frames overflow a thread's stack: the
-# third-party crates are compiled once and optimised, our own stay quick to compile. Measured in docs/notes/build.md.
+# Tests, twins and a development gateway spend much of their time in third-party crates: compiled once, optimised; our own stay quick to compile.
 [profile.dev.package."*"]
 opt-level = 2
 
-# A package from a path is built incrementally, which takes 5 GB for this one; as a published package it was not.
+# Not the engine: optimised, its rustc held 6.9 GB and was not done (docs/notes/build.md). A package from a path is built incrementally,
+# which takes 5 GB for this one; as a published package it was not.
 [profile.dev.package.surrealdb-core]
+opt-level = 0
 incremental = false
 
 # WP-065b: sign-in runs Argon2id (19 MiB, 2 passes) on every attempt; unoptimised, that is seconds in a debug build, and the
