@@ -22,6 +22,7 @@ const BASE = opt('base'), OUT = path.resolve(opt('out')), EMAIL = opt('email');
 const PASSWORD = fs.readFileSync(opt('password-file'), 'utf8').trim();
 const GUARD = args.includes('--guard'), RELOAD = Number(opt('reload', 30)), LIMIT = Number(opt('limit', 60)) * 1000, QUIET = 1000;
 const PLAN = path.join(CONTRACT_DIR, 'screens', 'plan.json');
+const ANSWERS = new Set(opt('answers', '').split(',').filter(Boolean)); // operations whose whole answer is kept, in answers.jsonl
 const SHOTS = path.join(OUT, 'shots'), LINES = path.join(OUT, 'walk.jsonl');
 fs.mkdirSync(SHOTS, { recursive: true });
 if (args.includes('--fresh')) fs.rmSync(LINES, { force: true });
@@ -57,6 +58,7 @@ const read = async (e) => {
   try {
     const { body, base64Encoded } = await b.send('Network.getResponseBody', { requestId: e.requestId });
     const j = JSON.parse(base64Encoded ? Buffer.from(body, 'base64').toString('utf8') : body); const first = j.errors?.[0];
+    if (ANSWERS.has(e.op)) fs.appendFileSync(path.join(OUT, 'answers.jsonl'), `${scrub(JSON.stringify({ op: e.op, at: await b.evaluate('location.pathname'), variables: e.variables, answer: j }))}\n`);
     if (first) {
       e.kind = /eck_unsupported/.test(first.extensions?.code ?? '') || /not served natively/.test(first.message) ? 'refused' : 'error';
       e.code = [first.extensions?.code, first.extensions?.subCode].filter(Boolean).join('/') || null; e.message = clip(first.message, 400);
@@ -72,10 +74,10 @@ const onEvent = ({ method, params: p }) => {
     const list = Array.isArray(j) ? j : [j]; const write = list.find((x) => /^\s*mutation\b/m.test(x.query ?? '') && !READS.test(x.operationName ?? x.query?.match(/mutation\s+(\w+)/)?.[1] ?? ''));
     if (write && GUARD) { withheld.push(write.operationName ?? clip(write.query, 60)); b.send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'application/json' }], body: Buffer.from('{"data":{}}').toString('base64') }).catch(() => {}); } else b.send('Fetch.continueRequest', { requestId: p.requestId }).catch(() => {});
   } else if (method === 'Network.requestWillBeSent') {
-    const url = new URL(p.request.url); if (!url.origin.startsWith('http')) return;
+    const url = new URL(p.request.url); if (!url.protocol.startsWith('http')) return;
     const api = url.origin === new URL(BASE).origin && /^\/(graphql|metadata|admin-panel|rest|client-config|file|files|open-api|auth|mcp)\b/.test(url.pathname);
-    let op = null, kind = null; if (api) { try { const j = JSON.parse(p.request.postData ?? '{}'); const q = j.query ?? ''; op = j.operationName ?? q.match(/(?:query|mutation|subscription)\s+(\w+)/)?.[1] ?? null; kind = /^\s*(mutation|subscription)\b/m.exec(q)?.[1] ?? null; } catch { /* not JSON */ } }
-    requests.set(p.requestId, { requestId: p.requestId, api, op: op ?? (api ? `${p.request.method} ${scrub(url.pathname)}` : null), kindOf: kind, path: url.pathname, host: url.origin === new URL(BASE).origin ? null : url.host, t: Date.now(), status: null, kind: 'open' });
+    let op = null, kind = null, variables; if (api) { try { const j = JSON.parse(p.request.postData ?? '{}'); const q = j.query ?? ''; variables = j.variables; op = j.operationName ?? q.match(/(?:query|mutation|subscription)\s+(\w+)/)?.[1] ?? null; kind = /^\s*(mutation|subscription)\b/m.exec(q)?.[1] ?? null; } catch { /* not JSON */ } }
+    requests.set(p.requestId, { requestId: p.requestId, api, op: op ?? (api ? `${p.request.method} ${scrub(url.pathname)}` : null), kindOf: kind, path: url.pathname, host: url.origin === new URL(BASE).origin ? null : url.host, t: Date.now(), status: null, kind: 'open', ...(ANSWERS.has(op) ? { variables } : {}) });
   } else if (method === 'Network.responseReceived') {
     const e = requests.get(p.requestId); if (!e) return;
     e.status = p.response.status; const h = p.response.headers ?? {}; e.served = h['x-eck-served'] ?? '';
@@ -102,8 +104,8 @@ const start = async () => {
 // Chromium hands every answer over through shared memory; when it is full, files fail with net::ERR_INSUFFICIENT_RESOURCES
 let shared = 0;
 const lookAtShared = () => { try { const f = fs.statfsSync('/dev/shm'); shared = Math.max(shared, Math.round(((f.blocks - f.bfree) * f.bsize) / (1 << 20))); } catch { /* not in the container */ } };
-// a worker's own file ends in the worker, never in the page
-const open = () => [...requests.values()].filter((e) => !e.host && (!e.ended || e.reading) && !/^\/assets\/.*worker.*\.js$/i.test(e.path));
+// a worker's own file ends in the worker, never in the page; an error whose body the page does not read has no end either
+const open = () => [...requests.values()].filter((e) => !e.host && (!e.ended || e.reading) && !(e.status >= 400 && Date.now() - e.t > 5000) && !/^\/assets\/.*worker.*\.js$/i.test(e.path));
 /** Waits until the page asks for nothing more; says what is still open when it does not. */
 const quiet = async (since) => {
   let idle = null, at10 = null; await sleep(500);
@@ -118,6 +120,7 @@ const quiet = async (since) => {
 const shoot = async (name) => { const { data } = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 70 }); fs.writeFileSync(path.join(SHOTS, `${name}.jpg`), Buffer.from(data, 'base64')); return `${name}.jpg`; };
 const operations = (list) => {
   const by = new Map();
+  for (const e of list) if (e.kind === 'open' && e.status >= 400) Object.assign(e, { kind: 'error', message: `HTTP ${e.status}` });
   for (const e of list.filter((x) => x.api && !(NOISE.test(x.op) && /native|answered/.test(x.kind)))) {
     const key = JSON.stringify([e.op, e.kind, e.code, e.message]); const o = by.get(key);
     if (o) { o.times += 1; o.ms = Math.max(o.ms, (e.ended ?? Date.now()) - e.t); } else by.set(key, { op: e.op, endpoint: e.path.split('/')[1], kind: e.kind, status: e.status, ...(e.kindOf ? { is: e.kindOf } : {}), ...(e.code ? { code: e.code } : {}), ...(e.message ? { message: e.message } : {}), ...(e.gives ? { gives: e.gives } : {}), times: 1, ms: (e.ended ?? Date.now()) - e.t });
@@ -130,8 +133,8 @@ const state = async (name, act) => {
   requests = new Map([...requests].filter(([, e]) => !e.ended || e.reading || e.kind === 'stream')); // what is still open belongs to the state that waits for it
   const since = Date.now(); const reload = await act();
   let q = await quiet(since); let look = await b.evaluate(LOOK);
-  // drawn a moment after the last answer: look again before a skeleton counts as one that stays
-  for (let i = 0; i < 6 && (look.skeletons || look.busy || !look.main.length); i++) { await sleep(700); const more = await quiet(Date.now()); if (more.stillOpen) q = { ...more, at10: q.at10 }; look = await b.evaluate(LOOK); }
+  // drawn, or asked for, a moment after the last answer: look again before a skeleton counts as one that stays
+  for (let i = 0; i < 6 && (look.skeletons || look.busy || !look.main.length || open().length); i++) { await sleep(700); const more = await quiet(Date.now()); if (more.stillOpen) q = { ...more, at10: q.at10 }; look = await b.evaluate(LOOK); }
   const shot = await shoot(name);
   const toasts = (await b.evaluate('window.__toasts ?? []').catch(() => [])).slice(reload ? 0 : from.toasts);
   const lost = [...requests.values()].filter((e) => !e.host && !e.api && e.kind === 'failed');
@@ -215,7 +218,7 @@ const todo = plan.visits.filter((v) => (!only || only.includes(v.id)) && (!group
 const unknown = (only ?? []).filter((id) => !plan.visits.some((v) => v.id === id)); if (unknown.length) throw new Error(`not in the plan: ${unknown}`);
 todo.sort((x, y) => (y.group === 'signed-out') - (x.group === 'signed-out'));
 console.log(`${todo.length} visits to make, ${done.size} made before`);
-let signedIn = false, sinceLoad = 0, failures = 0;
+let signedIn = false, sinceLoad = 0, failures = 0, cameFrom = '';
 const begun = Date.now(); await start();
 for (const v of todo) {
   const line = { id: v.id, group: v.group, route: v.route, says: v.says, asked: v.path };
@@ -224,8 +227,8 @@ for (const v of todo) {
     const anew = v.group === 'signed-out' || v.group === 'gestures' || v.group === 'outside' || sinceLoad === 0 || sinceLoad >= RELOAD || v.id === 'pages-index';
     line.full = anew;
     let first = await (anew ? loadState(v.id, v.path, line) : state(v.id, go(v.path)));
-    // a table opened from a page of the same object stays without rows, on the reference too: only a full load counts for a table
-    if (v.group === 'tables' && !anew && !first.rows) { line.withoutRowsBeforeALoad = true; first = await loadState(v.id, v.path, line); line.full = true; sinceLoad = 0; } sinceLoad = line.full ? 1 : sinceLoad + 1; if (line.full) { line.sharedMemoryPeakMb = shared; shared = 0; }
+    // a table opened from a page of the same object stays without rows, on the reference too: only a full load counts there
+    if (v.group === 'tables' && !anew && !first.rows && cameFrom.startsWith(v.path)) { line.withoutRowsBeforeALoad = true; first = await loadState(v.id, v.path, line); line.full = true; sinceLoad = 0; } sinceLoad = line.full ? 1 : sinceLoad + 1; if (line.full) { line.sharedMemoryPeakMb = shared; shared = 0; }
     if (v.gesture) { line.states = [{ state: v.gesture, ...(await state(v.id, GESTURES[v.gesture])) }]; sinceLoad = 0; } else {
       line.states = [{ state: 'page', ...first }];
       const place = first.at.split('#')[0]; const titles = new Set(first.tabs.filter((t) => t.on).map((t) => t.title));
@@ -245,6 +248,7 @@ for (const v of todo) {
       }
     }
     for (const s of line.states) { s.tabs = s.tabs.map((t) => t.title); delete s.more; }
+    cameFrom = line.states.at(-1).at; if (/^record-inboxthread/.test(v.id)) sinceLoad = RELOAD; // the chat it opens beside the page would stay for the next ones
   } catch (e) {
     failures += 1; line.failed = clip(e.message, 300); await shoot(`failed-${v.id}`).catch(() => {});
     if (/crashed|did not answer/.test(e.message)) { await b.close().catch(() => {}); await start(); signedIn = false; }

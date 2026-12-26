@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # screens.sh ref|ours admin|guest [flags of screen-walk.mjs]: a walk over the screens of the stock frontend, in one headless browser (docs/notes/screens.md).
 # Through `wt.sh runfree <tree> <label> bash corpus/round/screens.sh ...`. `ref` is the read clone: nothing is written there (`--guard`).
-# `ours` starts the built gateway over a filled copy of the base store and ends it. `screens.sh plan` looks up the records and writes out/screens/plan.json.
+# `ours` starts the built gateway over a filled copy of the base store and ends it; ECK_SCREENS_NAME is put behind the name of its directory. `screens.sh plan` looks up the records and writes out/screens/plan.json.
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 SIDE=$1; WHO=${2:-admin}; shift; [ $# -gt 0 ] && shift
@@ -17,7 +17,7 @@ if [ "$SIDE" = ours ]; then
   cp "$ECK_TARGET/debug/eck-crm" "$ECK_RUN/capture/writes/eck-crm-view"
   "$ECK_BIN/gwfront.sh" "$ECK_SCREENS_STORE" "$ECK_PORT_SCREENS" "${MAIL[admin]}" "${MAIL[guest]}" "${MAIL[member]}" > "$ECK_RUN/logs/screens-gw.log" 2>&1 & g=$!
   for _ in $(seq 1 600); do curl -s -o /dev/null "http://127.0.0.1:$ECK_PORT_SCREENS/" && break; kill -0 $g 2>/dev/null || { echo "the gateway ended:"; tail -5 "$ECK_RUN/logs/screens-gw.log"; exit 1; }; sleep 1; done
-  set -- --base "http://127.0.0.1:$ECK_PORT_SCREENS" --out "/out/ours-$WHO" "$@"
+  set -- --base "http://127.0.0.1:$ECK_PORT_SCREENS" --out "/out/ours-$WHO${ECK_SCREENS_NAME:-}" "$@"
 elif [ "$SIDE" = plan ]; then set -- --base http://localhost:3590 --out /out --guard --make-plan "$@"
 else set -- --base http://localhost:3590 --out "/out/ref-$WHO" --guard "$@"; fi
 trap 'sudo -n docker exec "$N" kill -TERM 1 2>/dev/null; [ -z "$g" ] || kill $g; exit 143' TERM INT
