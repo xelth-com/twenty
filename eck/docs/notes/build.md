@@ -114,7 +114,7 @@ third-party crate for the profile, but as a package from a path for freshness: a
 |---|---|---|
 | `RUSTC_WRAPPER=rustc-one-engine.sh` | compiling the engine takes 6.2 GB and ten minutes; two trees at once were killed at the 8 GB all jobs share | nothing on 16 GB with one cargo at a time. Do not build two checkouts at once |
 | `TMPDIR` on `/dev/shm` | the tests' small stores sync at every step; on spinning disks that others keep busy a close took up to a minute | nothing on an SSD. On a slow disk, a `TMPDIR` in memory makes the tests with stores five to seven times faster |
-| `RUST_MIN_STACK=16777216` | an unoptimised build now and then overflowed a database thread's 2 MiB | see "The dev profile" |
+| `RUST_MIN_STACK=16777216` | a database thread overflowed its 2 MiB; optimised it fits, with less than half a MiB to spare | set it too, see "The dev profile" |
 | `CARGO_BUILD_JOBS=2`, `RUST_TEST_THREADS=3`, `CARGO_INCREMENTAL=0` | three cores for all of us | leave them unset |
 | `CARGO_PROFILE_DEV_DEBUG=line-tables-only` | a smaller target; backtraces keep their lines | your choice, but one choice for a target: another value compiles everything again |
 
@@ -123,6 +123,10 @@ third-party crate for the profile, but as a package from a path for freshness: a
 Third-party crates are compiled at `opt-level = 2`, our own at 0, and so is the engine, `surrealdb-core`. **Do not try the engine at 2 again on this server:** on 2026-12-26 its rustc held 6.9 GB
 and was not done after 651 seconds of processor time (806 s on the clock) when it was stopped, with 7.2 of the 8 GB all jobs share in use. At 0 the same measure says 6.2 GB, 562 seconds of processor and done: that still fits beside other jobs,
 which is worth more to us than a faster debug engine. Not measured: the engine at 1, or at 2 with fewer codegen units or without line tables.
+
+**The stack.** Unoptimised, the thread `surrealkv-background` overflowed the 2 MiB a thread gets when nobody states a size: one `eck-crm user set-password` of six in a row was aborted. surrealkv is optimised now, and
+on fresh copies of the demo store, without `RUST_MIN_STACK`, none of 18 was. The room is small: at 1.75 MiB six of six passed, at 1.5, 1.25, 1 and 0.5 MiB the first of the six was aborted each time. So this is not the cure:
+the variable stays set for the jobs until the thread is given a stated size (WP-084).
 
 ## Numbers
 
@@ -148,4 +152,4 @@ the difference is, not how fast the machine is.
 The 33 minutes and then the 48 were one target on one night: between the two, one test file had changed, and the engine was compiled both times. The before column of the suite has three minutes of a stopped
 machine in it. A build from nothing should take longer than it did, 480 crates being optimised now; that was not compared. It happens once in a target, and a copied target has it already.
 
-Owed, when the machine runs nothing else: one clean run of the suite, the records twin (24 min in the round of this night), the stack without `RUST_MIN_STACK`, and the release build with the highest memory of its rustc.
+Owed, when the machine runs nothing else: one clean run of the suite, the records twin (24 min in the round of this night), and the release build with the highest memory of its rustc.
