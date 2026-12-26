@@ -84,7 +84,7 @@ impl StateServing {
         }
         if !callers.writes() {
             return ModelVerdict::Unsupported(
-                "a change of the data model needs native identity and native writes (ECK_CRM_NATIVE_IDENTITY=on, ECK_CRM_NATIVE_WRITES=on)".into(),
+                "a change of the data model needs native identity and native writes".into(),
             );
         }
         for attempt in 1..=MAX_ATTEMPTS {

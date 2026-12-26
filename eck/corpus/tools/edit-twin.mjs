@@ -18,6 +18,7 @@ import path from 'node:path';
 import { makeServer, firstDiff, wellFormedRecent } from './twin-lib.mjs';
 import { loadDefinitions, selectionOf } from './twin-cases.mjs';
 import { corpusRequests, viewToolReads, viewsRead } from './view-writes-lib.mjs';
+import { whyRefused } from './refusal.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -88,7 +89,7 @@ for (const s of steps) {
   if (IS_REFUSAL(rb)) {
     refused++;
     result.outcome = 'refused';
-    result.reason = String(rb.json.errors[0].message).replace(/^not served natively: /, '');
+    result.reason = whyRefused(rb.json.errors[0].message);
     log(`step ${s.n} ${s.object}/${s.kind}: REFUSED by B (${result.reason})`);
     continue;
   }

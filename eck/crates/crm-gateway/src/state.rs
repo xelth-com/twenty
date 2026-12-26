@@ -606,9 +606,9 @@ impl StateServing {
         match upstream {
             Upstream::None => {
                 let why = format!(
-                    "{reason}; it would be forwarded, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set): nothing is marked{decided}"
+                    "{reason}; it would be forwarded, and no reference server is configured to forward it to: nothing is marked{decided}"
                 );
-                info!(%why, "refused: no upstream");
+                info!(%why, "refused: ECK_CRM_UPSTREAM is not set");
                 StateVerdict::Refused(refusal(&why))
             }
             Upstream::Configured => match self.stale(reason).await {
@@ -651,6 +651,7 @@ impl StateServing {
         let locale = spoken.as_ref().copied().unwrap_or(SOURCE);
         match self.decide(body, spoken, callers, upstream).await {
             StateVerdict::Answer(body) => StateVerdict::Answer(locale::localise(body, locale)),
+            StateVerdict::Refused(body) => StateVerdict::Refused(locale::localise(body, locale)),
             StateVerdict::Reply { status, body } => StateVerdict::Reply {
                 status,
                 body: locale::localise(body, locale),

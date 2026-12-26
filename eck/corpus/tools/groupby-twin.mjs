@@ -37,6 +37,7 @@ import path from 'node:path';
 import { ECK, sleep, DEMO_PASSWORD, CONTRACT_DIR, REFERENCE_URL } from './lib.mjs';
 import { classify, compare, decodeCursors, learnRequest, learnedFrom } from './groupby-compare.mjs';
 import { loadIntrospection, objectsOfCase, digestOf, credentialFailure, judge, baselineGuard } from './groupby-verdict.mjs';
+import { whyRefused } from './refusal.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -197,7 +198,7 @@ const digests = async (plurals) => { const out = {}; for (const plural of plural
 const reasonOf = (message) => {
   const m = /group-by \(([^)]+)\)/.exec(message);
   if (m) return `group-by (${m[1]})`;
-  return String(message).replace(/^not served natively: /, '').replace(/`[^`]*`/g, '`..`').slice(0, 90);
+  return whyRefused(message).replace(/`[^`]*`/g, '`..`').slice(0, 90);
 };
 
 /** Who the reference is: its origin and what it answers about itself (`/client-config`, no credential) - a stand-in that answers from the frozen

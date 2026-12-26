@@ -29,6 +29,7 @@ import path from 'node:path';
 import { ECK, sleep, CONTRACT_DIR, CORPUS_DIR, REFERENCE_URL, GATEWAY_URL } from './lib.mjs';
 import { alignSets } from './view-writes-lib.mjs';
 import { withCollectionHashesByDesign } from './state-by-design.mjs';
+import { whyRefused } from './refusal.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -102,7 +103,7 @@ const replay = async (asked) => { for (const r of asked) {
   s.requests += 1;
   const b = await post(gwHost, gwPort, r.body);
   if (b.json?.errors?.[0]?.extensions?.code === 'eck_unsupported') {
-    const why = String(b.json.errors[0].message).replace(/^not served natively: /, '').slice(0, 200);
+    const why = whyRefused(b.json.errors[0].message).slice(0, 200);
     s.refused.set(why, (s.refused.get(why) ?? 0) + 1);
     continue;
   }

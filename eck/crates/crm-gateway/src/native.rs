@@ -32,7 +32,7 @@ use crm_store::AuthStore;
 use crate::caller::CallerResolver;
 use crate::config::{NativeConfig, Unserved};
 use crate::identity::{Authenticated, Identity, IdentityConfig};
-use crate::locale::{self, Spoken};
+use crate::locale::{self, Spoken, UNAVAILABLE};
 use crate::permissions::Table;
 use crate::snapshot::{served_mark, ModelConfig, Models, WorkspaceSnapshot};
 use crate::state::{Current, StateServing, Unsettled, Wrote};
@@ -1056,16 +1056,26 @@ pub fn check_loopback(listen: SocketAddr) -> anyhow::Result<()> {
     }
 }
 
-/// The body of a refusal: HTTP 200, a GraphQL error, `extensions.code`
-/// `eck_unsupported`, a message that names what was not supported.
-pub fn refusal(message: &str) -> Value {
+/// The body of a refusal: HTTP 200, a GraphQL error, `extensions.code` `eck_unsupported`. A user is told the same sentence whatever it
+/// is: mostly by `userFriendlyMessage`, in places (a front component, an upload) by the message itself, so that begins with it too. What
+/// was not supported stands behind it, for who reads a log.
+pub fn refusal(why: &str) -> Value {
     json!({
         "errors": [{
-            "message": format!("not served natively: {message}"),
-            "extensions": { "code": UNSUPPORTED_CODE }
+            "message": format!("{UNAVAILABLE} (not served natively: {why})"),
+            "extensions": { "userFriendlyMessage": UNAVAILABLE, "code": UNSUPPORTED_CODE }
         }],
         "data": null
     })
+}
+
+/// What a [`refusal`] names, of its body.
+pub fn reason_of(body: &Value) -> Option<&str> {
+    body["errors"][0]["message"]
+        .as_str()?
+        .split_once("(not served natively: ")?
+        .1
+        .strip_suffix(')')
 }
 
 fn describe(reason: &RefuseReason) -> String {
@@ -1105,12 +1115,17 @@ mod tests {
 
     #[test]
     fn a_refusal_is_http_200_material_with_the_code_and_a_name() {
-        let body = refusal("filter operator `startsWith` on `name.firstName`");
-        assert_eq!(body["errors"][0]["extensions"]["code"], "eck_unsupported");
+        let why = "filter operator `startsWith` on `name.firstName` (text)";
+        let body = refusal(why);
+        assert_eq!(reason_of(&body), Some(why));
+        assert_eq!(
+            body["errors"][0]["extensions"],
+            json!({"userFriendlyMessage": UNAVAILABLE, "code": "eck_unsupported"})
+        );
         assert!(body["errors"][0]["message"]
             .as_str()
             .unwrap()
-            .contains("startsWith"));
+            .starts_with(UNAVAILABLE));
         assert_eq!(body["data"], Value::Null);
     }
 }

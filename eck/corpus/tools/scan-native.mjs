@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { startGateway, sleep, REFERENCE_URL } from './lib.mjs';
+import { whyRefused } from './refusal.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -134,9 +135,9 @@ const scanWith = async (object, label, build, { pageSize = PAGE, ids = null } = 
         if (!message) break;
         const named = /the relation `(\w+)` selected in `\w+`: records of/.exec(message)?.[1]
           ?? /the files field `(\w+)`/.exec(message)?.[1]
-          ?? /^not served natively: `(\w+)` of `\w+`: the key that imported it/.exec(message)?.[1];
+          ?? /^`(\w+)` of `\w+`: the key that imported it/.exec(whyRefused(message))?.[1];
         const item = named && items.find((i) => i.name === named);
-        if (!item) { row.outcome = 'refused'; row.detail = message.replace(/^not served natively: /, ''); break; }
+        if (!item) { row.outcome = 'refused'; row.detail = whyRefused(message); break; }
         dropped.push(named);
         items = items.filter((i) => i !== item);
       }
@@ -213,9 +214,9 @@ try {
         b = await ask(GW, query(), { o: offset });
         const message = b.body?.errors?.[0]?.extensions?.code === 'eck_unsupported' ? b.body.errors[0].message : null;
         if (!message) break;
-        const named = /the files field `(\w+)`/.exec(message)?.[1] ?? /^not served natively: `(\w+)` of `\w+`: the key that imported it/.exec(message)?.[1];
+        const named = /the files field `(\w+)`/.exec(message)?.[1] ?? /^`(\w+)` of `\w+`: the key that imported it/.exec(whyRefused(message))?.[1];
         const key = named && keys.find((k) => k.name === named);
-        if (!key) { row.outcome = 'refused'; row.detail = message.replace(/^not served natively: /, ''); break; }
+        if (!key) { row.outcome = 'refused'; row.detail = whyRefused(message); break; }
         dropped.push(named);
         keys = keys.filter((k) => k !== key);
         offset = 0; row.pages = 0; row.records = 0; // read the object again from its start

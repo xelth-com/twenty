@@ -23,6 +23,7 @@ import { loadDefinitions, selectionOf, upperFirst } from './twin-cases.mjs';
 import { firstDiff } from './twin-lib.mjs';
 import { makeScenes, textOfOp } from './write-effects-cases.mjs';
 import { openBox } from './write-effects-sql.mjs';
+import { whyRefused } from './refusal.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -38,7 +39,7 @@ const lib = loadDefinitions(path.resolve(opt('definitions', '')));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const DEPENDENTS = ['person', 'company', 'opportunity', 'note', 'task', 'eckProbe', 'noteTarget', 'taskTarget', 'attachment', 'timelineActivity'];
 const refused = (r) => r.json?.errors?.[0]?.extensions?.code === 'eck_unsupported';
-const reasonOf = (r) => String(r.json.errors[0].message).replace(/^not served natively: /, '');
+const reasonOf = (r) => whyRefused(r.json.errors[0].message);
 
 const makeSide = ({ name, base, key, origin, paced }) => {
   let next = 0;

@@ -18,6 +18,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { startGateway, REFERENCE_URL } from './lib.mjs';
 import { makeServer } from './twin-lib.mjs';
+import { whyRefused } from './refusal.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -103,7 +104,7 @@ const compareWhole = async (o, orderBy, filter, select) => {
     const variables = { orderBy, ...(filter ? { filter } : {}), first: PAGE, offset };
     const b = await askGateway(query, variables);
     const code = b.json?.errors?.[0]?.extensions?.code;
-    if (code === 'eck_unsupported') return { outcome: 'refused', reason: b.json.errors[0].message.replace(/^not served natively: /, '') };
+    if (code === 'eck_unsupported') return { outcome: 'refused', reason: whyRefused(b.json.errors[0].message) };
     if (b.json?.errors || b.served !== 'native') return { outcome: 'different', detail: `the gateway answered ${b.status} served=${b.served} ${JSON.stringify(b.json?.errors ?? b.json).slice(0, 300)}` };
     const a = await askReference(query, variables);
     const ea = a.data[o.namePlural];

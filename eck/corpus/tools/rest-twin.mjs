@@ -17,6 +17,7 @@ import { CALLERS, credentials, firstDiff, makeServer, parsed, scrub, signOut } f
 import { asOthersReadIt, PLACEHOLDER } from './owners-title.mjs';
 import { buildCases } from './rest-cases.mjs';
 import { craftedCases } from './rest-crafted.mjs';
+import { whyRefused } from './refusal.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -79,7 +80,7 @@ try {
       let detail;
       if (our.body?.code === 'eck_unsupported') {
         result = 'refused';
-        const why = our.body.messages[0].replace(/^not served natively: /, '').replace(/`[^`]*`/g, '`..`').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '<id>');
+        const why = whyRefused(our.body.messages[0]).replace(/`[^`]*`/g, '`..`').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '<id>');
         refusals.push({ caller, id: c.id, group: c.group, path: c.path, why: our.body.messages[0] });
         reasons[why] = (reasons[why] ?? 0) + 1;
       } else {

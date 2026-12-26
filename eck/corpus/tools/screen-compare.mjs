@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { CONTRACT_DIR, ECK } from './lib.mjs';
+import { whyRefused } from './refusal.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -57,7 +58,7 @@ const START = new Set([...atLoad].filter(([, n]) => n > loads.length * 0.4).map(
 
 const rows = [], causes = new Map();
 const note = (op, o, v, state, seen, r) => {
-  const key = `${op}${/^\w+$/.test(op) && o.message ? ` ${o.message.replace(/^not served natively: /, '').slice(0, 90)}` : ''}`;
+  const key = `${op}${/^\w+$/.test(op) && o.message ? ` ${whyRefused(o.message).slice(0, 90)}` : ''}`;
   const c = causes.get(key) ?? { operation: op, endpoint: o.endpoint, is: o.is ?? 'query', answer: o.kind, says: o.message, decided: decided(op), referenceGives: new Set(), visits: new Set(), seen: 0, seenAt: [] };
   if (r?.gives) c.referenceGives.add(r.gives); else if (r) c.referenceGives.add(`${r.kind}${r.message ? `: ${r.message}` : ''}`);
   c.visits.add(v.id); if (seen) { c.seen += 1; c.seenAt.push(`${v.id}${state === 'page' ? '' : `, ${state}`}`); } causes.set(key, c);

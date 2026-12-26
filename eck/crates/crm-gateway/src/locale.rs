@@ -9,6 +9,7 @@
 //! that carries a text for the user is sent with that text in English, and the log says so.
 //!
 //! Of a refusal only `userFriendlyMessage` is translated, by the reference's own catalogs (`contract/<release>/locales/messages.json`).
+//! What this server alone says ([`OWN`]) is in none of them: it is translated here, in its message too.
 
 use std::sync::OnceLock;
 
@@ -19,10 +20,29 @@ use tracing::info;
 
 use crate::caller::claims_of;
 use crate::identity::reply::{HOST_SESSION_COOKIE, SESSION_COOKIE};
+use crate::native::refusal;
 use crate::release::contract_text;
 
 /// The language the state is stored in and the messages are written in.
 pub const SOURCE: &str = "en";
+
+/// What a user is told of a part that is refused by name.
+pub const UNAVAILABLE: &str = "This part is not available on this server yet.";
+
+/// The sentences of this server, each with its translations; a locale that has none reads English.
+static OWN: [(&str, &[(&str, &str)]); 1] = [(
+    UNAVAILABLE,
+    &[(
+        "de-DE",
+        "Dieser Teil ist auf diesem Server noch nicht verfügbar.",
+    )],
+)];
+
+fn own(locale: &str, english: &str) -> Option<&'static str> {
+    let (english, translated) = OWN.iter().find(|(text, _)| *text == english)?;
+    let found = translated.iter().find(|(spoken, _)| *spoken == locale);
+    Some(found.map_or(*english, |(_, text)| *text))
+}
 
 /// The locale of the caller, or why it cannot be told.
 pub type Spoken = Result<&'static str, String>;
@@ -111,10 +131,10 @@ pub fn localise(mut body: Value, locale: &str) -> Value {
         for error in errors {
             if let Err(text) = translate(error, locale) {
                 info!(%locale, %text, "refused: a message without a translation in the table");
-                *error = json!({
-                    "message": format!("not served natively: the message {text:?} in the locale {locale}"),
-                    "extensions": { "code": crate::native::UNSUPPORTED_CODE }
-                });
+                let why = format!("the message {text:?} in the locale {locale}");
+                *error = refusal(&why)["errors"][0].take();
+                // no message of the table but one of [`OWN`]
+                let _ = translate(error, locale);
             }
         }
     }
@@ -125,7 +145,17 @@ fn translate(v: &mut Value, locale: &str) -> Result<(), String> {
     match v {
         Value::Array(items) => items.iter_mut().try_for_each(|i| translate(i, locale)),
         Value::Object(m) => m.iter_mut().try_for_each(|(k, v)| match v {
+            Value::String(text) if k == "message" && text.starts_with(UNAVAILABLE) => {
+                if let Some(said) = own(locale, UNAVAILABLE) {
+                    text.replace_range(..UNAVAILABLE.len(), said);
+                }
+                Ok(())
+            }
             Value::String(text) if k == "userFriendlyMessage" => {
+                if let Some(said) = own(locale, text) {
+                    *text = said.to_owned();
+                    return Ok(());
+                }
                 *text = catalog()
                     .refusal(locale, text)
                     .ok_or_else(|| text.clone())?;
@@ -248,6 +278,25 @@ mod tests {
             "Kanban-Ansicht muss ein Hauptgruppierungsfeld haben"
         );
         assert_eq!(shown["errors"][1], body["errors"][1]);
+    }
+
+    #[test]
+    fn a_refusal_by_name_is_told_in_german_and_to_everybody_else_in_english() {
+        let refused = refusal("the field `x`");
+        assert!(holds_friendly(&refused));
+        assert_eq!(localise(refused.clone(), "fr-FR"), refused);
+        let error = &localise(refused, "de-DE")["errors"][0];
+        let german = "Dieser Teil ist auf diesem Server noch nicht verfügbar.";
+        assert_eq!(error["extensions"]["userFriendlyMessage"], german);
+        assert_eq!(
+            error["message"],
+            format!("{german} (not served natively: the field `x`)")
+        );
+        for (_, translated) in &OWN {
+            for (locale, _) in *translated {
+                assert_eq!(of_text(Some(*locale)), *locale);
+            }
+        }
     }
 
     #[test]

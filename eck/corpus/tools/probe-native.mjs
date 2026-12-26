@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { startGateway, sleep, REFERENCE_URL } from './lib.mjs';
+import { whyRefused } from './refusal.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -577,7 +578,7 @@ try {
     const code = b.body?.errors?.[0]?.extensions?.code;
     if (code === 'eck_unsupported') {
       tally.refused++; tick(c.g, 'refused');
-      const why = b.body.errors[0].message.replace(/^not served natively: /, '');
+      const why = whyRefused(b.body.errors[0].message);
       refusedBy.set(why, (refusedBy.get(why) ?? []).concat(c.name));
       console.log(`refused    ${c.name}: ${why}`);
       continue;

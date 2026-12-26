@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { ECK, sleep, CONTRACT_DIR, REFERENCE_URL, REFERENCE_PORT, GATEWAY_URL } from './lib.mjs';
+import { whyRefused } from './refusal.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -96,7 +97,7 @@ for (const c of cases) {
   const b = await post(gwHost, gwPort, c.body);
   const refused = b.json?.errors?.[0]?.extensions?.code === 'eck_unsupported';
   let verdict, note = '';
-  if (refused) { verdict = 'refused'; note = String(b.json.errors[0].message).replace(/^not served natively: /, '').slice(0, 150); }
+  if (refused) { verdict = 'refused'; note = whyRefused(b.json.errors[0].message).slice(0, 150); }
   else if (!b.native) { verdict = 'forwarded'; }
   else {
     const a = await post(refHost(), refPort(), c.body, { auth: true, paced: true });

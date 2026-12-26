@@ -37,6 +37,11 @@ refused by a sentence of its own keeps that sentence, unchanged; its class shows
 
 ## What a refusal says
 
+Since WP-089 every refusal of a GraphQL request says "This part is not available on this server yet." to the user (`extensions.userFriendlyMessage`, in German to a
+caller whose language is German; the table is `OWN` in `crm-gateway/src/locale.rs`). The message begins with the same sentence, because the page shows the
+message itself in some thirty places (a front component, an upload, an impersonation), and goes on with `(not served natively: <what>)`. No message
+names a setting of the server any more. The tools read the reason with `corpus/tools/refusal.mjs`. What follows is WP-085 and quotes the words of then.
+
 The general refusal gained the decision at its end; the code (`eck_unsupported`), the status 200 and the beginning are as before. A
 document of several root fields names each decided one, at most five. The words before, in `errors[0].message`:
 

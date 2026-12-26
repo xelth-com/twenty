@@ -14,6 +14,7 @@
 // The classifier resolves variables: a board's `orderByForRecords` given in a variable is a decided order, and an `orderBy: $orderBy` whose
 // variable is not given orders nothing. An order is decided only where the answer shows it total: every two neighbouring groups (records)
 // are told apart by one of the order's keys, as read from the answer itself. A key the answer does not show cannot tell anything apart.
+import { whyRefused } from './refusal.mjs';
 
 // ---- a small reader of GraphQL executable documents (one operation, no fragments) -------------------------------------------------
 
@@ -455,15 +456,16 @@ export const refusalByName = (response, { rest = false } = {}) => {
   const b = response?.body;
   if (rest && response?.status === 501) return refusalOfRest(b);
   // a GraphQL path answers a refusal with HTTP 200; a REST path (not /graphql, not /metadata) with 404, in the very same body (the
-  // gateway's `no_upstream`: `native::refusal`, whose one error holds exactly `message` ("not served natively: <reason>") and `extensions.code`)
+  // gateway's `no_upstream`: `native::refusal`, whose one error holds exactly `message` ("... (not served natively: <reason>)"), `extensions.userFriendlyMessage` and `extensions.code`)
   if (response?.status !== (rest ? 404 : 200) || !b || typeof b !== 'object' || Array.isArray(b)) return null;
   if (text(Object.keys(b).sort()) !== text(['data', 'errors']) || b.data !== null) return null;
   if (!Array.isArray(b.errors) || b.errors.length !== 1) return null;
   const e = b.errors[0];
   if (e?.extensions?.code !== 'eck_unsupported' || typeof e.message !== 'string' || e.message.trim() === '') return null;
   if (rest) {
-    if (text(Object.keys(e).sort()) !== text(['extensions', 'message']) || text(Object.keys(e.extensions).sort()) !== text(['code'])) return null;
-    if (!e.message.startsWith('not served natively: ') || e.message.length === 'not served natively: '.length) return null;
+    if (text(Object.keys(e).sort()) !== text(['extensions', 'message']) || text(Object.keys(e.extensions).sort()) !== text(['code', 'userFriendlyMessage'])) return null;
+    const why = whyRefused(e.message);
+    if (why === '' || why === e.message) return null;
   }
   return e.message;
 };
