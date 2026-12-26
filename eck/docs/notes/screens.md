@@ -135,7 +135,7 @@ too little shared memory (`net::ERR_INSUFFICIENT_RESOURCES`): one load takes up 
 
 `v2.74.0-browser.md` explains the empty `/objects/tasks` of 2026-12-25 20:39 UTC by the code of an idle gateway pushed out of memory; that makes an answer
 late by up to 26 s, while the page stayed empty for two minutes, which a lost file explains better. Neither is proven for that run: `standstill`
-lists requests without an end, and a failed one has an end. Proposed: the browser checks count failed files and load again, as the walk does.
+listed requests without an end, and a failed one has an end. Since then the browser checks count failed files, load again once and say so, as the walk does.
 
 ## What is not certain
 

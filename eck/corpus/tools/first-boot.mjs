@@ -68,14 +68,9 @@ const shot = async (name, note) => { await drain(); await b.shot(path.join(OUT, 
 
 try {
   await b.send('Log.enable').catch(() => {});
-  await b.send('Page.navigate', { url: BASE });
   const emailSel = 'input[type=email], input[name=email], input[placeholder=Email]';
   // the page loads some 2,300 files before it shows the form: wait for the form, not for a fixed time
-  for (let t = Date.now(); Date.now() - t < 90000; ) {
-    await drain();
-    if (await b.evaluate(`!!document.querySelector(${JSON.stringify(emailSel)})`).catch(() => false)) break;
-    await sleep(500);
-  }
+  await b.load(BASE, `!!document.querySelector(${JSON.stringify(emailSel)})`, 90000, drain);
   await settle(2000);
   await shot('01-sign-in-page', 'the gateway\'s own page, before any caller');
   const hasEmail = await b.evaluate(`!!document.querySelector(${JSON.stringify(emailSel)})`).catch(() => false);
@@ -94,15 +89,8 @@ try {
       await shot('03-after-sign-in', 'twelve seconds after the password');
     } else await shot('02-no-password-field', 'no password field appeared');
   } else await shot('02-no-email-field', 'the page has no e-mail field');
-  await b.send('Page.navigate', { url: `${BASE}/objects/people` });
-  const t0 = Date.now();
-  let rows = 0;
-  while (Date.now() - t0 < WAIT) {
-    await drain();
-    rows = await b.evaluate('document.querySelectorAll("[data-testid^=row-id]").length').catch(() => 0);
-    if (rows > 5) break;
-    await sleep(500);
-  }
+  await b.load(`${BASE}/objects/people`, 'document.querySelectorAll("[data-testid^=row-id]").length > 5', WAIT, drain);
+  const rows = await b.evaluate('document.querySelectorAll("[data-testid^=row-id]").length').catch(() => 0);
   await settle(4000);
   await shot('04-people', rows > 5 ? `the People table shows ${rows} rows` : `no People table after ${WAIT / 1000} s`);
   const finalUrl = await b.evaluate('location.href').catch(() => '');
@@ -111,7 +99,7 @@ try {
   await settle(500);
   const rowsShown = rows > 5 ? await b.evaluate('[...document.querySelectorAll("[data-testid^=row-id]")].slice(0,5).map(r=>r.innerText.replace(/\\s+/g," ").trim())').catch(() => []) : [];
   const api = requests.filter((r) => /^\/(graphql|metadata)$/.test(r.path));
-  const summary = { people_table_rows: rows, final_url: finalUrl, requests: requests.length, api_requests: api.length, by_kind: {} };
+  const summary = { people_table_rows: rows, final_url: finalUrl, requests: requests.length, api_requests: api.length, files_lost: b.filesLost(), by_kind: {} };
   for (const r of requests) summary.by_kind[r.kind || 'unclassified'] = (summary.by_kind[r.kind || 'unclassified'] ?? 0) + 1;
   fs.writeFileSync(path.join(OUT, 'first-boot.json'), JSON.stringify({ summary, steps, rowsShown, console: console_, requests }, null, 1));
   console.log(JSON.stringify(summary));

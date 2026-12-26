@@ -33,10 +33,23 @@ export const launch = async ({ port = 9333, width = 1500, height = 950 } = {}) =
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));
   let id = 0; const pending = new Map(); const events = [];
   let crashed = false;
+  // a file the browser could not take (net::ERR_NETWORK_CHANGED, net::ERR_INSUFFICIENT_RESOURCES) leaves the page empty for good, and the page says
+  // nothing about it: counted here, so that it is not taken for a slow server
+  const files = new Map(); const lost = [];
+  const watchFiles = ({ method, params }) => {
+    if (method === 'Network.requestWillBeSent') {
+      const { url } = params.request;
+      if (url.startsWith('http') && new URL(url).origin === new URL(params.documentURL).origin && !/^\/(graphql|metadata|admin-panel|rest)\b/.test(new URL(url).pathname)) files.set(params.requestId, new URL(url).pathname);
+    } else if (method === 'Network.loadingFinished') files.delete(params.requestId);
+    else if (method === 'Network.loadingFailed') {
+      if (files.has(params.requestId) && !params.canceled) lost.push({ at: Date.now(), path: files.get(params.requestId).slice(-80), why: params.errorText });
+      files.delete(params.requestId);
+    }
+  };
   ws.addEventListener('message', (m) => {
     const msg = JSON.parse(m.data);
     if (msg.method === 'Inspector.targetCrashed') { crashed = true; for (const answer of pending.values()) answer({ error: 'the page crashed' }); pending.clear(); return; }
-    if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); } else events.push(msg);
+    if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); } else { watchFiles(msg); events.push(msg); }
   });
   const send = (method, params = {}) => new Promise((res, rej) => {
     if (crashed) { rej(new Error('the page crashed')); return; }
@@ -52,8 +65,23 @@ export const launch = async ({ port = 9333, width = 1500, height = 950 } = {}) =
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? 'eval error');
     return r.result.value;
   };
+  const filesLost = (since = 0) => { const list = lost.filter((f) => f.at >= since); return list.length ? { files: list.length, why: list[0].why, first: list[0].path } : null; };
+  /** Loads a page in full and waits until `shown` holds in it: whether it does. A page that lost files is loaded once more, and that is said.
+   *  `meanwhile` is called at every look. */
+  const load = async (url, shown, ms = 120000, meanwhile = null) => {
+    for (let again = false; ; again = true) {
+      const since = Date.now(); let is = false; await send('Page.navigate', { url });
+      for (let gone = null; !is && Date.now() - since < ms && !(gone && Date.now() - gone > 5000);) {
+        try { is = !!(await evaluate(shown)); } catch (e) { if (crashed) throw e; /* else the page is not ready */ }
+        await meanwhile?.(); if (!again && filesLost(since)) gone ??= Date.now();
+        if (!is) await sleep(400);
+      }
+      const gone = filesLost(since); if (gone) console.log(`LOST FILES ${new URL(url).pathname}: ${JSON.stringify(gone)}; ${is ? 'the page is there' : again ? 'the second load too' : 'loaded again'}`);
+      if (is || again || !gone) return is;
+    }
+  };
   return {
-    send, evaluate, events, sleep,
+    send, evaluate, events, sleep, load, filesLost,
     goto: async (url, wait = 2500) => { await send('Page.navigate', { url }); await sleep(wait); },
     text: () => evaluate('document.body.innerText'),
     shot: async (file) => {
@@ -76,23 +104,23 @@ export const launch = async ({ port = 9333, width = 1500, height = 950 } = {}) =
       return false;
     },
     login: async (base, email, password) => {
-      await send('Page.navigate', { url: base });
       const emailSel = 'input[type=email], input[name=email], input[placeholder=Email]';
       const pre = 'document.querySelector(' + JSON.stringify(emailSel) + ')';
-      const found = await (async () => { const t0 = Date.now(); while (Date.now() - t0 < 60000) { try { if (await evaluate('!!' + pre)) return true; } catch {} await sleep(500); } return false; })();
-      if (!found) return 'page did not render';
+      if (!(await load(base, '!!' + pre, 60000))) return 'page did not render';
       if (!(await evaluate('!!' + pre))) return 'already signed in';
       await evaluate(pre + '.focus()');
       await send('Input.insertText', { text: email });
       await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: ENTER });
       const pw = 'document.querySelector("input[type=password]")';
-      const t1 = Date.now(); let ok2 = false;
+      const t1 = Date.now(); let ok2 = false; const entered = t1;
       while (Date.now() - t1 < 20000) { try { if (await evaluate('!!' + pw)) { ok2 = true; break; } } catch {} await sleep(400); }
       if (!ok2) return 'no password field';
       await evaluate(pw + '.focus()');
       await send('Input.insertText', { text: password });
       await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: ENTER });
-      const ok3 = await (async () => { const t0 = Date.now(); while (Date.now() - t0 < 40000) { try { if (!(await evaluate('!!' + pw)) && /Settings/.test(await evaluate('document.body.innerText'))) return true; } catch {} await sleep(500); } return false; })();
+      const inside = `!${pw} && /Settings/.test(document.body.innerText)`;
+      let ok3 = await (async () => { const t0 = Date.now(); while (Date.now() - t0 < 40000) { try { if (await evaluate(inside)) return true; } catch {} await sleep(500); } return false; })();
+      if (!ok3 && filesLost(entered)) ok3 = await load(base, inside, 60000);
       return ok3 ? 'signed in' : 'login not confirmed';
     },
     // real mouse click at the centre of the visible element whose own text equals `text` (topmost-leftmost wins)

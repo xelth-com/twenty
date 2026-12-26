@@ -101,8 +101,8 @@ const signIn = async (s) => {
   await b.settle({ quiet: 1500, timeout: 60000 });
 };
 const goto = async (s, p) => { // the first load of a page; sets the no-reload marker
-  await s.b.send('Page.navigate', { url: `${BASE}${p}` });
-  for (let i = 0; i < 120; i++) { if (await s.b.evaluate('document.querySelectorAll("[data-testid^=row-id]").length').catch(() => 0) > 5) break; await sleep(500); }
+  const since = Date.now();
+  if (!(await s.b.load(`${BASE}${p}`, 'document.querySelectorAll("[data-testid^=row-id]").length > 5', 60000))) { const standstill = await s.b.standstill(since); report.notes.push({ session: s.name, path: p, standstill }); console.log(`${s.name}: ${p} shows no rows: ${JSON.stringify(standstill)}`); }
   await s.b.settle({ quiet: 1500, timeout: 30000 });
   await s.b.evaluate('window.__eckNoReload = 1');
 };
@@ -445,9 +445,7 @@ try {
     const index = before.find((v) => v.key === 'INDEX' && v.name === 'All People');
     const minimalBefore = (await gql(S1, MINIMAL)).data.minimalMetadata;
     // what the user sees on the INDEX view's own screen (reached by its address, which the app accepts) before ...
-    await S1.b.send('Page.navigate', { url: `${BASE}/objects/people?viewId=${index.id}` });
-    for (let i = 0; i < 120; i++) { if (await S1.b.evaluate('document.querySelectorAll("[data-testid^=row-id]").length').catch(() => 0) > 5) break; await sleep(500); }
-    await S1.b.settle({ quiet: 1500, timeout: 30000 }); await S1.b.evaluate('window.__eckNoReload = 1');
+    await goto(S1, `/objects/people?viewId=${index.id}`);
     const options = await (async () => { await H.closePopups(S1.b); await S1.b.click('Options', H.TOOLBAR); await sleep(700); const t = (await H.leaves(S1.b, { x0: 1260, x1: 1500, y0: 90, y1: 400 })).filter((x) => x[0] < 1380 && x[1] > 95).map((x) => x[2]); await H.closePopups(S1.b); return t; })();
     const rowMenu = await (async () => { await H.openPicker(S1.b); const y = await rowCentre(S1.b, 'All People'); await S1.b.hover(300, y); await sleep(400); await S1.b.clickAt(414, y); await sleep(700); const t = (await H.leaves(S1.b, { x0: 400, x1: 700, y0: y + 10, y1: y + 140 })).map((x) => x[2]).filter((x) => /^(Add to Favorite|Edit|Delete|Remove)/.test(x)); await H.closePopups(S1.b); return t; })();
     const titleBefore = await H.viewTitle(S1.b); const listBefore2 = await picker(S2);
