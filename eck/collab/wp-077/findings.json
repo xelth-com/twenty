@@ -1,0 +1,2490 @@
+{
+    "task_id":  "wp-077",
+    "findings":  [
+                     {
+                         "id":  "F02-1",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  null
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  396
+                                           }
+                                       ],
+                         "claim":  "Six write paths in Section 3\u0027s table do not write the rows their authorisation or integrity decisions rest on (violating Section 1\u0027s snapshot-isolation rule), and Step 4\u0027s commit-error reconciliation via crm_auth_access.change/rev misclassifies committed writes as \u0027nothing landed\u0027 for every change_access path that skips writing crm_auth_access.",
+                         "trigger":  "(1) Concurrent caller demotion/removal/role edit with GenerateApiKeyToken, UpdateApiKey (e.g. extending expiresAt), or another-member UpdateWorkspaceMemberSettings on one snapshot commits both; (2) concurrent EmailPasswordResetLink and RemoveWorkspaceMember commits a live reset token and mail for a deleted user; (3) concurrent RevokeAllOtherUserSessions and apply_exchange commits a surviving session; (4) CommitFault::AfterCommit or ConflictAfterCommit on any change_access call that skips crm_auth_access reports \u0027nothing landed\u0027 despite committing.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md",
+                                              "observation":  "Section 1 states SurrealKV conflicts on written keys only and plain reads register nothing; Section 3 step 4 reconciles any commit error by reading crm_auth_access (matching change id =\u003e landed, rev == expected =\u003e nothing landed). Yet Section 3\u0027s table omits crm_auth_access on own/other member settings (only reads rev for another member), end a session/the others, token of a key (only reads key), key changed (writes access row \u0027on revoking\u0027 only), reset link (only reads user), and new password; removal omits crm_state_mark despite inspecting private views/menu items (Open Question 1)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:396-438",
+                                              "observation":  "reconcile() treats a reread where the mark still holds expect_generation and expect_revision as \u0027nothing landed\u0027; applying the same rule to crm_auth_access fails whenever a transaction did not write crm_auth_access."
+                                          }
+                                      ],
+                         "verification":  "Run the Step C1 lock-bypass race harness on SurrealKV for (a) demotion vs GenerateApiKeyToken/UpdateApiKey/other-member settings, (b) RemoveWorkspaceMember vs EmailPasswordResetLink, (c) RevokeAllOtherUserSessions vs apply_exchange, and (d) CommitFault::AfterCommit on every row of Section 3\u0027s table.",
+                         "remedy":  "Write crm_auth_access in every authorisation-checked change_access path (including GenerateApiKeyToken, non-revoking UpdateApiKey, and UpdateWorkspaceMemberSettings for another member or API key); write crm_auth_user in EmailPasswordResetLink and RevokeAllOtherUserSessions (and delete the user\u0027s unconsumed login tokens in RevokeAllOtherUserSessions); touch crm_state_mark in RemoveWorkspaceMember whenever it inspects or removes views/menu items; and ensure reconcile only inspects crm_auth_access.change for transactions that actually write crm_auth_access (either all change_access calls write it, or non-access writes carry their own idempotent marker).",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-identity-design-gemini.md",
+                                        "thread":  "4e593422-dbf2-40f2-8a10-f0716fe85ae4",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:36:12+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:53+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 3.2 to 3.4",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-2",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/identity.rs",
+                                               "line":  214
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  445
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  449
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  288
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  638
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Authenticated::ApiKey caches StoredApiKey (including role_id and revocation state) for the whole request, and membership_by_id returns soft-deleted memberships whose deleted_at is never checked; across lock waits or retries, a revoked/demoted key or removed member still acts under its stale rights.",
+                         "trigger":  "API key K (Admin) or session S (Admin) passes authenticate(), blocks on StateServing::writing in run_view_write (or enters retry attempt 2 on Moved/ModelMoved) while RevokeApiKey(K), AssignRoleToApiKey(K -\u003e Member), or RemoveWorkspaceMember commits; the queued/retrying request then computes Admin rights from cached key.role_id or the soft-deleted membership and commits.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/identity.rs:212-215",
+                                              "observation":  "Authenticated::ApiKey embeds StoredApiKey fetched once during authenticate()."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:444-458",
+                                              "observation":  "computed_by uses cached key.role_id directly for ApiKey without re-reading the store, and for Session calls membership_by_id without checking membership.deleted_at.is_none(); member_row at line 536 also omits checking deleted_at."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/auth.rs:226-229",
+                                              "observation":  "membership_by_id is documented and implemented to return deleted memberships too; current_user at startup.rs:638 also omits checking deleted_at."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:286-305",
+                                              "observation":  "run_view_write acquires StateServing::writing after authenticate() and calls callers.view_caller() on each attempt without re-authenticating; write_state_change does not check crm_auth_access, membership, or api_key. WP-077 Section 3 Steps 1-2 mention re-reading \u0027session and membership\u0027 but omit API key and secret rows."
+                                          }
+                                      ],
+                         "verification":  "Add a test blocking a view write and a retrying record write after authenticate() while revoking/demoting the key or removing the member, and assert the queued/retried request is refused with the recorded error instead of committing.",
+                         "remedy":  "(1) Re-read crm_auth_api_key (checking revoked_at, expires_at, and current role_id) and crm_auth_secret (checking expires_at) in computed_by, view_caller, and change_access Steps 1-2 instead of trusting Authenticated::ApiKey; (2) check membership.deleted_at.is_none() and session.revoked_at.is_none() in computed_by, member_row, current_user, and view_caller; (3) guard view writes against concurrent caller revocation/demotion under D10 (check caller liveness and rev inside the transaction or route through a shared access-checked guard).",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-identity-design-gemini.md",
+                                        "thread":  "4e593422-dbf2-40f2-8a10-f0716fe85ae4",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:36:12+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:54+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 3.2 and 6",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-3",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "The mail sending task\u0027s \u0027try begins\u0027 transaction plain-reads crm_auth_token without writing it, allowing a concurrent invitation revocation, resend, join, or password reset to commit alongside secret creation—mailing a revoked link and permanently orphaning crm_auth_secret rows.",
+                         "trigger":  "On snapshot S0 with token TK1 and queued mail M1, the mail task begins try 1 (reads TK1, inserts crm_auth_secret:H1, sets M1=sending) concurrently with DeleteWorkspaceInvitation/ResendWorkspaceInvitation/Join/UpdatePasswordViaResetToken (deletes TK1 and all secrets visible in S0). Disjoint write sets allow both to commit; the task then sends SMTP mail with a newly minted secret for the deleted token and leaves H1 orphaned in crm_auth_secret.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md",
+                                              "observation":  "Section 7\u0027s state-transition table specifies that \u0027try begins, one transaction\u0027 checks \u0027token still there? else dropped\u0027, writes a new hash into crm_auth_secret, and updates crm_mail to sending/tries+1, without writing crm_auth_token; Section 1 states a plain read registers no conflict in SurrealKV."
+                                          }
+                                      ],
+                         "verification":  "In Step F, race the mail task\u0027s \u0027try begins\u0027 transaction against DeleteWorkspaceInvitation and Join with locks disabled on SurrealKV, asserting one conflicts and zero orphaned crm_auth_secret rows or post-revocation emails occur.",
+                         "remedy":  "Require the mail task\u0027s \u0027try begins\u0027 transaction to write crm_auth_token (e.g. increment a send_seq or last_sent_at field on the token row) so any concurrent DeleteWorkspaceInvitation, ResendWorkspaceInvitation, Join, RemoveWorkspaceMember, or UpdatePasswordViaResetToken conflicts on the token key; for password-reset mails, also verify user.deleted_at.is_none().",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-identity-design-gemini.md",
+                                        "thread":  "4e593422-dbf2-40f2-8a10-f0716fe85ae4",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:36:12+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:54+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 7, race 8",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-4",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  null
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-auth/src/model.rs",
+                                               "line":  40
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/identity/ops.rs",
+                                               "line":  307
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone/auth.rs",
+                                               "line":  709
+                                           }
+                                       ],
+                         "claim":  "Race 5\u0027s proposed mend specifies an impossible password-hash comparison in apply_exchange and misses UpdateWorkspace(isPasswordAuthEnabled: false) racing with login (issue_login_token).",
+                         "trigger":  "User calls getLoginTokenFromCredentials; during Argon2id verification, Admin sets isPasswordAuthEnabled=false via UpdateWorkspace; issue_login_token writes only user+login_token and commits, allowing the user to exchange the token and open a session after password auth was disabled.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md",
+                                              "observation":  "Section 4 Race 5 says both issue_login_token and apply_exchange \u0027write the user row, compare the password hash the sign-in was checked against ... and the live membership\u0027."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-auth/src/model.rs:40-57",
+                                              "observation":  "StoredLoginToken holds no password_hash or auth generation field; exchange_login_token and ops::exchange never see a password, and joining (rule 37) issues a login token without verifying an existing password."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/identity/ops.rs:297-340",
+                                              "observation":  "login verifies the password in spawn_blocking (Argon2id) and then calls issue_login_token; issue_login_token only touches crm_auth_login_token and crm_auth_user, not Workspace or crm_auth_access, whereas UpdateWorkspace(isPasswordAuthEnabled: false) touches Workspace, crm_state_mark, and crm_auth_access."
+                                          }
+                                      ],
+                         "verification":  "Race getLoginTokenFromCredentials (paused after Argon2id) against UpdateWorkspace(isPasswordAuthEnabled: false) and assert either the login is refused with rule 23\u0027s words or the token cannot be issued.",
+                         "remedy":  "(1) For apply_exchange, rely on UpdatePasswordViaResetToken, RemoveWorkspaceMember, and replace_identity deleting the user\u0027s crm_auth_login_token rows (creating a direct write conflict on the token row) while apply_exchange checks user.deleted_at.is_none() and membership.deleted_at.is_none() and writes crm_auth_user (optionally adding a password_version integer on StoredUser and StoredLoginToken); (2) guard issue_login_token against concurrent UpdateWorkspace(isPasswordAuthEnabled: false) by checking Workspace.isPasswordAuthEnabled and writing crm_auth_access (or a password_auth_enabled guard row written by both).",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-identity-design-gemini.md",
+                                        "thread":  "4e593422-dbf2-40f2-8a10-f0716fe85ae4",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:36:12+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:55+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 4, race 5; built in step B",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-5",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/startup.rs",
+                                               "line":  483
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  384
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  463
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Event streams have three lifecycle races: Startup::subscribe can open a stream for an already-revoked session after close_session ran (and emits initial frames without checking alive), queued-event filtering can read a stale Role document relative to crm_auth_access.rev, and unspawned change_access skips swap and close_session if the client disconnects.",
+                         "trigger":  "(1) RevokeSession/RemoveWorkspaceMember commits and calls close_session() between authenticate() and streams.open_as(); stream still opens with cut=false and sends 200 + initial frames. (2) UpdateRole commits state rev N+1 and access rev K+1; before swap, a stream reads rev K+1 separately from loaded state rev N and delivers a now-forbidden event. (3) Client drops HTTP connection during change_access commit; ended sessions\u0027 streams remain open.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/startup.rs:451-515",
+                                              "observation":  "Startup::subscribe runs after authenticate() and async reads (locale_of at proxy.rs:384, state.speaks at startup.rs:483) before calling streams.open_as(); no post-registration liveness check exists."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/stream.rs:384-396",
+                                              "observation":  "stream::respond emits Step::Comment (\u0027:\\\\n\\\\n\u0027) and Step::Next (initial empty next frame) checking only guard.cut and until, without calling (s.alive)()."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:463-487",
+                                              "observation":  "StateServing::commit spawns a task holding writing\u0027s OwnedMutexGuard so client drop cannot skip swap/close; WP-077 Section 3 does not specify spawning change_access Steps 3-5, and Section 6 does not require reading session, membership, rev, and crm_state_mark in one read-only transaction."
+                                          }
+                                      ],
+                         "verification":  "Write gateway tests pausing subscribe between authenticate() and open_as() while revoking the session, pausing UpdateRole between commit and swap while delivering a queued event, and dropping a RemoveWorkspaceMember request mid-commit.",
+                         "remedy":  "(1) In Startup::subscribe, call session_is_live AFTER streams.open_as() (dropping the guard and refusing if dead) and check alive before emitting Step::Comment; (2) before rendering any queued stream event, read session, membership, crm_auth_access.rev, and crm_state_mark in ONE read-only Store::read transaction, reloading Current if state_mark is ahead of loaded; (3) execute change_access commit, swap, close_session, and frame queueing inside a spawned task holding writing\u0027s OwnedMutexGuard.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-identity-design-gemini.md",
+                                        "thread":  "4e593422-dbf2-40f2-8a10-f0716fe85ae4",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:36:12+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:56+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 3.2 and 6",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-6",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  670
+                                           },
+                                           {
+                                               "path":  "eck/compat/workspace-state.json",
+                                               "line":  242
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "StateServing::decide enforces no permissions on /metadata state queries, so once WP-077 imports Webhook.secret into crm_state_entity any Member or Guest can read every webhook secret (plus roles, invitations, and API-key roles forbidden by rule 3); Section 2\u0027s table also contradicts rule 5 by implying metadata SSE events for webhooks.",
+                         "trigger":  "A signed-in Member or Guest sends POST /metadata with \u0027{ webhooks { id targetUrl secret } }\u0027 (or getRoles/getApiKeyRoles/findWorkspaceInvitations) after Step D2 imports Webhook.secret, receiving every secret in plaintext.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:670-760",
+                                              "observation":  "StateServing::decide serves any OpKind::Query whose root fields have serve:true in config without checking caller permissions or flags."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/compat/workspace-state.json:242-280",
+                                              "observation":  "findWorkspaceInvitations (line 147), webhooks (line 242), getRoles (line 254), getRole (line 260), and getApiKeyRoles (line 278) are all configured with serve:true."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/25-identity-and-settings-writes-observed.md:25-43",
+                                              "observation":  "Spec rule 3 forbids member/guest/impersonate-only from reading roles, keys/apiKeyRoles, invitations, and webhooks; spec rule 5 states webhooks are told to nobody on the event stream (keys/webhook-create), whereas WP-077 Section 2 table groups \u0027a webhook with its role and its secret\u0027 under \u0027events are metadata events (5)\u0027."
+                                          }
+                                      ],
+                         "verification":  "Run the recorded keys/who-webhooks, roles/who-list, keys/who-roles, and invitations/who-list cases with Member and Guest callers against the gateway, asserting FORBIDDEN PERMISSION_DENIED and zero webhook SSE frames on keys/webhook-create.",
+                         "remedy":  "Add per-root permission enforcement to /metadata queries matching spec rule 3 (WEBHOOKS for webhooks/webhook, ROLES for getRoles/getRole, API_KEYS for getApiKeyRoles, WORKSPACE_MEMBERS for findWorkspaceInvitations; stop serving apiKeys/findWorkspaceInvitations from unguarded state roots), and correct Section 2\u0027s table to explicitly state Webhook writes emit no SSE metadata events.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-identity-design-gemini.md",
+                                        "thread":  "4e593422-dbf2-40f2-8a10-f0716fe85ae4",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:36:12+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:57+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "WP-100: rights of every state root, observed in note 31, built before any deployment",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-7",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1512
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/lib.rs",
+                                               "line":  437
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/identity/ops.rs",
+                                               "line":  247
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  437
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Secrets and email addresses leak against WP-077\u0027s claims via four paths: unredacted crm_state_event writes in Store::replace_state (and crm-migrate), plaintext Workspace.inviteHash in crm_state_entity letting a store copy join and sign in (breaking Invariant #2), unconstrained/unpruned crm_mail.error, and raw SurrealDB UNIQUE/schema error strings in logs and refusals.",
+                         "trigger":  "(1) crm-import --state-only or crm-migrate persists Webhook.secret and Workspace.inviteHash into crm_state_event; (2) holder of a store backup reads Workspace.inviteHash and calls SignUp to join an open-link workspace; (3) SMTP 550 reply containing recipient address is written to crm_mail.error; (4) UNIQUE constraint error on crm_auth_token.live_key or crm_auth_user.email_key is logged or returned.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1487-1566",
+                                              "observation":  "plan_state (used by Store::replace_state and crm-migrate at lib.rs:437) inserts raw entity doc strings into crm_state_event.before and after with no field redaction."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md",
+                                              "observation":  "WP-077 Section 2 keeps Workspace.inviteHash and Webhook.secret readable in crm_state_entity and gives crm_mail an unconstrained \u0027error\u0027 column; Section 7 only prunes \u0027sent\u0027 crm_mail rows after 30 days, leaving failed/dropped rows indefinitely, and Section 9 adds crm_mail to IDENTITY_TABLES/CONTINUITY_TABLES."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/identity/ops.rs:247-249",
+                                              "observation":  "ops::store_failure logs raw StoreError with warn!(%error) and run_view_write returns raw StoreError in client refusals; SurrealDB UNIQUE violations on email_key/live_key can include the conflicting email address."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:436-437",
+                                              "observation":  "run_view_write embeds StoreError directly into the GraphQL refusal message."
+                                          }
+                                      ],
+                         "verification":  "Run the design\u0027s secret-grep test across crm_state_event (after replace_state and migrate), crm_mail (after simulated 550 SMTP refusal containing a canary address), logs, and GraphQL error bodies after forced UNIQUE violations; verify whether a store copy can join via inviteHash.",
+                         "remedy":  "(1) Apply the (kind, field) redaction list in BOTH plan_state (replace_state) and state_edit_in; (2) restrict crm_mail.error to a closed error-class enum (never SMTP reply text) and prune failed/dropped rows on a TTL; (3) sanitize/classify SurrealDB errors (especially UNIQUE and entity-schema errors) before logging or returning them; (4) either encrypt readable secrets (Workspace.inviteHash, Webhook.secret) with a key outside the store or explicitly document Workspace.inviteHash (when public invite link is enabled) as a bounded exception to Invariant #2 and restrict GetCurrentUser.currentWorkspace.inviteHash visibility by role.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-identity-design-gemini.md",
+                                        "thread":  "4e593422-dbf2-40f2-8a10-f0716fe85ae4",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:36:12+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:58+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 2, 7, 8",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-8",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/hop_v2_59_to_v2_74.rs",
+                                               "line":  21
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/gate.rs",
+                                               "line":  216
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/lib.rs",
+                                               "line":  430
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/checks.rs",
+                                               "line":  216
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-storediff/src/continuity.rs",
+                                               "line":  24
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-import/src/main.rs",
+                                               "line":  265
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Section 9\u0027s migration and import contract breaks on every store with native people: crm-migrate refuses any workspaceMember edit via UPGRADE_INPUTS, self-fails calling replace_state after preserving auth_mark.native, breaks crm-storediff/check_identity on v1-\u003ev2 upgrade and imported keys, omits role checks on native keys/invitations (and soft-deleted memberships), and lets records import overwrite \u0027own settings\u0027.",
+                         "trigger":  "Migrating a store after a single member joins, is removed, or edits their profile; migrating a store with auth_mark.native set; migrating a v1 store opened under v2 code; or running crm-import after own-settings edits.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/hop_v2_59_to_v2_74.rs:21",
+                                              "observation":  "UPGRADE_INPUTS lists \u0027workspaceMember\u0027 first, causing gate::plan_records (gate.rs:216-228) to refuse with native-record-on-upgrade-input (or native-record-on-touched-type at line 198) whenever any workspaceMember row is added, edited, or deleted since the seed."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/lib.rs:430-440",
+                                              "observation":  "crm-migrate copies auth_mark (carrying native per Section 9) in write_records (line 430) and then calls store.replace_state (line 437), which Section 9 says refuses inside its transaction when native is set."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/checks.rs:211-244",
+                                              "observation":  "check_identity compares seed vs upgraded on crm_auth_api_key and crm_auth_membership (failing if upgraded imports reference ApiKeys or uses v2 schema while seed is v1), and checks only user/membership ids, not role_id of native crm_auth_api_key or crm_auth_token rows."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-storediff/src/continuity.rs:24-33",
+                                              "observation":  "CONTINUITY_TABLES requires live and migrated identity tables to match with may_grow=false; auto-migrating v1-\u003ev2 on open_existing mutates the migrated store relative to untouched v1 inputs.live."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-import/src/main.rs:254-309",
+                                              "observation":  "crm-import --verify writes crm_import_mark:current (main.rs:265), --mark-only writes the mark (line 88), and records import uses Store::apply which cannot reject native; WP-077 Section 9 excludes \u0027own settings\u0027 from setting native even though it mutates workspaceMember records."
+                                          }
+                                      ],
+                         "verification":  "Run crm-migrate end-to-end plus crm-storediff continuity on a store with (a) a joined member, (b) a removed member, (c) an own-settings edit, and (d) a native API key and open invitation.",
+                         "remedy":  "(1) Audit hop_v2_59_to_v2_74\u0027s workspaceMember upgrade rules before claiming native people migrate, and update gate.rs accordingly; (2) give crm-migrate an explicit migration-only state replacement path (or write auth_mark.native only after replace_state); (3) decouple v1-\u003ev2 identity upgrade from read-only open_existing and update check_identity and crm-storediff to handle v1-\u003ev2 and imported ApiKeys; (4) require workspaceMember presence only for live (deleted_at.is_none()) memberships and verify role_id for native crm_auth_api_key and open crm_auth_token rows; (5) refuse native upfront in all mutating crm-import modes (including --verify mark write and --mark-only), and either set native on own settings or explicitly document records-import overwrite.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-identity-design-gemini.md",
+                                        "thread":  "4e593422-dbf2-40f2-8a10-f0716fe85ae4",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:36:12+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:58+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 9",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-9",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  null
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/commands.rs",
+                                               "line":  28
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-import/src/identity.rs",
+                                               "line":  14
+                                           }
+                                       ],
+                         "claim":  "UpdateWorkspace(isPasswordAuthEnabled: false) permanently locks out every human user on this server, and the last-admin check counts passwordless imported Admins, allowing interactive admin lockout.",
+                         "trigger":  "An Admin toggles isPasswordAuthEnabled to false via UpdateWorkspace and later signs out (or sessions expire); no human can sign in, crm-import is refused by native, and no CLI command can re-enable password auth. Separately, the sole Admin with a password set removes themselves while another imported Admin has password_hash: None.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md",
+                                              "observation":  "WP-077 Section 10 refuses Google, Microsoft, SSO, and magic link (leaving password auth as the sole human login provider), yet does not refuse UpdateWorkspace(isPasswordAuthEnabled: false); Section 9 blocks re-import once native is set, and commands.rs has no command to re-enable password auth."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/commands.rs:28-35",
+                                              "observation":  "Imported users are created with password_hash: None, and local commands only cover set-password, user list, key issue/revoke/list, and session revoke-all."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-import/src/identity.rs:11-16",
+                                              "observation":  "crm-import --identity creates every imported user without a password; counting live Admin memberships in Section 3/4 does not check password_hash.is_some()."
+                                          }
+                                      ],
+                         "verification":  "Attempt UpdateWorkspace(isPasswordAuthEnabled: false) in Step E and verify it is refused by name (or recoverable via a tested offline CLI command), and test removing the only password-bearing Admin when another Admin has no password.",
+                         "remedy":  "Refuse UpdateWorkspace(isPasswordAuthEnabled: false) by name (eck_unsupported) while no other interactive auth provider is served (or add an offline eck-crm workspace recovery command), and either require at least one remaining Admin with a password set (or an Admin API key) or document offline eck-crm user set-password recovery clearly.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-identity-design-gemini.md",
+                                        "thread":  "4e593422-dbf2-40f2-8a10-f0716fe85ae4",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:36:12+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:59+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 10: password sign-in stays on, refused by name; the operator\u0027s way in is in the note",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-10",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/schema.rs",
+                                               "line":  124
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  218
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "The v1-\u003ev2 first-open migration of crm_auth_api_key cannot remove secret_hash in one transaction while SCHEMAFULL DEFINE FIELD secret_hash TYPE string is active, and running a mutating migration implicitly inside StandaloneStore::open_existing violates its read-only/no-create contract.",
+                         "trigger":  "Opening an existing v1 store with WP-077 code: writing crm_auth_api_key without secret_hash (or inserting imported keyless ApiKeys) fails under SCHEMAFULL TYPE string, whereas removing the field before copying loses existing key hashes.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/schema.rs:124-127",
+                                              "observation":  "crm_auth_api_key is SCHEMAFULL with \u0027DEFINE FIELD IF NOT EXISTS secret_hash ON crm_auth_api_key TYPE string\u0027 and UNIQUE index crm_auth_api_key_secret."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:149-220",
+                                              "observation":  "StandaloneStore::init runs define(\u0026db, DEFINITIONS) for both open() and open_existing(); open_existing is documented as opening an existing store without creating anything and is used by crm-migrate and commands.rs."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md",
+                                              "observation":  "WP-077 Section 2 specifies migrating crm_auth_api_key.secret_hash to crm_auth_secret, removing secret_hash, filling role_id, and bumping crm_auth_mark to version 2 in \u0027One transaction\u0027 on first open."
+                                          }
+                                      ],
+                         "verification":  "Create a v1 SurrealKV store with an issued API key, run the v1-\u003ev2 upgrade path, verify the existing key still authenticates via crm_auth_secret, insert a keyless imported API key, and verify an older v1 reader refuses version 2.",
+                         "remedy":  "Specify an explicit multi-step upgrade: (1) DEFINE FIELD OVERWRITE secret_hash ON crm_auth_api_key TYPE option\u003cstring\u003e and REMOVE INDEX IF EXISTS crm_auth_api_key_secret, (2) in one transaction read secret_hash, insert crm_auth_secret rows, rewrite crm_auth_api_key without secret_hash, backfill crm_auth_membership.role_id, and bump crm_auth_mark to version 2, (3) REMOVE FIELD IF EXISTS secret_hash; test DDL-in-tx on SurrealKV 1.4.0 and keep read-only open_existing callers (like crm-migrate/inspection tools) from silently mutating v1 stores.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-identity-design-gemini.md",
+                                        "thread":  "4e593422-dbf2-40f2-8a10-f0716fe85ae4",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:36:12+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:21:00+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 2, three steps that can run twice",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-11",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  835
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  914
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1051
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone/auth.rs",
+                                               "line":  233
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/deleted_records.rs",
+                                               "line":  53
+                                           }
+                                       ],
+                         "claim":  "Splitting apply into apply_in(\u0026tx, ..) introduces two concrete store hazards: calling self.remember(unknown) inside apply_in would poison known_tables on rollback, and returning StoreError::Conflict from apply_in must map to retryable Moved rather than fatal Fault (while synchronous remove_items_of under writing would self-deadlock).",
+                         "trigger":  "A change_access call defines a new object table inside apply_in and then aborts (conflict/admin-count refusal), poisoning known_tables; or a concurrent record edit causes StoreError::Conflict inside apply_in during RemoveWorkspaceMember/UpdateWorkspaceMemberSettings and aborts instead of retrying.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:835-1051",
+                                              "observation":  "apply defines unknown object tables inside tx (lines 835-847), returns StoreError::Conflict on revision mismatch (line 914), and calls self.remember(unknown) only after tx.commit() (line 1051)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone/auth.rs:233",
+                                              "observation":  "Verified across all 989 lines of standalone/auth.rs: auth_begin (line 233) is the sole acquirer of auth_lock and never acquires apply_lock; apply_lock sites in standalone.rs never acquire auth_lock today."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/deleted_records.rs:53",
+                                              "observation":  "remove_items_of acquires StateServing::writing; calling it synchronously during RemoveWorkspaceMember while change_access holds writing would self-deadlock."
+                                          }
+                                      ],
+                         "verification":  "Unit-test change_access rollback after apply_in defines a fresh table (asserting a subsequent apply still defines and succeeds), and race UpdateWorkspaceMemberSettings against a concurrent workspaceMember record update (asserting retry succeeds).",
+                         "remedy":  "Have apply_in(\u0026tx, ..) return (Applied, Vec\u003cString\u003e /* unknown_tables */) without mutating known_tables; call self.remember(unknown) only after commit (or after reconcile confirms landing); map apply_in\u0027s StoreError::Conflict to retryable Moved in change_access; and perform RemoveWorkspaceMember\u0027s navigation menu cleanup inside change_access\u0027s transaction rather than calling remove_items_of.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-identity-design-gemini.md",
+                                        "thread":  "4e593422-dbf2-40f2-8a10-f0716fe85ae4",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:36:12+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:21:01+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 3.1 to 3.3",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-12",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "Three parts of the plan are heavier than needed: RoleHidden duplicates role_target IDs (violating Invariant #4) and gratuitously raises model_revision, pure-identity change_access calls unnecessarily acquire writing and apply_lock, and crm_mail leaves failed/dropped rows unpruned.",
+                         "trigger":  "Every pure-identity write (session revoke, key token, reset link, invitation) stalls behind slow record batches or 2 s change_model transactions (WP-087 3.6); RoleHidden creates two owners for role_target IDs and triggers unnecessary WorkspaceSnapshot rebuilds / ModelMoved aborts.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md",
+                                              "observation":  "Section 2 stores role_target IDs in crm_auth_membership.data.role_target and crm_auth_api_key.data.role_target AND in a new RoleHidden state entity (alongside canCreateAllObjectRecords, which equals canUpdateAllObjectRecords per rule 42, constant isSystemSideEffect=false, and objectPermission IDs already derived via UUID v5 for imported roles); Section 8 puts RoleHidden on the model_revision-raising list."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md",
+                                              "observation":  "Section 3 steps 1-2 acquire StateServing::writing, apply_lock, and auth_lock for every access write, even pure-identity writes (sessions, key tokens, invitations, resets, member role assignment) that touch neither records nor state; Section 7 only prunes sent crm_mail rows after 30 days."
+                                          }
+                                      ],
+                         "verification":  "Verify during design revision that pure-identity operations acquire only auth_lock (with crm_auth_access still conflicting against state-touching role writes) and that RoleHidden is removed from the model_revision-raising list.",
+                         "remedy":  "(1) Drop RoleHidden (keep role_target solely in membership/api_key, derive canCreateAllObjectRecords from canUpdateAllObjectRecords, isSystemSideEffect=false, and objectPermission IDs via deterministic UUID v5, keeping only createdAt on Role or a non-raising side-field that never bumps model_revision); (2) acquire writing only when state_change.is_some() and apply_lock only when state_change.is_some() || record_batch.is_some() (preserving strict lock order writing \u003c apply_lock \u003c auth_lock); (3) prune failed and dropped crm_mail rows on a bounded TTL.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-identity-design-gemini.md",
+                                        "thread":  "4e593422-dbf2-40f2-8a10-f0716fe85ae4",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:36:12+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:21:02+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 13; fewer locks for pure identity writes not taken: rare writes, one lock order",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-1",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  72
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  79
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  80
+                                           }
+                                       ],
+                         "claim":  "Three rights-changing writes do not write the access row or anything their caller\u0027s right rests on: settings of another member (ordinary apply, member record only, rev only read again), UpdateApiKey (access row only on revoking), and GenerateApiKeyToken (secret row plus key row). A concurrent demotion or removal of the caller touches disjoint rows, so both transactions commit and the demoted caller still acts.",
+                         "trigger":  "Caller with SETTINGS/API-key rights starts one of these writes; an admin demotes or removes the caller before the first transaction commits.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md:8-9,70-85",
+                                              "observation":  "Section 0 promises each such transaction writes the access row; the section 3 table lists no access row for these rows, and read-again is read-only. Section 1 states plain reads register no conflict."
+                                          }
+                                      ],
+                         "verification":  "With the test seam that leaves the locks out, race a demotion against each of the three writes for 200 rounds on SurrealKV; confirmed if any demoted-caller write commits.",
+                         "remedy":  "Route all three through change_access so each writes the access row, and re-check the caller\u0027s membership and role document inside the transaction; or refuse them by name until C1.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-identity-design-meta.md",
+                                        "thread":  "01a2ad21-d7cb-7732-900b-ee54fd76bb49",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:22:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:42+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-1",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-1"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-1"
+                     },
+                     {
+                         "id":  "F03-2",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  60
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  65
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  148
+                                           }
+                                       ],
+                         "claim":  "change_access has no typed signature, error or return contract, and its reconcile omits the branch where the mark/access row has moved to another change. Today\u0027s reconcile handles that branch as Moved; the design lists only landed, as-expected and unreadable, and does not state that the identity mark\u0027s native flag or the in-memory swap is guarded by the revision the snapshot was built from.",
+                         "trigger":  "Commit acknowledgement is lost, the change landed, and a second change_access commits before the access row is re-read; or a crash occurs between the first undoable change and a separately written native flag.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md:59-68,147-148",
+                                              "observation":  "Step 4 names three reconcile outcomes only; section 9 does not say native is written in the change\u0027s own transaction; no error enum or return value (ended sessions, new rev) is defined."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:396-437",
+                                              "observation":  "Existing reconcile has a fourth branch: mark moved to another change returns Moved."
+                                          }
+                                      ],
+                         "verification":  "Inject AfterCommit, then commit a second change before reconcile, in a store test; confirmed if the outcome is unspecified or the stale snapshot is swapped.",
+                         "remedy":  "Define ChangeAccessError {Moved, Refused, Fault, Unknown} and the return (new rev, ended session ids, written change id); specify landed-then-moved as success without swapping an older snapshot, and write native in the same transaction.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-identity-design-meta.md",
+                                        "thread":  "01a2ad21-d7cb-7732-900b-ee54fd76bb49",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:22:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:21:03+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 3.1 to 3.3",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-3",
+                         "status":  "proposed",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  68
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone/auth.rs",
+                                               "line":  232
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  815
+                                           }
+                                       ],
+                         "claim":  "The split covers apply only. change_access holding apply_lock then auth_lock and calling any existing AuthStore write self-deadlocks, because each such write calls auth_begin and Tokio\u0027s Mutex is not re-entrant. The mail-sending transaction\u0027s lock set is unspecified, so its order against change_access is unproven.",
+                         "trigger":  "change_access revokes sessions, deletes tokens or writes a secret by calling the existing AuthStore trait methods while holding both locks.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone/auth.rs:229-236",
+                                              "observation":  "auth_begin acquires auth_lock and begins the transaction; every AuthStore write in that file starts there."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md:68",
+                                              "observation":  "Only apply is split into apply_in(\u0026tx, ..); state_change_in already takes a transaction, but no auth *_in split is named."
+                                          }
+                                      ],
+                         "verification":  "Implement the smallest change_access that ends a session via revoke_session under both locks and run it with a timeout; confirmed by deadlock.",
+                         "remedy":  "Add *_in(\u0026tx, ..) variants for every auth write used by change_access and the mail task, state the mail task takes auth_lock only (or apply then auth), and add a lock-order test that times out instead of hanging CI.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-identity-design-meta.md",
+                                        "thread":  "01a2ad21-d7cb-7732-900b-ee54fd76bb49",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:22:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:45+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-11",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-11"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-11"
+                     },
+                     {
+                         "id":  "F03-4",
+                         "status":  "implemented",
+                         "severity":  "blocker",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  125
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  374
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  145
+                                           }
+                                       ],
+                         "claim":  "Role and Workspace writes through change_access contradict WP-087: its raising-kinds table allows only change_model to write Role and Workspace, its Roles row assigns WP-077 to change_model, and a rights-only change must not write crm_state_control:model. Without amending that gate, check_state_change/write_state_change refuses the very writes decision 5 mandates.",
+                         "trigger":  "The first native role, restriction or workspace-settings write that touches a raising kind outside change_model.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md:123-134,374",
+                                              "observation":  "Raising kinds are marked \u0027only change_model may write it\u0027 and Roles are assigned to change_model."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md:134-145",
+                                              "observation":  "WP-077 says role writes do not go through change_model and Workspace raises too, but does not amend the WP-087 gate or the control-row rule."
+                                          }
+                                      ],
+                         "verification":  "Call the shared inner function with a Role StateEdit in a store test; confirmed if the raising-kind gate refuses it.",
+                         "remedy":  "Amend WP-087 2.4/section 6 in the same package: the shared inner function is the only writer of raising kinds, it raises model_revision and writes the state mark, and it writes crm_state_control:model only for definition kinds.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-identity-design-meta.md",
+                                        "thread":  "01a2ad21-d7cb-7732-900b-ee54fd76bb49",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:22:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:21:04+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 8, with WP-087",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-5",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  112
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  558
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/identity.rs",
+                                               "line":  461
+                                           }
+                                       ],
+                         "claim":  "Send-time judgment of queued stream events is unspecified where it matters: if events are judged at publish and queued as rendered text, as today, a frame can be flushed after a demotion with fields the new role forbids, because the stream task re-asks only session liveness, not rights.",
+                         "trigger":  "A record event is queued for a slow client; the member is demoted before the client polls; the queued frame is then sent.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/stream.rs:94-112,544-601",
+                                              "observation":  "Entries hold session, workspace, user and locale; queued items are Strings and the send path checks cut and alive only."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md:109-114",
+                                              "observation":  "The design requires judgment at send time but does not place the unrendered queue in the stream task or require a rights recheck after rendering."
+                                          }
+                                      ],
+                         "verification":  "RC2: queue an event, demote the member, then poll the stream and inspect emitted fields.",
+                         "remedy":  "Hold events unrendered per stream, judge immediately before the socket write using fresh membership, rev and state revision, and drop forbidden events silently as specified.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-identity-design-meta.md",
+                                        "thread":  "01a2ad21-d7cb-7732-900b-ee54fd76bb49",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:22:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:46+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-5",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-5"
+                     },
+                     {
+                         "id":  "F03-6",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  56
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/schema.rs",
+                                               "line":  70
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  36
+                                           }
+                                       ],
+                         "claim":  "The closed (kind, field) journal redaction does not cover duplicated documents in roots/tops, stream frames or migration output, and two plaintext values in the store are themselves credentials: the webhook secret and the workspace invite hash, which alone joins via an open public link.",
+                         "trigger":  "Copy the store directory, read the exported journals or the migrated store, or join with the stored invite hash while the link is open.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/schema.rs:70-79",
+                                              "observation":  "crm_state_event stores whole before/after text for entities and roots; the design\u0027s list is keyed by entity kind and field."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md:35-36,56",
+                                              "observation":  "The Workspace entity holds the invite hash, the webhook secret must stay readable, and only the journal is promised redaction."
+                                          }
+                                      ],
+                         "verification":  "RC3: plant a known webhook secret and invite hash, write, then search entity rows, root rows, both journals, frames and migrate output.",
+                         "remedy":  "Redact at the stored-text builder for entities, roots and frames with fail-closed handling of unknown secret-like fields; document that a store copy can join via an open invite link and forge webhook signatures.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-identity-design-meta.md",
+                                        "thread":  "01a2ad21-d7cb-7732-900b-ee54fd76bb49",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:22:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-7",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-7"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-7"
+                     },
+                     {
+                         "id":  "F03-7",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  77
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  197
+                                           }
+                                       ],
+                         "claim":  "Role deletion\u0027s transition for API keys, webhooks and open invitations, and the validity of the default role, are undecided while C2 is scheduled before the invitation token table exists in F. The table asserts \u0027no key holds it\u0027 without stating a refusal or a move, and never checks that the default role exists and is assignable to members, keys or invitees.",
+                         "trigger":  "Delete a role held by a key, a webhook or an open invitation, or delete any role when the default role is missing or not assignable.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md:77,190-198",
+                                              "observation":  "Open questions 5 and 7 leave invitation and key/webhook behaviour to observation, while section 11 builds roles in C2 before invitations in F."
+                                          }
+                                      ],
+                         "verification":  "Run the roles/key cases for deleting a key\u0027s and a webhook\u0027s role and joining an invitation of a deleted role; confirmed by an unspecified or dead assignment.",
+                         "remedy":  "Settle questions 5 and 7 before C2, move keys as members, refuse webhooks by name, rewrite open invitations in the same transaction, and refuse deletion by name when the default role is missing or not assignable.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-identity-design-meta.md",
+                                        "thread":  "01a2ad21-d7cb-7732-900b-ee54fd76bb49",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:22:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:21:04+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 3.4 and 12, observed (rules 82, 83)",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-8",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  118
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  123
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  131
+                                           }
+                                       ],
+                         "claim":  "The mail state machine has no lease or reclaim rule for a row left in sending by a crash during the SMTP send, and each retry stores a new secret hash without retiring the previous unsent one. Up to five invitation links stay valid for the token\u0027s 30 days, unlike the reference\u0027s resend which deletes the old token; mail limit keys are also not separated from sign-in throttle keys.",
+                         "trigger":  "Crash or hang after the sending transaction commits and before the server answer is recorded; or repeated transient SMTP failures.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md:118-131",
+                                              "observation":  "States are queued, sending, sent, failed, dropped with no sending timeout; each try mints a new secret and limits are built with the shared crm_auth_attempt table."
+                                          }
+                                      ],
+                         "verification":  "Kill the sender mid-send and restart; confirmed if the row is never retried, and count live secret rows per token after three transient failures.",
+                         "remedy":  "Give sending a next_at lease reclaimed at startup and on scan, cap live secrets per token with the tradeoff stated, and prefix mail-limit attempt keys separately from sign-in keys.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-identity-design-meta.md",
+                                        "thread":  "01a2ad21-d7cb-7732-900b-ee54fd76bb49",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:22:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:21:05+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 7, lease and retired hashes",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-9",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  148
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  154
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  157
+                                           }
+                                       ],
+                         "claim":  "Section 9 protects replace_identity and the state import but the records import, which writes through Store::apply, has no native check inside its transaction, so it can restore removed members\u0027 records or delete native joiners\u0027 records. The migration rule can also strand people when the default or held role is absent from the result, with no pre-write refusal stated.",
+                         "trigger":  "Run a records import or crm-migrate on a store with native people or a native-held role missing from the upgraded seed.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md:147-157",
+                                              "observation":  "Refusal is specified inside replace_identity\u0027s transaction and for state/records imports by assertion, but no hook in apply is named; native-identity becomes a carry rule that depends on roles and member records being in the result."
+                                          }
+                                      ],
+                         "verification":  "RC4: migrate a store with a native joiner and sign in as them afterwards; also run a records import that omits a native member and check the member record survives or the import refuses by name.",
+                         "remedy":  "Check the native flag in the same transaction in every import path including records apply, refuse before writing with the row named, and add the downgrade/rollback note for mark version 2.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-identity-design-meta.md",
+                                        "thread":  "01a2ad21-d7cb-7732-900b-ee54fd76bb49",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:22:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:49+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-8",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-8"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-8"
+                     },
+                     {
+                         "id":  "F03-10",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  52
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  112
+                                           }
+                                       ],
+                         "claim":  "Two pieces are heavier than needed now: the record-event read-of-O-and-fields stream arm is built in step C although only WP-079 will use it, and crm_auth_attempt gains a per-row window length when keeping rows for the longest window plus separate key prefixes would do.",
+                         "trigger":  "Building C1/C2 before WP-079 exists.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md:52,112-114",
+                                              "observation":  "The design itself says the read-of-O arm is used once WP-079 sends record events, and the attempt column exists to stop sign-in cleanup wiping week-long mail counters."
+                                          }
+                                      ],
+                         "verification":  "Confirm no C1 test needs the record-event arm; grep shows its only caller would be WP-079.",
+                         "remedy":  "Ship the metadata and own-user stream arms in C1, add the record arm with WP-079, and use a one-week attempt retention with per-kind key prefixes instead of a window column.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-identity-design-meta.md",
+                                        "thread":  "01a2ad21-d7cb-7732-900b-ee54fd76bb49",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:22:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:21:06+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 6 and 2: the record arm comes with WP-079",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-1",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/schema.rs",
+                                               "line":  77
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  441
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  63
+                                           }
+                                       ],
+                         "claim":  "The state journal stores whole documents in `crm_state_event.before/after`, so the readable webhook secret (rule 56) and the invite hash in the `Workspace` entity (rule 26) would be journaled in clear forever; the design\u0027s closed (kind, field) `***` redaction list does not exist in code yet and must be applied in the single event builder used by both `state_change_in` and `replace_state`/`plan_state`, and to any frame built from those events.",
+                         "trigger":  "Any webhook create/update, or any workspace write that touches the invite hash, on a store with the state journal on.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/schema.rs:76-78",
+                                              "observation":  "`DEFINE FIELD IF NOT EXISTS before/after ON crm_state_event TYPE null | string` — full documents, no redaction mechanism anywhere in the schema."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:441+ (state_change_in) and :1400+ (plan_state events)",
+                                              "observation":  "Both event-writing paths insert before/after text verbatim; no (kind, field) masking exists."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md section 2",
+                                              "observation":  "The design itself names the need: `crm_state_event` stores whole documents, so crm-store gets a closed list written as \"***\"."
+                                          }
+                                      ],
+                         "verification":  "Create/update a webhook on a test store, then grep the store directory for the secret value; it must appear nowhere outside the entity row.",
+                         "remedy":  "Implement the closed redaction list in the one function that builds `crm_state_event` rows, used by both `state_change_in` and `plan_state`; add a per-step test that greps the journal for the secret (the design already plans this grep).",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-vibe-identity-design-mistral.md",
+                                        "thread":  "20c39e13-ea81-e6af-4a53-12af091ec7b1",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:24:40+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:48+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-7",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-7"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-7"
+                     },
+                     {
+                         "id":  "F04-2",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone/auth.rs",
+                                               "line":  937
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  69
+                                           }
+                                       ],
+                         "claim":  "The attempt cleanup deletes rows by the CALLER\u0027s window (`DELETE crm_auth_attempt WHERE window_start \u003c now - caller.window_ms*2`), so a short-window sign-in wipes a long-window mail-limit row; the design\u0027s fix (a per-row window column on `crm_auth_attempt`) only works if the DELETE is also rewritten to use each row\u0027s own window, which the design states as a column but not as a delete rewrite.",
+                         "trigger":  "Any sign-in attempt (short window) interleaved with mail-limit attempts (week-long invitation window): the invitation/reset limit rows are deleted early and the limit undercounts.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone/auth.rs:933-942 (throttle_attempt)",
+                                              "observation":  "`cutoff = now - limits.window_ms*2` with `limits` the caller\u0027s limits, then `DELETE crm_auth_attempt WHERE window_start \u003c $cutoff` — the caller\u0027s window decides which rows die."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md section 2 table, crm_auth_attempt row",
+                                              "observation":  "Design: \"its own window length. Today every attempt deletes rows older than twice the caller\u0027s window, so a mail limit of a week would be wiped by the next sign-in.\""
+                                          }
+                                      ],
+                         "verification":  "Run a throttle test with a short-window caller after recording a long-window row; the long-window row must survive.",
+                         "remedy":  "Store the window on the row and delete with a per-row predicate (`window_start + window_ms*2 \u003c now`), not the caller\u0027s window.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-vibe-identity-design-mistral.md",
+                                        "thread":  "20c39e13-ea81-e6af-4a53-12af091ec7b1",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:24:40+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:21:07+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "design revision 2 (2026-12-25), section 2, one long retention",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F04-3",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone/auth.rs",
+                                               "line":  733
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone/auth.rs",
+                                               "line":  707
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  91
+                                           }
+                                       ],
+                         "claim":  "Race 5 exists in code today: `apply_exchange` reads neither the user nor the membership and `issue_login_token` does not check that the verified password is still current, so a sign-in checked against the old password can commit a session after a password reset or a removal; the access row does not guard it because neither sign-in path writes it. The design\u0027s mend (both write the user row and compare the hash as `rehash_password` does; removal/reset delete login tokens) is mandatory in step B.",
+                         "trigger":  "Interleaving: sign-in verifies old password → reset/removal commits → `issue_login_token` commits (token row only, no shared written key with the reset\u0027s user-row write) → `apply_exchange` creates a live session.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone/auth.rs:733-760 (apply_exchange)",
+                                              "observation":  "Reads the login token by hash, CAS-consumes it, checks the session id is new, writes token+session; no user or membership read or write."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone/auth.rs:707-722 (issue_login_token)",
+                                              "observation":  "Writes the login token and an optional rehash; the password freshness is not re-checked."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md section 4 race 5",
+                                              "observation":  "The design names the race and prescribes the mend \u0027in step B\u0027."
+                                          }
+                                      ],
+                         "verification":  "The step-B probe\u0027s 200 rounds of race 5 with the locks left out: today\u0027s code must show a session born after the reset; after the mend, none.",
+                         "remedy":  "In step B, make both `issue_login_token` and `apply_exchange` write the user row with the hash-compare CAS, and make removal/reset delete the user\u0027s login tokens in the same transaction; the shared user-row key then conflicts.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-vibe-identity-design-mistral.md",
+                                        "thread":  "20c39e13-ea81-e6af-4a53-12af091ec7b1",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:24:40+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:45+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-4",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-4"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-4"
+                     },
+                     {
+                         "id":  "F04-4",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/caller.rs",
+                                               "line":  31
+                                           },
+                                           {
+                                               "path":  "eck/docs/upstream/25-identity-and-settings-writes-observed.md",
+                                               "line":  132
+                                           }
+                                       ],
+                         "claim":  "The only cached caller in the code caches who the caller is per credential for 60 seconds (`CACHE_FOR`), keyed by SHA-256 of the credential; it is dev-mode only and slated to go with the reference, but if any native identity path ever reuses `CallerResolver`, a demoted or removed caller keeps acting for up to a minute — the same 1-minute cache the reference has (rule 39). WP-077\u0027s native path must not cache the caller.",
+                         "trigger":  "A member is demoted/removed while its credential sits in the dev-mode cache; a write in the next 60 s is attributed under the old right.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/caller.rs:10-31, 148-165",
+                                              "observation":  "`CACHE_FOR = 60s`, `cache: Mutex\u003cHashMap\u003cSHA-256-of-credential, (Instant, Caller)\u003e\u003e`, returned without re-asking while fresh; module doc says it is development-mode only and \u0027goes away with the reference\u0027."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/upstream/25-identity-and-settings-writes-observed.md rule 39",
+                                              "observation":  "The reference itself serves a removed member from a 1-minute session cache (\u0027User or user workspace not found\u0027)."
+                                          }
+                                      ],
+                         "verification":  "Grep the native (non-dev) request path for `CallerResolver`/`CACHE_FOR` after step C1; there must be no caller cache outside dev mode.",
+                         "remedy":  "Keep the resolver dev-only and delete it with the reference; in `change_access` the caller is read per attempt inside the transaction, never cached.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-vibe-identity-design-mistral.md",
+                                        "thread":  "20c39e13-ea81-e6af-4a53-12af091ec7b1",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:24:40+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:44+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-2",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-2"
+                     },
+                     {
+                         "id":  "F04-5",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/identity.rs",
+                                               "line":  461
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/stream.rs",
+                                               "line":  127
+                                           }
+                                       ],
+                         "claim":  "Today `session_is_live` checks only the session row (revoked/expiry), not the membership, and the stream queue holds rendered `String`s judged at queue time, so a removed member whose cut was lost with the process keeps a live stream until session expiry, and queued frames outlive the right they were queued under until step C changes the queue to events judged at send.",
+                         "trigger":  "Member removal commits, the process dies before `close_session`/the cut reaches the stream, the stream reconnects or ticks.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/identity.rs:461-480",
+                                              "observation":  "`session_is_live` asks `sessions_of_user` and checks revoked/expiry only; no membership read."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/stream.rs:118-128",
+                                              "observation":  "Entry holds `tx: mpsc::Sender\u003cString\u003e` (rendered frames) and `cut`; \u0027what it has queued is NOT sent\u0027 on cut."
+                                          }
+                                      ],
+                         "verification":  "Remove a member, kill the gateway before the cut, reopen the stream: with the design\u0027s membership check in `session_is_live` the stream must end at the next tick.",
+                         "remedy":  "Ship the design\u0027s changes at step C1: `session_is_live` asks the membership too, and the queue holds events judged per frame at send.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-vibe-identity-design-mistral.md",
+                                        "thread":  "20c39e13-ea81-e6af-4a53-12af091ec7b1",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:24:40+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:47+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-5",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-5"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-5"
+                     },
+                     {
+                         "id":  "F04-6",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  78
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  56
+                                           }
+                                       ],
+                         "claim":  "In the section-3 table, \"own settings\" is the one write that does not write the access row (it reads `rev` only for another\u0027s member); its guard is purely the in-code comparison of the in-transaction read against the gateway\u0027s step-1 read. Since SurrealKV conflicts only on written keys and a plain read registers nothing (design section 1), any `change_access` kind that omits that comparison silently decides on stale data.",
+                         "trigger":  "A role change to the caller commits between the gateway\u0027s step-1 read and a concurrent own-settings-for-another write whose store-side compare is skipped.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md section 3 table and step 2",
+                                              "observation":  "Only the own-settings row\u0027s \u0027one transaction holds\u0027 lacks the access row; step 2 has the store re-read rev/state/session and retry \u0027if something moved\u0027 — a code-level compare, not a DB conflict."
+                                          },
+                                          {
+                                              "kind":  "inferred",
+                                              "reference":  "design section 1 (surrealkv-1.4.0 transaction.rs:731-755 as cited)",
+                                              "observation":  "Write-write conflict only; plain reads register nothing, so the compare must be explicit for every kind."
+                                          }
+                                      ],
+                         "verification":  "The step-B probe with the test seam that leaves the locks out, run for each change_access kind: no kind may commit after its guarded reads moved.",
+                         "remedy":  "Make the store-side compare (rev, state generation/revision/stale, session, membership, named rows) a single unavoidable code path in `change_access`, not per-row table discipline.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-vibe-identity-design-mistral.md",
+                                        "thread":  "20c39e13-ea81-e6af-4a53-12af091ec7b1",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:24:40+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:43+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-1",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-1"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-1"
+                     },
+                     {
+                         "id":  "F04-7",
+                         "status":  "proposed",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  128
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  66
+                                           }
+                                       ],
+                         "claim":  "The `crm_mail.error` column and the one-line mail log must carry only the error class, never the SMTP server\u0027s answer text, which may hold the recipient address; the design says this for the log but the table defines an `error` column on the row, and nothing yet constrains what step F writes into it.",
+                         "trigger":  "An SMTP server rejects a mail with an answer that includes the address; the row\u0027s `error` field persists it in the store.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md section 7 (table and Log)",
+                                              "observation":  "`crm_mail` has an `error` column; \u0027The server\u0027s answer is left out, it may hold the address\u0027 is stated for the log line only."
+                                          }
+                                      ],
+                         "verification":  "Point step F at an SMTP catcher that answers with the address in the error text; grep the `crm_mail` row and the log.",
+                         "remedy":  "Write only the error class into `crm_mail.error` and the log; add the grep-for-secrets test over the queue table as well as the journals.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-vibe-identity-design-mistral.md",
+                                        "thread":  "20c39e13-ea81-e6af-4a53-12af091ec7b1",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:24:40+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:48+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-7",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-7"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-7"
+                     },
+                     {
+                         "id":  "F04-8",
+                         "status":  "proposed",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/checks.rs",
+                                               "line":  234
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/build.rs",
+                                               "line":  175
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-migrate/src/input.rs",
+                                               "line":  305
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  155
+                                           }
+                                       ],
+                         "claim":  "Migration/import lockout is real today: `native-identity` refuses on ANY user/member id difference between live store and seed, so the first person who joins strands the store; and `build.rs:175` replaces the whole identity mark, so unless `native` is carried explicitly, an upgrade silently re-allows `replace_identity`, which could undo native writes. The design\u0027s relaxed carry rule and the mark carry must ship in the same package; open reference invitations are silently dropped by the identity import.",
+                         "trigger":  "A store where someone joined natively is migrated with the current checks, or upgraded with the current build.rs mark replacement.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/checks.rs:225-240",
+                                              "observation":  "`native-identity` refuses on the first symmetric difference of row ids between live and seed: \u0027a native user or member is not carried\u0027."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/build.rs:173-177",
+                                              "observation":  "`UPSERT crm_auth_mark:current SET data = $data` writes the upgraded seed\u0027s mark whole."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-migrate/src/input.rs:305-311",
+                                              "observation":  "`IDENTITY_TABLES` lists the six current tables; the new ones (secret, token, variable, access, mail) are not there yet."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md section 9",
+                                              "observation":  "Design states the relaxation, the mark carry (\u0027and native of the live one\u0027), and that open invitations are not carried."
+                                          }
+                                      ],
+                         "verification":  "Run `crm-migrate` on a store where a user joined natively after the package lands: it must migrate; and inspect the resulting `crm_auth_mark` for `native`.",
+                         "remedy":  "Ship the relaxed native-identity rule, the `native` carry in build.rs, the new tables in IDENTITY_TABLES/CONTINUITY_TABLES, and the operator note (stores with native roles/webhooks/settings do not migrate; open invitations are resent) in the same package.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-vibe-identity-design-mistral.md",
+                                        "thread":  "20c39e13-ea81-e6af-4a53-12af091ec7b1",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:24:40+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:50+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-8",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-8"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-8"
+                     },
+                     {
+                         "id":  "F04-9",
+                         "status":  "proposed",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/permissions.rs",
+                                               "line":  93
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  172
+                                           }
+                                       ],
+                         "claim":  "Deleting a role reassigns its members and open invitations to the default role but says nothing about keys; a key left pointing at a deleted role fails closed (the caller\u0027s role is not in the stored state, permissions.rs:93-94) — a zombie key refused everything, never a hole, but the default role is not assignable to keys (rule 52), so the delete path must either reassign keys to a key role or refuse by name.",
+                         "trigger":  "Delete a role that a key holds (design\u0027s open question 7).",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/permissions.rs:90-96",
+                                              "observation":  "`computed_for_role` errors \u0027the caller\u0027s role is not in the stored state\u0027 when the role id is gone — refusal, not access."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md section 12 question 7",
+                                              "observation":  "The design itself leaves \u0027deleting a role a webhook or a key holds\u0027 open."
+                                          }
+                                      ],
+                         "verification":  "The `keys` twin case: delete the role of a key and of a webhook; observe the refusal words and the key\u0027s state.",
+                         "remedy":  "Decide at C2: reassign keys to a role for keys, or refuse the delete by name while a key holds it; a webhook holding it is refused by name as recommended.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-vibe-identity-design-mistral.md",
+                                        "thread":  "20c39e13-ea81-e6af-4a53-12af091ec7b1",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:24:40+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:51+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F03-7",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F03-7"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F03-7"
+                     },
+                     {
+                         "id":  "F04-10",
+                         "status":  "proposed",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/docs/wp/WP-077-identity-writes.md",
+                                               "line":  137
+                                           },
+                                           {
+                                               "path":  "eck/docs/wp/WP-087-definitions-from-state.md",
+                                               "line":  171
+                                           }
+                                       ],
+                         "claim":  "Weight: nothing load-bearing can be removed — the access row is the conflict key, the secret-hash table is what makes a store copy harmless, the event queue is what keeps a lost right from cutting a stream. The heaviest per-write cost is that every Role/Workspace write rebuilds the full WorkspaceSnapshot before commit and Workspace raises model_revision, so saving the workspace\u0027s name re-runs in-flight record writes; keep the 50 ms build bar from WP-087 2.5 and measure it in step 4\u0027s log line.",
+                         "trigger":  "Any role or workspace write on a full workspace.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-077-identity-writes.md section 8",
+                                              "observation":  "\u0027The next snapshot is built before the commit\u0027 and \u0027Workspace raises too, so saving the workspace\u0027s name makes the record writes in flight run once more. Accepted.\u0027"
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/docs/wp/WP-087-definitions-from-state.md section 2.5",
+                                              "observation":  "Build cost estimated a few ms release, bar 50 ms, logged in step 4."
+                                          }
+                                      ],
+                         "verification":  "The U6 log line from a release build after a role write on the 48-object workspace.",
+                         "remedy":  "Keep as designed; only if the build exceeds the bar, make parts lazy per WP-087 2.5 — do not drop the snapshot swap.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  3,
+                                        "reply":  "handoffs/04-vibe-identity-design-mistral.md",
+                                        "thread":  "20c39e13-ea81-e6af-4a53-12af091ec7b1",
+                                        "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                        "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T13:24:40+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-25T15:20:52+01:00",
+                                             "status":  "proposed",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-12",
+                                             "evidence":  "",
+                                             "base_commit":  "79ca54e1d521e7ea61e293f4139dacc84d609026",
+                                             "tree_sha256":  "93b8e9e3ede8a193a9229900269ec994498ae255e016d899d28d9225ebd4467e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-12"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-12"
+                     }
+                 ],
+    "ratings":  [
+                    {
+                        "n":  1,
+                        "consult_id":  "f569e47e-9b3e-469c-bfdc-e75677a101ef",
+                        "lineage":  "gemini :: gemini-4-neon-xhigh [agy]",
+                        "provider":  "gemini",
+                        "model":  "gemini-4-neon-xhigh",
+                        "engine":  "agy",
+                        "purpose":  "core-contract",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T13:23:48+01:00",
+                        "useful":  "yes",
+                        "note":  "races and leaks found in the design before any code",
+                        "when":  "2026-12-25T15:21:08+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "rating_actor"
+                                  },
+                        "telemetry_sent":  1798208468
+                    },
+                    {
+                        "n":  2,
+                        "consult_id":  "9da72e5e-4b30-40c2-be5d-cd308490de42",
+                        "lineage":  "meta :: muse-wonder-1.0 [muse]",
+                        "provider":  "meta",
+                        "model":  "muse-wonder-1.0",
+                        "engine":  "muse",
+                        "purpose":  "core-contract",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T13:16:44+01:00",
+                        "useful":  "yes",
+                        "note":  "races and leaks found in the design before any code",
+                        "when":  "2026-12-25T15:21:08+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "rating_actor"
+                                  },
+                        "telemetry_sent":  1798208468
+                    },
+                    {
+                        "n":  3,
+                        "consult_id":  "1b6d9fcb-e04e-4b2f-a18d-710f313bc074",
+                        "lineage":  "mistral :: mistral-large-4 [vibe]",
+                        "provider":  "mistral",
+                        "model":  "mistral-large-4",
+                        "engine":  "vibe",
+                        "purpose":  "core-contract",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T13:17:35+01:00",
+                        "useful":  "yes",
+                        "note":  "races and leaks found in the design before any code",
+                        "when":  "2026-12-25T15:21:09+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "rating_actor"
+                                  },
+                        "telemetry_sent":  1798208469
+                    }
+                ]
+}
