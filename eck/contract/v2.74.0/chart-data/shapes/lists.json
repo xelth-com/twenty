@@ -1,0 +1,608 @@
+{
+ "case": "shapes/lists",
+ "title": "A field with many values on two axes",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:36:44.121Z",
+ "steps": [
+  {
+   "step": "split",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "pet",
+   "fields": {
+    "x": "traits",
+    "y": "species",
+    "groupMode": "STACKED"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "a26fe3bd-b3a1-4a89-bc4d-efa7b2046bc1",
+       "secondaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+       "layout": "VERTICAL",
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "traits": "Playful",
+        "Dog": 0
+       },
+       {
+        "traits": "Friendly",
+        "Dog": 1
+       },
+       {
+        "traits": "Protective",
+        "Dog": 0
+       },
+       {
+        "traits": "Shy",
+        "Dog": 0
+       },
+       {
+        "traits": "Brave",
+        "Dog": 0
+       },
+       {
+        "traits": "Curious",
+        "Dog": 1
+       }
+      ],
+      "indexBy": "traits",
+      "keys": [
+       "Dog"
+      ],
+      "series": [
+       {
+        "key": "Dog",
+        "label": "Dog"
+       }
+      ],
+      "xAxisLabel": "Traits",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dog": "DOG",
+       "Playful": "PLAYFUL",
+       "Friendly": "FRIENDLY",
+       "Protective": "PROTECTIVE",
+       "Shy": "SHY",
+       "Brave": "BRAVE",
+       "Curious": "CURIOUS"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [PetGroupByInput!]!, $filter: PetFilterInput, $orderBy: [PetOrderByWithGroupByInput!], $limit: Int) { petsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "traits": {
+        "unnest": true
+       }
+      },
+      {
+       "species": true
+      }
+     ],
+     "orderBy": [
+      {
+       "traits": "AscNullsLast"
+      }
+     ],
+     "limit": 5001
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "FRIENDLY",
+       "DOG"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "CURIOUS",
+       "DOG"
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the other way round",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "pet",
+   "fields": {
+    "x": "species",
+    "y": "traits",
+    "groupMode": "STACKED"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+       "secondaryAxisGroupByFieldMetadataId": "a26fe3bd-b3a1-4a89-bc4d-efa7b2046bc1",
+       "layout": "VERTICAL",
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "species": "Dog",
+        "Friendly": 1,
+        "Curious": 1
+       },
+       {
+        "species": "Cat",
+        "Friendly": 0,
+        "Curious": 0
+       },
+       {
+        "species": "Bird",
+        "Friendly": 0,
+        "Curious": 0
+       },
+       {
+        "species": "Fish",
+        "Friendly": 0,
+        "Curious": 0
+       },
+       {
+        "species": "Rabbit",
+        "Friendly": 0,
+        "Curious": 0
+       },
+       {
+        "species": "Hamster",
+        "Friendly": 0,
+        "Curious": 0
+       }
+      ],
+      "indexBy": "species",
+      "keys": [
+       "Friendly",
+       "Curious"
+      ],
+      "series": [
+       {
+        "key": "Friendly",
+        "label": "Friendly"
+       },
+       {
+        "key": "Curious",
+        "label": "Curious"
+       }
+      ],
+      "xAxisLabel": "Species",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Friendly": "FRIENDLY",
+       "Curious": "CURIOUS",
+       "Dog": "DOG",
+       "Cat": "CAT",
+       "Bird": "BIRD",
+       "Fish": "FISH",
+       "Rabbit": "RABBIT",
+       "Hamster": "HAMSTER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [PetGroupByInput!]!, $filter: PetFilterInput, $orderBy: [PetOrderByWithGroupByInput!], $limit: Int) { petsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "species": true
+      },
+      {
+       "traits": {
+        "unnest": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "species": "AscNullsLast"
+      }
+     ],
+     "limit": 5001
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "DOG",
+       "FRIENDLY"
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "DOG",
+       "CURIOUS"
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "not split",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "pet",
+   "fields": {
+    "x": "traits",
+    "y": "species",
+    "splitMultiValueFields": false,
+    "groupMode": "STACKED"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "a26fe3bd-b3a1-4a89-bc4d-efa7b2046bc1",
+       "secondaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+       "layout": "VERTICAL",
+       "splitMultiValueFields": false,
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "traits": "Curious, Friendly",
+        "Dog": 1
+       }
+      ],
+      "indexBy": "traits",
+      "keys": [
+       "Dog"
+      ],
+      "series": [
+       {
+        "key": "Dog",
+        "label": "Dog"
+       }
+      ],
+      "xAxisLabel": "Traits",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Dog": "DOG",
+       "Curious, Friendly": "{CURIOUS,FRIENDLY}"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [PetGroupByInput!]!, $filter: PetFilterInput, $orderBy: [PetOrderByWithGroupByInput!], $limit: Int) { petsGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "traits": true
+      },
+      {
+       "species": true
+      }
+     ],
+     "orderBy": [
+      {
+       "traits": "AscNullsLast"
+      }
+     ],
+     "limit": 5001
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "{CURIOUS,FRIENDLY}",
+       "DOG"
+      ],
+      "totalCount": 1
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "both of that kind",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fMultiSelect",
+    "y": "fArray",
+    "groupMode": "STACKED"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d837b92d-a435-40fd-8478-a808186a6de3",
+       "secondaryAxisGroupByFieldMetadataId": "0fd29115-84e4-4278-b75d-8ee70280a236",
+       "layout": "VERTICAL",
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Split multiple values can only be enabled when one grouped field is multi-value.",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "both, not split",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fMultiSelect",
+    "y": "fArray",
+    "splitMultiValueFields": false,
+    "groupMode": "STACKED"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d837b92d-a435-40fd-8478-a808186a6de3",
+       "secondaryAxisGroupByFieldMetadataId": "0fd29115-84e4-4278-b75d-8ee70280a236",
+       "layout": "VERTICAL",
+       "splitMultiValueFields": false,
+       "groupMode": "STACKED"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "fMultiSelect": "one",
+        "Not Set": 1
+       },
+       {
+        "fMultiSelect": "one, one",
+        "Not Set": 1
+       },
+       {
+        "fMultiSelect": "one, three",
+        "a,b,c": 109
+       },
+       {
+        "fMultiSelect": "Not Set",
+        "a": 1,
+        "x": 1,
+        "": 2,
+        "Not Set": 210
+       }
+      ],
+      "indexBy": "fMultiSelect",
+      "keys": [
+       "Not Set",
+       "a,b,c",
+       "a",
+       "x",
+       ""
+      ],
+      "series": [
+       {
+        "key": "Not Set",
+        "label": "Not Set"
+       },
+       {
+        "key": "a,b,c",
+        "label": "a,b,c"
+       },
+       {
+        "key": "a",
+        "label": "a"
+       },
+       {
+        "key": "x",
+        "label": "x"
+       },
+       {
+        "key": "",
+        "label": ""
+       }
+      ],
+      "xAxisLabel": "fMultiSelect",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "STACKED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "a,b,c": [
+        "a",
+        "b",
+        "c"
+       ],
+       "a": [
+        "a"
+       ],
+       "x": [
+        "x"
+       ],
+       "": [
+        ""
+       ],
+       "one": "{ONE}",
+       "one, one": "{ONE,ONE}",
+       "one, three": "{ONE,THREE}"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fMultiSelect": true
+      },
+      {
+       "fArray": true
+      }
+     ],
+     "orderBy": [
+      {
+       "fMultiSelect": "AscNullsLast"
+      }
+     ],
+     "limit": 5001
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "{ONE}",
+       null
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "{ONE,ONE}",
+       null
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       "{ONE,THREE}",
+       [
+        "a",
+        "b",
+        "c"
+       ]
+      ],
+      "totalCount": 109
+     },
+     {
+      "groupByDimensionValues": [
+       null,
+       [
+        "a"
+       ]
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null,
+       [
+        "x"
+       ]
+      ],
+      "totalCount": 1
+     },
+     {
+      "groupByDimensionValues": [
+       null,
+       [
+        ""
+       ]
+      ],
+      "totalCount": 2
+     },
+     {
+      "groupByDimensionValues": [
+       null,
+       null
+      ],
+      "totalCount": 210
+     }
+    ]
+   },
+   "agrees": true
+  }
+ ]
+}

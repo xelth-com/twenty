@@ -1,0 +1,810 @@
+{
+ "case": "callers/readable",
+ "title": "A chart everybody may see",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:03:27.224Z",
+ "steps": [
+  {
+   "step": "the stages, admin",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "stage"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "id": 30
+       },
+       {
+        "stage": "Screening",
+        "id": 24
+       },
+       {
+        "stage": "Meeting",
+        "id": 36
+       },
+       {
+        "stage": "Proposal",
+        "id": 39
+       },
+       {
+        "stage": "Customer",
+        "id": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "stage": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "NEW"
+      ],
+      "totalCount": 30
+     },
+     {
+      "groupByDimensionValues": [
+       "SCREENING"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "MEETING"
+      ],
+      "totalCount": 36
+     },
+     {
+      "groupByDimensionValues": [
+       "PROPOSAL"
+      ],
+      "totalCount": 39
+     },
+     {
+      "groupByDimensionValues": [
+       "CUSTOMER"
+      ],
+      "totalCount": 21
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the stages, member",
+   "as": "member (Member)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "stage"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "id": 30
+       },
+       {
+        "stage": "Screening",
+        "id": 24
+       },
+       {
+        "stage": "Meeting",
+        "id": 36
+       },
+       {
+        "stage": "Proposal",
+        "id": 39
+       },
+       {
+        "stage": "Customer",
+        "id": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "stage": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "NEW"
+      ],
+      "totalCount": 30
+     },
+     {
+      "groupByDimensionValues": [
+       "SCREENING"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "MEETING"
+      ],
+      "totalCount": 36
+     },
+     {
+      "groupByDimensionValues": [
+       "PROPOSAL"
+      ],
+      "totalCount": 39
+     },
+     {
+      "groupByDimensionValues": [
+       "CUSTOMER"
+      ],
+      "totalCount": 21
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the stages, guest",
+   "as": "guest (Guest)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "stage"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "id": 30
+       },
+       {
+        "stage": "Screening",
+        "id": 24
+       },
+       {
+        "stage": "Meeting",
+        "id": 36
+       },
+       {
+        "stage": "Proposal",
+        "id": 39
+       },
+       {
+        "stage": "Customer",
+        "id": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "stage": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "NEW"
+      ],
+      "totalCount": 30
+     },
+     {
+      "groupByDimensionValues": [
+       "SCREENING"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "MEETING"
+      ],
+      "totalCount": 36
+     },
+     {
+      "groupByDimensionValues": [
+       "PROPOSAL"
+      ],
+      "totalCount": 39
+     },
+     {
+      "groupByDimensionValues": [
+       "CUSTOMER"
+      ],
+      "totalCount": 21
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the stages, demo",
+   "as": "demo (Object-restricted)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "stage"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "id": 30
+       },
+       {
+        "stage": "Screening",
+        "id": 24
+       },
+       {
+        "stage": "Meeting",
+        "id": 36
+       },
+       {
+        "stage": "Proposal",
+        "id": 39
+       },
+       {
+        "stage": "Customer",
+        "id": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "stage": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "NEW"
+      ],
+      "totalCount": 30
+     },
+     {
+      "groupByDimensionValues": [
+       "SCREENING"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "MEETING"
+      ],
+      "totalCount": 36
+     },
+     {
+      "groupByDimensionValues": [
+       "PROPOSAL"
+      ],
+      "totalCount": 39
+     },
+     {
+      "groupByDimensionValues": [
+       "CUSTOMER"
+      ],
+      "totalCount": 21
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the stages, impersonate",
+   "as": "impersonate (Impersonate-only)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "stage"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "id": 30
+       },
+       {
+        "stage": "Screening",
+        "id": 24
+       },
+       {
+        "stage": "Meeting",
+        "id": 36
+       },
+       {
+        "stage": "Proposal",
+        "id": 39
+       },
+       {
+        "stage": "Customer",
+        "id": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "stage": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "NEW"
+      ],
+      "totalCount": 30
+     },
+     {
+      "groupByDimensionValues": [
+       "SCREENING"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "MEETING"
+      ],
+      "totalCount": 36
+     },
+     {
+      "groupByDimensionValues": [
+       "PROPOSAL"
+      ],
+      "totalCount": 39
+     },
+     {
+      "groupByDimensionValues": [
+       "CUSTOMER"
+      ],
+      "totalCount": 21
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the stages, key",
+   "as": "key (the API key)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "stage"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "id": 30
+       },
+       {
+        "stage": "Screening",
+        "id": 24
+       },
+       {
+        "stage": "Meeting",
+        "id": 36
+       },
+       {
+        "stage": "Proposal",
+        "id": 39
+       },
+       {
+        "stage": "Customer",
+        "id": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "stage": true
+      }
+     ],
+     "orderBy": [
+      {
+       "stage": "AscNullsLast"
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "NEW"
+      ],
+      "totalCount": 30
+     },
+     {
+      "groupByDimensionValues": [
+       "SCREENING"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "MEETING"
+      ],
+      "totalCount": 36
+     },
+     {
+      "groupByDimensionValues": [
+       "PROPOSAL"
+      ],
+      "totalCount": 39
+     },
+     {
+      "groupByDimensionValues": [
+       "CUSTOMER"
+      ],
+      "totalCount": 21
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "the stages, nobody",
+   "as": "nobody",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Missing authentication token",
+      "extensions": {
+       "subCode": "UNAUTHENTICATED",
+       "userFriendlyMessage": "You must be authenticated to perform this action.",
+       "code": "UNAUTHENTICATED"
+      }
+     }
+    ],
+    "data": null
+   }
+  }
+ ]
+}

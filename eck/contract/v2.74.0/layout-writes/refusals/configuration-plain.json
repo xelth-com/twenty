@@ -1,0 +1,2715 @@
+{
+ "case": "refusals/configuration-plain",
+ "title": "The same through createPageLayoutWidget, which asks for more",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T19:04:01.286Z",
+ "steps": [
+  {
+   "step": "empty settings",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {}
+     }
+    }
+   },
+   "tookMs": 22,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Invalid configuration: not an object",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "settings of another type",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "body": {
+        "markdown": "x",
+        "blocknote": null
+       }
+      }
+     }
+    }
+   },
+   "tookMs": 73,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating page layout widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid configuration type for iframe widget \"New\". Expected IFRAME, got STANDALONE_RICH_TEXT",
+             "userFriendlyMessage": "Invalid configuration type for iframe widget",
+             "value": "STANDALONE_RICH_TEXT"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "01a2ae96-2185-741d-9bae-4acda724ba05",
+            "pageLayoutTabUniversalIdentifier": "7539c0d1-746f-4b47-b03a-106707b389b6"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Invalid configuration type for iframe widget",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "an address that is none",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "nowhere"
+      }
+     }
+    }
+   },
+   "tookMs": 40,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "url: url must be a URL address",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "an unknown key",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "IFRAME",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com",
+       "height": 3
+      }
+     }
+    }
+   },
+   "tookMs": 735,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayoutWidget": {
+       "id": "01a2ae96-24af-7519-8471-be52e17b57a0",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "01a2ae96-24af-7519-8471-be52e17b57a0",
+       "isSystemSideEffect": false,
+       "title": "New",
+       "type": "IFRAME",
+       "objectMetadataId": null,
+       "createdAt": "2026-12-25T19:03:25.103Z",
+       "updatedAt": "2026-12-25T19:03:25.103Z",
+       "isActive": true,
+       "deletedAt": null,
+       "conditionalDisplay": null,
+       "conditionalAvailabilityExpression": null,
+       "conditionalAvailability": null,
+       "gridPosition": {
+        "column": 0,
+        "columnSpan": 4,
+        "row": 40,
+        "rowSpan": 4,
+        "__typename": "GridPosition"
+       },
+       "position": {
+        "layoutMode": "GRID",
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4,
+        "__typename": "PageLayoutWidgetGridPosition"
+       },
+       "configuration": {
+        "configurationType": "IFRAME",
+        "url": "https://example.com",
+        "__typename": "IframeConfiguration"
+       },
+       "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+       "__typename": "PageLayoutWidget"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"New\" IFRAME in tab \"Second\" of layout \"eck-lw refusals\"",
+      "row": {
+       "id": "01a2ae96-24af-7519-8471-be52e17b57a0",
+       "type": "IFRAME",
+       "title": "New",
+       "isActive": true,
+       "position": {
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4,
+        "layoutMode": "GRID"
+       },
+       "createdAt": "2026-12-25T19:03:25.103+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:03:25.103+00:00",
+       "gridPosition": {
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com",
+        "height": 3,
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae96-24af-7519-8471-be52e17b57a0",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      0
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae96-24af-7519-8471-be52e17b57a0",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "New",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com",
+           "height": 3
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:03:25.103Z",
+          "updatedAt": "2026-12-25T19:03:25.103Z",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae96-24af-7519-8471-be52e17b57a0",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae96-24af-7519-8471-be52e17b57a0"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      1
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "a number without anything",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "GRAPH",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "AGGREGATE_CHART"
+      },
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316"
+     }
+    }
+   },
+   "tookMs": 18,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "aggregateFieldMetadataId: aggregateFieldMetadataId should not be empty, aggregateFieldMetadataId must be a UUID; aggregateOperation: aggregateOperation should not be empty, aggregateOperation must be one of the following values: MIN, MAX, AVG, SUM, COUNT, COUNT_UNIQUE_VALUES, COUNT_EMPTY, COUNT_NOT_EMPTY, COUNT_TRUE, COUNT_FALSE, PERCENTAGE_EMPTY, PERCENTAGE_NOT_EMPTY",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "a number of a field of another object",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "GRAPH",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "AGGREGATE_CHART",
+       "aggregateFieldMetadataId": "e1171791-2207-4595-b496-4a4bb19dd8d9",
+       "aggregateOperation": "COUNT"
+      },
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316"
+     }
+    }
+   },
+   "tookMs": 371,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Chart \"New\": aggregateFieldMetadataId must belong to objectMetadataId \"f6b87482-d39f-4e34-8781-09b303019316\".",
+       "extensions": {
+        "userFriendlyMessage": "Chart \"New\": aggregateFieldMetadataId must belong to objectMetadataId \"f6b87482-d39f-4e34-8781-09b303019316\".",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "bars without a direction",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "GRAPH",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378"
+      },
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316"
+     }
+    }
+   },
+   "tookMs": 18,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "layout: layout should not be empty, layout must be one of the following values: VERTICAL, HORIZONTAL",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "a text whose body is a text",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "STANDALONE_RICH_TEXT",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "body": "x"
+      }
+     }
+    }
+   },
+   "tookMs": 19,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "body: nested property body must be either object or array",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "the type TIMELINE",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "TIMELINE",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "TIMELINE"
+      }
+     }
+    }
+   },
+   "tookMs": 42,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Timeline configuration is not supported yet",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "the type NOTES",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "NOTES",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "NOTES"
+      }
+     }
+    }
+   },
+   "tookMs": 12,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Notes configuration is not supported yet",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "the type TASKS",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "TASKS",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "TASKS"
+      }
+     }
+    }
+   },
+   "tookMs": 1905,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayoutWidget": {
+       "id": "01a2ae96-3e2a-715a-8bc0-eeeae0737697",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "01a2ae96-3e2a-715a-8bc0-eeeae0737697",
+       "isSystemSideEffect": false,
+       "title": "New",
+       "type": "TASKS",
+       "objectMetadataId": null,
+       "createdAt": "2026-12-25T19:03:31.626Z",
+       "updatedAt": "2026-12-25T19:03:31.626Z",
+       "isActive": true,
+       "deletedAt": null,
+       "conditionalDisplay": null,
+       "conditionalAvailabilityExpression": null,
+       "conditionalAvailability": null,
+       "gridPosition": {
+        "column": 0,
+        "columnSpan": 4,
+        "row": 40,
+        "rowSpan": 4,
+        "__typename": "GridPosition"
+       },
+       "position": {
+        "layoutMode": "GRID",
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4,
+        "__typename": "PageLayoutWidgetGridPosition"
+       },
+       "configuration": {
+        "configurationType": "TASKS",
+        "__typename": "TasksConfiguration"
+       },
+       "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+       "__typename": "PageLayoutWidget"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"New\" TASKS in tab \"Second\" of layout \"eck-lw refusals\"",
+      "row": {
+       "id": "01a2ae96-3e2a-715a-8bc0-eeeae0737697",
+       "type": "TASKS",
+       "title": "New",
+       "isActive": true,
+       "position": {
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4,
+        "layoutMode": "GRID"
+       },
+       "createdAt": "2026-12-25T19:03:31.626+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:03:31.626+00:00",
+       "gridPosition": {
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "configurationType": "TASKS"
+       },
+       "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae96-3e2a-715a-8bc0-eeeae0737697",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      1
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae96-3e2a-715a-8bc0-eeeae0737697",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "New",
+          "type": "TASKS",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "TASKS"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:03:31.626Z",
+          "updatedAt": "2026-12-25T19:03:31.626Z",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae96-3e2a-715a-8bc0-eeeae0737697",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae96-3e2a-715a-8bc0-eeeae0737697"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      3
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the type FILES",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "FILES",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "FILES"
+      }
+     }
+    }
+   },
+   "tookMs": 18,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Files configuration is not supported yet",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "the type EMAILS",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "EMAILS",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "EMAILS"
+      }
+     }
+    }
+   },
+   "tookMs": 41,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Emails configuration is not supported yet",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "the type CALENDAR",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "CALENDAR",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "CALENDAR"
+      }
+     }
+    }
+   },
+   "tookMs": 36,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Calendar configuration is not supported yet",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "the type FIELD_RICH_TEXT",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "FIELD_RICH_TEXT",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "FIELD_RICH_TEXT"
+      }
+     }
+    }
+   },
+   "tookMs": 31,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Field rich text configuration is not supported yet",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "the type WORKFLOW",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "WORKFLOW",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "WORKFLOW"
+      }
+     }
+    }
+   },
+   "tookMs": 14,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Workflow configuration is not supported yet",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "the type WORKFLOW_VERSION",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "WORKFLOW_VERSION",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "WORKFLOW_VERSION"
+      }
+     }
+    }
+   },
+   "tookMs": 42,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Workflow version configuration is not supported yet",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "the type WORKFLOW_RUN",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "WORKFLOW_RUN",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "WORKFLOW_RUN"
+      }
+     }
+    }
+   },
+   "tookMs": 33,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Workflow run configuration is not supported yet",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "the type VIEW",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "VIEW",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "VIEW"
+      }
+     }
+    }
+   },
+   "tookMs": 36,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "View configuration is not supported yet",
+       "extensions": {
+        "userFriendlyMessage": "Invalid page layout widget data.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "the type CHAT",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "CHAT",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "CHAT"
+      }
+     }
+    }
+   },
+   "tookMs": 928,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayoutWidget": {
+       "id": "01a2ae96-5b50-719c-af13-eae11d4d1a8c",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "01a2ae96-5b50-719c-af13-eae11d4d1a8c",
+       "isSystemSideEffect": false,
+       "title": "New",
+       "type": "CHAT",
+       "objectMetadataId": null,
+       "createdAt": "2026-12-25T19:03:39.088Z",
+       "updatedAt": "2026-12-25T19:03:39.088Z",
+       "isActive": true,
+       "deletedAt": null,
+       "conditionalDisplay": null,
+       "conditionalAvailabilityExpression": null,
+       "conditionalAvailability": null,
+       "gridPosition": {
+        "column": 0,
+        "columnSpan": 4,
+        "row": 40,
+        "rowSpan": 4,
+        "__typename": "GridPosition"
+       },
+       "position": {
+        "layoutMode": "GRID",
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4,
+        "__typename": "PageLayoutWidgetGridPosition"
+       },
+       "configuration": {
+        "configurationType": "CHAT",
+        "__typename": "ChatConfiguration"
+       },
+       "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+       "__typename": "PageLayoutWidget"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"New\" CHAT in tab \"Second\" of layout \"eck-lw refusals\"",
+      "row": {
+       "id": "01a2ae96-5b50-719c-af13-eae11d4d1a8c",
+       "type": "CHAT",
+       "title": "New",
+       "isActive": true,
+       "position": {
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4,
+        "layoutMode": "GRID"
+       },
+       "createdAt": "2026-12-25T19:03:39.088+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:03:39.088+00:00",
+       "gridPosition": {
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "configurationType": "CHAT"
+       },
+       "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae96-5b50-719c-af13-eae11d4d1a8c",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      0
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae96-5b50-719c-af13-eae11d4d1a8c",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "New",
+          "type": "CHAT",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "CHAT"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:03:39.088Z",
+          "updatedAt": "2026-12-25T19:03:39.088Z",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae96-5b50-719c-af13-eae11d4d1a8c",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae96-5b50-719c-af13-eae11d4d1a8c"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      1
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the type CHAT_THREADS",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "CHAT_THREADS",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "CHAT_THREADS"
+      }
+     }
+    }
+   },
+   "tookMs": 795,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayoutWidget": {
+       "id": "01a2ae96-6817-73ea-a85f-af1e049f03c0",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "01a2ae96-6817-73ea-a85f-af1e049f03c0",
+       "isSystemSideEffect": false,
+       "title": "New",
+       "type": "CHAT_THREADS",
+       "objectMetadataId": null,
+       "createdAt": "2026-12-25T19:03:42.359Z",
+       "updatedAt": "2026-12-25T19:03:42.359Z",
+       "isActive": true,
+       "deletedAt": null,
+       "conditionalDisplay": null,
+       "conditionalAvailabilityExpression": null,
+       "conditionalAvailability": null,
+       "gridPosition": {
+        "column": 0,
+        "columnSpan": 4,
+        "row": 40,
+        "rowSpan": 4,
+        "__typename": "GridPosition"
+       },
+       "position": {
+        "layoutMode": "GRID",
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4,
+        "__typename": "PageLayoutWidgetGridPosition"
+       },
+       "configuration": {
+        "configurationType": "CHAT_THREADS",
+        "__typename": "ChatThreadsConfiguration"
+       },
+       "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+       "__typename": "PageLayoutWidget"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"New\" CHAT_THREADS in tab \"Second\" of layout \"eck-lw refusals\"",
+      "row": {
+       "id": "01a2ae96-6817-73ea-a85f-af1e049f03c0",
+       "type": "CHAT_THREADS",
+       "title": "New",
+       "isActive": true,
+       "position": {
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4,
+        "layoutMode": "GRID"
+       },
+       "createdAt": "2026-12-25T19:03:42.359+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:03:42.359+00:00",
+       "gridPosition": {
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "configurationType": "CHAT_THREADS"
+       },
+       "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae96-6817-73ea-a85f-af1e049f03c0",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      4
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae96-6817-73ea-a85f-af1e049f03c0",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "New",
+          "type": "CHAT_THREADS",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "CHAT_THREADS"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:03:42.359Z",
+          "updatedAt": "2026-12-25T19:03:42.359Z",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae96-6817-73ea-a85f-af1e049f03c0",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae96-6817-73ea-a85f-af1e049f03c0"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      5
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the type EMAIL_THREAD",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "EMAIL_THREAD",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "EMAIL_THREAD"
+      }
+     }
+    }
+   },
+   "tookMs": 1935,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayoutWidget": {
+       "id": "01a2ae96-7479-7101-befb-5a7fe714092d",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "01a2ae96-7479-7101-befb-5a7fe714092d",
+       "isSystemSideEffect": false,
+       "title": "New",
+       "type": "EMAIL_THREAD",
+       "objectMetadataId": null,
+       "createdAt": "2026-12-25T19:03:45.529Z",
+       "updatedAt": "2026-12-25T19:03:45.529Z",
+       "isActive": true,
+       "deletedAt": null,
+       "conditionalDisplay": null,
+       "conditionalAvailabilityExpression": null,
+       "conditionalAvailability": null,
+       "gridPosition": {
+        "column": 0,
+        "columnSpan": 4,
+        "row": 40,
+        "rowSpan": 4,
+        "__typename": "GridPosition"
+       },
+       "position": {
+        "layoutMode": "GRID",
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4,
+        "__typename": "PageLayoutWidgetGridPosition"
+       },
+       "configuration": {
+        "configurationType": "EMAIL_THREAD",
+        "__typename": "EmailThreadConfiguration"
+       },
+       "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+       "__typename": "PageLayoutWidget"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"New\" EMAIL_THREAD in tab \"Second\" of layout \"eck-lw refusals\"",
+      "row": {
+       "id": "01a2ae96-7479-7101-befb-5a7fe714092d",
+       "type": "EMAIL_THREAD",
+       "title": "New",
+       "isActive": true,
+       "position": {
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4,
+        "layoutMode": "GRID"
+       },
+       "createdAt": "2026-12-25T19:03:45.529+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:03:45.529+00:00",
+       "gridPosition": {
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "configurationType": "EMAIL_THREAD"
+       },
+       "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae96-7479-7101-befb-5a7fe714092d",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      7
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae96-7479-7101-befb-5a7fe714092d",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "New",
+          "type": "EMAIL_THREAD",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "EMAIL_THREAD"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:03:45.529Z",
+          "updatedAt": "2026-12-25T19:03:45.529Z",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae96-7479-7101-befb-5a7fe714092d",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae96-7479-7101-befb-5a7fe714092d"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      8
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the type CALL_RECORDING_SUMMARY",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+      "title": "New",
+      "type": "CALL_RECORDING_SUMMARY",
+      "position": {
+       "layoutMode": "GRID",
+       "row": 40,
+       "column": 0,
+       "rowSpan": 4,
+       "columnSpan": 4
+      },
+      "configuration": {
+       "configurationType": "CALL_RECORDING_SUMMARY"
+      }
+     }
+    }
+   },
+   "tookMs": 794,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayoutWidget": {
+       "id": "01a2ae96-8538-7658-bb2f-ea766699871e",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "01a2ae96-8538-7658-bb2f-ea766699871e",
+       "isSystemSideEffect": false,
+       "title": "New",
+       "type": "CALL_RECORDING_SUMMARY",
+       "objectMetadataId": null,
+       "createdAt": "2026-12-25T19:03:49.816Z",
+       "updatedAt": "2026-12-25T19:03:49.816Z",
+       "isActive": true,
+       "deletedAt": null,
+       "conditionalDisplay": null,
+       "conditionalAvailabilityExpression": null,
+       "conditionalAvailability": null,
+       "gridPosition": {
+        "column": 0,
+        "columnSpan": 4,
+        "row": 40,
+        "rowSpan": 4,
+        "__typename": "GridPosition"
+       },
+       "position": {
+        "layoutMode": "GRID",
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4,
+        "__typename": "PageLayoutWidgetGridPosition"
+       },
+       "configuration": {
+        "configurationType": "CALL_RECORDING_SUMMARY",
+        "__typename": "CallRecordingSummaryConfiguration"
+       },
+       "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+       "__typename": "PageLayoutWidget"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"New\" CALL_RECORDING_SUMMARY in tab \"Second\" of layout \"eck-lw refusals\"",
+      "row": {
+       "id": "01a2ae96-8538-7658-bb2f-ea766699871e",
+       "type": "CALL_RECORDING_SUMMARY",
+       "title": "New",
+       "isActive": true,
+       "position": {
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4,
+        "layoutMode": "GRID"
+       },
+       "createdAt": "2026-12-25T19:03:49.816+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:03:49.816+00:00",
+       "gridPosition": {
+        "row": 40,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "configurationType": "CALL_RECORDING_SUMMARY"
+       },
+       "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae96-8538-7658-bb2f-ea766699871e",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      1
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae96-8538-7658-bb2f-ea766699871e",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "New",
+          "type": "CALL_RECORDING_SUMMARY",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "CALL_RECORDING_SUMMARY"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:03:49.816Z",
+          "updatedAt": "2026-12-25T19:03:49.816Z",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae96-8538-7658-bb2f-ea766699871e",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae96-8538-7658-bb2f-ea766699871e"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      1
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "updated to settings of another type",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdateWholePageLayoutWidget",
+    "variables": {
+     "id": "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3",
+     "input": {
+      "configuration": {
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "body": {
+        "markdown": "x",
+        "blocknote": null
+       }
+      }
+     }
+    }
+   },
+   "tookMs": 34,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while updating page layout widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid configuration type for iframe widget \"Frame\". Expected IFRAME, got STANDALONE_RICH_TEXT",
+             "userFriendlyMessage": "Invalid configuration type for iframe widget",
+             "value": "STANDALONE_RICH_TEXT"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3",
+            "pageLayoutTabUniversalIdentifier": "d76966c6-7434-4a8e-96fe-393c35c1cb12"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "update"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Invalid configuration type for iframe widget",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "updated to another type alone",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdateWholePageLayoutWidget",
+    "variables": {
+     "id": "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3",
+     "input": {
+      "type": "STANDALONE_RICH_TEXT"
+     }
+    }
+   },
+   "tookMs": 556,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while updating page layout widget",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "pageLayoutWidget": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+             "message": "Invalid configuration type for standalone rich text widget \"Frame\". Expected STANDALONE_RICH_TEXT, got IFRAME",
+             "userFriendlyMessage": "Invalid configuration type for standalone rich text widget",
+             "value": "IFRAME"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3",
+            "pageLayoutTabUniversalIdentifier": "d76966c6-7434-4a8e-96fe-393c35c1cb12"
+           },
+           "metadataName": "pageLayoutWidget",
+           "type": "update"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "pageLayoutWidget": 1
+        },
+        "userFriendlyMessage": "Invalid configuration type for standalone rich text widget",
+        "message": "Validation failed for 1 pageLayoutWidget"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "as it was",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdatePageLayoutWithTabsAndWidgets",
+    "variables": {
+     "id": "01a2ae92-a32f-703c-8908-1bb7753849c0",
+     "input": {
+      "name": "eck-lw refusals",
+      "type": "DASHBOARD",
+      "objectMetadataId": null,
+      "isFirstTabPinned": true,
+      "tabs": [
+       {
+        "id": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+        "title": "First",
+        "position": 0,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "e916f00f-c7f0-4fb0-9317-22957dde98e8",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Text",
+          "type": "STANDALONE_RICH_TEXT",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "STANDALONE_RICH_TEXT",
+           "body": {
+            "blocknote": null,
+            "markdown": "Some *text*",
+            "tiptap": null,
+            "__typename": "RichTextBody"
+           },
+           "__typename": "StandaloneRichTextConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a",
+           "__typename": "IframeConfiguration"
+          },
+          "conditionalAvailability": null
+         },
+         {
+          "id": "51976927-64ae-413e-ade5-cc9fcf0850f6",
+          "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+          "title": "Number",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 8,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "AGGREGATE_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "label": null,
+           "displayDataLabel": false,
+           "numberFormat": null,
+           "description": null,
+           "filter": null,
+           "prefix": null,
+           "suffix": null,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "ratioAggregateConfig": null,
+           "__typename": "AggregateChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       },
+       {
+        "id": "7539c0d1-746f-4b47-b03a-106707b389b6",
+        "title": "Second",
+        "position": 1,
+        "icon": null,
+        "layoutMode": "GRID",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "3a935587-e04c-460c-85da-d3034f607956",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "title": "Bars",
+          "type": "GRAPH",
+          "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 6,
+           "columnSpan": 6
+          },
+          "configuration": {
+           "configurationType": "BAR_CHART",
+           "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+           "aggregateOperation": "COUNT",
+           "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+           "primaryAxisGroupBySubFieldName": null,
+           "primaryAxisDateGranularity": "DAY",
+           "primaryAxisOrderBy": "FIELD_ASC",
+           "primaryAxisManualSortOrder": null,
+           "secondaryAxisGroupByFieldMetadataId": null,
+           "secondaryAxisGroupBySubFieldName": null,
+           "secondaryAxisGroupByDateGranularity": "DAY",
+           "secondaryAxisOrderBy": null,
+           "secondaryAxisManualSortOrder": null,
+           "omitNullValues": null,
+           "axisNameDisplay": "NONE",
+           "displayDataLabel": false,
+           "displayLegend": true,
+           "numberFormat": null,
+           "rangeMin": null,
+           "rangeMax": null,
+           "color": null,
+           "description": null,
+           "filter": null,
+           "groupMode": null,
+           "layout": "VERTICAL",
+           "isCumulative": null,
+           "splitMultiValueFields": true,
+           "timezone": "UTC",
+           "firstDayOfTheWeek": 0,
+           "__typename": "BarChartConfiguration"
+          },
+          "conditionalAvailability": null
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "tookMs": 2347,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayoutWithTabsAndWidgets": {
+       "id": "01a2ae92-a32f-703c-8908-1bb7753849c0",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw refusals",
+       "type": "DASHBOARD",
+       "objectMetadataId": null,
+       "universalIdentifier": "01a2ae92-a32f-703c-8908-1bb7753849c0",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:59:35.343Z",
+       "updatedAt": "2026-12-25T19:00:10.189Z",
+       "deletedAt": null,
+       "filters": [],
+       "tabs": [
+        {
+         "id": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+         "isSystemSideEffect": false,
+         "title": "First",
+         "icon": null,
+         "position": 0,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "e916f00f-c7f0-4fb0-9317-22957dde98e8",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "e916f00f-c7f0-4fb0-9317-22957dde98e8",
+           "isSystemSideEffect": false,
+           "title": "Text",
+           "type": "STANDALONE_RICH_TEXT",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:59:35.924Z",
+           "updatedAt": "2026-12-25T18:59:59.124Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "STANDALONE_RICH_TEXT",
+            "body": {
+             "blocknote": null,
+             "markdown": "Some *text*",
+             "tiptap": null,
+             "__typename": "RichTextBody"
+            },
+            "__typename": "StandaloneRichTextConfiguration"
+           },
+           "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3",
+           "isSystemSideEffect": false,
+           "title": "Frame",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:59:35.924Z",
+           "updatedAt": "2026-12-25T18:59:59.124Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 4,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 4,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "51976927-64ae-413e-ade5-cc9fcf0850f6",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "51976927-64ae-413e-ade5-cc9fcf0850f6",
+           "isSystemSideEffect": false,
+           "title": "Number",
+           "type": "GRAPH",
+           "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T18:59:35.924Z",
+           "updatedAt": "2026-12-25T18:59:59.124Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 8,
+            "columnSpan": 4,
+            "row": 0,
+            "rowSpan": 4,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 8,
+            "rowSpan": 4,
+            "columnSpan": 4,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "AGGREGATE_CHART",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "aggregateOperation": "COUNT",
+            "label": null,
+            "displayDataLabel": false,
+            "numberFormat": null,
+            "description": null,
+            "filter": null,
+            "prefix": null,
+            "suffix": null,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 0,
+            "ratioAggregateConfig": null,
+            "__typename": "AggregateChartConfiguration"
+           },
+           "pageLayoutTabId": "d76966c6-7434-4a8e-96fe-393c35c1cb12",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae92-a32f-703c-8908-1bb7753849c0",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:59:35.921Z",
+         "updatedAt": "2026-12-25T18:59:35.921Z",
+         "__typename": "PageLayoutTab"
+        },
+        {
+         "id": "7539c0d1-746f-4b47-b03a-106707b389b6",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "7539c0d1-746f-4b47-b03a-106707b389b6",
+         "isSystemSideEffect": false,
+         "title": "Second",
+         "icon": null,
+         "position": 1,
+         "layoutMode": "GRID",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "3a935587-e04c-460c-85da-d3034f607956",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "3a935587-e04c-460c-85da-d3034f607956",
+           "isSystemSideEffect": false,
+           "title": "Bars",
+           "type": "GRAPH",
+           "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T18:59:35.925Z",
+           "updatedAt": "2026-12-25T18:59:59.124Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 6,
+            "row": 0,
+            "rowSpan": 6,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "GRID",
+            "row": 0,
+            "column": 0,
+            "rowSpan": 6,
+            "columnSpan": 6,
+            "__typename": "PageLayoutWidgetGridPosition"
+           },
+           "configuration": {
+            "configurationType": "BAR_CHART",
+            "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+            "aggregateOperation": "COUNT",
+            "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+            "primaryAxisGroupBySubFieldName": null,
+            "primaryAxisDateGranularity": "DAY",
+            "primaryAxisOrderBy": "FIELD_ASC",
+            "primaryAxisManualSortOrder": null,
+            "secondaryAxisGroupByFieldMetadataId": null,
+            "secondaryAxisGroupBySubFieldName": null,
+            "secondaryAxisGroupByDateGranularity": "DAY",
+            "secondaryAxisOrderBy": null,
+            "secondaryAxisManualSortOrder": null,
+            "omitNullValues": null,
+            "axisNameDisplay": "NONE",
+            "displayDataLabel": false,
+            "displayLegend": true,
+            "numberFormat": null,
+            "rangeMin": null,
+            "rangeMax": null,
+            "color": null,
+            "description": null,
+            "filter": null,
+            "groupMode": null,
+            "layout": "VERTICAL",
+            "isCumulative": null,
+            "splitMultiValueFields": true,
+            "timezone": "UTC",
+            "firstDayOfTheWeek": 0,
+            "__typename": "BarChartConfiguration"
+           },
+           "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae92-a32f-703c-8908-1bb7753849c0",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:59:35.921Z",
+         "updatedAt": "2026-12-25T19:00:20.163Z",
+         "__typename": "PageLayoutTab"
+        }
+       ],
+       "__typename": "PageLayout"
+      }
+     }
+    }
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"New\" CALL_RECORDING_SUMMARY in tab \"Second\" of layout \"eck-lw refusals\"",
+      "id": "01a2ae96-8538-7658-bb2f-ea766699871e"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"New\" CHAT in tab \"Second\" of layout \"eck-lw refusals\"",
+      "id": "01a2ae96-5b50-719c-af13-eae11d4d1a8c"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"New\" CHAT_THREADS in tab \"Second\" of layout \"eck-lw refusals\"",
+      "id": "01a2ae96-6817-73ea-a85f-af1e049f03c0"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"New\" EMAIL_THREAD in tab \"Second\" of layout \"eck-lw refusals\"",
+      "id": "01a2ae96-7479-7101-befb-5a7fe714092d"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"New\" IFRAME in tab \"Second\" of layout \"eck-lw refusals\"",
+      "id": "01a2ae96-24af-7519-8471-be52e17b57a0"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"New\" TASKS in tab \"Second\" of layout \"eck-lw refusals\"",
+      "id": "01a2ae96-3e2a-715a-8bc0-eeeae0737697"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      22
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae96-3e2a-715a-8bc0-eeeae0737697",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "New",
+          "type": "TASKS",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "configurationType": "TASKS"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:03:31.626Z",
+          "updatedAt": "2026-12-25T19:03:31.626Z",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae96-3e2a-715a-8bc0-eeeae0737697",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae96-3e2a-715a-8bc0-eeeae0737697"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae96-7479-7101-befb-5a7fe714092d",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "New",
+          "type": "EMAIL_THREAD",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "configurationType": "EMAIL_THREAD"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:03:45.529Z",
+          "updatedAt": "2026-12-25T19:03:45.529Z",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae96-7479-7101-befb-5a7fe714092d",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae96-7479-7101-befb-5a7fe714092d"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae96-5b50-719c-af13-eae11d4d1a8c",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "New",
+          "type": "CHAT",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "configurationType": "CHAT"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:03:39.088Z",
+          "updatedAt": "2026-12-25T19:03:39.088Z",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae96-5b50-719c-af13-eae11d4d1a8c",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae96-5b50-719c-af13-eae11d4d1a8c"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae96-8538-7658-bb2f-ea766699871e",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "New",
+          "type": "CALL_RECORDING_SUMMARY",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "configurationType": "CALL_RECORDING_SUMMARY"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:03:49.816Z",
+          "updatedAt": "2026-12-25T19:03:49.816Z",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae96-8538-7658-bb2f-ea766699871e",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae96-8538-7658-bb2f-ea766699871e"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae96-24af-7519-8471-be52e17b57a0",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "New",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "url": "https://example.com",
+           "height": 3,
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:03:25.103Z",
+          "updatedAt": "2026-12-25T19:03:25.103Z",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae96-24af-7519-8471-be52e17b57a0",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae96-24af-7519-8471-be52e17b57a0"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae96-6817-73ea-a85f-af1e049f03c0",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "New",
+          "type": "CHAT_THREADS",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 40,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "configurationType": "CHAT_THREADS"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T19:03:42.359Z",
+          "updatedAt": "2026-12-25T19:03:42.359Z",
+          "pageLayoutTabId": "7539c0d1-746f-4b47-b03a-106707b389b6",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae96-6817-73ea-a85f-af1e049f03c0",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae96-6817-73ea-a85f-af1e049f03c0"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      22
+     ],
+     "sameAs": "writer"
+    }
+   }
+  }
+ ],
+ "names": {
+  "f6b87482-d39f-4e34-8781-09b303019316": "pet",
+  "f8cb283b-aa66-4b47-a57f-84577bd254e2": "pet.id",
+  "2ada4702-8d41-48b1-bcbb-075bbaccb378": "pet.species",
+  "e1171791-2207-4595-b496-4a4bb19dd8d9": "company.employees",
+  "20202020-1c25-4d02-bf25-6aeccf7ea419": "workspace 20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "01a2ae92-a32f-703c-8908-1bb7753849c0": "layout \"eck-lw refusals\"",
+  "d76966c6-7434-4a8e-96fe-393c35c1cb12": "tab \"First\" of layout \"eck-lw refusals\"",
+  "7539c0d1-746f-4b47-b03a-106707b389b6": "tab \"Second\" of layout \"eck-lw refusals\"",
+  "e916f00f-c7f0-4fb0-9317-22957dde98e8": "widget \"Text\" STANDALONE_RICH_TEXT in tab \"First\" of layout \"eck-lw refusals\"",
+  "0d13bdd4-3e49-42a7-8ca8-e7651f5551f3": "widget \"Frame\" IFRAME in tab \"First\" of layout \"eck-lw refusals\"",
+  "51976927-64ae-413e-ade5-cc9fcf0850f6": "widget \"Number\" GRAPH in tab \"First\" of layout \"eck-lw refusals\"",
+  "3a935587-e04c-460c-85da-d3034f607956": "widget \"Bars\" GRAPH in tab \"Second\" of layout \"eck-lw refusals\"",
+  "01a2ae96-24af-7519-8471-be52e17b57a0": "widget \"New\" IFRAME in tab \"Second\" of layout \"eck-lw refusals\"",
+  "01a2ae96-3e2a-715a-8bc0-eeeae0737697": "widget \"New\" TASKS in tab \"Second\" of layout \"eck-lw refusals\"",
+  "01a2ae96-5b50-719c-af13-eae11d4d1a8c": "widget \"New\" CHAT in tab \"Second\" of layout \"eck-lw refusals\"",
+  "01a2ae96-6817-73ea-a85f-af1e049f03c0": "widget \"New\" CHAT_THREADS in tab \"Second\" of layout \"eck-lw refusals\"",
+  "01a2ae96-7479-7101-befb-5a7fe714092d": "widget \"New\" EMAIL_THREAD in tab \"Second\" of layout \"eck-lw refusals\"",
+  "01a2ae96-8538-7658-bb2f-ea766699871e": "widget \"New\" CALL_RECORDING_SUMMARY in tab \"Second\" of layout \"eck-lw refusals\""
+ }
+}

@@ -5,7 +5,9 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use crm_perm::{compute, Computed, FlagDef, Intrinsics, ObjectDef, Refusal, RoleDef};
+use crm_perm::{
+    compute, permission_flags, Computed, FlagDef, Intrinsics, ObjectDef, Refusal, RoleDef,
+};
 use serde_json::Value;
 
 fn eck(path: &str) -> PathBuf {
@@ -692,6 +694,24 @@ fn a_role_that_cannot_read_all_records_is_refused() {
     let mut r = role(&f, "Admin");
     r.can_read_all = false;
     assert!(refusal_of(&f, &r).contains("cannot read all records"));
+}
+
+#[test]
+fn a_role_whose_records_are_refused_still_has_its_flags() {
+    let f = fixtures();
+    let intrinsics = Intrinsics::builtin().unwrap();
+    let mut r = role(&f, "Guest");
+    r.can_read_all = false;
+    r.has_row_level = true;
+    let held = |r: &RoleDef| permission_flags(&intrinsics, r, &f.catalogue, &f.feature_flags);
+    assert_eq!(held(&r).unwrap(), Vec::<String>::new());
+    r.own_flags = vec!["ROLES".into()];
+    assert!(refusal_of(&f, &r).contains("row-level"));
+    assert_eq!(held(&r).unwrap(), ["ROLES"]);
+    r.can_update_all_settings = true;
+    assert!(held(&r).unwrap().contains(&"WORKSPACE".into()));
+    r.own_flags = vec!["NOT_IN_THE_CATALOGUE".into()];
+    assert!(held(&r).is_err());
 }
 
 #[test]

@@ -1,0 +1,573 @@
+{
+ "case": "filters/odd",
+ "title": "Filters that do not fit",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:03:13.237Z",
+ "steps": [
+  {
+   "step": "an operand that does not exist",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "ae5ff77a-9f00-49ea-b309-319f8cbacd8f",
+          "fieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+          "operand": "LIKES",
+          "value": "[\"NEW\"]",
+          "type": "SELECT",
+          "label": "Stage"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Query execution failed: Bar chart data retrieval failed: Unknown operand LIKES for SELECT filter",
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "an option that does not exist",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "5f71e6e0-de3f-493c-80c7-e45948e326cd",
+          "fieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+          "operand": "IS",
+          "value": "[\"NOWHERE\"]",
+          "type": "SELECT",
+          "label": "Stage"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Query execution failed: Bar chart data retrieval failed: invalid input value for enum workspace_1wgvd1injqtife6y4rvfbu3h5.opportunity_stage_enum: \"NOWHERE\"",
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "a value that is no list",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "69e9c156-2c37-4596-b2c0-735cf0c394d0",
+          "fieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+          "operand": "IS",
+          "value": "NEW",
+          "type": "SELECT",
+          "label": "Stage"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Query execution failed: Bar chart data retrieval failed: [\n  {\n    \"code\": \"custom\",\n    \"message\": \"Unexpected token 'N', \\\"NEW\\\" is not valid JSON\",\n    \"path\": []\n  }\n]",
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "an empty value",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "32cf9db4-e23d-4ccf-b7e0-2cfe44e9bb24",
+          "fieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+          "operand": "IS",
+          "value": "",
+          "type": "SELECT",
+          "label": "Stage"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "id": 30
+       },
+       {
+        "stage": "Screening",
+        "id": 24
+       },
+       {
+        "stage": "Meeting",
+        "id": 36
+       },
+       {
+        "stage": "Proposal",
+        "id": 39
+       },
+       {
+        "stage": "Customer",
+        "id": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "a field that does not exist",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "8765df6d-aeea-4d99-ad7c-fd7b8a744213",
+          "fieldMetadataId": "5420f2f7-7910-4ee5-a5c0-e1dc52bc0cc6",
+          "operand": "IS",
+          "value": "[\"NEW\"]"
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "id": 30
+       },
+       {
+        "stage": "Screening",
+        "id": 24
+       },
+       {
+        "stage": "Meeting",
+        "id": 36
+       },
+       {
+        "stage": "Proposal",
+        "id": 39
+       },
+       {
+        "stage": "Customer",
+        "id": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "a field of another object",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "b554d844-c569-45bd-85dd-e8d2be2ff5ba",
+          "fieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+          "operand": "IS",
+          "value": "[\"CAT\"]",
+          "type": "SELECT",
+          "label": "Species"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Object opportunity doesn't have any \"species\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }.",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "an old operand",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "0301b0cd-be57-43e2-b808-780db54921e8",
+          "fieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+          "operand": "is",
+          "value": "[\"NEW\"]",
+          "type": "SELECT",
+          "label": "Stage"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Query execution failed: Bar chart data retrieval failed: Unknown operand is for SELECT filter",
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "a list for a filter",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "filter": []
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "filter must be an object",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "a text for a filter",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "filter": "stage"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "filter must be an object",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "null",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "opportunity",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "d020b67f-e032-4836-acbd-5bff145132f4",
+       "layout": "VERTICAL",
+       "filter": null
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "stage": "New",
+        "id": 30
+       },
+       {
+        "stage": "Screening",
+        "id": 24
+       },
+       {
+        "stage": "Meeting",
+        "id": 36
+       },
+       {
+        "stage": "Proposal",
+        "id": 39
+       },
+       {
+        "stage": "Customer",
+        "id": 21
+       }
+      ],
+      "indexBy": "stage",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Stage",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "New": "NEW",
+       "Screening": "SCREENING",
+       "Meeting": "MEETING",
+       "Proposal": "PROPOSAL",
+       "Customer": "CUSTOMER"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

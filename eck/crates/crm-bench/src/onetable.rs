@@ -781,7 +781,7 @@ fn event_from_row(row: Value) -> Result<Event, StoreError> {
         origin: get_string(&row, "origin")?,
         seq: as_u64(row.get("seq").unwrap_or(&Value::None), "crm_event.seq")?,
         batch: get_string(&row, "batch")?,
-        key,
+        key: key.into(),
         kind,
         before: data("before")?,
         after: data("after")?,
@@ -888,11 +888,7 @@ mod tests {
     }
 
     fn batch(changes: Vec<Change>) -> WriteBatch {
-        WriteBatch {
-            at: "2026-11-19T09:30:00.000000Z".into(),
-            actor: json!({}),
-            changes,
-        }
+        WriteBatch::new("2026-11-19T09:30:00.000000Z", json!({}), changes)
     }
 
     /// The frozen writer still writes and reads its layout: create, replace

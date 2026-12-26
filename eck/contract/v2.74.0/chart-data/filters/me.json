@@ -1,0 +1,522 @@
+{
+ "case": "filters/me",
+ "title": "A filter on \"me\", by who asks",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:03:12.570Z",
+ "steps": [
+  {
+   "step": "admin",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "task",
+   "fields": {
+    "x": "status",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "dfe5c56b-e5a4-45f8-a8be-9a18d838fe34",
+       "fieldMetadataId": "0bde982d-0188-441f-aacc-57d021085eb8",
+       "operand": "IS",
+       "value": "{\"isCurrentWorkspaceMemberSelected\":true,\"selectedRecordIds\":[]}",
+       "type": "RELATION",
+       "label": "Assignee"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "728a32ca-f876-496b-a326-687063a336f3",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "35dbd877-8f39-42ae-9f28-b3d3b48ce775",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "09f5d846-1284-4f9f-b546-453e1dfbd5b8",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "dfe5c56b-e5a4-45f8-a8be-9a18d838fe34",
+          "fieldMetadataId": "0bde982d-0188-441f-aacc-57d021085eb8",
+          "operand": "IS",
+          "value": "{\"isCurrentWorkspaceMemberSelected\":true,\"selectedRecordIds\":[]}",
+          "type": "RELATION",
+          "label": "Assignee"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [],
+      "indexBy": "status",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Status",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {}
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [TaskGroupByInput!]!, $filter: TaskFilterInput, $orderBy: [TaskOrderByWithGroupByInput!], $limit: Int) { tasksGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "status": true
+      }
+     ],
+     "orderBy": [
+      {
+       "status": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "assigneeId": {
+       "in": [
+        "20202020-463f-435b-828c-107e007a2711"
+       ]
+      }
+     }
+    },
+    "answer": []
+   },
+   "agrees": true
+  },
+  {
+   "step": "member",
+   "as": "member (Member)",
+   "chart": "bar",
+   "object": "task",
+   "fields": {
+    "x": "status",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "7ac4a6be-f101-445b-909c-5c66e9027d98",
+       "fieldMetadataId": "0bde982d-0188-441f-aacc-57d021085eb8",
+       "operand": "IS",
+       "value": "{\"isCurrentWorkspaceMemberSelected\":true,\"selectedRecordIds\":[]}",
+       "type": "RELATION",
+       "label": "Assignee"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "728a32ca-f876-496b-a326-687063a336f3",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "35dbd877-8f39-42ae-9f28-b3d3b48ce775",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "09f5d846-1284-4f9f-b546-453e1dfbd5b8",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "7ac4a6be-f101-445b-909c-5c66e9027d98",
+          "fieldMetadataId": "0bde982d-0188-441f-aacc-57d021085eb8",
+          "operand": "IS",
+          "value": "{\"isCurrentWorkspaceMemberSelected\":true,\"selectedRecordIds\":[]}",
+          "type": "RELATION",
+          "label": "Assignee"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "status": "To do",
+        "id": 355
+       },
+       {
+        "status": "In progress",
+        "id": 175
+       },
+       {
+        "status": "Done",
+        "id": 69
+       }
+      ],
+      "indexBy": "status",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Status",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "To do": "TODO",
+       "In progress": "IN_PROGRESS",
+       "Done": "DONE"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [TaskGroupByInput!]!, $filter: TaskFilterInput, $orderBy: [TaskOrderByWithGroupByInput!], $limit: Int) { tasksGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "status": true
+      }
+     ],
+     "orderBy": [
+      {
+       "status": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "assigneeId": {
+       "in": [
+        "20202020-77d5-4cb6-b60a-f4a835a85d61"
+       ]
+      }
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TODO"
+      ],
+      "totalCount": 355
+     },
+     {
+      "groupByDimensionValues": [
+       "IN_PROGRESS"
+      ],
+      "totalCount": 175
+     },
+     {
+      "groupByDimensionValues": [
+       "DONE"
+      ],
+      "totalCount": 69
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "demo",
+   "as": "demo (Object-restricted)",
+   "chart": "bar",
+   "object": "task",
+   "fields": {
+    "x": "status",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "ee4c4c32-ab16-4b52-93a1-188f815bc8f8",
+       "fieldMetadataId": "0bde982d-0188-441f-aacc-57d021085eb8",
+       "operand": "IS",
+       "value": "{\"isCurrentWorkspaceMemberSelected\":true,\"selectedRecordIds\":[]}",
+       "type": "RELATION",
+       "label": "Assignee"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "728a32ca-f876-496b-a326-687063a336f3",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "35dbd877-8f39-42ae-9f28-b3d3b48ce775",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "09f5d846-1284-4f9f-b546-453e1dfbd5b8",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "ee4c4c32-ab16-4b52-93a1-188f815bc8f8",
+          "fieldMetadataId": "0bde982d-0188-441f-aacc-57d021085eb8",
+          "operand": "IS",
+          "value": "{\"isCurrentWorkspaceMemberSelected\":true,\"selectedRecordIds\":[]}",
+          "type": "RELATION",
+          "label": "Assignee"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "status": "To do",
+        "id": 341
+       },
+       {
+        "status": "In progress",
+        "id": 173
+       },
+       {
+        "status": "Done",
+        "id": 77
+       }
+      ],
+      "indexBy": "status",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Status",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "To do": "TODO",
+       "In progress": "IN_PROGRESS",
+       "Done": "DONE"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [TaskGroupByInput!]!, $filter: TaskFilterInput, $orderBy: [TaskOrderByWithGroupByInput!], $limit: Int) { tasksGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "status": true
+      }
+     ],
+     "orderBy": [
+      {
+       "status": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "assigneeId": {
+       "in": [
+        "20202020-0687-4c41-b707-ed1bfca972a7"
+       ]
+      }
+     }
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TODO"
+      ],
+      "totalCount": 341
+     },
+     {
+      "groupByDimensionValues": [
+       "IN_PROGRESS"
+      ],
+      "totalCount": 173
+     },
+     {
+      "groupByDimensionValues": [
+       "DONE"
+      ],
+      "totalCount": 77
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "key",
+   "as": "key (the API key)",
+   "chart": "bar",
+   "object": "task",
+   "fields": {
+    "x": "status",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "4b4ae835-959f-4a71-92cc-a2f2f0f526ae",
+       "fieldMetadataId": "0bde982d-0188-441f-aacc-57d021085eb8",
+       "operand": "IS",
+       "value": "{\"isCurrentWorkspaceMemberSelected\":true,\"selectedRecordIds\":[]}",
+       "type": "RELATION",
+       "label": "Assignee"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "728a32ca-f876-496b-a326-687063a336f3",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "35dbd877-8f39-42ae-9f28-b3d3b48ce775",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "09f5d846-1284-4f9f-b546-453e1dfbd5b8",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "4b4ae835-959f-4a71-92cc-a2f2f0f526ae",
+          "fieldMetadataId": "0bde982d-0188-441f-aacc-57d021085eb8",
+          "operand": "IS",
+          "value": "{\"isCurrentWorkspaceMemberSelected\":true,\"selectedRecordIds\":[]}",
+          "type": "RELATION",
+          "label": "Assignee"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "status": "To do",
+        "id": 1050
+       },
+       {
+        "status": "In progress",
+        "id": 525
+       },
+       {
+        "status": "Done",
+        "id": 225
+       }
+      ],
+      "indexBy": "status",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Status",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "To do": "TODO",
+       "In progress": "IN_PROGRESS",
+       "Done": "DONE"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [TaskGroupByInput!]!, $filter: TaskFilterInput, $orderBy: [TaskOrderByWithGroupByInput!], $limit: Int) { tasksGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "status": true
+      }
+     ],
+     "orderBy": [
+      {
+       "status": "AscNullsLast"
+      }
+     ],
+     "limit": 101,
+     "filter": {}
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "TODO"
+      ],
+      "totalCount": 1050
+     },
+     {
+      "groupByDimensionValues": [
+       "IN_PROGRESS"
+      ],
+      "totalCount": 525
+     },
+     {
+      "groupByDimensionValues": [
+       "DONE"
+      ],
+      "totalCount": 225
+     }
+    ]
+   },
+   "agrees": true
+  }
+ ]
+}

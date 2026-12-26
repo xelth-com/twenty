@@ -55,6 +55,47 @@ pub fn check(
     op: &Operation<'_>,
     variables: &Map<String, Value>,
 ) -> Result<Option<Invalid>, Refusal> {
+    let checked = walk(schema, doc, op, &schema.query)?;
+    for (name, ty) in &checked.var_types {
+        if let Some(v) = variables.get(name) {
+            if !value_ok(schema, ty, v) {
+                return Err(Refusal::new(
+                    "variable",
+                    format!("the value of ${name} does not coerce to {}", ty.render()),
+                ));
+            }
+        } else if ty.is_non_null() && !checked.var_defaults.get(name).copied().unwrap_or(false) {
+            return Err(Refusal::new(
+                "variable",
+                format!(
+                    "${name} of type {} is required and was not supplied",
+                    ty.render()
+                ),
+            ));
+        }
+    }
+    checked.outcome()
+}
+
+/// [`check`] for a mutation, whose variables are judged by whoever binds them.
+pub fn check_mutation(
+    schema: &Schema,
+    doc: &Doc,
+    op: &Operation<'_>,
+) -> Result<Option<Invalid>, Refusal> {
+    let root = schema
+        .mutation
+        .as_deref()
+        .ok_or_else(|| Refusal::new("validation", "the schema has no mutation type"))?;
+    walk(schema, doc, op, root)?.outcome()
+}
+
+fn walk<'a, 'd>(
+    schema: &'a Schema,
+    doc: &Doc,
+    op: &'a Operation<'d>,
+    root: &str,
+) -> Result<Checker<'a, 'd>, Refusal> {
     let mut c = Checker {
         schema,
         op,
@@ -93,8 +134,7 @@ pub fn check(
                 .is_some_and(|d| !matches!(d, gql::Value::Null)),
         );
     }
-    let root = schema.query.clone();
-    c.selection_set(op.selection, &root)?;
+    c.selection_set(op.selection, root)?;
     // fragments that are used must be checked on their own, whatever the places they are spread at
     while let Some(name) = c
         .used_fragments
@@ -146,29 +186,7 @@ pub fn check(
             c.error(message, def.position);
         }
     }
-    for (name, ty) in &c.var_types {
-        if let Some(v) = variables.get(name) {
-            if !value_ok(schema, ty, v) {
-                return Err(Refusal::new(
-                    "variable",
-                    format!("the value of ${name} does not coerce to {}", ty.render()),
-                ));
-            }
-        } else if ty.is_non_null() && !c.var_defaults.get(name).copied().unwrap_or(false) {
-            return Err(Refusal::new(
-                "variable",
-                format!(
-                    "${name} of type {} is required and was not supplied",
-                    ty.render()
-                ),
-            ));
-        }
-    }
-    match c.errors.len() {
-        0 => Ok(None),
-        1 => Ok(c.errors.pop()),
-        n => Err(Refusal::new("validation", format!("{n} validation errors at once; the order the reference lists them in is not reproduced"))),
-    }
+    Ok(c)
 }
 
 struct Checker<'a, 'd> {
@@ -183,6 +201,14 @@ struct Checker<'a, 'd> {
 }
 
 impl Checker<'_, '_> {
+    fn outcome(mut self) -> Result<Option<Invalid>, Refusal> {
+        match self.errors.len() {
+            0 => Ok(None),
+            1 => Ok(self.errors.pop()),
+            n => Err(Refusal::new("validation", format!("{n} validation errors at once; the order the reference lists them in is not reproduced"))),
+        }
+    }
+
     fn selection_set(&mut self, set: &Sel, parent: &str) -> Result<(), Refusal> {
         let parent_kind = self
             .schema

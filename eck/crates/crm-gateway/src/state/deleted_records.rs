@@ -9,28 +9,22 @@ use crm_views::Context;
 use tracing::{info, warn};
 
 use super::write::{Made, MAX_ATTEMPTS};
-use super::StateServing;
+use super::{Current, StateServing};
+
+impl Current {
+    /// Whether an item points at one of these records.
+    fn menu_names(&self, records: &BTreeSet<String>) -> bool {
+        let mut items = self
+            .state
+            .navigation_items()
+            .filter(|i| i.view_id.is_none());
+        items.any(|item| {
+            crm_state::navigation::target(item).is_some_and(|(_, record)| records.contains(record))
+        })
+    }
+}
 
 impl StateServing {
-    /// The records of the objects `concerned` that an item would go with.
-    pub(crate) async fn records_in_the_menu(
-        &self,
-        concerned: impl Fn(&str) -> bool,
-    ) -> BTreeSet<(String, String)> {
-        let Ok((state, None)) = self.current().await else {
-            return BTreeSet::new();
-        };
-        let mut found = BTreeSet::new();
-        for item in state.navigation_items().filter(|i| i.view_id.is_none()) {
-            if let Some((object, record)) = crm_state::navigation::target(item) {
-                if concerned(object) {
-                    found.insert((object.to_owned(), record.to_owned()));
-                }
-            }
-        }
-        found
-    }
-
     /// Removes the items of deleted records, after the answer to the delete.
     pub fn records_deleted(self: &Arc<Self>, workspace: String, records: BTreeSet<String>) {
         if records.is_empty() {
@@ -49,9 +43,15 @@ impl StateServing {
         workspace: String,
         records: &BTreeSet<String>,
     ) -> Result<(), String> {
+        // Most deletions concern no item: they hold up no write of the state. The reference's job goes by the record ids, too, over the
+        // menu of the moment it runs (navigation-menu-item-deletion.service.ts).
+        let current = self.current().await.map_err(|e| e.to_string())?;
+        if !current.menu_names(records) {
+            return Ok(());
+        }
         for _ in 0..MAX_ATTEMPTS {
             let held = self.writing.clone().lock_owned().await;
-            let current = self.current_marked().await.map_err(|e| e.to_string())?;
+            let current = self.current().await.map_err(|e| e.to_string())?;
             if current.stale.is_some() {
                 return Err("the stored workspace state is stale".into());
             }

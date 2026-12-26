@@ -44,6 +44,16 @@ fn main() {
     std::process::exit(if ok { 0 } else { 1 });
 }
 
+fn model_of(kind: &EventKind) -> serde_json::Value {
+    match kind {
+        EventKind::Model(edit) => serde_json::json!({
+            "change": edit.change, "rules": edit.rules, "edited": edit.edited,
+            "revisionBefore": edit.revision_before, "revisionAfter": edit.revision_after,
+        }),
+        _ => serde_json::Value::Null,
+    }
+}
+
 async fn check(dir: PathBuf, since: u64, mut dump: Option<BufWriter<std::fs::File>>) -> bool {
     let store = StandaloneStore::open_existing(
         &dir,
@@ -69,6 +79,7 @@ async fn check(dir: PathBuf, since: u64, mut dump: Option<BufWriter<std::fs::Fil
                 let line = serde_json::json!({
                     "seq": event.seq, "batch": event.batch, "at": event.at, "object": event.key.object, "id": event.key.id,
                     "kind": event.kind.as_str(), "before": event.before, "after": event.after, "actor": event.actor,
+                    "model": model_of(&event.kind),
                 });
                 writeln!(dump, "{line}").expect("the dump is written");
             }
@@ -89,9 +100,23 @@ async fn check(dir: PathBuf, since: u64, mut dump: Option<BufWriter<std::fs::Fil
                     batches.insert(event.batch.clone(), identity);
                 }
             }
-            let key = (event.key.object.to_string(), event.key.id.to_string());
+            let Some(id) = event.key.id else {
+                match &event.kind {
+                    EventKind::Model(edit) if edit.edited > 0 && event.before.is_none() => {}
+                    _ => problems.push(format!(
+                        "seq {}: an event of no record that edits none",
+                        event.seq
+                    )),
+                }
+                continue;
+            };
+            let key = (event.key.object.to_string(), id.to_string());
             let previous = life.get(&key).copied();
-            match event.kind {
+            match &event.kind {
+                EventKind::Model(_) => problems.push(format!(
+                    "seq {}: a model event of one record {}",
+                    event.seq, key.1
+                )),
                 EventKind::Created => {
                     if event.before.is_some() || event.after.is_none() {
                         problems.push(format!(

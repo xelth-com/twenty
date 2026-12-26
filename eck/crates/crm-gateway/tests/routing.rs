@@ -235,8 +235,9 @@ async fn rig(configured: bool) -> Rig {
         Unserved::Refuse,
         TextOrder::Refuse,
     )
+    .await
     .unwrap();
-    native.enable_state().await.unwrap();
+    native.enable_state();
     let upstream = Upstream::default();
     let upstream_addr = serve(
         Router::new()

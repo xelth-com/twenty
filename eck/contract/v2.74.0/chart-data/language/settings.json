@@ -1,0 +1,1093 @@
+{
+ "case": "language/settings",
+ "title": "A Member whose profile has another time zone, first day of the week, date and number format; the chart names no zone",
+ "note": "the profile was {\"timeZone\":\"system\",\"calendarStartDay\":7,\"dateFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\"}",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:21:04.020Z",
+ "steps": [
+  {
+   "step": "days",
+   "as": "member (Member)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "closeDate": "Nov 20, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 21, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Nov 22, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Nov 23, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Nov 24, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Nov 25, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Nov 26, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Nov 27, 2026",
+        "id": 5
+       },
+       {
+        "closeDate": "Nov 28, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 29, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Nov 30, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 1, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 2, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 3, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 4, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 5, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 6, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 7, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 8, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 9, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 10, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 11, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 12, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 13, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 14, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 15, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 16, 2026",
+        "id": 3
+       },
+       {
+        "closeDate": "Dec 17, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 18, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 19, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 20, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 21, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 22, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 23, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 24, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 25, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 26, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 27, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Dec 28, 2026",
+        "id": 4
+       },
+       {
+        "closeDate": "Dec 29, 2026",
+        "id": 0
+       },
+       {
+        "closeDate": "Dec 30, 2026",
+        "id": 1
+       },
+       {
+        "closeDate": "Dec 31, 2026",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 1, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 2, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Jan 3, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Jan 4, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 5, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 6, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 7, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 8, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 9, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Jan 10, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Jan 11, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Jan 12, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 13, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Jan 14, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 15, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 16, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Jan 17, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 18, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 19, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 20, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 21, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 22, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 23, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 24, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 25, 2027",
+        "id": 5
+       },
+       {
+        "closeDate": "Jan 26, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Jan 27, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Jan 28, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 29, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 30, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Jan 31, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Feb 1, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Feb 2, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Feb 3, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Feb 4, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Feb 5, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Feb 6, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Feb 7, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Feb 8, 2027",
+        "id": 6
+       },
+       {
+        "closeDate": "Feb 9, 2027",
+        "id": 3
+       },
+       {
+        "closeDate": "Feb 10, 2027",
+        "id": 0
+       },
+       {
+        "closeDate": "Feb 11, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Feb 12, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Feb 13, 2027",
+        "id": 1
+       },
+       {
+        "closeDate": "Feb 14, 2027",
+        "id": 2
+       },
+       {
+        "closeDate": "Feb 15, 2027",
+        "id": 1
+       }
+      ],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 20, 2026": "2026-11-20",
+       "Nov 21, 2026": "2026-11-21",
+       "Nov 22, 2026": "2026-11-22",
+       "Nov 23, 2026": "2026-11-23",
+       "Nov 24, 2026": "2026-11-24",
+       "Nov 25, 2026": "2026-11-25",
+       "Nov 26, 2026": "2026-11-26",
+       "Nov 27, 2026": "2026-11-27",
+       "Nov 28, 2026": "2026-11-28",
+       "Nov 29, 2026": "2026-11-29",
+       "Nov 30, 2026": "2026-11-30",
+       "Dec 1, 2026": "2026-12-01",
+       "Dec 2, 2026": "2026-12-02",
+       "Dec 3, 2026": "2026-12-03",
+       "Dec 4, 2026": "2026-12-04",
+       "Dec 5, 2026": "2026-12-05",
+       "Dec 6, 2026": "2026-12-06",
+       "Dec 7, 2026": "2026-12-07",
+       "Dec 8, 2026": "2026-12-08",
+       "Dec 9, 2026": "2026-12-09",
+       "Dec 10, 2026": "2026-12-10",
+       "Dec 11, 2026": "2026-12-11",
+       "Dec 12, 2026": "2026-12-12",
+       "Dec 13, 2026": "2026-12-13",
+       "Dec 14, 2026": "2026-12-14",
+       "Dec 15, 2026": "2026-12-15",
+       "Dec 16, 2026": "2026-12-16",
+       "Dec 17, 2026": "2026-12-17",
+       "Dec 18, 2026": "2026-12-18",
+       "Dec 19, 2026": "2026-12-19",
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 22, 2026": "2026-12-22",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 25, 2026": "2026-12-25",
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27",
+       "Dec 28, 2026": "2026-12-28",
+       "Dec 29, 2026": "2026-12-29",
+       "Dec 30, 2026": "2026-12-30",
+       "Dec 31, 2026": "2026-12-31",
+       "Jan 1, 2027": "2027-01-01",
+       "Jan 2, 2027": "2027-01-02",
+       "Jan 3, 2027": "2027-01-03",
+       "Jan 4, 2027": "2027-01-04",
+       "Jan 5, 2027": "2027-01-05",
+       "Jan 6, 2027": "2027-01-06",
+       "Jan 7, 2027": "2027-01-07",
+       "Jan 8, 2027": "2027-01-08",
+       "Jan 9, 2027": "2027-01-09",
+       "Jan 10, 2027": "2027-01-10",
+       "Jan 11, 2027": "2027-01-11",
+       "Jan 12, 2027": "2027-01-12",
+       "Jan 13, 2027": "2027-01-13",
+       "Jan 14, 2027": "2027-01-14",
+       "Jan 15, 2027": "2027-01-15",
+       "Jan 16, 2027": "2027-01-16",
+       "Jan 17, 2027": "2027-01-17",
+       "Jan 18, 2027": "2027-01-18",
+       "Jan 19, 2027": "2027-01-19",
+       "Jan 20, 2027": "2027-01-20",
+       "Jan 21, 2027": "2027-01-21",
+       "Jan 22, 2027": "2027-01-22",
+       "Jan 23, 2027": "2027-01-23",
+       "Jan 24, 2027": "2027-01-24",
+       "Jan 25, 2027": "2027-01-25",
+       "Jan 26, 2027": "2027-01-26",
+       "Jan 27, 2027": "2027-01-27",
+       "Jan 28, 2027": "2027-01-28",
+       "Jan 29, 2027": "2027-01-29",
+       "Jan 30, 2027": "2027-01-30",
+       "Jan 31, 2027": "2027-01-31",
+       "Feb 1, 2027": "2027-02-01",
+       "Feb 2, 2027": "2027-02-02",
+       "Feb 3, 2027": "2027-02-03",
+       "Feb 4, 2027": "2027-02-04",
+       "Feb 5, 2027": "2027-02-05",
+       "Feb 6, 2027": "2027-02-06",
+       "Feb 7, 2027": "2027-02-07",
+       "Feb 8, 2027": "2027-02-08",
+       "Feb 9, 2027": "2027-02-09",
+       "Feb 10, 2027": "2027-02-10",
+       "Feb 11, 2027": "2027-02-11",
+       "Feb 12, 2027": "2027-02-12",
+       "Feb 13, 2027": "2027-02-13",
+       "Feb 14, 2027": "2027-02-14",
+       "Feb 15, 2027": "2027-02-15"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 75
+   },
+   "agrees": true
+  },
+  {
+   "step": "weeks",
+   "as": "member (Member)",
+   "chart": "line",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "WEEK"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "WEEK"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_9da2b3cfd6fbb4a1:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "Nov 16 - 22, 2026",
+          "y": 6
+         },
+         {
+          "x": "Nov 23 - 29, 2026",
+          "y": 16
+         },
+         {
+          "x": "Nov 30 - Dec 6, 2026",
+          "y": 11
+         },
+         {
+          "x": "Dec 7 - 13, 2026",
+          "y": 12
+         },
+         {
+          "x": "Dec 14 - 20, 2026",
+          "y": 10
+         },
+         {
+          "x": "Dec 21 - 27, 2026",
+          "y": 7
+         },
+         {
+          "x": "Dec 28, 2026 - Jan 3, 2027",
+          "y": 11
+         },
+         {
+          "x": "Jan 4 - 10, 2027",
+          "y": 9
+         },
+         {
+          "x": "Jan 11 - 17, 2027",
+          "y": 10
+         },
+         {
+          "x": "Jan 18 - 24, 2027",
+          "y": 8
+         },
+         {
+          "x": "Jan 25 - 31, 2027",
+          "y": 18
+         },
+         {
+          "x": "Feb 1 - 7, 2027",
+          "y": 15
+         },
+         {
+          "x": "Feb 8 - 14, 2027",
+          "y": 16
+         },
+         {
+          "x": "Feb 15 - 21, 2027",
+          "y": 1
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 16 - 22, 2026": "2026-11-16",
+       "Nov 23 - 29, 2026": "2026-11-23",
+       "Nov 30 - Dec 6, 2026": "2026-11-30",
+       "Dec 7 - 13, 2026": "2026-12-07",
+       "Dec 14 - 20, 2026": "2026-12-14",
+       "Dec 21 - 27, 2026": "2026-12-21",
+       "Dec 28, 2026 - Jan 3, 2027": "2026-12-28",
+       "Jan 4 - 10, 2027": "2027-01-04",
+       "Jan 11 - 17, 2027": "2027-01-11",
+       "Jan 18 - 24, 2027": "2027-01-18",
+       "Jan 25 - 31, 2027": "2027-01-25",
+       "Feb 1 - 7, 2027": "2027-02-01",
+       "Feb 8 - 14, 2027": "2027-02-08",
+       "Feb 15 - 21, 2027": "2027-02-15"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "WEEK",
+        "timeZone": "UTC",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "WEEK"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 14
+   },
+   "agrees": true
+  },
+  {
+   "step": "amounts",
+   "as": "member (Member)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "amount.amountMicros"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "97575a94-fb8c-4a55-abf9-c864c1102046",
+       "primaryAxisGroupBySubFieldName": "amountMicros",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "amountAmountMicros": "45b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "65b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "75b",
+        "id": 6
+       },
+       {
+        "amountAmountMicros": "85b",
+        "id": 6
+       },
+       {
+        "amountAmountMicros": "95b",
+        "id": 6
+       },
+       {
+        "amountAmountMicros": "120b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "125b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "155b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "165b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "180b",
+        "id": 6
+       },
+       {
+        "amountAmountMicros": "195b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "210b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "240b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "280b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "290b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "320b",
+        "id": 6
+       },
+       {
+        "amountAmountMicros": "340b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "350b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "380b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "420b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "430b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "450b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "490b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "540b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "580b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "620b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "670b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "680b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "720b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "750b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "780b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "850b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "890b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "950b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "1100b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "1200b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "1350b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "1500b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "1600b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "1800b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "1950b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "2100b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "2500b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "2800b",
+        "id": 3
+       },
+       {
+        "amountAmountMicros": "3200b",
+        "id": 3
+       }
+      ],
+      "indexBy": "amountAmountMicros",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Amount",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "45b": "45000000000",
+       "65b": "65000000000",
+       "75b": "75000000000",
+       "85b": "85000000000",
+       "95b": "95000000000",
+       "120b": "120000000000",
+       "125b": "125000000000",
+       "155b": "155000000000",
+       "165b": "165000000000",
+       "180b": "180000000000",
+       "195b": "195000000000",
+       "210b": "210000000000",
+       "240b": "240000000000",
+       "280b": "280000000000",
+       "290b": "290000000000",
+       "320b": "320000000000",
+       "340b": "340000000000",
+       "350b": "350000000000",
+       "380b": "380000000000",
+       "420b": "420000000000",
+       "430b": "430000000000",
+       "450b": "450000000000",
+       "490b": "490000000000",
+       "540b": "540000000000",
+       "580b": "580000000000",
+       "620b": "620000000000",
+       "670b": "670000000000",
+       "680b": "680000000000",
+       "720b": "720000000000",
+       "750b": "750000000000",
+       "780b": "780000000000",
+       "850b": "850000000000",
+       "890b": "890000000000",
+       "950b": "950000000000",
+       "1100b": "1100000000000",
+       "1200b": "1200000000000",
+       "1350b": "1350000000000",
+       "1500b": "1500000000000",
+       "1600b": "1600000000000",
+       "1800b": "1800000000000",
+       "1950b": "1950000000000",
+       "2100b": "2100000000000",
+       "2500b": "2500000000000",
+       "2800b": "2800000000000",
+       "3200b": "3200000000000"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "amount": {
+        "amountMicros": true
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "amount": {
+        "amountMicros": "AscNullsLast"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 45
+   },
+   "agrees": true
+  },
+  {
+   "step": "today",
+   "as": "member (Member)",
+   "chart": "bar",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY",
+    "filter": {
+     "recordFilters": [
+      {
+       "id": "e58a4ce3-7122-430f-b3cc-5fc8c399d6ac",
+       "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "operand": "IS_TODAY",
+       "value": "",
+       "type": "DATE_TIME",
+       "label": "Close date"
+      }
+     ],
+     "recordFilterGroups": []
+    }
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "primaryAxisDateGranularity": "DAY",
+       "layout": "VERTICAL",
+       "filter": {
+        "recordFilters": [
+         {
+          "id": "e58a4ce3-7122-430f-b3cc-5fc8c399d6ac",
+          "fieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+          "operand": "IS_TODAY",
+          "value": "",
+          "type": "DATE_TIME",
+          "label": "Close date"
+         }
+        ],
+        "recordFilterGroups": []
+       }
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [],
+      "indexBy": "closeDate",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Close date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {}
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101,
+     "filter": {
+      "and": [
+       {
+        "closeDate": {
+         "gte": "2026-12-25T00:00:00Z"
+        }
+       },
+       {
+        "closeDate": {
+         "lt": "2026-12-26T00:00:00Z"
+        }
+       }
+      ]
+     }
+    },
+    "answer": []
+   },
+   "agrees": true
+  }
+ ]
+}

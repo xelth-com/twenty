@@ -3,7 +3,7 @@
 //! command-menu items, applications and their components - is answered from the stored copy
 //! (`crm-state`), equal to the reference, with `x-eck-served: native`. Everything else goes the way
 //! it goes without this layer. Off by default (`ECK_CRM_NATIVE_STATE=on`), and, like native records,
-//! only on a loopback address.
+//! only on a loopback address. The state is loaded either way: records are served by what it says.
 //!
 //! **Never a stale answer.** Until view editing is native (WP-064) a mutation on `/metadata` still
 //! goes to the reference, and then the reference has moved and the copy has not. So a mutation that
@@ -25,8 +25,12 @@
 //! **The caller's language** (WP-083). The state is stored in English; what the reference shows differently in another locale is stored
 //! beside it and put in as the answer is made. A locale the store does not hold is not served.
 
+mod change;
 mod deleted_records;
 mod identifiers;
+pub mod model;
+pub(crate) mod rights;
+mod settled;
 mod write;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -34,6 +38,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::SystemTime;
 
 use anyhow::{bail, Context};
+use crm_exec::SearchDefinitions;
 use crm_state::config::Config as StateConfig;
 use crm_state::locale::{Language, LocaleTexts};
 use crm_state::navigation::{self, Viewer};
@@ -45,7 +50,10 @@ use crm_state::reader::{Outcome, Reader};
 use crm_state::schema::Schema;
 use crm_state::viewstate::STATE_FORMAT;
 use crm_state::Refusal;
-use crm_store::{read_state, read_state_locale, read_state_mark, StateStale, Store};
+use crm_store::{
+    read_state_locale, read_state_mark, read_workspace, ModelStamp, StateMark, StateStale, Store,
+    StoredWorkspace,
+};
 use serde_json::{json, Map, Value};
 use tokio::sync::{Mutex, RwLock};
 use tracing::{info, warn};
@@ -54,9 +62,11 @@ use crate::config::Unserved;
 use crate::locale::{self, Spoken, SOURCE};
 use crate::native::refusal;
 use crate::release::contract_text;
-use crate::stream::Streams;
+use crate::snapshot::{Beside, Models, WorkspaceSnapshot};
+use crate::stream::{Owned, Streams};
 use crate::surface::Decisions;
 
+pub(crate) use settled::{Unsettled, Wrote};
 pub(crate) use write::view_mutation;
 pub use write::{Callers, ViewCaller, MAX_ATTEMPTS, VIEW_WRITE_CONDITION};
 
@@ -79,12 +89,34 @@ pub enum StateVerdict {
     Reply { status: u16, body: Value },
 }
 
-/// What is loaded: the state in memory, and the mark it was read with. A write by another process moves the revision, an
-/// import the generation (and restarts the revision): the state is read again when either differs from the mark.
+const NO_STATE: &str = "the store holds no workspace state";
+
+/// What is loaded: the state in memory, the model made from it, and the mark they were read with. A write by another process moves
+/// the revision, an import the generation (and restarts the revision): the state is read again when the mark is ahead.
+#[derive(Clone)]
 struct Loaded {
     generation: String,
     revision: u64,
+    model_revision: u64,
     state: Arc<State>,
+    snapshot: Arc<WorkspaceSnapshot>,
+    beside: Arc<Beside>,
+}
+
+impl Loaded {
+    /// This, when it is what a store with this mark holds. A mark of an earlier revision was read before the write that swapped
+    /// this in.
+    fn as_marked(&self, mark: &StateMark) -> Option<Current> {
+        (self.generation == mark.generation && self.revision >= mark.revision).then(|| Current {
+            state: self.state.clone(),
+            snapshot: self.snapshot.clone(),
+            beside: self.beside.clone(),
+            generation: self.generation.clone(),
+            revision: self.revision,
+            model_revision: self.model_revision,
+            stale: mark.stale.clone(),
+        })
+    }
 }
 
 /// How often a state read overtaken by a view write is made again; the next one is made with the view writes held back.
@@ -95,13 +127,19 @@ const MAX_REREADS: usize = 3;
 /// just before a commit has to be out before its frames.
 pub const FRAME_DELAY: std::time::Duration = std::time::Duration::from_millis(150);
 
-/// The frames of a view write on their way to the streams.
+/// The metadata events of a write, one list per frame.
+pub(crate) enum Frames {
+    Views(Vec<Vec<crm_views::Event>>),
+    Model(Vec<Vec<Owned>>),
+}
+
+/// The frames of a write on their way to the streams.
 struct DueFrames {
     due: tokio::time::Instant,
     /// `StateServing::cuts` at the commit: after a cut the clients read the state again, and frames of before are not sent.
     cut: u64,
     workspace: String,
-    frames: Vec<Vec<crm_views::Event>>,
+    frames: Frames,
     /// The state before and after the write: what the frames say in another language than English.
     before: Current,
     after: Current,
@@ -111,12 +149,16 @@ struct DueFrames {
 #[cfg(feature = "test-hooks")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReadStage {
+    /// A request has taken the state it is answered from.
+    Taken,
     /// An answer is made; the look for a newer state follows.
     Made,
     /// The look found nothing newer; the answer is given next.
     Looked,
     /// The last answer is made, the view writes still held back.
     HeldBack,
+    /// The state was read anew and is held next.
+    Loaded,
 }
 
 #[cfg(feature = "test-hooks")]
@@ -126,23 +168,56 @@ pub type ReadHook = Arc<
         + Sync,
 >;
 
-/// The stored state as `current_marked` gives it.
+/// The stored state of one moment and the model made from it. A request takes it once and is answered from it to the end.
 #[derive(Clone)]
-pub(crate) struct Current {
-    pub state: Arc<State>,
-    pub generation: String,
-    pub revision: u64,
-    pub stale: Option<StateStale>,
+pub struct Current {
+    pub(crate) state: Arc<State>,
+    pub(crate) snapshot: Arc<WorkspaceSnapshot>,
+    pub(crate) beside: Arc<Beside>,
+    pub(crate) generation: String,
+    pub(crate) revision: u64,
+    pub(crate) model_revision: u64,
+    pub(crate) stale: Option<StateStale>,
 }
+
+impl Current {
+    pub fn state(&self) -> &State {
+        &self.state
+    }
+
+    pub(crate) fn model(&self) -> ModelStamp {
+        ModelStamp {
+            generation: self.generation.clone(),
+            model_revision: self.model_revision,
+            stale: self.stale.is_some(),
+        }
+    }
+
+    /// `Err`: why the state may not be read as the workspace's.
+    pub(crate) fn fresh(&self) -> Result<(), String> {
+        match &self.stale {
+            Some(s) => Err(format!(
+                "the stored workspace state is stale since {}: {}",
+                s.at, s.reason
+            )),
+            None => Ok(()),
+        }
+    }
+}
+
+/// The texts of the locales asked for since the model of this generation and revision was made: a change of labels changes them.
+type HeldTexts = ((String, u64), HashMap<String, Arc<LocaleTexts>>);
 
 pub struct StateServing {
     store: Arc<dyn Store>,
     schema: Schema,
     config: StateConfig,
     unserved: Unserved,
+    models: Models,
     loaded: RwLock<Option<Loaded>>,
-    /// The texts of the locales asked for since the import of this generation.
-    texts: RwLock<(String, HashMap<String, Arc<LocaleTexts>>)>,
+    /// Held by the one who loads the state anew.
+    loading: Mutex<()>,
+    texts: RwLock<HeldTexts>,
     /// The writes of this workspace, one at a time in this process (decision 7): held from the computation of the caller
     /// and the read of the state the rule is applied to until the swap of the new one, its frames queued (owned, so that
     /// the commit's own task holds it to its end).
@@ -156,45 +231,48 @@ pub struct StateServing {
     cuts: Arc<std::sync::atomic::AtomicU64>,
     #[cfg(feature = "test-hooks")]
     read_hook: std::sync::Mutex<Option<ReadHook>>,
+    #[cfg(feature = "test-hooks")]
+    built: std::sync::atomic::AtomicUsize,
 }
 
 impl StateServing {
     /// Opens the serving state from a store: the store must hold an import of the workspace state
     /// of the reference the data file is for.
-    pub async fn open(store: Arc<dyn Store>, unserved: Unserved) -> anyhow::Result<StateServing> {
+    pub async fn open(
+        store: Arc<dyn Store>,
+        unserved: Unserved,
+        models: Models,
+    ) -> anyhow::Result<StateServing> {
+        let stored = read_workspace(store.as_ref())
+            .await
+            .context("reading the stored state")?;
+        StateServing::of(store, unserved, models, stored)
+    }
+
+    /// The same from what was read of the store.
+    pub(crate) fn of(
+        store: Arc<dyn Store>,
+        unserved: Unserved,
+        models: Models,
+        stored: StoredWorkspace,
+    ) -> anyhow::Result<StateServing> {
         let schema = Schema::from_introspection(
             &serde_json::from_str::<Value>(SCHEMA).context("the schema snapshot is not JSON")?,
         )
         .map_err(|e| anyhow::anyhow!("{e}"))?;
         let config = StateConfig::parse(CONFIG).map_err(|e| anyhow::anyhow!("{e}"))?;
-        let serving = StateServing {
-            store,
-            schema,
-            config,
-            unserved,
-            loaded: RwLock::new(None),
-            texts: RwLock::default(),
-            writing: Arc::new(Mutex::new(())),
-            streams: OnceLock::new(),
-            frames: OnceLock::new(),
-            cuts: Arc::default(),
-            #[cfg(feature = "test-hooks")]
-            read_hook: std::sync::Mutex::new(None),
-        };
-        let Some(mark) = read_state_mark(serving.store.as_ref())
-            .await
-            .context("reading the state mark")?
-        else {
+        let Some((mark, rows)) = stored.state else {
             bail!(
-                "native state: the store holds no imported workspace state. Run `crm-import --state-only \
-                 --from <the reference> --key-file <file> --to <store directory>` first"
+                "native state: the store holds no imported workspace state, from which the gateway takes the definitions, the \
+                 permissions and what a write leaves behind. Run `crm-import --state-only --from <the reference> \
+                 --key-file <file> --to <store directory>` first"
             );
         };
-        if mark.reference != serving.config.reference {
+        if mark.reference != config.reference {
             bail!(
                 "native state: the stored state is of {}, this gateway serves {}",
                 mark.reference,
-                serving.config.reference
+                config.reference
             );
         }
         // No converter and no second reader: a state of another format is not opened, and the one who starts the
@@ -202,10 +280,7 @@ impl StateServing {
         if mark.format != STATE_FORMAT {
             bail!("native state: {}", wrong_format(mark.format));
         }
-        let (state, _) = serving
-            .current()
-            .await
-            .context("loading the stored state")?;
+        let state = Arc::new(State::from_stored(rows).context("loading the stored state")?);
         info!(
             entities = state.entities.len(),
             view_rows = state.views.rows.len(),
@@ -214,53 +289,87 @@ impl StateServing {
             at = %mark.at,
             stale = mark.stale.is_some(),
             locales = mark.locales.len() + 1,
-            "native state is on"
+            "the workspace state is loaded"
         );
         if let Some(s) = &mark.stale {
             warn!(at = %s.at, reason = %s.reason, "the stored workspace state is marked stale: state reads are not served until it is imported again");
         }
-        Ok(serving)
+        let beside = Arc::new(Beside {
+            import: stored.import,
+            row: stored.model,
+        });
+        let snapshot = snapshot_of(&models, &schema, &config, &state, &beside)?;
+        Ok(StateServing {
+            store,
+            schema,
+            config,
+            unserved,
+            models,
+            loaded: RwLock::new(Some(Loaded {
+                generation: mark.generation,
+                revision: mark.revision,
+                model_revision: mark.model_revision,
+                state,
+                snapshot,
+                beside,
+            })),
+            loading: Mutex::default(),
+            texts: RwLock::default(),
+            writing: Arc::new(Mutex::new(())),
+            streams: OnceLock::new(),
+            frames: OnceLock::new(),
+            cuts: Arc::default(),
+            #[cfg(feature = "test-hooks")]
+            read_hook: std::sync::Mutex::new(None),
+            #[cfg(feature = "test-hooks")]
+            built: Default::default(),
+        })
     }
 
     /// The answer of a read of the stored state that this gateway makes for itself (to compose an answer from
-    /// several state reads, WP-066): the `data` of `query`, or the reason it could not be answered - the state is
-    /// stale, a field was not imported, the query is invalid. In the language the state is stored in.
-    pub async fn ask(&self, query: &str) -> Result<Value, String> {
-        self.ask_in(query, SOURCE).await
-    }
-
-    /// [`Self::ask`], in the caller's language.
-    pub async fn ask_in(&self, query: &str, locale: &str) -> Result<Value, String> {
-        let current = self.current_marked().await.map_err(|e| e.to_string())?;
-        if let Some(s) = &current.stale {
-            return Err(format!(
-                "the stored workspace state is stale since {}: {}",
-                s.at, s.reason
-            ));
-        }
+    /// several state reads, WP-066): the `data` of `query` in the caller's language, or the reason it could not be
+    /// answered - the state is stale, a field was not imported, the query is invalid.
+    pub(crate) async fn ask_of(
+        &self,
+        current: &Current,
+        query: &str,
+        locale: &str,
+    ) -> Result<Value, String> {
+        current.fresh()?;
         let texts = self
-            .texts_of(&current, locale)
+            .texts_of(current, locale)
             .await
             .map_err(|r| r.to_string())?;
-        let reader = Reader::new(&self.schema, &self.config, &current.state)
-            .in_language(language(texts.as_deref()));
-        match reader.read(query, None, &Value::Null) {
-            Ok(Outcome::Answered(data)) => Ok(data),
-            Ok(Outcome::AnsweredWithErrors { errors, .. }) => Err(format!(
-                "an internal state read was answered with errors: {}",
-                Value::Array(errors)
-            )),
-            Ok(Outcome::Invalid(e)) => Err(format!(
-                "an internal state read is invalid: {}",
-                e.to_json()
-            )),
-            Err(refusal) => Err(refusal.to_string()),
+        answer_of(
+            &self.schema,
+            &self.config,
+            &current.state,
+            texts.as_deref(),
+            query,
+        )
+    }
+
+    /// What `search` reads of each object, with its labels in the caller's language.
+    pub(crate) async fn searched(
+        &self,
+        current: &Current,
+        locale: &str,
+    ) -> Result<Arc<SearchDefinitions>, String> {
+        current.fresh()?;
+        if let Some(found) = current.snapshot.searched_in(locale) {
+            return Ok(found);
         }
+        let answer = self
+            .ask_of(current, SearchDefinitions::QUERY, locale)
+            .await?;
+        let found = Arc::new(SearchDefinitions::from_answer(&answer)?);
+        current.snapshot.keep_searched(locale, found.clone());
+        Ok(found)
     }
 
     /// Whether anything can be told in this language: the stored state holds its texts.
     pub async fn speaks(&self, locale: &str) -> Result<(), String> {
-        let current = self.current_marked().await.map_err(|e| e.to_string())?;
+        let current = self.current().await.map_err(|e| e.to_string())?;
         self.texts_of(&current, locale)
             .await
             .map(|_| ())
@@ -268,7 +377,7 @@ impl StateServing {
     }
 
     /// The texts of a locale that belong to the state read: none for the language it is stored in, a refusal for a locale the store does
-    /// not hold (or holds of another import).
+    /// not hold (or holds of another model).
     async fn texts_of(
         &self,
         current: &Current,
@@ -277,16 +386,17 @@ impl StateServing {
         if locale == self.config.locale {
             return Ok(None);
         }
+        let of = (current.generation.clone(), current.model_revision);
         {
             let held = self.texts.read().await;
-            if held.0 == current.generation {
+            if held.0 == of {
                 if let Some(texts) = held.1.get(locale) {
                     return Ok(Some(texts.clone()));
                 }
             }
         }
         let refused = |why: String| Refusal::new("locale", why);
-        let (generation, text) = read_state_locale(self.store.as_ref(), locale)
+        let (mark, text) = read_state_locale(self.store.as_ref(), locale)
             .await
             .map_err(|e| refused(format!("the texts of {locale} cannot be read: {e}")))?
             .ok_or_else(|| {
@@ -294,31 +404,19 @@ impl StateServing {
                     "the caller's language is {locale}, and the stored workspace state was not imported in it (`crm-import --state-only --locales`, which replaces that state, native view changes included)"
                 ))
             })?;
-        if generation != current.generation {
+        if (mark.generation, mark.model_revision) != of {
             return Err(refused(format!(
-                "the workspace state was imported again while its texts in {locale} were read"
+                "the workspace state was imported again, or its model changed, while its texts in {locale} were read"
             )));
         }
         let texts =
             Arc::new(LocaleTexts::from_text(locale, &text).map_err(|e| refused(e.to_string()))?);
         let mut held = self.texts.write().await;
-        if held.0 != generation {
-            *held = (generation, HashMap::new());
+        if held.0 != of {
+            *held = (of, HashMap::new());
         }
         held.1.insert(locale.to_owned(), texts.clone());
         Ok(Some(texts))
-    }
-
-    /// The stored state itself, or why it may not be read (it is stale, or not there).
-    pub(crate) async fn fresh(&self) -> Result<Arc<State>, String> {
-        let (state, stale) = self.current().await.map_err(|e| e.to_string())?;
-        match stale {
-            Some(s) => Err(format!(
-                "the stored workspace state is stale since {}: {}",
-                s.at, s.reason
-            )),
-            None => Ok(state),
-        }
     }
 
     /// The event streams the frames of a committed write are published to (set once; a second call changes nothing).
@@ -333,6 +431,13 @@ impl StateServing {
         *self.read_hook.lock().unwrap() = hook;
     }
 
+    /// Tests only: how often a model was built after the start.
+    #[cfg(feature = "test-hooks")]
+    #[doc(hidden)]
+    pub fn models_built(&self) -> usize {
+        self.built.load(std::sync::atomic::Ordering::SeqCst)
+    }
+
     #[cfg(feature = "test-hooks")]
     async fn at(&self, stage: ReadStage) {
         let hook = self.read_hook.lock().unwrap().clone();
@@ -342,18 +447,23 @@ impl StateServing {
     }
 
     /// What a new read would answer from, when that is no longer what `read` holds: a view write swapped the state in
-    /// memory, a write of unknown outcome dropped it, or the store was replaced. Taken as a new read takes it.
-    async fn newer_than(&self, read: &Current) -> anyhow::Result<Option<Current>> {
-        let moved = self
-            .loaded
-            .read()
-            .await
-            .as_ref()
-            .is_none_or(|l| l.generation != read.generation || l.revision != read.revision);
+    /// memory, a write of unknown outcome dropped it, or the store was replaced. Taken as a new read takes it. A read that went to
+    /// the store (`live`) asks the mark there: memory is behind between a commit and its swap, and does not know of a stale mark.
+    async fn newer_than(&self, read: &Current, live: bool) -> anyhow::Result<Option<Current>> {
+        let moved = if live {
+            let mark = read_state_mark(self.store.as_ref()).await?;
+            mark.is_none_or(|m| {
+                m.generation != read.generation || m.revision != read.revision || m.stale.is_some()
+            })
+        } else {
+            let loaded = self.loaded.read().await;
+            let held = loaded.as_ref();
+            held.is_none_or(|l| l.generation != read.generation || l.revision != read.revision)
+        };
         if !moved {
             return Ok(None);
         }
-        let newest = self.current_marked().await?;
+        let newest = self.current().await?;
         let same = newest.generation == read.generation && newest.revision == read.revision;
         Ok((!same || newest.stale.is_some()).then_some(newest))
     }
@@ -362,68 +472,80 @@ impl StateServing {
         self.unserved_verdict(format!("the stored workspace state cannot be read: {e}"))
     }
 
-    fn stale_since(&self, s: &StateStale) -> StateVerdict {
-        self.unserved_verdict(format!(
-            "the stored workspace state is stale since {}: {}",
-            s.at, s.reason
-        ))
-    }
-
-    /// The stored state (loaded again when an import or a write of another process replaced it) and the stale flag.
-    async fn current(&self) -> anyhow::Result<(Arc<State>, Option<StateStale>)> {
-        let c = self.current_marked().await?;
-        Ok((c.state, c.stale))
-    }
-
-    /// Like `current`, with the generation and the revision of the mark the state was read with. The mark and the rows
-    /// are read together (one read): a state is never built from a mark of one moment and rows of another. It is loaded
-    /// again when the mark's generation **or** revision differs from the loaded one.
-    pub(crate) async fn current_marked(&self) -> anyhow::Result<Current> {
-        let mark = read_state_mark(self.store.as_ref())
-            .await?
-            .ok_or_else(|| anyhow::anyhow!("the store holds no workspace state"))?;
-        {
-            let loaded = self.loaded.read().await;
-            if let Some(l) = loaded
-                .as_ref()
-                .filter(|l| l.generation == mark.generation && l.revision == mark.revision)
-            {
-                return Ok(Current {
-                    state: l.state.clone(),
-                    generation: l.generation.clone(),
-                    revision: l.revision,
-                    stale: mark.stale,
-                });
-            }
+    /// What the store holds now: what is loaded, or loaded again when an import or a write of another process replaced it. The
+    /// marks and the rows are read together (one read): a state is never built from a mark of one moment and rows of another. The
+    /// model is made again only where the mark names another one: a view write changes no definition.
+    pub(crate) async fn current(&self) -> anyhow::Result<Current> {
+        if let Some(current) = self.as_marked().await? {
+            return Ok(current);
         }
-        let mut loaded = self.loaded.write().await;
-        if let Some(l) = loaded
-            .as_ref()
-            .filter(|l| l.generation == mark.generation && l.revision == mark.revision)
-        {
+        // Loaded once for all who wait, and beside `loaded`: who is answered by the state held there is not kept waiting.
+        let _one_at_a_time = self.loading.lock().await;
+        loop {
+            if let Some(current) = self.as_marked().await? {
+                return Ok(current);
+            }
+            let held = self.loaded.read().await.clone();
+            let stored = read_workspace(self.store.as_ref()).await?;
+            let (mark, rows) = stored.state.context(NO_STATE)?;
+            if mark.format != STATE_FORMAT {
+                bail!("{}", wrong_format(mark.format));
+            }
+            let state = Arc::new(State::from_stored(rows)?);
+            let same_model = held.as_ref().filter(|l| {
+                l.generation == mark.generation && l.model_revision == mark.model_revision
+            });
+            let (snapshot, beside) = match same_model {
+                Some(l) => (l.snapshot.clone(), l.beside.clone()),
+                None => {
+                    let beside = Arc::new(Beside {
+                        import: stored.import,
+                        row: stored.model,
+                    });
+                    let snapshot =
+                        snapshot_of(&self.models, &self.schema, &self.config, &state, &beside)?;
+                    #[cfg(feature = "test-hooks")]
+                    self.built.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    // an import can bring an object this process has not seen
+                    snapshot.ensure_objects(self.store.as_ref()).await?;
+                    (snapshot, beside)
+                }
+            };
+            #[cfg(feature = "test-hooks")]
+            self.at(ReadStage::Loaded).await;
+            let mut loaded = self.loaded.write().await;
+            let of = |l: &Option<Loaded>| l.as_ref().map(|l| (l.generation.clone(), l.revision));
+            // a write swapped its state in, or dropped the one held: what was just read may be the older one
+            if of(&loaded) != of(&held) {
+                continue;
+            }
+            *loaded = Some(Loaded {
+                generation: mark.generation.clone(),
+                revision: mark.revision,
+                model_revision: mark.model_revision,
+                state: state.clone(),
+                snapshot: snapshot.clone(),
+                beside: beside.clone(),
+            });
             return Ok(Current {
-                state: l.state.clone(),
-                generation: l.generation.clone(),
-                revision: l.revision,
+                state,
+                snapshot,
+                beside,
+                generation: mark.generation,
+                revision: mark.revision,
+                model_revision: mark.model_revision,
                 stale: mark.stale,
             });
         }
-        let (mark, stored) = read_state(self.store.as_ref()).await?;
-        if mark.format != STATE_FORMAT {
-            bail!("{}", wrong_format(mark.format));
-        }
-        let state = Arc::new(State::from_stored(stored)?);
-        *loaded = Some(Loaded {
-            generation: mark.generation.clone(),
-            revision: mark.revision,
-            state: state.clone(),
-        });
-        Ok(Current {
-            state,
-            generation: mark.generation,
-            revision: mark.revision,
-            stale: mark.stale,
-        })
+    }
+
+    /// What is loaded, where the mark in the store names it.
+    async fn as_marked(&self) -> anyhow::Result<Option<Current>> {
+        let mark = read_state_mark(self.store.as_ref())
+            .await?
+            .context(NO_STATE)?;
+        let loaded = self.loaded.read().await;
+        Ok(loaded.as_ref().and_then(|l| l.as_marked(&mark)))
     }
 
     fn unserved_verdict(&self, why: String) -> StateVerdict {
@@ -685,35 +807,41 @@ impl StateServing {
                     identified: query.contains(navigation::IDENTIFIER),
                 };
                 let started = std::time::Instant::now();
-                let mut current = match self.current_marked().await {
+                let mut current = match self.current().await {
                     Ok(c) => c,
                     Err(e) => return self.unreadable(e),
                 };
-                let read = |current: Current, (viewer, identifiers): MenuShown| {
-                    let variables = &variables;
+                // who asks, what is kept from them and the answer are of one state. `Err`: why it is not served
+                let read = |current: Current| {
+                    let (variables, menu, roots) = (&variables, &menu, &roots);
                     async move {
-                        let texts = self.texts_of(&current, locale).await?;
+                        let withheld = rights::withheld(&current, query, roots, callers).await?;
+                        let (viewer, identifiers) = menu.shown(&current, callers).await?;
+                        let texts = self.texts_of(&current, locale).await;
+                        let texts = texts.map_err(|r| r.to_string())?;
                         Reader::new(&self.schema, &self.config, &current.state)
                             .in_language(language(texts.as_deref()))
                             .shown_to(viewer, identifiers)
+                            .withholding(withheld)
                             .read(query, operation_name, variables)
+                            .map_err(|r| r.to_string())
                     }
                 };
+                // the identifiers are read from the records, and a refusal may come from a store ahead of this state
+                let live = |outcome: &Result<Outcome, String>| menu.identified || outcome.is_err();
                 // An answer older than a view write committed meanwhile would undo that write's frames in the page
                 // (`FRAME_DELAY`): it is made again, the last time with the view writes held back.
                 let mut rereads = 0;
                 let outcome = loop {
-                    if let Some(s) = &current.stale {
-                        return self.stale_since(s);
+                    if let Err(why) = current.fresh() {
+                        return self.unserved_verdict(why);
                     }
-                    let shown = match menu.shown(&current.state, callers).await {
-                        Ok(shown) => shown,
-                        Err(why) => return self.unserved_verdict(why),
-                    };
-                    let outcome = read(current.clone(), shown).await;
+                    #[cfg(feature = "test-hooks")]
+                    self.at(ReadStage::Taken).await;
+                    let outcome = read(current.clone()).await;
                     #[cfg(feature = "test-hooks")]
                     self.at(ReadStage::Made).await;
-                    match self.newer_than(&current).await {
+                    match self.newer_than(&current, live(&outcome)).await {
                         Ok(Some(newer)) => current = newer,
                         Ok(None) => {
                             #[cfg(feature = "test-hooks")]
@@ -724,22 +852,28 @@ impl StateServing {
                     }
                     if rereads == MAX_REREADS {
                         let _no_view_write = self.writing.lock().await;
-                        match self.newer_than(&current).await {
+                        match self.newer_than(&current, true).await {
                             Ok(Some(newest)) => current = newest,
                             Ok(None) => {}
                             Err(e) => return self.unreadable(e),
                         }
-                        if let Some(s) = &current.stale {
-                            return self.stale_since(s);
+                        if let Err(why) = current.fresh() {
+                            return self.unserved_verdict(why);
                         }
-                        let shown = match menu.shown(&current.state, callers).await {
-                            Ok(shown) => shown,
-                            Err(why) => return self.unserved_verdict(why),
-                        };
-                        let outcome = read(current.clone(), shown).await;
+                        let outcome = read(current.clone()).await;
                         #[cfg(feature = "test-hooks")]
                         self.at(ReadStage::HeldBack).await;
-                        break outcome;
+                        // another process, and a stale mark, are not held back
+                        match self.newer_than(&current, live(&outcome)).await {
+                            Ok(None) => break outcome,
+                            Ok(Some(newest)) => {
+                                return match newest.fresh() {
+                                    Ok(()) => StateVerdict::Refused(Unsettled::Moved.refusal()),
+                                    Err(why) => self.unserved_verdict(why),
+                                }
+                            }
+                            Err(e) => return self.unreadable(e),
+                        }
                     }
                     rereads += 1;
                 };
@@ -771,10 +905,50 @@ impl StateServing {
                         );
                         StateVerdict::Answer(json!({ "errors": [e.to_json()] }))
                     }
-                    Err(refusal) => self.unserved_verdict(refusal.to_string()),
+                    Err(why) => self.unserved_verdict(why),
                 }
             }
         }
+    }
+}
+
+/// The model beside a state just loaded.
+fn snapshot_of(
+    models: &Models,
+    schema: &Schema,
+    config: &StateConfig,
+    state: &State,
+    beside: &Beside,
+) -> anyhow::Result<Arc<WorkspaceSnapshot>> {
+    match models {
+        Models::Given(snapshot) => Ok(snapshot.clone()),
+        Models::OfState(of) => {
+            let ask = |query: &str| answer_of(schema, config, state, None, query);
+            WorkspaceSnapshot::of_state(of, beside, state, &ask).map(Arc::new)
+        }
+    }
+}
+
+/// The `data` of a read the gateway makes for itself, whatever the state's age.
+fn answer_of(
+    schema: &Schema,
+    config: &StateConfig,
+    state: &State,
+    texts: Option<&LocaleTexts>,
+    query: &str,
+) -> Result<Value, String> {
+    let reader = Reader::new(schema, config, state).in_language(language(texts));
+    match reader.read(query, None, &Value::Null) {
+        Ok(Outcome::Answered(data)) => Ok(data),
+        Ok(Outcome::AnsweredWithErrors { errors, .. }) => Err(format!(
+            "an internal state read was answered with errors: {}",
+            Value::Array(errors)
+        )),
+        Ok(Outcome::Invalid(e)) => Err(format!(
+            "an internal state read is invalid: {}",
+            e.to_json()
+        )),
+        Err(refusal) => Err(refusal.to_string()),
     }
 }
 
@@ -805,13 +979,14 @@ impl Menu {
     /// The part of the answer that depends on who asks. `Err`: it cannot be told, and the read is not served.
     async fn shown(
         &self,
-        state: &State,
+        current: &Current,
         callers: Option<&dyn Callers>,
     ) -> Result<MenuShown, String> {
         let (Some(callers), true) = (callers, self.listed || !self.items.is_empty()) else {
             return Ok(Default::default());
         };
-        let viewer = callers.viewer().await?;
+        let state = &current.state;
+        let viewer = callers.viewer(current).await?;
         let mut items: Vec<_> = self
             .items
             .iter()
@@ -831,6 +1006,7 @@ impl Menu {
             return Ok((viewer, BTreeMap::new()));
         }
         let found = identifiers::read(
+            current,
             state,
             targets.values().cloned().collect::<BTreeSet<_>>(),
             callers,

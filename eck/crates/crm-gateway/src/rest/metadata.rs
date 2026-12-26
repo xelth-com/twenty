@@ -9,7 +9,7 @@ use crm_views::Kind;
 use serde_json::{json, Value};
 
 use super::{unserved, Failure, RestMetadata};
-use crate::native::Native;
+use crate::state::Current;
 
 /// The metadata routes the reference has; any other name falls to the record routes.
 const ROUTES: [&str; 13] = [
@@ -63,9 +63,8 @@ fn plain(exception: RestApiException) -> Failure {
 }
 
 /// `None` when the path is none of the metadata routes.
-pub(super) async fn answer(
-    native: &Native,
-    rest: &RestMetadata,
+pub(super) fn answer(
+    current: &Current,
     segments: &[&str],
     query: &Value,
 ) -> Option<Result<Value, Failure>> {
@@ -82,7 +81,7 @@ pub(super) async fn answer(
             segments[0]
         ))));
     };
-    Some(views(native, rest, kind, segments.get(1).copied(), query).await)
+    Some(views(current, kind, segments.get(1).copied(), query))
 }
 
 /// The keys of the reference's flat row that are other rows' universal identifiers.
@@ -137,18 +136,10 @@ fn universal_of(views: &ViewState, kind: Kind, id: &str) -> Option<String> {
     row["universalIdentifier"].as_str().map(str::to_owned)
 }
 
-async fn views(
-    native: &Native,
-    rest: &RestMetadata,
-    kind: Kind,
-    id: Option<&str>,
-    query: &Value,
-) -> Result<Value, Failure> {
+fn views(current: &Current, kind: Kind, id: Option<&str>, query: &Value) -> Result<Value, Failure> {
     let why = |e: String| unserved(format!("the stored views: {e}"));
-    let state = native
-        .state()
-        .ok_or_else(|| why("the stored state is not on".into()))?;
-    let state = state.fresh().await.map_err(why)?;
+    current.fresh().map_err(why)?;
+    let (rest, state) = (&current.snapshot.rest, &current.state);
     let mut items: Vec<Item> = Vec::new();
     for held in state.views.of_kind(kind) {
         if !held.absent.is_empty() {

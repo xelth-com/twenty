@@ -249,18 +249,17 @@ async fn make(dir: &Path, side: &Side) {
             .unwrap();
     }
     store
-        .apply(WriteBatch {
-            at: AT.into(),
-            actor: json!({"source": "IMPORT"}),
-            changes: side
-                .records
+        .apply(WriteBatch::new(
+            AT,
+            json!({"source": "IMPORT"}),
+            side.records
                 .iter()
                 .map(|(object, id, data)| Change::Create {
                     key: key(*object, *id),
                     data: map(data.clone()),
                 })
                 .collect(),
-        })
+        ))
         .await
         .unwrap();
     let count = |object: u128| side.records.iter().filter(|r| r.0 == object).count() as u64;
@@ -453,11 +452,11 @@ impl World {
                 .await
                 .unwrap();
         store
-            .apply(WriteBatch {
-                at: "2026-12-05T10:00:00.000000Z".into(),
-                actor: json!({"source": actor}),
+            .apply(WriteBatch::new(
+                "2026-12-05T10:00:00.000000Z",
+                json!({"source": actor}),
                 changes,
-            })
+            ))
             .await
             .unwrap();
         drop(store);
@@ -1108,6 +1107,23 @@ async fn each_refusal_before_the_gate_is_named() {
     settle(&w.live).await;
     let message = refusal(w.migrate().await);
     assert!(message.starts_with("stale-state-mark"), "{message}");
+
+    // the model of the upgraded seed was changed in its store
+    let w = world().await;
+    let path = w.upgraded.join("store");
+    let db = Surreal::new::<SurrealKv>(path).await.unwrap();
+    db.use_ns("eck").use_db("crm").await.unwrap();
+    let row = r#"{"made":[],"removed":[],"withheld":{},"change":"c"}"#;
+    db.query("UPSERT crm_state_control:model SET text = $row")
+        .bind(("row", row))
+        .await
+        .unwrap()
+        .check()
+        .unwrap();
+    drop(db);
+    settle(&w.upgraded).await;
+    let message = refusal(w.migrate().await);
+    assert!(message.starts_with("native-model-change"), "{message}");
 
     // the upgraded seed is not of the format of this build
     let w = world().await;

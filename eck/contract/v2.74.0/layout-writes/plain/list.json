@@ -1,0 +1,1884 @@
+{
+ "case": "plain/list",
+ "title": "createPageLayoutWidget in a tab that is a vertical list, in front of what is there",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T18:05:08.826Z",
+ "steps": [
+  {
+   "step": "the tab",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutTab",
+    "variables": {
+     "input": {
+      "title": "List",
+      "position": 1,
+      "pageLayoutId": "01a2ae5e-c64e-7184-a332-75a522180700",
+      "layoutMode": "VERTICAL_LIST"
+     }
+    }
+   },
+   "tookMs": 1750,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayoutTab": {
+       "id": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "isSystemSideEffect": false,
+       "title": "List",
+       "icon": null,
+       "position": 1,
+       "layoutMode": "VERTICAL_LIST",
+       "conditionalAvailability": null,
+       "widgets": null,
+       "pageLayoutId": "01a2ae5e-c64e-7184-a332-75a522180700",
+       "isActive": true,
+       "createdAt": "2026-12-25T18:04:36.579Z",
+       "updatedAt": "2026-12-25T18:04:36.579Z",
+       "__typename": "PageLayoutTab"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"List\" of layout \"eck-lw pets\" of pet",
+      "row": {
+       "id": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "icon": null,
+       "title": "List",
+       "isActive": true,
+       "position": 1,
+       "createdAt": "2026-12-25T18:04:36.579+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T18:04:36.579+00:00",
+       "layoutMode": "VERTICAL_LIST",
+       "pageLayoutId": "01a2ae5e-c64e-7184-a332-75a522180700",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "conditionalAvailability": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "pageLayout",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      48
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutTab",
+        "recordId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "List",
+          "position": 1,
+          "deletedAt": null,
+          "icon": null,
+          "createdAt": "2026-12-25T18:04:36.579Z",
+          "updatedAt": "2026-12-25T18:04:36.579Z",
+          "pageLayoutId": "01a2ae5e-c64e-7184-a332-75a522180700",
+          "layoutMode": "VERTICAL_LIST",
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-4d63-7118-a0ac-dddd7473c121"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutTab"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      59
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the first",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+      "title": "the first",
+      "type": "IFRAME",
+      "objectMetadataId": null,
+      "position": {
+       "layoutMode": "VERTICAL_LIST",
+       "index": 0
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com/a"
+      },
+      "conditionalAvailability": null
+     }
+    }
+   },
+   "tookMs": 833,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayoutWidget": {
+       "id": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+       "isSystemSideEffect": false,
+       "title": "the first",
+       "type": "IFRAME",
+       "objectMetadataId": null,
+       "createdAt": "2026-12-25T18:04:41.154Z",
+       "updatedAt": "2026-12-25T18:04:41.154Z",
+       "isActive": true,
+       "deletedAt": null,
+       "conditionalDisplay": null,
+       "conditionalAvailabilityExpression": null,
+       "conditionalAvailability": null,
+       "gridPosition": {
+        "column": 0,
+        "columnSpan": 12,
+        "row": 0,
+        "rowSpan": 1,
+        "__typename": "GridPosition"
+       },
+       "position": {
+        "layoutMode": "VERTICAL_LIST",
+        "index": 0,
+        "heightBehavior": null,
+        "__typename": "PageLayoutWidgetVerticalListPosition"
+       },
+       "configuration": {
+        "configurationType": "IFRAME",
+        "url": "https://example.com/a",
+        "__typename": "IframeConfiguration"
+       },
+       "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "__typename": "PageLayoutWidget"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"the first\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet",
+      "row": {
+       "id": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+       "type": "IFRAME",
+       "title": "the first",
+       "isActive": true,
+       "position": {
+        "index": 0,
+        "layoutMode": "VERTICAL_LIST"
+       },
+       "createdAt": "2026-12-25T18:04:41.154+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T18:04:41.154+00:00",
+       "gridPosition": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 1,
+        "columnSpan": 12
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com/a",
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      9
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "the first",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:04:41.154Z",
+          "updatedAt": "2026-12-25T18:04:41.154Z",
+          "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-5f42-76da-8e24-1ceda3163a0f"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      10
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the second behind it",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+      "title": "the second behind it",
+      "type": "IFRAME",
+      "objectMetadataId": null,
+      "position": {
+       "layoutMode": "VERTICAL_LIST",
+       "index": 1
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com/a"
+      },
+      "conditionalAvailability": null
+     }
+    }
+   },
+   "tookMs": 786,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayoutWidget": {
+       "id": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+       "isSystemSideEffect": false,
+       "title": "the second behind it",
+       "type": "IFRAME",
+       "objectMetadataId": null,
+       "createdAt": "2026-12-25T18:04:44.760Z",
+       "updatedAt": "2026-12-25T18:04:44.760Z",
+       "isActive": true,
+       "deletedAt": null,
+       "conditionalDisplay": null,
+       "conditionalAvailabilityExpression": null,
+       "conditionalAvailability": null,
+       "gridPosition": {
+        "column": 0,
+        "columnSpan": 12,
+        "row": 0,
+        "rowSpan": 1,
+        "__typename": "GridPosition"
+       },
+       "position": {
+        "layoutMode": "VERTICAL_LIST",
+        "index": 1,
+        "heightBehavior": null,
+        "__typename": "PageLayoutWidgetVerticalListPosition"
+       },
+       "configuration": {
+        "configurationType": "IFRAME",
+        "url": "https://example.com/a",
+        "__typename": "IframeConfiguration"
+       },
+       "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "__typename": "PageLayoutWidget"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"the second behind it\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet",
+      "row": {
+       "id": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+       "type": "IFRAME",
+       "title": "the second behind it",
+       "isActive": true,
+       "position": {
+        "index": 1,
+        "layoutMode": "VERTICAL_LIST"
+       },
+       "createdAt": "2026-12-25T18:04:44.76+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T18:04:44.76+00:00",
+       "gridPosition": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 1,
+        "columnSpan": 12
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com/a",
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      6
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "the second behind it",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 1
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:04:44.760Z",
+          "updatedAt": "2026-12-25T18:04:44.760Z",
+          "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-6d58-73bf-9856-549d61a97b06"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      5
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the third in front",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+      "title": "the third in front",
+      "type": "IFRAME",
+      "objectMetadataId": null,
+      "position": {
+       "layoutMode": "VERTICAL_LIST",
+       "index": 0
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com/a"
+      },
+      "conditionalAvailability": null
+     }
+    }
+   },
+   "tookMs": 1303,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayoutWidget": {
+       "id": "01a2ae60-7a19-76c9-8c2d-49a366193007",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "01a2ae60-7a19-76c9-8c2d-49a366193007",
+       "isSystemSideEffect": false,
+       "title": "the third in front",
+       "type": "IFRAME",
+       "objectMetadataId": null,
+       "createdAt": "2026-12-25T18:04:48.025Z",
+       "updatedAt": "2026-12-25T18:04:48.025Z",
+       "isActive": true,
+       "deletedAt": null,
+       "conditionalDisplay": null,
+       "conditionalAvailabilityExpression": null,
+       "conditionalAvailability": null,
+       "gridPosition": {
+        "column": 0,
+        "columnSpan": 12,
+        "row": 0,
+        "rowSpan": 1,
+        "__typename": "GridPosition"
+       },
+       "position": {
+        "layoutMode": "VERTICAL_LIST",
+        "index": 0,
+        "heightBehavior": null,
+        "__typename": "PageLayoutWidgetVerticalListPosition"
+       },
+       "configuration": {
+        "configurationType": "IFRAME",
+        "url": "https://example.com/a",
+        "__typename": "IframeConfiguration"
+       },
+       "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "__typename": "PageLayoutWidget"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"the third in front\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet",
+      "row": {
+       "id": "01a2ae60-7a19-76c9-8c2d-49a366193007",
+       "type": "IFRAME",
+       "title": "the third in front",
+       "isActive": true,
+       "position": {
+        "index": 0,
+        "layoutMode": "VERTICAL_LIST"
+       },
+       "createdAt": "2026-12-25T18:04:48.025+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T18:04:48.025+00:00",
+       "gridPosition": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 1,
+        "columnSpan": 12
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com/a",
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae60-7a19-76c9-8c2d-49a366193007",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ],
+    "updated": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"the first\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet",
+      "id": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+      "changes": {
+       "position": {
+        "before": {
+         "index": 0,
+         "layoutMode": "VERTICAL_LIST"
+        },
+        "after": {
+         "index": 1,
+         "layoutMode": "VERTICAL_LIST"
+        }
+       }
+      },
+      "updatedAtMoved": true
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"the second behind it\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet",
+      "id": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+      "changes": {
+       "position": {
+        "before": {
+         "index": 1,
+         "layoutMode": "VERTICAL_LIST"
+        },
+        "after": {
+         "index": 2,
+         "layoutMode": "VERTICAL_LIST"
+        }
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      122,
+      239
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae60-7a19-76c9-8c2d-49a366193007",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "the third in front",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:04:48.025Z",
+          "updatedAt": "2026-12-25T18:04:48.025Z",
+          "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae60-7a19-76c9-8c2d-49a366193007",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-7a19-76c9-8c2d-49a366193007"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ],
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+        "properties": {
+         "updatedFields": [
+          "position"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "the first",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 1,
+           "columnSpan": 12
+          },
+          "position": {
+           "index": 0,
+           "layoutMode": "VERTICAL_LIST"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:04:41.154Z",
+          "updatedAt": "2026-12-25T18:04:41.154Z",
+          "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-5f42-76da-8e24-1ceda3163a0f"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "the first",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 1,
+           "columnSpan": 12
+          },
+          "position": {
+           "index": 1,
+           "layoutMode": "VERTICAL_LIST"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:04:41.154Z",
+          "updatedAt": "2026-12-25T18:04:41.154Z",
+          "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-5f42-76da-8e24-1ceda3163a0f"
+         },
+         "diff": {
+          "position": {
+           "before": {
+            "index": 0,
+            "layoutMode": "VERTICAL_LIST"
+           },
+           "after": {
+            "index": 1,
+            "layoutMode": "VERTICAL_LIST"
+           }
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       },
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+        "properties": {
+         "updatedFields": [
+          "position"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "the second behind it",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 1,
+           "columnSpan": 12
+          },
+          "position": {
+           "index": 1,
+           "layoutMode": "VERTICAL_LIST"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:04:44.760Z",
+          "updatedAt": "2026-12-25T18:04:44.760Z",
+          "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-6d58-73bf-9856-549d61a97b06"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "the second behind it",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 1,
+           "columnSpan": 12
+          },
+          "position": {
+           "index": 2,
+           "layoutMode": "VERTICAL_LIST"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:04:44.760Z",
+          "updatedAt": "2026-12-25T18:04:44.760Z",
+          "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-6d58-73bf-9856-549d61a97b06"
+         },
+         "diff": {
+          "position": {
+           "before": {
+            "index": 1,
+            "layoutMode": "VERTICAL_LIST"
+           },
+           "after": {
+            "index": 2,
+            "layoutMode": "VERTICAL_LIST"
+           }
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      199,
+      263
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the fourth far behind",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+      "title": "the fourth far behind",
+      "type": "IFRAME",
+      "objectMetadataId": null,
+      "position": {
+       "layoutMode": "VERTICAL_LIST",
+       "index": 9
+      },
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com/a"
+      },
+      "conditionalAvailability": null
+     }
+    }
+   },
+   "tookMs": 824,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayoutWidget": {
+       "id": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+       "isSystemSideEffect": false,
+       "title": "the fourth far behind",
+       "type": "IFRAME",
+       "objectMetadataId": null,
+       "createdAt": "2026-12-25T18:04:52.343Z",
+       "updatedAt": "2026-12-25T18:04:52.343Z",
+       "isActive": true,
+       "deletedAt": null,
+       "conditionalDisplay": null,
+       "conditionalAvailabilityExpression": null,
+       "conditionalAvailability": null,
+       "gridPosition": {
+        "column": 0,
+        "columnSpan": 12,
+        "row": 0,
+        "rowSpan": 1,
+        "__typename": "GridPosition"
+       },
+       "position": {
+        "layoutMode": "VERTICAL_LIST",
+        "index": 3,
+        "heightBehavior": null,
+        "__typename": "PageLayoutWidgetVerticalListPosition"
+       },
+       "configuration": {
+        "configurationType": "IFRAME",
+        "url": "https://example.com/a",
+        "__typename": "IframeConfiguration"
+       },
+       "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "__typename": "PageLayoutWidget"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"the fourth far behind\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet",
+      "row": {
+       "id": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+       "type": "IFRAME",
+       "title": "the fourth far behind",
+       "isActive": true,
+       "position": {
+        "index": 3,
+        "layoutMode": "VERTICAL_LIST"
+       },
+       "createdAt": "2026-12-25T18:04:52.343+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T18:04:52.343+00:00",
+       "gridPosition": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 1,
+        "columnSpan": 12
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com/a",
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      7
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "the fourth far behind",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 3
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:04:52.343Z",
+          "updatedAt": "2026-12-25T18:04:52.343Z",
+          "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-8af7-73a0-9413-883e311c2b32"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      7
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the fifth without a position",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "CreatePageLayoutWidget",
+    "variables": {
+     "input": {
+      "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+      "title": "the fifth without a position",
+      "type": "IFRAME",
+      "objectMetadataId": null,
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://example.com/a"
+      },
+      "conditionalAvailability": null
+     }
+    }
+   },
+   "tookMs": 745,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createPageLayoutWidget": {
+       "id": "01a2ae60-97d1-71db-8e1f-3253953d09ce",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "01a2ae60-97d1-71db-8e1f-3253953d09ce",
+       "isSystemSideEffect": false,
+       "title": "the fifth without a position",
+       "type": "IFRAME",
+       "objectMetadataId": null,
+       "createdAt": "2026-12-25T18:04:55.633Z",
+       "updatedAt": "2026-12-25T18:04:55.633Z",
+       "isActive": true,
+       "deletedAt": null,
+       "conditionalDisplay": null,
+       "conditionalAvailabilityExpression": null,
+       "conditionalAvailability": null,
+       "gridPosition": {
+        "column": 0,
+        "columnSpan": 12,
+        "row": 0,
+        "rowSpan": 1,
+        "__typename": "GridPosition"
+       },
+       "position": null,
+       "configuration": {
+        "configurationType": "IFRAME",
+        "url": "https://example.com/a",
+        "__typename": "IframeConfiguration"
+       },
+       "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "__typename": "PageLayoutWidget"
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"the fifth without a position\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet",
+      "row": {
+       "id": "01a2ae60-97d1-71db-8e1f-3253953d09ce",
+       "type": "IFRAME",
+       "title": "the fifth without a position",
+       "isActive": true,
+       "position": null,
+       "createdAt": "2026-12-25T18:04:55.633+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T18:04:55.633+00:00",
+       "gridPosition": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 1,
+        "columnSpan": 12
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com/a",
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae60-97d1-71db-8e1f-3253953d09ce",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      9
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae60-97d1-71db-8e1f-3253953d09ce",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "the fifth without a position",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": null,
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:04:55.633Z",
+          "updatedAt": "2026-12-25T18:04:55.633Z",
+          "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae60-97d1-71db-8e1f-3253953d09ce",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-97d1-71db-8e1f-3253953d09ce"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      10
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the list",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "FindOnePageLayout",
+    "variables": {
+     "id": "01a2ae5e-c64e-7184-a332-75a522180700"
+    }
+   },
+   "tookMs": 74,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getPageLayout": {
+       "id": "01a2ae5e-c64e-7184-a332-75a522180700",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw pets",
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "type": "RECORD_PAGE",
+       "universalIdentifier": "01a2ae5e-c64e-7184-a332-75a522180700",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:02:56.462Z",
+       "updatedAt": "2026-12-25T18:02:56.462Z",
+       "tabs": [
+        {
+         "id": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+         "isSystemSideEffect": false,
+         "title": "List",
+         "icon": null,
+         "position": 1,
+         "layoutMode": "VERTICAL_LIST",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+           "isSystemSideEffect": false,
+           "title": "the second behind it",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:04:44.760Z",
+           "updatedAt": "2026-12-25T18:04:48.415Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "VERTICAL_LIST",
+            "index": 2,
+            "heightBehavior": null,
+            "__typename": "PageLayoutWidgetVerticalListPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+           "isSystemSideEffect": false,
+           "title": "the fourth far behind",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:04:52.343Z",
+           "updatedAt": "2026-12-25T18:04:52.343Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "VERTICAL_LIST",
+            "index": 3,
+            "heightBehavior": null,
+            "__typename": "PageLayoutWidgetVerticalListPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "01a2ae60-7a19-76c9-8c2d-49a366193007",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "01a2ae60-7a19-76c9-8c2d-49a366193007",
+           "isSystemSideEffect": false,
+           "title": "the third in front",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:04:48.025Z",
+           "updatedAt": "2026-12-25T18:04:48.025Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "VERTICAL_LIST",
+            "index": 0,
+            "heightBehavior": null,
+            "__typename": "PageLayoutWidgetVerticalListPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+           "isSystemSideEffect": false,
+           "title": "the first",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:04:41.154Z",
+           "updatedAt": "2026-12-25T18:04:48.415Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "VERTICAL_LIST",
+            "index": 1,
+            "heightBehavior": null,
+            "__typename": "PageLayoutWidgetVerticalListPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "01a2ae60-97d1-71db-8e1f-3253953d09ce",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "01a2ae60-97d1-71db-8e1f-3253953d09ce",
+           "isSystemSideEffect": false,
+           "title": "the fifth without a position",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:04:55.633Z",
+           "updatedAt": "2026-12-25T18:04:55.633Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": null,
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae5e-c64e-7184-a332-75a522180700",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:04:36.579Z",
+         "updatedAt": "2026-12-25T18:04:36.579Z",
+         "__typename": "PageLayoutTab"
+        }
+       ],
+       "__typename": "PageLayout",
+       "filters": []
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "the last to the front",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdateWholePageLayoutWidget",
+    "variables": {
+     "id": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+     "input": {
+      "position": {
+       "layoutMode": "VERTICAL_LIST",
+       "index": 0
+      }
+     }
+    }
+   },
+   "tookMs": 830,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updatePageLayoutWidget": {
+       "id": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "universalIdentifier": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+       "isSystemSideEffect": false,
+       "title": "the fourth far behind",
+       "type": "IFRAME",
+       "objectMetadataId": null,
+       "createdAt": "2026-12-25T18:04:52.343Z",
+       "updatedAt": "2026-12-25T18:04:59.725Z",
+       "isActive": true,
+       "deletedAt": null,
+       "conditionalDisplay": null,
+       "conditionalAvailabilityExpression": null,
+       "conditionalAvailability": null,
+       "gridPosition": {
+        "column": 0,
+        "columnSpan": 12,
+        "row": 0,
+        "rowSpan": 1,
+        "__typename": "GridPosition"
+       },
+       "position": {
+        "layoutMode": "VERTICAL_LIST",
+        "index": 0,
+        "heightBehavior": null,
+        "__typename": "PageLayoutWidgetVerticalListPosition"
+       },
+       "configuration": {
+        "configurationType": "IFRAME",
+        "url": "https://example.com/a",
+        "__typename": "IframeConfiguration"
+       },
+       "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+       "__typename": "PageLayoutWidget"
+      }
+     }
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"the fourth far behind\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet",
+      "id": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+      "changes": {
+       "position": {
+        "before": {
+         "index": 3,
+         "layoutMode": "VERTICAL_LIST"
+        },
+        "after": {
+         "index": 0,
+         "layoutMode": "VERTICAL_LIST"
+        }
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      52
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+        "properties": {
+         "updatedFields": [
+          "position"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "the fourth far behind",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 1,
+           "columnSpan": 12
+          },
+          "position": {
+           "index": 3,
+           "layoutMode": "VERTICAL_LIST"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:04:52.343Z",
+          "updatedAt": "2026-12-25T18:04:52.343Z",
+          "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-8af7-73a0-9413-883e311c2b32"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "the fourth far behind",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 1,
+           "columnSpan": 12
+          },
+          "position": {
+           "index": 0,
+           "layoutMode": "VERTICAL_LIST"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:04:52.343Z",
+          "updatedAt": "2026-12-25T18:04:52.343Z",
+          "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-8af7-73a0-9413-883e311c2b32"
+         },
+         "diff": {
+          "position": {
+           "before": {
+            "index": 3,
+            "layoutMode": "VERTICAL_LIST"
+           },
+           "after": {
+            "index": 0,
+            "layoutMode": "VERTICAL_LIST"
+           }
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      97
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "one of the middle destroyed",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayoutWidget",
+    "variables": {
+     "id": "01a2ae60-5f42-76da-8e24-1ceda3163a0f"
+    }
+   },
+   "tookMs": 858,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyPageLayoutWidget": true
+     }
+    }
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"the first\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet",
+      "id": "01a2ae60-5f42-76da-8e24-1ceda3163a0f"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      111
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "the first",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 1,
+           "columnSpan": 12
+          },
+          "position": {
+           "index": 1,
+           "layoutMode": "VERTICAL_LIST"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:04:41.154Z",
+          "updatedAt": "2026-12-25T18:04:48.415Z",
+          "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae60-5f42-76da-8e24-1ceda3163a0f",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-5f42-76da-8e24-1ceda3163a0f"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      111
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the list then",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "FindOnePageLayout",
+    "variables": {
+     "id": "01a2ae5e-c64e-7184-a332-75a522180700"
+    }
+   },
+   "tookMs": 18,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getPageLayout": {
+       "id": "01a2ae5e-c64e-7184-a332-75a522180700",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw pets",
+       "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "type": "RECORD_PAGE",
+       "universalIdentifier": "01a2ae5e-c64e-7184-a332-75a522180700",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:02:56.462Z",
+       "updatedAt": "2026-12-25T18:02:56.462Z",
+       "tabs": [
+        {
+         "id": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+         "isSystemSideEffect": false,
+         "title": "List",
+         "icon": null,
+         "position": 1,
+         "layoutMode": "VERTICAL_LIST",
+         "conditionalAvailability": null,
+         "widgets": [
+          {
+           "id": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "01a2ae60-6d58-73bf-9856-549d61a97b06",
+           "isSystemSideEffect": false,
+           "title": "the second behind it",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:04:44.760Z",
+           "updatedAt": "2026-12-25T18:04:48.415Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "VERTICAL_LIST",
+            "index": 2,
+            "heightBehavior": null,
+            "__typename": "PageLayoutWidgetVerticalListPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "01a2ae60-7a19-76c9-8c2d-49a366193007",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "01a2ae60-7a19-76c9-8c2d-49a366193007",
+           "isSystemSideEffect": false,
+           "title": "the third in front",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:04:48.025Z",
+           "updatedAt": "2026-12-25T18:04:48.025Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "VERTICAL_LIST",
+            "index": 0,
+            "heightBehavior": null,
+            "__typename": "PageLayoutWidgetVerticalListPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "01a2ae60-97d1-71db-8e1f-3253953d09ce",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "01a2ae60-97d1-71db-8e1f-3253953d09ce",
+           "isSystemSideEffect": false,
+           "title": "the fifth without a position",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:04:55.633Z",
+           "updatedAt": "2026-12-25T18:04:55.633Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": null,
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+           "__typename": "PageLayoutWidget"
+          },
+          {
+           "id": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "01a2ae60-8af7-73a0-9413-883e311c2b32",
+           "isSystemSideEffect": false,
+           "title": "the fourth far behind",
+           "type": "IFRAME",
+           "objectMetadataId": null,
+           "createdAt": "2026-12-25T18:04:52.343Z",
+           "updatedAt": "2026-12-25T18:04:59.725Z",
+           "isActive": true,
+           "deletedAt": null,
+           "conditionalDisplay": null,
+           "conditionalAvailabilityExpression": null,
+           "conditionalAvailability": null,
+           "gridPosition": {
+            "column": 0,
+            "columnSpan": 12,
+            "row": 0,
+            "rowSpan": 1,
+            "__typename": "GridPosition"
+           },
+           "position": {
+            "layoutMode": "VERTICAL_LIST",
+            "index": 0,
+            "heightBehavior": null,
+            "__typename": "PageLayoutWidgetVerticalListPosition"
+           },
+           "configuration": {
+            "configurationType": "IFRAME",
+            "url": "https://example.com/a",
+            "__typename": "IframeConfiguration"
+           },
+           "pageLayoutTabId": "01a2ae60-4d63-7118-a0ac-dddd7473c121",
+           "__typename": "PageLayoutWidget"
+          }
+         ],
+         "pageLayoutId": "01a2ae5e-c64e-7184-a332-75a522180700",
+         "isActive": true,
+         "createdAt": "2026-12-25T18:04:36.579Z",
+         "updatedAt": "2026-12-25T18:04:36.579Z",
+         "__typename": "PageLayoutTab"
+        }
+       ],
+       "__typename": "PageLayout",
+       "filters": []
+      }
+     }
+    }
+   }
+  }
+ ],
+ "names": {
+  "f6b87482-d39f-4e34-8781-09b303019316": "pet",
+  "20202020-1c25-4d02-bf25-6aeccf7ea419": "workspace 20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "01a2ae5e-c64e-7184-a332-75a522180700": "layout \"eck-lw pets\" of pet",
+  "01a2ae60-4d63-7118-a0ac-dddd7473c121": "tab \"List\" of layout \"eck-lw pets\" of pet",
+  "01a2ae60-5f42-76da-8e24-1ceda3163a0f": "widget \"the first\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet",
+  "01a2ae60-6d58-73bf-9856-549d61a97b06": "widget \"the second behind it\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet",
+  "01a2ae60-7a19-76c9-8c2d-49a366193007": "widget \"the third in front\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet",
+  "01a2ae60-8af7-73a0-9413-883e311c2b32": "widget \"the fourth far behind\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet",
+  "01a2ae60-97d1-71db-8e1f-3253953d09ce": "widget \"the fifth without a position\" IFRAME in tab \"List\" of layout \"eck-lw pets\" of pet"
+ }
+}

@@ -85,17 +85,16 @@ fn data(name: &str) -> serde_json::Map<String, Value> {
 
 async fn create(store: &StandaloneStore, rows: &[(u128, u128, &str)]) {
     store
-        .apply(WriteBatch {
-            at: AT.into(),
-            actor: json!({"source": "IMPORT"}),
-            changes: rows
-                .iter()
+        .apply(WriteBatch::new(
+            AT,
+            json!({"source": "IMPORT"}),
+            rows.iter()
                 .map(|(object, id, name)| Change::Create {
                     key: key(*object, *id),
                     data: data(name),
                 })
                 .collect(),
-        })
+        ))
         .await
         .unwrap();
 }

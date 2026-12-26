@@ -5,7 +5,7 @@
 //! that was sent to it, and the twin-write run that compares the two).
 
 use std::collections::{HashMap, HashSet};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -15,10 +15,11 @@ use crm_core::classify::{
 use crm_core::metadata::workspace_from_api_json;
 use crm_core::order::TextOrder;
 use crm_exec::effects::EffectRules;
-use crm_exec::{Caller, ExecError, Executor, Options, ProductionPhones, WriteSetup};
+use crm_exec::{Caller, ExecError, Executed, Executor, Options, WriteSetup};
 use crm_store::{
-    Applied, Bindings, Conflict, ConflictReason, Event, EventKind, IndexSpec, IndexState,
-    Options as StoreOptions, StandaloneStore, Store, StoreError, WriteBatch,
+    Applied, Bindings, Change, Conflict, ConflictReason, Event, EventKind, IndexSpec, IndexState,
+    Options as StoreOptions, RecordKey, ReplaceKind, StandaloneStore, Store, StoreError,
+    WriteBatch,
 };
 use serde_json::{json, Value};
 use uuid::Uuid;
@@ -263,8 +264,8 @@ async fn rig_with_definitions(
             .await
             .unwrap();
     }
-    let mut setup = WriteSetup::from_definitions(&defs, ProductionPhones::new()).unwrap();
-    setup.set_effects(EffectRules::new(&workspace, &effect_state(&defs)).unwrap());
+    let effects = EffectRules::new(&workspace, &effect_state(&defs));
+    let setup = WriteSetup::from_definitions(&defs, effects).unwrap();
     Rig {
         store,
         workspace,
@@ -290,6 +291,25 @@ impl Rig {
         variables: Value,
         caller: &Caller,
     ) -> Result<Value, String> {
+        match self.executed(query, variables, caller).await {
+            Ok(executed) => {
+                let mut body = json!({"data": executed.data});
+                if !executed.errors.is_empty() {
+                    body["errors"] = Value::Array(executed.errors);
+                }
+                Ok(body)
+            }
+            Err(ExecError::Unsupported(why)) => Err(why),
+            Err(e) => panic!("{e}"),
+        }
+    }
+
+    async fn executed(
+        &self,
+        query: &str,
+        variables: Value,
+        caller: &Caller,
+    ) -> Result<Executed, ExecError> {
         let document = parse(query).unwrap();
         let options = ClassifyOptions {
             max_root_fields: DEFAULT_MAX_ROOT_FIELDS,
@@ -305,26 +325,16 @@ impl Rig {
             options: &self.options,
             gate: None,
         };
-        match executor
+        executor
             .execute_write(
                 &self.setup,
                 &request,
                 &document,
                 variables.as_object().unwrap(),
                 caller,
+                None,
             )
             .await
-        {
-            Ok(executed) => {
-                let mut body = json!({"data": executed.data});
-                if !executed.errors.is_empty() {
-                    body["errors"] = Value::Array(executed.errors);
-                }
-                Ok(body)
-            }
-            Err(ExecError::Unsupported(why)) => Err(why),
-            Err(ExecError::Store(e)) => panic!("the store failed: {e}"),
-        }
     }
 
     async fn events(&self) -> Vec<Event> {
@@ -697,7 +707,7 @@ fn an_update_overlays_the_parts_sent_sets_updated_by_and_has_one_event() {
         assert_eq!(body["data"]["updatePerson"]["jobTitle"], "");
         let events = rig.events().await;
         assert_eq!(
-            events.iter().map(|e| e.kind).collect::<Vec<_>>(),
+            events.iter().map(|e| e.kind.clone()).collect::<Vec<_>>(),
             [EventKind::Created, EventKind::Updated, EventKind::Updated]
         );
         assert_eq!(
@@ -875,7 +885,7 @@ fn the_life_of_a_record_soft_delete_restore_destroy_and_what_each_answers() {
             rig.events()
                 .await
                 .iter()
-                .map(|e| e.kind)
+                .map(|e| e.kind.clone())
                 .collect::<Vec<_>>(),
             [
                 EventKind::Created,
@@ -945,7 +955,7 @@ fn bulk_mutations_match_by_filter_are_one_batch_and_need_a_filter() {
             3
         );
         assert!(rig.rows(THING).await.is_empty());
-        let kinds: Vec<_> = rig.events().await.iter().map(|e| e.kind).collect();
+        let kinds: Vec<_> = rig.events().await.iter().map(|e| e.kind.clone()).collect();
         assert_eq!(
             kinds.len(),
             3 + 2 + 2 + 1 + 3,
@@ -1224,6 +1234,181 @@ fn a_clients_empty_text_is_stored_null_and_a_defaults_empty_text_is_stored_empty
     });
 }
 
+/// WP-087: a field made after the record is in no document, a removed one leaves its null behind. Neither is a change.
+#[test]
+fn a_write_fills_the_keys_a_record_lacks_and_drops_a_null_no_field_owns() {
+    run(async {
+        let rig = rig().await;
+        rig.run(
+            CREATE_THING,
+            json!({"data": {"id": id(1), "name": "a", "needed": "n"}}),
+        )
+        .await
+        .unwrap();
+        let whole = rig.rows(THING).await[0]["data"].clone();
+        let mut rev = 1;
+        for (mutation, lacks) in [
+            (UPDATE_THING, "amount"),
+            (
+                "mutation($id: UUID!) { deleteThing(id: $id) { id } }",
+                "nothing",
+            ),
+            (
+                "mutation($id: UUID!) { restoreThing(id: $id) { id } }",
+                "nothing",
+            ),
+        ] {
+            let mut data = rig.rows(THING).await[0]["data"]
+                .as_object()
+                .unwrap()
+                .clone();
+            data.remove(lacks);
+            data.insert("targetGoneId".into(), Value::Null);
+            let key = RecordKey {
+                workspace: WORKSPACE.parse().unwrap(),
+                object: THING.parse().unwrap(),
+                id: id(1).parse().unwrap(),
+            };
+            let change = Change::Replace {
+                key,
+                data,
+                expect: rev,
+                kind: ReplaceKind::Updated,
+            };
+            let batch = WriteBatch::new("2026-12-25T00:00:00.000000Z", json!({}), vec![change]);
+            rig.store.apply(batch).await.unwrap();
+            let variables = json!({"id": id(1), "data": {"name": "b"}});
+            rig.run(mutation, variables).await.unwrap();
+            rev += 2;
+            let mut events = rig.events().await.into_iter();
+            let event = events.rfind(|e| e.key == key.into()).unwrap();
+            let keys = |data: &Option<crm_store::Data>| -> HashSet<String> {
+                data.as_ref().unwrap().keys().cloned().collect()
+            };
+            assert_eq!(keys(&event.before), keys(&event.after), "{mutation}");
+            let stored = rig.rows(THING).await[0]["data"].clone();
+            assert_eq!(
+                stored.as_object().unwrap().keys().collect::<HashSet<_>>(),
+                whole.as_object().unwrap().keys().collect::<HashSet<_>>(),
+                "{mutation}"
+            );
+        }
+        // a value no field owns is not thrown away
+        let mut data = rig.rows(THING).await[0]["data"]
+            .as_object()
+            .unwrap()
+            .clone();
+        data.insert("targetGoneId".into(), json!(id(9)));
+        let change = Change::Replace {
+            key: RecordKey {
+                workspace: WORKSPACE.parse().unwrap(),
+                object: THING.parse().unwrap(),
+                id: id(1).parse().unwrap(),
+            },
+            data,
+            expect: rev,
+            kind: ReplaceKind::Updated,
+        };
+        let batch = WriteBatch::new("2026-12-25T00:00:00.000000Z", json!({}), vec![change]);
+        rig.store.apply(batch).await.unwrap();
+        let why = rig
+            .run(UPDATE_THING, json!({"id": id(1), "data": {"name": "c"}}))
+            .await
+            .unwrap_err();
+        assert!(why.contains("targetGoneId"), "{why}");
+    });
+}
+
+#[test]
+fn a_write_says_whether_it_is_stored_and_what_it_deleted_even_when_its_answer_cannot_be_read() {
+    /// Reads nothing more after a write, once `armed`.
+    struct Failing {
+        inner: StandaloneStore,
+        armed: Arc<AtomicBool>,
+        written: AtomicBool,
+    }
+    #[async_trait]
+    impl Store for Failing {
+        async fn read(&self, q: &str, b: Bindings) -> Result<Vec<Value>, StoreError> {
+            if self.written.load(Ordering::SeqCst) {
+                return Err(StoreError::Timeout);
+            }
+            self.inner.read(q, b).await
+        }
+        async fn apply(&self, batch: WriteBatch) -> Result<Applied, StoreError> {
+            let armed = self.armed.load(Ordering::SeqCst);
+            self.written.store(armed, Ordering::SeqCst);
+            self.inner.apply(batch).await
+        }
+        async fn events_after(&self, a: u64, l: usize) -> Result<Vec<Event>, StoreError> {
+            self.inner.events_after(a, l).await
+        }
+        async fn ensure_object(&self, w: Uuid, o: Uuid) -> Result<(), StoreError> {
+            self.inner.ensure_object(w, o).await
+        }
+        async fn ensure_index(&self, o: Uuid, i: &IndexSpec) -> Result<IndexState, StoreError> {
+            self.inner.ensure_index(o, i).await
+        }
+        async fn indexes(&self, o: Uuid) -> Result<Vec<(IndexSpec, IndexState)>, StoreError> {
+            self.inner.indexes(o).await
+        }
+        fn origin(&self) -> &str {
+            self.inner.origin()
+        }
+    }
+    run(async {
+        let armed = Arc::new(AtomicBool::new(false));
+        let shared = armed.clone();
+        let rig = rig_with(move |inner| {
+            Arc::new(Failing {
+                inner,
+                armed: shared,
+                written: AtomicBool::new(false),
+            })
+        })
+        .await;
+        rig.run(CREATE_COMPANY, json!({"data": {"id": id(1), "name": "a"}}))
+            .await
+            .unwrap();
+        for n in [11, 12] {
+            let q = "mutation($data: PersonCreateInput!) { createPerson(data: $data) { id } }";
+            let data = json!({"data": {"id": id(n), "companyId": id(1)}});
+            rig.run(q, data).await.unwrap();
+        }
+        let caller = Caller::api_key(KEY, "twin-key");
+        let update = "mutation($id: UUID!, $data: PersonUpdateInput!) { updatePerson(id: $id, data: $data) { id } }";
+        let delete = "mutation($id: UUID!) { deletePerson(id: $id) { id company { name } } }";
+        for (query, variables, committed, deleted) in [
+            (
+                update,
+                json!({"id": id(11), "data": {"jobTitle": "b"}}),
+                true,
+                vec![],
+            ),
+            (
+                update,
+                json!({"id": id(99), "data": {"jobTitle": "b"}}),
+                false,
+                vec![],
+            ),
+            (delete, json!({"id": id(11)}), true, vec![id(11)]),
+        ] {
+            let done = rig.executed(query, variables, &caller).await.unwrap();
+            let named: Vec<String> = done.soft_deleted.iter().map(Uuid::to_string).collect();
+            assert_eq!((done.committed, named), (committed, deleted));
+        }
+        let events = rig.events().await.len();
+        armed.store(true, Ordering::SeqCst);
+        match rig.executed(delete, json!({"id": id(12)}), &caller).await {
+            Err(ExecError::AnswerUnread { soft_deleted, .. }) => {
+                assert_eq!(soft_deleted, [id(12).parse::<Uuid>().unwrap()])
+            }
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(rig.events().await.len(), events + 1);
+    });
+}
+
 #[test]
 fn a_write_whose_answer_reaches_a_placeholder_is_refused_and_writes_nothing() {
     run(async {
@@ -1352,7 +1537,7 @@ fn a_write_that_reaches_a_viewer_scoped_object_is_refused_and_writes_nothing() {
 
 mod permission {
     use super::*;
-    use crm_exec::{Executed, Gate};
+    use crm_exec::Gate;
     use crm_perm::{Computed, Intrinsics, ObjectPermissions, Position};
     use std::collections::HashMap;
     use std::sync::Mutex;
@@ -1571,6 +1756,7 @@ mod permission {
                     &document,
                     &serde_json::Map::new(),
                     &Caller::api_key(KEY, "perm-test"),
+                    None,
                 )
                 .await
         }

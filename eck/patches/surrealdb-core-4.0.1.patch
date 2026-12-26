@@ -1,0 +1,43 @@
+--- a/src/exec/vm/read_ahead.rs
++++ b/src/exec/vm/read_ahead.rs
+@@ -324,6 +324,18 @@
+ 		limit: u32,
+ 		f: &mut dyn ValVisitor,
+ 	) -> Result<ScanChunkStats> {
++		// Started here and not in `direct`, which takes a page handed off empty for the end of the range (surrealdb#7765).
++		#[cfg(not(target_family = "wasm"))]
++		if matches!(
++			self.mode,
++			Mode::Direct {
++				more: true,
++				..
++			}
++		) && self.reader.spare_core()
++		{
++			self.start();
++		}
+ 		#[cfg(not(target_family = "wasm"))]
+ 		if let Mode::Ahead(ahead) = &mut self.mode {
+ 			#[cfg(test)]
+@@ -349,20 +361,8 @@
+ 		self.direct(limit, f).await
+ 	}
+ 
+-	/// Visits up to `limit` entries through the source's own cursor, after starting a producer
+-	/// instead when the last call left the range unread and a core is spare.
++	/// Visits up to `limit` entries through the source's own cursor.
+ 	async fn direct(&mut self, limit: u32, f: &mut dyn ValVisitor) -> Result<ScanChunkStats> {
+-		#[cfg(not(target_family = "wasm"))]
+-		if matches!(
+-			self.mode,
+-			Mode::Direct {
+-				more: true,
+-				..
+-			}
+-		) && self.reader.spare_core()
+-		{
+-			self.start();
+-		}
+ 		let stats = match &mut self.mode {
+ 			Mode::Direct {
+ 				cursor,

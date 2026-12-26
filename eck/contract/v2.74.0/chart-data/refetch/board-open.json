@@ -1,0 +1,259 @@
+{
+ "case": "refetch/board-open",
+ "title": "The board opened",
+ "writeBy": "the page",
+ "watchedMs": 5000,
+ "requests": [
+  {
+   "operation": "GetRecordPermissions",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": -62,
+   "msAfterItsAnswer": -308,
+   "tookMs": 308,
+   "variables": {
+    "targets": [
+     {
+      "objectMetadataId": "d854a559-bb97-4770-9d74-935cea8c7518",
+      "recordId": "20202020-0000-4000-8000-000000000023"
+     },
+     {
+      "objectMetadataId": "d854a559-bb97-4770-9d74-935cea8c7518",
+      "recordId": "20202020-0000-4000-8000-000000000020"
+     },
+     {
+      "objectMetadataId": "d854a559-bb97-4770-9d74-935cea8c7518",
+      "recordId": "20202020-0000-4000-8000-00000000001f"
+     },
+     {
+      "objectMetadataId": "d854a559-bb97-4770-9d74-935cea8c7518",
+      "recordId": "3ee7f1ae-91ad-492c-baa4-c1704c811cd1"
+     }
+    ]
+   }
+  },
+  {
+   "operation": "AddQueryToEventStream",
+   "path": "/metadata",
+   "write": true,
+   "msAfterTheWriteWasSent": 0,
+   "msAfterItsAnswer": -246,
+   "tookMs": 246,
+   "variables": {
+    "input": {
+     "eventStreamId": "4921bf48-e7d1-4bd0-a207-0e5e23247008",
+     "queryId": "inbox-thread-participant-operations",
+     "operationSignature": {
+      "objectNameSingular": "inboxThreadParticipant",
+      "variables": {
+       "filter": {
+        "workspaceMemberId": {
+         "eq": "20202020-463f-435b-828c-107e007a2711"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "operation": "AddQueryToEventStream",
+   "path": "/metadata",
+   "write": true,
+   "msAfterTheWriteWasSent": 1085,
+   "msAfterItsAnswer": 839,
+   "tookMs": 17,
+   "variables": {
+    "input": {
+     "eventStreamId": "4921bf48-e7d1-4bd0-a207-0e5e23247008",
+     "queryId": "inbox-thread-record-operations",
+     "operationSignature": {
+      "objectNameSingular": "inboxThread",
+      "variables": {}
+     }
+    }
+   }
+  },
+  {
+   "operation": "GetAgentChatChannels",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 1299,
+   "msAfterItsAnswer": 1053,
+   "tookMs": 68,
+   "variables": {}
+  },
+  {
+   "operation": "GetAgentChatChannelSummaries",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 1300,
+   "msAfterItsAnswer": 1054,
+   "tookMs": 102,
+   "variables": {}
+  },
+  {
+   "operation": "FindManyViews",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 1300,
+   "msAfterItsAnswer": 1054,
+   "tookMs": 79,
+   "variables": {
+    "objectMetadataId": "01a2af52-7e9d-723a-9830-c6791d40d21d"
+   }
+  },
+  {
+   "operation": "MyConnectedAccounts",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 2122,
+   "msAfterItsAnswer": 1876,
+   "tookMs": 76,
+   "variables": {}
+  },
+  {
+   "operation": "MyMessageChannels",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 2122,
+   "msAfterItsAnswer": 1876,
+   "tookMs": 277,
+   "variables": {}
+  },
+  {
+   "operation": "MyCalendarChannels",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 2162,
+   "msAfterItsAnswer": 1916,
+   "tookMs": 236,
+   "variables": {}
+  },
+  {
+   "operation": "AggregateEckCdBoards",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 2162,
+   "msAfterItsAnswer": 1916,
+   "tookMs": 154,
+   "variables": {
+    "filter": {}
+   }
+  },
+  {
+   "operation": "EckCdBoardsGroupByRecords",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 2166,
+   "msAfterItsAnswer": 1920,
+   "tookMs": 219,
+   "variables": {
+    "filter": {
+     "or": [
+      {
+       "kind": {
+        "is": "NULL"
+       }
+      },
+      {
+       "kind": {
+        "in": [
+         "ONE",
+         "TWO"
+        ]
+       }
+      }
+     ]
+    },
+    "groupBy": {
+     "kind": true
+    },
+    "orderByForRecords": [
+     {
+      "position": "AscNullsFirst"
+     }
+    ],
+    "limit": 3
+   }
+  },
+  {
+   "operation": "EckCdBoardsGroupByAggregates",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 2168,
+   "msAfterItsAnswer": 1922,
+   "tookMs": 231,
+   "variables": {
+    "filter": {
+     "or": [
+      {
+       "kind": {
+        "is": "NULL"
+       }
+      },
+      {
+       "kind": {
+        "in": [
+         "ONE",
+         "TWO"
+        ]
+       }
+      }
+     ]
+    },
+    "groupBy": {
+     "kind": true
+    },
+    "limit": 3
+   }
+  },
+  {
+   "operation": "AddQueryToEventStream",
+   "path": "/metadata",
+   "write": true,
+   "msAfterTheWriteWasSent": 2169,
+   "msAfterItsAnswer": 1923,
+   "tookMs": 230,
+   "variables": {
+    "input": {
+     "eventStreamId": "4921bf48-e7d1-4bd0-a207-0e5e23247008",
+     "queryId": "record-board-eckCdBoards-215144b6-4b51-44df-a5a8-e7b722da3c2a-105545b5-c291-4d6b-bea4-1bf1faff97f2",
+     "operationSignature": {
+      "objectNameSingular": "eckCdBoard",
+      "variables": {
+       "filter": {
+        "or": [
+         {
+          "kind": {
+           "is": "NULL"
+          }
+         },
+         {
+          "kind": {
+           "in": [
+            "ONE",
+            "TWO"
+           ]
+          }
+         }
+        ]
+       },
+       "orderBy": [
+        {
+         "position": "AscNullsFirst"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "operation": "GetInboxAttention",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 2312,
+   "msAfterItsAnswer": 2066,
+   "tookMs": 252,
+   "variables": {}
+  },
+  {
+   "operation": "GetAgentChatChannelSummaries",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 2313,
+   "msAfterItsAnswer": 2067,
+   "tookMs": 250,
+   "variables": {}
+  }
+ ]
+}

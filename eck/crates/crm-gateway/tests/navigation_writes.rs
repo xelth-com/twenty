@@ -7,6 +7,8 @@
 //! * a list with items of users in it is not answered when nobody is known to be asking;
 //! * the items of a deleted record go with it.
 
+mod common;
+
 use std::collections::BTreeSet;
 use std::sync::Arc;
 use std::time::Duration;
@@ -15,7 +17,7 @@ use async_trait::async_trait;
 use axum::Error;
 use bytes::Bytes;
 use crm_gateway::config::Unserved;
-use crm_gateway::state::{Callers, StateServing, StateVerdict, ViewCaller, FRAME_DELAY};
+use crm_gateway::state::{Callers, Current, StateServing, StateVerdict, ViewCaller, FRAME_DELAY};
 use crm_gateway::stream::{response_with, Alive, Caps, Streams};
 use crm_state::config::Config as StateConfig;
 use crm_state::norm::State;
@@ -127,7 +129,7 @@ const PLAIN: Who = Who {
 
 #[async_trait]
 impl Callers for Who {
-    async fn view_caller(&self) -> Result<ViewCaller, String> {
+    async fn view_caller(&self, _: &Current) -> Result<ViewCaller, String> {
         Ok(ViewCaller {
             kind: if self.user.is_some() {
                 CallerKind::User
@@ -141,7 +143,7 @@ impl Callers for Who {
         })
     }
 
-    async fn records(&self, body: &Value, as_caller: bool) -> Result<Value, String> {
+    async fn records(&self, _: &Current, body: &Value, as_caller: bool) -> Result<Value, String> {
         self.records.clone()?;
         if as_caller && !self.reads_people {
             return Ok(json!({"data": null, "errors": [{
@@ -181,7 +183,7 @@ async fn rig() -> Rig {
         .await
         .unwrap();
     let serving = Arc::new(
-        StateServing::open(store.clone(), Unserved::Refuse)
+        StateServing::open(store.clone(), Unserved::Refuse, common::no_model())
             .await
             .unwrap(),
     );
@@ -317,7 +319,7 @@ fn a_favorite_is_stored_answered_and_told_to_its_owner_only() {
         // and the store holds it: another gateway over it answers the same
         let again = Rig {
             serving: Arc::new(
-                StateServing::open(rig.store.clone(), Unserved::Refuse)
+                StateServing::open(rig.store.clone(), Unserved::Refuse, common::no_model())
                     .await
                     .unwrap(),
             ),

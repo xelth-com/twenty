@@ -1,0 +1,1797 @@
+{
+ "case": "saved/bar",
+ "title": "The configurations of refusals/bar, saved in a dashboard: what is refused, what is stored, and what its chart says then",
+ "at": "2026-12-25T22:22:43.367Z",
+ "steps": [
+  {
+   "step": "nothing wrong",
+   "sent": {
+    "id": "fceec056-c33d-4d2d-a2db-5887eed818c7",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": "saved",
+   "stored": {
+    "configurationType": "BAR_CHART",
+    "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+    "aggregateOperation": "COUNT",
+    "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+    "primaryAxisGroupBySubFieldName": null,
+    "primaryAxisDateGranularity": "DAY",
+    "primaryAxisOrderBy": null,
+    "primaryAxisManualSortOrder": null,
+    "secondaryAxisGroupByFieldMetadataId": null,
+    "secondaryAxisGroupBySubFieldName": null,
+    "secondaryAxisGroupByDateGranularity": "DAY",
+    "secondaryAxisOrderBy": null,
+    "secondaryAxisManualSortOrder": null,
+    "omitNullValues": null,
+    "axisNameDisplay": "NONE",
+    "displayDataLabel": false,
+    "displayLegend": true,
+    "numberFormat": null,
+    "rangeMin": null,
+    "rangeMax": null,
+    "color": null,
+    "description": null,
+    "filter": null,
+    "groupMode": null,
+    "layout": "VERTICAL",
+    "isCumulative": null,
+    "splitMultiValueFields": true,
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 1,
+    "__typename": "BarChartConfiguration"
+   },
+   "itsChart": {
+    "data": [
+     {
+      "fSelect": "one",
+      "id": 0
+     },
+     {
+      "fSelect": "two",
+      "id": 109
+     },
+     {
+      "fSelect": "three",
+      "id": 0
+     },
+     {
+      "fSelect": "Not Set",
+      "id": 216
+     }
+    ],
+    "indexBy": "fSelect",
+    "keys": [
+     "id"
+    ],
+    "series": [
+     {
+      "key": "id",
+      "label": "ID"
+     }
+    ],
+    "xAxisLabel": "fSelect",
+    "yAxisLabel": "Count all of ID",
+    "showLegend": true,
+    "showDataLabels": false,
+    "layout": "VERTICAL",
+    "groupMode": "GROUPED",
+    "hasTooManyGroups": false,
+    "formattedToRawLookup": {
+     "one": "ONE",
+     "two": "TWO",
+     "three": "THREE"
+    }
+   }
+  },
+  {
+   "step": "an aggregate that does not exist",
+   "sent": {
+    "id": "59f774dd-14dd-425a-8c1a-1d4eb6694337",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "MEDIAN",
+     "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Enum \"AggregateOperations\" cannot represent value: \"MEDIAN\"",
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   },
+   "stored": "the page cannot be read: Enum \"AggregateOperations\" cannot represent value: \"MEDIAN\"",
+   "thenSavedWithoutIt": "saved"
+  },
+  {
+   "step": "the sum of a text",
+   "sent": {
+    "id": "419c714a-e797-4aa8-8f31-6a6b83295110",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+     "aggregateOperation": "SUM",
+     "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": "saved",
+   "stored": {
+    "configurationType": "BAR_CHART",
+    "aggregateFieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+    "aggregateOperation": "SUM",
+    "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+    "primaryAxisGroupBySubFieldName": null,
+    "primaryAxisDateGranularity": "DAY",
+    "primaryAxisOrderBy": null,
+    "primaryAxisManualSortOrder": null,
+    "secondaryAxisGroupByFieldMetadataId": null,
+    "secondaryAxisGroupBySubFieldName": null,
+    "secondaryAxisGroupByDateGranularity": "DAY",
+    "secondaryAxisOrderBy": null,
+    "secondaryAxisManualSortOrder": null,
+    "omitNullValues": null,
+    "axisNameDisplay": "NONE",
+    "displayDataLabel": false,
+    "displayLegend": true,
+    "numberFormat": null,
+    "rangeMin": null,
+    "rangeMax": null,
+    "color": null,
+    "description": null,
+    "filter": null,
+    "groupMode": null,
+    "layout": "VERTICAL",
+    "isCumulative": null,
+    "splitMultiValueFields": true,
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 1,
+    "__typename": "BarChartConfiguration"
+   },
+   "itsChart": {
+    "data": [
+     {
+      "fSelect": "one",
+      "fText": 0
+     },
+     {
+      "fSelect": "two",
+      "fText": 0
+     },
+     {
+      "fSelect": "three",
+      "fText": 0
+     },
+     {
+      "fSelect": "Not Set",
+      "fText": 0
+     }
+    ],
+    "indexBy": "fSelect",
+    "keys": [
+     "fText"
+    ],
+    "series": [
+     {
+      "key": "fText",
+      "label": "fText"
+     }
+    ],
+    "xAxisLabel": "fSelect",
+    "yAxisLabel": "Sum of fText",
+    "showLegend": true,
+    "showDataLabels": false,
+    "layout": "VERTICAL",
+    "groupMode": "GROUPED",
+    "hasTooManyGroups": false,
+    "formattedToRawLookup": {
+     "one": "ONE",
+     "two": "TWO",
+     "three": "THREE"
+    }
+   }
+  },
+  {
+   "step": "the sum of a relation",
+   "sent": {
+    "id": "35fdf830-b67a-438c-97eb-a1b18198d44a",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "7992006f-0dc1-499a-86bd-1d0869ad97e5",
+     "aggregateOperation": "SUM",
+     "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": "saved",
+   "stored": {
+    "configurationType": "BAR_CHART",
+    "aggregateFieldMetadataId": "7992006f-0dc1-499a-86bd-1d0869ad97e5",
+    "aggregateOperation": "SUM",
+    "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+    "primaryAxisGroupBySubFieldName": null,
+    "primaryAxisDateGranularity": "DAY",
+    "primaryAxisOrderBy": null,
+    "primaryAxisManualSortOrder": null,
+    "secondaryAxisGroupByFieldMetadataId": null,
+    "secondaryAxisGroupBySubFieldName": null,
+    "secondaryAxisGroupByDateGranularity": "DAY",
+    "secondaryAxisOrderBy": null,
+    "secondaryAxisManualSortOrder": null,
+    "omitNullValues": null,
+    "axisNameDisplay": "NONE",
+    "displayDataLabel": false,
+    "displayLegend": true,
+    "numberFormat": null,
+    "rangeMin": null,
+    "rangeMax": null,
+    "color": null,
+    "description": null,
+    "filter": null,
+    "groupMode": null,
+    "layout": "VERTICAL",
+    "isCumulative": null,
+    "splitMultiValueFields": true,
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 1,
+    "__typename": "BarChartConfiguration"
+   },
+   "itsChart": {
+    "data": [
+     {
+      "fSelect": "one",
+      "fRelation": 0
+     },
+     {
+      "fSelect": "two",
+      "fRelation": 0
+     },
+     {
+      "fSelect": "three",
+      "fRelation": 0
+     },
+     {
+      "fSelect": "Not Set",
+      "fRelation": 0
+     }
+    ],
+    "indexBy": "fSelect",
+    "keys": [
+     "fRelation"
+    ],
+    "series": [
+     {
+      "key": "fRelation",
+      "label": "fRelation"
+     }
+    ],
+    "xAxisLabel": "fSelect",
+    "yAxisLabel": "Sum of fRelation",
+    "showLegend": true,
+    "showDataLabels": false,
+    "layout": "VERTICAL",
+    "groupMode": "GROUPED",
+    "hasTooManyGroups": false,
+    "formattedToRawLookup": {
+     "one": "ONE",
+     "two": "TWO",
+     "three": "THREE"
+    }
+   }
+  },
+  {
+   "step": "an aggregate field that does not exist",
+   "sent": {
+    "id": "d5f19eac-e17b-4983-ab88-35fb49d9d614",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "135bdf02-c4cd-439e-b4e0-5ebf5c04f0ec",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Chart \"New\": aggregateFieldMetadataId \"135bdf02-c4cd-439e-b4e0-5ebf5c04f0ec\" not found.",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"New\": aggregateFieldMetadataId \"135bdf02-c4cd-439e-b4e0-5ebf5c04f0ec\" not found.",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   },
+   "stored": "nothing"
+  },
+  {
+   "step": "no aggregate",
+   "sent": {
+    "id": "7313762f-67bc-4406-bead-fc5524bec327",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": null,
+     "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Multiple validation errors occurred while updating page layout with tabs",
+      "extensions": {
+       "code": "METADATA_VALIDATION_FAILED",
+       "errors": {
+        "pageLayoutWidget": [
+         {
+          "status": "fail",
+          "errors": [
+           {
+            "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+            "message": "Aggregate operation is required for graph widget \"New\"",
+            "userFriendlyMessage": "Aggregate operation is required for graph widget"
+           }
+          ],
+          "flatEntityMinimalInformation": {
+           "universalIdentifier": "7313762f-67bc-4406-bead-fc5524bec327",
+           "pageLayoutTabUniversalIdentifier": "01a2af4b-96f6-7004-baf8-e55e4fcd406d"
+          },
+          "metadataName": "pageLayoutWidget",
+          "type": "create"
+         }
+        ]
+       },
+       "summary": {
+        "totalErrors": 1,
+        "pageLayoutWidget": 1
+       },
+       "userFriendlyMessage": "Aggregate operation is required for graph widget",
+       "message": "Validation failed for 1 pageLayoutWidget"
+      }
+     }
+    ]
+   },
+   "stored": "nothing"
+  },
+  {
+   "step": "the axis fRawJson",
+   "sent": {
+    "id": "74631aec-f510-4db7-8c83-c8e3aa8a795a",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "41f0e969-8618-4922-a9d6-74c748cda577",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": "saved",
+   "stored": {
+    "configurationType": "BAR_CHART",
+    "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+    "aggregateOperation": "COUNT",
+    "primaryAxisGroupByFieldMetadataId": "41f0e969-8618-4922-a9d6-74c748cda577",
+    "primaryAxisGroupBySubFieldName": null,
+    "primaryAxisDateGranularity": "DAY",
+    "primaryAxisOrderBy": null,
+    "primaryAxisManualSortOrder": null,
+    "secondaryAxisGroupByFieldMetadataId": null,
+    "secondaryAxisGroupBySubFieldName": null,
+    "secondaryAxisGroupByDateGranularity": "DAY",
+    "secondaryAxisOrderBy": null,
+    "secondaryAxisManualSortOrder": null,
+    "omitNullValues": null,
+    "axisNameDisplay": "NONE",
+    "displayDataLabel": false,
+    "displayLegend": true,
+    "numberFormat": null,
+    "rangeMin": null,
+    "rangeMax": null,
+    "color": null,
+    "description": null,
+    "filter": null,
+    "groupMode": null,
+    "layout": "VERTICAL",
+    "isCumulative": null,
+    "splitMultiValueFields": true,
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 1,
+    "__typename": "BarChartConfiguration"
+   },
+   "itsChart": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Field \"fRawJson\" is not supported in groupBy",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "the axis fFiles",
+   "sent": {
+    "id": "ba0c4c93-f2a9-4000-b88f-02042966c3fe",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": "saved",
+   "stored": {
+    "configurationType": "BAR_CHART",
+    "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+    "aggregateOperation": "COUNT",
+    "primaryAxisGroupByFieldMetadataId": "bc3894c5-a74b-40f5-ab68-5f300c5e5ebc",
+    "primaryAxisGroupBySubFieldName": null,
+    "primaryAxisDateGranularity": "DAY",
+    "primaryAxisOrderBy": null,
+    "primaryAxisManualSortOrder": null,
+    "secondaryAxisGroupByFieldMetadataId": null,
+    "secondaryAxisGroupBySubFieldName": null,
+    "secondaryAxisGroupByDateGranularity": "DAY",
+    "secondaryAxisOrderBy": null,
+    "secondaryAxisManualSortOrder": null,
+    "omitNullValues": null,
+    "axisNameDisplay": "NONE",
+    "displayDataLabel": false,
+    "displayLegend": true,
+    "numberFormat": null,
+    "rangeMin": null,
+    "rangeMax": null,
+    "color": null,
+    "description": null,
+    "filter": null,
+    "groupMode": null,
+    "layout": "VERTICAL",
+    "isCumulative": null,
+    "splitMultiValueFields": true,
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 1,
+    "__typename": "BarChartConfiguration"
+   },
+   "itsChart": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Field \"fFiles\" is not supported in groupBy",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "the axis attachments",
+   "sent": {
+    "id": "3cd525c9-2f81-4cdc-84d4-3b80575295a0",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "dc7d1387-151e-42ea-9a13-b7153b8947e6",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": "saved",
+   "stored": {
+    "configurationType": "BAR_CHART",
+    "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+    "aggregateOperation": "COUNT",
+    "primaryAxisGroupByFieldMetadataId": "dc7d1387-151e-42ea-9a13-b7153b8947e6",
+    "primaryAxisGroupBySubFieldName": null,
+    "primaryAxisDateGranularity": "DAY",
+    "primaryAxisOrderBy": null,
+    "primaryAxisManualSortOrder": null,
+    "secondaryAxisGroupByFieldMetadataId": null,
+    "secondaryAxisGroupBySubFieldName": null,
+    "secondaryAxisGroupByDateGranularity": "DAY",
+    "secondaryAxisOrderBy": null,
+    "secondaryAxisManualSortOrder": null,
+    "omitNullValues": null,
+    "axisNameDisplay": "NONE",
+    "displayDataLabel": false,
+    "displayLegend": true,
+    "numberFormat": null,
+    "rangeMin": null,
+    "rangeMax": null,
+    "color": null,
+    "description": null,
+    "filter": null,
+    "groupMode": null,
+    "layout": "VERTICAL",
+    "isCumulative": null,
+    "splitMultiValueFields": true,
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 1,
+    "__typename": "BarChartConfiguration"
+   },
+   "itsChart": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Unidentified field in groupBy: attachmentsId",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "the axis fCurrency",
+   "sent": {
+    "id": "00c7c0a2-5918-4a18-bf0f-8cd8bb36d03d",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "42486916-8042-4170-8e10-94a6a091f506",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Chart \"New\": Composite field \"fCurrency\" requires a subfield. Allowed: amountMicros, currencyCode",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"New\": Composite field \"fCurrency\" requires a subfield. Allowed: amountMicros, currencyCode",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   },
+   "stored": "nothing"
+  },
+  {
+   "step": "the axis fRelation",
+   "sent": {
+    "id": "f6db97af-4a7f-4f9d-b019-26df627a1284",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "7992006f-0dc1-499a-86bd-1d0869ad97e5",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": "saved",
+   "stored": {
+    "configurationType": "BAR_CHART",
+    "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+    "aggregateOperation": "COUNT",
+    "primaryAxisGroupByFieldMetadataId": "7992006f-0dc1-499a-86bd-1d0869ad97e5",
+    "primaryAxisGroupBySubFieldName": null,
+    "primaryAxisDateGranularity": "DAY",
+    "primaryAxisOrderBy": null,
+    "primaryAxisManualSortOrder": null,
+    "secondaryAxisGroupByFieldMetadataId": null,
+    "secondaryAxisGroupBySubFieldName": null,
+    "secondaryAxisGroupByDateGranularity": "DAY",
+    "secondaryAxisOrderBy": null,
+    "secondaryAxisManualSortOrder": null,
+    "omitNullValues": null,
+    "axisNameDisplay": "NONE",
+    "displayDataLabel": false,
+    "displayLegend": true,
+    "numberFormat": null,
+    "rangeMin": null,
+    "rangeMax": null,
+    "color": null,
+    "description": null,
+    "filter": null,
+    "groupMode": null,
+    "layout": "VERTICAL",
+    "isCumulative": null,
+    "splitMultiValueFields": true,
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 1,
+    "__typename": "BarChartConfiguration"
+   },
+   "itsChart": {
+    "data": [
+     {
+      "fRelation": "Housecall Pro",
+      "id": 112
+     },
+     {
+      "fRelation": "Not Set",
+      "id": 213
+     }
+    ],
+    "indexBy": "fRelation",
+    "keys": [
+     "id"
+    ],
+    "series": [
+     {
+      "key": "id",
+      "label": "ID"
+     }
+    ],
+    "xAxisLabel": "fRelation",
+    "yAxisLabel": "Count all of ID",
+    "showLegend": true,
+    "showDataLabels": false,
+    "layout": "VERTICAL",
+    "groupMode": "GROUPED",
+    "hasTooManyGroups": false,
+    "formattedToRawLookup": {
+     "Housecall Pro": "20202020-a000-4485-94de-70c2a98daef2"
+    }
+   }
+  },
+  {
+   "step": "the axis id",
+   "sent": {
+    "id": "04e2c2f8-5067-47a7-a999-355a03c4b242",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": "saved",
+   "stored": {
+    "configurationType": "BAR_CHART",
+    "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+    "aggregateOperation": "COUNT",
+    "primaryAxisGroupByFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+    "primaryAxisGroupBySubFieldName": null,
+    "primaryAxisDateGranularity": "DAY",
+    "primaryAxisOrderBy": null,
+    "primaryAxisManualSortOrder": null,
+    "secondaryAxisGroupByFieldMetadataId": null,
+    "secondaryAxisGroupBySubFieldName": null,
+    "secondaryAxisGroupByDateGranularity": "DAY",
+    "secondaryAxisOrderBy": null,
+    "secondaryAxisManualSortOrder": null,
+    "omitNullValues": null,
+    "axisNameDisplay": "NONE",
+    "displayDataLabel": false,
+    "displayLegend": true,
+    "numberFormat": null,
+    "rangeMin": null,
+    "rangeMax": null,
+    "color": null,
+    "description": null,
+    "filter": null,
+    "groupMode": null,
+    "layout": "VERTICAL",
+    "isCumulative": null,
+    "splitMultiValueFields": true,
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 1,
+    "__typename": "BarChartConfiguration"
+   },
+   "itsChart": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Field \"id\" is not supported in groupBy",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "the axis position",
+   "sent": {
+    "id": "0d1b4dd9-d541-4e02-a971-6188928d8303",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "bf4a5f5d-5424-402a-8120-8467183e2f2d",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": "saved",
+   "stored": {
+    "configurationType": "BAR_CHART",
+    "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+    "aggregateOperation": "COUNT",
+    "primaryAxisGroupByFieldMetadataId": "bf4a5f5d-5424-402a-8120-8467183e2f2d",
+    "primaryAxisGroupBySubFieldName": null,
+    "primaryAxisDateGranularity": "DAY",
+    "primaryAxisOrderBy": null,
+    "primaryAxisManualSortOrder": null,
+    "secondaryAxisGroupByFieldMetadataId": null,
+    "secondaryAxisGroupBySubFieldName": null,
+    "secondaryAxisGroupByDateGranularity": "DAY",
+    "secondaryAxisOrderBy": null,
+    "secondaryAxisManualSortOrder": null,
+    "omitNullValues": null,
+    "axisNameDisplay": "NONE",
+    "displayDataLabel": false,
+    "displayLegend": true,
+    "numberFormat": null,
+    "rangeMin": null,
+    "rangeMax": null,
+    "color": null,
+    "description": null,
+    "filter": null,
+    "groupMode": null,
+    "layout": "VERTICAL",
+    "isCumulative": null,
+    "splitMultiValueFields": true,
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 1,
+    "__typename": "BarChartConfiguration"
+   },
+   "itsChart": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Field \"position\" is not supported in groupBy",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "the axis deletedAt",
+   "sent": {
+    "id": "d3b343bb-fbfe-488a-adb0-4ccd81add476",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "4beb9628-8445-4659-a0f8-f6c03cc2f55a",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": "saved",
+   "stored": {
+    "configurationType": "BAR_CHART",
+    "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+    "aggregateOperation": "COUNT",
+    "primaryAxisGroupByFieldMetadataId": "4beb9628-8445-4659-a0f8-f6c03cc2f55a",
+    "primaryAxisGroupBySubFieldName": null,
+    "primaryAxisDateGranularity": "DAY",
+    "primaryAxisOrderBy": null,
+    "primaryAxisManualSortOrder": null,
+    "secondaryAxisGroupByFieldMetadataId": null,
+    "secondaryAxisGroupBySubFieldName": null,
+    "secondaryAxisGroupByDateGranularity": "DAY",
+    "secondaryAxisOrderBy": null,
+    "secondaryAxisManualSortOrder": null,
+    "omitNullValues": null,
+    "axisNameDisplay": "NONE",
+    "displayDataLabel": false,
+    "displayLegend": true,
+    "numberFormat": null,
+    "rangeMin": null,
+    "rangeMax": null,
+    "color": null,
+    "description": null,
+    "filter": null,
+    "groupMode": null,
+    "layout": "VERTICAL",
+    "isCumulative": null,
+    "splitMultiValueFields": true,
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 1,
+    "__typename": "BarChartConfiguration"
+   },
+   "itsChart": {
+    "errors": [
+     {
+      "message": "Invalid widget configuration: Bar chart data retrieval failed: Field \"deletedAt\" is not supported in groupBy",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "an axis that does not exist",
+   "sent": {
+    "id": "bc5bd376-c61a-4e33-bd88-2e8348bdaf86",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "282c0b7c-0ccc-4edc-970d-fef7d39d6e6d",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Chart \"New\": primaryAxisGroupByFieldMetadataId \"282c0b7c-0ccc-4edc-970d-fef7d39d6e6d\" not found.",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"New\": primaryAxisGroupByFieldMetadataId \"282c0b7c-0ccc-4edc-970d-fef7d39d6e6d\" not found.",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   },
+   "stored": "nothing"
+  },
+  {
+   "step": "an axis of another object",
+   "sent": {
+    "id": "0157b118-92ec-41c8-af98-525ecb7a51d3",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Chart \"New\": primaryAxisGroupByFieldMetadataId must belong to objectMetadataId \"ffdb3473-5d6c-4f34-8f5e-7ecd53596a28\".",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"New\": primaryAxisGroupByFieldMetadataId must belong to objectMetadataId \"ffdb3473-5d6c-4f34-8f5e-7ecd53596a28\".",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   },
+   "stored": "nothing"
+  },
+  {
+   "step": "no axis",
+   "sent": {
+    "id": "e00b5bb6-7d1a-4a6d-aa03-2d9571205f01",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": null,
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Chart \"New\": primaryAxisGroupByFieldMetadataId is required.",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"New\": primaryAxisGroupByFieldMetadataId is required.",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   },
+   "stored": "nothing"
+  },
+  {
+   "step": "a part of a field that has none",
+   "sent": {
+    "id": "9c2c9c69-0180-45aa-8109-30c8093bf5e7",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+     "primaryAxisGroupBySubFieldName": "nothing",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Chart \"New\": Field \"fText\" does not support subfields.",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"New\": Field \"fText\" does not support subfields.",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   },
+   "stored": "nothing"
+  },
+  {
+   "step": "a part that does not exist",
+   "sent": {
+    "id": "28e42035-90c2-43dd-b7f2-64e6e30d28df",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "42486916-8042-4170-8e10-94a6a091f506",
+     "primaryAxisGroupBySubFieldName": "nothing",
+     "layout": "VERTICAL"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Chart \"New\": Invalid subfield \"nothing\" for \"fCurrency\". Allowed: amountMicros, currencyCode",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"New\": Invalid subfield \"nothing\" for \"fCurrency\". Allowed: amountMicros, currencyCode",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   },
+   "stored": "nothing"
+  },
+  {
+   "step": "an order that does not exist",
+   "sent": {
+    "id": "826f4981-3189-48e6-9264-f98a4cf98164",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+     "layout": "VERTICAL",
+     "primaryAxisOrderBy": "SIDEWAYS"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Enum \"GraphOrderBy\" cannot represent value: \"SIDEWAYS\"",
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   },
+   "stored": "the page cannot be read: Enum \"GraphOrderBy\" cannot represent value: \"SIDEWAYS\"",
+   "thenSavedWithoutIt": "saved"
+  },
+  {
+   "step": "a granularity that does not exist",
+   "sent": {
+    "id": "152be5eb-3b46-4818-ba76-a45532ee3772",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+     "layout": "VERTICAL",
+     "primaryAxisDateGranularity": "HOUR"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Enum \"ObjectRecordGroupByDateGranularity\" cannot represent value: \"HOUR\"",
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   },
+   "stored": "the page cannot be read: Enum \"ObjectRecordGroupByDateGranularity\" cannot represent value: \"HOUR\"",
+   "thenSavedWithoutIt": "saved"
+  },
+  {
+   "step": "a day of a text",
+   "sent": {
+    "id": "5604e79d-d9a0-4d4e-b016-263f92bd723e",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+     "layout": "VERTICAL",
+     "primaryAxisDateGranularity": "DAY"
+    }
+   },
+   "status": 200,
+   "answer": "saved",
+   "stored": {
+    "configurationType": "BAR_CHART",
+    "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+    "aggregateOperation": "COUNT",
+    "primaryAxisGroupByFieldMetadataId": "ac7460f7-059f-4d96-b2b9-e062c60434b2",
+    "primaryAxisGroupBySubFieldName": null,
+    "primaryAxisDateGranularity": "DAY",
+    "primaryAxisOrderBy": null,
+    "primaryAxisManualSortOrder": null,
+    "secondaryAxisGroupByFieldMetadataId": null,
+    "secondaryAxisGroupBySubFieldName": null,
+    "secondaryAxisGroupByDateGranularity": "DAY",
+    "secondaryAxisOrderBy": null,
+    "secondaryAxisManualSortOrder": null,
+    "omitNullValues": null,
+    "axisNameDisplay": "NONE",
+    "displayDataLabel": false,
+    "displayLegend": true,
+    "numberFormat": null,
+    "rangeMin": null,
+    "rangeMax": null,
+    "color": null,
+    "description": null,
+    "filter": null,
+    "groupMode": null,
+    "layout": "VERTICAL",
+    "isCumulative": null,
+    "splitMultiValueFields": true,
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 1,
+    "__typename": "BarChartConfiguration"
+   },
+   "itsChart": {
+    "data": [
+     {
+      "fText": "again by member",
+      "id": 1
+     },
+     {
+      "fText": "changed by api key",
+      "id": 1
+     },
+     {
+      "fText": "hello",
+      "id": 107
+     },
+     {
+      "fText": "upserted",
+      "id": 1
+     },
+     {
+      "fText": "x",
+      "id": 1
+     },
+     {
+      "fText": "<100000 characters: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>",
+      "id": 1
+     },
+     {
+      "fText": "Not Set",
+      "id": 213
+     }
+    ],
+    "indexBy": "fText",
+    "keys": [
+     "id"
+    ],
+    "series": [
+     {
+      "key": "id",
+      "label": "ID"
+     }
+    ],
+    "xAxisLabel": "fText",
+    "yAxisLabel": "Count all of ID",
+    "showLegend": true,
+    "showDataLabels": false,
+    "layout": "VERTICAL",
+    "groupMode": "GROUPED",
+    "hasTooManyGroups": false,
+    "formattedToRawLookup": {
+     "again by member": "again by member",
+     "changed by api key": "changed by api key",
+     "hello": "hello",
+     "upserted": "upserted",
+     "x": "x",
+     "<100000 characters: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>": "<100000 characters: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>"
+    }
+   }
+  },
+  {
+   "step": "a zone that does not exist",
+   "sent": {
+    "id": "76b53231-0e28-4d1e-a1d8-42ace995f2a3",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+     "layout": "VERTICAL",
+     "timezone": "Mars/Phobos"
+    }
+   },
+   "status": 200,
+   "answer": "saved",
+   "stored": {
+    "configurationType": "BAR_CHART",
+    "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+    "aggregateOperation": "COUNT",
+    "primaryAxisGroupByFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+    "primaryAxisGroupBySubFieldName": null,
+    "primaryAxisDateGranularity": "DAY",
+    "primaryAxisOrderBy": null,
+    "primaryAxisManualSortOrder": null,
+    "secondaryAxisGroupByFieldMetadataId": null,
+    "secondaryAxisGroupBySubFieldName": null,
+    "secondaryAxisGroupByDateGranularity": "DAY",
+    "secondaryAxisOrderBy": null,
+    "secondaryAxisManualSortOrder": null,
+    "omitNullValues": null,
+    "axisNameDisplay": "NONE",
+    "displayDataLabel": false,
+    "displayLegend": true,
+    "numberFormat": null,
+    "rangeMin": null,
+    "rangeMax": null,
+    "color": null,
+    "description": null,
+    "filter": null,
+    "groupMode": null,
+    "layout": "VERTICAL",
+    "isCumulative": null,
+    "splitMultiValueFields": true,
+    "timezone": "Mars/Phobos",
+    "firstDayOfTheWeek": 1,
+    "__typename": "BarChartConfiguration"
+   },
+   "itsChart": {
+    "errors": [
+     {
+      "message": "timezone must be a valid IANA time-zone",
+      "extensions": {
+       "code": "BAD_USER_INPUT",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   }
+  },
+  {
+   "step": "a filter over a field that does not exist",
+   "sent": {
+    "id": "a6710668-6b45-42d1-a505-2002bcd9c2a6",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+     "layout": "VERTICAL",
+     "filter": {
+      "recordFilters": [
+       {
+        "id": "d81b6220-5068-4db7-8fb5-be52186512df",
+        "fieldMetadataId": "a66be6b8-35bd-4c47-90f9-7efe8ad01474",
+        "operand": "IS",
+        "value": "[\"ONE\"]",
+        "type": "SELECT",
+        "label": "Gone"
+       }
+      ],
+      "recordFilterGroups": []
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Chart \"New\": One of the chart filters uses field id \"a66be6b8-35bd-4c47-90f9-7efe8ad01474\", but it was deleted. Please remove or replace this filter rule.",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"New\": One of the chart filters uses field id \"a66be6b8-35bd-4c47-90f9-7efe8ad01474\", but it was deleted. Please remove or replace this filter rule.",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   },
+   "stored": "nothing"
+  },
+  {
+   "step": "a filter over a field of another object",
+   "sent": {
+    "id": "1a3fa51f-9507-4b56-a562-e633956fd84b",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+     "layout": "VERTICAL",
+     "filter": {
+      "recordFilters": [
+       {
+        "id": "a7ca419a-12e1-4653-977d-8b42ba9f8ec8",
+        "fieldMetadataId": "2ada4702-8d41-48b1-bcbb-075bbaccb378",
+        "operand": "IS",
+        "value": "[\"CAT\"]",
+        "type": "SELECT",
+        "label": "Species"
+       }
+      ],
+      "recordFilterGroups": []
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Chart \"New\": Filter field \"2ada4702-8d41-48b1-bcbb-075bbaccb378\" must belong to objectMetadataId \"ffdb3473-5d6c-4f34-8f5e-7ecd53596a28\".",
+      "extensions": {
+       "userFriendlyMessage": "Chart \"New\": Filter field \"2ada4702-8d41-48b1-bcbb-075bbaccb378\" must belong to objectMetadataId \"ffdb3473-5d6c-4f34-8f5e-7ecd53596a28\".",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   },
+   "stored": "nothing"
+  },
+  {
+   "step": "a filter with an operand that does not exist",
+   "sent": {
+    "id": "83762f79-3946-497f-8261-7e6bb219f567",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+     "layout": "VERTICAL",
+     "filter": {
+      "recordFilters": [
+       {
+        "id": "6ea0d225-a34f-465b-8c43-706d3efe36e9",
+        "fieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+        "operand": "LIKES",
+        "value": "[\"ONE\"]",
+        "type": "SELECT",
+        "label": "fSelect"
+       }
+      ],
+      "recordFilterGroups": []
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Multiple validation errors occurred while updating page layout with tabs",
+      "extensions": {
+       "code": "METADATA_VALIDATION_FAILED",
+       "errors": {
+        "pageLayoutWidget": [
+         {
+          "status": "fail",
+          "errors": [
+           {
+            "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+            "message": "Operand \"LIKES\" of a chart filter of widget \"New\" is not supported on field type \"SELECT\". Supported operands: IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY.",
+            "userFriendlyMessage": "Chart filter operand is not supported for this field type",
+            "value": "LIKES"
+           }
+          ],
+          "flatEntityMinimalInformation": {
+           "universalIdentifier": "83762f79-3946-497f-8261-7e6bb219f567",
+           "pageLayoutTabUniversalIdentifier": "01a2af4b-96f6-7004-baf8-e55e4fcd406d"
+          },
+          "metadataName": "pageLayoutWidget",
+          "type": "create"
+         }
+        ]
+       },
+       "summary": {
+        "totalErrors": 1,
+        "pageLayoutWidget": 1
+       },
+       "userFriendlyMessage": "Chart filter operand is not supported for this field type",
+       "message": "Validation failed for 1 pageLayoutWidget"
+      }
+     }
+    ]
+   },
+   "stored": "nothing"
+  },
+  {
+   "step": "a filter with a value that is no list",
+   "sent": {
+    "id": "fee519f8-74be-43a7-8f16-708615e23d7f",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+     "layout": "VERTICAL",
+     "filter": {
+      "recordFilters": [
+       {
+        "id": "fcd250e9-d4fb-4764-acd1-b346c5d91526",
+        "fieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+        "operand": "IS",
+        "value": "ONE",
+        "type": "SELECT",
+        "label": "fSelect"
+       }
+      ],
+      "recordFilterGroups": []
+     }
+    }
+   },
+   "status": 200,
+   "answer": {
+    "errors": [
+     {
+      "message": "Multiple validation errors occurred while updating page layout with tabs",
+      "extensions": {
+       "code": "METADATA_VALIDATION_FAILED",
+       "errors": {
+        "pageLayoutWidget": [
+         {
+          "status": "fail",
+          "errors": [
+           {
+            "code": "INVALID_PAGE_LAYOUT_WIDGET_DATA",
+            "message": "Value \"ONE\" of a chart filter of widget \"New\" is not valid for operand \"IS\" on field type \"SELECT\". Expected an array of option values",
+            "userFriendlyMessage": "Chart filter value is not valid for this operand",
+            "value": "ONE"
+           }
+          ],
+          "flatEntityMinimalInformation": {
+           "universalIdentifier": "fee519f8-74be-43a7-8f16-708615e23d7f",
+           "pageLayoutTabUniversalIdentifier": "01a2af4b-96f6-7004-baf8-e55e4fcd406d"
+          },
+          "metadataName": "pageLayoutWidget",
+          "type": "create"
+         }
+        ]
+       },
+       "summary": {
+        "totalErrors": 1,
+        "pageLayoutWidget": 1
+       },
+       "userFriendlyMessage": "Chart filter value is not valid for this operand",
+       "message": "Validation failed for 1 pageLayoutWidget"
+      }
+     }
+    ]
+   },
+   "stored": "nothing"
+  },
+  {
+   "step": "a filter that is a text",
+   "sent": {
+    "id": "a757d809-116d-40f7-8b57-23d42047a6c2",
+    "pageLayoutTabId": "01a2af4b-96f6-7004-baf8-e55e4fcd406d",
+    "title": "New",
+    "type": "GRAPH",
+    "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+    "position": {
+     "layoutMode": "GRID",
+     "row": 0,
+     "column": 0,
+     "rowSpan": 5,
+     "columnSpan": 6
+    },
+    "configuration": {
+     "configurationType": "BAR_CHART",
+     "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+     "aggregateOperation": "COUNT",
+     "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+     "layout": "VERTICAL",
+     "filter": "fSelect"
+    }
+   },
+   "status": 200,
+   "answer": "saved",
+   "stored": {
+    "configurationType": "BAR_CHART",
+    "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+    "aggregateOperation": "COUNT",
+    "primaryAxisGroupByFieldMetadataId": "1fefe8a0-57ec-41a5-a960-900d603af754",
+    "primaryAxisGroupBySubFieldName": null,
+    "primaryAxisDateGranularity": "DAY",
+    "primaryAxisOrderBy": null,
+    "primaryAxisManualSortOrder": null,
+    "secondaryAxisGroupByFieldMetadataId": null,
+    "secondaryAxisGroupBySubFieldName": null,
+    "secondaryAxisGroupByDateGranularity": "DAY",
+    "secondaryAxisOrderBy": null,
+    "secondaryAxisManualSortOrder": null,
+    "omitNullValues": null,
+    "axisNameDisplay": "NONE",
+    "displayDataLabel": false,
+    "displayLegend": true,
+    "numberFormat": null,
+    "rangeMin": null,
+    "rangeMax": null,
+    "color": null,
+    "description": null,
+    "filter": {
+     "0": "f",
+     "1": "S",
+     "2": "e",
+     "3": "l",
+     "4": "e",
+     "5": "c",
+     "6": "t"
+    },
+    "groupMode": null,
+    "layout": "VERTICAL",
+    "isCumulative": null,
+    "splitMultiValueFields": true,
+    "timezone": "UTC",
+    "firstDayOfTheWeek": 1,
+    "__typename": "BarChartConfiguration"
+   },
+   "itsChart": {
+    "data": [
+     {
+      "fSelect": "one",
+      "id": 0
+     },
+     {
+      "fSelect": "two",
+      "id": 109
+     },
+     {
+      "fSelect": "three",
+      "id": 0
+     },
+     {
+      "fSelect": "Not Set",
+      "id": 216
+     }
+    ],
+    "indexBy": "fSelect",
+    "keys": [
+     "id"
+    ],
+    "series": [
+     {
+      "key": "id",
+      "label": "ID"
+     }
+    ],
+    "xAxisLabel": "fSelect",
+    "yAxisLabel": "Count all of ID",
+    "showLegend": true,
+    "showDataLabels": false,
+    "layout": "VERTICAL",
+    "groupMode": "GROUPED",
+    "hasTooManyGroups": false,
+    "formattedToRawLookup": {
+     "one": "ONE",
+     "two": "TWO",
+     "three": "THREE"
+    }
+   }
+  }
+ ]
+}

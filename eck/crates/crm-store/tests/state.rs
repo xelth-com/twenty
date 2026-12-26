@@ -44,7 +44,7 @@ fn import() -> StateImport {
     StateImport {
         format: STATE_FORMAT,
         entities: vec![(
-            "Object".into(),
+            "ViewFieldGroup".into(),
             "o1".into(),
             r#"{"id":"o1","b":1,"a":2}"#.into(),
         )],
@@ -229,7 +229,7 @@ async fn a_store_of_format_1_is_read_as_format_1_and_not_opened_for_state() {
         db.query(
             "UPSERT crm_state_mark:current SET data = { version: 1, generation: 'g', reference: 'Twenty v2.59.3', \
              source: 'http://127.0.0.1:3411', at: '2026-11-20T10:00:00.000000Z', entities: 1, roots: 0, left_out: [], stale: null }; \
-             UPSERT crm_state_entity:`Object/o1` SET type_name = 'Object', entity_id = 'o1', doc = '{\"id\":\"o1\"}'",
+             UPSERT crm_state_entity:`ViewFieldGroup/o1` SET type_name = 'ViewFieldGroup', entity_id = 'o1', doc = '{\"id\":\"o1\"}'",
         )
         .await
         .unwrap()
@@ -300,7 +300,7 @@ fn change(generation: &str) -> StateChange {
             view_row("viewSort", "s1", 3, r#"{"id":"s1","viewId":"v1"}"#),
         ],
         remove_rows: vec![("viewField".into(), "f1".into())],
-        remove_entities: vec![("Object".into(), "o1".into())],
+        remove_entities: vec![("ViewFieldGroup".into(), "o1".into())],
         hashes: vec![
             ("view".into(), "tok-view-2".into()),
             ("viewField".into(), "tok-field".into()),
@@ -384,7 +384,7 @@ async fn a_state_change_lands_in_one_transaction_with_its_events() {
     seen.sort();
     let want = [
         ("control", "updated", "control"),
-        ("entity", "destroyed", "Object/o1"),
+        ("entity", "destroyed", "ViewFieldGroup/o1"),
         ("view_row", "created", "viewSort/s1"),
         ("view_row", "destroyed", "viewField/f1"),
         ("view_row", "updated", "view/v1"),

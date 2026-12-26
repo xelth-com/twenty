@@ -44,7 +44,7 @@ On a copy of the v2.74.0 store it marked 48 objects and refused nothing.
 exist, be a directory, hold SurrealKV's `manifest`, and the database must hold our `crm_meta:store` row - all checked
 **before** the engine is handed the directory, because the engine offers no "open only if it exists" (it creates the directory and
 its files unconditionally; looked at in `surrealdb-kvs-surrealkv` 4.0.0), and a foreign SurrealKV database is refused before a
-single definition is written to it. Then the gateway (`Native::open` -> `Native::from_mark`) refuses to start native serving when:
+single definition is written to it. Then the gateway (`Native::open`, `snapshot::options_of`) refuses to start native serving when:
 there is no mark; the mark is of another workspace than `definitions.json`; the mark lists an object the definitions do not have;
 `ECK_CRM_NATIVE_OBJECTS` names an object that is not in the mark; the mark lists no object. Each error says what is wrong and what
 to do. `ECK_CRM_NATIVE_OBJECTS` unset now means **every object in the mark**. An object in the mark with zero records

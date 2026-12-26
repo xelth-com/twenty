@@ -1,0 +1,665 @@
+{
+ "case": "callers/object",
+ "title": "An object the caller may not read (rocket for the demo user, workflowRun for a Member)",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:03:28.086Z",
+ "steps": [
+  {
+   "step": "rockets, bar, demo",
+   "as": "demo (Object-restricted)",
+   "chart": "bar",
+   "object": "rocket",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "752b30bf-d530-4588-af4e-5f147f7f8a61",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "40244ec2-9991-4f5c-b458-ef46c4265d8c",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Permission denied: Entity performing the request does not have permission",
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "rockets, pie, demo",
+   "as": "demo (Object-restricted)",
+   "chart": "pie",
+   "object": "rocket",
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "752b30bf-d530-4588-af4e-5f147f7f8a61",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "d0995660-e09a-4ada-83af-fb466c293826",
+       "groupBySubFieldName": "source"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Permission denied: Entity performing the request does not have permission",
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "rockets, line, demo",
+   "as": "demo (Object-restricted)",
+   "chart": "line",
+   "object": "rocket",
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "752b30bf-d530-4588-af4e-5f147f7f8a61",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "9a771d6d-78f4-4a74-bef5-c36d0ae9577b"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Permission denied: Entity performing the request does not have permission",
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "rockets, bar, member",
+   "as": "member (Member)",
+   "chart": "bar",
+   "object": "rocket",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "752b30bf-d530-4588-af4e-5f147f7f8a61",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "40244ec2-9991-4f5c-b458-ef46c4265d8c",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "name": "Falcon 9",
+        "id": 1
+       },
+       {
+        "name": "Falcon Heavy",
+        "id": 1
+       },
+       {
+        "name": "Starship",
+        "id": 1
+       }
+      ],
+      "indexBy": "name",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Name",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Falcon 9": "Falcon 9",
+       "Falcon Heavy": "Falcon Heavy",
+       "Starship": "Starship"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "rockets, pie, member",
+   "as": "member (Member)",
+   "chart": "pie",
+   "object": "rocket",
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "752b30bf-d530-4588-af4e-5f147f7f8a61",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "d0995660-e09a-4ada-83af-fb466c293826",
+       "groupBySubFieldName": "source"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "MANUAL",
+        "value": 3
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "MANUAL": "MANUAL"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "rockets, line, member",
+   "as": "member (Member)",
+   "chart": "line",
+   "object": "rocket",
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "752b30bf-d530-4588-af4e-5f147f7f8a61",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "9a771d6d-78f4-4a74-bef5-c36d0ae9577b"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_0b4ac5321f5c05ce:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "Nov 18, 2026",
+          "y": 3
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Creation date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 18, 2026": "2026-11-18"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "rockets, bar, key",
+   "as": "key (the API key)",
+   "chart": "bar",
+   "object": "rocket",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "752b30bf-d530-4588-af4e-5f147f7f8a61",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "40244ec2-9991-4f5c-b458-ef46c4265d8c",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "name": "Falcon 9",
+        "id": 1
+       },
+       {
+        "name": "Falcon Heavy",
+        "id": 1
+       },
+       {
+        "name": "Starship",
+        "id": 1
+       }
+      ],
+      "indexBy": "name",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Name",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Falcon 9": "Falcon 9",
+       "Falcon Heavy": "Falcon Heavy",
+       "Starship": "Starship"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "rockets, pie, key",
+   "as": "key (the API key)",
+   "chart": "pie",
+   "object": "rocket",
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "752b30bf-d530-4588-af4e-5f147f7f8a61",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "d0995660-e09a-4ada-83af-fb466c293826",
+       "groupBySubFieldName": "source"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "MANUAL",
+        "value": 3
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "MANUAL": "MANUAL"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "rockets, line, key",
+   "as": "key (the API key)",
+   "chart": "line",
+   "object": "rocket",
+   "request": {
+    "route": "/metadata",
+    "document": "LineChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "aggregateFieldMetadataId": "752b30bf-d530-4588-af4e-5f147f7f8a61",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "9a771d6d-78f4-4a74-bef5-c36d0ae9577b"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "lineChartData": {
+      "series": [
+       {
+        "key": "lc_0b4ac5321f5c05ce:id",
+        "label": "ID",
+        "data": [
+         {
+          "x": "Nov 18, 2026",
+          "y": 3
+         }
+        ]
+       }
+      ],
+      "xAxisLabel": "Creation date",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 18, 2026": "2026-11-18"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "runs of workflows, member",
+   "as": "member (Member)",
+   "chart": "bar",
+   "object": "workflowRun",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "6eb35b3f-6129-47d8-a518-b1cda5165cd5",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "7ecbaec4-586c-4ef1-94d6-43cf48e6c066",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "71b9de64-f132-4168-9080-4dca626e7518",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Permission denied: Entity performing the request does not have permission",
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "runs of workflows, admin",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "workflowRun",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "6eb35b3f-6129-47d8-a518-b1cda5165cd5",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "7ecbaec4-586c-4ef1-94d6-43cf48e6c066",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "71b9de64-f132-4168-9080-4dca626e7518",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "status": "Running",
+        "id": 2
+       },
+       {
+        "status": "Completed",
+        "id": 0
+       },
+       {
+        "status": "Failed",
+        "id": 713
+       },
+       {
+        "status": "Enqueued",
+        "id": 0
+       },
+       {
+        "status": "Stopping",
+        "id": 0
+       },
+       {
+        "status": "Stopped",
+        "id": 0
+       }
+      ],
+      "indexBy": "status",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Workflow run status",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Running": "RUNNING",
+       "Completed": "COMPLETED",
+       "Failed": "FAILED",
+       "Enqueued": "ENQUEUED",
+       "Stopping": "STOPPING",
+       "Stopped": "STOPPED"
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "pets by the rocket that owns them, demo",
+   "as": "demo (Object-restricted)",
+   "chart": "bar",
+   "object": "pet",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "077ed9d4-282e-4894-988c-db42e25dd19b",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Permission denied: Entity performing the request does not have permission",
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "pets by the rocket that owns them, admin",
+   "as": "admin (Admin)",
+   "chart": "bar",
+   "object": "pet",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "077ed9d4-282e-4894-988c-db42e25dd19b",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "barChartData": {
+      "data": [
+       {
+        "polymorphicOwnerRocket": "Not Set",
+        "id": 1
+       }
+      ],
+      "indexBy": "polymorphicOwnerRocket",
+      "keys": [
+       "id"
+      ],
+      "series": [
+       {
+        "key": "id",
+        "label": "ID"
+       }
+      ],
+      "xAxisLabel": "Polymorphic Owner",
+      "yAxisLabel": "Count all of ID",
+      "showLegend": true,
+      "showDataLabels": false,
+      "layout": "VERTICAL",
+      "groupMode": "GROUPED",
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {}
+     }
+    }
+   }
+  },
+  {
+   "step": "pets by the name of the rocket, demo",
+   "as": "demo (Object-restricted)",
+   "chart": "bar",
+   "object": "pet",
+   "request": {
+    "route": "/metadata",
+    "document": "BarChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "aggregateFieldMetadataId": "f8cb283b-aa66-4b47-a57f-84577bd254e2",
+       "aggregateOperation": "COUNT",
+       "primaryAxisGroupByFieldMetadataId": "077ed9d4-282e-4894-988c-db42e25dd19b",
+       "primaryAxisGroupBySubFieldName": "name",
+       "layout": "VERTICAL"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Permission denied: Entity performing the request does not have permission",
+      "extensions": {
+       "code": "FORBIDDEN",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  }
+ ]
+}

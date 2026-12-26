@@ -1,0 +1,644 @@
+{
+ "case": "plain/destroy",
+ "title": "destroyPageLayoutWidget, destroyPageLayoutTab, the last tab, destroyPageLayout, and each again",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T18:05:39.075Z",
+ "steps": [
+  {
+   "step": "a widget",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayoutWidget",
+    "variables": {
+     "id": "34de61e6-bd12-44c8-bea2-bb09cd816cab"
+    }
+   },
+   "tookMs": 733,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyPageLayoutWidget": true
+     }
+    }
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Frame\" IFRAME in tab \"First\" of layout \"eck-lw to be destroyed\"",
+      "id": "34de61e6-bd12-44c8-bea2-bb09cd816cab"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      12
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "34de61e6-bd12-44c8-bea2-bb09cd816cab",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 0,
+           "column": 4,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:05:09.430Z",
+          "updatedAt": "2026-12-25T18:05:09.430Z",
+          "pageLayoutTabId": "f05dd87b-4055-40d8-b5ff-c24f2912ab1c",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "34de61e6-bd12-44c8-bea2-bb09cd816cab",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "34de61e6-bd12-44c8-bea2-bb09cd816cab"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      12
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the widget again",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayoutWidget",
+    "variables": {
+     "id": "34de61e6-bd12-44c8-bea2-bb09cd816cab"
+    }
+   },
+   "tookMs": 16,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout widget to destroy not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "a tab with its widgets",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayoutTab",
+    "variables": {
+     "id": "f05dd87b-4055-40d8-b5ff-c24f2912ab1c"
+    }
+   },
+   "tookMs": 1755,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyPageLayoutTab": true
+     }
+    }
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"First\" of layout \"eck-lw to be destroyed\"",
+      "id": "f05dd87b-4055-40d8-b5ff-c24f2912ab1c"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Number\" GRAPH in tab \"First\" of layout \"eck-lw to be destroyed\"",
+      "id": "39e46081-f3bb-4dc8-af44-5168bea9ca0f"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Text\" STANDALONE_RICH_TEXT in tab \"First\" of layout \"eck-lw to be destroyed\"",
+      "id": "ba05e96f-b09b-4400-b0cc-7fc9e36129ee"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "pageLayout",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      9
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutTab",
+        "recordId": "f05dd87b-4055-40d8-b5ff-c24f2912ab1c",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "First",
+          "position": 0,
+          "deletedAt": null,
+          "icon": null,
+          "createdAt": "2026-12-25T18:05:09.426Z",
+          "updatedAt": "2026-12-25T18:05:09.426Z",
+          "pageLayoutId": "01a2ae60-cba4-7712-afdb-69e11a7a0329",
+          "layoutMode": "GRID",
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "f05dd87b-4055-40d8-b5ff-c24f2912ab1c",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "f05dd87b-4055-40d8-b5ff-c24f2912ab1c"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutTab"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      10
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the tab again",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayoutTab",
+    "variables": {
+     "id": "f05dd87b-4055-40d8-b5ff-c24f2912ab1c"
+    }
+   },
+   "tookMs": 13,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout tab to destroy not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "the last tab",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayoutTab",
+    "variables": {
+     "id": "cbe6c31d-5ad0-4c66-ace6-592e678405cb"
+    }
+   },
+   "tookMs": 509,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyPageLayoutTab": true
+     }
+    }
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"Second\" of layout \"eck-lw to be destroyed\"",
+      "id": "cbe6c31d-5ad0-4c66-ace6-592e678405cb"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Bars\" GRAPH in tab \"Second\" of layout \"eck-lw to be destroyed\"",
+      "id": "40143e0d-c53e-4995-a84b-f11733daaa9a"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "pageLayout",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      154
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutTab",
+        "recordId": "cbe6c31d-5ad0-4c66-ace6-592e678405cb",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "Second",
+          "position": 1,
+          "deletedAt": null,
+          "icon": null,
+          "createdAt": "2026-12-25T18:05:09.426Z",
+          "updatedAt": "2026-12-25T18:05:09.426Z",
+          "pageLayoutId": "01a2ae60-cba4-7712-afdb-69e11a7a0329",
+          "layoutMode": "GRID",
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "cbe6c31d-5ad0-4c66-ace6-592e678405cb",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "cbe6c31d-5ad0-4c66-ace6-592e678405cb"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutTab"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      155
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "a layout without tabs",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "FindOnePageLayout",
+    "variables": {
+     "id": "01a2ae60-cba4-7712-afdb-69e11a7a0329"
+    }
+   },
+   "tookMs": 25,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "getPageLayout": {
+       "id": "01a2ae60-cba4-7712-afdb-69e11a7a0329",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "name": "eck-lw to be destroyed",
+       "objectMetadataId": null,
+       "type": "DASHBOARD",
+       "universalIdentifier": "01a2ae60-cba4-7712-afdb-69e11a7a0329",
+       "isSystemSideEffect": false,
+       "isFirstTabPinned": true,
+       "width": "WIDE",
+       "defaultTabToFocusOnMobileAndSidePanelId": null,
+       "createdAt": "2026-12-25T18:05:08.900Z",
+       "updatedAt": "2026-12-25T18:05:08.900Z",
+       "tabs": [],
+       "__typename": "PageLayout",
+       "filters": []
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "the layout",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayout",
+    "variables": {
+     "id": "01a2ae60-cba4-7712-afdb-69e11a7a0329"
+    }
+   },
+   "tookMs": 581,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyPageLayout": true
+     }
+    }
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "pageLayout",
+      "name": "layout \"eck-lw to be destroyed\"",
+      "id": "01a2ae60-cba4-7712-afdb-69e11a7a0329"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "navigationMenuItem",
+    "objectMetadata",
+    "pageLayout",
+    "pageLayoutFilter",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      12
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2ae60-cba4-7712-afdb-69e11a7a0329",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw to be destroyed",
+          "type": "DASHBOARD",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:05:08.900Z",
+          "updatedAt": "2026-12-25T18:05:08.900Z",
+          "id": "01a2ae60-cba4-7712-afdb-69e11a7a0329",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae60-cba4-7712-afdb-69e11a7a0329"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      12
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the layout again",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayout",
+    "variables": {
+     "id": "01a2ae60-cba4-7712-afdb-69e11a7a0329"
+    }
+   },
+   "tookMs": 18,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout to destroy not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "the layout read",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "FindOnePageLayout",
+    "variables": {
+     "id": "01a2ae60-cba4-7712-afdb-69e11a7a0329"
+    }
+   },
+   "tookMs": 27,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Page layout with ID \"01a2ae60-cba4-7712-afdb-69e11a7a0329\" not found",
+       "extensions": {
+        "code": "NOT_FOUND",
+        "userFriendlyMessage": "An error occurred."
+       }
+      }
+     ],
+     "data": {
+      "getPageLayout": null
+     }
+    }
+   }
+  },
+  {
+   "step": "a layout with tabs and widgets",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "DestroyPageLayout",
+    "variables": {
+     "id": "01a2ae61-1b1f-7387-96f2-1785dc0b0171"
+    }
+   },
+   "tookMs": 710,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "destroyPageLayout": true
+     }
+    }
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "pageLayout",
+      "name": "layout \"eck-lw with everything in it\"",
+      "id": "01a2ae61-1b1f-7387-96f2-1785dc0b0171"
+     },
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"First\" of layout \"eck-lw with everything in it\"",
+      "id": "cb8dd254-cceb-405d-abbd-50cca8cff478"
+     },
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"Second\" of layout \"eck-lw with everything in it\"",
+      "id": "7eff52c7-8808-433f-aec1-1432b7796e86"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Bars\" GRAPH in tab \"Second\" of layout \"eck-lw with everything in it\"",
+      "id": "99f3dd7a-3ca9-4399-94c7-6dcd70fc2177"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Frame\" IFRAME in tab \"First\" of layout \"eck-lw with everything in it\"",
+      "id": "bbebf247-646f-4c4f-a2cd-56ace72b312b"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Number\" GRAPH in tab \"First\" of layout \"eck-lw with everything in it\"",
+      "id": "c06c7ea0-5f0d-4367-bb74-05928037cf63"
+     },
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Text\" STANDALONE_RICH_TEXT in tab \"First\" of layout \"eck-lw with everything in it\"",
+      "id": "da733fd3-317c-4eb4-812d-23bb4c3cb654"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "navigationMenuItem",
+    "objectMetadata",
+    "pageLayout",
+    "pageLayoutFilter",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      4
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2ae61-1b1f-7387-96f2-1785dc0b0171",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw with everything in it",
+          "type": "DASHBOARD",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:05:29.247Z",
+          "updatedAt": "2026-12-25T18:05:29.247Z",
+          "id": "01a2ae61-1b1f-7387-96f2-1785dc0b0171",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae61-1b1f-7387-96f2-1785dc0b0171"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      5
+     ],
+     "sameAs": "writer"
+    }
+   }
+  }
+ ],
+ "names": {
+  "20202020-1c25-4d02-bf25-6aeccf7ea419": "workspace 20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "01a2ae60-cba4-7712-afdb-69e11a7a0329": "layout \"eck-lw to be destroyed\"",
+  "f05dd87b-4055-40d8-b5ff-c24f2912ab1c": "tab \"First\" of layout \"eck-lw to be destroyed\"",
+  "cbe6c31d-5ad0-4c66-ace6-592e678405cb": "tab \"Second\" of layout \"eck-lw to be destroyed\"",
+  "ba05e96f-b09b-4400-b0cc-7fc9e36129ee": "widget \"Text\" STANDALONE_RICH_TEXT in tab \"First\" of layout \"eck-lw to be destroyed\"",
+  "34de61e6-bd12-44c8-bea2-bb09cd816cab": "widget \"Frame\" IFRAME in tab \"First\" of layout \"eck-lw to be destroyed\"",
+  "39e46081-f3bb-4dc8-af44-5168bea9ca0f": "widget \"Number\" GRAPH in tab \"First\" of layout \"eck-lw to be destroyed\"",
+  "40143e0d-c53e-4995-a84b-f11733daaa9a": "widget \"Bars\" GRAPH in tab \"Second\" of layout \"eck-lw to be destroyed\"",
+  "01a2ae61-1b1f-7387-96f2-1785dc0b0171": "layout \"eck-lw with everything in it\"",
+  "cb8dd254-cceb-405d-abbd-50cca8cff478": "tab \"First\" of layout \"eck-lw with everything in it\"",
+  "7eff52c7-8808-433f-aec1-1432b7796e86": "tab \"Second\" of layout \"eck-lw with everything in it\"",
+  "da733fd3-317c-4eb4-812d-23bb4c3cb654": "widget \"Text\" STANDALONE_RICH_TEXT in tab \"First\" of layout \"eck-lw with everything in it\"",
+  "bbebf247-646f-4c4f-a2cd-56ace72b312b": "widget \"Frame\" IFRAME in tab \"First\" of layout \"eck-lw with everything in it\"",
+  "c06c7ea0-5f0d-4367-bb74-05928037cf63": "widget \"Number\" GRAPH in tab \"First\" of layout \"eck-lw with everything in it\"",
+  "99f3dd7a-3ca9-4399-94c7-6dcd70fc2177": "widget \"Bars\" GRAPH in tab \"Second\" of layout \"eck-lw with everything in it\""
+ }
+}

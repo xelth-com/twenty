@@ -57,6 +57,18 @@ pub fn check_seeds(live: &Input, seed: &Input, upgraded: &Input) -> Result<(), R
             ));
         }
     }
+    for (input, what) in [
+        (live, "the live store"),
+        (seed, "the seed import"),
+        (upgraded, "the upgraded seed's import"),
+    ] {
+        if input.model_changed {
+            return Err(Refusal::new(
+                "native-model-change",
+                format!("the data model of {what} was changed in it: its `definitions.json` is not its model any more, and this migration carries none"),
+            ));
+        }
+    }
     if let (Some(live_seed), Some(seed_seed)) = (&live.seed, &seed.seed) {
         live_seed.same_seed(seed_seed).map_err(|what| {
             Refusal::new(

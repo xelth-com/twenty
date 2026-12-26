@@ -449,6 +449,8 @@ impl Executor<'_> {
             data,
             errors,
             accesses,
+            committed: false,
+            soft_deleted: Vec::new(),
         })
     }
 

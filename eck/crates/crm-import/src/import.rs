@@ -340,11 +340,7 @@ pub async fn import_object(
             }
         }
         if !changes.is_empty() {
-            let batch = WriteBatch {
-                at: ctx.at.clone(),
-                actor: json!({ "source": "IMPORT" }),
-                changes,
-            };
+            let batch = WriteBatch::new(ctx.at.clone(), json!({ "source": "IMPORT" }), changes);
             if let Err(e) = ctx.store.apply(batch).await {
                 report.outcome = Outcome::Failed(format!("the store refused a batch: {e}"));
                 break;

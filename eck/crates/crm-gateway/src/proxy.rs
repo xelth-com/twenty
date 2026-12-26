@@ -5,6 +5,7 @@
 //! is handed to the client as a stream. Nothing is collected in memory, there
 //! is no size limit and no total-duration timeout.
 
+use std::collections::BTreeSet;
 use std::net::SocketAddr;
 use std::time::{Duration, Instant};
 
@@ -25,7 +26,7 @@ use crate::identity::{Authenticated, Endpoint, Gate, Identity, RequestCtx};
 use crate::locale;
 use crate::native::{Native, Verdict, SERVED_HEADER};
 use crate::startup::Handled;
-use crate::state::StateVerdict;
+use crate::state::{Current, StateVerdict};
 
 /// Timeout of the gateway's own `GET /healthz` probe to the Node server.
 const HEALTH_PROBE_TIMEOUT: Duration = Duration::from_secs(2);
@@ -224,14 +225,17 @@ async fn gate(
         peer,
         endpoint,
     };
-    match identity.gate(&ctx, body).await {
-        Gate::Reply(reply) => {
-            let cors = identity.cors_for(&parts.headers);
-            let reply = in_callers_language(native, identity, &ctx, reply).await;
-            Gated::Respond(reply.into_response(&cors))
+    let reply = match identity.gate(&ctx, body).await {
+        Gate::Pass(auth) => return Gated::Pass(auth),
+        Gate::Reply(reply) => reply,
+        Gate::Nobody(reply) if endpoint == Endpoint::Metadata && native.serves_state() => {
+            native.state().to_nobody(body, reply)
         }
-        Gate::Pass(auth) => Gated::Pass(auth),
-    }
+        Gate::Nobody(reply) => reply,
+    };
+    let cors = identity.cors_for(&parts.headers);
+    let reply = in_callers_language(native, identity, &ctx, reply).await;
+    Gated::Respond(reply.into_response(&cors))
 }
 
 /// `GET /client-config`: this server's client configuration, for anyone (the sign-in page asks before there is a caller).
@@ -269,7 +273,11 @@ pub async fn fallback(State(state): State<AppState>, req: Request) -> Response {
 /// state has been marked stale; every other method goes straight to the proxy.
 pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
     let identity = state.native.as_ref().and_then(|n| n.identity()).cloned();
-    let serving = state.native.as_ref().and_then(|n| n.state()).cloned();
+    let serving = state
+        .native
+        .as_ref()
+        .filter(|n| n.serves_state())
+        .map(|n| n.state().clone());
     if req.method() != axum::http::Method::POST {
         // no mutation ever runs on a GET (WP-065 review, decision 1)
         if let Some(identity) = &identity {
@@ -306,7 +314,7 @@ pub async fn metadata(State(state): State<AppState>, req: Request) -> Response {
                 endpoint: Endpoint::Metadata,
             };
             match identity.gate(&ctx, &[]).await {
-                Gate::Reply(reply) => {
+                Gate::Reply(reply) | Gate::Nobody(reply) => {
                     return in_callers_language(&native, identity, &ctx, reply)
                         .await
                         .into_response(&identity.cors_for(&parts.headers));
@@ -426,8 +434,8 @@ async fn metadata_authenticated(
     response
 }
 
-/// The caller of a `/metadata` request (WP-064): the permissions are computed from the stored state, per
-/// request, as for the records.
+/// The caller of a `/metadata` request (WP-064): the permissions are computed from the stored state the answer
+/// is made from, as for the records.
 struct NativeCaller<'a> {
     native: &'a crate::native::Native,
     auth: &'a Authenticated,
@@ -435,15 +443,19 @@ struct NativeCaller<'a> {
 
 #[async_trait::async_trait]
 impl crate::state::Callers for NativeCaller<'_> {
-    async fn view_caller(&self) -> Result<crate::state::ViewCaller, String> {
-        self.native.view_caller(self.auth).await
+    async fn view_caller(&self, current: &Current) -> Result<crate::state::ViewCaller, String> {
+        self.native.view_caller(current, self.auth).await
     }
 
     fn writes(&self) -> bool {
         self.native.writes_enabled()
     }
 
-    async fn viewer(&self) -> Result<Viewer, String> {
+    async fn actor(&self, current: &Current) -> Result<serde_json::Value, String> {
+        self.native.actor(current, self.auth).await
+    }
+
+    async fn viewer(&self, _current: &Current) -> Result<Viewer, String> {
         Ok(match self.auth {
             Authenticated::ApiKey { .. } => Viewer::Key,
             Authenticated::Session { session, .. } => {
@@ -452,17 +464,19 @@ impl crate::state::Callers for NativeCaller<'_> {
         })
     }
 
+    async fn flags_held(&self, current: &Current) -> Result<BTreeSet<String>, String> {
+        self.native.flags_of_caller(current, self.auth).await
+    }
+
     async fn records(
         &self,
+        current: &Current,
         body: &serde_json::Value,
         as_caller: bool,
     ) -> Result<serde_json::Value, String> {
         let bytes = body.to_string().into_bytes();
-        let verdict = if as_caller {
-            self.native.handle_authenticated(&bytes, self.auth).await
-        } else {
-            self.native.handle(&bytes).await
-        };
+        let caller = as_caller.then_some(self.auth);
+        let verdict = self.native.handle_by(current, &bytes, caller).await;
         match verdict {
             Verdict::Answer(body) => Ok(body),
             Verdict::Refused(body) => Err(body["errors"][0]["message"]

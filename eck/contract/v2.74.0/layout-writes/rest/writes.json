@@ -1,0 +1,1425 @@
+{
+ "case": "rest/writes",
+ "title": "Layouts, tabs and widgets over /rest/metadata, asked with an API key",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T18:54:51.072Z",
+ "steps": [
+  {
+   "step": "POST pageLayouts",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayouts",
+    "method": "POST",
+    "body": {
+     "name": "eck-lw rest",
+     "type": "DASHBOARD"
+    }
+   },
+   "tookMs": 2408,
+   "response": {
+    "status": 201,
+    "body": {
+     "id": "01a2ae8d-8745-75b8-80da-a47013f42302",
+     "name": "eck-lw rest",
+     "type": "DASHBOARD",
+     "objectMetadataId": null,
+     "isSystemSideEffect": false,
+     "isFirstTabPinned": true,
+     "width": "WIDE",
+     "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+     "universalIdentifier": "01a2ae8d-8745-75b8-80da-a47013f42302",
+     "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "objectMetadataUniversalIdentifier": null,
+     "tabUniversalIdentifiers": [],
+     "filterUniversalIdentifiers": [],
+     "navigationMenuItemIds": [],
+     "navigationMenuItemUniversalIdentifiers": [],
+     "defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier": null,
+     "createdAt": "2026-12-25T18:54:00.517Z",
+     "updatedAt": "2026-12-25T18:54:00.517Z",
+     "deletedAt": null
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayout",
+      "name": "layout \"eck-lw rest\"",
+      "row": {
+       "id": "01a2ae8d-8745-75b8-80da-a47013f42302",
+       "name": "eck-lw rest",
+       "type": "DASHBOARD",
+       "width": "WIDE",
+       "createdAt": "2026-12-25T18:54:00.517+00:00",
+       "deletedAt": null,
+       "updatedAt": "2026-12-25T18:54:00.517+00:00",
+       "isFullWidth": true,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "isFirstTabPinned": true,
+       "objectMetadataId": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae8d-8745-75b8-80da-a47013f42302",
+       "defaultTabToFocusOnMobileAndSidePanelId": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "navigationMenuItem",
+    "objectMetadata",
+    "pageLayout",
+    "pageLayoutFilter",
+    "pageLayoutTab"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      9
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw rest",
+          "type": "DASHBOARD",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:54:00.517Z",
+          "updatedAt": "2026-12-25T18:54:00.517Z",
+          "id": "01a2ae8d-8745-75b8-80da-a47013f42302",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae8d-8745-75b8-80da-a47013f42302"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      9
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "POST pageLayoutTabs",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayoutTabs",
+    "method": "POST",
+    "body": {
+     "title": "One",
+     "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302"
+    }
+   },
+   "tookMs": 566,
+   "response": {
+    "status": 201,
+    "body": {
+     "id": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+     "title": "One",
+     "position": 0,
+     "isActive": true,
+     "isSystemSideEffect": false,
+     "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+     "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+     "universalIdentifier": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+     "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "icon": null,
+     "layoutMode": "GRID",
+     "conditionalAvailability": null,
+     "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "pageLayoutUniversalIdentifier": "01a2ae8d-8745-75b8-80da-a47013f42302",
+     "widgetUniversalIdentifiers": [],
+     "overrides": null,
+     "isOverridden": false,
+     "createdAt": "2026-12-25T18:54:05.251Z",
+     "updatedAt": "2026-12-25T18:54:05.251Z",
+     "deletedAt": null
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"One\" of layout \"eck-lw rest\"",
+      "row": {
+       "id": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+       "icon": null,
+       "title": "One",
+       "isActive": true,
+       "position": 0,
+       "createdAt": "2026-12-25T18:54:05.251+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T18:54:05.251+00:00",
+       "layoutMode": "GRID",
+       "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+       "conditionalAvailability": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "pageLayout",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      5
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutTab",
+        "recordId": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "One",
+          "position": 0,
+          "deletedAt": null,
+          "icon": null,
+          "createdAt": "2026-12-25T18:54:05.251Z",
+          "updatedAt": "2026-12-25T18:54:05.251Z",
+          "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+          "layoutMode": "GRID",
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae8d-99c3-7298-a354-030bc65b1f9b"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutTab"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      4
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "POST pageLayoutWidgets",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayoutWidgets",
+    "method": "POST",
+    "body": {
+     "pageLayoutTabId": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+     "title": "Frame",
+     "type": "IFRAME",
+     "position": {
+      "layoutMode": "GRID",
+      "row": 0,
+      "column": 0,
+      "rowSpan": 4,
+      "columnSpan": 4
+     },
+     "configuration": {
+      "configurationType": "IFRAME",
+      "url": "https://example.com/a"
+     }
+    }
+   },
+   "tookMs": 2421,
+   "response": {
+    "status": 201,
+    "body": {
+     "id": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+     "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+     "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "universalIdentifier": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+     "isSystemSideEffect": false,
+     "title": "Frame",
+     "type": "IFRAME",
+     "gridPosition": {
+      "row": 0,
+      "column": 0,
+      "rowSpan": 4,
+      "columnSpan": 4
+     },
+     "position": {
+      "row": 0,
+      "column": 0,
+      "rowSpan": 4,
+      "columnSpan": 4,
+      "layoutMode": "GRID"
+     },
+     "configuration": {
+      "url": "https://example.com/a",
+      "configurationType": "IFRAME"
+     },
+     "pageLayoutTabId": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+     "conditionalDisplay": null,
+     "conditionalAvailabilityExpression": null,
+     "conditionalAvailability": null,
+     "isActive": true,
+     "overrides": null,
+     "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "pageLayoutTabUniversalIdentifier": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+     "objectMetadataUniversalIdentifier": null,
+     "universalConfiguration": {
+      "url": "https://example.com/a",
+      "configurationType": "IFRAME"
+     },
+     "universalOverrides": null,
+     "isOverridden": false,
+     "createdAt": "2026-12-25T18:54:08.296Z",
+     "updatedAt": "2026-12-25T18:54:08.296Z"
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Frame\" IFRAME in tab \"One\" of layout \"eck-lw rest\"",
+      "row": {
+       "id": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+       "type": "IFRAME",
+       "title": "Frame",
+       "isActive": true,
+       "position": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4,
+        "layoutMode": "GRID"
+       },
+       "createdAt": "2026-12-25T18:54:08.296+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T18:54:08.296+00:00",
+       "gridPosition": {
+        "row": 0,
+        "column": 0,
+        "rowSpan": 4,
+        "columnSpan": 4
+       },
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "configuration": {
+        "url": "https://example.com/a",
+        "configurationType": "IFRAME"
+       },
+       "pageLayoutTabId": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+       "objectMetadataId": null,
+       "conditionalDisplay": null,
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+       "conditionalAvailability": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      44
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "position": {
+           "layoutMode": "GRID",
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "configuration": {
+           "configurationType": "IFRAME",
+           "url": "https://example.com/a"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:54:08.296Z",
+          "updatedAt": "2026-12-25T18:54:08.296Z",
+          "pageLayoutTabId": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      45
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "PATCH pageLayouts/<id>",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayouts/01a2ae8d-8745-75b8-80da-a47013f42302",
+    "method": "PATCH",
+    "body": {
+     "name": "eck-lw rest renamed"
+    }
+   },
+   "tookMs": 313,
+   "response": {
+    "status": 200,
+    "body": {
+     "id": "01a2ae8d-8745-75b8-80da-a47013f42302",
+     "name": "eck-lw rest renamed",
+     "type": "DASHBOARD",
+     "objectMetadataId": null,
+     "isSystemSideEffect": false,
+     "isFirstTabPinned": true,
+     "width": "WIDE",
+     "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+     "universalIdentifier": "01a2ae8d-8745-75b8-80da-a47013f42302",
+     "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "objectMetadataUniversalIdentifier": null,
+     "tabUniversalIdentifiers": [
+      "01a2ae8d-99c3-7298-a354-030bc65b1f9b"
+     ],
+     "filterUniversalIdentifiers": [],
+     "navigationMenuItemIds": [],
+     "navigationMenuItemUniversalIdentifiers": [],
+     "defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier": null,
+     "createdAt": "2026-12-25T18:54:00.517Z",
+     "updatedAt": "2026-12-25T18:54:13.389Z",
+     "deletedAt": null
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "pageLayout",
+      "name": "layout \"eck-lw rest\"",
+      "id": "01a2ae8d-8745-75b8-80da-a47013f42302",
+      "changes": {
+       "name": {
+        "before": "eck-lw rest",
+        "after": "eck-lw rest renamed"
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "pageLayout"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      2
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+        "properties": {
+         "updatedFields": [
+          "name"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw rest",
+          "type": "DASHBOARD",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:54:00.517Z",
+          "updatedAt": "2026-12-25T18:54:00.517Z",
+          "id": "01a2ae8d-8745-75b8-80da-a47013f42302",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae8d-8745-75b8-80da-a47013f42302"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw rest renamed",
+          "type": "DASHBOARD",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:54:00.517Z",
+          "updatedAt": "2026-12-25T18:54:00.517Z",
+          "id": "01a2ae8d-8745-75b8-80da-a47013f42302",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae8d-8745-75b8-80da-a47013f42302"
+         },
+         "diff": {
+          "name": {
+           "before": "eck-lw rest",
+           "after": "eck-lw rest renamed"
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      5
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "PATCH pageLayoutTabs/<id>",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayoutTabs/01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+    "method": "PATCH",
+    "body": {
+     "title": "Two"
+    }
+   },
+   "tookMs": 465,
+   "response": {
+    "status": 200,
+    "body": {
+     "id": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+     "title": "Two",
+     "position": 0,
+     "isActive": true,
+     "isSystemSideEffect": false,
+     "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+     "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+     "universalIdentifier": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+     "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "icon": null,
+     "layoutMode": "GRID",
+     "conditionalAvailability": null,
+     "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "pageLayoutUniversalIdentifier": "01a2ae8d-8745-75b8-80da-a47013f42302",
+     "widgetUniversalIdentifiers": [
+      "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4"
+     ],
+     "overrides": null,
+     "isOverridden": false,
+     "createdAt": "2026-12-25T18:54:05.251Z",
+     "updatedAt": "2026-12-25T18:54:16.496Z",
+     "deletedAt": null
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"One\" of layout \"eck-lw rest\"",
+      "id": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+      "changes": {
+       "title": {
+        "before": "One",
+        "after": "Two"
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "pageLayoutTab"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      10
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayoutTab",
+        "recordId": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+        "properties": {
+         "updatedFields": [
+          "title"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "One",
+          "position": 0,
+          "deletedAt": null,
+          "icon": null,
+          "createdAt": "2026-12-25T18:54:05.251Z",
+          "updatedAt": "2026-12-25T18:54:05.251Z",
+          "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+          "layoutMode": "GRID",
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae8d-99c3-7298-a354-030bc65b1f9b"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "Two",
+          "position": 0,
+          "deletedAt": null,
+          "icon": null,
+          "createdAt": "2026-12-25T18:54:05.251Z",
+          "updatedAt": "2026-12-25T18:54:05.251Z",
+          "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+          "layoutMode": "GRID",
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae8d-99c3-7298-a354-030bc65b1f9b"
+         },
+         "diff": {
+          "title": {
+           "before": "One",
+           "after": "Two"
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutTab"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      15
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "PATCH pageLayoutWidgets/<id>",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayoutWidgets/01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+    "method": "PATCH",
+    "body": {
+     "title": "Window"
+    }
+   },
+   "tookMs": 725,
+   "response": {
+    "status": 200,
+    "body": {
+     "id": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+     "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+     "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "universalIdentifier": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+     "isSystemSideEffect": false,
+     "title": "Window",
+     "type": "IFRAME",
+     "gridPosition": {
+      "row": 0,
+      "column": 0,
+      "rowSpan": 4,
+      "columnSpan": 4
+     },
+     "position": {
+      "row": 0,
+      "column": 0,
+      "rowSpan": 4,
+      "columnSpan": 4,
+      "layoutMode": "GRID"
+     },
+     "configuration": {
+      "url": "https://example.com/a",
+      "configurationType": "IFRAME"
+     },
+     "pageLayoutTabId": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+     "conditionalDisplay": null,
+     "conditionalAvailabilityExpression": null,
+     "conditionalAvailability": null,
+     "isActive": true,
+     "overrides": null,
+     "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "pageLayoutTabUniversalIdentifier": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+     "objectMetadataUniversalIdentifier": null,
+     "universalConfiguration": {
+      "url": "https://example.com/a",
+      "configurationType": "IFRAME"
+     },
+     "universalOverrides": null,
+     "isOverridden": false,
+     "createdAt": "2026-12-25T18:54:08.296Z",
+     "updatedAt": "2026-12-25T18:54:19.681Z"
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Frame\" IFRAME in tab \"One\" of layout \"eck-lw rest\"",
+      "id": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+      "changes": {
+       "title": {
+        "before": "Frame",
+        "after": "Window"
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      9
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+        "properties": {
+         "updatedFields": [
+          "title"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "Frame",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:54:08.296Z",
+          "updatedAt": "2026-12-25T18:54:08.296Z",
+          "pageLayoutTabId": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "Window",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:54:08.296Z",
+          "updatedAt": "2026-12-25T18:54:08.296Z",
+          "pageLayoutTabId": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4"
+         },
+         "diff": {
+          "title": {
+           "before": "Frame",
+           "after": "Window"
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      9
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "POST pageLayoutTabs",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayoutTabs",
+    "method": "POST",
+    "body": {
+     "title": "",
+     "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302"
+    }
+   },
+   "tookMs": 3457,
+   "response": {
+    "status": 201,
+    "body": {
+     "id": "01a2ae8d-ddba-725b-95bd-66b22a2f9dc9",
+     "title": "",
+     "position": 0,
+     "isActive": true,
+     "isSystemSideEffect": false,
+     "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+     "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+     "universalIdentifier": "01a2ae8d-ddba-725b-95bd-66b22a2f9dc9",
+     "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "icon": null,
+     "layoutMode": "GRID",
+     "conditionalAvailability": null,
+     "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "pageLayoutUniversalIdentifier": "01a2ae8d-8745-75b8-80da-a47013f42302",
+     "widgetUniversalIdentifiers": [],
+     "overrides": null,
+     "isOverridden": false,
+     "createdAt": "2026-12-25T18:54:22.650Z",
+     "updatedAt": "2026-12-25T18:54:22.650Z",
+     "deletedAt": null
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"\" of layout \"eck-lw rest\"",
+      "row": {
+       "id": "01a2ae8d-ddba-725b-95bd-66b22a2f9dc9",
+       "icon": null,
+       "title": "",
+       "isActive": true,
+       "position": 0,
+       "createdAt": "2026-12-25T18:54:22.65+00:00",
+       "deletedAt": null,
+       "overrides": null,
+       "updatedAt": "2026-12-25T18:54:22.65+00:00",
+       "layoutMode": "GRID",
+       "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2ae8d-ddba-725b-95bd-66b22a2f9dc9",
+       "conditionalAvailability": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "pageLayout",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      13
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "pageLayoutTab",
+        "recordId": "01a2ae8d-ddba-725b-95bd-66b22a2f9dc9",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "title": "",
+          "position": 0,
+          "deletedAt": null,
+          "icon": null,
+          "createdAt": "2026-12-25T18:54:22.650Z",
+          "updatedAt": "2026-12-25T18:54:22.650Z",
+          "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+          "layoutMode": "GRID",
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae8d-ddba-725b-95bd-66b22a2f9dc9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae8d-ddba-725b-95bd-66b22a2f9dc9"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutTab"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      14
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "POST pageLayoutWidgets",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayoutWidgets",
+    "method": "POST",
+    "body": {
+     "pageLayoutTabId": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+     "title": "Frame",
+     "type": "IFRAME",
+     "position": {
+      "layoutMode": "GRID",
+      "row": -1,
+      "column": 0,
+      "rowSpan": 4,
+      "columnSpan": 4
+     },
+     "configuration": {
+      "configurationType": "IFRAME",
+      "url": "https://example.com/a"
+     }
+    }
+   },
+   "tookMs": 32,
+   "response": {
+    "status": 500,
+    "body": "Multiple validation errors occurred while creating page layout widget"
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 0 seconds after the answer"
+  },
+  {
+   "step": "GET pageLayouts/<id>",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayouts/01a2ae8d-8745-75b8-80da-a47013f42302",
+    "method": "GET"
+   },
+   "tookMs": 20,
+   "response": {
+    "status": 200,
+    "body": {
+     "id": "01a2ae8d-8745-75b8-80da-a47013f42302",
+     "name": "eck-lw rest renamed",
+     "type": "DASHBOARD",
+     "objectMetadataId": null,
+     "isSystemSideEffect": false,
+     "isFirstTabPinned": true,
+     "width": "WIDE",
+     "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+     "universalIdentifier": "01a2ae8d-8745-75b8-80da-a47013f42302",
+     "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+     "objectMetadataUniversalIdentifier": null,
+     "tabUniversalIdentifiers": [
+      "01a2ae8d-ddba-725b-95bd-66b22a2f9dc9",
+      "01a2ae8d-99c3-7298-a354-030bc65b1f9b"
+     ],
+     "filterUniversalIdentifiers": [],
+     "navigationMenuItemIds": [],
+     "navigationMenuItemUniversalIdentifiers": [],
+     "defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier": null,
+     "createdAt": "2026-12-25T18:54:00.517Z",
+     "updatedAt": "2026-12-25T18:54:13.389Z",
+     "deletedAt": null,
+     "tabs": [
+      {
+       "id": "01a2ae8d-ddba-725b-95bd-66b22a2f9dc9",
+       "title": "",
+       "position": 0,
+       "isActive": true,
+       "isSystemSideEffect": false,
+       "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "universalIdentifier": "01a2ae8d-ddba-725b-95bd-66b22a2f9dc9",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "icon": null,
+       "layoutMode": "GRID",
+       "conditionalAvailability": null,
+       "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "pageLayoutUniversalIdentifier": "01a2ae8d-8745-75b8-80da-a47013f42302",
+       "widgetUniversalIdentifiers": [],
+       "overrides": null,
+       "isOverridden": false,
+       "createdAt": "2026-12-25T18:54:22.650Z",
+       "updatedAt": "2026-12-25T18:54:22.650Z",
+       "deletedAt": null,
+       "widgets": []
+      },
+      {
+       "id": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+       "title": "Two",
+       "position": 0,
+       "isActive": true,
+       "isSystemSideEffect": false,
+       "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "universalIdentifier": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "icon": null,
+       "layoutMode": "GRID",
+       "conditionalAvailability": null,
+       "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "pageLayoutUniversalIdentifier": "01a2ae8d-8745-75b8-80da-a47013f42302",
+       "widgetUniversalIdentifiers": [
+        "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4"
+       ],
+       "overrides": null,
+       "isOverridden": false,
+       "createdAt": "2026-12-25T18:54:05.251Z",
+       "updatedAt": "2026-12-25T18:54:16.496Z",
+       "deletedAt": null,
+       "widgets": [
+        {
+         "id": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+         "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+         "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "universalIdentifier": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+         "isSystemSideEffect": false,
+         "title": "Window",
+         "type": "IFRAME",
+         "gridPosition": {
+          "row": 0,
+          "column": 0,
+          "rowSpan": 4,
+          "columnSpan": 4
+         },
+         "position": {
+          "row": 0,
+          "column": 0,
+          "rowSpan": 4,
+          "columnSpan": 4,
+          "layoutMode": "GRID"
+         },
+         "configuration": {
+          "url": "https://example.com/a",
+          "configurationType": "IFRAME"
+         },
+         "pageLayoutTabId": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+         "conditionalDisplay": null,
+         "conditionalAvailabilityExpression": null,
+         "conditionalAvailability": null,
+         "isActive": true,
+         "overrides": null,
+         "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+         "pageLayoutTabUniversalIdentifier": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+         "objectMetadataUniversalIdentifier": null,
+         "universalConfiguration": {
+          "url": "https://example.com/a",
+          "configurationType": "IFRAME"
+         },
+         "universalOverrides": null,
+         "isOverridden": false,
+         "createdAt": "2026-12-25T18:54:08.296Z",
+         "updatedAt": "2026-12-25T18:54:19.681Z"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 5 seconds after the answer"
+  },
+  {
+   "step": "GET pageLayouts/<id>",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayouts/779c3725-1b94-41d5-b157-aee9fd9a2bbe",
+    "method": "GET"
+   },
+   "tookMs": 188,
+   "response": {
+    "status": 404,
+    "body": {
+     "statusCode": 404,
+     "error": "Error",
+     "messages": [
+      "Page layout with ID \"779c3725-1b94-41d5-b157-aee9fd9a2bbe\" not found"
+     ],
+     "code": "PAGE_LAYOUT_NOT_FOUND"
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "DELETE pageLayoutWidgets/<id>",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayoutWidgets/01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+    "method": "DELETE"
+   },
+   "tookMs": 2881,
+   "response": {
+    "status": 200,
+    "body": true
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "pageLayoutWidget",
+      "name": "widget \"Frame\" IFRAME in tab \"One\" of layout \"eck-lw rest\"",
+      "id": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "objectMetadata",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      161
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutWidget",
+        "recordId": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "Window",
+          "type": "IFRAME",
+          "objectMetadataId": null,
+          "gridPosition": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4
+          },
+          "position": {
+           "row": 0,
+           "column": 0,
+           "rowSpan": 4,
+           "columnSpan": 4,
+           "layoutMode": "GRID"
+          },
+          "configuration": {
+           "url": "https://example.com/a",
+           "configurationType": "IFRAME"
+          },
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:54:08.296Z",
+          "updatedAt": "2026-12-25T18:54:19.681Z",
+          "pageLayoutTabId": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutWidget"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      160
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "DELETE pageLayoutTabs/<id>",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayoutTabs/01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+    "method": "DELETE"
+   },
+   "tookMs": 930,
+   "response": {
+    "status": 200,
+    "body": true
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"One\" of layout \"eck-lw rest\"",
+      "id": "01a2ae8d-99c3-7298-a354-030bc65b1f9b"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "pageLayout",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab",
+    "pageLayoutWidget"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      18
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayoutTab",
+        "recordId": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "title": "Two",
+          "position": 0,
+          "deletedAt": null,
+          "icon": null,
+          "createdAt": "2026-12-25T18:54:05.251Z",
+          "updatedAt": "2026-12-25T18:54:16.496Z",
+          "pageLayoutId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+          "layoutMode": "GRID",
+          "conditionalAvailability": null,
+          "isActive": true,
+          "id": "01a2ae8d-99c3-7298-a354-030bc65b1f9b",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae8d-99c3-7298-a354-030bc65b1f9b"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayoutTab"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      18
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "DELETE pageLayouts/<id>",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayouts/01a2ae8d-8745-75b8-80da-a47013f42302",
+    "method": "DELETE"
+   },
+   "tookMs": 1018,
+   "response": {
+    "status": 200,
+    "body": true
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "pageLayout",
+      "name": "layout \"eck-lw rest\"",
+      "id": "01a2ae8d-8745-75b8-80da-a47013f42302"
+     },
+     {
+      "kind": "pageLayoutTab",
+      "name": "tab \"\" of layout \"eck-lw rest\"",
+      "id": "01a2ae8d-ddba-725b-95bd-66b22a2f9dc9"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "navigationMenuItem",
+    "objectMetadata",
+    "pageLayout",
+    "pageLayoutFilter",
+    "pageLayoutFilterBinding",
+    "pageLayoutTab"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      6
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "pageLayout",
+        "recordId": "01a2ae8d-8745-75b8-80da-a47013f42302",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "name": "eck-lw rest renamed",
+          "type": "DASHBOARD",
+          "objectMetadataId": null,
+          "defaultTabToFocusOnMobileAndSidePanelId": null,
+          "isFirstTabPinned": true,
+          "width": "WIDE",
+          "deletedAt": null,
+          "createdAt": "2026-12-25T18:54:00.517Z",
+          "updatedAt": "2026-12-25T18:54:13.389Z",
+          "id": "01a2ae8d-8745-75b8-80da-a47013f42302",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2ae8d-8745-75b8-80da-a47013f42302"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of pageLayout"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      6
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "DELETE pageLayouts/<id>",
+   "as": "key (the API key)",
+   "request": {
+    "route": "/rest/metadata/pageLayouts/01a2ae8d-8745-75b8-80da-a47013f42302",
+    "method": "DELETE"
+   },
+   "tookMs": 27,
+   "response": {
+    "status": 404,
+    "body": {
+     "statusCode": 404,
+     "error": "Error",
+     "messages": [
+      "Page layout to destroy not found"
+     ],
+     "code": "PAGE_LAYOUT_NOT_FOUND"
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  }
+ ],
+ "names": {
+  "20202020-1c25-4d02-bf25-6aeccf7ea419": "workspace 20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "01a2ae8d-8745-75b8-80da-a47013f42302": "layout \"eck-lw rest\"",
+  "01a2ae8d-99c3-7298-a354-030bc65b1f9b": "tab \"One\" of layout \"eck-lw rest\"",
+  "01a2ae8d-a5a8-7641-9eca-1b15da8bf1d4": "widget \"Frame\" IFRAME in tab \"One\" of layout \"eck-lw rest\"",
+  "01a2ae8d-ddba-725b-95bd-66b22a2f9dc9": "tab \"\" of layout \"eck-lw rest\""
+ }
+}

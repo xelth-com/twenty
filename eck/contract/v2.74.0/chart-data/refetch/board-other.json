@@ -1,0 +1,57 @@
+{
+ "case": "refetch/board-other",
+ "title": "The same page; somebody else moves a card",
+ "writeBy": "another session",
+ "watchedMs": 20000,
+ "page": "110 11,001 0",
+ "requests": [
+  {
+   "operation": "AggregateEckCdBoards",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 5292,
+   "msAfterItsAnswer": 4982,
+   "tookMs": 70,
+   "variables": {
+    "filter": {}
+   }
+  },
+  {
+   "operation": "EckCdBoardsGroupByAggregates",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 5294,
+   "msAfterItsAnswer": 4984,
+   "tookMs": 68,
+   "variables": {
+    "filter": {
+     "or": [
+      {
+       "kind": {
+        "is": "NULL"
+       }
+      },
+      {
+       "kind": {
+        "in": [
+         "ONE",
+         "TWO"
+        ]
+       }
+      }
+     ]
+    },
+    "groupBy": {
+     "kind": true
+    },
+    "limit": 3
+   }
+  },
+  {
+   "operation": "GetOnlineWorkspaceMemberIds",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 20292,
+   "msAfterItsAnswer": 19982,
+   "tookMs": 25,
+   "variables": {}
+  }
+ ]
+}

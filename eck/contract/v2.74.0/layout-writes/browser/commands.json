@@ -1,0 +1,542 @@
+{
+ "case": "browser/commands",
+ "title": "The command menu in edit mode on the page of a rocket: the first action that is not pinned is pinned, then saved",
+ "address": "/object/rocket/20202020-1f3b-4e2a-9c1b-8d9e0f1a2b3c",
+ "sent": [
+  {
+   "path": "/metadata",
+   "operation": "UpdateCommandMenuItem",
+   "variables": {
+    "input": {
+     "id": "3d0a5ffc-24c6-4413-9ee2-5635bbf02916",
+     "isPinned": true,
+     "position": 44,
+     "shortLabel": "Share"
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "updateCommandMenuItem": {
+      "id": "3d0a5ffc-24c6-4413-9ee2-5635bbf02916",
+      "universalIdentifier": null,
+      "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+      "coreWorkflowVersionId": null,
+      "workflowVersionId": null,
+      "frontComponentId": null,
+      "frontComponent": null,
+      "engineComponentKey": "SHARE_RECORD",
+      "label": "Share {objectLabelSingular}",
+      "icon": "IconShare",
+      "shortLabel": "Share",
+      "position": 44,
+      "isPinned": true,
+      "payload": null,
+      "hotKeys": null,
+      "conditionalAvailabilityExpression": "numberOfSelectedRecords == 1 and featureFlags.IS_RECORD_LEVEL_SHARING_ENABLED and not objectMetadataItem.isSystem and noneDefined(selectedRecords, \"deletedAt\")",
+      "conditionalPinnedExpression": null,
+      "conditionalAvailability": {
+       "type": "GROUP",
+       "children": [
+        {
+         "left": {
+          "path": "numberOfSelectedRecords",
+          "type": "VARIABLE"
+         },
+         "type": "COMPARISON",
+         "right": {
+          "type": "LITERAL",
+          "value": 1
+         },
+         "operator": "EQUAL"
+        },
+        {
+         "path": "featureFlags.IS_RECORD_LEVEL_SHARING_ENABLED",
+         "type": "VARIABLE"
+        },
+        {
+         "type": "NOT",
+         "child": {
+          "path": "objectMetadataItem.isSystem",
+          "type": "VARIABLE"
+         }
+        },
+        {
+         "type": "FUNCTION_CALL",
+         "arguments": [
+          {
+           "path": "selectedRecords",
+           "type": "VARIABLE"
+          },
+          {
+           "type": "LITERAL",
+           "value": "deletedAt"
+          }
+         ],
+         "functionName": "noneDefined"
+        }
+       ],
+       "logicalOperator": "AND"
+      },
+      "conditionalPinned": null,
+      "availabilityType": "RECORD_SELECTION",
+      "availabilityObjectMetadataId": null,
+      "availabilityNativePageKey": null,
+      "navigationTargetObjectMetadataId": null,
+      "pageLayoutId": null,
+      "isActive": true,
+      "__typename": "CommandMenuItem"
+     }
+    }
+   }
+  },
+  {
+   "path": "/metadata",
+   "operation": "UpdatePageLayoutWithTabsAndWidgets",
+   "variables": {
+    "id": "e7b989a6-6d08-4ab5-b5f5-b25f1b983cd2",
+    "input": {
+     "name": "Default Rocket Layout",
+     "type": "RECORD_PAGE",
+     "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+     "isFirstTabPinned": true,
+     "tabs": [
+      {
+       "id": "844a744d-7aaa-4476-9018-d8ccf63fc3e7",
+       "title": "Home",
+       "position": 10,
+       "icon": "IconHome",
+       "layoutMode": "VERTICAL_LIST",
+       "conditionalAvailability": null,
+       "widgets": [
+        {
+         "id": "cad96894-0240-4dc5-ace6-2960f982bd97",
+         "pageLayoutTabId": "844a744d-7aaa-4476-9018-d8ccf63fc3e7",
+         "title": "Fields",
+         "type": "FIELDS",
+         "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+         "position": {
+          "layoutMode": "VERTICAL_LIST",
+          "index": 0
+         },
+         "configuration": {
+          "__typename": "FieldsConfiguration",
+          "configurationType": "FIELDS",
+          "viewId": "19d6fd3f-f375-452f-befd-eba0c7a60d5d",
+          "newFieldDefaultVisibility": true,
+          "shouldAllowUserToSeeHiddenFields": null
+         },
+         "conditionalAvailability": null
+        }
+       ]
+      },
+      {
+       "id": "405475f3-93f1-4170-a429-14f4224341ea",
+       "title": "Timeline",
+       "position": 20,
+       "icon": "IconTimelineEvent",
+       "layoutMode": "VERTICAL_LIST",
+       "conditionalAvailability": null,
+       "widgets": [
+        {
+         "id": "53700cfb-8b27-4831-8287-db3eb9ff0fae",
+         "pageLayoutTabId": "405475f3-93f1-4170-a429-14f4224341ea",
+         "title": "Timeline",
+         "type": "TIMELINE",
+         "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+         "position": {
+          "layoutMode": "VERTICAL_LIST",
+          "index": 0
+         },
+         "configuration": {
+          "__typename": "TimelineConfiguration",
+          "configurationType": "TIMELINE"
+         },
+         "conditionalAvailability": null
+        }
+       ]
+      },
+      {
+       "id": "02a72651-40d2-4f22-9121-8d3c85fcc926",
+       "title": "Tasks",
+       "position": 30,
+       "icon": "IconCheckbox",
+       "layoutMode": "VERTICAL_LIST",
+       "conditionalAvailability": null,
+       "widgets": [
+        {
+         "id": "58a89f5c-3b45-421f-872a-856bfbb7c161",
+         "pageLayoutTabId": "02a72651-40d2-4f22-9121-8d3c85fcc926",
+         "title": "Tasks",
+         "type": "TASKS",
+         "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+         "position": {
+          "layoutMode": "VERTICAL_LIST",
+          "index": 0
+         },
+         "configuration": {
+          "__typename": "TasksConfiguration",
+          "configurationType": "TASKS"
+         },
+         "conditionalAvailability": null
+        }
+       ]
+      },
+      {
+       "id": "c9b48d45-6cfb-4575-92a9-c3d75643c34e",
+       "title": "Notes",
+       "position": 40,
+       "icon": "IconNotes",
+       "layoutMode": "VERTICAL_LIST",
+       "conditionalAvailability": null,
+       "widgets": [
+        {
+         "id": "a5472c62-8cc6-47dc-9a7b-f4a753c9e075",
+         "pageLayoutTabId": "c9b48d45-6cfb-4575-92a9-c3d75643c34e",
+         "title": "Notes",
+         "type": "NOTES",
+         "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+         "position": {
+          "layoutMode": "VERTICAL_LIST",
+          "index": 0
+         },
+         "configuration": {
+          "__typename": "NotesConfiguration",
+          "configurationType": "NOTES"
+         },
+         "conditionalAvailability": null
+        }
+       ]
+      },
+      {
+       "id": "869d5c23-19e1-4270-be94-c77c0f96163e",
+       "title": "Files",
+       "position": 50,
+       "icon": "IconFiles",
+       "layoutMode": "VERTICAL_LIST",
+       "conditionalAvailability": null,
+       "widgets": [
+        {
+         "id": "1e34b143-c9ec-4f3a-a372-6b934badfdf8",
+         "pageLayoutTabId": "869d5c23-19e1-4270-be94-c77c0f96163e",
+         "title": "Files",
+         "type": "FILES",
+         "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+         "position": {
+          "layoutMode": "VERTICAL_LIST",
+          "index": 0
+         },
+         "configuration": {
+          "__typename": "FilesConfiguration",
+          "configurationType": "FILES"
+         },
+         "conditionalAvailability": null
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": 200,
+   "answer": {
+    "data": {
+     "updatePageLayoutWithTabsAndWidgets": {
+      "id": "e7b989a6-6d08-4ab5-b5f5-b25f1b983cd2",
+      "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+      "name": "Default Rocket Layout",
+      "type": "RECORD_PAGE",
+      "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+      "universalIdentifier": "fe49876e-a3b8-5a5e-bc0a-e4d2052c85a7",
+      "isSystemSideEffect": true,
+      "isFirstTabPinned": true,
+      "width": "WIDE",
+      "defaultTabToFocusOnMobileAndSidePanelId": null,
+      "createdAt": "2026-11-18T17:05:57.797Z",
+      "updatedAt": "2026-11-18T17:05:57.797Z",
+      "deletedAt": null,
+      "filters": [],
+      "tabs": [
+       {
+        "id": "844a744d-7aaa-4476-9018-d8ccf63fc3e7",
+        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+        "universalIdentifier": "5ba87d7d-fdee-5718-8401-8bd7b2308b8d",
+        "isSystemSideEffect": true,
+        "title": "Home",
+        "icon": "IconHome",
+        "position": 10,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "cad96894-0240-4dc5-ace6-2960f982bd97",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "e98c8fc9-a6fd-58af-b033-dcf6cb9b4496",
+          "isSystemSideEffect": true,
+          "title": "Fields",
+          "type": "FIELDS",
+          "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+          "createdAt": "2026-11-18T17:05:57.797Z",
+          "updatedAt": "2026-12-25T18:24:50.961Z",
+          "isActive": true,
+          "deletedAt": null,
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "gridPosition": {
+           "column": 0,
+           "columnSpan": 12,
+           "row": 0,
+           "rowSpan": 1,
+           "__typename": "GridPosition"
+          },
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0,
+           "heightBehavior": null,
+           "__typename": "PageLayoutWidgetVerticalListPosition"
+          },
+          "configuration": {
+           "configurationType": "FIELDS",
+           "viewId": "19d6fd3f-f375-452f-befd-eba0c7a60d5d",
+           "newFieldDefaultVisibility": true,
+           "shouldAllowUserToSeeHiddenFields": null,
+           "__typename": "FieldsConfiguration"
+          },
+          "pageLayoutTabId": "844a744d-7aaa-4476-9018-d8ccf63fc3e7",
+          "__typename": "PageLayoutWidget"
+         }
+        ],
+        "pageLayoutId": "e7b989a6-6d08-4ab5-b5f5-b25f1b983cd2",
+        "isActive": true,
+        "createdAt": "2026-11-18T17:05:57.797Z",
+        "updatedAt": "2026-11-18T17:05:57.797Z",
+        "__typename": "PageLayoutTab"
+       },
+       {
+        "id": "405475f3-93f1-4170-a429-14f4224341ea",
+        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+        "universalIdentifier": "2bc92480-ce4b-53fb-a1a9-89ea88c62e1c",
+        "isSystemSideEffect": true,
+        "title": "Timeline",
+        "icon": "IconTimelineEvent",
+        "position": 20,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "53700cfb-8b27-4831-8287-db3eb9ff0fae",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "8a306167-25b6-570c-974c-1e7bed2e5b7d",
+          "isSystemSideEffect": true,
+          "title": "Timeline",
+          "type": "TIMELINE",
+          "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+          "createdAt": "2026-11-18T17:05:57.797Z",
+          "updatedAt": "2026-12-25T18:24:50.961Z",
+          "isActive": true,
+          "deletedAt": null,
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "gridPosition": {
+           "column": 0,
+           "columnSpan": 12,
+           "row": 0,
+           "rowSpan": 1,
+           "__typename": "GridPosition"
+          },
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0,
+           "heightBehavior": null,
+           "__typename": "PageLayoutWidgetVerticalListPosition"
+          },
+          "configuration": {
+           "configurationType": "TIMELINE",
+           "__typename": "TimelineConfiguration"
+          },
+          "pageLayoutTabId": "405475f3-93f1-4170-a429-14f4224341ea",
+          "__typename": "PageLayoutWidget"
+         }
+        ],
+        "pageLayoutId": "e7b989a6-6d08-4ab5-b5f5-b25f1b983cd2",
+        "isActive": true,
+        "createdAt": "2026-11-18T17:05:57.797Z",
+        "updatedAt": "2026-11-18T17:05:57.797Z",
+        "__typename": "PageLayoutTab"
+       },
+       {
+        "id": "02a72651-40d2-4f22-9121-8d3c85fcc926",
+        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+        "universalIdentifier": "0da6f49b-7c25-5a4f-81c3-feaa400d9438",
+        "isSystemSideEffect": true,
+        "title": "Tasks",
+        "icon": "IconCheckbox",
+        "position": 30,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "58a89f5c-3b45-421f-872a-856bfbb7c161",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "bf628baa-e540-5081-840f-f7cab564cf1c",
+          "isSystemSideEffect": true,
+          "title": "Tasks",
+          "type": "TASKS",
+          "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+          "createdAt": "2026-11-18T17:05:57.797Z",
+          "updatedAt": "2026-12-25T18:24:50.961Z",
+          "isActive": true,
+          "deletedAt": null,
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "gridPosition": {
+           "column": 0,
+           "columnSpan": 12,
+           "row": 0,
+           "rowSpan": 1,
+           "__typename": "GridPosition"
+          },
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0,
+           "heightBehavior": null,
+           "__typename": "PageLayoutWidgetVerticalListPosition"
+          },
+          "configuration": {
+           "configurationType": "TASKS",
+           "__typename": "TasksConfiguration"
+          },
+          "pageLayoutTabId": "02a72651-40d2-4f22-9121-8d3c85fcc926",
+          "__typename": "PageLayoutWidget"
+         }
+        ],
+        "pageLayoutId": "e7b989a6-6d08-4ab5-b5f5-b25f1b983cd2",
+        "isActive": true,
+        "createdAt": "2026-11-18T17:05:57.797Z",
+        "updatedAt": "2026-11-18T17:05:57.797Z",
+        "__typename": "PageLayoutTab"
+       },
+       {
+        "id": "c9b48d45-6cfb-4575-92a9-c3d75643c34e",
+        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+        "universalIdentifier": "6116572b-b1b3-5bf0-80c8-cdf53dda8e43",
+        "isSystemSideEffect": true,
+        "title": "Notes",
+        "icon": "IconNotes",
+        "position": 40,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "a5472c62-8cc6-47dc-9a7b-f4a753c9e075",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "408f553f-d63d-50af-afab-611351d42e4e",
+          "isSystemSideEffect": true,
+          "title": "Notes",
+          "type": "NOTES",
+          "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+          "createdAt": "2026-11-18T17:05:57.797Z",
+          "updatedAt": "2026-12-25T18:24:50.961Z",
+          "isActive": true,
+          "deletedAt": null,
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "gridPosition": {
+           "column": 0,
+           "columnSpan": 12,
+           "row": 0,
+           "rowSpan": 1,
+           "__typename": "GridPosition"
+          },
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0,
+           "heightBehavior": null,
+           "__typename": "PageLayoutWidgetVerticalListPosition"
+          },
+          "configuration": {
+           "configurationType": "NOTES",
+           "__typename": "NotesConfiguration"
+          },
+          "pageLayoutTabId": "c9b48d45-6cfb-4575-92a9-c3d75643c34e",
+          "__typename": "PageLayoutWidget"
+         }
+        ],
+        "pageLayoutId": "e7b989a6-6d08-4ab5-b5f5-b25f1b983cd2",
+        "isActive": true,
+        "createdAt": "2026-11-18T17:05:57.797Z",
+        "updatedAt": "2026-11-18T17:05:57.797Z",
+        "__typename": "PageLayoutTab"
+       },
+       {
+        "id": "869d5c23-19e1-4270-be94-c77c0f96163e",
+        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+        "universalIdentifier": "7ad5833b-2887-5893-bbf0-8fa63975aaaf",
+        "isSystemSideEffect": true,
+        "title": "Files",
+        "icon": "IconFiles",
+        "position": 50,
+        "layoutMode": "VERTICAL_LIST",
+        "conditionalAvailability": null,
+        "widgets": [
+         {
+          "id": "1e34b143-c9ec-4f3a-a372-6b934badfdf8",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "aba9ddaa-849f-559b-a4e6-e74bb93c9e87",
+          "isSystemSideEffect": true,
+          "title": "Files",
+          "type": "FILES",
+          "objectMetadataId": "88985f29-11dd-4427-8d33-97a5f701fed8",
+          "createdAt": "2026-11-18T17:05:57.797Z",
+          "updatedAt": "2026-12-25T18:24:50.961Z",
+          "isActive": true,
+          "deletedAt": null,
+          "conditionalDisplay": null,
+          "conditionalAvailabilityExpression": null,
+          "conditionalAvailability": null,
+          "gridPosition": {
+           "column": 0,
+           "columnSpan": 12,
+           "row": 0,
+           "rowSpan": 1,
+           "__typename": "GridPosition"
+          },
+          "position": {
+           "layoutMode": "VERTICAL_LIST",
+           "index": 0,
+           "heightBehavior": null,
+           "__typename": "PageLayoutWidgetVerticalListPosition"
+          },
+          "configuration": {
+           "configurationType": "FILES",
+           "__typename": "FilesConfiguration"
+          },
+          "pageLayoutTabId": "869d5c23-19e1-4270-be94-c77c0f96163e",
+          "__typename": "PageLayoutWidget"
+         }
+        ],
+        "pageLayoutId": "e7b989a6-6d08-4ab5-b5f5-b25f1b983cd2",
+        "isActive": true,
+        "createdAt": "2026-11-18T17:05:57.797Z",
+        "updatedAt": "2026-11-18T17:05:57.797Z",
+        "__typename": "PageLayoutTab"
+       }
+      ],
+      "__typename": "PageLayout"
+     }
+    }
+   }
+  }
+ ],
+ "otherOperations": [
+  "GetInboxAttention",
+  "FindManyTimelineActivityTypes",
+  "MyConnectedAccounts",
+  "MyMessageChannels",
+  "MyCalendarChannels",
+  "FindManyTimelineActivities"
+ ]
+}

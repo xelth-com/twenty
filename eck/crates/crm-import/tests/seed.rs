@@ -51,11 +51,7 @@ fn data(name: &str) -> serde_json::Map<String, Value> {
 }
 
 fn batch(actor: Value, changes: Vec<Change>) -> WriteBatch {
-    WriteBatch {
-        at: AT.into(),
-        actor,
-        changes,
-    }
+    WriteBatch::new(AT, actor, changes)
 }
 
 fn importer() -> Value {

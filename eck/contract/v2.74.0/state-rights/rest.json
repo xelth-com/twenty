@@ -1,0 +1,3485 @@
+{
+ "about": "The routes under /rest that read the same things.",
+ "callers": {
+  "admin": "jane.austen@apple.dev, a session",
+  "demo": "tim@apple.dev, a session",
+  "member": "jony.ive@apple.dev, a session",
+  "guest": "phil.schiler@apple.dev, a session",
+  "impersonate-only": "scott.forstall@apple.dev, a session",
+  "key": "the pinned key, role Admin",
+  "key-none": "a key whose role has no right at all",
+  "key-one": "a key whose role reads every record and has one flag, ROLES",
+  "none": "no credential"
+ },
+ "cases": [
+  {
+   "case": "objects/list",
+   "method": "GET",
+   "route": "/rest/metadata/objects?limit=200",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "length": 791323,
+     "sha256": "1ce9dd3e54adb45f81a5865f5c1727ff9b302f15487d4fc8a74013ff173a2f59"
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "objects/one",
+   "method": "GET",
+   "route": "/rest/metadata/objects/ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "length": 33398,
+     "sha256": "dab4f11d565b3bf42d13541045d86e1b8d681684d0d6a811b0edac12de0457f8"
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "objects/unknown-id",
+   "method": "GET",
+   "route": "/rest/metadata/objects/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "Object metadata not found"
+      ],
+      "code": "OBJECT_METADATA_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "objects/bad-id",
+   "method": "GET",
+   "route": "/rest/metadata/objects/abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "message": "Validation failed (uuid is expected)",
+      "error": "Bad Request",
+      "statusCode": 400
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "objects/bad-limit",
+   "method": "GET",
+   "route": "/rest/metadata/objects?limit=abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "message": "limit 'abc' is invalid. Should be an integer",
+      "error": "Bad Request",
+      "statusCode": 400
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "fields/list",
+   "method": "GET",
+   "route": "/rest/metadata/fields?limit=200",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "length": 159001,
+     "sha256": "5aa5ad7de266a10ea3f6ab132d6d561e9d716b640f7a3c22fb72fdc7631a775d"
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "fields/one",
+   "method": "GET",
+   "route": "/rest/metadata/fields/fff602ff-b8f7-488f-96de-bf3b90ca461d",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "data": {
+       "field": {
+        "id": "fff602ff-b8f7-488f-96de-bf3b90ca461d",
+        "universalIdentifier": "cae5902d-2ba2-4fbc-a2ca-058ce2ae0f83",
+        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+        "type": "NUMBER",
+        "name": "fReqNumber",
+        "label": "fReqNumber",
+        "isActive": true,
+        "isSystem": false,
+        "isUIEditable": true,
+        "isUIReadOnly": false,
+        "isSystemSideEffect": false,
+        "disabledFieldPermissionActions": null,
+        "isNullable": false,
+        "isUnique": false,
+        "isSearchable": false,
+        "isAuditLogged": true,
+        "formula": null,
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "objectMetadataId": "80607767-c56f-436c-af7d-1a2296a896f0",
+        "isLabelSyncedWithName": false,
+        "createdAt": "2026-11-18T23:18:51.884Z",
+        "updatedAt": "2026-11-18T23:18:51.884Z"
+       }
+      }
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "fields/unknown-id",
+   "method": "GET",
+   "route": "/rest/metadata/fields/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "Field metadata not found"
+      ],
+      "code": "FIELD_METADATA_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "fields/bad-id",
+   "method": "GET",
+   "route": "/rest/metadata/fields/abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "message": "Validation failed (uuid is expected)",
+      "error": "Bad Request",
+      "statusCode": 400
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "fields/bad-limit",
+   "method": "GET",
+   "route": "/rest/metadata/fields?limit=abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "message": "limit 'abc' is invalid. Should be an integer",
+      "error": "Bad Request",
+      "statusCode": 400
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "views/list",
+   "method": "GET",
+   "route": "/rest/metadata/views?limit=200",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "length": 1108521,
+     "sha256": "6d655fb7d993365745bc3448fab19925f8883c6103417e6286c675baf3764e1a"
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "views/one",
+   "method": "GET",
+   "route": "/rest/metadata/views/005637eb-3b86-4ff8-badf-25004c44149f",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "length": 8635,
+     "sha256": "c006c0ed3d32d4607c5d98e495cdde15b4f3d636885a43d96102a8a067f6b12a"
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "views/unknown-id",
+   "method": "GET",
+   "route": "/rest/metadata/views/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View (id: 20202020-0000-4000-8000-0000000000ff) not found"
+      ],
+      "code": "VIEW_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "views/bad-id",
+   "method": "GET",
+   "route": "/rest/metadata/views/abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View (id: abc) not found"
+      ],
+      "code": "VIEW_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "views/bad-limit",
+   "method": "GET",
+   "route": "/rest/metadata/views?limit=abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "message": "limit 'abc' is invalid. Should be an integer",
+      "error": "Bad Request",
+      "statusCode": 400
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFields/list",
+   "method": "GET",
+   "route": "/rest/metadata/viewFields?limit=200",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "length": 211909,
+     "sha256": "24688b71240cd594eeedb19e7c361fad11a6f950ba135678e7ec0ad9891f8695"
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFields/one",
+   "method": "GET",
+   "route": "/rest/metadata/viewFields/01a29e1a-07a2-7555-8d96-ce3d9e698d91",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View field (id: 01a29e1a-07a2-7555-8d96-ce3d9e698d91) not found"
+      ],
+      "code": "VIEW_FIELD_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFields/unknown-id",
+   "method": "GET",
+   "route": "/rest/metadata/viewFields/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View field (id: 20202020-0000-4000-8000-0000000000ff) not found"
+      ],
+      "code": "VIEW_FIELD_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFields/bad-id",
+   "method": "GET",
+   "route": "/rest/metadata/viewFields/abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View field (id: abc) not found"
+      ],
+      "code": "VIEW_FIELD_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFields/bad-limit",
+   "method": "GET",
+   "route": "/rest/metadata/viewFields?limit=abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "message": "limit 'abc' is invalid. Should be an integer",
+      "error": "Bad Request",
+      "statusCode": 400
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFilters/list",
+   "method": "GET",
+   "route": "/rest/metadata/viewFilters?limit=200",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "length": 16103,
+     "sha256": "6e80cc597aac592060bfe0ae4d12418c1450eca5b24778c54f9e12edddba3cd7"
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFilters/one",
+   "method": "GET",
+   "route": "/rest/metadata/viewFilters/01a29e19-fd44-7065-b264-03942fe3cb7e",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View filter (id: 01a29e19-fd44-7065-b264-03942fe3cb7e) not found"
+      ],
+      "code": "VIEW_FILTER_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFilters/unknown-id",
+   "method": "GET",
+   "route": "/rest/metadata/viewFilters/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View filter (id: 20202020-0000-4000-8000-0000000000ff) not found"
+      ],
+      "code": "VIEW_FILTER_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFilters/bad-id",
+   "method": "GET",
+   "route": "/rest/metadata/viewFilters/abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View filter (id: abc) not found"
+      ],
+      "code": "VIEW_FILTER_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFilters/bad-limit",
+   "method": "GET",
+   "route": "/rest/metadata/viewFilters?limit=abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "message": "limit 'abc' is invalid. Should be an integer",
+      "error": "Bad Request",
+      "statusCode": 400
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFilterGroups/list",
+   "method": "GET",
+   "route": "/rest/metadata/viewFilterGroups?limit=200",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "data": [],
+      "pageInfo": {
+       "hasNextPage": false,
+       "hasPreviousPage": false,
+       "startCursor": null,
+       "endCursor": null
+      },
+      "totalCount": 0
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFilterGroups/unknown-id",
+   "method": "GET",
+   "route": "/rest/metadata/viewFilterGroups/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View filter group (id: 20202020-0000-4000-8000-0000000000ff) not found"
+      ],
+      "code": "VIEW_FILTER_GROUP_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFilterGroups/bad-id",
+   "method": "GET",
+   "route": "/rest/metadata/viewFilterGroups/abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View filter group (id: abc) not found"
+      ],
+      "code": "VIEW_FILTER_GROUP_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewFilterGroups/bad-limit",
+   "method": "GET",
+   "route": "/rest/metadata/viewFilterGroups?limit=abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "message": "limit 'abc' is invalid. Should be an integer",
+      "error": "Bad Request",
+      "statusCode": 400
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewGroups/list",
+   "method": "GET",
+   "route": "/rest/metadata/viewGroups?limit=200",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "length": 10794,
+     "sha256": "5ab091ef418f7c2398746bf4bacc6adfab50baaeba65b108e4f330fafcc14804"
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewGroups/one",
+   "method": "GET",
+   "route": "/rest/metadata/viewGroups/c87df33a-f462-4bb5-9dfd-ddfb427043a4",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "id": "c87df33a-f462-4bb5-9dfd-ddfb427043a4",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+      "universalIdentifier": "dc60adc1-ddc9-4876-b46d-ee0bf3fd82ea",
+      "isVisible": true,
+      "fieldValue": "NEW",
+      "position": 0,
+      "viewId": "0b3e87fd-9cf5-4526-926d-48bade0bd848",
+      "applicationUniversalIdentifier": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+      "viewUniversalIdentifier": "20202020-a004-4a04-8a04-0aa0b1ca1ba0",
+      "createdAt": "2026-11-19T10:27:56.758Z",
+      "updatedAt": "2026-11-19T10:27:56.758Z"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewGroups/unknown-id",
+   "method": "GET",
+   "route": "/rest/metadata/viewGroups/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View group (id: 20202020-0000-4000-8000-0000000000ff) not found"
+      ],
+      "code": "VIEW_GROUP_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewGroups/bad-id",
+   "method": "GET",
+   "route": "/rest/metadata/viewGroups/abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View group (id: abc) not found"
+      ],
+      "code": "VIEW_GROUP_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewGroups/bad-limit",
+   "method": "GET",
+   "route": "/rest/metadata/viewGroups?limit=abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "message": "limit 'abc' is invalid. Should be an integer",
+      "error": "Bad Request",
+      "statusCode": 400
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewSorts/list",
+   "method": "GET",
+   "route": "/rest/metadata/viewSorts?limit=200",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "length": 12748,
+     "sha256": "83c9da1d8e3ca511fb8761e57656329b32fab2d172bb0594cea2053b7e83f5cd"
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewSorts/one",
+   "method": "GET",
+   "route": "/rest/metadata/viewSorts/01a29e1a-070a-720c-a1be-ac3c29cde88a",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View sort (id: 01a29e1a-070a-720c-a1be-ac3c29cde88a) not found"
+      ],
+      "code": "VIEW_SORT_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewSorts/unknown-id",
+   "method": "GET",
+   "route": "/rest/metadata/viewSorts/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View sort (id: 20202020-0000-4000-8000-0000000000ff) not found"
+      ],
+      "code": "VIEW_SORT_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewSorts/bad-id",
+   "method": "GET",
+   "route": "/rest/metadata/viewSorts/abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "View sort (id: abc) not found"
+      ],
+      "code": "VIEW_SORT_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "viewSorts/bad-limit",
+   "method": "GET",
+   "route": "/rest/metadata/viewSorts?limit=abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "message": "limit 'abc' is invalid. Should be an integer",
+      "error": "Bad Request",
+      "statusCode": 400
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayouts/list",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayouts?limit=200",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "length": 536196,
+     "sha256": "d000489c156e81a74ef35e2aa3231f4a9a2c5482aa4de2f5b62022867ff38bc2"
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayouts/one",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayouts/016c466a-6f4b-4e28-9f42-248a445a9cdd",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "length": 4855,
+     "sha256": "c0a68f35e973814b083ff37d33f2bb40eaaf169af1353e2aa4d53a09cbd1fa07"
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayouts/unknown-id",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayouts/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "Page layout with ID \"20202020-0000-4000-8000-0000000000ff\" not found"
+      ],
+      "code": "PAGE_LAYOUT_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayouts/bad-id",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayouts/abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "Page layout with ID \"abc\" not found"
+      ],
+      "code": "PAGE_LAYOUT_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayouts/bad-limit",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayouts?limit=abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "message": "limit 'abc' is invalid. Should be an integer",
+      "error": "Bad Request",
+      "statusCode": 400
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayoutTabs/list",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayoutTabs?limit=200&pageLayoutId=016c466a-6f4b-4e28-9f42-248a445a9cdd",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "length": 4108,
+     "sha256": "163fcb79239a7739e7925739ca76eef42891386aa97457ea022abc1e3e60308f"
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayoutTabs/one",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayoutTabs/775787b6-ff87-487c-ad26-d07f5390f4d1",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "length": 2039,
+     "sha256": "9ed710b949fee44eed15f3e0dc2e1ab73de4837a227e063c6e72ebf2b013cb09"
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayoutTabs/unknown-id",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayoutTabs/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "Page layout tab with ID \"20202020-0000-4000-8000-0000000000ff\" not found"
+      ],
+      "code": "PAGE_LAYOUT_TAB_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayoutTabs/bad-id",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayoutTabs/abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "Page layout tab with ID \"abc\" not found"
+      ],
+      "code": "PAGE_LAYOUT_TAB_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayoutTabs/bad-limit",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayoutTabs?limit=abc&pageLayoutId=016c466a-6f4b-4e28-9f42-248a445a9cdd",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "message": "limit 'abc' is invalid. Should be an integer",
+      "error": "Bad Request",
+      "statusCode": 400
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayoutWidgets/list",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayoutWidgets?limit=200&pageLayoutTabId=775787b6-ff87-487c-ad26-d07f5390f4d1",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "data": [
+       {
+        "id": "e87b166c-c713-4f5a-b565-b8b736c65aff",
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+        "universalIdentifier": "21878bbe-ac14-5de8-8a42-fa7d882a5df0",
+        "isSystemSideEffect": true,
+        "title": "Fields",
+        "type": "FIELDS",
+        "gridPosition": {
+         "row": 0,
+         "column": 0,
+         "rowSpan": 1,
+         "columnSpan": 12
+        },
+        "position": {
+         "index": 0,
+         "layoutMode": "VERTICAL_LIST"
+        },
+        "configuration": {
+         "viewId": "1b1c9857-b300-4b9b-b05a-c9370b6ef84f",
+         "configurationType": "FIELDS",
+         "newFieldDefaultVisibility": true
+        },
+        "pageLayoutTabId": "775787b6-ff87-487c-ad26-d07f5390f4d1",
+        "conditionalDisplay": null,
+        "conditionalAvailabilityExpression": null,
+        "conditionalAvailability": null,
+        "isActive": true,
+        "overrides": null,
+        "applicationUniversalIdentifier": "20202020-64aa-4b6f-b003-9c74b97cee20",
+        "pageLayoutTabUniversalIdentifier": "74f6b8bd-2bb8-525d-abcb-30f2400d95e2",
+        "objectMetadataUniversalIdentifier": "20202020-a1c3-47a6-9732-27e5b1e8436d",
+        "universalConfiguration": {
+         "configurationType": "FIELDS",
+         "newFieldDefaultVisibility": true,
+         "viewUniversalIdentifier": "1553a9bb-be54-5afa-9760-ba6f513c3c26"
+        },
+        "universalOverrides": null,
+        "isOverridden": false,
+        "objectMetadataId": "9cc7157f-bc21-4de9-a39c-23d10fe58c6c",
+        "createdAt": "2026-11-18T17:05:40.716Z",
+        "updatedAt": "2026-11-18T17:05:40.716Z"
+       }
+      ],
+      "pageInfo": {
+       "hasNextPage": false,
+       "hasPreviousPage": false,
+       "startCursor": "e87b166c-c713-4f5a-b565-b8b736c65aff",
+       "endCursor": "e87b166c-c713-4f5a-b565-b8b736c65aff"
+      },
+      "totalCount": 1
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayoutWidgets/one",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayoutWidgets/e87b166c-c713-4f5a-b565-b8b736c65aff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "id": "e87b166c-c713-4f5a-b565-b8b736c65aff",
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "applicationId": "d0382887-5f00-4846-8b52-4678fe20d8bf",
+      "universalIdentifier": "21878bbe-ac14-5de8-8a42-fa7d882a5df0",
+      "isSystemSideEffect": true,
+      "title": "Fields",
+      "type": "FIELDS",
+      "gridPosition": {
+       "row": 0,
+       "column": 0,
+       "rowSpan": 1,
+       "columnSpan": 12
+      },
+      "position": {
+       "index": 0,
+       "layoutMode": "VERTICAL_LIST"
+      },
+      "configuration": {
+       "viewId": "1b1c9857-b300-4b9b-b05a-c9370b6ef84f",
+       "configurationType": "FIELDS",
+       "newFieldDefaultVisibility": true
+      },
+      "pageLayoutTabId": "775787b6-ff87-487c-ad26-d07f5390f4d1",
+      "conditionalDisplay": null,
+      "conditionalAvailabilityExpression": null,
+      "conditionalAvailability": null,
+      "isActive": true,
+      "overrides": null,
+      "applicationUniversalIdentifier": "20202020-64aa-4b6f-b003-9c74b97cee20",
+      "pageLayoutTabUniversalIdentifier": "74f6b8bd-2bb8-525d-abcb-30f2400d95e2",
+      "objectMetadataUniversalIdentifier": "20202020-a1c3-47a6-9732-27e5b1e8436d",
+      "universalConfiguration": {
+       "configurationType": "FIELDS",
+       "newFieldDefaultVisibility": true,
+       "viewUniversalIdentifier": "1553a9bb-be54-5afa-9760-ba6f513c3c26"
+      },
+      "universalOverrides": null,
+      "isOverridden": false,
+      "objectMetadataId": "9cc7157f-bc21-4de9-a39c-23d10fe58c6c",
+      "createdAt": "2026-11-18T17:05:40.716Z",
+      "updatedAt": "2026-11-18T17:05:40.716Z"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayoutWidgets/unknown-id",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayoutWidgets/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "Page layout widget with ID \"20202020-0000-4000-8000-0000000000ff\" not found"
+      ],
+      "code": "PAGE_LAYOUT_WIDGET_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayoutWidgets/bad-id",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayoutWidgets/abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 404,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 404,
+      "error": "Error",
+      "messages": [
+       "Page layout widget with ID \"abc\" not found"
+      ],
+      "code": "PAGE_LAYOUT_WIDGET_NOT_FOUND"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "pageLayoutWidgets/bad-limit",
+   "method": "GET",
+   "route": "/rest/metadata/pageLayoutWidgets?limit=abc&pageLayoutTabId=775787b6-ff87-487c-ad26-d07f5390f4d1",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "message": "limit 'abc' is invalid. Should be an integer",
+      "error": "Bad Request",
+      "statusCode": 400
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "webhooks/list",
+   "method": "GET",
+   "route": "/rest/metadata/webhooks?limit=200",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "data": [
+       {
+        "id": "01a2ad4c-28ab-7610-9c38-0a6c1f6402d3",
+        "targetUrl": "https://hooks.example.com/state-rights",
+        "operations": [
+         "pet.destroyed"
+        ],
+        "description": "State rights",
+        "secret": "<secret: 64 characters>",
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+        "createdAt": "2026-12-25T13:02:59.243Z",
+        "updatedAt": "2026-12-25T13:02:59.243Z",
+        "deletedAt": null
+       }
+      ],
+      "pageInfo": {
+       "hasNextPage": false,
+       "hasPreviousPage": false,
+       "startCursor": "01a2ad4c-28ab-7610-9c38-0a6c1f6402d3",
+       "endCursor": "01a2ad4c-28ab-7610-9c38-0a6c1f6402d3"
+      },
+      "totalCount": 1
+     }
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "webhooks/unknown-id",
+   "method": "GET",
+   "route": "/rest/metadata/webhooks/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 200,
+     "type": null,
+     "body": ""
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "webhooks/bad-id",
+   "method": "GET",
+   "route": "/rest/metadata/webhooks/abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 200,
+     "type": null,
+     "body": ""
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "webhooks/bad-limit",
+   "method": "GET",
+   "route": "/rest/metadata/webhooks?limit=abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+       "limit 'abc' is invalid. Should be an integer"
+      ]
+     }
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "apiKeys/list",
+   "method": "GET",
+   "route": "/rest/metadata/apiKeys?limit=200",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "data": [
+       {
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "id": "20202020-f401-4d8a-a731-64d007c27bad",
+        "name": "My api key",
+        "expiresAt": "2126-10-25T17:05:40.433Z",
+        "revokedAt": null,
+        "createdAt": "2026-11-18T17:05:39.843Z",
+        "updatedAt": "2026-11-18T17:05:39.843Z"
+       },
+       {
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "id": "e480433e-8c94-43af-b990-28e14064f0f4",
+        "name": "eck-r1-test",
+        "expiresAt": "2026-12-18T17:10:07.219Z",
+        "revokedAt": null,
+        "createdAt": "2026-11-18T17:10:07.229Z",
+        "updatedAt": "2026-11-18T17:10:07.229Z"
+       },
+       {
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "id": "5076db49-afb6-4319-9666-7ab6f53ffa9c",
+        "name": "State rights: none",
+        "expiresAt": "2027-01-24T12:59:09.230Z",
+        "revokedAt": null,
+        "createdAt": "2026-12-25T12:59:56.835Z",
+        "updatedAt": "2026-12-25T12:59:56.835Z"
+       },
+       {
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "id": "e64d7838-39cb-446b-9f6c-610f4d27f247",
+        "name": "State rights: one",
+        "expiresAt": "2027-01-24T13:01:28.568Z",
+        "revokedAt": null,
+        "createdAt": "2026-12-25T13:02:11.171Z",
+        "updatedAt": "2026-12-25T13:02:11.171Z"
+       },
+       {
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "id": "50521529-4096-40ea-b3a4-b7f8d4d4d41f",
+        "name": "State rights: vary",
+        "expiresAt": "2027-01-24T13:01:28.568Z",
+        "revokedAt": null,
+        "createdAt": "2026-12-25T13:02:51.039Z",
+        "updatedAt": "2026-12-25T13:02:51.039Z"
+       }
+      ],
+      "pageInfo": {
+       "hasNextPage": false,
+       "hasPreviousPage": false,
+       "startCursor": "20202020-f401-4d8a-a731-64d007c27bad",
+       "endCursor": "50521529-4096-40ea-b3a4-b7f8d4d4d41f"
+      },
+      "totalCount": 5
+     }
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "apiKeys/one",
+   "method": "GET",
+   "route": "/rest/metadata/apiKeys/20202020-f401-4d8a-a731-64d007c27bad",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+      "id": "20202020-f401-4d8a-a731-64d007c27bad",
+      "name": "My api key",
+      "expiresAt": "2126-10-25T17:05:40.433Z",
+      "revokedAt": null,
+      "createdAt": "2026-11-18T17:05:39.843Z",
+      "updatedAt": "2026-11-18T17:05:39.843Z"
+     }
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "apiKeys/unknown-id",
+   "method": "GET",
+   "route": "/rest/metadata/apiKeys/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 200,
+     "type": null,
+     "body": ""
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "apiKeys/bad-id",
+   "method": "GET",
+   "route": "/rest/metadata/apiKeys/abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+       "invalid input syntax for type uuid: \"abc\""
+      ]
+     }
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "apiKeys/bad-limit",
+   "method": "GET",
+   "route": "/rest/metadata/apiKeys?limit=abc",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+       "limit 'abc' is invalid. Should be an integer"
+      ]
+     }
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "webhooks/both-cursors",
+   "method": "GET",
+   "route": "/rest/metadata/webhooks?starting_after=20202020-0000-4000-8000-0000000000ff&ending_before=20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+       "'starting_after' and 'ending_before' cannot be used together."
+      ]
+     }
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "webhooks/lower-case",
+   "method": "GET",
+   "route": "/rest/metadata/webhooks?limit=1",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "data": [
+       {
+        "id": "01a2ad4c-28ab-7610-9c38-0a6c1f6402d3",
+        "targetUrl": "https://hooks.example.com/state-rights",
+        "operations": [
+         "pet.destroyed"
+        ],
+        "description": "State rights",
+        "secret": "<secret: 64 characters>",
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+        "createdAt": "2026-12-25T13:02:59.243Z",
+        "updatedAt": "2026-12-25T13:02:59.243Z",
+        "deletedAt": null
+       }
+      ],
+      "pageInfo": {
+       "hasNextPage": false,
+       "hasPreviousPage": false,
+       "startCursor": "01a2ad4c-28ab-7610-9c38-0a6c1f6402d3",
+       "endCursor": "01a2ad4c-28ab-7610-9c38-0a6c1f6402d3"
+      },
+      "totalCount": 1
+     }
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "webhooks/three-segments",
+   "method": "GET",
+   "route": "/rest/metadata/webhooks/20202020-0000-4000-8000-0000000000ff/more",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+       "Query path '/rest/metadata/webhooks/20202020-0000-4000-8000-0000000000ff/more' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies"
+      ]
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "webhooks/old-list",
+   "method": "GET",
+   "route": "/rest/webhooks",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "body": [
+      {
+       "id": "01a2ad4c-28ab-7610-9c38-0a6c1f6402d3",
+       "targetUrl": "https://hooks.example.com/state-rights",
+       "operations": [
+        "pet.destroyed"
+       ],
+       "description": "State rights",
+       "secret": "<secret: 64 characters>",
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "createdAt": "2026-12-25T13:02:59.243Z",
+       "updatedAt": "2026-12-25T13:02:59.243Z",
+       "deletedAt": null
+      }
+     ]
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "webhooks/old-one",
+   "method": "GET",
+   "route": "/rest/webhooks/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 200,
+     "type": null,
+     "body": ""
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "apiKeys/both-cursors",
+   "method": "GET",
+   "route": "/rest/metadata/apiKeys?starting_after=20202020-0000-4000-8000-0000000000ff&ending_before=20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+       "'starting_after' and 'ending_before' cannot be used together."
+      ]
+     }
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "apiKeys/lower-case",
+   "method": "GET",
+   "route": "/rest/metadata/apikeys?limit=1",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "data": [
+       {
+        "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+        "id": "20202020-f401-4d8a-a731-64d007c27bad",
+        "name": "My api key",
+        "expiresAt": "2126-10-25T17:05:40.433Z",
+        "revokedAt": null,
+        "createdAt": "2026-11-18T17:05:39.843Z",
+        "updatedAt": "2026-11-18T17:05:39.843Z"
+       }
+      ],
+      "pageInfo": {
+       "hasNextPage": true,
+       "hasPreviousPage": false,
+       "startCursor": "20202020-f401-4d8a-a731-64d007c27bad",
+       "endCursor": "20202020-f401-4d8a-a731-64d007c27bad"
+      },
+      "totalCount": 5
+     }
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "apiKeys/three-segments",
+   "method": "GET",
+   "route": "/rest/metadata/apiKeys/20202020-0000-4000-8000-0000000000ff/more",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "member",
+      "guest",
+      "impersonate-only",
+      "key",
+      "key-none",
+      "key-one"
+     ],
+     "status": 400,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 400,
+      "error": "BadRequestException",
+      "messages": [
+       "Query path '/rest/metadata/apiKeys/20202020-0000-4000-8000-0000000000ff/more' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies"
+      ]
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "apiKeys/old-list",
+   "method": "GET",
+   "route": "/rest/apiKeys",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 200,
+     "type": "application/json; charset=utf-8",
+     "body": [
+      {
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "id": "20202020-f401-4d8a-a731-64d007c27bad",
+       "name": "My api key",
+       "expiresAt": "2126-10-25T17:05:40.433Z",
+       "revokedAt": null,
+       "createdAt": "2026-11-18T17:05:39.843Z",
+       "updatedAt": "2026-11-18T17:05:39.843Z"
+      },
+      {
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "id": "e480433e-8c94-43af-b990-28e14064f0f4",
+       "name": "eck-r1-test",
+       "expiresAt": "2026-12-18T17:10:07.219Z",
+       "revokedAt": null,
+       "createdAt": "2026-11-18T17:10:07.229Z",
+       "updatedAt": "2026-11-18T17:10:07.229Z"
+      },
+      {
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "id": "5076db49-afb6-4319-9666-7ab6f53ffa9c",
+       "name": "State rights: none",
+       "expiresAt": "2027-01-24T12:59:09.230Z",
+       "revokedAt": null,
+       "createdAt": "2026-12-25T12:59:56.835Z",
+       "updatedAt": "2026-12-25T12:59:56.835Z"
+      },
+      {
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "id": "e64d7838-39cb-446b-9f6c-610f4d27f247",
+       "name": "State rights: one",
+       "expiresAt": "2027-01-24T13:01:28.568Z",
+       "revokedAt": null,
+       "createdAt": "2026-12-25T13:02:11.171Z",
+       "updatedAt": "2026-12-25T13:02:11.171Z"
+      },
+      {
+       "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+       "id": "50521529-4096-40ea-b3a4-b7f8d4d4d41f",
+       "name": "State rights: vary",
+       "expiresAt": "2027-01-24T13:01:28.568Z",
+       "revokedAt": null,
+       "createdAt": "2026-12-25T13:02:51.039Z",
+       "updatedAt": "2026-12-25T13:02:51.039Z"
+      }
+     ]
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  },
+  {
+   "case": "apiKeys/old-one",
+   "method": "GET",
+   "route": "/rest/apiKeys/20202020-0000-4000-8000-0000000000ff",
+   "answers": [
+    {
+     "callers": [
+      "admin",
+      "demo",
+      "key"
+     ],
+     "status": 200,
+     "type": null,
+     "body": ""
+    },
+    {
+     "callers": [
+      "member",
+      "guest",
+      "impersonate-only",
+      "key-none",
+      "key-one"
+     ],
+     "status": 403,
+     "type": "application/json; charset=utf-8",
+     "body": {
+      "statusCode": 403,
+      "error": "Error",
+      "messages": [
+       "Entity performing the request does not have permission"
+      ],
+      "code": "PERMISSION_DENIED"
+     }
+    },
+    {
+     "callers": [
+      "none"
+     ],
+     "status": 403,
+     "type": "application/json",
+     "body": {
+      "statusCode": 403,
+      "messages": [
+       "Missing authentication token"
+      ],
+      "error": "FORBIDDEN_EXCEPTION"
+     }
+    }
+   ]
+  }
+ ]
+}

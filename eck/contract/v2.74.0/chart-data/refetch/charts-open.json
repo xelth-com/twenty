@@ -1,0 +1,329 @@
+{
+ "case": "refetch/charts-open",
+ "title": "The dashboard opened",
+ "writeBy": "the page",
+ "watchedMs": 5000,
+ "requests": [
+  {
+   "operation": "GetAgentChatChannels",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": -515,
+   "msAfterItsAnswer": -2642,
+   "tookMs": 31,
+   "variables": {}
+  },
+  {
+   "operation": "GetAgentChatChannelSummaries",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": -512,
+   "msAfterItsAnswer": -2639,
+   "tookMs": 90,
+   "variables": {}
+  },
+  {
+   "operation": "FindManyViews",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": -510,
+   "msAfterItsAnswer": -2637,
+   "tookMs": 89,
+   "variables": {
+    "objectMetadataId": "7b4ee66a-3a01-4dfb-9197-3e80a6a1656a"
+   }
+  },
+  {
+   "operation": "FindOneDashboard",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": -6,
+   "msAfterItsAnswer": -2133,
+   "tookMs": 114,
+   "variables": {
+    "objectRecordId": "e899490b-d386-4c0a-86f0-e749672262bf"
+   }
+  },
+  {
+   "operation": "FindManyDashboards",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": -4,
+   "msAfterItsAnswer": -2131,
+   "tookMs": 112,
+   "variables": {
+    "filter": {
+     "and": [
+      {
+       "id": {
+        "eq": "e899490b-d386-4c0a-86f0-e749672262bf"
+       }
+      },
+      {
+       "or": [
+        {
+         "deletedAt": {
+          "is": "NULL"
+         }
+        },
+        {
+         "deletedAt": {
+          "is": "NOT_NULL"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "orderBy": [
+     {
+      "position": "AscNullsFirst"
+     }
+    ],
+    "limit": 1
+   }
+  },
+  {
+   "operation": "MyConnectedAccounts",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": -1,
+   "msAfterItsAnswer": -2128,
+   "tookMs": 120,
+   "variables": {}
+  },
+  {
+   "operation": "MyMessageChannels",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": -1,
+   "msAfterItsAnswer": -2128,
+   "tookMs": 244,
+   "variables": {}
+  },
+  {
+   "operation": "MyCalendarChannels",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 0,
+   "msAfterItsAnswer": -2127,
+   "tookMs": 127,
+   "variables": {}
+  },
+  {
+   "operation": "FindOneDashboard",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 0,
+   "msAfterItsAnswer": -2127,
+   "tookMs": 2113,
+   "variables": {
+    "objectRecordId": "e899490b-d386-4c0a-86f0-e749672262bf"
+   }
+  },
+  {
+   "operation": "AddQueryToEventStream",
+   "path": "/metadata",
+   "write": true,
+   "msAfterTheWriteWasSent": 0,
+   "msAfterItsAnswer": -2127,
+   "tookMs": 2127,
+   "variables": {
+    "input": {
+     "eventStreamId": "4921bf48-e7d1-4bd0-a207-0e5e23247008",
+     "queryId": "record-show-dashboard-e899490b-d386-4c0a-86f0-e749672262bf-9b1dfb08-710e-46f4-9c7c-b1e21dbae29b",
+     "operationSignature": {
+      "objectNameSingular": "dashboard",
+      "variables": {
+       "filter": {
+        "id": {
+         "eq": "e899490b-d386-4c0a-86f0-e749672262bf"
+        }
+       },
+       "limit": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "operation": "FindManyDashboards",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 202,
+   "msAfterItsAnswer": -1925,
+   "tookMs": 1921,
+   "variables": {
+    "filter": {
+     "or": [
+      {
+       "position": {
+        "lt": -1
+       }
+      },
+      {
+       "and": [
+        {
+         "position": {
+          "eq": -1
+         }
+        },
+        {
+         "id": {
+          "lt": "e899490b-d386-4c0a-86f0-e749672262bf"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "orderBy": [
+     {
+      "position": "DescNullsLast"
+     }
+    ],
+    "limit": 1
+   }
+  },
+  {
+   "operation": "FindManyDashboards",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 203,
+   "msAfterItsAnswer": -1924,
+   "tookMs": 1924,
+   "variables": {
+    "filter": {},
+    "orderBy": [
+     {
+      "position": "DescNullsLast"
+     }
+    ],
+    "limit": 1
+   }
+  },
+  {
+   "operation": "FindOnePageLayout",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 2174,
+   "msAfterItsAnswer": 47,
+   "tookMs": 56,
+   "variables": {
+    "id": "01a2af53-8a21-75f9-9566-04870167f6b5"
+   }
+  },
+  {
+   "operation": "RemoveQueryFromEventStream",
+   "path": "/metadata",
+   "write": true,
+   "msAfterTheWriteWasSent": 2234,
+   "msAfterItsAnswer": 107,
+   "tookMs": 14,
+   "variables": {
+    "input": {
+     "eventStreamId": "4921bf48-e7d1-4bd0-a207-0e5e23247008",
+     "queryId": "record-table-empty-company"
+    }
+   }
+  },
+  {
+   "operation": "RemoveQueryFromEventStream",
+   "path": "/metadata",
+   "write": true,
+   "msAfterTheWriteWasSent": 2336,
+   "msAfterItsAnswer": 209,
+   "tookMs": 20,
+   "variables": {
+    "input": {
+     "eventStreamId": "4921bf48-e7d1-4bd0-a207-0e5e23247008",
+     "queryId": "record-table-virtualized-company"
+    }
+   }
+  },
+  {
+   "operation": "BarChartData",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 2468,
+   "msAfterItsAnswer": 341,
+   "tookMs": 151,
+   "variables": {
+    "input": {
+     "objectMetadataId": "01a2af52-7e9d-723a-9830-c6791d40d21d",
+     "configuration": {
+      "__typename": "BarChartConfiguration",
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af53-5087-77a5-a93b-99c28b056811",
+      "aggregateOperation": "SUM",
+      "primaryAxisGroupByFieldMetadataId": "01a2af53-2a4f-7308-bafc-c94769fceb44",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "filter": null,
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1
+     }
+    }
+   }
+  },
+  {
+   "operation": "PieChartData",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 2469,
+   "msAfterItsAnswer": 342,
+   "tookMs": 168,
+   "variables": {
+    "input": {
+     "objectMetadataId": "01a2af52-7e9d-723a-9830-c6791d40d21d",
+     "configuration": {
+      "__typename": "PieChartConfiguration",
+      "configurationType": "PIE_CHART",
+      "groupByFieldMetadataId": "01a2af53-2a4f-7308-bafc-c94769fceb44",
+      "aggregateFieldMetadataId": "01a2af53-5087-77a5-a93b-99c28b056811",
+      "aggregateOperation": "SUM",
+      "groupBySubFieldName": null,
+      "dateGranularity": "DAY",
+      "orderBy": "VALUE_DESC",
+      "manualSortOrder": null,
+      "numberFormat": null,
+      "hideEmptyCategory": false,
+      "splitMultiValueFields": true,
+      "filter": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1
+     }
+    }
+   }
+  },
+  {
+   "operation": "AggregateEckCdBoards",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 2469,
+   "msAfterItsAnswer": 342,
+   "tookMs": 158,
+   "variables": {
+    "filter": {}
+   }
+  },
+  {
+   "operation": "AggregateEckCdBoards",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 3088,
+   "msAfterItsAnswer": 961,
+   "tookMs": 69,
+   "variables": {
+    "filter": {}
+   }
+  },
+  {
+   "operation": "GetOnlineWorkspaceMemberIds",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 7286,
+   "msAfterItsAnswer": 5159,
+   "tookMs": 18,
+   "variables": {}
+  }
+ ]
+}

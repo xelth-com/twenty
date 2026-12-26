@@ -1,0 +1,92 @@
+{
+ "case": "refetch/board-other-new",
+ "title": "The same page; somebody else makes a record",
+ "writeBy": "another session",
+ "watchedMs": 20000,
+ "page": "7 11,011 0",
+ "requests": [
+  {
+   "operation": "EckCdBoardsGroupByRecords",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 3565,
+   "msAfterItsAnswer": 2113,
+   "tookMs": 186,
+   "variables": {
+    "filter": {
+     "or": [
+      {
+       "kind": {
+        "is": "NULL"
+       }
+      },
+      {
+       "kind": {
+        "in": [
+         "ONE",
+         "TWO"
+        ]
+       }
+      }
+     ]
+    },
+    "groupBy": {
+     "kind": true
+    },
+    "orderByForRecords": [
+     {
+      "position": "AscNullsFirst"
+     }
+    ],
+    "limit": 3
+   }
+  },
+  {
+   "operation": "AggregateEckCdBoards",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 3667,
+   "msAfterItsAnswer": 2215,
+   "tookMs": 158,
+   "variables": {
+    "filter": {}
+   }
+  },
+  {
+   "operation": "EckCdBoardsGroupByAggregates",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 3668,
+   "msAfterItsAnswer": 2216,
+   "tookMs": 158,
+   "variables": {
+    "filter": {
+     "or": [
+      {
+       "kind": {
+        "is": "NULL"
+       }
+      },
+      {
+       "kind": {
+        "in": [
+         "ONE",
+         "TWO"
+        ]
+       }
+      }
+     ]
+    },
+    "groupBy": {
+     "kind": true
+    },
+    "limit": 3
+   }
+  },
+  {
+   "operation": "GetOnlineWorkspaceMemberIds",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 3892,
+   "msAfterItsAnswer": 2440,
+   "tookMs": 34,
+   "variables": {}
+  }
+ ]
+}

@@ -1,0 +1,2471 @@
+{
+ "case": "dates/granularity-pie",
+ "title": "Every granularity of a DATE_TIME and of a DATE (pie)",
+ "documents": {
+  "bar": "query BarChartData($input: BarChartDataInput!) { barChartData(input: $input) { data indexBy keys series { key label } xAxisLabel yAxisLabel showLegend showDataLabels layout groupMode hasTooManyGroups formattedToRawLookup } }",
+  "line": "query LineChartData($input: LineChartDataInput!) { lineChartData(input: $input) { series { key label data { x y } } xAxisLabel yAxisLabel showLegend showDataLabels hasTooManyGroups formattedToRawLookup } }",
+  "pie": "query PieChartData($input: PieChartDataInput!) { pieChartData(input: $input) { data { key value } showLegend showDataLabels showCenterMetric hasTooManyGroups formattedToRawLookup } }"
+ },
+ "at": "2026-12-25T22:02:04.142Z",
+ "steps": [
+  {
+   "step": "closeDate NONE",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "NONE"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "NONE"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Query execution failed: Pie chart data retrieval failed: Cannot parse date string as PlainDate : \"Fri Nov 20 2026 17:05:34 GMT+0000 (Coordinated Universal Time)\"",
+      "extensions": {
+       "code": "INTERNAL_SERVER_ERROR",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "step": "closeDate DAY",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "DAY"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Nov 20, 2026",
+        "value": 3
+       },
+       {
+        "key": "Nov 21, 2026",
+        "value": 1
+       },
+       {
+        "key": "Nov 22, 2026",
+        "value": 2
+       },
+       {
+        "key": "Nov 23, 2026",
+        "value": 4
+       },
+       {
+        "key": "Nov 24, 2026",
+        "value": 1
+       },
+       {
+        "key": "Nov 27, 2026",
+        "value": 5
+       },
+       {
+        "key": "Nov 28, 2026",
+        "value": 3
+       },
+       {
+        "key": "Nov 29, 2026",
+        "value": 3
+       },
+       {
+        "key": "Nov 30, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 1, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 2, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 3, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 4, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 5, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 6, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 7, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 8, 2026",
+        "value": 4
+       },
+       {
+        "key": "Dec 9, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 10, 2026",
+        "value": 4
+       },
+       {
+        "key": "Dec 11, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 12, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 14, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 15, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 16, 2026",
+        "value": 3
+       },
+       {
+        "key": "Dec 18, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 19, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 20, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 21, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 23, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 24, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 26, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 27, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 28, 2026",
+        "value": 4
+       },
+       {
+        "key": "Dec 30, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 31, 2026",
+        "value": 2
+       },
+       {
+        "key": "Jan 1, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 2, 2027",
+        "value": 3
+       },
+       {
+        "key": "Jan 4, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 5, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 6, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 7, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 8, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 12, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 14, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 15, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 16, 2027",
+        "value": 3
+       },
+       {
+        "key": "Jan 17, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 18, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 19, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 20, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 21, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 22, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 23, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 24, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 25, 2027",
+        "value": 5
+       },
+       {
+        "key": "Jan 26, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 27, 2027",
+        "value": 3
+       },
+       {
+        "key": "Jan 28, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 29, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 30, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 31, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 1, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 2, 2027",
+        "value": 1
+       },
+       {
+        "key": "Feb 3, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 4, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 5, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 6, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 7, 2027",
+        "value": 1
+       },
+       {
+        "key": "Feb 8, 2027",
+        "value": 6
+       },
+       {
+        "key": "Feb 9, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 11, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 12, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 13, 2027",
+        "value": 1
+       },
+       {
+        "key": "Feb 14, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 15, 2027",
+        "value": 1
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 20, 2026": "2026-11-20",
+       "Nov 21, 2026": "2026-11-21",
+       "Nov 22, 2026": "2026-11-22",
+       "Nov 23, 2026": "2026-11-23",
+       "Nov 24, 2026": "2026-11-24",
+       "Nov 27, 2026": "2026-11-27",
+       "Nov 28, 2026": "2026-11-28",
+       "Nov 29, 2026": "2026-11-29",
+       "Nov 30, 2026": "2026-11-30",
+       "Dec 1, 2026": "2026-12-01",
+       "Dec 2, 2026": "2026-12-02",
+       "Dec 3, 2026": "2026-12-03",
+       "Dec 4, 2026": "2026-12-04",
+       "Dec 5, 2026": "2026-12-05",
+       "Dec 6, 2026": "2026-12-06",
+       "Dec 7, 2026": "2026-12-07",
+       "Dec 8, 2026": "2026-12-08",
+       "Dec 9, 2026": "2026-12-09",
+       "Dec 10, 2026": "2026-12-10",
+       "Dec 11, 2026": "2026-12-11",
+       "Dec 12, 2026": "2026-12-12",
+       "Dec 14, 2026": "2026-12-14",
+       "Dec 15, 2026": "2026-12-15",
+       "Dec 16, 2026": "2026-12-16",
+       "Dec 18, 2026": "2026-12-18",
+       "Dec 19, 2026": "2026-12-19",
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27",
+       "Dec 28, 2026": "2026-12-28",
+       "Dec 30, 2026": "2026-12-30",
+       "Dec 31, 2026": "2026-12-31",
+       "Jan 1, 2027": "2027-01-01",
+       "Jan 2, 2027": "2027-01-02",
+       "Jan 4, 2027": "2027-01-04",
+       "Jan 5, 2027": "2027-01-05",
+       "Jan 6, 2027": "2027-01-06",
+       "Jan 7, 2027": "2027-01-07",
+       "Jan 8, 2027": "2027-01-08",
+       "Jan 12, 2027": "2027-01-12",
+       "Jan 14, 2027": "2027-01-14",
+       "Jan 15, 2027": "2027-01-15",
+       "Jan 16, 2027": "2027-01-16",
+       "Jan 17, 2027": "2027-01-17",
+       "Jan 18, 2027": "2027-01-18",
+       "Jan 19, 2027": "2027-01-19",
+       "Jan 20, 2027": "2027-01-20",
+       "Jan 21, 2027": "2027-01-21",
+       "Jan 22, 2027": "2027-01-22",
+       "Jan 23, 2027": "2027-01-23",
+       "Jan 24, 2027": "2027-01-24",
+       "Jan 25, 2027": "2027-01-25",
+       "Jan 26, 2027": "2027-01-26",
+       "Jan 27, 2027": "2027-01-27",
+       "Jan 28, 2027": "2027-01-28",
+       "Jan 29, 2027": "2027-01-29",
+       "Jan 30, 2027": "2027-01-30",
+       "Jan 31, 2027": "2027-01-31",
+       "Feb 1, 2027": "2027-02-01",
+       "Feb 2, 2027": "2027-02-02",
+       "Feb 3, 2027": "2027-02-03",
+       "Feb 4, 2027": "2027-02-04",
+       "Feb 5, 2027": "2027-02-05",
+       "Feb 6, 2027": "2027-02-06",
+       "Feb 7, 2027": "2027-02-07",
+       "Feb 8, 2027": "2027-02-08",
+       "Feb 9, 2027": "2027-02-09",
+       "Feb 11, 2027": "2027-02-11",
+       "Feb 12, 2027": "2027-02-12",
+       "Feb 13, 2027": "2027-02-13",
+       "Feb 14, 2027": "2027-02-14",
+       "Feb 15, 2027": "2027-02-15"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 75
+   },
+   "agrees": true
+  },
+  {
+   "step": "closeDate WEEK",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "WEEK"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "WEEK"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Nov 16 - 22, 2026",
+        "value": 6
+       },
+       {
+        "key": "Nov 23 - 29, 2026",
+        "value": 16
+       },
+       {
+        "key": "Nov 30 - Dec 6, 2026",
+        "value": 11
+       },
+       {
+        "key": "Dec 7 - 13, 2026",
+        "value": 12
+       },
+       {
+        "key": "Dec 14 - 20, 2026",
+        "value": 10
+       },
+       {
+        "key": "Dec 21 - 27, 2026",
+        "value": 7
+       },
+       {
+        "key": "Dec 28, 2026 - Jan 3, 2027",
+        "value": 11
+       },
+       {
+        "key": "Jan 4 - 10, 2027",
+        "value": 9
+       },
+       {
+        "key": "Jan 11 - 17, 2027",
+        "value": 10
+       },
+       {
+        "key": "Jan 18 - 24, 2027",
+        "value": 8
+       },
+       {
+        "key": "Jan 25 - 31, 2027",
+        "value": 18
+       },
+       {
+        "key": "Feb 1 - 7, 2027",
+        "value": 15
+       },
+       {
+        "key": "Feb 8 - 14, 2027",
+        "value": 16
+       },
+       {
+        "key": "Feb 15 - 21, 2027",
+        "value": 1
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 16 - 22, 2026": "2026-11-16",
+       "Nov 23 - 29, 2026": "2026-11-23",
+       "Nov 30 - Dec 6, 2026": "2026-11-30",
+       "Dec 7 - 13, 2026": "2026-12-07",
+       "Dec 14 - 20, 2026": "2026-12-14",
+       "Dec 21 - 27, 2026": "2026-12-21",
+       "Dec 28, 2026 - Jan 3, 2027": "2026-12-28",
+       "Jan 4 - 10, 2027": "2027-01-04",
+       "Jan 11 - 17, 2027": "2027-01-11",
+       "Jan 18 - 24, 2027": "2027-01-18",
+       "Jan 25 - 31, 2027": "2027-01-25",
+       "Feb 1 - 7, 2027": "2027-02-01",
+       "Feb 8 - 14, 2027": "2027-02-08",
+       "Feb 15 - 21, 2027": "2027-02-15"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "WEEK",
+        "timeZone": "UTC",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "WEEK"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 14
+   },
+   "agrees": true
+  },
+  {
+   "step": "closeDate MONTH",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "MONTH"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "MONTH"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "November 2026",
+        "value": 23
+       },
+       {
+        "key": "December 2026",
+        "value": 46
+       },
+       {
+        "key": "January 2027",
+        "value": 49
+       },
+       {
+        "key": "February 2027",
+        "value": 32
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "November 2026": "2026-11-01",
+       "December 2026": "2026-12-01",
+       "January 2027": "2027-01-01",
+       "February 2027": "2027-02-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "MONTH",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-11-01"
+      ],
+      "totalCount": 23
+     },
+     {
+      "groupByDimensionValues": [
+       "2026-12-01"
+      ],
+      "totalCount": 46
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-01-01"
+      ],
+      "totalCount": 49
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-02-01"
+      ],
+      "totalCount": 32
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "closeDate QUARTER",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "QUARTER"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "QUARTER"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Q4 2026",
+        "value": 69
+       },
+       {
+        "key": "Q1 2027",
+        "value": 81
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Q4 2026": "2026-10-01",
+       "Q1 2027": "2027-01-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "QUARTER",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "QUARTER"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-10-01"
+      ],
+      "totalCount": 69
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-01-01"
+      ],
+      "totalCount": 81
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "closeDate YEAR",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "YEAR"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "YEAR"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "2026",
+        "value": 69
+       },
+       {
+        "key": "2027",
+        "value": 81
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "2026": "2026-01-01",
+       "2027": "2027-01-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "YEAR",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "YEAR"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2026-01-01"
+      ],
+      "totalCount": 69
+     },
+     {
+      "groupByDimensionValues": [
+       "2027-01-01"
+      ],
+      "totalCount": 81
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "closeDate DAY_OF_THE_WEEK",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "DAY_OF_THE_WEEK"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "DAY_OF_THE_WEEK"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Monday",
+        "value": 29
+       },
+       {
+        "key": "Tuesday",
+        "value": 18
+       },
+       {
+        "key": "Wednesday",
+        "value": 16
+       },
+       {
+        "key": "Thursday",
+        "value": 19
+       },
+       {
+        "key": "Friday",
+        "value": 25
+       },
+       {
+        "key": "Saturday",
+        "value": 24
+       },
+       {
+        "key": "Sunday",
+        "value": 19
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Monday": "Monday",
+       "Tuesday": "Tuesday",
+       "Wednesday": "Wednesday",
+       "Thursday": "Thursday",
+       "Friday": "Friday",
+       "Saturday": "Saturday",
+       "Sunday": "Sunday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY_OF_THE_WEEK"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Monday"
+      ],
+      "totalCount": 29
+     },
+     {
+      "groupByDimensionValues": [
+       "Tuesday"
+      ],
+      "totalCount": 18
+     },
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 16
+     },
+     {
+      "groupByDimensionValues": [
+       "Thursday"
+      ],
+      "totalCount": 19
+     },
+     {
+      "groupByDimensionValues": [
+       "Friday"
+      ],
+      "totalCount": 25
+     },
+     {
+      "groupByDimensionValues": [
+       "Saturday"
+      ],
+      "totalCount": 24
+     },
+     {
+      "groupByDimensionValues": [
+       "Sunday"
+      ],
+      "totalCount": 19
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "closeDate MONTH_OF_THE_YEAR",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "MONTH_OF_THE_YEAR"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "MONTH_OF_THE_YEAR"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "January",
+        "value": 49
+       },
+       {
+        "key": "February",
+        "value": 32
+       },
+       {
+        "key": "November",
+        "value": 23
+       },
+       {
+        "key": "December",
+        "value": 46
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "January": "January",
+       "February": "February",
+       "November": "November",
+       "December": "December"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "MONTH_OF_THE_YEAR"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH_OF_THE_YEAR"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "January"
+      ],
+      "totalCount": 49
+     },
+     {
+      "groupByDimensionValues": [
+       "February"
+      ],
+      "totalCount": 32
+     },
+     {
+      "groupByDimensionValues": [
+       "November"
+      ],
+      "totalCount": 23
+     },
+     {
+      "groupByDimensionValues": [
+       "December"
+      ],
+      "totalCount": 46
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "closeDate QUARTER_OF_THE_YEAR",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate",
+    "by": "QUARTER_OF_THE_YEAR"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c",
+       "dateGranularity": "QUARTER_OF_THE_YEAR"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Q1",
+        "value": 81
+       },
+       {
+        "key": "Q4",
+        "value": 69
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Q1": "Q1",
+       "Q4": "Q4"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "QUARTER_OF_THE_YEAR"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "QUARTER_OF_THE_YEAR"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Q1"
+      ],
+      "totalCount": 81
+     },
+     {
+      "groupByDimensionValues": [
+       "Q4"
+      ],
+      "totalCount": 69
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate NONE",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fDate",
+    "by": "NONE"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+       "dateGranularity": "NONE"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "5/1/2024",
+        "value": 113
+       },
+       {
+        "key": "Not Set",
+        "value": 212
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "5/1/2024": "2024-05-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fDate": {
+        "granularity": "NONE"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "NONE"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2024-05-01"
+      ],
+      "totalCount": 113
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 212
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate DAY",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fDate",
+    "by": "DAY"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+       "dateGranularity": "DAY"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "May 1, 2024",
+        "value": 113
+       },
+       {
+        "key": "Not Set",
+        "value": 212
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "May 1, 2024": "2024-05-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2024-05-01"
+      ],
+      "totalCount": 113
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 212
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate WEEK",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fDate",
+    "by": "WEEK"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+       "dateGranularity": "WEEK"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Apr 29 - May 5, 2024",
+        "value": 113
+       },
+       {
+        "key": "Not Set",
+        "value": 212
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Apr 29 - May 5, 2024": "2024-04-29"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fDate": {
+        "granularity": "WEEK",
+        "timeZone": "UTC",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "WEEK"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2024-04-29"
+      ],
+      "totalCount": 113
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 212
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate MONTH",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fDate",
+    "by": "MONTH"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+       "dateGranularity": "MONTH"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "May 2024",
+        "value": 113
+       },
+       {
+        "key": "Not Set",
+        "value": 212
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "May 2024": "2024-05-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fDate": {
+        "granularity": "MONTH",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2024-05-01"
+      ],
+      "totalCount": 113
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 212
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate QUARTER",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fDate",
+    "by": "QUARTER"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+       "dateGranularity": "QUARTER"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Q2 2024",
+        "value": 113
+       },
+       {
+        "key": "Not Set",
+        "value": 212
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Q2 2024": "2024-04-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fDate": {
+        "granularity": "QUARTER",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "QUARTER"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2024-04-01"
+      ],
+      "totalCount": 113
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 212
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate YEAR",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fDate",
+    "by": "YEAR"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+       "dateGranularity": "YEAR"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "2024",
+        "value": 113
+       },
+       {
+        "key": "Not Set",
+        "value": 212
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "2024": "2024-01-01"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fDate": {
+        "granularity": "YEAR",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "YEAR"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "2024-01-01"
+      ],
+      "totalCount": 113
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 212
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate DAY_OF_THE_WEEK",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fDate",
+    "by": "DAY_OF_THE_WEEK"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+       "dateGranularity": "DAY_OF_THE_WEEK"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Wednesday",
+        "value": 113
+       },
+       {
+        "key": "Not Set",
+        "value": 212
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Wednesday": "Wednesday"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fDate": {
+        "granularity": "DAY_OF_THE_WEEK",
+        "weekStartDay": "MONDAY"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY_OF_THE_WEEK"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Wednesday"
+      ],
+      "totalCount": 113
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 212
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate MONTH_OF_THE_YEAR",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fDate",
+    "by": "MONTH_OF_THE_YEAR"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+       "dateGranularity": "MONTH_OF_THE_YEAR"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "May",
+        "value": 113
+       },
+       {
+        "key": "Not Set",
+        "value": 212
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "May": "May"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fDate": {
+        "granularity": "MONTH_OF_THE_YEAR"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "MONTH_OF_THE_YEAR"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "May"
+      ],
+      "totalCount": 113
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 212
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "fDate QUARTER_OF_THE_YEAR",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "eckProbe",
+   "fields": {
+    "x": "fDate",
+    "by": "QUARTER_OF_THE_YEAR"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "ffdb3473-5d6c-4f34-8f5e-7ecd53596a28",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "435d8b38-2395-430f-a9c8-2f1415527f25",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "36c0b9d9-0704-4887-9938-e39dadfa8fc5",
+       "dateGranularity": "QUARTER_OF_THE_YEAR"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Q2",
+        "value": 113
+       },
+       {
+        "key": "Not Set",
+        "value": 212
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Q2": "Q2"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [EckProbeGroupByInput!]!, $filter: EckProbeFilterInput, $orderBy: [EckProbeOrderByWithGroupByInput!], $limit: Int) { eckProbesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "fDate": {
+        "granularity": "QUARTER_OF_THE_YEAR"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "fDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "QUARTER_OF_THE_YEAR"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "answer": [
+     {
+      "groupByDimensionValues": [
+       "Q2"
+      ],
+      "totalCount": 113
+     },
+     {
+      "groupByDimensionValues": [
+       null
+      ],
+      "totalCount": 212
+     }
+    ]
+   },
+   "agrees": true
+  },
+  {
+   "step": "no granularity at all",
+   "as": "admin (Admin)",
+   "chart": "pie",
+   "object": "opportunity",
+   "fields": {
+    "x": "closeDate"
+   },
+   "request": {
+    "route": "/metadata",
+    "document": "PieChartData",
+    "variables": {
+     "input": {
+      "objectMetadataId": "4d111682-027c-40e3-8e7b-9ab299553915",
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "aggregateFieldMetadataId": "cc25c9f1-fdd7-4463-9869-9772c22bc0a6",
+       "aggregateOperation": "COUNT",
+       "groupByFieldMetadataId": "3dde3e21-f06f-4630-bcfe-8c17db85fe9c"
+      }
+     }
+    }
+   },
+   "status": 200,
+   "response": {
+    "data": {
+     "pieChartData": {
+      "data": [
+       {
+        "key": "Nov 20, 2026",
+        "value": 3
+       },
+       {
+        "key": "Nov 21, 2026",
+        "value": 1
+       },
+       {
+        "key": "Nov 22, 2026",
+        "value": 2
+       },
+       {
+        "key": "Nov 23, 2026",
+        "value": 4
+       },
+       {
+        "key": "Nov 24, 2026",
+        "value": 1
+       },
+       {
+        "key": "Nov 27, 2026",
+        "value": 5
+       },
+       {
+        "key": "Nov 28, 2026",
+        "value": 3
+       },
+       {
+        "key": "Nov 29, 2026",
+        "value": 3
+       },
+       {
+        "key": "Nov 30, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 1, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 2, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 3, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 4, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 5, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 6, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 7, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 8, 2026",
+        "value": 4
+       },
+       {
+        "key": "Dec 9, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 10, 2026",
+        "value": 4
+       },
+       {
+        "key": "Dec 11, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 12, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 14, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 15, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 16, 2026",
+        "value": 3
+       },
+       {
+        "key": "Dec 18, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 19, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 20, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 21, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 23, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 24, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 26, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 27, 2026",
+        "value": 2
+       },
+       {
+        "key": "Dec 28, 2026",
+        "value": 4
+       },
+       {
+        "key": "Dec 30, 2026",
+        "value": 1
+       },
+       {
+        "key": "Dec 31, 2026",
+        "value": 2
+       },
+       {
+        "key": "Jan 1, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 2, 2027",
+        "value": 3
+       },
+       {
+        "key": "Jan 4, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 5, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 6, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 7, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 8, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 12, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 14, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 15, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 16, 2027",
+        "value": 3
+       },
+       {
+        "key": "Jan 17, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 18, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 19, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 20, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 21, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 22, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 23, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 24, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 25, 2027",
+        "value": 5
+       },
+       {
+        "key": "Jan 26, 2027",
+        "value": 1
+       },
+       {
+        "key": "Jan 27, 2027",
+        "value": 3
+       },
+       {
+        "key": "Jan 28, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 29, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 30, 2027",
+        "value": 2
+       },
+       {
+        "key": "Jan 31, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 1, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 2, 2027",
+        "value": 1
+       },
+       {
+        "key": "Feb 3, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 4, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 5, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 6, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 7, 2027",
+        "value": 1
+       },
+       {
+        "key": "Feb 8, 2027",
+        "value": 6
+       },
+       {
+        "key": "Feb 9, 2027",
+        "value": 3
+       },
+       {
+        "key": "Feb 11, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 12, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 13, 2027",
+        "value": 1
+       },
+       {
+        "key": "Feb 14, 2027",
+        "value": 2
+       },
+       {
+        "key": "Feb 15, 2027",
+        "value": 1
+       }
+      ],
+      "showLegend": true,
+      "showDataLabels": false,
+      "showCenterMetric": true,
+      "hasTooManyGroups": false,
+      "formattedToRawLookup": {
+       "Nov 20, 2026": "2026-11-20",
+       "Nov 21, 2026": "2026-11-21",
+       "Nov 22, 2026": "2026-11-22",
+       "Nov 23, 2026": "2026-11-23",
+       "Nov 24, 2026": "2026-11-24",
+       "Nov 27, 2026": "2026-11-27",
+       "Nov 28, 2026": "2026-11-28",
+       "Nov 29, 2026": "2026-11-29",
+       "Nov 30, 2026": "2026-11-30",
+       "Dec 1, 2026": "2026-12-01",
+       "Dec 2, 2026": "2026-12-02",
+       "Dec 3, 2026": "2026-12-03",
+       "Dec 4, 2026": "2026-12-04",
+       "Dec 5, 2026": "2026-12-05",
+       "Dec 6, 2026": "2026-12-06",
+       "Dec 7, 2026": "2026-12-07",
+       "Dec 8, 2026": "2026-12-08",
+       "Dec 9, 2026": "2026-12-09",
+       "Dec 10, 2026": "2026-12-10",
+       "Dec 11, 2026": "2026-12-11",
+       "Dec 12, 2026": "2026-12-12",
+       "Dec 14, 2026": "2026-12-14",
+       "Dec 15, 2026": "2026-12-15",
+       "Dec 16, 2026": "2026-12-16",
+       "Dec 18, 2026": "2026-12-18",
+       "Dec 19, 2026": "2026-12-19",
+       "Dec 20, 2026": "2026-12-20",
+       "Dec 21, 2026": "2026-12-21",
+       "Dec 23, 2026": "2026-12-23",
+       "Dec 24, 2026": "2026-12-24",
+       "Dec 26, 2026": "2026-12-26",
+       "Dec 27, 2026": "2026-12-27",
+       "Dec 28, 2026": "2026-12-28",
+       "Dec 30, 2026": "2026-12-30",
+       "Dec 31, 2026": "2026-12-31",
+       "Jan 1, 2027": "2027-01-01",
+       "Jan 2, 2027": "2027-01-02",
+       "Jan 4, 2027": "2027-01-04",
+       "Jan 5, 2027": "2027-01-05",
+       "Jan 6, 2027": "2027-01-06",
+       "Jan 7, 2027": "2027-01-07",
+       "Jan 8, 2027": "2027-01-08",
+       "Jan 12, 2027": "2027-01-12",
+       "Jan 14, 2027": "2027-01-14",
+       "Jan 15, 2027": "2027-01-15",
+       "Jan 16, 2027": "2027-01-16",
+       "Jan 17, 2027": "2027-01-17",
+       "Jan 18, 2027": "2027-01-18",
+       "Jan 19, 2027": "2027-01-19",
+       "Jan 20, 2027": "2027-01-20",
+       "Jan 21, 2027": "2027-01-21",
+       "Jan 22, 2027": "2027-01-22",
+       "Jan 23, 2027": "2027-01-23",
+       "Jan 24, 2027": "2027-01-24",
+       "Jan 25, 2027": "2027-01-25",
+       "Jan 26, 2027": "2027-01-26",
+       "Jan 27, 2027": "2027-01-27",
+       "Jan 28, 2027": "2027-01-28",
+       "Jan 29, 2027": "2027-01-29",
+       "Jan 30, 2027": "2027-01-30",
+       "Jan 31, 2027": "2027-01-31",
+       "Feb 1, 2027": "2027-02-01",
+       "Feb 2, 2027": "2027-02-02",
+       "Feb 3, 2027": "2027-02-03",
+       "Feb 4, 2027": "2027-02-04",
+       "Feb 5, 2027": "2027-02-05",
+       "Feb 6, 2027": "2027-02-06",
+       "Feb 7, 2027": "2027-02-07",
+       "Feb 8, 2027": "2027-02-08",
+       "Feb 9, 2027": "2027-02-09",
+       "Feb 11, 2027": "2027-02-11",
+       "Feb 12, 2027": "2027-02-12",
+       "Feb 13, 2027": "2027-02-13",
+       "Feb 14, 2027": "2027-02-14",
+       "Feb 15, 2027": "2027-02-15"
+      }
+     }
+    }
+   },
+   "groupBy": {
+    "document": "query Equivalent($groupBy: [OpportunityGroupByInput!]!, $filter: OpportunityFilterInput, $orderBy: [OpportunityOrderByWithGroupByInput!], $limit: Int) { opportunitiesGroupBy(groupBy: $groupBy, filter: $filter, orderBy: $orderBy, limit: $limit) { groupByDimensionValues totalCount } }",
+    "variables": {
+     "groupBy": [
+      {
+       "closeDate": {
+        "granularity": "DAY",
+        "timeZone": "UTC"
+       }
+      }
+     ],
+     "orderBy": [
+      {
+       "closeDate": {
+        "orderBy": "AscNullsLast",
+        "granularity": "DAY"
+       }
+      }
+     ],
+     "limit": 101
+    },
+    "groups": 75
+   },
+   "agrees": true
+  }
+ ]
+}

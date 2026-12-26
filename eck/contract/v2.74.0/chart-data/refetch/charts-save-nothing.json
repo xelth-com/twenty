@@ -1,0 +1,336 @@
+{
+ "case": "refetch/charts-save-nothing",
+ "title": "The dashboard edited, nothing changed, saved",
+ "writeBy": "the page",
+ "watchedMs": 20000,
+ "requests": [
+  {
+   "operation": "BarChartData",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": -1981,
+   "msAfterItsAnswer": -2196,
+   "tookMs": 105,
+   "variables": {
+    "input": {
+     "objectMetadataId": "01a2af52-7e9d-723a-9830-c6791d40d21d",
+     "configuration": {
+      "__typename": "BarChartConfiguration",
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af53-5087-77a5-a93b-99c28b056811",
+      "aggregateOperation": "SUM",
+      "primaryAxisGroupByFieldMetadataId": "01a2af53-2a4f-7308-bafc-c94769fceb44",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "filter": null,
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1
+     }
+    }
+   }
+  },
+  {
+   "operation": "PieChartData",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": -1979,
+   "msAfterItsAnswer": -2194,
+   "tookMs": 103,
+   "variables": {
+    "input": {
+     "objectMetadataId": "01a2af52-7e9d-723a-9830-c6791d40d21d",
+     "configuration": {
+      "__typename": "PieChartConfiguration",
+      "configurationType": "PIE_CHART",
+      "groupByFieldMetadataId": "01a2af53-2a4f-7308-bafc-c94769fceb44",
+      "aggregateFieldMetadataId": "01a2af53-5087-77a5-a93b-99c28b056811",
+      "aggregateOperation": "SUM",
+      "groupBySubFieldName": null,
+      "dateGranularity": "DAY",
+      "orderBy": "VALUE_DESC",
+      "manualSortOrder": null,
+      "numberFormat": null,
+      "hideEmptyCategory": false,
+      "splitMultiValueFields": true,
+      "filter": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1
+     }
+    }
+   }
+  },
+  {
+   "operation": "AggregateEckCdBoards",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": -1978,
+   "msAfterItsAnswer": -2193,
+   "tookMs": 102,
+   "variables": {
+    "filter": {}
+   }
+  },
+  {
+   "operation": "UpdatePageLayoutWithTabsAndWidgets",
+   "path": "/metadata",
+   "write": true,
+   "msAfterTheWriteWasSent": 0,
+   "msAfterItsAnswer": -215,
+   "tookMs": 215,
+   "variables": {
+    "id": "01a2af53-8a21-75f9-9566-04870167f6b5",
+    "input": {
+     "name": "Dashboard Layout",
+     "type": "DASHBOARD",
+     "objectMetadataId": null,
+     "isFirstTabPinned": true,
+     "tabs": [
+      {
+       "id": "01a2af53-8ce9-77bd-b5f5-c6c524bd288a",
+       "title": "Tab 1",
+       "position": 0,
+       "icon": null,
+       "layoutMode": "GRID",
+       "conditionalAvailability": null,
+       "widgets": [
+        {
+         "id": "dd51fcae-5740-42e7-9659-72f55d8f6005",
+         "pageLayoutTabId": "01a2af53-8ce9-77bd-b5f5-c6c524bd288a",
+         "title": "Sizes by kind",
+         "type": "GRAPH",
+         "objectMetadataId": "01a2af52-7e9d-723a-9830-c6791d40d21d",
+         "position": {
+          "layoutMode": "GRID",
+          "row": 0,
+          "column": 0,
+          "rowSpan": 5,
+          "columnSpan": 6
+         },
+         "configuration": {
+          "__typename": "BarChartConfiguration",
+          "configurationType": "BAR_CHART",
+          "aggregateFieldMetadataId": "01a2af53-5087-77a5-a93b-99c28b056811",
+          "aggregateOperation": "SUM",
+          "primaryAxisGroupByFieldMetadataId": "01a2af53-2a4f-7308-bafc-c94769fceb44",
+          "primaryAxisGroupBySubFieldName": null,
+          "primaryAxisDateGranularity": "DAY",
+          "primaryAxisOrderBy": null,
+          "primaryAxisManualSortOrder": null,
+          "secondaryAxisGroupByFieldMetadataId": null,
+          "secondaryAxisGroupBySubFieldName": null,
+          "secondaryAxisGroupByDateGranularity": "DAY",
+          "secondaryAxisOrderBy": null,
+          "secondaryAxisManualSortOrder": null,
+          "omitNullValues": null,
+          "axisNameDisplay": "NONE",
+          "displayDataLabel": false,
+          "displayLegend": true,
+          "numberFormat": null,
+          "rangeMin": null,
+          "rangeMax": null,
+          "color": null,
+          "description": null,
+          "filter": null,
+          "groupMode": null,
+          "layout": "VERTICAL",
+          "isCumulative": null,
+          "splitMultiValueFields": true,
+          "timezone": "UTC",
+          "firstDayOfTheWeek": 1
+         },
+         "conditionalAvailability": null
+        },
+        {
+         "id": "93e7856d-4d11-41b8-ba8b-f9f294166925",
+         "pageLayoutTabId": "01a2af53-8ce9-77bd-b5f5-c6c524bd288a",
+         "title": "Kinds as a pie",
+         "type": "GRAPH",
+         "objectMetadataId": "01a2af52-7e9d-723a-9830-c6791d40d21d",
+         "position": {
+          "layoutMode": "GRID",
+          "row": 0,
+          "column": 6,
+          "rowSpan": 5,
+          "columnSpan": 6
+         },
+         "configuration": {
+          "__typename": "PieChartConfiguration",
+          "configurationType": "PIE_CHART",
+          "groupByFieldMetadataId": "01a2af53-2a4f-7308-bafc-c94769fceb44",
+          "aggregateFieldMetadataId": "01a2af53-5087-77a5-a93b-99c28b056811",
+          "aggregateOperation": "SUM",
+          "groupBySubFieldName": null,
+          "dateGranularity": "DAY",
+          "orderBy": "VALUE_DESC",
+          "manualSortOrder": null,
+          "displayDataLabel": false,
+          "showCenterMetric": true,
+          "displayLegend": true,
+          "displayCategoryLabel": false,
+          "numberFormat": null,
+          "hideEmptyCategory": false,
+          "splitMultiValueFields": true,
+          "color": null,
+          "description": null,
+          "filter": null,
+          "timezone": "UTC",
+          "firstDayOfTheWeek": 1
+         },
+         "conditionalAvailability": null
+        },
+        {
+         "id": "a34ac275-a810-4b56-b611-848e7ed333fa",
+         "pageLayoutTabId": "01a2af53-8ce9-77bd-b5f5-c6c524bd288a",
+         "title": "All of the sizes",
+         "type": "GRAPH",
+         "objectMetadataId": "01a2af52-7e9d-723a-9830-c6791d40d21d",
+         "position": {
+          "layoutMode": "GRID",
+          "row": 5,
+          "column": 0,
+          "rowSpan": 5,
+          "columnSpan": 6
+         },
+         "configuration": {
+          "__typename": "AggregateChartConfiguration",
+          "configurationType": "AGGREGATE_CHART",
+          "aggregateFieldMetadataId": "01a2af53-5087-77a5-a93b-99c28b056811",
+          "aggregateOperation": "SUM",
+          "label": null,
+          "displayDataLabel": false,
+          "numberFormat": null,
+          "description": null,
+          "filter": null,
+          "prefix": null,
+          "suffix": null,
+          "timezone": "UTC",
+          "firstDayOfTheWeek": 1,
+          "ratioAggregateConfig": null
+         },
+         "conditionalAvailability": null
+        }
+       ]
+      },
+      {
+       "id": "01a2af57-33a3-721e-9307-89c8e768dab3",
+       "title": "Untitled",
+       "position": 1,
+       "icon": null,
+       "layoutMode": "GRID",
+       "conditionalAvailability": null,
+       "widgets": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "operation": "BarChartData",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 309,
+   "msAfterItsAnswer": 94,
+   "tookMs": 118,
+   "variables": {
+    "input": {
+     "objectMetadataId": "01a2af52-7e9d-723a-9830-c6791d40d21d",
+     "configuration": {
+      "configurationType": "BAR_CHART",
+      "aggregateFieldMetadataId": "01a2af53-5087-77a5-a93b-99c28b056811",
+      "aggregateOperation": "SUM",
+      "primaryAxisGroupByFieldMetadataId": "01a2af53-2a4f-7308-bafc-c94769fceb44",
+      "primaryAxisGroupBySubFieldName": null,
+      "primaryAxisDateGranularity": "DAY",
+      "primaryAxisOrderBy": null,
+      "primaryAxisManualSortOrder": null,
+      "secondaryAxisGroupByFieldMetadataId": null,
+      "secondaryAxisGroupBySubFieldName": null,
+      "secondaryAxisGroupByDateGranularity": "DAY",
+      "secondaryAxisOrderBy": null,
+      "secondaryAxisManualSortOrder": null,
+      "omitNullValues": null,
+      "numberFormat": null,
+      "rangeMin": null,
+      "rangeMax": null,
+      "filter": null,
+      "groupMode": null,
+      "layout": "VERTICAL",
+      "isCumulative": null,
+      "splitMultiValueFields": true,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "BarChartConfiguration"
+     }
+    }
+   }
+  },
+  {
+   "operation": "PieChartData",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 309,
+   "msAfterItsAnswer": 94,
+   "tookMs": 129,
+   "variables": {
+    "input": {
+     "objectMetadataId": "01a2af52-7e9d-723a-9830-c6791d40d21d",
+     "configuration": {
+      "configurationType": "PIE_CHART",
+      "groupByFieldMetadataId": "01a2af53-2a4f-7308-bafc-c94769fceb44",
+      "aggregateFieldMetadataId": "01a2af53-5087-77a5-a93b-99c28b056811",
+      "aggregateOperation": "SUM",
+      "groupBySubFieldName": null,
+      "dateGranularity": "DAY",
+      "orderBy": "VALUE_DESC",
+      "manualSortOrder": null,
+      "numberFormat": null,
+      "hideEmptyCategory": false,
+      "splitMultiValueFields": true,
+      "filter": null,
+      "timezone": "UTC",
+      "firstDayOfTheWeek": 1,
+      "__typename": "PieChartConfiguration"
+     }
+    }
+   }
+  },
+  {
+   "operation": "AggregateEckCdBoards",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 312,
+   "msAfterItsAnswer": 97,
+   "tookMs": 126,
+   "variables": {
+    "filter": {}
+   }
+  },
+  {
+   "operation": "AggregateEckCdBoards",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 531,
+   "msAfterItsAnswer": 316,
+   "tookMs": 89,
+   "variables": {
+    "filter": {}
+   }
+  },
+  {
+   "operation": "GetOnlineWorkspaceMemberIds",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 17611,
+   "msAfterItsAnswer": 17396,
+   "tookMs": 13,
+   "variables": {}
+  }
+ ]
+}

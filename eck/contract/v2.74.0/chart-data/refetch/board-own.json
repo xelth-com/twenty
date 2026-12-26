@@ -1,0 +1,72 @@
+{
+ "case": "refetch/board-own",
+ "title": "A card dragged to the other column",
+ "writeBy": "the page",
+ "watchedMs": 20000,
+ "page": "111 11,000 0",
+ "requests": [
+  {
+   "operation": "UpdateOneEckCdBoard",
+   "path": "/graphql",
+   "write": true,
+   "msAfterTheWriteWasSent": 0,
+   "msAfterItsAnswer": -5255,
+   "tookMs": 5255,
+   "variables": {
+    "idToUpdate": "28bff686-3a33-4018-893e-80f37c62136a",
+    "input": {
+     "kind": "TWO",
+     "position": 2
+    }
+   }
+  },
+  {
+   "operation": "AggregateEckCdBoards",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 5301,
+   "msAfterItsAnswer": 46,
+   "tookMs": 3130,
+   "variables": {
+    "filter": {}
+   }
+  },
+  {
+   "operation": "EckCdBoardsGroupByAggregates",
+   "path": "/graphql",
+   "msAfterTheWriteWasSent": 5302,
+   "msAfterItsAnswer": 47,
+   "tookMs": 3125,
+   "variables": {
+    "filter": {
+     "or": [
+      {
+       "kind": {
+        "is": "NULL"
+       }
+      },
+      {
+       "kind": {
+        "in": [
+         "ONE",
+         "TWO"
+        ]
+       }
+      }
+     ]
+    },
+    "groupBy": {
+     "kind": true
+    },
+    "limit": 3
+   }
+  },
+  {
+   "operation": "GetOnlineWorkspaceMemberIds",
+   "path": "/metadata",
+   "msAfterTheWriteWasSent": 13243,
+   "msAfterItsAnswer": 7988,
+   "tookMs": 17,
+   "variables": {}
+  }
+ ]
+}

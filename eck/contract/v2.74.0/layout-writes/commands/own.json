@@ -1,0 +1,1787 @@
+{
+ "case": "commands/own",
+ "title": "Items of the workspace",
+ "streams": [
+  {
+   "stream": "writer",
+   "of": "admin (Admin)"
+  },
+  {
+   "stream": "other",
+   "of": "member (Member)"
+  }
+ ],
+ "at": "2026-12-25T19:52:23.038Z",
+ "steps": [
+  {
+   "step": "the smallest",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation CreateCommandMenuItem($input: CreateCommandMenuItemInput!) { createCommandMenuItem(input: $input) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "input": {
+      "engineComponentKey": "EXPORT_RECORDS",
+      "label": "eck-lw smallest"
+     }
+    }
+   },
+   "tookMs": 1799,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createCommandMenuItem": {
+       "id": "01a2aec2-07d5-77fd-912a-740911095ecd",
+       "label": "eck-lw smallest",
+       "shortLabel": null,
+       "icon": null,
+       "position": 0,
+       "isPinned": false,
+       "isActive": true,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "availabilityType": "GLOBAL",
+       "availabilityObjectMetadataId": null,
+       "hotKeys": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "conditionalAvailabilityExpression": null,
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "commandMenuItem",
+      "name": "commandMenuItem \"eck-lw smallest\" EXPORT_RECORDS",
+      "row": {
+       "id": "01a2aec2-07d5-77fd-912a-740911095ecd",
+       "icon": null,
+       "label": "eck-lw smallest",
+       "hotKeys": null,
+       "payload": null,
+       "isActive": true,
+       "isPinned": false,
+       "position": 0,
+       "createdAt": "2026-12-25T19:51:21.301+00:00",
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:51:21.301+00:00",
+       "shortLabel": null,
+       "pageLayoutId": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "availabilityType": "GLOBAL",
+       "frontComponentId": null,
+       "conditionalPinned": null,
+       "workflowVersionId": null,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2aec2-07d5-77fd-912a-740911095ecd",
+       "coreWorkflowVersionId": null,
+       "conditionalAvailability": null,
+       "availabilityNativePageKey": null,
+       "availabilityCoreObjectName": null,
+       "conditionalPinnedExpression": null,
+       "availabilityObjectMetadataId": null,
+       "navigationTargetObjectMetadataId": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "commandMenuItem",
+    "frontComponent",
+    "objectMetadata",
+    "pageLayout"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      5
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "01a2aec2-07d5-77fd-912a-740911095ecd",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "label": "eck-lw smallest",
+          "icon": null,
+          "shortLabel": null,
+          "position": 0,
+          "isPinned": false,
+          "availabilityType": "GLOBAL",
+          "conditionalAvailabilityExpression": null,
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": null,
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": null,
+          "availabilityNativePageKey": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-12-25T19:51:21.301Z",
+          "updatedAt": "2026-12-25T19:51:21.301Z",
+          "frontComponentId": null,
+          "engineComponentKey": "EXPORT_RECORDS",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "01a2aec2-07d5-77fd-912a-740911095ecd",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2aec2-07d5-77fd-912a-740911095ecd"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of commandMenuItem"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      8
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "for one object, with a condition",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation CreateCommandMenuItem($input: CreateCommandMenuItemInput!) { createCommandMenuItem(input: $input) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "input": {
+      "engineComponentKey": "EXPORT_RECORDS",
+      "label": "eck-lw pets",
+      "shortLabel": "Pets",
+      "icon": "IconPaw",
+      "isPinned": true,
+      "position": 3.5,
+      "availabilityType": "RECORD_SELECTION",
+      "availabilityObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+      "conditionalAvailabilityExpression": "numberOfSelectedRecords >= 2",
+      "hotKeys": [
+       "P"
+      ]
+     }
+    }
+   },
+   "tookMs": 4209,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createCommandMenuItem": {
+       "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+       "label": "eck-lw pets",
+       "shortLabel": "Pets",
+       "icon": "IconPaw",
+       "position": 3.5,
+       "isPinned": true,
+       "isActive": true,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "availabilityType": "RECORD_SELECTION",
+       "availabilityObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "hotKeys": [
+        "P"
+       ],
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "conditionalAvailabilityExpression": "numberOfSelectedRecords >= 2",
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "commandMenuItem",
+      "name": "commandMenuItem \"eck-lw pets\" EXPORT_RECORDS",
+      "row": {
+       "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+       "icon": "IconPaw",
+       "label": "eck-lw pets",
+       "hotKeys": [
+        "P"
+       ],
+       "payload": null,
+       "isActive": true,
+       "isPinned": true,
+       "position": 3.5,
+       "createdAt": "2026-12-25T19:51:26.229+00:00",
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:51:26.229+00:00",
+       "shortLabel": "Pets",
+       "pageLayoutId": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "availabilityType": "RECORD_SELECTION",
+       "frontComponentId": null,
+       "conditionalPinned": null,
+       "workflowVersionId": null,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+       "coreWorkflowVersionId": null,
+       "conditionalAvailability": {
+        "left": {
+         "path": "numberOfSelectedRecords",
+         "type": "VARIABLE"
+        },
+        "type": "COMPARISON",
+        "right": {
+         "type": "LITERAL",
+         "value": 2
+        },
+        "operator": "GREATER_THAN_OR_EQUAL"
+       },
+       "availabilityNativePageKey": null,
+       "availabilityCoreObjectName": null,
+       "conditionalPinnedExpression": null,
+       "availabilityObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "navigationTargetObjectMetadataId": null,
+       "conditionalAvailabilityExpression": "numberOfSelectedRecords >= 2"
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "commandMenuItem",
+    "frontComponent",
+    "objectMetadata",
+    "pageLayout"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      22
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "label": "eck-lw pets",
+          "icon": "IconPaw",
+          "shortLabel": "Pets",
+          "position": 3.5,
+          "isPinned": true,
+          "availabilityType": "RECORD_SELECTION",
+          "conditionalAvailabilityExpression": "numberOfSelectedRecords >= 2",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": {
+           "type": "COMPARISON",
+           "operator": "GREATER_THAN_OR_EQUAL",
+           "left": {
+            "type": "VARIABLE",
+            "path": "numberOfSelectedRecords"
+           },
+           "right": {
+            "type": "LITERAL",
+            "value": 2
+           }
+          },
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "availabilityNativePageKey": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-12-25T19:51:26.229Z",
+          "updatedAt": "2026-12-25T19:51:26.229Z",
+          "frontComponentId": null,
+          "engineComponentKey": "EXPORT_RECORDS",
+          "payload": null,
+          "hotKeys": [
+           "P"
+          ],
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2aec2-1b15-77d0-994f-d41b19045c0f"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of commandMenuItem"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      23
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "a condition that cannot be read",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation CreateCommandMenuItem($input: CreateCommandMenuItemInput!) { createCommandMenuItem(input: $input) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "input": {
+      "engineComponentKey": "EXPORT_RECORDS",
+      "label": "eck-lw broken",
+      "conditionalAvailabilityExpression": "numberOfSelectedRecords >="
+     }
+    }
+   },
+   "tookMs": 1602,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createCommandMenuItem": {
+       "id": "01a2aec2-3789-746f-b5c4-6dda8fbbf91e",
+       "label": "eck-lw broken",
+       "shortLabel": null,
+       "icon": null,
+       "position": 0,
+       "isPinned": false,
+       "isActive": true,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "availabilityType": "GLOBAL",
+       "availabilityObjectMetadataId": null,
+       "hotKeys": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "conditionalAvailabilityExpression": "numberOfSelectedRecords >=",
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "commandMenuItem",
+      "name": "commandMenuItem \"eck-lw broken\" EXPORT_RECORDS",
+      "row": {
+       "id": "01a2aec2-3789-746f-b5c4-6dda8fbbf91e",
+       "icon": null,
+       "label": "eck-lw broken",
+       "hotKeys": null,
+       "payload": null,
+       "isActive": true,
+       "isPinned": false,
+       "position": 0,
+       "createdAt": "2026-12-25T19:51:33.513+00:00",
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:51:33.513+00:00",
+       "shortLabel": null,
+       "pageLayoutId": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "availabilityType": "GLOBAL",
+       "frontComponentId": null,
+       "conditionalPinned": null,
+       "workflowVersionId": null,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2aec2-3789-746f-b5c4-6dda8fbbf91e",
+       "coreWorkflowVersionId": null,
+       "conditionalAvailability": null,
+       "availabilityNativePageKey": null,
+       "availabilityCoreObjectName": null,
+       "conditionalPinnedExpression": null,
+       "availabilityObjectMetadataId": null,
+       "navigationTargetObjectMetadataId": null,
+       "conditionalAvailabilityExpression": "numberOfSelectedRecords >="
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "commandMenuItem",
+    "frontComponent",
+    "objectMetadata",
+    "pageLayout"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      15
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "01a2aec2-3789-746f-b5c4-6dda8fbbf91e",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "label": "eck-lw broken",
+          "icon": null,
+          "shortLabel": null,
+          "position": 0,
+          "isPinned": false,
+          "availabilityType": "GLOBAL",
+          "conditionalAvailabilityExpression": "numberOfSelectedRecords >=",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": null,
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": null,
+          "availabilityNativePageKey": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-12-25T19:51:33.513Z",
+          "updatedAt": "2026-12-25T19:51:33.513Z",
+          "frontComponentId": null,
+          "engineComponentKey": "EXPORT_RECORDS",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "01a2aec2-3789-746f-b5c4-6dda8fbbf91e",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2aec2-3789-746f-b5c4-6dda8fbbf91e"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of commandMenuItem"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      18
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "a condition with an unknown name",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation CreateCommandMenuItem($input: CreateCommandMenuItemInput!) { createCommandMenuItem(input: $input) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "input": {
+      "engineComponentKey": "EXPORT_RECORDS",
+      "label": "eck-lw unknown",
+      "conditionalAvailabilityExpression": "nothing == 1"
+     }
+    }
+   },
+   "tookMs": 1727,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createCommandMenuItem": {
+       "id": "01a2aec2-48e7-7038-b832-4b0dc59851f9",
+       "label": "eck-lw unknown",
+       "shortLabel": null,
+       "icon": null,
+       "position": 0,
+       "isPinned": false,
+       "isActive": true,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "availabilityType": "GLOBAL",
+       "availabilityObjectMetadataId": null,
+       "hotKeys": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "conditionalAvailabilityExpression": "nothing == 1",
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "commandMenuItem",
+      "name": "commandMenuItem \"eck-lw unknown\" EXPORT_RECORDS",
+      "row": {
+       "id": "01a2aec2-48e7-7038-b832-4b0dc59851f9",
+       "icon": null,
+       "label": "eck-lw unknown",
+       "hotKeys": null,
+       "payload": null,
+       "isActive": true,
+       "isPinned": false,
+       "position": 0,
+       "createdAt": "2026-12-25T19:51:37.959+00:00",
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:51:37.959+00:00",
+       "shortLabel": null,
+       "pageLayoutId": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "availabilityType": "GLOBAL",
+       "frontComponentId": null,
+       "conditionalPinned": null,
+       "workflowVersionId": null,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2aec2-48e7-7038-b832-4b0dc59851f9",
+       "coreWorkflowVersionId": null,
+       "conditionalAvailability": null,
+       "availabilityNativePageKey": null,
+       "availabilityCoreObjectName": null,
+       "conditionalPinnedExpression": null,
+       "availabilityObjectMetadataId": null,
+       "navigationTargetObjectMetadataId": null,
+       "conditionalAvailabilityExpression": "nothing == 1"
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "commandMenuItem",
+    "frontComponent",
+    "objectMetadata",
+    "pageLayout"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      24
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "01a2aec2-48e7-7038-b832-4b0dc59851f9",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "label": "eck-lw unknown",
+          "icon": null,
+          "shortLabel": null,
+          "position": 0,
+          "isPinned": false,
+          "availabilityType": "GLOBAL",
+          "conditionalAvailabilityExpression": "nothing == 1",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": null,
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": null,
+          "availabilityNativePageKey": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-12-25T19:51:37.959Z",
+          "updatedAt": "2026-12-25T19:51:37.959Z",
+          "frontComponentId": null,
+          "engineComponentKey": "EXPORT_RECORDS",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "01a2aec2-48e7-7038-b832-4b0dc59851f9",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2aec2-48e7-7038-b832-4b0dc59851f9"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of commandMenuItem"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      28
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "to an object",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation CreateCommandMenuItem($input: CreateCommandMenuItemInput!) { createCommandMenuItem(input: $input) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "input": {
+      "engineComponentKey": "NAVIGATION",
+      "label": "eck-lw to pets",
+      "navigationTargetObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316"
+     }
+    }
+   },
+   "tookMs": 4455,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createCommandMenuItem": {
+       "id": "01a2aec2-5ae5-741c-8415-bda24e172a36",
+       "label": "eck-lw to pets",
+       "shortLabel": null,
+       "icon": null,
+       "position": 0,
+       "isPinned": false,
+       "isActive": true,
+       "engineComponentKey": "NAVIGATION",
+       "availabilityType": "GLOBAL",
+       "availabilityObjectMetadataId": null,
+       "hotKeys": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "conditionalAvailabilityExpression": null,
+       "navigationTargetObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "pageLayoutId": null
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "commandMenuItem",
+      "name": "commandMenuItem \"eck-lw to pets\" NAVIGATION",
+      "row": {
+       "id": "01a2aec2-5ae5-741c-8415-bda24e172a36",
+       "icon": null,
+       "label": "eck-lw to pets",
+       "hotKeys": null,
+       "payload": null,
+       "isActive": true,
+       "isPinned": false,
+       "position": 0,
+       "createdAt": "2026-12-25T19:51:42.568+00:00",
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:51:42.568+00:00",
+       "shortLabel": null,
+       "pageLayoutId": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "availabilityType": "GLOBAL",
+       "frontComponentId": null,
+       "conditionalPinned": null,
+       "workflowVersionId": null,
+       "engineComponentKey": "NAVIGATION",
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2aec2-5ae5-741c-8415-bda24e172a36",
+       "coreWorkflowVersionId": null,
+       "conditionalAvailability": null,
+       "availabilityNativePageKey": null,
+       "availabilityCoreObjectName": null,
+       "conditionalPinnedExpression": null,
+       "availabilityObjectMetadataId": null,
+       "navigationTargetObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "commandMenuItem",
+    "frontComponent",
+    "objectMetadata",
+    "pageLayout"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      5
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "01a2aec2-5ae5-741c-8415-bda24e172a36",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "label": "eck-lw to pets",
+          "icon": null,
+          "shortLabel": null,
+          "position": 0,
+          "isPinned": false,
+          "availabilityType": "GLOBAL",
+          "conditionalAvailabilityExpression": null,
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": null,
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": null,
+          "availabilityNativePageKey": null,
+          "navigationTargetObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "createdAt": "2026-12-25T19:51:42.568Z",
+          "updatedAt": "2026-12-25T19:51:42.568Z",
+          "frontComponentId": null,
+          "engineComponentKey": "NAVIGATION",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "01a2aec2-5ae5-741c-8415-bda24e172a36",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2aec2-5ae5-741c-8415-bda24e172a36"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of commandMenuItem"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      8
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "to a path",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation CreateCommandMenuItem($input: CreateCommandMenuItemInput!) { createCommandMenuItem(input: $input) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "input": {
+      "engineComponentKey": "NAVIGATION",
+      "label": "eck-lw to a path",
+      "payload": {
+       "path": "/settings/profile"
+      }
+     }
+    }
+   },
+   "tookMs": 1504,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "createCommandMenuItem": {
+       "id": "01a2aec2-7925-74ed-aebf-550b02c9cc72",
+       "label": "eck-lw to a path",
+       "shortLabel": null,
+       "icon": null,
+       "position": 0,
+       "isPinned": false,
+       "isActive": true,
+       "engineComponentKey": "NAVIGATION",
+       "availabilityType": "GLOBAL",
+       "availabilityObjectMetadataId": null,
+       "hotKeys": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "conditionalAvailabilityExpression": null,
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null
+      }
+     }
+    }
+   },
+   "rows": {
+    "created": [
+     {
+      "kind": "commandMenuItem",
+      "name": "commandMenuItem \"eck-lw to a path\" NAVIGATION",
+      "row": {
+       "id": "01a2aec2-7925-74ed-aebf-550b02c9cc72",
+       "icon": null,
+       "label": "eck-lw to a path",
+       "hotKeys": null,
+       "payload": {
+        "path": "/settings/profile"
+       },
+       "isActive": true,
+       "isPinned": false,
+       "position": 0,
+       "createdAt": "2026-12-25T19:51:50.309+00:00",
+       "overrides": null,
+       "updatedAt": "2026-12-25T19:51:50.309+00:00",
+       "shortLabel": null,
+       "pageLayoutId": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "availabilityType": "GLOBAL",
+       "frontComponentId": null,
+       "conditionalPinned": null,
+       "workflowVersionId": null,
+       "engineComponentKey": "NAVIGATION",
+       "isSystemSideEffect": false,
+       "universalIdentifier": "01a2aec2-7925-74ed-aebf-550b02c9cc72",
+       "coreWorkflowVersionId": null,
+       "conditionalAvailability": null,
+       "availabilityNativePageKey": null,
+       "availabilityCoreObjectName": null,
+       "conditionalPinnedExpression": null,
+       "availabilityObjectMetadataId": null,
+       "navigationTargetObjectMetadataId": null,
+       "conditionalAvailabilityExpression": null
+      }
+     }
+    ]
+   },
+   "hashesMoved": [
+    "commandMenuItem",
+    "frontComponent",
+    "objectMetadata",
+    "pageLayout"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      20
+     ],
+     "frames": [
+      [
+       {
+        "type": "CREATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "01a2aec2-7925-74ed-aebf-550b02c9cc72",
+        "properties": {
+         "updatedFields": null,
+         "before": null,
+         "after": {
+          "isSystemSideEffect": false,
+          "label": "eck-lw to a path",
+          "icon": null,
+          "shortLabel": null,
+          "position": 0,
+          "isPinned": false,
+          "availabilityType": "GLOBAL",
+          "conditionalAvailabilityExpression": null,
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": null,
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": null,
+          "availabilityNativePageKey": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-12-25T19:51:50.309Z",
+          "updatedAt": "2026-12-25T19:51:50.309Z",
+          "frontComponentId": null,
+          "engineComponentKey": "NAVIGATION",
+          "payload": {
+           "path": "/settings/profile"
+          },
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "01a2aec2-7925-74ed-aebf-550b02c9cc72",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2aec2-7925-74ed-aebf-550b02c9cc72"
+         },
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of commandMenuItem"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      26
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "to nowhere",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation CreateCommandMenuItem($input: CreateCommandMenuItemInput!) { createCommandMenuItem(input: $input) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "input": {
+      "engineComponentKey": "NAVIGATION",
+      "label": "eck-lw nowhere"
+     }
+    }
+   },
+   "tookMs": 72,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating command menu item",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "commandMenuItem": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_COMMAND_MENU_ITEM_INPUT",
+             "message": "either a path payload or navigationTargetObjectMetadataId is required when engineComponentKey is NAVIGATION",
+             "userFriendlyMessage": "A path or a navigation target object is required for navigation items"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "01a2aec2-8b99-75cf-9152-2a9b849ba369"
+           },
+           "metadataName": "commandMenuItem",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "commandMenuItem": 1
+        },
+        "userFriendlyMessage": "A path or a navigation target object is required for navigation items",
+        "message": "Validation failed for 1 commandMenuItem"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "a component of the frontend without one",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation CreateCommandMenuItem($input: CreateCommandMenuItemInput!) { createCommandMenuItem(input: $input) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "input": {
+      "engineComponentKey": "FRONT_COMPONENT_RENDERER",
+      "label": "eck-lw no component"
+     }
+    }
+   },
+   "tookMs": 75,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating command menu item",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "commandMenuItem": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_COMMAND_MENU_ITEM_INPUT",
+             "message": "frontComponentId is required when engineComponentKey is FRONT_COMPONENT_RENDERER",
+             "userFriendlyMessage": "Front component is required for front component renderer items"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "01a2aec2-910f-7353-8ced-6bd531a4d629"
+           },
+           "metadataName": "commandMenuItem",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "commandMenuItem": 1
+        },
+        "userFriendlyMessage": "Front component is required for front component renderer items",
+        "message": "Validation failed for 1 commandMenuItem"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "without a label",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation CreateCommandMenuItem($input: CreateCommandMenuItemInput!) { createCommandMenuItem(input: $input) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "input": {
+      "engineComponentKey": "EXPORT_RECORDS",
+      "label": ""
+     }
+    }
+   },
+   "tookMs": 24,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Multiple validation errors occurred while creating command menu item",
+       "extensions": {
+        "code": "METADATA_VALIDATION_FAILED",
+        "errors": {
+         "commandMenuItem": [
+          {
+           "status": "fail",
+           "errors": [
+            {
+             "code": "INVALID_COMMAND_MENU_ITEM_INPUT",
+             "message": "Label is required",
+             "userFriendlyMessage": "Label is required"
+            }
+           ],
+           "flatEntityMinimalInformation": {
+            "universalIdentifier": "01a2aec2-9613-7793-a67d-9953fe8c82a1"
+           },
+           "metadataName": "commandMenuItem",
+           "type": "create"
+          }
+         ]
+        },
+        "summary": {
+         "totalErrors": 1,
+         "commandMenuItem": 1
+        },
+        "userFriendlyMessage": "Label is required",
+        "message": "Validation failed for 1 commandMenuItem"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "for an unknown object",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation CreateCommandMenuItem($input: CreateCommandMenuItemInput!) { createCommandMenuItem(input: $input) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "input": {
+      "engineComponentKey": "EXPORT_RECORDS",
+      "label": "eck-lw o",
+      "availabilityObjectMetadataId": "33c60342-d7f8-48f7-8b26-20d8f2a7a88a"
+     }
+    }
+   },
+   "tookMs": 40,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Could not find objectMetadata for given availabilityObjectMetadataId",
+       "extensions": {
+        "subCode": "RELATION_UNIVERSAL_IDENTIFIER_NOT_FOUND",
+        "userFriendlyMessage": "An error occurred.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "one changed",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdateCommandMenuItem",
+    "variables": {
+     "input": {
+      "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+      "isPinned": false,
+      "position": 7,
+      "shortLabel": "All pets"
+     }
+    }
+   },
+   "tookMs": 394,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCommandMenuItem": {
+       "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+       "universalIdentifier": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "coreWorkflowVersionId": null,
+       "workflowVersionId": null,
+       "frontComponentId": null,
+       "frontComponent": null,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "label": "eck-lw pets",
+       "icon": "IconPaw",
+       "shortLabel": "All pets",
+       "position": 7,
+       "isPinned": false,
+       "payload": null,
+       "hotKeys": [
+        "P"
+       ],
+       "conditionalAvailabilityExpression": "numberOfSelectedRecords >= 2",
+       "conditionalPinnedExpression": null,
+       "conditionalAvailability": {
+        "left": {
+         "path": "numberOfSelectedRecords",
+         "type": "VARIABLE"
+        },
+        "type": "COMPARISON",
+        "right": {
+         "type": "LITERAL",
+         "value": 2
+        },
+        "operator": "GREATER_THAN_OR_EQUAL"
+       },
+       "conditionalPinned": null,
+       "availabilityType": "RECORD_SELECTION",
+       "availabilityObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "availabilityNativePageKey": null,
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null,
+       "isActive": true,
+       "__typename": "CommandMenuItem"
+      }
+     }
+    }
+   },
+   "rows": {
+    "updated": [
+     {
+      "kind": "commandMenuItem",
+      "name": "commandMenuItem \"eck-lw pets\" EXPORT_RECORDS",
+      "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+      "changes": {
+       "isPinned": {
+        "before": true,
+        "after": false
+       },
+       "position": {
+        "before": 3.5,
+        "after": 7
+       },
+       "shortLabel": {
+        "before": "Pets",
+        "after": "All pets"
+       }
+      },
+      "updatedAtMoved": true
+     }
+    ]
+   },
+   "hashesMoved": [
+    "commandMenuItem"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      23
+     ],
+     "frames": [
+      [
+       {
+        "type": "UPDATED",
+        "metadataName": "commandMenuItem",
+        "recordId": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+        "properties": {
+         "updatedFields": [
+          "shortLabel",
+          "position",
+          "isPinned"
+         ],
+         "before": {
+          "isSystemSideEffect": false,
+          "label": "eck-lw pets",
+          "icon": "IconPaw",
+          "shortLabel": "Pets",
+          "position": 3.5,
+          "isPinned": true,
+          "availabilityType": "RECORD_SELECTION",
+          "conditionalAvailabilityExpression": "numberOfSelectedRecords >= 2",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": {
+           "left": {
+            "path": "numberOfSelectedRecords",
+            "type": "VARIABLE"
+           },
+           "type": "COMPARISON",
+           "right": {
+            "type": "LITERAL",
+            "value": 2
+           },
+           "operator": "GREATER_THAN_OR_EQUAL"
+          },
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "availabilityNativePageKey": null,
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-12-25T19:51:26.229Z",
+          "updatedAt": "2026-12-25T19:51:26.229Z",
+          "frontComponentId": null,
+          "engineComponentKey": "EXPORT_RECORDS",
+          "payload": null,
+          "hotKeys": [
+           "P"
+          ],
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2aec2-1b15-77d0-994f-d41b19045c0f"
+         },
+         "after": {
+          "isSystemSideEffect": false,
+          "label": "eck-lw pets",
+          "icon": "IconPaw",
+          "shortLabel": "All pets",
+          "position": 7,
+          "isPinned": false,
+          "availabilityType": "RECORD_SELECTION",
+          "conditionalAvailabilityExpression": "numberOfSelectedRecords >= 2",
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": {
+           "left": {
+            "path": "numberOfSelectedRecords",
+            "type": "VARIABLE"
+           },
+           "type": "COMPARISON",
+           "right": {
+            "type": "LITERAL",
+            "value": 2
+           },
+           "operator": "GREATER_THAN_OR_EQUAL"
+          },
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+          "availabilityNativePageKey": null,
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-12-25T19:51:26.229Z",
+          "updatedAt": "2026-12-25T19:51:26.229Z",
+          "frontComponentId": null,
+          "engineComponentKey": "EXPORT_RECORDS",
+          "payload": null,
+          "hotKeys": [
+           "P"
+          ],
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2aec2-1b15-77d0-994f-d41b19045c0f"
+         },
+         "diff": {
+          "shortLabel": {
+           "before": "Pets",
+           "after": "All pets"
+          },
+          "position": {
+           "before": 3.5,
+           "after": 7
+          },
+          "isPinned": {
+           "before": true,
+           "after": false
+          }
+         }
+        },
+        "updatedCollectionHash": "the new hash of commandMenuItem"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      33
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "the same again",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "UpdateCommandMenuItem",
+    "variables": {
+     "input": {
+      "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+      "isPinned": false,
+      "position": 7,
+      "shortLabel": "All pets"
+     }
+    }
+   },
+   "tookMs": 36,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "updateCommandMenuItem": {
+       "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+       "universalIdentifier": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "coreWorkflowVersionId": null,
+       "workflowVersionId": null,
+       "frontComponentId": null,
+       "frontComponent": null,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "label": "eck-lw pets",
+       "icon": "IconPaw",
+       "shortLabel": "All pets",
+       "position": 7,
+       "isPinned": false,
+       "payload": null,
+       "hotKeys": [
+        "P"
+       ],
+       "conditionalAvailabilityExpression": "numberOfSelectedRecords >= 2",
+       "conditionalPinnedExpression": null,
+       "conditionalAvailability": {
+        "left": {
+         "path": "numberOfSelectedRecords",
+         "type": "VARIABLE"
+        },
+        "type": "COMPARISON",
+        "right": {
+         "type": "LITERAL",
+         "value": 2
+        },
+        "operator": "GREATER_THAN_OR_EQUAL"
+       },
+       "conditionalPinned": null,
+       "availabilityType": "RECORD_SELECTION",
+       "availabilityObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "availabilityNativePageKey": null,
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null,
+       "isActive": true,
+       "__typename": "CommandMenuItem"
+      }
+     }
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 5 seconds after the answer"
+  },
+  {
+   "step": "one reset",
+   "as": "admin (Admin)",
+   "request": {
+    "document": "ResetCommandMenuItem",
+    "variables": {
+     "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f"
+    }
+   },
+   "tookMs": 81,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Custom command menu item cannot be reset to default",
+       "extensions": {
+        "subCode": "COMMAND_MENU_ITEM_CANNOT_BE_RESET",
+        "userFriendlyMessage": "Custom command menu item cannot be reset to default.",
+        "code": "BAD_USER_INPUT"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": "none 1 seconds after the answer"
+  },
+  {
+   "step": "one of them",
+   "as": "member (Member)",
+   "request": {
+    "query": "query OneItem($id: UUID!) { commandMenuItem(id: $id) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f"
+    }
+   },
+   "tookMs": 43,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "commandMenuItem": {
+       "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+       "label": "eck-lw pets",
+       "shortLabel": "All pets",
+       "icon": "IconPaw",
+       "position": 7,
+       "isPinned": false,
+       "isActive": true,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "availabilityType": "RECORD_SELECTION",
+       "availabilityObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+       "hotKeys": [
+        "P"
+       ],
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "conditionalAvailabilityExpression": "numberOfSelectedRecords >= 2",
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "step": "one deleted",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation DeleteCommandMenuItem($id: UUID!) { deleteCommandMenuItem(id: $id) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "id": "01a2aec2-07d5-77fd-912a-740911095ecd"
+    }
+   },
+   "tookMs": 3253,
+   "response": {
+    "status": 200,
+    "body": {
+     "data": {
+      "deleteCommandMenuItem": {
+       "id": "01a2aec2-07d5-77fd-912a-740911095ecd",
+       "label": "eck-lw smallest",
+       "shortLabel": null,
+       "icon": null,
+       "position": 0,
+       "isPinned": false,
+       "isActive": true,
+       "engineComponentKey": "EXPORT_RECORDS",
+       "availabilityType": "GLOBAL",
+       "availabilityObjectMetadataId": null,
+       "hotKeys": null,
+       "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+       "conditionalAvailabilityExpression": null,
+       "navigationTargetObjectMetadataId": null,
+       "pageLayoutId": null
+      }
+     }
+    }
+   },
+   "rows": {
+    "deleted": [
+     {
+      "kind": "commandMenuItem",
+      "name": "commandMenuItem \"eck-lw smallest\" EXPORT_RECORDS",
+      "id": "01a2aec2-07d5-77fd-912a-740911095ecd"
+     }
+    ]
+   },
+   "hashesMoved": [
+    "commandMenuItem",
+    "frontComponent",
+    "objectMetadata",
+    "pageLayout"
+   ],
+   "frames": {
+    "writer": {
+     "afterAnswerMs": [
+      15
+     ],
+     "frames": [
+      [
+       {
+        "type": "DELETED",
+        "metadataName": "commandMenuItem",
+        "recordId": "01a2aec2-07d5-77fd-912a-740911095ecd",
+        "properties": {
+         "updatedFields": null,
+         "before": {
+          "isSystemSideEffect": false,
+          "label": "eck-lw smallest",
+          "icon": null,
+          "shortLabel": null,
+          "position": 0,
+          "isPinned": false,
+          "availabilityType": "GLOBAL",
+          "conditionalAvailabilityExpression": null,
+          "conditionalPinnedExpression": null,
+          "conditionalAvailability": null,
+          "conditionalPinned": null,
+          "availabilityObjectMetadataId": null,
+          "availabilityNativePageKey": null,
+          "availabilityCoreObjectName": null,
+          "navigationTargetObjectMetadataId": null,
+          "createdAt": "2026-12-25T19:51:21.301Z",
+          "updatedAt": "2026-12-25T19:51:21.301Z",
+          "frontComponentId": null,
+          "engineComponentKey": "EXPORT_RECORDS",
+          "payload": null,
+          "hotKeys": null,
+          "workflowVersionId": null,
+          "coreWorkflowVersionId": null,
+          "pageLayoutId": null,
+          "isActive": true,
+          "id": "01a2aec2-07d5-77fd-912a-740911095ecd",
+          "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+          "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+          "universalIdentifier": "01a2aec2-07d5-77fd-912a-740911095ecd"
+         },
+         "after": null,
+         "diff": null
+        },
+        "updatedCollectionHash": "the new hash of commandMenuItem"
+       }
+      ]
+     ]
+    },
+    "other": {
+     "afterAnswerMs": [
+      16
+     ],
+     "sameAs": "writer"
+    }
+   }
+  },
+  {
+   "step": "deleted again",
+   "as": "admin (Admin)",
+   "request": {
+    "query": "mutation DeleteCommandMenuItem($id: UUID!) { deleteCommandMenuItem(id: $id) { id label shortLabel icon position isPinned isActive engineComponentKey availabilityType availabilityObjectMetadataId hotKeys applicationId conditionalAvailabilityExpression navigationTargetObjectMetadataId pageLayoutId } }",
+    "variables": {
+     "id": "01a2aec2-07d5-77fd-912a-740911095ecd"
+    }
+   },
+   "tookMs": 63,
+   "response": {
+    "status": 200,
+    "body": {
+     "errors": [
+      {
+       "message": "Command menu item not found",
+       "extensions": {
+        "subCode": "COMMAND_MENU_ITEM_NOT_FOUND",
+        "userFriendlyMessage": "Command menu item not found.",
+        "code": "NOT_FOUND"
+       }
+      }
+     ],
+     "data": null
+    }
+   },
+   "rows": "nothing changed",
+   "hashesMoved": [],
+   "frames": {
+    "atFirst": "none 1 seconds after the answer",
+    "late": {
+     "writer": {
+      "afterAnswerMs": [
+       -4211,
+       -2979,
+       -1484
+      ],
+      "frames": [
+       [
+        {
+         "type": "DELETED",
+         "metadataName": "commandMenuItem",
+         "recordId": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+         "properties": {
+          "updatedFields": null,
+          "before": {
+           "isSystemSideEffect": false,
+           "label": "eck-lw pets",
+           "icon": "IconPaw",
+           "shortLabel": "All pets",
+           "position": 7,
+           "isPinned": false,
+           "availabilityType": "RECORD_SELECTION",
+           "conditionalAvailabilityExpression": "numberOfSelectedRecords >= 2",
+           "conditionalPinnedExpression": null,
+           "conditionalAvailability": {
+            "left": {
+             "path": "numberOfSelectedRecords",
+             "type": "VARIABLE"
+            },
+            "type": "COMPARISON",
+            "right": {
+             "type": "LITERAL",
+             "value": 2
+            },
+            "operator": "GREATER_THAN_OR_EQUAL"
+           },
+           "conditionalPinned": null,
+           "availabilityObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "availabilityNativePageKey": null,
+           "availabilityCoreObjectName": null,
+           "navigationTargetObjectMetadataId": null,
+           "createdAt": "2026-12-25T19:51:26.229Z",
+           "updatedAt": "2026-12-25T19:51:59.985Z",
+           "frontComponentId": null,
+           "engineComponentKey": "EXPORT_RECORDS",
+           "payload": null,
+           "hotKeys": [
+            "P"
+           ],
+           "workflowVersionId": null,
+           "coreWorkflowVersionId": null,
+           "pageLayoutId": null,
+           "isActive": true,
+           "id": "01a2aec2-1b15-77d0-994f-d41b19045c0f",
+           "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "01a2aec2-1b15-77d0-994f-d41b19045c0f"
+          },
+          "after": null,
+          "diff": null
+         },
+         "updatedCollectionHash": "another hash"
+        }
+       ],
+       [
+        {
+         "type": "DELETED",
+         "metadataName": "commandMenuItem",
+         "recordId": "01a2aec2-5ae5-741c-8415-bda24e172a36",
+         "properties": {
+          "updatedFields": null,
+          "before": {
+           "isSystemSideEffect": false,
+           "label": "eck-lw to pets",
+           "icon": null,
+           "shortLabel": null,
+           "position": 0,
+           "isPinned": false,
+           "availabilityType": "GLOBAL",
+           "conditionalAvailabilityExpression": null,
+           "conditionalPinnedExpression": null,
+           "conditionalAvailability": null,
+           "conditionalPinned": null,
+           "availabilityObjectMetadataId": null,
+           "availabilityNativePageKey": null,
+           "availabilityCoreObjectName": null,
+           "navigationTargetObjectMetadataId": "f6b87482-d39f-4e34-8781-09b303019316",
+           "createdAt": "2026-12-25T19:51:42.568Z",
+           "updatedAt": "2026-12-25T19:51:42.568Z",
+           "frontComponentId": null,
+           "engineComponentKey": "NAVIGATION",
+           "payload": null,
+           "hotKeys": null,
+           "workflowVersionId": null,
+           "coreWorkflowVersionId": null,
+           "pageLayoutId": null,
+           "isActive": true,
+           "id": "01a2aec2-5ae5-741c-8415-bda24e172a36",
+           "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "01a2aec2-5ae5-741c-8415-bda24e172a36"
+          },
+          "after": null,
+          "diff": null
+         },
+         "updatedCollectionHash": "another hash"
+        }
+       ],
+       [
+        {
+         "type": "DELETED",
+         "metadataName": "commandMenuItem",
+         "recordId": "01a2aec2-7925-74ed-aebf-550b02c9cc72",
+         "properties": {
+          "updatedFields": null,
+          "before": {
+           "isSystemSideEffect": false,
+           "label": "eck-lw to a path",
+           "icon": null,
+           "shortLabel": null,
+           "position": 0,
+           "isPinned": false,
+           "availabilityType": "GLOBAL",
+           "conditionalAvailabilityExpression": null,
+           "conditionalPinnedExpression": null,
+           "conditionalAvailability": null,
+           "conditionalPinned": null,
+           "availabilityObjectMetadataId": null,
+           "availabilityNativePageKey": null,
+           "availabilityCoreObjectName": null,
+           "navigationTargetObjectMetadataId": null,
+           "createdAt": "2026-12-25T19:51:50.309Z",
+           "updatedAt": "2026-12-25T19:51:50.309Z",
+           "frontComponentId": null,
+           "engineComponentKey": "NAVIGATION",
+           "payload": {
+            "path": "/settings/profile"
+           },
+           "hotKeys": null,
+           "workflowVersionId": null,
+           "coreWorkflowVersionId": null,
+           "pageLayoutId": null,
+           "isActive": true,
+           "id": "01a2aec2-7925-74ed-aebf-550b02c9cc72",
+           "workspaceId": "20202020-1c25-4d02-bf25-6aeccf7ea419",
+           "applicationId": "c2a8c66c-6085-41e3-a809-38b0d6dc515a",
+           "universalIdentifier": "01a2aec2-7925-74ed-aebf-550b02c9cc72"
+          },
+          "after": null,
+          "diff": null
+         },
+         "updatedCollectionHash": "another hash"
+        }
+       ]
+      ]
+     },
+     "other": {
+      "afterAnswerMs": [
+       -4209,
+       -2976,
+       -1479
+      ],
+      "sameAs": "writer"
+     }
+    }
+   }
+  }
+ ],
+ "names": {
+  "f6b87482-d39f-4e34-8781-09b303019316": "pet",
+  "20202020-1c25-4d02-bf25-6aeccf7ea419": "workspace 20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "01a2aec2-07d5-77fd-912a-740911095ecd": "the item \"the smallest\"",
+  "01a2aec2-1b15-77d0-994f-d41b19045c0f": "the item \"for one object, with a condition\"",
+  "01a2aec2-3789-746f-b5c4-6dda8fbbf91e": "the item \"a condition that cannot be read\"",
+  "01a2aec2-48e7-7038-b832-4b0dc59851f9": "the item \"a condition with an unknown name\"",
+  "01a2aec2-5ae5-741c-8415-bda24e172a36": "the item \"to an object\"",
+  "01a2aec2-7925-74ed-aebf-550b02c9cc72": "the item \"to a path\""
+ }
+}

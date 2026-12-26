@@ -219,6 +219,8 @@ pub enum Authenticated {
 pub enum Gate {
     /// Answered here (an identity operation, or a refusal): nothing else is read or sent.
     Reply(Reply),
+    /// No credential was presented, and the operation needs one: the refusal.
+    Nobody(Reply),
     /// There is a caller: the request goes on to native serving or to the proxy.
     Pass(Authenticated),
 }
@@ -252,6 +254,32 @@ pub struct Identity {
     analytics: Mutex<HashMap<[u8; 32], (i64, u32)>>,
     /// Told the id of a session that was signed out (WP-064 stage 3, part G): the start-up layer closes its event streams.
     session_ended: std::sync::OnceLock<SessionEnded>,
+    touches: Touches,
+}
+
+/// Which sessions had their last activity moved in the current interval. The requests of one page come due together: the
+/// first moves it and waits for the disk, as on the reference; the others would each write the same row, one after another.
+#[derive(Default)]
+struct Touches(Mutex<HashMap<String, Timestamp>>);
+
+impl Touches {
+    fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<String, Timestamp>> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn take(&self, session: &str, now: Timestamp, due_after_ms: i64) -> bool {
+        let mut moved = self.lock();
+        moved.retain(|_, at| now.since_ms(*at) < due_after_ms);
+        if moved.contains_key(session) {
+            return false;
+        }
+        moved.insert(session.to_owned(), now);
+        true
+    }
+
+    fn give_back(&self, session: &str) {
+        self.lock().remove(session);
+    }
 }
 
 /// What is done when a session ends: given the session's id.
@@ -426,6 +454,7 @@ impl Identity {
             bridge,
             analytics: Mutex::new(HashMap::new()),
             session_ended: std::sync::OnceLock::new(),
+            touches: Touches::default(),
         })
     }
 
@@ -595,8 +624,13 @@ impl Identity {
             })?;
         match decide_request(&presented, session.as_ref(), now, &self.config.policy) {
             Ok(caller) => {
-                if let Some(touch) = &caller.touch {
+                let due_after = self.config.policy.touch_due_after_ms();
+                if let Some(touch) = caller.touch.as_ref().filter(|t| {
+                    self.touches
+                        .take(t.session_id.as_str(), t.last_active_at, due_after)
+                }) {
                     if let Err(e) = self.store.touch_session(touch).await {
+                        self.touches.give_back(touch.session_id.as_str());
                         warn!(error = %e, "a session's last activity could not be moved");
                     }
                 }
@@ -653,7 +687,7 @@ impl Identity {
         }
         match self.authenticate(ctx).await {
             Ok(Some(auth)) => Gate::Pass(auth),
-            Ok(None) => Gate::Reply(self.no_credential(ctx.endpoint, accepts)),
+            Ok(None) => Gate::Nobody(self.no_credential(ctx.endpoint, accepts)),
             Err(reply) => Gate::Reply(reply),
         }
     }
@@ -750,5 +784,29 @@ impl Identity {
             response.append(HeaderName::from_static("set-cookie"), line);
         }
         reply::apply_cors(response, &self.cors_for(request_headers));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn one_request_of_a_page_moves_the_last_activity_and_the_next_interval_moves_it_again() {
+        let touches = Touches::default();
+        let (page, due) = (Timestamp(1_000_000), 300_000);
+        assert!(touches.take("a", page, due));
+        assert!(!touches.take("a", page.plus_ms(40), due));
+        assert!(touches.take("b", page.plus_ms(40), due));
+        assert!(!touches.take("a", page.plus_ms(due - 1), due));
+        assert!(touches.take("a", page.plus_ms(due), due));
+    }
+
+    #[test]
+    fn a_write_that_failed_is_left_to_the_next_request() {
+        let touches = Touches::default();
+        assert!(touches.take("a", Timestamp(0), 300_000));
+        touches.give_back("a");
+        assert!(touches.take("a", Timestamp(1), 300_000));
     }
 }
