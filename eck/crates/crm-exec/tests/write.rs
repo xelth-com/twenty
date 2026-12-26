@@ -1410,7 +1410,7 @@ fn a_write_says_whether_it_is_stored_and_what_it_deleted_even_when_its_answer_ca
 }
 
 #[test]
-fn a_write_whose_answer_reaches_a_placeholder_is_refused_and_writes_nothing() {
+fn a_write_answers_the_placeholder_and_may_not_choose_its_records_by_it() {
     run(async {
         let mut rig = rig().await;
         for (n, name) in [(1, "Acme"), (2, crm_core::select::WITHHELD_MARKER)] {
@@ -1450,47 +1450,36 @@ fn a_write_whose_answer_reaches_a_placeholder_is_refused_and_writes_nothing() {
             served["data"]["updatePerson"],
             json!({"jobTitle": "b", "company": {"name": "Acme", "people": {"totalCount": 1}}})
         );
-        let (events, rows) = (rig.events().await.len(), rig.rows(PERSON).await);
         let create = "mutation($data: PersonCreateInput!) { createPerson(data: $data) { company { name } } }";
-        for (query, variables, key) in [
+        for (query, variables) in [
             (
                 with_company.as_str(),
                 json!({"id": id(12), "data": {"jobTitle": "b"}}),
-                "`name` of `company`",
             ),
             // reached only by what the write itself sets
             (
                 &with_company,
                 json!({"id": id(11), "data": {"companyId": id(2)}}),
-                "`name` of `company`",
             ),
-            (
-                create,
-                json!({"data": {"id": id(13), "companyId": id(2)}}),
-                "`name` of `company`",
-            ),
-            // the written object again, below the record: the store has its old state
-            (
-                &update("company { people { edges { node { jobTitle } } } }"),
-                json!({"id": id(11), "data": {"jobTitle": "c"}}),
-                "`jobTitle` of `person`",
-            ),
+            (create, json!({"data": {"id": id(13), "companyId": id(2)}})),
         ] {
-            let why = rig.run(query, variables.clone()).await.unwrap_err();
-            assert!(
-                why.contains(key) && why.contains("placeholder"),
-                "{variables}: {why}"
+            let answer = rig.run(query, variables.clone()).await.unwrap();
+            let record = answer["data"].as_object().unwrap().values().next();
+            assert_eq!(
+                record.unwrap()["company"]["name"],
+                crm_core::select::WITHHELD_MARKER,
+                "{variables}"
             );
         }
+        let (events, rows) = (rig.events().await.len(), rig.rows(PERSON).await);
+        let many = "mutation($filter: PersonFilterInput!) { deletePeople(filter: $filter) { id } }";
+        let why = rig
+            .run(many, json!({"filter": {"jobTitle": {"eq": "b"}}}))
+            .await
+            .unwrap_err();
+        assert!(why.contains("`jobTitle` of `person`"), "{why}");
         assert_eq!(rig.events().await.len(), events);
         assert_eq!(rig.rows(PERSON).await, rows);
-        // the same record, its placeholder not selected
-        rig.run(
-            &update("id company { id }"),
-            json!({"id": id(12), "data": {"jobTitle": "b"}}),
-        )
-        .await
-        .unwrap();
     });
 }
 

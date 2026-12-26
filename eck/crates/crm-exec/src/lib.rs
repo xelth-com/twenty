@@ -140,9 +140,9 @@ pub struct Options {
     pub text_order: TextOrder,
     /// Per object, the stored keys whose values the store does not hold
     /// truly (the importing key was shown the reference's placeholder for
-    /// some records: the import mark's `withheld`). A request that filters,
-    /// orders or aggregates by one of them is refused by name; one that selects
-    /// it is refused when a record of the answer holds the placeholder there.
+    /// some records: the import mark's `withheld`). An answer shows the
+    /// placeholder, as the reference does to whoever may not read the value; a
+    /// request that filters, orders, groups or aggregates by one is refused by name.
     pub withheld: HashMap<Uuid, HashSet<String>>,
     /// The objects whose records depend on who asks (the import mark's
     /// `viewer_scoped`, WP-052): the store holds the rows one viewer saw, and
@@ -1248,7 +1248,6 @@ impl Executor<'_> {
                         self.guard_node(node)?;
                     }
                 }
-                // a value is judged record by record when it is shaped (`select::holds_marker`)
                 NodeItem::Value { .. }
                 | NodeItem::Composite { .. }
                 | NodeItem::Files { .. }

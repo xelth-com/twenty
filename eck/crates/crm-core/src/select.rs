@@ -247,35 +247,6 @@ impl NodePlan {
             .collect()
     }
 
-    /// The keys whose values the selection shows.
-    pub fn stored_keys(&self) -> impl Iterator<Item = &str> {
-        self.items.iter().filter_map(|item| match item {
-            NodeItem::Value { stored_key, .. }
-            | NodeItem::Composite { stored_key, .. }
-            | NodeItem::Files { stored_key, .. } => Some(stored_key.as_str()),
-            _ => None,
-        })
-    }
-
-    /// The records selected one relation further.
-    pub fn below(&self) -> Vec<&NodePlan> {
-        self.items
-            .iter()
-            .filter_map(|item| match item {
-                NodeItem::Relation { target, .. } => Some(target.as_ref()),
-                NodeItem::ToMany(plan) => plan.connection.node_plan(),
-                _ => None,
-            })
-            .collect()
-    }
-
-    /// True when records of `object` are selected somewhere below this one.
-    pub fn reaches_below(&self, object: Uuid) -> bool {
-        self.below()
-            .iter()
-            .any(|node| node.object_id == object || node.reaches_below(object))
-    }
-
     /// The many-to-one relations to load: the key that holds the id, and the
     /// target object.
     pub fn relations(&self) -> Vec<(&str, Uuid)> {
@@ -933,7 +904,9 @@ fn plan_parts(
 
 /// What the reference answers in place of a value the asker may not see
 /// (`FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED` of `twenty-shared`;
-/// calendar events and messages of other people's channels).
+/// calendar events and messages of other people's channels). The import keeps
+/// it as the value, and so does every answer: the calendar's owner is told
+/// less here than there until the channels are served (WP-092).
 pub const WITHHELD_MARKER: &str = "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED";
 
 /// Does the value hold the placeholder, at any depth?
@@ -946,7 +919,7 @@ pub fn holds_marker(value: &Value) -> bool {
     }
 }
 
-/// The refusal of a key whose value the store does not hold truly.
+/// The refusal of a condition on a key whose values the store does not hold truly.
 pub fn withheld(object: &ObjectMetadata, key: &str) -> Unsupported {
     Unsupported::new(format!(
         "`{key}` of `{}`: the key that imported it was shown the reference's placeholder \
@@ -1217,14 +1190,6 @@ fn shape_node_at(
     }
     let mut out = Map::new();
     for item in &plan.items {
-        if let NodeItem::Value { stored_key, .. }
-        | NodeItem::Composite { stored_key, .. }
-        | NodeItem::Files { stored_key, .. } = item
-        {
-            if stored.get(stored_key).is_some_and(holds_marker) {
-                return Err(withheld(object, stored_key));
-            }
-        }
         match item {
             NodeItem::Typename { key, value } => {
                 out.insert(key.clone(), Value::String(value.clone()));
@@ -1648,11 +1613,13 @@ mod tests {
     fn a_to_many_below_a_to_one_is_planned_under_its_path() {
         let plan =
             plan("{ people { edges { node { company { people { totalCount } } } } } }").unwrap();
-        let company = plan.node_plan().unwrap().below()[0];
+        let NodeItem::Relation {
+            target: company, ..
+        } = &plan.node_plan().unwrap().items[0]
+        else {
+            panic!("not a relation");
+        };
         assert_eq!(company.to_many()[0].path, "company.people");
-        let person = plan.node_plan().unwrap();
-        assert!(person.reaches_below(Uuid::from_u128(COMPANY_ID)));
-        assert!(!person.reaches_below(Uuid::from_u128(PERSON_ID)));
     }
 
     #[test]
@@ -1762,26 +1729,18 @@ mod tests {
     }
 
     #[test]
-    fn a_placeholder_is_refused_in_the_record_that_holds_it_only() {
+    fn a_placeholder_is_shown_as_the_reference_shows_it() {
         let ws = workspace();
         let node = |query: &str| plan(query).unwrap().node_plan().unwrap().clone();
-        let titled = node("{ people { edges { node { id jobTitle name { firstName } } } } }");
+        let titled =
+            node("{ people { edges { node { id jobTitle name { firstName lastName } } } } }");
         let held = data(json!({"id": "p1", "jobTitle": WITHHELD_MARKER}));
         let nested =
             data(json!({"id": "p1", "name": {"firstName": "a", "lastName": WITHHELD_MARKER}}));
-        let free = data(json!({"id": "p2", "jobTitle": "Engineer"}));
         let none = Related::new();
-        assert!(shape_node(&ws, &titled, &free, &none).is_ok());
-        for (stored, key) in [
-            (&held, "`jobTitle` of `person`"),
-            (&nested, "`name` of `person`"),
-        ] {
-            let m = shape_node(&ws, &titled, stored, &none).unwrap_err().0;
-            assert!(m.contains(key) && m.contains(WITHHELD_MARKER), "{m}");
-        }
-        // not selected, not reached
-        let plain = node("{ people { edges { node { id } } } }");
-        assert!(shape_node(&ws, &plain, &held, &none).is_ok());
+        let shaped = |stored| shape_node(&ws, &titled, stored, &none).unwrap();
+        assert_eq!(shaped(&held)["jobTitle"], WITHHELD_MARKER);
+        assert_eq!(shaped(&nested)["name"]["lastName"], WITHHELD_MARKER);
     }
 
     #[test]

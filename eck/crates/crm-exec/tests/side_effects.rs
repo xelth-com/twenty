@@ -341,6 +341,50 @@ fn the_same_link_twice_is_answered_as_the_reference_answers_it() {
 }
 
 #[test]
+fn the_timeline_never_keeps_a_title_that_was_withheld_from_the_import() {
+    run(async {
+        let rig = Rig::new().await;
+        rig.linked_note().await;
+        let event = rig.workspace.object_by_name_singular("calendarEvent");
+        for (n, title) in [(6, crm_core::select::WITHHELD_MARKER), (7, "Kick-off")] {
+            let id = format!("60000000-0000-4000-8000-00000000000{n}");
+            let Value::Object(data) = json!({ "id": id, "title": title }) else {
+                unreachable!()
+            };
+            let held = WriteBatch::new(
+                "2026-12-25T00:00:00.000000Z",
+                json!({}),
+                vec![Change::Create {
+                    key: RecordKey {
+                        workspace: rig.workspace.workspace_id(),
+                        object: event.unwrap().id,
+                        id: id.parse().unwrap(),
+                    },
+                    data,
+                }],
+            );
+            rig.store.apply(held).await.unwrap();
+            let events = rig.events().await.len();
+            let link = rig
+                .run(&format!(
+                    r#"mutation {{ createCalendarEventTarget(data: {{calendarEventId: "{id}", targetPersonId: "{PERSON}"}}) {{ id }} }}"#
+                ))
+                .await;
+            if title == "Kick-off" {
+                link.unwrap();
+                let named = rig.rows("timelineActivity").await;
+                assert!(named
+                    .iter()
+                    .any(|row| row["linkedRecordCachedName"] == title));
+            } else {
+                assert!(link.unwrap_err().contains("withheld from the import"));
+                assert_eq!(rig.events().await.len(), events, "nothing was written");
+            }
+        }
+    });
+}
+
+#[test]
 fn what_cannot_be_derived_is_refused_before_anything_is_written() {
     run(async {
         let mut rig = Rig::new().await;

@@ -1433,7 +1433,7 @@ test!(
 const PLACEHOLDER: &str = "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED";
 
 test_with!(
-    a_field_the_import_key_could_not_see_truly_is_refused_wherever_a_record_that_holds_the_placeholder_is_reached,
+    a_value_withheld_from_the_import_is_answered_as_the_placeholder_and_no_condition_may_name_its_field,
     |ws: &WorkspaceMetadata| vec![create(ws, PERSON, 7, json!({"jobTitle": PLACEHOLDER, "companyId": uuid(0xc3)}))],
     |f| {
         // the import mark's `withheld`: `jobTitle` of person holds the reference's placeholder in some record
@@ -1448,9 +1448,6 @@ test_with!(
             ..f
         };
         for query in [
-            "query Q { people { edges { node { id jobTitle } } } }",
-            "query Q { person(filter: {id: {eq: \"20202020-0000-4000-8000-000000000007\"}}) { jobTitle } }",
-            "query Q { companies { edges { node { people { edges { node { jobTitle } } } } } } }",
             "query Q { people(filter: {jobTitle: {is: NULL}}) { totalCount } }",
             "query Q { people(filter: {and: [{}, {or: [{jobTitle: {eq: \"x\"}}]}]}) { totalCount } }",
             "query Q { people(orderBy: [{jobTitle: AscNullsLast}]) { totalCount } }",
@@ -1475,13 +1472,13 @@ test_with!(
                 .await
                 .is_ok()
         );
-        // and so is the field itself where no record of the answer holds the placeholder
         for (query, there) in [
+            ("query Q { people { edges { node { id jobTitle } } } }", PLACEHOLDER),
+            ("query Q { person(filter: {id: {eq: \"20202020-0000-4000-8000-000000000007\"}}) { jobTitle } }", PLACEHOLDER),
+            ("query Q { companies { edges { node { people { edges { node { jobTitle } } } } } } }", PLACEHOLDER),
             ("query Q { people(first: 3) { edges { node { jobTitle } } } }", "Engineer"),
             ("query Q { person(filter: {id: {eq: \"20202020-0000-4000-8000-000000000003\"}}) { jobTitle } }", "engineer"),
             ("query Q { company(filter: {id: {eq: \"20202020-0000-4000-8000-0000000000c1\"}}) { people { edges { node { jobTitle } } } } }", "Engineer"),
-            // the placeholder's record is reached, the field is not
-            ("query Q { companies { edges { node { people { edges { node { id } } } } } } }", ""),
         ] {
             let data = answer(&withheld, query, json!({})).await.unwrap();
             assert!(data.to_string().contains(there), "{query}: {data}");

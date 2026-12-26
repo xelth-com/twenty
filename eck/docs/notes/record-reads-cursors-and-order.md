@@ -1,4 +1,4 @@
-# Record reads: cursor pages, a withheld value judged per record, the records of a relation (WP-072)
+# Record reads: cursor pages, a withheld value, the records of a relation (WP-072)
 
 Reference: stock Twenty v2.74.0. Everything it does below was asked of it on 2026-12-25; the questions and answers are in
 `eck/contract/v2.74.0/cursor-pages/` (`arguments`, `malformed`, `contents`, `relations`, `relation-order`), taken with
@@ -28,14 +28,17 @@ The three walks refused by name order by a select field (`tasks.status`, `opport
 
 ## 2. A withheld value
 
-Before: a field in which the import met the reference's placeholder in ANY record was refused wherever it was selected. Now the value itself is
-looked at while the answer is shaped: a record that holds the placeholder in a selected field refuses the request by name, every other answer is
-served. Filters, orderings, aggregates and join columns on such a field are refused as before: they read records the answer does not show.
+A value that the import was shown as the reference's placeholder (`FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED`: titles and descriptions of
+events of other people's calendars) is answered as that placeholder, in lists, single records, relations at every depth, over `/rest` and in the
+answer of a write (WP-089; WP-072 refused such an answer by name, which emptied the page of every record with such an event). It is what the
+reference gives whoever may not read the value, so it tells less, never more. **One difference is known:** the owner of the calendar reads the
+true title there and the placeholder here, until the channels are served (WP-092). The twins name it (`corpus/tools/owners-title.mjs`); the other
+way round, ours showing what the reference hides, stays a difference.
 
-A mutation is judged before it writes: its answer is shaped once from the state the write would leave, and a refusal writes nothing. When the
-written object is selected again below its own record (`updatePerson { company { people { ... } } }`) the store still has the old state, so there
-the field is refused whole as before. Left open: between that shaping and the answer another writer can link a record that holds the placeholder;
-the write then stands and its answer is the refusal. The placeholder enters the store by import only.
+Conditions stay refused by name: a filter (a mutation's too), an ordering, a search, a group-by, an aggregate or a join column on such a field would
+work on the placeholder. So does a write whose timeline activity would keep the placeholder as the name of its record (a new link to such an
+event): the reference writes the true title there and shows it to everybody. The placeholder enters the store by import only; the event itself
+is written by nobody here (`v2.74.0-permissions.md`).
 
 **The drag of a kanban card** (`corpus/tools/drag-mutation-twin.mjs`, recorded in `drag-mutation.json`). No recording holds the text of the stock
 `UpdateOneOpportunity`; the tool puts it together by the frontend's rule from the selections recorded in `FindOnePerson` and `FindOneCompany`, and first
@@ -64,7 +67,7 @@ the choice are where the rows lie in Postgres: an accident of storage, not somet
 
 **The replay of the record reads** (five callers, sessions 01 and 03, 624 requests, reference 3590): before (WP-071) 340 equal, 90 equal but for what is ours
 by design, 194 refused by name; now 349, 92, 183; 0 different in both. Of the 40 refused for a withheld value 9 are answered, 18 now stop at the next
-reason in the same request (the chat objects), 13 do reach a placeholder. The 2 refused for a relation's order are answered. Unchanged: 95 roots that are
+reason in the same request (the chat objects), 13 do reach a placeholder (answered with it since WP-089). The 2 refused for a relation's order are answered. Unchanged: 95 roots that are
 not records, 30 with the url of a stored file. The replay of the workspace-state reads: 92 of 92 equal, as before.
 
 ## What is refused by name
@@ -74,5 +77,5 @@ not records, 30 with the url of a stored file. The replay of the workspace-state
 - `viewId`; ordering by a text after a term that is not text; ordering by a select field.
 - `filter`, `orderBy`, `before`, a variable or a bad value as `first`, an unknown argument on a relation; a to-many below a to-many (the reference
   answers `TOO_COMPLEX_QUERY`).
-- A filter, an ordering or an aggregate on a withheld field; a record that holds the placeholder in a selected field; the url of a stored file;
+- A filter, an ordering, a search or an aggregate on a withheld field; the url of a stored file;
   the chat objects (`inboxThread*`).

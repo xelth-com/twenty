@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ECK, CONTRACT_VERSION, CONTRACT_DIR, REFERENCE_URL, REFERENCE_HOST } from './lib.mjs';
 import { makeClient } from './ref-client.mjs';
+import { OWNERS_TITLE, isOwnersTitle } from './owners-title.mjs';
 import { alignToMany } from './to-many-sets.mjs';
 
 const args = process.argv.slice(2);
@@ -117,7 +118,7 @@ const BY_DESIGN = [
   [/^\/data \((order|choice) of to-many records\)$/, 'the reference gives the records of a relation in no stated order (an update of a row moves it); ours: createdAt, then id; compared as sets'],
   [/availableWorkspaces/, 'the one workspace of the caller; no login token is ever made by a read'],
 ];
-const byDesign = (p) => BY_DESIGN.find(([re]) => re.test(p))?.[1];
+const byDesign = ([p, theirs, ours]) => (isOwnersTitle(p, theirs, ours) ? OWNERS_TITLE : BY_DESIGN.find(([re]) => re.test(p))?.[1]);
 
 // the permissions by object name (the order of the list is compared as a list of ids)
 const objectNames = Object.fromEntries(fs.readFileSync(path.join(ECK, CALLERS.demo.corpus), 'utf8').split('\n').filter((l) => l.includes('"ObjectMetadataItems"')).slice(0, 1)
@@ -159,9 +160,9 @@ const compare = async (caller, name, body, tokens, route = '/metadata') => {
   const sets = RECORDS ? alignToMany(a.body, b.body) : {};
   const d = diff(a.body, b.body);
   for (const [what, lists] of Object.entries(sets)) if (lists) d.push([`/data (${what} of to-many records)`, lists, lists]);
-  const designed = d.filter(([p]) => byDesign(p));
-  const different = d.filter(([p]) => !byDesign(p));
-  if (different.length === 0) return note(caller, name, designed.length ? 'equal-but-by-design' : 'equal', { count: designed.length, by_design: [...new Set(designed.map(([p]) => byDesign(p)))] });
+  const designed = d.filter(byDesign);
+  const different = d.filter((x) => !byDesign(x));
+  if (different.length === 0) return note(caller, name, designed.length ? 'equal-but-by-design' : 'equal', { count: designed.length, by_design: [...new Set(designed.map(byDesign))] });
   return note(caller, name, 'DIFFERENT', { count: different.length, first: different.slice(0, 8).map(([p, x, y]) => [p, JSON.stringify(x)?.slice(0, 120), JSON.stringify(y)?.slice(0, 120)]) });
 };
 
