@@ -148,8 +148,13 @@ the difference is, not how fast the machine is.
 | then `clippy --workspace --all-targets` | not measured | 16 min | 3 to 15 |
 | a `-p` selection after that | 5 to 39 third-party packages with other features, the engine again | no third-party crate | |
 | a new tree from a copy of the target (4.2 GB without linked programs), `build --workspace --bins` | the engine again | 384 s, no third-party crate | 16 to 25 |
+| `cargo test -p` of a crate without I/O, each from an empty target | not measured | 3 to 10 min, 49 to 57 third-party crates, no engine, no tokio; at most 1.7 GB | 3 to 29 |
+| the records twin | 24 min | 28 min, the same answers line by line | 3 to 20 |
+| the replay of the recordings | not measured | 163 s, 92 of 92 equal | 4 to 9 |
 
 The 33 minutes and then the 48 were one target on one night: between the two, one test file had changed, and the engine was compiled both times. The before column of the suite has three minutes of a stopped
 machine in it. A build from nothing should take longer than it did, 480 crates being optimised now; that was not compared. It happens once in a target, and a copied target has it already.
 
-Owed, when the machine runs nothing else: one clean run of the suite, the records twin (24 min in the round of this night), and the release build with the highest memory of its rustc.
+The records twin did not get faster in this one run beside other jobs; where its time goes was not looked at.
+
+Owed, when the machine runs nothing else: one clean run of the suite, every crate asked for by itself with `test`, `build` and `clippy`, and the release build with the highest memory of its rustc.
