@@ -29,7 +29,7 @@ use crate::identity::Authenticated;
 use crate::locale::{Spoken, SOURCE};
 use crate::native::{reason_of, refusal, Native, Verdict};
 use crate::release::contract_text;
-use crate::state::{Current, Wrote};
+use crate::state::{rights, Current, Wrote};
 use crate::stream::{self, Caps, Streams};
 
 /// The root fields this layer decides: a request with one of them is never forwarded and never reaches the state's reader.
@@ -55,6 +55,9 @@ pub const OWNED: [&str; 20] = [
     "removeQueryFromEventStream",
     "onEventSubscription",
 ];
+
+/// The right to use the assistant: the reference asks for it before it says what the caller has used (`ai-chat-usage.resolver.ts`).
+const ASSISTANT: &str = "AI";
 
 /// The empty lists that are the truth of this server, and answered unless `ECK_CRM_EMPTY_ANSWERS` says otherwise.
 const EMPTY_BY_DEFAULT: [&str; 4] = [
@@ -418,6 +421,7 @@ impl Startup {
                 .await;
         }
         let mut data = Map::new();
+        let mut errors = Vec::new();
         for field in &fields {
             if field.name == "__typename" {
                 continue;
@@ -436,6 +440,14 @@ impl Startup {
                 "currentUser" => self.current_user(native, auth, session, spoken).await,
                 "callRecordingIdForCalendarEvent" => {
                     native.no_recording_of_event(auth, &args).await
+                }
+                // null for whoever may use the assistant: there is none here, and so no usage and no credits to show
+                "aiChatUsage" | "aiChatUserCreditsUsage" => {
+                    let held = holds(native, auth, ASSISTANT).await;
+                    if let Ok(false) = held {
+                        errors.push(rights::refused_root());
+                    }
+                    held.map(|_| Value::Null)
                 }
                 name => self
                     .operation(session, name, &args)
@@ -467,8 +479,12 @@ impl Startup {
                 Err(r) => return reply(refusal(&r.message), false),
             }
         }
-        info!(operations = %names.join(","), "start-up operation served");
-        reply(json!({ "data": Value::Object(data) }), true)
+        info!(operations = %names.join(","), refused = errors.len(), "start-up operation served");
+        let mut answer = json!({ "data": Value::Object(data) });
+        if !errors.is_empty() {
+            answer["errors"] = Value::Array(errors);
+        }
+        reply(answer, true)
     }
 
     /// The arguments of a root field against the schema: no argument it does not have, none missing that it requires, each
@@ -519,9 +535,6 @@ impl Startup {
         match name {
             // switched on (`not_served`): a feature this server does not have
             name if EMPTY_ANSWER_CAPABLE.contains(&name) => Ok(json!([])),
-            // both are `null` for the two callers that asked (the key is refused: "requires a token bound to a user workspace");
-            // this server has no AI chat and so no usage and no credits to show
-            "aiChatUsage" | "aiChatUserCreditsUsage" => Ok(Value::Null),
             // nothing here can authorise an application, so a member has authorised none; the reference says the same to its callers
             "currentUserApplicationAuthorizations" => Ok(json!([])),
             "addQueryToEventStream" => {
@@ -906,6 +919,19 @@ fn set_user_workspace_id(member: &mut Value) {
             m.insert("userWorkspaceId".into(), id);
         }
     }
+}
+
+/// Does the caller's role hold this right? `Err`: the body of the refusal.
+async fn holds(native: &Native, auth: &Authenticated, right: &str) -> Result<bool, Value> {
+    native
+        .state()
+        .settled(|current| async move {
+            let held = native.flags_of_caller(&current, auth).await;
+            (held.map(|held| held.contains(right)), Wrote::Nothing)
+        })
+        .await
+        .map_err(|unsettled| unsettled.refusal())?
+        .map_err(|why| refusal(&why))
 }
 
 fn permission_json(o: &crm_perm::ObjectPermissions, role_id: &str) -> Value {

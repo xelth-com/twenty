@@ -127,6 +127,11 @@ pub(super) async fn withheld(
     Ok(withheld)
 }
 
+/// The entry of `errors` for a root that may be null and that the caller has no right to read.
+pub(crate) fn refused_root() -> Value {
+    Table::embedded().refusal.clone()
+}
+
 /// The refusal of a route under `/rest`, as status and body. `segments` are those after `/rest`.
 pub(crate) async fn refused_route(
     native: &Native,
