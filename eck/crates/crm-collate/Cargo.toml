@@ -6,8 +6,9 @@ license.workspace = true
 repository.workspace = true
 description = "Sort keys that reproduce Postgres's order of text under glibc 2.41 en_US.utf8"
 
-# No runtime dependency, and none on another crate of the workspace.
+# No runtime dependency, and none on another crate of the workspace (`workspace-hack-pure` is empty: features for the tests only).
 [dependencies]
 
 [dev-dependencies]
 serde_json.workspace = true
+workspace-hack-pure.workspace = true

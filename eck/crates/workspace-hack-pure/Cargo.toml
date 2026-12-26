@@ -1,0 +1,41 @@
+[package]
+name = "workspace-hack-pure"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "What workspace-hack is, for the crates that never compile the engine: only the third-party crates those have. Kept by hand (docs/notes/build.md)"
+
+# scripts/check-features.sh says what is missing here; the line itself stands in ../workspace-hack/Cargo.toml.
+[dependencies]
+argon2 = { version = "0.5", features = ["zeroize"] }
+base64 = { version = "0.22" }
+base64ct = { version = "1", default-features = false, features = ["std"] }
+bcrypt = { version = "0.18", features = ["alloc"] }
+byteorder = { version = "1" }
+bytes = { version = "1", features = ["serde"] }
+digest = { version = "0.10", features = ["mac", "std"] }
+getrandom-03 = { package = "getrandom", version = "0.3", default-features = false, features = ["std"] }
+getrandom-04 = { package = "getrandom", version = "0.4", default-features = false, features = ["std", "sys_rng"] }
+hashbrown = { version = "0.17" }
+indexmap = { version = "2", features = ["serde"] }
+libc = { version = "0.2", features = ["extra_traits"] }
+memchr = { version = "2" }
+password-hash = { version = "0.5", features = ["std"] }
+rand_core = { version = "0.6", default-features = false, features = ["std"] }
+regex-automata = { version = "0.4" }
+regex-syntax = { version = "0.8" }
+serde = { version = "1", features = ["alloc", "derive", "rc"] }
+serde_core = { version = "1", features = ["alloc", "rc"] }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order", "raw_value", "unbounded_depth"] }
+subtle = { version = "2" }
+typenum = { version = "1", default-features = false, features = ["const-generics"] }
+uuid = { version = "1", features = ["serde", "v4", "v7"] }
+zeroize = { version = "1", features = ["derive"] }
+
+[build-dependencies]
+proc-macro2 = { version = "1" }
+quote = { version = "1" }
+syn-2 = { package = "syn", version = "2", features = ["extra-traits", "full", "visit", "visit-mut"] }
+syn-3 = { package = "syn", version = "3", features = ["extra-traits", "fold", "full", "visit", "visit-mut"] }
