@@ -40,7 +40,8 @@ and the features. What to do then:
 | "workspace-hack-pure does not give it" | copy the line of that crate from `crates/workspace-hack/Cargo.toml` (or add the named features) to `crates/workspace-hack-pure/Cargo.toml` |
 
 The tool: `cargo install --locked cargo-hakari` (0.9.39 here; on our server `~/eck-build/tools/bin`). It wants every crate of `Cargo.lock` downloaded, also those of other
-systems: `cargo fetch` once. Without the tool the check looks at the features alone. The set is made for `x86_64-unknown-linux-gnu`; elsewhere some selections may compile a crate twice.
+systems: `cargo fetch` once. Without the tool the check looks at the features alone. The set is made for `x86_64-unknown-linux-gnu`: on another
+system some selections compile a crate twice, and the check says that it did not look.
 
 ## One test program a crate
 

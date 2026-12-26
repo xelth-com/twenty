@@ -16,6 +16,9 @@ else
   "$hakari" hakari manage-deps --dry-run || { bad=1; say "a crate lacks its line of the feature set: cargo hakari manage-deps, or see docs/notes/build.md"; }
 fi
 
+made_for=$(sed -n 's/^platforms = \["\(.*\)"\]$/\1/p' .config/hakari.toml); host=$(rustc -vV | sed -n 's/^host: //p')
+[ "$host" = "$made_for" ] || { say "the features themselves were not looked at: the set is made for $made_for, this is $host"; exit $bad; }
+
 # Third-party packages with their features, one a line. The engine comes from vendor/, so only paths under crates/ are ours.
 # Two views: everything, and what is compiled for the program alone - build scripts and macros have features of their own.
 all=features; target=features,no-build,no-proc-macro
