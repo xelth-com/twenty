@@ -1,7 +1,7 @@
 {
  "base": "http://127.0.0.1:3672",
  "email": "tim@apple.dev",
- "started": "2026-12-25T21:01:00.008Z",
+ "started": "2026-12-26T05:50:46.501Z",
  "steps": [
   {
    "step": "1 the Opportunities board by stage shows its columns, figures and cards",
@@ -189,10 +189,10 @@
      }
     },
     {
-     "what": "Meeting: 30 cards now (20 before), in the order of position",
+     "what": "Meeting: 36 cards now (20 before), in the order of position",
      "ok": true,
      "detail": {
-      "have": 30
+      "have": 36
      }
     },
     {
@@ -441,7 +441,7 @@
      "detail": {
       "shown": "16.3m",
       "expected": "16.3m",
-      "waited": 741
+      "waited": 60
      }
     },
     {
@@ -459,7 +459,7 @@
      "column": "Screening",
      "index": 1
     },
-    "answerWaited": 1009,
+    "answerWaited": 0,
     "mutations": [
      "UpdateOneOpportunity 200 ok"
     ],
@@ -478,7 +478,7 @@
       "31.1m",
       "7.7m"
      ],
-     "waited": 741
+     "waited": 60
     }
    },
    "shots": [
@@ -555,7 +555,7 @@
      "what": "the first 10 cards of Done, in the order of position",
      "ok": true,
      "detail": {
-      "shown": 10
+      "shown": 20
      }
     },
     {
@@ -661,10 +661,10 @@
    "GetLoginTokenFromCredentials 200 ok",
    "getAuthTokensFromLoginToken 200 ok",
    "TrackAnalytics 200 ok",
+   "AddQueryToEventStream 200 ok",
    "TrackAnalytics 200 ok",
    "AddQueryToEventStream 200 ok",
    "AddQueryToEventStream 200 ok",
-   "AddQueryToEventStream 200 body not read",
    "AddQueryToEventStream 200 body not read",
    "TrackAnalytics 200 ok",
    "AddQueryToEventStream 200 ok",
@@ -719,8 +719,8 @@
  "notes": [
   "\"Load more\" of a grouped table: rows 24 -> 32; the table's own request FindManyTasks answered: ok",
   "the write of the drag with a minimal selection (updateOpportunity, stage only): answered {\"updateOpportunity\":{\"id\":\"50505050-0003-4e7c-8001-123456789abc\",\"stage\":\"SCREENING\"}}",
-  "session 1: 140 API requests, 21 refused by name (MyConnectedAccounts: eck_unsupported: not served natively: myConnectedAccounts is not built: this server has no connected mail and calendar accounts (the obje | MyMessageChannels: eck_unsupported: not served natively: myMessageChannels is not built: this server has no message channels (the objects are not among the  | MyCalendarChannels: eck_unsupported: not served natively: myCalendarChannels is not built: this server has no calendar channels (the objects are not among th)",
-  "session 2: 65 API requests, 9 refused by name (MyConnectedAccounts: eck_unsupported: not served natively: myConnectedAccounts is not built: this server has no connected mail and calendar accounts (the obje | MyMessageChannels: eck_unsupported: not served natively: myMessageChannels is not built: this server has no message channels (the objects are not among the  | MyCalendarChannels: eck_unsupported: not served natively: myCalendarChannels is not built: this server has no calendar channels (the objects are not among th)"
+  "session 1: 141 API requests, 24 refused by name (MyConnectedAccounts: eck_unsupported: not served natively: myConnectedAccounts is not built: this server has no connected mail and calendar accounts (the obje | MyMessageChannels: eck_unsupported: not served natively: myMessageChannels is not built: this server has no message channels (the objects are not among the  | MyCalendarChannels: eck_unsupported: not served natively: myCalendarChannels is not built: this server has no calendar channels (the objects are not among th)",
+  "session 2: 65 API requests, 12 refused by name (MyConnectedAccounts: eck_unsupported: not served natively: myConnectedAccounts is not built: this server has no connected mail and calendar accounts (the obje | MyMessageChannels: eck_unsupported: not served natively: myMessageChannels is not built: this server has no message channels (the objects are not among the  | MyCalendarChannels: eck_unsupported: not served natively: myCalendarChannels is not built: this server has no calendar channels (the objects are not among th)"
  ],
  "store": {
   "opportunities": 150,
@@ -744,18 +744,14 @@
   }
  ],
  "groupByRequests": {
-  "session 1": 22,
+  "session 1": 23,
   "session 2": 6
  },
  "groupByFailures": {
-  "session 1": [
-   "OpportunitiesGroupByAggregates: body not read"
-  ],
-  "session 2": [
-   "OpportunitiesGroupByRecords: body not read"
-  ]
+  "session 1": [],
+  "session 2": []
  },
- "finished": "2026-12-25T21:06:16.150Z",
+ "finished": "2026-12-26T05:56:03.811Z",
  "exemptions": [],
  "failed": []
 }
