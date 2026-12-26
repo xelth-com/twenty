@@ -85,11 +85,12 @@ mod tests {
     fn the_people_of_a_company_are_found_by_their_column_and_a_system_object_is_no_way() {
         let base = workspace();
         let company = base.object_by_name_singular("company").unwrap();
-        let direct = vec![Hop::ToMany {
+        let direct = Hop::ToMany {
             object: Uuid::from_u128(PERSON_ID),
             join_key: "companyId".into(),
-        }];
-        assert_eq!(paths_to_person(&base, company).unwrap(), [direct.clone()]);
+        };
+        let paths = paths_to_person(&base, company).unwrap();
+        assert_eq!(paths, [vec![direct.clone()]]);
 
         let via = |is_system: bool| {
             let mut deal = company.clone();
@@ -123,7 +124,7 @@ mod tests {
             object: Uuid::from_u128(object),
             join_key: key.into(),
         };
-        let whole = vec![to_one(4, "dealId"), to_one(3, "buyerId"), direct[0].clone()];
+        let whole = vec![to_one(4, "dealId"), to_one(3, "buyerId"), direct];
         assert_eq!(via(false), [whole]);
         assert!(via(true).is_empty());
     }

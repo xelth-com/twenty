@@ -292,6 +292,8 @@ if (RECORD) {
   const raw = JSON.parse(fs.readFileSync(path.resolve(opt('definitions', '')), 'utf8'));
   const about = new Set(DEPENDENTS.map((name) => lib.object(name).id));
   for (const f of raw.fields) if (f.settings?.relationType === 'MANY_TO_ONE' && [f.relation, ...(f.morphRelations ?? [])].some((r) => about.has(r?.targetObjectMetadata?.id))) about.add(f.objectMetadataId);
+  // the objects whose records have activities through the participants of a message or an event
+  for (const name of ['message', 'messageThread', 'calendarEvent']) about.add(lib.object(name).id);
   const data = answer.json.data;
   data.navigationMenuItems = data.navigationMenuItems.filter((i) => i.targetRecordId);
   fs.writeFileSync(path.join(RECORD, 'state.json'), JSON.stringify(data));

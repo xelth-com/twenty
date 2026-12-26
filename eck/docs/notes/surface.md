@@ -104,11 +104,11 @@ Release v2.74.0. The gateway as the product runs it: native records, state, iden
 | current user, start-up and workspace settings | 15 |  | 2 |  |  | 1 | 2 |  |  | 10 |  |  |
 | SSO and security | 32 | 2 | 1 | 8 |  | 3 | 1 |  |  | 17 |  |  |
 | sign-in and sign-up | 19 | 4 |  |  |  |  | 1 |  |  | 14 |  |  |
-| applications and logic functions | 72 | 6 | 7 |  |  | 4 |  |  |  | 55 |  |  |
+| applications and logic functions | 72 | 6 | 8 |  |  | 4 |  |  |  | 54 |  |  |
 | API keys and webhooks | 15 |  | 3 |  |  |  |  |  |  | 12 |  |  |
 | AI and agents | 54 | 7 |  |  |  |  |  |  |  | 47 |  |  |
 | email campaigns and messaging channels out | 15 | 1 |  |  |  |  |  |  |  | 14 |  |  |
-| accounts: mail and calendar | 28 |  |  |  |  |  |  |  |  | 28 |  |  |
+| accounts: mail and calendar | 28 |  | 7 |  |  |  |  |  |  | 21 |  |  |
 | roles, permissions and record sharing | 16 | 1 | 2 | 5 |  |  |  |  |  | 8 |  |  |
 | geo map | 2 |  |  |  |  |  | 2 |  |  |  |  |  |
 | domains (custom, public, emailing) | 9 | 3 |  |  |  | 5 | 1 |  |  |  |  |  |
@@ -122,18 +122,18 @@ Release v2.74.0. The gateway as the product runs it: native records, state, iden
 | files, attachments, import and export | 3 |  |  |  |  |  |  |  |  | 3 |  |  |
 | search, timeline and activities | 4 | 1 | 1 |  |  |  |  |  |  | 2 |  |  |
 | lab, feature flags and analytics | 2 | 1 |  |  |  |  |  |  |  | 1 |  |  |
-| **total** | 500 | 35 | 43 | 39 | 28 | 14 | 7 | 17 |  | 317 |  |  |
+| **total** | 500 | 35 | 51 | 39 | 28 | 14 | 7 | 17 |  | 309 |  |  |
 
 **Root fields, by endpoint** (`/metadata`: all of the released schema; the other two: upstream's resolvers and the frontend's operations).
 
 | endpoint | fields | native | partial | enterprise | billing | cloud | outside-service | node-admin | not-sent | planned | undecided | unknown |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `/metadata` | 500 | 49 | 45 | 32 | 23 | 9 | 9 |  | 19 | 314 |  |  |
-| `/graphql` | 55 |  | 1 |  |  | 3 |  |  |  | 51 |  |  |
+| `/metadata` | 500 | 49 | 50 | 32 | 23 | 9 | 9 |  | 19 | 309 |  |  |
+| `/graphql` | 55 |  | 4 |  |  | 3 |  |  |  | 48 |  |  |
 | `/admin-panel` | 64 |  |  | 11 | 6 | 1 |  | 17 |  | 29 |  |  |
-| **total** | 619 | 49 | 46 | 43 | 29 | 13 | 9 | 17 | 19 | 394 |  |  |
+| **total** | 619 | 49 | 54 | 43 | 29 | 13 | 9 | 17 | 19 | 386 |  |  |
 
-Of the 524 fields that are not served, 31 are refused by a sentence of their own, the others by the general one with the decision.
+Of the 516 fields that are not served, 28 are refused by a sentence of their own, the others by the general one with the decision.
 
 **Planned, by package.**
 
@@ -147,9 +147,9 @@ Of the 524 fields that are not served, 31 are refused by a sentence of their own
 | WP-082 | 16 | 17 |
 | WP-084 | 1 | 1 |
 | WP-091 | 32 | 33 |
-| WP-092 | 38 | 49 |
+| WP-092 | 31 | 42 |
 | WP-093 | 57 | 70 |
-| WP-094 | 71 | 104 |
+| WP-094 | 70 | 103 |
 | WP-095 | 29 | 30 |
 | WP-098 | 2 | 4 |
 | WP-099 | 11 | 19 |
@@ -177,7 +177,10 @@ Of the 524 fields that are not served, 31 are refused by a sentence of their own
 **Served in part: what is refused.**
 
 - `search`: alone in its document; more than 50000 records in its scope, a signed picture or a filter the engine does not know is refused by name
+- `myApplicationPreferences`: an empty list, while no installed application has a setting of the user's own (WP-094)
+- `myConnectedAccounts`, `myMessageChannels`, `myCalendarChannels`: an empty list, while nothing here can connect an account (WP-092)
 - `currentWorkspace`: as it was imported, not as `currentUser` composes it; not with ApplicationVariable.isSecret, ApplicationVariable.value, FrontComponent.applicationTokenPair, Role.workspaceMembers, Workspace.databaseSchema selected
+- `getTimelineThreadsFromObjectRecord`, `getTimelineThreadChannelsFromObjectRecord`, `getTimelineCalendarEventsFromObjectRecord`: for a signed-in member and a record without any messages or calendar events; one that has some, a page of more than 50 and a filter by channel are refused by name
 - `createManyNavigationMenuItems`, `updateManyNavigationMenuItems`, `deleteManyNavigationMenuItems`, `resetNavigationMenuHomeToDefault`: in the documents the reference was recorded with; an inbox channel, a workflow or an agent as the target, and links and conditions the recordings do not show, are refused by name
 - `createView`, `updateView`, `destroyView`, `updateViewField`, `createManyViewFields`, `destroyViewField`, `createViewSort`, `updateViewSort`, `destroyViewSort`, `createViewFilterGroup`, `updateViewFilterGroup`, `destroyViewFilterGroup`, `createViewFilter`, `updateViewFilter`, `destroyViewFilter`, `createManyViewGroups`, `updateManyViewGroups`: in the shapes the reference was recorded in, one per document, on a table or board view of the workspace; anything else is refused by name
 - `getViewFieldGroups`: not for a view written on this server
@@ -195,6 +198,7 @@ Of the 524 fields that are not served, 31 are refused by a sentence of their own
 - `getViews`: one argument at a time
 - `onEventSubscription`: the stream carries what writes of views and of the navigation menu change; no record event and no queue job is ever sent (WP-079)
 - `currentUser`: to a session only; not with `userWorkspaces`, `workspaces` or the view lists of `currentWorkspace` selected; not for a role whose permissions cannot be computed
+- `callRecordingIdForCalendarEvent`: to a session that may read recordings, for an event without one; the recording of an event that has one is refused by name (WP-092)
 
 **Undecided: the questions.**
 
