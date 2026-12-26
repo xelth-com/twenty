@@ -42,7 +42,7 @@ export const launch = async ({ port = 9333, width = 1500, height = 950 } = {}) =
       if (url.startsWith('http') && new URL(url).origin === new URL(params.documentURL).origin && !/^\/(graphql|metadata|admin-panel|rest)\b/.test(new URL(url).pathname)) files.set(params.requestId, new URL(url).pathname);
     } else if (method === 'Network.loadingFinished') files.delete(params.requestId);
     else if (method === 'Network.loadingFailed') {
-      if (files.has(params.requestId) && !params.canceled) lost.push({ at: Date.now(), path: files.get(params.requestId).slice(-80), why: params.errorText });
+      if (files.has(params.requestId) && !params.canceled) lost.push({ at: Date.now(), path: files.get(params.requestId).slice(-80), why: params.errorText || params.blockedReason });
       files.delete(params.requestId);
     }
   };
