@@ -2,13 +2,14 @@
 # screens.sh ref|ours admin|guest [flags of screen-walk.mjs]: a walk over the screens of the stock frontend, in one headless browser (docs/notes/screens.md).
 # screens.sh round: ours, every route once, as admin and as guest; exit 1 when something is shown that compat/screens-known.toml does not name.
 # screens.sh plan: looks up the records and writes out/screens/plan.json.
-# Through `wt.sh runfree <tree> <label> bash corpus/round/screens.sh ...`. `ref` is the read clone: nothing is written there (`--guard`).
+# Through `wt.sh runfree <tree> <label> bash corpus/round/screens.sh ...`. `ref` and `plan` ask the disposable reference (ECK_SCREENS_REF), never the pinned one:
+# the page sends no write (`--guard`), but a page of an application makes the server generate its SDK client and change `core.application`.
 # `ours` starts the built gateway over a filled copy of the base store and ends it; ECK_SCREENS_NAME is put behind the name of its directory.
 set -uo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 SIDE=$1; WHO=${2:-admin}; shift; [ $# -gt 0 ] && shift
 declare -A MAIL=([admin]=jane.austen@apple.dev [guest]=phil.schiler@apple.dev [demo]=tim@apple.dev [member]=jony.ive@apple.dev)
-: "${ECK_SCREENS_STORE:=$ECK_W/stores/records-2740}"
+: "${ECK_SCREENS_STORE:=$ECK_W/stores/records-2740}" "${ECK_SCREENS_REF:=http://$ECK_REF_DISPOSABLE_HOST}"
 O=${WT_TREE:-$ECK_RUN}/out/screens; mkdir -p "$O" "$ECK_RUN/logs" "$ECK_RUN/capture/writes" "$ECK_RUN/stores/writes"; N=eck-screens$ECK_TAG; IMAGE=mcr.microsoft.com/playwright:v1.56.0-noble
 free=$(free -m | awk '/^Mem:/ {print $7}'); need=${ECK_FREE_MB:-6000}; [ "$free" -ge "$need" ] || { echo "only $free MB available, $need are needed: later"; exit 75; }
 # the page loads 1,100 scripts, each through shared memory: with 1 GB some fail (net::ERR_INSUFFICIENT_RESOURCES) and the page stays empty
@@ -34,8 +35,8 @@ case $SIDE in
       eck/corpus/tools/screens-known.mjs --walk admin=/out/round-admin/walk.jsonl --walk guest=/out/round-guest/walk.jsonl --out /out/screens-round.json || X=1
     cp "$O/screens-round.json" "$ECK_RUN/logs/screens-round.json"; echo $X > "$ECK_RUN/logs/screens.exit" ;;
   ours) gateway; walk $WHO --base "$OURS" --out "/out/ours-$WHO${ECK_SCREENS_NAME:-}" "$@"; X=$? ;;
-  plan) walk $WHO --base http://localhost:3590 --out /out --guard --make-plan "$@"; X=$? ;;
-  *) walk $WHO --base http://localhost:3590 --out "/out/ref-$WHO" --guard "$@"; X=$? ;;
+  plan) walk $WHO --base "$ECK_SCREENS_REF" --out /out --guard --make-plan "$@"; X=$? ;;
+  *) walk $WHO --base "$ECK_SCREENS_REF" --out "/out/ref-$WHO" --guard "$@"; X=$? ;;
 esac
 [ -z "$g" ] || { kill $g; wait $g 2>/dev/null; }
 exit $X

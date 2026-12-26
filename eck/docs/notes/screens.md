@@ -19,7 +19,9 @@ so that a finished package takes its own out.
 
 **To run it again in full**, one after the other (30 to 40 minutes each):
 `./wt.sh runfree <tree> <label> bash corpus/round/screens.sh ref|ours admin|guest --fresh`, then `screen-compare.mjs` on the two `walk.jsonl`. `ref` is the
-read clone (3590): a write a page sends by itself is held back in the browser and named. `ours` is the built gateway (here the engine of wave 1,
+disposable reference (3540, or `ECK_SCREENS_REF`): a write a page sends by itself is held back in the browser and named. Never the pinned one (3590), which the walk refuses:
+the first walk opened a page of the application Warehouse there, the server generated its SDK client, and a changed row of `core.application` made nine answers of the pinned
+replay differ. `ours` is the built gateway (here the engine of wave 1,
 `db7c5dfe`, without WP-087 and WP-100) over a filled copy of `stores/records-2740`, which holds the same workspace. Other hosts are closed to the browser on both sides.
 
 Callers: an administrator (`jane.austen`) and a member without rights (`phil.schiler`: the role Guest, no permission flag).

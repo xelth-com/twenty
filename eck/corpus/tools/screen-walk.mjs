@@ -11,7 +11,7 @@
 // them against the reference, `screens-known.mjs` in the round.
 //
 // Nothing is written on the reference: with `--guard` a mutation of the page that is not in READS never leaves the browser; it is answered with
-// no data and named in `withheld`. Other hosts are closed to the browser (`screens.sh`). Tokens and invitation links are left out of texts.
+// no data and named in `withheld`. The server still writes by itself while it answers: never walk the pinned reference (3590). Other hosts are closed to the browser (`screens.sh`). Tokens and invitation links are left out of texts.
 import fs from 'node:fs';
 import path from 'node:path';
 import { CONTRACT_DIR, openBrowser, sleep } from './lib.mjs';
@@ -20,6 +20,7 @@ import { buildPlan, planObjects, roundVisits } from './screen-plan.mjs';
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
 const BASE = opt('base'), OUT = path.resolve(opt('out')), EMAIL = opt('email');
+if (new URL(BASE).port === '3590') { console.log('refused: 3590 is the pinned reference, and a page of an application makes its server write (it generates the SDK client into core.application); walk 3540 or 3480'); process.exit(64); }
 const PASSWORD = fs.readFileSync(opt('password-file'), 'utf8').trim();
 const GUARD = args.includes('--guard'), RELOAD = Number(opt('reload', 30)), LIMIT = Number(opt('limit', 60)) * 1000, QUIET = 1000;
 const PLAN = path.join(CONTRACT_DIR, 'screens', 'plan.json');
