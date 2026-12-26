@@ -997,6 +997,15 @@ fn what_this_server_does_not_serve_is_answered_off_and_nothing_else_changes() {
     assert_eq!(served.permission_flags, ["AI"]);
     assert_eq!(served.feature_flags, ["IS_MCP_SERVERS_ENABLED"]);
     assert_eq!(served.entitlements, ["CUSTOM_ROLES"]);
+    // WP-089: held as recorded, and not told: the flag of the workflow runs still opens them
+    let hidden = ["WORKFLOWS", "APPLICATIONS", "AI_SETTINGS"];
+    assert_eq!(served.hidden_permission_flags, hidden);
+    let held = &w.computed["admin"].permission_flags;
+    let told = served.told(held);
+    assert_eq!(told.len() + hidden.len(), held.len());
+    assert!(hidden
+        .iter()
+        .all(|flag| held.iter().any(|h| h == flag) && !told.contains(flag)));
     let recorded_table = w.table.as_recorded();
     for caller in ["admin", "member", "guest", "demo"] {
         let as_recorded = compute(

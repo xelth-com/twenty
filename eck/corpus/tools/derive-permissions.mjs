@@ -189,7 +189,8 @@ const out = {
   feature_flags_observed_false: ['IS_CREATE_RECORDS_PERMISSION_ENABLED', 'IS_ACCESS_GROUPS_ENABLED', 'IS_PRIVATE_RECORDS_ENABLED', 'IS_PERMISSION_TABLES_ENABLED', 'IS_RECORD_LEVEL_SHARING_ENABLED', 'IS_ROW_LEVEL_PERMISSION_RELATION_HOP_ENABLED'],
   observed_roles: observedRoles,
   // WP-067 decision 6: three stored values that only open a door to operations this server refuses, answered off (named differences)
-  not_served: { feature_flags: ['IS_MCP_SERVERS_ENABLED'], entitlements: ['CUSTOM_ROLES'], permission_flags: ['AI'] },
+  // hidden (WP-089): the frontend is not told of these three, so it shows no page of them (WP-091, WP-094, WP-093); what they gate follows the role
+  not_served: { feature_flags: ['IS_MCP_SERVERS_ENABLED'], entitlements: ['CUSTOM_ROLES'], permission_flags: ['AI'], hidden_permission_flags: ['WORKFLOWS', 'APPLICATIONS', 'AI_SETTINGS'] },
   ...(FIRST ? {} : { system_objects_follow_role: true }),
   objects: table,
 };

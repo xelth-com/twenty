@@ -34,10 +34,12 @@ use crate::Unsupported;
 /// holds in a nested connection.
 pub const NESTED_LIMIT: u64 = 60;
 
-/// True for a one-to-many field a selection may name: a plain `RELATION`
-/// whose `relationType` is `ONE_TO_MANY`.
+/// True for a one-to-many field a selection may name: a plain relation, or a
+/// member of a morph relation (`pet.polymorphicHelperRockets`); the head of
+/// one (`pet.polymorphicHelper`) is no field of the schema.
 pub fn is_to_many_field(field: &FieldMetadata) -> bool {
-    field.field_type == FieldType::Relation
+    field.field_type.is_relation()
+        && !field.is_morph_head()
         && matches!(
             &field.relation,
             Some(relation) if relation.relation_type == Some(RelationType::OneToMany)
@@ -56,8 +58,8 @@ pub struct ToManyLink {
 }
 
 /// Resolves a one-to-many field to its target object and join column, or
-/// says why it cannot be (a morph one-to-many, a target that is not known,
-/// a join column the target does not store).
+/// says why it cannot be (a target that is not known, a join column the target
+/// does not store).
 pub fn to_many_link(
     workspace: &WorkspaceMetadata,
     parent: &ObjectMetadata,
@@ -67,7 +69,7 @@ pub fn to_many_link(
     let context = format!("`{name}` of `{}`", parent.name_singular);
     if !is_to_many_field(field) {
         return Err(Unsupported::new(format!(
-            "{context}: not a one-to-many relation (a morph one-to-many relation is not served)"
+            "{context}: not a one-to-many relation"
         )));
     }
     let relation = field
@@ -363,6 +365,40 @@ mod tests {
         assert_eq!(link.target, note);
         // not `targetId` (the head has no column), not `targetOtherId` (that member points at another object)
         assert_eq!(link.join_key, "targetParentId");
+    }
+
+    /// `pet.polymorphicHelperRockets`: the related record points at the head
+    /// of the parent's morph relation, in a column of its own.
+    #[test]
+    fn a_member_of_a_morph_one_to_many_is_linked_by_the_column_of_the_field_it_names() {
+        let (ws, parent, note) = morph_workspace();
+        let mut objects = ws.objects().to_vec();
+        for object in &mut objects {
+            for field in &mut object.fields {
+                match field.name.as_str() {
+                    "notes" => {
+                        field.field_type = FieldType::MorphRelation;
+                        let relation = field.relation.as_mut().unwrap();
+                        relation.target_field_id = Some(Uuid::from_u128(21));
+                        relation.morph_id = Some("uid-helper".into());
+                    }
+                    "targetParent" => field.field_type = FieldType::Relation,
+                    _ => {}
+                }
+            }
+        }
+        let mut head = objects[0].fields[1].clone();
+        head.universal_identifier = "uid-helper".into();
+        head.name = "helper".into();
+        objects[0].fields.push(head);
+        let ws = WorkspaceMetadata::new(ws.workspace_id(), objects);
+        let parent = ws.object_by_id(parent).unwrap();
+        let link = to_many_link(&ws, parent, parent.field_by_name("notes").unwrap()).unwrap();
+        assert_eq!(
+            (link.target, link.join_key.as_str()),
+            (note, "targetParentId")
+        );
+        assert!(!is_to_many_field(parent.field_by_name("helper").unwrap()));
     }
 
     #[test]

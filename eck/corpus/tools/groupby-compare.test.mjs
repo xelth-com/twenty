@@ -199,7 +199,7 @@ test('item 2: the classifier reads every root (the weakest class wins)', () => {
   assert.equal(compare(response, swappedFirst, how).outcome, 'different');
 });
 
-const refusal = (over = {}) => ({ status: 200, body: { errors: [{ message: 'not served natively: group-by (dimension)', extensions: { code: 'eck_unsupported' } }], data: null, ...over } });
+const refusal = (over = {}) => ({ status: 200, body: { errors: [{ message: 'Not yet. (not served natively: group-by (dimension))', extensions: { userFriendlyMessage: 'Not yet.', code: 'eck_unsupported' } }], data: null, ...over } });
 
 test('item 3: a refusal is a refusal only in its full envelope', () => {
   assert.equal(compare(ok('x', board()), refusal(), C).outcome, 'refused');
@@ -314,9 +314,10 @@ test('a REST refusal is HTTP 404 in the gateway body, a GraphQL refusal is HTTP 
   const wrong = [
     ['REST with 200', withStatus(200)],
     ['REST with a second error', withStatus(404, { errors: [...refusal().body.errors, { message: 'another', extensions: { code: 'X' } }] })],
-    ['REST with an extra key in the error', withStatus(404, { errors: [{ message: 'not served natively: x', extensions: { code: 'eck_unsupported' }, path: ['a'] }] })],
-    ['REST with an extra key in extensions', withStatus(404, { errors: [{ message: 'not served natively: x', extensions: { code: 'eck_unsupported', more: 1 } }] })],
-    ['REST with another message', withStatus(404, { errors: [{ message: 'nope', extensions: { code: 'eck_unsupported' } }] })],
+    ['REST with an extra key in the error', withStatus(404, { errors: [{ message: 'Not yet. (not served natively: x)', extensions: { userFriendlyMessage: 'Not yet.', code: 'eck_unsupported' }, path: ['a'] }] })],
+    ['REST with an extra key in extensions', withStatus(404, { errors: [{ message: 'Not yet. (not served natively: x)', extensions: { userFriendlyMessage: 'Not yet.', code: 'eck_unsupported', more: 1 } }] })],
+    ['REST with another message', withStatus(404, { errors: [{ message: 'nope', extensions: { userFriendlyMessage: 'Not yet.', code: 'eck_unsupported' } }] })],
+    ['REST with an empty reason', withStatus(404, { errors: [{ message: 'Not yet. (not served natively: )', extensions: { userFriendlyMessage: 'Not yet.', code: 'eck_unsupported' } }] })],
     ['REST with data', withStatus(404, { data: {} })],
     ['REST with a 500', withStatus(500)],
   ];

@@ -125,12 +125,13 @@ export const openBrowser = async ({ port = 9340 } = {}) => {
     }
     return false;
   };
-  /** What a page that does not show what it should is waiting for: the state of its document and its requests without an end since `since`. */
+  /** What a page that does not show what it should is waiting for: the state of its document, its requests without an end since `since` (the server is
+   *  slow) and the files the browser lost (the page stays empty, however fast the server is). */
   const standstill = async (since = 0) => {
     track();
     const page = await b.evaluate(`(() => { const r = performance.getEntriesByType('resource'); return { ready: document.readyState, path: location.pathname, resources: r.length, slowest: r.map((e) => [Math.round(e.duration), e.name.split('/').pop().slice(0, 60)]).sort((x, y) => y[0] - x[0]).slice(0, 5), mounted: document.querySelector('#root')?.childElementCount ?? null, text: document.body.innerText.slice(0, 120) }; })()`).catch((e) => String(e.message));
     const waiting = netlog.filter((e) => !e.ended && e.t >= since).map((e) => ({ path: e.path.slice(0, 120), op: e.op, status: e.status, age: Date.now() - e.t }));
-    return { page, waiting: waiting.length, first: waiting.slice(0, 12) };
+    return { page, waiting: waiting.length, first: waiting.slice(0, 12), filesLost: b.filesLost(since) };
   };
   const mouse = async (type, x, y, extra = {}) => b.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', ...extra });
   const clickAt = async (x, y) => {

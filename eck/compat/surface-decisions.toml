@@ -368,8 +368,7 @@ package = "WP-092"
 endpoint = "/metadata"
 reason = "mail and calendar accounts, their channels and folders"
 queries = [
-    "myConnectedAccounts", "myMessageChannels", "myCalendarChannels", "myMessageFolders", "calendarChannels",
-    "getConnectedImapSmtpCaldavAccount", "rolesBypassingChannelVisibility",
+    "myMessageFolders", "calendarChannels", "getConnectedImapSmtpCaldavAccount", "rolesBypassingChannelVisibility",
 ]
 mutations = [
     "saveImapSmtpCaldavAccount", "updateCalendarChannel", "updateMessageChannel", "createEmailGroupChannel", "updateEmailGroupChannel",
@@ -397,10 +396,9 @@ package = "WP-092"
 endpoint = "/graphql"
 reason = "the messages and calendar events of a record, by who may see them"
 queries = [
-    "getTimelineThreadsFromObjectRecord", "getTimelineThreadChannelsFromObjectRecord", "getTimelineThreadsFromPersonId",
-    "getTimelineThreadsFromCompanyId", "getTimelineThreadsFromOpportunityId", "getMessageThreadChannel", "searchTimelineThreads",
-    "getTimelineCalendarEventsFromObjectRecord", "getTimelineCalendarEventsFromPersonId", "getTimelineCalendarEventsFromCompanyId",
-    "getTimelineCalendarEventsFromOpportunityId", "searchTimelineCalendarEvents",
+    "getTimelineThreadsFromPersonId", "getTimelineThreadsFromCompanyId", "getTimelineThreadsFromOpportunityId",
+    "getMessageThreadChannel", "searchTimelineThreads", "getTimelineCalendarEventsFromPersonId",
+    "getTimelineCalendarEventsFromCompanyId", "getTimelineCalendarEventsFromOpportunityId", "searchTimelineCalendarEvents",
 ]
 mutations = [
     "dismissReconnectAccountBanner",
@@ -471,7 +469,7 @@ reason = "installed applications, their settings and authorisations"
 queries = [
     "findOneApplication", "findInstallApplicationJobStatus", "findUninstallApplicationJobStatus", "findUpgradeApplicationJobStatus",
     "findApplicationPendingDeferredOperationCount", "workspaceApplicationAuthorizations", "workspaceApplicationConnectedMemberCounts",
-    "myApplicationPreferences", "myUserApplicationVariables", "isApplicationStopped", "connectionChecks", "appConnections", "appConnection",
+    "myUserApplicationVariables", "isApplicationStopped", "connectionChecks", "appConnections", "appConnection",
     "appKeyValue", "getJobs",
 ]
 mutations = [
@@ -727,7 +725,7 @@ package = "WP-092"
 endpoint = "/metadata"
 reason = "the recording of a call or a calendar event, looked up"
 queries = [
-    "callRecordingIdForCalendarEvent", "callRecordingIdForCall",
+    "callRecordingIdForCall",
 ]
 
 [[decision]]
@@ -745,7 +743,7 @@ mutations = [
 [[decision]]
 class = "cloud"
 endpoint = "/graphql"
-reason = "the data processing agreement with the vendor is signed for its cloud only: upstream refuses it on a self-hosted server"
+reason = "the data processing agreement with the vendor is signed for its cloud only: the reference refuses it on a self-hosted server"
 mutations = [
     "generateSignedDpa",
 ]
@@ -753,7 +751,7 @@ mutations = [
 [[decision]]
 class = "cloud"
 endpoint = "/graphql"
-reason = "the data processing agreement with the vendor, to which a deployment of ours is no party; upstream answers this on a self-hosted server too, so its page must be hidden or answered (WP-089)"
+reason = "the data processing agreement with the vendor, to which a deployment of ours is no party; the reference answers this on a self-hosted server too, so its page must be hidden or answered (WP-089)"
 queries = [
     "dpaAgreements", "dpaPreview",
 ]

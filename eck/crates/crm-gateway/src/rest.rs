@@ -37,7 +37,7 @@ use serde_json::{json, Map, Value};
 use crate::identity::reply::Reply;
 use crate::identity::Authenticated;
 use crate::locale::SOURCE;
-use crate::native::{Native, Verdict, SERVED_HEADER};
+use crate::native::{reason_of, Native, Verdict, SERVED_HEADER};
 use crate::permissions::Table;
 use crate::state::{rights, Current, StateServing, Unsettled, Wrote};
 
@@ -900,11 +900,7 @@ async fn run(
     };
     let message = error["message"].as_str().unwrap_or_default();
     if !answered {
-        return Err(unserved(
-            message
-                .strip_prefix("not served natively: ")
-                .unwrap_or(message),
-        ));
+        return Err(unserved(reason_of(&body).unwrap_or(message)));
     }
     Err(match error["extensions"]["code"].as_str() {
         Some("BAD_USER_INPUT") => bad_request(message),

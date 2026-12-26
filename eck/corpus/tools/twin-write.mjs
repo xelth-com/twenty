@@ -30,6 +30,7 @@ import { Ids, makeServer, firstDiff, mapIdsToA, wellFormedRecent, isUuidShaped, 
 import { loadDefinitions, recordedSteps, generatedSteps, selectionOf, textOf, upperFirst, MARKER, SIDE } from './twin-cases.mjs';
 
 import { CONTRACT_DIR, REFERENCE_URL } from './lib.mjs';
+import { whyRefused } from './refusal.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ECK = path.resolve(HERE, '..', '..');
 const args = process.argv.slice(2);
@@ -152,7 +153,7 @@ const labelOfAId = (() => { let cache = null; let size = -1; return (id) => { if
 
 const deletedOrNotText = '{or: [{deletedAt: {is: NULL}}, {deletedAt: {is: NOT_NULL}}]}';
 const IS_REFUSAL = (r) => r.json?.errors?.[0]?.extensions?.code === 'eck_unsupported';
-const refusalReason = (r) => String(r.json.errors[0].message).replace(/^not served natively: /, '');
+const refusalReason = (r) => whyRefused(r.json.errors[0].message);
 
 /** The record as compared: the instants and the position the server made are replaced by a mark once checked. */
 const normaliseRecord = (rec, label, issues) => {

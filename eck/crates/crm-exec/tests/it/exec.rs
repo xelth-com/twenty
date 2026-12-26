@@ -18,7 +18,7 @@ use crm_core::document::canonicalize;
 use crm_core::metadata::model::{FieldMetadata, ObjectMetadata, RelationInfo, WorkspaceMetadata};
 use crm_core::metadata::{FieldType, RelationType};
 use crm_core::order::TextOrder;
-use crm_exec::{ExecError, Executor, Options};
+use crm_exec::{Correspondence, ExecError, Executor, Options};
 use crm_store::{
     Applied, Bindings, Change, Event, IndexSpec, IndexState, Options as StoreOptions, RecordKey,
     ReplaceKind, StandaloneStore, Store, StoreError, WriteBatch,
@@ -1433,7 +1433,7 @@ test!(
 const PLACEHOLDER: &str = "FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED";
 
 test_with!(
-    a_field_the_import_key_could_not_see_truly_is_refused_wherever_a_record_that_holds_the_placeholder_is_reached,
+    a_value_withheld_from_the_import_is_answered_as_the_placeholder_and_no_condition_may_name_its_field,
     |ws: &WorkspaceMetadata| vec![create(ws, PERSON, 7, json!({"jobTitle": PLACEHOLDER, "companyId": uuid(0xc3)}))],
     |f| {
         // the import mark's `withheld`: `jobTitle` of person holds the reference's placeholder in some record
@@ -1448,9 +1448,6 @@ test_with!(
             ..f
         };
         for query in [
-            "query Q { people { edges { node { id jobTitle } } } }",
-            "query Q { person(filter: {id: {eq: \"20202020-0000-4000-8000-000000000007\"}}) { jobTitle } }",
-            "query Q { companies { edges { node { people { edges { node { jobTitle } } } } } } }",
             "query Q { people(filter: {jobTitle: {is: NULL}}) { totalCount } }",
             "query Q { people(filter: {and: [{}, {or: [{jobTitle: {eq: \"x\"}}]}]}) { totalCount } }",
             "query Q { people(orderBy: [{jobTitle: AscNullsLast}]) { totalCount } }",
@@ -1475,13 +1472,13 @@ test_with!(
                 .await
                 .is_ok()
         );
-        // and so is the field itself where no record of the answer holds the placeholder
         for (query, there) in [
+            ("query Q { people { edges { node { id jobTitle } } } }", PLACEHOLDER),
+            ("query Q { person(filter: {id: {eq: \"20202020-0000-4000-8000-000000000007\"}}) { jobTitle } }", PLACEHOLDER),
+            ("query Q { companies { edges { node { people { edges { node { jobTitle } } } } } } }", PLACEHOLDER),
             ("query Q { people(first: 3) { edges { node { jobTitle } } } }", "Engineer"),
             ("query Q { person(filter: {id: {eq: \"20202020-0000-4000-8000-000000000003\"}}) { jobTitle } }", "engineer"),
             ("query Q { company(filter: {id: {eq: \"20202020-0000-4000-8000-0000000000c1\"}}) { people { edges { node { jobTitle } } } } }", "Engineer"),
-            // the placeholder's record is reached, the field is not
-            ("query Q { companies { edges { node { people { edges { node { id } } } } } } }", ""),
         ] {
             let data = answer(&withheld, query, json!({})).await.unwrap();
             assert!(data.to_string().contains(there), "{query}: {data}");
@@ -1597,6 +1594,200 @@ fn people_of(ws: &WorkspaceMetadata, company: u128, from: u128, count: u128) -> 
             )
         })
         .collect()
+}
+
+// ---- WP-089: a filter through a one-to-many relation -------------------------------------------------------------------
+
+async fn companies_where(f: &Fixture, filter: Value) -> Vec<String> {
+    let query = "query Q($filter: CompanyFilterInput) { companies(filter: $filter) { edges { node { id } } totalCount } }";
+    let data = answer(f, query, json!({ "filter": filter })).await.unwrap();
+    let found = numbers(&data, "companies");
+    assert_eq!(data["companies"]["totalCount"], found.len());
+    found
+}
+
+test_with!(
+    a_filter_through_a_relation_finds_the_records_with_a_child_that_meets_all_of_it,
+    |ws: &WorkspaceMetadata| {
+        vec![
+            create(
+                ws,
+                PERSON,
+                7,
+                json!({"jobTitle": "Manager", "companyId": uuid(0xc3)}),
+            ),
+            create(
+                ws,
+                PERSON,
+                8,
+                json!({"jobTitle": "Retired", "companyId": uuid(0xc3), "deletedAt": "2026-11-19T00:00:00Z"}),
+            ),
+        ]
+    },
+    |f| {
+        let titled = |title: &str| json!({"people": {"jobTitle": {"eq": title}}});
+        assert_eq!(companies_where(&f, titled("Engineer")).await, ["c1"]);
+        assert_eq!(
+            companies_where(&f, json!({"people": {}})).await,
+            ["c1", "c3"]
+        );
+        assert_eq!(
+            companies_where(&f, json!({"not": titled("Engineer")})).await,
+            ["c3"]
+        );
+        // person 1 is the engineer, person 2 is bob: no one child is both, two filters each have their own child
+        let bob = json!({"name": {"firstName": {"eq": "bob"}}});
+        let both = json!({"people": {"jobTitle": {"eq": "Engineer"}, "name": bob["name"]}});
+        assert!(companies_where(&f, both).await.is_empty());
+        let apart = json!({"and": [titled("Engineer"), {"people": bob}]});
+        assert_eq!(companies_where(&f, apart).await, ["c1"]);
+        assert_eq!(
+            companies_where(
+                &f,
+                json!({"or": [titled("Manager"), {"name": {"eq": "Acme"}}]})
+            )
+            .await,
+            ["c1", "c3"]
+        );
+        // a deleted child counts only when the filter of the records names `deletedAt`
+        assert!(companies_where(&f, titled("Retired")).await.is_empty());
+        let mut with_deleted = titled("Retired");
+        with_deleted["deletedAt"] = json!({"is": "NULL"});
+        assert_eq!(companies_where(&f, with_deleted).await, ["c3"]);
+
+        // one read of the children and one of the records; the ids are a binding
+        let before = statements(&f).len();
+        companies_where(&f, titled("Engineer")).await;
+        let read = statements(&f).split_off(before);
+        assert_eq!(read.len(), 2, "{read:?}");
+        assert!(!read[0].0.contains("crm_r_") && !read[1].0.contains(&uuid(0xc1)));
+
+        let one = "query Q($filter: CompanyFilterInput) { company(filter: $filter) { id } }";
+        let data = answer(&f, one, json!({"filter": titled("Engineer")})).await;
+        assert_eq!(data.unwrap()["company"]["id"], uuid(0xc1));
+    }
+);
+
+test!(
+    a_filter_through_a_relation_is_refused_where_the_children_are_not_known_whole,
+    |f| {
+        let query =
+            "query Q($filter: CompanyFilterInput) { companies(filter: $filter) { totalCount } }";
+        let ask = json!({"filter": {"people": {"jobTitle": {"eq": "Engineer"}}}});
+        let refusal = |f: Fixture| {
+            let ask = ask.clone();
+            async move { answer(&f, query, ask).await.unwrap_err().to_string() }
+        };
+        for withheld in ["jobTitle", "companyId"] {
+            let mut f = fixture().await;
+            f.options.withheld =
+                HashMap::from([(Uuid::from_u128(PERSON), HashSet::from([withheld.into()]))]);
+            assert!(refusal(f).await.contains(&format!("`{withheld}`")));
+        }
+        let mut f = f;
+        f.options.served.remove(&Uuid::from_u128(PERSON));
+        assert!(refusal(f).await.contains("not served natively"));
+    }
+);
+
+#[test]
+fn the_people_of_a_record_are_told_only_where_neither_it_nor_they_have_mail() {
+    const OWNERS: [(u128, &str, &str); 5] = [
+        (0x3000, "messageThreadTarget", "targetCompany"),
+        (0x3001, "messageParticipant", "person"),
+        (0x3002, "calendarEventTarget", "targetCompany"),
+        (0x3003, "calendarEventParticipant", "person"),
+        (0x3004, "callRecording", "calendarEvent"),
+    ];
+    run(async {
+        let mut f = fixture().await;
+        let mut objects = f.workspace.objects().to_vec();
+        for (id, name, points) in OWNERS {
+            let mut points = relation(points, RelationType::ManyToOne, COMPANY);
+            points.id = Uuid::new_v4();
+            let mut object = objects[0].clone();
+            object.id = Uuid::from_u128(id);
+            object.name_singular = name.into();
+            object.name_plural = format!("{name}s");
+            object.is_system = true;
+            object.fields = vec![
+                field("id", FieldType::Uuid),
+                field("deletedAt", FieldType::DateTime),
+                points,
+            ];
+            f.options.served.insert(object.id);
+            let table = f.store.ensure_object(Uuid::from_u128(WORKSPACE), object.id);
+            table.await.unwrap();
+            objects.push(object);
+        }
+        f.workspace = WorkspaceMetadata::new(Uuid::from_u128(WORKSPACE), objects);
+
+        async fn told(
+            f: &Fixture,
+            kind: Correspondence,
+            object: &str,
+            n: u128,
+        ) -> Result<Vec<String>, String> {
+            let executor = Executor {
+                store: &f.store,
+                workspace: &f.workspace,
+                options: &f.options,
+                gate: None,
+            };
+            let record = Uuid::parse_str(&uuid(n)).unwrap();
+            let people = executor.people_without(kind, object, record).await;
+            people.map_err(|error| error.to_string())
+        }
+        async fn write(f: &Fixture, object: u128, n: u128, input: Value) {
+            let change = create(&f.workspace, object, n, input);
+            let batch = WriteBatch::new("2026-11-20T00:00:00.000000Z", json!({}), vec![change]);
+            f.store.apply(batch).await.unwrap();
+        }
+        use Correspondence::{Events, Messages};
+
+        for kind in [Messages, Events] {
+            let both = Ok(vec![uuid(1), uuid(2)]);
+            assert_eq!(told(&f, kind, "company", 0xc1).await, both);
+            assert_eq!(told(&f, kind, "company", 0xc2).await, Ok(vec![uuid(3)]));
+            assert_eq!(told(&f, kind, "company", 0xc3).await, Ok(vec![]));
+            assert_eq!(told(&f, kind, "person", 2).await, Ok(vec![uuid(2)]));
+        }
+
+        let gone = "2026-11-19T00:00:00Z";
+        write(
+            &f,
+            0x3001,
+            0xa1,
+            json!({"personId": uuid(1), "deletedAt": gone}),
+        )
+        .await;
+        assert!(told(&f, Messages, "company", 0xc1).await.is_ok());
+        write(&f, 0x3001, 0xa2, json!({"personId": uuid(2)})).await;
+        for (object, n) in [("company", 0xc1), ("person", 2)] {
+            let why = told(&f, Messages, object, n).await.unwrap_err();
+            assert!(why.contains("that has some"), "{why}");
+            assert!(told(&f, Events, object, n).await.is_ok());
+        }
+        write(&f, 0x3002, 0xa3, json!({"targetCompanyId": uuid(0xc3)})).await;
+        assert!(told(&f, Events, "company", 0xc3).await.is_err());
+        assert!(told(&f, Messages, "company", 0xc3).await.is_ok());
+
+        write(&f, 0x3004, 0xa4, json!({"calendarEventId": uuid(0xe1)})).await;
+        for (event, held) in [(0xe1, true), (0xe2, false)] {
+            let executor = Executor {
+                store: &f.store,
+                workspace: &f.workspace,
+                options: &f.options,
+                gate: None,
+            };
+            let event = Uuid::parse_str(&uuid(event)).unwrap();
+            assert_eq!(executor.is_recorded(event).await.unwrap(), held);
+        }
+
+        f.options.served.remove(&Uuid::from_u128(0x3003));
+        let why = told(&f, Events, "company", 0xc1).await.unwrap_err();
+        assert!(why.contains("not served natively"), "{why}");
+    });
 }
 
 test_with!(

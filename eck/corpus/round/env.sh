@@ -29,6 +29,7 @@ ECK_PORT_RECORDS=$((ECK_PORT_BASE + 15))  # 3495
 ECK_PORT_WRITES=$((ECK_PORT_BASE + 16))   # 3496
 ECK_PORT_EVIDENCE=$((ECK_PORT_BASE + 17)) # 3497
 ECK_PORT_REFUSALS=$((ECK_PORT_BASE + 18)) # 3498
+: "${ECK_PORT_SCREENS:=$((ECK_PORT_BASE + 19))}" # 3499
 
 # suffix of docker container names and of the per-run key files under private/
 : "${ECK_TAG:=}"

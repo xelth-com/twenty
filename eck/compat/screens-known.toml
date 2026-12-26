@@ -1,0 +1,149 @@
+# What a user of the stock frontend is still shown and should not be, each with the package that ends it (WP-089). The walk of the round
+# (`corpus/round/screens.sh round`) fails on every message, console error, empty page and loader without an end that no entry names.
+#
+#   package     the package that ends it; "reference": the reference shows the same; "decided": it stays, `why` says by which decision
+#   why         one line
+#   operations  the refused operations that are its cause: a message, an empty page and a loader belong to each operation refused on that screen, and
+#               each has to be named; a console error belongs to the one whose reason it repeats
+#   says        a part of the text shown
+#   screens     a regular expression over "<visit> <tab>" (`contract/<release>/screens/plan.json`)
+#   seen        of message, console, loader, empty: only these; "nothing": the operations are refused and nobody sees it, they explain nothing
+#   as          admin or guest: only this walk
+#
+# An entry needs operations, says or screens; all it states has to hold. A package that serves a thing takes its entry out, and the walk prints every entry
+# that named nothing.
+
+[[known]]
+package = "WP-077"
+why = "roles and their members, the single forms of a key and of a webhook, an invitation, a link to reset a password"
+operations = [
+    "GetRoles", "GetApiKey", "GetWebhook", "GetWorkspaceFromInviteHash", "ValidatePasswordResetToken",
+]
+
+[[known]]
+package = "WP-077"
+why = "the page of a role that asks for no roles, as the page before it was refused them"
+screens = "^settings-role-"
+says = "This page isn't available."
+
+[[known]]
+package = "WP-078"
+why = "a files field that holds a value: its address is signed per call"
+operations = [
+    "FindManyAttachments", "FindOneAttachment", "FindManyEckProbes", "FindOneEckProbe",
+]
+
+[[known]]
+package = "WP-092"
+why = "the mail and the events of a record that has some, the opt-outs"
+operations = [
+    "GetTimelineThreadsFromObjectRecord", "GetTimelineThreadChannelsFromObjectRecord", "GetTimelineCalendarEventsFromObjectRecord",
+    "CallRecordingIdForCalendarEvent", "MessageSuppressions",
+]
+
+[[known]]
+package = "WP-099"
+why = "the charts of a dashboard and the sums of its numbers"
+operations = [
+    "PieChartData", "LineChartData", "BarChartData", "AggregateOpportunities", "AggregateCompanies",
+]
+
+[[known]]
+package = "WP-094"
+why = "front components"
+operations = [
+    "GenerateFrontComponentApplicationTokenPair", "FindOneFrontComponent",
+]
+
+[[known]]
+package = "WP-093"
+why = "agents and the assistant: hidden, reached by an address that is typed"
+operations = [
+    "FindOneAgent", "GetAgentRunInsights", "GetChatMessages", "OnAgentChatEvent",
+]
+
+[[known]]
+package = "WP-093"
+why = "a conversation reached by an address that is typed: the chat is hidden and its pages wait for it"
+screens = "^(pages-ai-chat|record-inboxthread)"
+seen = ["loader", "message"]
+
+[[known]]
+package = "WP-095"
+why = "a second factor cannot be set up"
+operations = [
+    "initiateOTPProvisioningForAuthenticatedUser", "twoFactorAuthenticationRecoveryStatus",
+]
+
+[[known]]
+package = "decided"
+why = "the agreement on data processing is a vendor's text; no page links to it"
+operations = [
+    "GetDpaAgreements", "GetDpaPreview",
+]
+
+[[known]]
+package = "decided"
+why = "UpdateWorkspace: the page of general settings writes the time zone it finds by itself"
+operations = [
+    "UpdateWorkspace",
+]
+seen = ["console"]
+
+[[known]]
+package = "decided"
+why = "refused, and the page says nothing about it: usage and rules of the paid plan, a draft and a tarball nobody has"
+operations = [
+    "GetUsageAnalytics", "FindManyValidationRules", "FindValidationRulesReadingField", "GetConnectedImapSmtpCaldavAccount",
+    "FindApplicationRegistrationVariables", "BillingPartnerCode", "GetMessageThreadChannel",
+]
+seen = ["nothing"]
+
+[[known]]
+package = "reference"
+why = "the frontend draws an icon with a variable in its size"
+seen = ["console"]
+says = "<svg> attribute"
+
+[[known]]
+package = "reference"
+why = "a page of the documentation in a frame asks for the camera and the microphone"
+screens = "^pages-page-layout-page-documentation"
+seen = ["console"]
+says = "Potential permissions policy violation"
+
+[[known]]
+package = "reference"
+why = "a draft of a front component that is gone, by a made-up id"
+screens = "^pages-front-component-preview"
+
+[[known]]
+package = "reference"
+why = "a member without the right to workflows has no page of a run"
+screens = "^record-workflowrun"
+says = "This page isn't available."
+as = "guest"
+
+[[known]]
+package = "reference"
+why = "a member without the right to agents is refused their list"
+operations = ["FindManyAgents"]
+as = "guest"
+
+[[known]]
+package = "reference"
+why = "a link to confirm an address with a made-up token"
+screens = "^signed-out-verify-email"
+says = "Invalid email verification link."
+
+[[known]]
+package = "reference"
+why = "an address of a mailbox that is gone is left empty"
+screens = "^(redirects-accounts-configuration|settings-app-preferences-account-configuration)"
+seen = ["empty"]
+
+[[known]]
+package = "reference"
+why = "the reader of PDF files is loaded from another host, which the walk closes; seen on the reference, on ours when WP-078 serves the file"
+screens = "^record-attachment"
+says = "PDF file"

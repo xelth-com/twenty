@@ -23,6 +23,7 @@ import { loadDefinitions, selectionOf, upperFirst } from './twin-cases.mjs';
 import { firstDiff } from './twin-lib.mjs';
 import { makeScenes, textOfOp } from './write-effects-cases.mjs';
 import { openBox } from './write-effects-sql.mjs';
+import { whyRefused } from './refusal.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
@@ -38,7 +39,7 @@ const lib = loadDefinitions(path.resolve(opt('definitions', '')));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const DEPENDENTS = ['person', 'company', 'opportunity', 'note', 'task', 'eckProbe', 'noteTarget', 'taskTarget', 'attachment', 'timelineActivity'];
 const refused = (r) => r.json?.errors?.[0]?.extensions?.code === 'eck_unsupported';
-const reasonOf = (r) => String(r.json.errors[0].message).replace(/^not served natively: /, '');
+const reasonOf = (r) => whyRefused(r.json.errors[0].message);
 
 const makeSide = ({ name, base, key, origin, paced }) => {
   let next = 0;
@@ -291,6 +292,8 @@ if (RECORD) {
   const raw = JSON.parse(fs.readFileSync(path.resolve(opt('definitions', '')), 'utf8'));
   const about = new Set(DEPENDENTS.map((name) => lib.object(name).id));
   for (const f of raw.fields) if (f.settings?.relationType === 'MANY_TO_ONE' && [f.relation, ...(f.morphRelations ?? [])].some((r) => about.has(r?.targetObjectMetadata?.id))) about.add(f.objectMetadataId);
+  // the objects whose records have activities through the participants of a message or an event
+  for (const name of ['message', 'messageThread', 'calendarEvent']) about.add(lib.object(name).id);
   const data = answer.json.data;
   data.navigationMenuItems = data.navigationMenuItems.filter((i) => i.targetRecordId);
   fs.writeFileSync(path.join(RECORD, 'state.json'), JSON.stringify(data));

@@ -17,6 +17,7 @@ use crm_core::document::{datetime_to_shown, key_entries, present, Data, KeyKind}
 use crm_core::metadata::{
     join_column_name, FieldMetadata, FieldType, ObjectMetadata, RelationType, WorkspaceMetadata,
 };
+use crm_core::select::{holds_marker, WITHHELD_MARKER};
 use crm_store::IndexSpec;
 use serde_json::{json, Map, Value};
 use uuid::Uuid;
@@ -642,6 +643,17 @@ impl EffectRules {
             for through in &self.through {
                 self.through_event(workspace, object, through, event, &diff, seen, &mut out)?;
             }
+        }
+        // the reference keeps the true value there and shows it to every reader of the timeline
+        let unknown = |activity: &Activity| {
+            activity.cached_name == WITHHELD_MARKER
+                || activity.properties.values().any(holds_marker)
+        };
+        if out.iter().any(unknown) {
+            return Err(format!(
+                "a write of a record of `{}` whose timeline activity keeps a value that was withheld from the import",
+                object.name_singular
+            ));
         }
         Ok(out)
     }

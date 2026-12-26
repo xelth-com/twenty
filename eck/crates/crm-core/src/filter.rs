@@ -17,9 +17,11 @@
 //! ([`crate::leaf`]); every value is a binding ([`Binds`]).
 
 use serde_json::Value;
+use uuid::Uuid;
 
 use crate::leaf::{is_composite_key, resolve_leaf, Leaf, LeafKind};
-use crate::metadata::ObjectMetadata;
+use crate::metadata::{FieldMetadata, FieldType, ObjectMetadata, RelationType, WorkspaceMetadata};
+use crate::relation::to_many_link;
 use crate::{Binds, Rejection, Unsupported};
 
 /// The deepest nesting of `and` / `or` / `not` served.
@@ -37,6 +39,23 @@ pub struct Compiled {
     /// The stored keys (a field's name, or a join column's name) the filter reads, each once, in the order they were met. The
     /// soft-delete rule the compiler adds is the engine's own and is not in it. This is what a permission check asks about.
     pub fields: Vec<String>,
+    /// What the condition needs read before it: see [`RelatedIds`]. Empty but for [`compile_in`].
+    pub related: Vec<RelatedIds>,
+}
+
+/// A one-to-many relation a filter goes through (`{listMemberships: {listId: …}}`). The reference asks for each record whether a child
+/// `EXISTS`; here the children are read once, before the statement, and `Compiled::condition` asks whether the record's id is among
+/// the parents they name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RelatedIds {
+    /// The binding that takes the list of ids (bound to an empty list until it is read).
+    pub binding: String,
+    /// The object the relation points at.
+    pub object: Uuid,
+    /// The column of its records that holds the parent's id.
+    pub join_key: String,
+    /// The condition on its records.
+    pub condition: String,
 }
 
 /// A condition as the pair described in the module documentation.
@@ -64,10 +83,15 @@ impl Tri {
 }
 
 struct Ctx<'a> {
+    /// Known only where a filter may go through a relation.
+    workspace: Option<&'a WorkspaceMetadata>,
     object: &'a ObjectMetadata,
     binds: &'a mut Binds,
     names_deleted_at: bool,
     fields: Vec<String>,
+    related: Vec<RelatedIds>,
+    /// Inside the conditions of a relation.
+    in_relation: bool,
 }
 
 /// Compiles the filter argument of a request (`None` when absent) and adds
@@ -80,6 +104,16 @@ pub fn compile(
     compile_with(object, filter, binds, true)
 }
 
+/// As [`compile`], for a caller that reads the [`RelatedIds`] the filter asks for: only here may a filter go through a relation.
+pub fn compile_in(
+    workspace: &WorkspaceMetadata,
+    object: &ObjectMetadata,
+    filter: Option<&Value>,
+    binds: &mut Binds,
+) -> Result<Compiled, Unsupported> {
+    compile_any(Some(workspace), object, filter, binds, true)
+}
+
 /// Like [`compile`], with the soft-delete rule left out when `soft_delete_rule` is false: a bulk mutation
 /// matches the rows its filter names, deleted ones included (WP-037); the filter's own words about
 /// `deletedAt` count as they are.
@@ -89,11 +123,24 @@ pub fn compile_with(
     binds: &mut Binds,
     soft_delete_rule: bool,
 ) -> Result<Compiled, Unsupported> {
+    compile_any(None, object, filter, binds, soft_delete_rule)
+}
+
+fn compile_any(
+    workspace: Option<&WorkspaceMetadata>,
+    object: &ObjectMetadata,
+    filter: Option<&Value>,
+    binds: &mut Binds,
+    soft_delete_rule: bool,
+) -> Result<Compiled, Unsupported> {
     let mut ctx = Ctx {
+        workspace,
         object,
         binds,
         names_deleted_at: false,
         fields: Vec::new(),
+        related: Vec::new(),
+        in_relation: false,
     };
     let tri = match filter {
         None | Some(Value::Null) => None,
@@ -104,9 +151,13 @@ pub fn compile_with(
         parts.push(tri.t);
     }
     if soft_delete_rule && !ctx.names_deleted_at {
-        if let Ok(leaf) = resolve_leaf(object, "deletedAt", None) {
-            let p = leaf.expr();
-            parts.push(format!("({p} = NONE OR {p} = NULL)"));
+        parts.extend(live_rule(object));
+        // the children follow the rule of the records: their own word on `deletedAt` does not lift it (recorded, `inner-deleted`)
+        for related in &mut ctx.related {
+            let child = workspace.and_then(|workspace| workspace.object_by_id(related.object));
+            if let Some(rule) = child.and_then(live_rule) {
+                related.condition = format!("{} AND {rule}", related.condition);
+            }
         }
     }
     let condition = if parts.is_empty() {
@@ -118,7 +169,14 @@ pub fn compile_with(
         condition,
         names_deleted_at: ctx.names_deleted_at,
         fields: ctx.fields,
+        related: ctx.related,
     })
+}
+
+/// The soft-delete rule, for an object that has one.
+fn live_rule(object: &ObjectMetadata) -> Option<String> {
+    let p = resolve_leaf(object, "deletedAt", None).ok()?.expr();
+    Some(format!("({p} = NONE OR {p} = NULL)"))
 }
 
 fn and_all(parts: Vec<Tri>) -> Option<Tri> {
@@ -232,7 +290,13 @@ fn group(ctx: &mut Ctx<'_>, value: &Value, depth: usize) -> Result<Option<Tri>, 
                 }
             }
             field => {
-                if let Some(tri) = field_condition(ctx, field, operand)? {
+                let relation = ctx
+                    .object
+                    .field_by_name(field)
+                    .filter(|field| ctx.workspace.is_some() && field.field_type.is_relation());
+                if let Some(relation) = relation {
+                    parts.push(relation_condition(ctx, relation, operand, depth)?);
+                } else if let Some(tri) = field_condition(ctx, field, operand)? {
                     parts.push(tri);
                 }
             }
@@ -291,6 +355,83 @@ fn field_condition(
         }
     }
     Ok(and_all(parts))
+}
+
+/// `{ relation: { … } }` for a one-to-many relation: true for a record one of whose children meets all the conditions inside. Never
+/// unknown (`EXISTS`), and with nothing inside it asks for any child. The two errors are the reference's own
+/// (`eck/contract/v2.74.0/relation-filter/`); everything else about relations is refused by name.
+fn relation_condition(
+    ctx: &mut Ctx<'_>,
+    field: &FieldMetadata,
+    operand: &Value,
+    depth: usize,
+) -> Result<Tri, Unsupported> {
+    let object = ctx.object;
+    let refusal = |why: &str| {
+        let owner = &object.name_singular;
+        format!(
+            "a filter through the relation `{}` of {owner}: {why}",
+            field.name
+        )
+    };
+    let rejected = |message: String, shown: String| {
+        Unsupported::rejected(
+            refusal("the reference refuses it with an error of its own"),
+            Rejection {
+                message,
+                sub_code: "INVALID_ARGS_FILTER".into(),
+                user_friendly_message: shown,
+                code: "BAD_USER_INPUT".into(),
+            },
+        )
+    };
+    let to_many = matches!(
+        &field.relation,
+        Some(relation) if relation.relation_type == Some(RelationType::OneToMany)
+    );
+    if ctx.in_relation && field.is_active && field.field_type == FieldType::Relation {
+        return Err(rejected(
+            "Relation filter nesting deeper than 1 hop is not supported".into(),
+            "Relation filters can only traverse one relation deep".into(),
+        ));
+    }
+    if ctx.in_relation || !field.is_active || field.is_morph_head() || !to_many {
+        return Err(Unsupported::new(refusal(
+            "only a one-to-many relation of the records themselves is served",
+        )));
+    }
+    if field.field_type != FieldType::Relation {
+        let name = &field.name;
+        return Err(rejected(
+            format!("Cannot filter by relation field \"{name}\""),
+            format!("Invalid filter: filtering by relation field \"{name}\" is not supported"),
+        ));
+    }
+    let Some(workspace) = ctx.workspace else {
+        return Err(Unsupported::new(refusal("not served here")));
+    };
+    let link = to_many_link(workspace, object, field)?;
+    let Some(target) = workspace.object_by_id(link.target) else {
+        return Err(Unsupported::new(refusal("the target object is not known")));
+    };
+    let mut inside = Ctx {
+        workspace: ctx.workspace,
+        object: target,
+        binds: &mut *ctx.binds,
+        names_deleted_at: false,
+        fields: Vec::new(),
+        related: Vec::new(),
+        in_relation: true,
+    };
+    let condition = group(&mut inside, operand, depth + 1)?.map_or("true".into(), |tri| tri.t);
+    let bound = ctx.binds.bind(Value::Array(Vec::new()));
+    ctx.related.push(RelatedIds {
+        binding: bound.trim_start_matches('$').to_string(),
+        object: link.target,
+        join_key: link.join_key,
+        condition,
+    });
+    Ok(Tri::two_valued(format!("(data.id IN {bound})")))
 }
 
 /// Notes the stored key a leaf reads (the first segment of its path), once.
@@ -687,6 +828,83 @@ mod tests {
 
     fn refused(filter: Value) -> String {
         compiled(filter).expect_err("must be refused").0
+    }
+
+    fn of_companies(
+        filter: Value,
+    ) -> Result<(Compiled, serde_json::Map<String, Value>), Unsupported> {
+        let workspace = crate::test_support::workspace();
+        let company = workspace.object_by_name_singular("company").unwrap();
+        let mut binds = Binds::new();
+        let compiled = compile_in(&workspace, company, Some(&filter), &mut binds)?;
+        Ok((compiled, binds.into_map()))
+    }
+
+    #[test]
+    fn a_filter_through_a_one_to_many_relation_asks_whether_the_record_is_among_the_parents() {
+        let live = "(data.deletedAt = NONE OR data.deletedAt = NULL)";
+        let (compiled, binds) = of_companies(
+            json!({"people": {"jobTitle": {"eq": "CEO"}, "name": {"firstName": {"is": "NOT_NULL"}}}}),
+        )
+        .unwrap();
+        assert_eq!(
+            compiled.condition,
+            format!("(data.id IN $crm_f1) AND {live}")
+        );
+        assert!(compiled.fields.is_empty(), "the fields are the child's");
+        assert_eq!(binds["crm_f1"], json!([]));
+        let [people] = compiled.related.as_slice() else {
+            panic!("{:?}", compiled.related);
+        };
+        assert_eq!(people.binding, "crm_f1");
+        assert_eq!(
+            people.object,
+            Uuid::from_u128(crate::test_support::PERSON_ID)
+        );
+        assert_eq!(people.join_key, "companyId");
+        // both conditions are asked of the same child
+        assert!(people.condition.contains("data.jobTitle = $crm_f0"));
+        assert!(people
+            .condition
+            .contains(" AND (data.name.firstName != NONE"));
+        assert!(people.condition.ends_with(&format!(" AND {live}")));
+
+        // nothing inside: any living child; a negation is the plain opposite
+        let (compiled, _) = of_companies(json!({"not": {"people": {}}})).unwrap();
+        assert!(compiled.condition.starts_with("!((data.id IN $crm_f0))"));
+        assert_eq!(compiled.related[0].condition, format!("true AND {live}"));
+
+        // the child's own word on `deletedAt` lifts nothing, the root's lifts the rule for both
+        let (compiled, _) =
+            of_companies(json!({"people": {"deletedAt": {"is": "NOT_NULL"}}})).unwrap();
+        assert!(compiled.condition.ends_with(live));
+        assert!(compiled.related[0].condition.ends_with(live));
+        let (compiled, _) =
+            of_companies(json!({"people": {}, "deletedAt": {"is": "NOT_NULL"}})).unwrap();
+        assert!(!compiled.condition.contains(live));
+        assert_eq!(compiled.related[0].condition, "true");
+    }
+
+    #[test]
+    fn what_the_reference_rejects_in_a_filter_through_a_relation_is_rejected_in_its_words() {
+        let rejection = |filter: Value| of_companies(filter).unwrap_err().1.unwrap().message;
+        assert_eq!(
+            rejection(json!({"people": {"company": {"name": {"eq": "x"}}}})),
+            "Relation filter nesting deeper than 1 hop is not supported"
+        );
+        assert_eq!(
+            rejection(json!({"people": {"id": {"eq": "x"}}})),
+            "Invalid UUID value 'x' for field \"id\""
+        );
+        // a relation that is not one to many, and any relation where nobody reads the children first
+        let workspace = crate::test_support::workspace();
+        let to_one = json!({"company": {"name": {"eq": "x"}}});
+        let refusal = compile_in(&workspace, &person(), Some(&to_one), &mut Binds::new());
+        assert_eq!(refusal.unwrap_err().1, None);
+        let company = workspace.object_by_name_singular("company").unwrap();
+        let to_many = json!({"people": {}});
+        let refusal = compile(company, Some(&to_many), &mut Binds::new());
+        assert_eq!(refusal.unwrap_err().1, None);
     }
 
     #[test]

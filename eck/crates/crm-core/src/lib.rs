@@ -17,6 +17,7 @@ pub mod metadata;
 pub mod model_edit;
 pub mod order;
 pub mod page;
+pub mod people;
 pub mod relation;
 pub mod select;
 #[cfg(test)]

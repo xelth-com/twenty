@@ -37,6 +37,7 @@ import { ECK, CORPUS_DIR } from './lib.mjs';
 import * as L from './perm-lib.mjs';
 import { corpusRequests, viewToolReads, diffPaths, collapsePaths } from './view-writes-lib.mjs';
 import { REC, readJson } from './view-rules-lib.mjs';
+import { whyRefused } from './refusal.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -212,7 +213,7 @@ const runCase = async (c) => {
   for (const id of [...idsIn(request.variables), ...idsIn(rec.response.body?.data)]) if (tainted.has(id)) touches = true;
   if (code === 'eck_unsupported') {
     tally.byName += 1; note(part, 'byName');
-    count(byNameReasons, String(r.body.errors[0].message).replace(UUIDS, '<id>').replace(/^not served natively: /, '').slice(0, 150));
+    count(byNameReasons, whyRefused(r.body.errors[0].message).replace(UUIDS, '<id>').slice(0, 150));
     if (recordedOk) {
       // the reference changed something that ours did not: the rows it names (and makes) are different from here on
       taint(request.variables);

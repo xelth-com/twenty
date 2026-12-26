@@ -11,7 +11,7 @@ use tracing::{info, warn};
 
 use super::write::MAX_ATTEMPTS;
 use super::{Current, StateServing};
-use crate::native::UNSUPPORTED_CODE;
+use crate::native::{refusal, UNSUPPORTED_CODE};
 
 /// What one making of an answer left in the store.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,7 +39,7 @@ impl Unsettled {
         match self {
             Unsettled::Unreadable(why) => (
                 UNSUPPORTED_CODE,
-                format!("not served natively: the stored workspace state cannot be read: {why}"),
+                format!("not served natively: {}", unreadable(why)),
             ),
             Unsettled::Moved => (
                 "eck_model_moved",
@@ -55,9 +55,16 @@ impl Unsettled {
     }
 
     pub fn refusal(&self) -> Value {
+        if let Unsettled::Unreadable(why) = self {
+            return refusal(&unreadable(why));
+        }
         let (code, message) = self.told();
         refusal_of(code, message)
     }
+}
+
+fn unreadable(why: &str) -> String {
+    format!("the stored workspace state cannot be read: {why}")
 }
 
 fn refusal_of(code: &str, message: String) -> Value {

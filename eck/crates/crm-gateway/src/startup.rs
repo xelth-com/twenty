@@ -27,17 +27,19 @@ use tracing::{info, warn};
 use crate::identity::project::project_held;
 use crate::identity::Authenticated;
 use crate::locale::{Spoken, SOURCE};
-use crate::native::{refusal, Native, Verdict};
+use crate::native::{reason_of, refusal, Native, Verdict};
 use crate::release::contract_text;
-use crate::state::{Current, Wrote};
+use crate::state::{rights, Current, Wrote};
 use crate::stream::{self, Caps, Streams};
 
 /// The root fields this layer decides: a request with one of them is never forwarded and never reaches the state's reader.
-pub const OWNED: [&str; 18] = [
+pub const OWNED: [&str; 20] = [
     "currentUser",
     "myConnectedAccounts",
     "myMessageChannels",
     "myCalendarChannels",
+    "myApplicationPreferences",
+    "callRecordingIdForCalendarEvent",
     "agentChatChannels",
     "agentChatChannelSummaries",
     "agentChatChannelThreadIds",
@@ -54,13 +56,28 @@ pub const OWNED: [&str; 18] = [
     "onEventSubscription",
 ];
 
-/// The operations whose "empty answer" can be switched on, one by one (`ECK_CRM_EMPTY_ANSWERS`): a feature this server
-/// does not have, answered as a list with nothing in it - a deliberate difference from the reference, which answers
-/// with rows. **Off by default; the supervisor switches each on.**
-pub const EMPTY_ANSWER_CAPABLE: [&str; 4] = [
+/// The right to use the assistant: the reference asks for it before it says what the caller has used (`ai-chat-usage.resolver.ts`).
+const ASSISTANT: &str = "AI";
+
+/// The empty lists that are the truth of this server, and answered unless `ECK_CRM_EMPTY_ANSWERS` says otherwise.
+const EMPTY_BY_DEFAULT: [&str; 4] = [
+    // while the store holds no connected account and nothing here can make one; the reference without one says the same
+    // (`contract/v2.74.0/fresh/birth-1/calls.json`). WP-092 takes these three out
     "myConnectedAccounts",
     "myMessageChannels",
     "myCalendarChannels",
+    // while no installed application has a menu item, a variable, a connection or a health check of the user's own
+    // (`contract/v2.74.0/screens/answers.json`). WP-094 takes it out
+    "myApplicationPreferences",
+];
+
+/// Every operation that can be answered as a list with nothing in it. The last is not true of the reference, which has the channel
+/// "General": only where it is named.
+pub const EMPTY_ANSWER_CAPABLE: [&str; 5] = [
+    EMPTY_BY_DEFAULT[0],
+    EMPTY_BY_DEFAULT[1],
+    EMPTY_BY_DEFAULT[2],
+    EMPTY_BY_DEFAULT[3],
     "agentChatChannels",
 ];
 
@@ -68,7 +85,7 @@ pub const EMPTY_ANSWER_CAPABLE: [&str; 4] = [
 /// switched on.
 pub fn not_served(name: &str, empty_answers: &BTreeSet<String>) -> Option<String> {
     let why = match name {
-        "myConnectedAccounts" | "myMessageChannels" | "myCalendarChannels" | "agentChatChannels" => {
+        name if EMPTY_ANSWER_CAPABLE.contains(&name) => {
             if empty_answers.contains(name) {
                 return None;
             }
@@ -105,6 +122,15 @@ pub fn served_in_part(name: &str) -> Option<&'static str> {
         "currentUser" => Some(
             "to a session only; not with `userWorkspaces`, `workspaces` or the view lists of `currentWorkspace` selected; not for a \
              role whose permissions cannot be computed",
+        ),
+        "myConnectedAccounts" | "myMessageChannels" | "myCalendarChannels" => Some(
+            "an empty list, while nothing here can connect an account (WP-092)",
+        ),
+        "myApplicationPreferences" => Some(
+            "an empty list, while no installed application has a setting of the user's own (WP-094)",
+        ),
+        "callRecordingIdForCalendarEvent" => Some(
+            "to a session that may read recordings, for an event without one; the recording of an event that has one is refused by name (WP-092)",
         ),
         "onEventSubscription" => Some(
             "the stream carries what writes of views and of the navigation menu change; no record event and no queue job is ever sent (WP-079)",
@@ -217,7 +243,7 @@ pub struct StartupConfig {
 impl Default for StartupConfig {
     fn default() -> StartupConfig {
         StartupConfig {
-            empty_answers: BTreeSet::new(),
+            empty_answers: EMPTY_BY_DEFAULT.map(String::from).into(),
             caps: Caps::default(),
             keepalive: stream::KEEPALIVE,
             next_every: stream::NEXT_EVERY,
@@ -226,7 +252,7 @@ impl Default for StartupConfig {
 }
 
 impl StartupConfig {
-    /// From the environment: `ECK_CRM_EMPTY_ANSWERS` (a list of operations, none by default) and the two caps.
+    /// From the environment: `ECK_CRM_EMPTY_ANSWERS` (a list of operations in place of the default one, or `none`) and the two caps.
     pub fn from_lookup(
         mut lookup: impl FnMut(&str) -> Option<String>,
     ) -> anyhow::Result<StartupConfig> {
@@ -235,7 +261,9 @@ impl StartupConfig {
             .map(|r| r.trim().to_owned())
             .filter(|r| !r.is_empty())
         {
-            for name in raw.split(',').map(str::trim).filter(|n| !n.is_empty()) {
+            config.empty_answers.clear();
+            let names = raw.split(',').map(str::trim);
+            for name in names.filter(|n| !n.is_empty() && raw != "none") {
                 if !EMPTY_ANSWER_CAPABLE.contains(&name) {
                     bail!(
                         "{ENV_EMPTY_ANSWERS}: {name:?} cannot be answered empty; the operations that can are {}",
@@ -393,6 +421,7 @@ impl Startup {
                 .await;
         }
         let mut data = Map::new();
+        let mut errors = Vec::new();
         for field in &fields {
             if field.name == "__typename" {
                 continue;
@@ -409,6 +438,17 @@ impl Startup {
             };
             let value = match field.name.as_str() {
                 "currentUser" => self.current_user(native, auth, session, spoken).await,
+                "callRecordingIdForCalendarEvent" => {
+                    native.no_recording_of_event(auth, &args).await
+                }
+                // null for whoever may use the assistant: there is none here, and so no usage and no credits to show
+                "aiChatUsage" | "aiChatUserCreditsUsage" => {
+                    let held = holds(native, auth, ASSISTANT).await;
+                    if let Ok(false) = held {
+                        errors.push(rights::refused_root());
+                    }
+                    held.map(|_| Value::Null)
+                }
                 name => self
                     .operation(session, name, &args)
                     .map_err(|why| refusal(&why)),
@@ -439,8 +479,12 @@ impl Startup {
                 Err(r) => return reply(refusal(&r.message), false),
             }
         }
-        info!(operations = %names.join(","), "start-up operation served");
-        reply(json!({ "data": Value::Object(data) }), true)
+        info!(operations = %names.join(","), refused = errors.len(), "start-up operation served");
+        let mut answer = json!({ "data": Value::Object(data) });
+        if !errors.is_empty() {
+            answer["errors"] = Value::Array(errors);
+        }
+        reply(answer, true)
     }
 
     /// The arguments of a root field against the schema: no argument it does not have, none missing that it requires, each
@@ -490,13 +534,7 @@ impl Startup {
         }
         match name {
             // switched on (`not_served`): a feature this server does not have
-            "myConnectedAccounts"
-            | "myMessageChannels"
-            | "myCalendarChannels"
-            | "agentChatChannels" => Ok(json!([])),
-            // both are `null` for the two callers that asked (the key is refused: "requires a token bound to a user workspace");
-            // this server has no AI chat and so no usage and no credits to show
-            "aiChatUsage" | "aiChatUserCreditsUsage" => Ok(Value::Null),
+            name if EMPTY_ANSWER_CAPABLE.contains(&name) => Ok(json!([])),
             // nothing here can authorise an application, so a member has authorised none; the reference says the same to its callers
             "currentUserApplicationAuthorizations" => Ok(json!([])),
             "addQueryToEventStream" => {
@@ -791,7 +829,7 @@ impl Startup {
             "deletedWorkspaceMembers": deleted,
             "currentUserWorkspace": {
                 "id": membership.membership.id.as_str(),
-                "permissionFlags": computed.permission_flags,
+                "permissionFlags": self.intrinsics.not_served().told(&computed.permission_flags),
                 "isImpersonating": false,
                 // what every member starts with; `updateInboxNotificationSettings` is not served, so nobody has changed it
                 "inboxNotificationLevel": "ALL_FOLLOWED",
@@ -827,7 +865,9 @@ impl Startup {
                 .ok_or_else(|| "the workspace members could not be read".to_owned()),
             Verdict::Refused(v) => Err(format!(
                 "the workspace members are not served by the record path: {}",
-                v["errors"][0]["message"].as_str().unwrap_or("refused")
+                reason_of(&v)
+                    .or_else(|| v["errors"][0]["message"].as_str())
+                    .unwrap_or("refused")
             )),
             Verdict::Forward => Err("the workspace members were not served natively".into()),
         }
@@ -847,12 +887,15 @@ fn not_built(name: &str) -> String {
         ),
         "myMessageChannels" => ("message channels", "1 to 5 channels per caller"),
         "myCalendarChannels" => ("calendar channels", "1 to 3 channels per caller"),
+        "myApplicationPreferences" => (
+            "settings of an application that are the user's own",
+            "the applications that have some",
+        ),
         _ => ("agent chat channels", "one channel (\"General\")"),
     };
     format!(
         "{name} is not built: this server has no {what} (the objects are not among the imported ones and nothing can create \
-         them); the reference answers with {reference}. The empty answer is switched on per operation with {ENV_EMPTY_ANSWERS}, \
-         and is off"
+         them); the reference answers with {reference}. The empty answer is switched off"
     )
 }
 
@@ -876,6 +919,19 @@ fn set_user_workspace_id(member: &mut Value) {
             m.insert("userWorkspaceId".into(), id);
         }
     }
+}
+
+/// Does the caller's role hold this right? `Err`: the body of the refusal.
+async fn holds(native: &Native, auth: &Authenticated, right: &str) -> Result<bool, Value> {
+    native
+        .state()
+        .settled(|current| async move {
+            let held = native.flags_of_caller(&current, auth).await;
+            (held.map(|held| held.contains(right)), Wrote::Nothing)
+        })
+        .await
+        .map_err(|unsettled| unsettled.refusal())?
+        .map_err(|why| refusal(&why))
 }
 
 fn permission_json(o: &crm_perm::ObjectPermissions, role_id: &str) -> Value {
@@ -967,12 +1023,15 @@ mod tests {
     }
 
     #[test]
-    fn every_empty_answer_is_off_unless_named() {
-        assert!(config(&[]).unwrap().empty_answers.is_empty());
-        assert!(config(&[(ENV_EMPTY_ANSWERS, "  ")])
-            .unwrap()
-            .empty_answers
-            .is_empty());
+    fn the_empty_answers_that_are_true_here_are_on_and_a_list_or_none_replaces_them() {
+        for unset in [&[][..], &[(ENV_EMPTY_ANSWERS, "  ")]] {
+            let on = config(unset).unwrap().empty_answers;
+            assert_eq!(on, EMPTY_BY_DEFAULT.map(String::from).into());
+            assert!(not_served("myConnectedAccounts", &on).is_none());
+            assert!(not_served("agentChatChannels", &on).is_some());
+        }
+        let none = config(&[(ENV_EMPTY_ANSWERS, "none")]).unwrap();
+        assert!(none.empty_answers.is_empty());
         let c = config(&[(ENV_EMPTY_ANSWERS, "myConnectedAccounts, agentChatChannels")]).unwrap();
         assert_eq!(
             c.empty_answers
@@ -1003,14 +1062,14 @@ mod tests {
     }
 
     #[test]
-    fn a_refusal_for_a_feature_this_server_lacks_says_what_the_reference_answers_and_how_to_switch_it_on(
+    fn a_refusal_for_a_feature_this_server_lacks_says_what_the_reference_answers_and_names_no_setting(
     ) {
         for name in EMPTY_ANSWER_CAPABLE {
             let why = not_built(name);
             assert!(
                 why.contains(name)
                     && why.contains("the reference answers with")
-                    && why.contains(ENV_EMPTY_ANSWERS),
+                    && !why.contains("ECK_"),
                 "{why}"
             );
         }

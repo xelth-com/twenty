@@ -109,30 +109,30 @@ pub async fn graphql(State(state): State<AppState>, req: Request) -> Response {
     let verdict = native
         .handle_request(&bytes, authenticated.as_ref(), &parts.headers)
         .await;
-    let verdict = match verdict {
-        Verdict::Answer(body) if locale::holds_friendly(&body) => {
-            let spoken = match &authenticated {
-                Some(auth) => native.locale_of(auth, &parts.headers).await,
-                None => locale::of_unauthenticated(&parts.headers),
-            };
-            match spoken {
-                Ok(spoken) => Verdict::Answer(locale::localise(body, spoken)),
-                Err(why) => {
-                    tracing::info!(%why, "a refusal is answered in English");
-                    Verdict::Answer(body)
-                }
-            }
-        }
-        other => other,
-    };
-    let mut response = match verdict {
+    let (body, answered) = match verdict {
         Verdict::Forward => {
             let req = Request::from_parts(parts, Body::from(bytes));
             return forward(State(state), req).await;
         }
-        Verdict::Answer(body) => json_response(&body, true),
-        Verdict::Refused(body) => json_response(&body, false),
+        Verdict::Answer(body) => (body, true),
+        Verdict::Refused(body) => (body, false),
     };
+    let body = if locale::holds_friendly(&body) {
+        let spoken = match &authenticated {
+            Some(auth) => native.locale_of(auth, &parts.headers).await,
+            None => locale::of_unauthenticated(&parts.headers),
+        };
+        match spoken {
+            Ok(spoken) => locale::localise(body, spoken),
+            Err(why) => {
+                tracing::info!(%why, "a refusal is answered in English");
+                body
+            }
+        }
+    } else {
+        body
+    };
+    let mut response = json_response(&body, answered);
     if let Some(identity) = &identity {
         crate::identity::reply::apply_cors(
             response.headers_mut(),
@@ -380,7 +380,11 @@ async fn metadata_authenticated(
         let handled = startup.handle(native, caller, &spoken, &bytes).await;
         let mut response = match handled {
             Handled::NotMine => None,
-            Handled::Reply { body, native } => Some(json_response(&body, native)),
+            Handled::Reply { body, native: true } => Some(json_response(&body, true)),
+            Handled::Reply { body, .. } => {
+                let spoken = spoken.as_deref().unwrap_or(locale::SOURCE);
+                Some(json_response(&locale::localise(body, spoken), false))
+            }
             Handled::Stream(response) => Some(response),
         };
         if let Some(response) = response.as_mut() {
@@ -479,8 +483,7 @@ impl crate::state::Callers for NativeCaller<'_> {
         let verdict = self.native.handle_by(current, &bytes, caller).await;
         match verdict {
             Verdict::Answer(body) => Ok(body),
-            Verdict::Refused(body) => Err(body["errors"][0]["message"]
-                .as_str()
+            Verdict::Refused(body) => Err(crate::native::reason_of(&body)
                 .unwrap_or("a read of records was refused")
                 .to_owned()),
             Verdict::Forward => Err(
@@ -507,8 +510,13 @@ fn json_response(body: &serde_json::Value, native: bool) -> Response {
 
 /// The refusal of a request that would be forwarded when no reference server is configured. Of a GraphQL request it also says what
 /// is decided about its root fields (`surface`).
-async fn no_upstream(method: &axum::http::Method, path: &str, body: Body) -> Response {
-    let general = "not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set)";
+async fn no_upstream(
+    method: &axum::http::Method,
+    path: &str,
+    spoken: &str,
+    body: Body,
+) -> Response {
+    let general = "no reference server is configured to forward it to";
     let graphql = crate::surface::ENDPOINTS.contains(&path);
     let mut why = general.to_owned();
     if graphql {
@@ -518,8 +526,8 @@ async fn no_upstream(method: &axum::http::Method, path: &str, body: Body) -> Res
             why.push_str(&crate::surface::Decisions::embedded().explain_body(path, &bytes));
         }
     }
-    let body = crate::native::refusal(&why).to_string();
-    tracing::info!(%method, path = %path.chars().take(120).collect::<String>(), "refused: {why}");
+    let body = locale::localise(crate::native::refusal(&why), spoken).to_string();
+    tracing::info!(%method, path = %path.chars().take(120).collect::<String>(), "refused, ECK_CRM_UPSTREAM is not set: {why}");
     let mut response = Response::new(Body::from(body));
     *response.status_mut() = if graphql {
         StatusCode::OK
@@ -542,7 +550,9 @@ pub async fn forward(State(state): State<AppState>, req: Request) -> Response {
 
     // No reference is configured: nothing is forwarded, and the refusal says so by name.
     if state.extras.no_upstream {
-        return no_upstream(&method, &path, body).await;
+        // the sentence is ours: the locale the page asks in is near enough
+        let spoken = locale::of_header(&parts.headers);
+        return no_upstream(&method, &path, spoken, body).await;
     }
 
     // Native identity: the two GraphQL endpoints have one door each (`graphql`, `metadata`). Another spelling

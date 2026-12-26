@@ -105,7 +105,7 @@ Recorded per caller (`01-navigation` and `03-record-pages` of each; where severa
 | `GetAgentChatChannelSummaries` | counts that depend on the caller (`assignedToMeCount`: 0 for the demo user and Admin, 1 for Member) | agent chat threads: a viewer-scoped object, refused by name since WP-052 | refused by name; no empty answer (it would be a different number) |
 | `GetAgentChatOpenThreadsSummary` | counts per caller (15 / 0 / 1 open threads) | same | refused by name |
 | `GetRecordPermissions` | per target record `canRead/Update/Delete/SoftDelete`; the same object (`agentChatThread`) asked of different callers gives different values per record (the record's owner) | record-level, viewer-scoped | refused by name (WP-067) |
-| `GetAiChatUsage` | `{aiChatUsage: null, aiChatUserCreditsUsage: null}` for the two callers that asked | no source needed | **served**, as recorded - the same constant for both; twin per caller in stage 2 (the key is refused with "requires a token bound to a user workspace": session only) |
+| `GetAiChatUsage` | both null for whoever holds the tool flag `AI`; for a Guest each is null with "Entity performing the request does not have permission" (`requiredPermissionFlags: [AI]` of `ai-chat-usage.resolver.ts`; seen in the walk of WP-089) | the flags of the caller's role | **served**: null, and the refusal of `compat/state-rights.json` for each without the flag. `startup-twin.mjs` asks it for every caller (a key is refused with "requires a token bound to a user workspace": session only) |
 | `CurrentUserSessions` | done (WP-065b) | - | done |
 | `FindManyTimelineActivityTypes` | the same list for every caller | `timelineActivityTypes` is a stored root (`serve` true) | already native; confirmed by the first-boot table in stage 2 |
 | `GetApplicationSdkClientChecksums` | the same two checksums for every caller | `applicationSdkClientChecksums` is a stored root | already native; confirmed in stage 2 |
@@ -182,8 +182,9 @@ The tests run on the real filesystem and on the machine's own rules (Windows nam
    show exactly these values; `availableWorkspaces` is the one workspace of the caller, with `loginToken` null (**no login token is ever made by a read**) and
    no sign-up workspaces (the reference lists two workspaces with a login token each); `userVars` is `{}` (the store holds no user variables and no
    connected accounts, so nothing needs reconnecting; the reference lists the caller's accounts that failed). `GetCurrentUser` is not refused because of any of these.
-2. *Part B stays as designed*: refused by name; every empty-answer switch off (`ECK_CRM_EMPTY_ANSWERS` names the operations to answer `[]`:
-   `myConnectedAccounts`, `myMessageChannels`, `myCalendarChannels`, `agentChatChannels`; any other name is a start-up error); `GetAiChatUsage` served
+2. *Part B stays as designed*: refused by name; the empty answers were off until WP-089. Since then `myConnectedAccounts`, `myMessageChannels`,
+   `myCalendarChannels` (until WP-092) and `myApplicationPreferences` (until WP-094) answer `[]`: `ECK_CRM_EMPTY_ANSWERS` names another list, which may hold
+   `agentChatChannels`, or `none`; any other name is a start-up error; `GetAiChatUsage` served
    (`null`, `null`); `FindOneFrontComponent` by twin: **refused** - the stored list of front components holds `applicationVariables` as null where the single
    form (session only) answers `{"WMS_ENGINE_URL": ...}`, the one field of five that differs, and the frontend asks for it.
 3. *The event stream follows the reference*: the comment, the one empty `next`, a comment every 12 s; an unknown stream id answers `false` (also for

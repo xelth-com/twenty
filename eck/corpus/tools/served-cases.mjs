@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { whyRefused } from './refusal.mjs';
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
@@ -25,10 +26,10 @@ export const servedShares = (rows) => {
   }
   return cases;
 };
-/** What was refused, per caller, operation and reason: `servedShares` cannot see one more refused request of an operation. */
+/** What was refused, per caller, operation and reason (its beginning: the reports cut it): `servedShares` cannot see one more refused request of an operation. */
 export const refusalsOf = (rows) => {
   const refusals = new Map();
-  for (const r of rows) if (r.kind === 'refused-by-name') { const key = `${r.caller} ${r.name}: ${r.why}`; refusals.set(key, (refusals.get(key) ?? 0) + 1); }
+  for (const r of rows) if (r.kind === 'refused-by-name') { const key = `${r.caller} ${r.name}: ${whyRefused(r.why).slice(0, 120)}`; refusals.set(key, (refusals.get(key) ?? 0) + 1); }
   return refusals;
 };
 const requestsOf = (rows) => {

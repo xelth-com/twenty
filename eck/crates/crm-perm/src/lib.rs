@@ -329,7 +329,7 @@ impl Intrinsics {
     }
 }
 
-/// Three stored values that only open a door to operations this server refuses, answered off (WP-067 decision 6): data in the
+/// Stored values that only open a door to operations this server refuses, answered off (WP-067 decision 6, WP-089): data in the
 /// permission table, never names in code. Each is a named difference from the reference.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct NotServed {
@@ -339,6 +339,9 @@ pub struct NotServed {
     pub entitlements: Vec<String>,
     /// Permission flags no role holds here: the object gated by one is all-false for everybody.
     pub permission_flags: Vec<String>,
+    /// Permission flags the frontend is not told of, so that it shows no page for what is not built. What one gates still follows
+    /// the role: a record stays reachable by its address.
+    pub hidden_permission_flags: Vec<String>,
 }
 
 impl NotServed {
@@ -355,7 +358,16 @@ impl NotServed {
             feature_flags: list("feature_flags")?,
             entitlements: list("entitlements")?,
             permission_flags: list("permission_flags")?,
+            hidden_permission_flags: list("hidden_permission_flags")?,
         })
+    }
+
+    /// Of the flags a caller holds, those the frontend is told of.
+    pub fn told<'a>(&self, held: &'a [String]) -> Vec<&'a str> {
+        held.iter()
+            .filter(|flag| !self.hidden_permission_flags.contains(flag))
+            .map(String::as_str)
+            .collect()
     }
 
     /// Answers off, in a `currentWorkspace` value, the feature flags and entitlements this server does not serve. Returns how many

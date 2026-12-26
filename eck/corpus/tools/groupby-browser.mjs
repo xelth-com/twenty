@@ -104,11 +104,9 @@ const signIn = async (s) => {
   if (r !== 'signed in') throw new Error(`${s.name}: sign-in: ${r}`);
   await s.b.settle({ quiet: 1500, timeout: 60000 });
 };
-const loaded = (s, text) => s.b.waitFor(`document.body.innerText.includes(${JSON.stringify(text)})`, 120000);
 const open = async (s, p, text) => {
   const since = Date.now();
-  await s.b.send('Page.navigate', { url: `${BASE}${p}` });
-  if (!(await loaded(s, text))) {
+  if (!(await s.b.load(`${BASE}${p}`, `document.body.innerText.includes(${JSON.stringify(text)})`))) {
     const standstill = await s.b.standstill(since);
     report.notes.push({ session: s.name, path: p, standstill });
     throw new Error(`${s.name}: ${p} did not show ${text}; ${JSON.stringify(standstill)}`);
@@ -307,8 +305,8 @@ const main = async () => {
       const stale = (await cards(S2)).find((c) => c.id === moved.id);
       rec.saw.beforeAskingAgain = stale ? `still in ${names[stale.col]} (no update by itself: automatic refetch is out of scope)` : 'not on screen';
       // the old page shows the text too until it is gone
-      await S2.b.evaluate('window.beforeReload = true'); await S2.b.send('Page.reload');
-      if (!(await S2.b.waitFor(`!window.beforeReload && document.body.innerText.includes('By Stage')`, 120000))) throw new Error('the page did not come back after the reload');
+      await S2.b.evaluate('window.beforeReload = true');
+      if (!(await S2.b.load(await S2.b.evaluate('location.href'), `!window.beforeReload && document.body.innerText.includes('By Stage')`))) throw new Error('the page did not come back after the reload');
       await sleep(2500); await S2.b.settle({ quiet: 2000, timeout: 60000 });
       const now = (await cards(S2)).find((c) => c.id === moved.id);
       rec.saw.afterAskingAgain = now ? names[now.col] : 'not on screen';

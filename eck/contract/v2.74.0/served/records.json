@@ -1,352 +1,342 @@
 {
  "servedBefore": 214,
- "stillServed": 210,
- "gained": 5,
+ "stillServed": 214,
+ "gained": 13,
  "notAsked": [],
- "lost": [
-  {
-   "id": "demo FindManyTimelineActivities: every request",
-   "why": "the `properties` of an entry about a message or an event are shown by the reference only to who may read that message or event, which its channels decide; the store holds no channels before WP-092, so the entry is refused by name instead of shown unasked (`crm-exec/src/timeline_read.rs`)"
-  },
-  {
-   "id": "admin FindManyTimelineActivities: every request",
-   "why": "the `properties` of an entry about a message or an event are shown by the reference only to who may read that message or event, which its channels decide; the store holds no channels before WP-092, so the entry is refused by name instead of shown unasked (`crm-exec/src/timeline_read.rs`)"
-  },
-  {
-   "id": "guest FindManyTimelineActivities: every request",
-   "why": "the `properties` of an entry about a message or an event are shown by the reference only to who may read that message or event, which its channels decide; the store holds no channels before WP-092, so the entry is refused by name instead of shown unasked (`crm-exec/src/timeline_read.rs`)"
-  },
-  {
-   "id": "member FindManyTimelineActivities: every request",
-   "why": "the `properties` of an entry about a message or an event are shown by the reference only to who may read that message or event, which its channels decide; the store holds no channels before WP-092, so the entry is refused by name instead of shown unasked (`crm-exec/src/timeline_read.rs`)"
-  }
- ],
+ "lost": [],
  "newRefusals": [
   {
-   "key": "demo FindManyInboxThreads: not served natively: records of `inboxThread` depend on who asks; sessions are not built yet",
+   "key": "demo FindManyInboxThreads: records of `inboxThread` depend on who asks; sessions are not built yet",
    "requests": 3,
    "of": 3,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "demo GetCoreWorkflows: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `coreWorkflows`: planned (WP-091): workflows, their versions, runs and s",
+   "key": "demo GetCoreWorkflows: no reference server is configured to forward it to; `coreWorkflows`: planned (WP-091): workflows, their versions, runs a",
    "requests": 1,
    "of": 1,
    "before": 0,
    "beforeOf": 1
   },
   {
-   "key": "demo GetCoreWorkflow: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `coreWorkflowById`: planned (WP-091): workflows, their versions, runs an",
+   "key": "demo GetCoreWorkflow: no reference server is configured to forward it to; `coreWorkflowById`: planned (WP-091): workflows, their versions, run",
    "requests": 1,
    "of": 1,
    "before": 0,
    "beforeOf": 2
   },
   {
-   "key": "demo FindOnePerson: not served natively: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
+   "key": "demo FindOnePerson: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
    "requests": 3,
    "of": 12,
    "before": 0,
    "beforeOf": 18
   },
   {
-   "key": "demo FindManyTimelineActivities: not served natively: the `properties` of a timeline activity about a record of `message`, of which the caller may read some records only",
+   "key": "demo GetTimelineThreadChannelsFromObjectRecord: the messages of a record of `person` that has some: who sees what of them depends on channels this server does not know",
    "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 6
   },
   {
-   "key": "demo GetTimelineThreadChannelsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineThreadChannelsFromObjectRecord`: planned (WP-092): the messa",
-   "requests": 6,
+   "key": "demo GetTimelineThreadsFromObjectRecord: the messages of a record of `person` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 6
   },
   {
-   "key": "demo GetTimelineThreadsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineThreadsFromObjectRecord`: planned (WP-092): the messages and",
-   "requests": 6,
-   "of": 6,
-   "before": 0,
-   "beforeOf": 6
-  },
-  {
-   "key": "demo FindManyInboxThreadTargets: not served natively: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
+   "key": "demo FindManyInboxThreadTargets: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
    "requests": 6,
    "of": 6,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "demo GetTimelineCalendarEventsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineCalendarEventsFromObjectRecord`: planned (WP-092): the messa",
-   "requests": 6,
-   "of": 6,
-   "before": 0,
-   "beforeOf": 6
-  },
-  {
-   "key": "demo FindOneCompany: not served natively: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
-   "requests": 3,
-   "of": 6,
-   "before": 0,
-   "beforeOf": 9
-  },
-  {
-   "key": "demo FindManyTimelineActivities: not served natively: the `properties` of a timeline activity about a record of `calendarEvent`, of which the caller may read some records only",
+   "key": "demo GetTimelineCalendarEventsFromObjectRecord: the calendar events of a record of `person` that has some: who sees what of them depends on channels this server does no",
    "requests": 2,
    "of": 6,
    "before": 0,
    "beforeOf": 6
   },
   {
-   "key": "admin FindManyInboxThreads: not served natively: records of `inboxThread` depend on who asks; sessions are not built yet",
+   "key": "demo FindOneCompany: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
+   "requests": 3,
+   "of": 6,
+   "before": 0,
+   "beforeOf": 9
+  },
+  {
+   "key": "demo GetTimelineThreadChannelsFromObjectRecord: the messages of a record of `company` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
+   "of": 6,
+   "before": 0,
+   "beforeOf": 6
+  },
+  {
+   "key": "demo GetTimelineThreadsFromObjectRecord: the messages of a record of `company` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
+   "of": 6,
+   "before": 0,
+   "beforeOf": 6
+  },
+  {
+   "key": "demo GetTimelineCalendarEventsFromObjectRecord: the calendar events of a record of `company` that has some: who sees what of them depends on channels this server does n",
+   "requests": 3,
+   "of": 6,
+   "before": 0,
+   "beforeOf": 6
+  },
+  {
+   "key": "admin FindManyInboxThreads: records of `inboxThread` depend on who asks; sessions are not built yet",
    "requests": 3,
    "of": 3,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "admin GetCoreWorkflows: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `coreWorkflows`: planned (WP-091): workflows, their versions, runs and s",
+   "key": "admin GetCoreWorkflows: no reference server is configured to forward it to; `coreWorkflows`: planned (WP-091): workflows, their versions, runs a",
    "requests": 1,
    "of": 1,
    "before": 0,
    "beforeOf": 1
   },
   {
-   "key": "admin GetCoreWorkflow: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `coreWorkflowById`: planned (WP-091): workflows, their versions, runs an",
+   "key": "admin GetCoreWorkflow: no reference server is configured to forward it to; `coreWorkflowById`: planned (WP-091): workflows, their versions, run",
    "requests": 2,
    "of": 2,
    "before": 0,
    "beforeOf": 1
   },
   {
-   "key": "admin FindOnePerson: not served natively: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
+   "key": "admin FindOnePerson: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
    "requests": 3,
    "of": 12,
    "before": 0,
    "beforeOf": 18
   },
   {
-   "key": "admin FindManyTimelineActivities: not served natively: the `properties` of a timeline activity about a record of `message`, of which the caller may read some records only",
+   "key": "admin GetTimelineThreadChannelsFromObjectRecord: the messages of a record of `person` that has some: who sees what of them depends on channels this server does not know",
    "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 6
   },
   {
-   "key": "admin GetTimelineThreadChannelsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineThreadChannelsFromObjectRecord`: planned (WP-092): the messa",
-   "requests": 6,
+   "key": "admin GetTimelineThreadsFromObjectRecord: the messages of a record of `person` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 6
   },
   {
-   "key": "admin GetTimelineThreadsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineThreadsFromObjectRecord`: planned (WP-092): the messages and",
-   "requests": 6,
-   "of": 6,
-   "before": 0,
-   "beforeOf": 6
-  },
-  {
-   "key": "admin FindManyInboxThreadTargets: not served natively: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
+   "key": "admin FindManyInboxThreadTargets: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
    "requests": 6,
    "of": 6,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "admin GetTimelineCalendarEventsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineCalendarEventsFromObjectRecord`: planned (WP-092): the messa",
-   "requests": 6,
+   "key": "admin GetTimelineCalendarEventsFromObjectRecord: the calendar events of a record of `person` that has some: who sees what of them depends on channels this server does no",
+   "requests": 2,
    "of": 6,
    "before": 0,
    "beforeOf": 6
   },
   {
-   "key": "admin FindOneCompany: not served natively: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
+   "key": "admin FindOneCompany: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
    "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 9
   },
   {
-   "key": "admin FindManyTimelineActivities: not served natively: the `properties` of a timeline activity about a record of `calendarEvent`, of which the caller may read some records only",
-   "requests": 2,
+   "key": "admin GetTimelineThreadChannelsFromObjectRecord: the messages of a record of `company` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 6
   },
   {
-   "key": "guest FindManyTimelineActivities: not served natively: the `properties` of a timeline activity about a record of `message`, of which the caller may read some records only",
+   "key": "admin GetTimelineThreadsFromObjectRecord: the messages of a record of `company` that has some: who sees what of them depends on channels this server does not know",
    "requests": 3,
    "of": 6,
    "before": 0,
-   "beforeOf": 1
+   "beforeOf": 6
   },
   {
-   "key": "guest FindManyAttachments: not served natively: the files field `file` holds a value: its url is signed per call and is not made here",
+   "key": "admin GetTimelineCalendarEventsFromObjectRecord: the calendar events of a record of `company` that has some: who sees what of them depends on channels this server does n",
+   "requests": 3,
+   "of": 6,
+   "before": 0,
+   "beforeOf": 6
+  },
+  {
+   "key": "guest FindManyAttachments: the files field `file` holds a value: its url is signed per call and is not made here",
    "requests": 6,
    "of": 6,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "guest GetTimelineThreadChannelsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineThreadChannelsFromObjectRecord`: planned (WP-092): the messa",
-   "requests": 6,
+   "key": "guest GetTimelineThreadChannelsFromObjectRecord: the messages of a record of `person` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "guest GetTimelineThreadsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineThreadsFromObjectRecord`: planned (WP-092): the messages and",
-   "requests": 6,
+   "key": "guest GetTimelineThreadsFromObjectRecord: the messages of a record of `person` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "guest GetTimelineCalendarEventsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineCalendarEventsFromObjectRecord`: planned (WP-092): the messa",
-   "requests": 6,
-   "of": 6,
-   "before": 0,
-   "beforeOf": 0
-  },
-  {
-   "key": "guest FindManyTimelineActivities: not served natively: the `properties` of a timeline activity about a record of `calendarEvent`, of which the caller may read some records only",
+   "key": "guest GetTimelineCalendarEventsFromObjectRecord: the calendar events of a record of `person` that has some: who sees what of them depends on channels this server does no",
    "requests": 2,
    "of": 6,
    "before": 0,
-   "beforeOf": 1
+   "beforeOf": 0
   },
   {
-   "key": "guest CombinedFindManyRecords: not served natively: `title` of `calendarEvent`: the key that imported it was shown the reference's placeholder (FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED) for some records, so the store does n",
-   "requests": 1,
+   "key": "guest GetTimelineThreadChannelsFromObjectRecord: the messages of a record of `company` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "member FindManyInboxThreads: not served natively: records of `inboxThread` depend on who asks; sessions are not built yet",
+   "key": "guest GetTimelineThreadsFromObjectRecord: the messages of a record of `company` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
+   "of": 6,
+   "before": 0,
+   "beforeOf": 0
+  },
+  {
+   "key": "guest GetTimelineCalendarEventsFromObjectRecord: the calendar events of a record of `company` that has some: who sees what of them depends on channels this server does n",
+   "requests": 3,
+   "of": 6,
+   "before": 0,
+   "beforeOf": 0
+  },
+  {
+   "key": "member FindManyInboxThreads: records of `inboxThread` depend on who asks; sessions are not built yet",
    "requests": 3,
    "of": 3,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "member FindManyTimelineActivities: not served natively: the `properties` of a timeline activity about a record of `message`, of which the caller may read some records only",
-   "requests": 3,
-   "of": 6,
-   "before": 0,
-   "beforeOf": 6
-  },
-  {
-   "key": "member FindOnePerson: not served natively: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
+   "key": "member FindOnePerson: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
    "requests": 3,
    "of": 12,
    "before": 0,
    "beforeOf": 18
   },
   {
-   "key": "member GetTimelineThreadChannelsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineThreadChannelsFromObjectRecord`: planned (WP-092): the messa",
-   "requests": 6,
+   "key": "member GetTimelineThreadChannelsFromObjectRecord: the messages of a record of `person` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 6
   },
   {
-   "key": "member GetTimelineThreadsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineThreadsFromObjectRecord`: planned (WP-092): the messages and",
-   "requests": 6,
+   "key": "member GetTimelineThreadsFromObjectRecord: the messages of a record of `person` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 6
   },
   {
-   "key": "member FindManyInboxThreadTargets: not served natively: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
+   "key": "member FindManyInboxThreadTargets: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
    "requests": 6,
    "of": 6,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "member GetTimelineCalendarEventsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineCalendarEventsFromObjectRecord`: planned (WP-092): the messa",
-   "requests": 6,
+   "key": "member GetTimelineCalendarEventsFromObjectRecord: the calendar events of a record of `person` that has some: who sees what of them depends on channels this server does no",
+   "requests": 2,
    "of": 6,
    "before": 0,
    "beforeOf": 6
   },
   {
-   "key": "member FindOneCompany: not served natively: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
+   "key": "member FindOneCompany: the relation selected in `inboxThreadTarget`: records of `inboxThread` depend on who asks; sessions are not built yet",
    "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 9
   },
   {
-   "key": "member FindManyTimelineActivities: not served natively: the `properties` of a timeline activity about a record of `calendarEvent`, of which the caller may read some records only",
-   "requests": 2,
+   "key": "member GetTimelineThreadChannelsFromObjectRecord: the messages of a record of `company` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 6
   },
   {
-   "key": "impersonate-only FindOnePerson: not served natively: `title` of `calendarEvent`: the key that imported it was shown the reference's placeholder (FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED) for some records, so the store does n",
-   "requests": 2,
-   "of": 9,
+   "key": "member GetTimelineThreadsFromObjectRecord: the messages of a record of `company` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
+   "of": 6,
+   "before": 0,
+   "beforeOf": 6
+  },
+  {
+   "key": "member GetTimelineCalendarEventsFromObjectRecord: the calendar events of a record of `company` that has some: who sees what of them depends on channels this server does n",
+   "requests": 3,
+   "of": 6,
+   "before": 0,
+   "beforeOf": 6
+  },
+  {
+   "key": "impersonate-only FindManyAttachments: the files field `file` holds a value: its url is signed per call and is not made here",
+   "requests": 6,
+   "of": 6,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "impersonate-only FindManyTimelineActivities: not served natively: the `properties` of a timeline activity about a record of `message`, of which the caller may read some records only",
+   "key": "impersonate-only GetTimelineThreadChannelsFromObjectRecord: the messages of a record of `person` that has some: who sees what of them depends on channels this server does not know",
    "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "impersonate-only FindManyAttachments: not served natively: the files field `file` holds a value: its url is signed per call and is not made here",
-   "requests": 6,
+   "key": "impersonate-only GetTimelineThreadsFromObjectRecord: the messages of a record of `person` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "impersonate-only GetTimelineThreadChannelsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineThreadChannelsFromObjectRecord`: planned (WP-092): the messa",
-   "requests": 6,
-   "of": 6,
-   "before": 0,
-   "beforeOf": 0
-  },
-  {
-   "key": "impersonate-only GetTimelineThreadsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineThreadsFromObjectRecord`: planned (WP-092): the messages and",
-   "requests": 6,
-   "of": 6,
-   "before": 0,
-   "beforeOf": 0
-  },
-  {
-   "key": "impersonate-only GetTimelineCalendarEventsFromObjectRecord: not served natively: not served natively, and no reference server is configured to forward it to (ECK_CRM_UPSTREAM is not set); `getTimelineCalendarEventsFromObjectRecord`: planned (WP-092): the messa",
-   "requests": 6,
-   "of": 6,
-   "before": 0,
-   "beforeOf": 0
-  },
-  {
-   "key": "impersonate-only FindOneCompany: not served natively: `title` of `calendarEvent`: the key that imported it was shown the reference's placeholder (FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED) for some records, so the store does n",
+   "key": "impersonate-only GetTimelineCalendarEventsFromObjectRecord: the calendar events of a record of `person` that has some: who sees what of them depends on channels this server does no",
    "requests": 2,
    "of": 6,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "impersonate-only FindManyTimelineActivities: not served natively: the `properties` of a timeline activity about a record of `calendarEvent`, of which the caller may read some records only",
-   "requests": 2,
+   "key": "impersonate-only GetTimelineThreadChannelsFromObjectRecord: the messages of a record of `company` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 0
   },
   {
-   "key": "impersonate-only CombinedFindManyRecords: not served natively: `title` of `calendarEvent`: the key that imported it was shown the reference's placeholder (FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED) for some records, so the store does n",
-   "requests": 1,
+   "key": "impersonate-only GetTimelineThreadsFromObjectRecord: the messages of a record of `company` that has some: who sees what of them depends on channels this server does not know",
+   "requests": 3,
+   "of": 6,
+   "before": 0,
+   "beforeOf": 0
+  },
+  {
+   "key": "impersonate-only GetTimelineCalendarEventsFromObjectRecord: the calendar events of a record of `company` that has some: who sees what of them depends on channels this server does n",
+   "requests": 3,
    "of": 6,
    "before": 0,
    "beforeOf": 0

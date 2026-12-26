@@ -1,6 +1,10 @@
 //! What the `properties` of a timeline activity show (WP-073). They hold values of another record, so the reference leaves out, on
 //! every read, the fields the caller may not read - and all of them once that record is gone
 //! (`engine/permissions/record-value-permissions-read.service.ts`).
+//!
+//! Who reads a message or an event is decided by its channels, which this store does not hold until WP-092. It holds the rows the key of
+//! the import was shown, and the key is a stranger to every channel (`docs/notes/v2.74.0-permissions.md`, "Channels"): a row that is there is
+//! read by everybody, one that is not may be hidden, and its entries are emptied, for the owner of the channel too.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -14,6 +18,9 @@ use uuid::Uuid;
 
 use crate::effects::{only_shown, shown_names, source_of};
 use crate::{rows_of, unsupported, ExecError, Executor};
+
+/// The objects whose rows are read by the visibility of their channels.
+const BY_CHANNEL: [&str; 2] = ["message", "calendarEvent"];
 
 fn says_something(properties: Option<&Value>) -> bool {
     match properties {
@@ -86,7 +93,11 @@ impl Executor<'_> {
                 let text = id.to_string();
                 let rights = gate.computed.objects.iter().find(|o| o.object_id == text);
                 match rights {
-                    Some(rights) if rights.can_read => {
+                    Some(rights) if !rights.can_read && !rights.can_read_some => continue,
+                    Some(rights)
+                        if rights.can_read
+                            || BY_CHANNEL.contains(&object.name_singular.as_str()) =>
+                    {
                         unreadable.extend(
                             rights
                                 .unreadable_fields
@@ -94,7 +105,6 @@ impl Executor<'_> {
                                 .filter_map(|field| field.parse::<Uuid>().ok()),
                         );
                     }
-                    Some(rights) if !rights.can_read_some => continue,
                     Some(rights) => {
                         let field = rights.rule.as_ref().and_then(|r| r.empty_field.as_ref());
                         empty_key = key_entries(object)

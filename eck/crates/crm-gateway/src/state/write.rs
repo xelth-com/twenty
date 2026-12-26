@@ -253,7 +253,7 @@ impl StateServing {
         }
         let Some(callers) = callers.filter(|c| c.writes()) else {
             return by_name(
-                "a view write needs native identity and native writes (ECK_CRM_NATIVE_IDENTITY=on, ECK_CRM_NATIVE_WRITES=on): without them nobody is known to be asking, and view writes are never served unchecked",
+                "a view write needs native identity and native writes: without them nobody is known to be asking, and view writes are never served unchecked",
             );
         };
         self.run_view_write(query, operation_name, variables, callers, locale)

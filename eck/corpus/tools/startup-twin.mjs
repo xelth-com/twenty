@@ -11,6 +11,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ECK, CONTRACT_VERSION, CONTRACT_DIR, REFERENCE_URL, REFERENCE_HOST } from './lib.mjs';
 import { makeClient } from './ref-client.mjs';
+import { HIDDEN_ENTRY, OWNERS_TITLE, emptiedEntries, isOwnersTitle } from './owners-title.mjs';
+import { whyRefused } from './refusal.mjs';
 import { alignToMany } from './to-many-sets.mjs';
 
 const args = process.argv.slice(2);
@@ -106,7 +108,8 @@ const BY_DESIGN = [
   [/userVars/, 'this server holds no user variables and no connected accounts'],
   [/workspaceUrls\/subdomainUrl$/, "the workspace address is this gateway's configured public origin"],
   [/currentUser\/workspaceMembers$/, 'the order of the member list (the reference: the order the rows were inserted; ours: creation time, then id), compared as sets'],
-  [/permissionFlags/, 'AI is not served: nobody holds its flag'],
+  [/permissionFlags \(not told\)$/, 'the flags whose pages are not built are not told (compat/permission-intrinsics.json, not_served)'],
+  [/^\/data\/my(ConnectedAccounts|MessageChannels|CalendarChannels) \(length\)$/, 'nothing is connected here until WP-092: the empty list'],
   [/featureFlags\/\*\/value$/, 'a feature this server does not serve is off (not_served)'],
   [/billingEntitlements\/\*\/value$/, 'an entitlement this server does not serve is off (not_served)'],
   [/objectRecordsPermissions\/inboxThread(Target|Participant)?\//, 'the chats come with the AI flag, which is not served'],
@@ -114,10 +117,11 @@ const BY_DESIGN = [
   [/objectRecordsPermissions\/(calendarEvent|message)\/rowLevelRecordsPermissions$/, 'a rule over the channels of the caller, which this server does not have'],
   [/objectRecordsPermissions\/attachment\/rowLevelRecordsPermissions\/\*\/predicate(s|Groups) \(length\)$/, 'the rule names a field the metadata does not list'],
   [/^\/data\/.*\/(cursor|startCursor|endCursor)$/, 'cursor values come from our codec (corpus/ignore.toml)'],
+  [/^\/data \(entries of a hidden channel\)$/, HIDDEN_ENTRY],
   [/^\/data \((order|choice) of to-many records\)$/, 'the reference gives the records of a relation in no stated order (an update of a row moves it); ours: createdAt, then id; compared as sets'],
   [/availableWorkspaces/, 'the one workspace of the caller; no login token is ever made by a read'],
 ];
-const byDesign = (p) => BY_DESIGN.find(([re]) => re.test(p))?.[1];
+const byDesign = ([p, theirs, ours]) => (isOwnersTitle(p, theirs, ours) ? OWNERS_TITLE : BY_DESIGN.find(([re]) => re.test(p))?.[1]);
 
 // the permissions by object name (the order of the list is compared as a list of ids)
 const objectNames = Object.fromEntries(fs.readFileSync(path.join(ECK, CALLERS.demo.corpus), 'utf8').split('\n').filter((l) => l.includes('"ObjectMetadataItems"')).slice(0, 1)
@@ -129,6 +133,15 @@ const named = (j) => {
     w.objectOrder = list.map((p) => p.objectMetadataId).join(' ');
     w.objectRecordsPermissions = Object.fromEntries(list.map((p) => [objectNames[p.objectMetadataId] ?? p.objectMetadataId, p]));
   }
+};
+const { not_served: off } = JSON.parse(fs.readFileSync(path.join(ECK, 'compat/permission-intrinsics.json'), 'utf8'));
+const UNTOLD = new Set([...off.permission_flags, ...off.hidden_permission_flags]);
+/** Takes the flags we do not tell of out of the reference's answer: which ones it held. */
+const untold = (j) => {
+  const w = j?.data?.currentUser?.currentUserWorkspace;
+  const held = (w?.permissionFlags ?? []).filter((f) => UNTOLD.has(f));
+  if (held.length) w.permissionFlags = w.permissionFlags.filter((f) => !UNTOLD.has(f));
+  return held;
 };
 const results = [];
 const note = (caller, name, kind, detail) => { results.push({ caller, name, kind, ...detail }); console.log(`${caller.padEnd(7)} ${name.padEnd(46)} ${kind}${detail.count !== undefined ? ` (${detail.count})` : ''}${detail.why ? ` - ${detail.why}` : ''}`); };
@@ -154,14 +167,23 @@ const compare = async (caller, name, body, tokens, route = '/metadata') => {
   unorder(a.body); unorder(b.body);
   named(a.body); named(b.body);
   if (b.body.errors?.[0]?.extensions?.code === 'eck_unsupported') {
-    return note(caller, name, 'refused-by-name', { why: String(b.body.errors[0].message).slice(0, 200), reference: a.body.errors ? 'error' : 'answered' });
+    return note(caller, name, 'refused-by-name', { why: whyRefused(b.body.errors[0].message).slice(0, 200), reference: a.body.errors ? 'error' : 'answered' });
   }
   const sets = RECORDS ? alignToMany(a.body, b.body) : {};
+  const held = untold(a.body);
+  // an entry whose row our server shows this caller has no excuse for being empty
+  const hidden = [];
+  for (const entry of RECORDS ? emptiedEntries(a.body, b.body, objectNames) : []) {
+    const row = await post(OURS, '/graphql', { query: `{ ${entry.object}s(filter: { id: { eq: "${entry.id}" } }) { edges { node { id } } } }` }, tokens.ours);
+    if (row.body.data?.[`${entry.object}s`]?.edges.length === 0) { entry.take(); hidden.push(`${entry.object} ${entry.id}`); }
+  }
   const d = diff(a.body, b.body);
+  if (held.length) d.push(['/data/currentUser/currentUserWorkspace/permissionFlags (not told)', held, []]);
+  if (hidden.length) d.push(['/data (entries of a hidden channel)', hidden, []]);
   for (const [what, lists] of Object.entries(sets)) if (lists) d.push([`/data (${what} of to-many records)`, lists, lists]);
-  const designed = d.filter(([p]) => byDesign(p));
-  const different = d.filter(([p]) => !byDesign(p));
-  if (different.length === 0) return note(caller, name, designed.length ? 'equal-but-by-design' : 'equal', { count: designed.length, by_design: [...new Set(designed.map(([p]) => byDesign(p)))] });
+  const designed = d.filter(byDesign);
+  const different = d.filter((x) => !byDesign(x));
+  if (different.length === 0) return note(caller, name, designed.length ? 'equal-but-by-design' : 'equal', { count: designed.length, by_design: [...new Set(designed.map(byDesign))] });
   return note(caller, name, 'DIFFERENT', { count: different.length, first: different.slice(0, 8).map(([p, x, y]) => [p, JSON.stringify(x)?.slice(0, 120), JSON.stringify(y)?.slice(0, 120)]) });
 };
 

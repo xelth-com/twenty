@@ -77,7 +77,8 @@ commit "Apply filter, orderBy and first on nested one-to-many connections" (#303
 10. **Morph relations.** `company.noteTargets` points at the *head* `noteTarget.target`, which has no column; the records of the relation are those whose join column
     of the **member** that points back at the company is the company's id (`targetCompanyId`; `company.eckprobesmorphcompany` -> `eckProbe.fMorphRelationCompanyId`). 125 of the
     128 to-many fields of the workspace resolve to a stored join column this way (checked against the definitions, then by the relation scan); the other three are
-    the morph one-to-many relations of `pet` (`polymorphicHelper*`), refused by name. A **member of a morph relation as a to-one** (`noteTarget { targetCompany { id name } }`,
+    the head of the morph one-to-many of `pet` (`polymorphicHelper`, no field of the schema) and its two members (`polymorphicHelperRockets`,
+    `polymorphicHelperSurveyResults`), served since WP-089: a member's records hold the pet's id in the column of the plain field it names (`rocket.helpedPetsId`). A **member of a morph relation as a to-one** (`noteTarget { targetCompany { id name } }`,
     `eckProbe { fMorphRelationCompany { id } }`) behaves as a plain to-one with the join column `<name>Id`; served (it was refused before).
 11. **Ordering by a field of a related record** (`orderBy: [{thread: {lastActivityAt: DescNullsLast}}]`): the reference left-joins the target and orders by its field, a record with
     no target, or a soft-deleted one, reads as null (asked: timeline activities ordered by `targetEckProbe.createdAt` with and without the five whose probe is deleted: equal).
@@ -136,7 +137,7 @@ now name another cause, the withheld title, which is met before the data is read
 and the 5 `FindManyAgentChatThreads` are 2a. Nothing in the corpus is now refused for "a to-many relation" as such.
 
 What else is refused by name, not in the corpus (the probe shows it): a to-many below a to-many (the reference errors, rule 4); an aggregate field in a relation (`minCreatedAt`: the reference reads it per parent over
-every record); an alias or a directive on a relation; `edges` without `node`; a relation with no selection; a soft-deleted related record where it matters (below); a morph one-to-many (`pet.polymorphicHelper*`);
+every record); an alias or a directive on a relation; `edges` without `node`; a relation with no selection; a soft-deleted related record where it matters (below);
 a relation to an object that is not in the mark; a field or join column withheld from the importing key.
 
 *A soft-deleted related record* (only the two `eckProbe`s have one, so this is not seen live): a count is answered whenever the number of live records is at least 60 or there is none deleted

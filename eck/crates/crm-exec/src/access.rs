@@ -514,8 +514,8 @@ impl Executor<'_> {
     /// anywhere above makes it non-conjunctive for good ([`Position::within`]). The relation fields of `object` the filter goes
     /// through are pushed to `relations`.
     ///
-    /// The filter compiler refuses a relation in a filter today (so a request with one never gets here); the walk is kept so that
-    /// the access is right by construction the day it does not.
+    /// The filter compiler serves a one-to-many relation and refuses every other (a request with one never gets here); the walk is over
+    /// all of them.
     pub fn filter_crossings(
         &self,
         object: &ObjectMetadata,

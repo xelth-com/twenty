@@ -4,7 +4,8 @@
 //        --password-file <file> --ours http://127.0.0.1:3640 --out <dir> [--recorded <dir>] [--callers a,b] [--only <group,..>] [--at-once 4]
 //
 // Two classes are counted apart from `equal`: `cursor` (only the texts of cursors differ and both name the same record: the values come from
-// our codec, corpus/ignore.toml) and `unordered` (a group-by without `order_by`, the same groups in another order).
+// our codec, corpus/ignore.toml) and `unordered` (a group-by without `order_by`, the same groups in another order). `owner` is an answer in
+// which only what a calendar's owner reads differs (owners-title.mjs); a recorded digest cannot tell, the reference is asked again.
 // A case is `equal` (status, media type of the answer and body, the order of an object's keys not looked at), `refused` (our answer says
 // `eck_unsupported`) or `different`. With `--recorded` the reference's side is read from the recordings (`rest-observe.mjs`) and nothing is
 // asked of it but the sign-ins. Writes `<out>/twin.json` (counts by group and caller, the refusals by reason) and `<out>/differences.jsonl`.
@@ -13,8 +14,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { REFERENCE_URL, REFERENCE_HOST } from './lib.mjs';
 import { CALLERS, credentials, firstDiff, makeServer, parsed, scrub, signOut } from './rest-lib.mjs';
+import { asOthersReadIt, PLACEHOLDER } from './owners-title.mjs';
 import { buildCases } from './rest-cases.mjs';
 import { craftedCases } from './rest-crafted.mjs';
+import { whyRefused } from './refusal.mjs';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
@@ -77,11 +80,12 @@ try {
       let detail;
       if (our.body?.code === 'eck_unsupported') {
         result = 'refused';
-        const why = our.body.messages[0].replace(/^not served natively: /, '').replace(/`[^`]*`/g, '`..`').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '<id>');
+        const why = whyRefused(our.body.messages[0]).replace(/`[^`]*`/g, '`..`').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '<id>');
         refusals.push({ caller, id: c.id, group: c.group, path: c.path, why: our.body.messages[0] });
         reasons[why] = (reasons[why] ?? 0) + 1;
       } else {
         let ref = kept.get(c.id);
+        if (ref?.sha256 && ourText.includes(PLACEHOLDER) && ref.sha256 !== digest(ourText).sha256) ref = undefined;
         if (!ref) {
           const asked = () => reference.ask({ method: c.method, route: c.path, token: theirs.token, body: c.body });
           let a = await asked();
@@ -90,11 +94,12 @@ try {
           ref = { status: a.status, contentType: a.headers['content-type'] ?? null, body: parsed(scrub(a.text)) };
         }
         if (ref.sha256) our.body = digest(ourText);
-        const theirBody = ref.sha256 ? { length: ref.length, sha256: ref.sha256 } : ref.body;
+        const others = ref.sha256 ? { value: { length: ref.length, sha256: ref.sha256 }, replaced: 0 } : asOthersReadIt(ref.body, our.body);
+        const theirBody = others.value;
         if (ref.status !== our.status) detail = `status ${ref.status} / ${our.status}: ${JSON.stringify(ref.body)?.slice(0, 200)} / ${ourText.slice(0, 200)}`;
         else if (media(ref) !== media(our)) detail = `media ${ref.contentType} / ${our.contentType}`;
         else detail = firstDiff(theirBody, our.body);
-        result = detail ? 'different' : 'equal';
+        result = detail ? 'different' : others.replaced ? 'owner' : 'equal';
         const comparable = ref.status === our.status && media(ref) === media(our);
         if (detail && comparable && sameButForCursors(theirBody, our.body)) result = 'cursor';
         else if (detail && comparable && c.path.includes('/groupBy') && !c.path.includes('order_by') && sameGroups(theirBody, our.body)) result = 'unordered';
@@ -102,7 +107,7 @@ try {
         if (!detail && JSON.stringify(theirBody) !== JSON.stringify(our.body)) keyOrder += 1;
       }
       if (result === 'different') differences.push({ caller, id: c.id, group: c.group, path: c.path, detail });
-      const at = ((counts[c.group] ??= {})[caller] ??= { equal: 0, cursor: 0, unordered: 0, refused: 0, different: 0 });
+      const at = ((counts[c.group] ??= {})[caller] ??= { equal: 0, cursor: 0, unordered: 0, owner: 0, refused: 0, different: 0 });
       at[result] += 1;
     };
     await Promise.all(Array.from({ length: Number(opt('at-once', '4')) }, async () => { for (let c; (c = open.shift()); ) await one(c); }));
@@ -110,7 +115,7 @@ try {
 } finally {
   for (const [server, c] of signedIn) await signOut(server, c);
 }
-const total = { equal: 0, cursor: 0, unordered: 0, refused: 0, different: 0 };
+const total = { equal: 0, cursor: 0, unordered: 0, owner: 0, refused: 0, different: 0 };
 for (const g of Object.values(counts)) for (const c of Object.values(g)) for (const k of Object.keys(total)) total[k] += c[k];
 const top = Object.fromEntries(Object.entries(reasons).sort((a, b) => b[1] - a[1]));
 fs.writeFileSync(path.join(OUT, 'twin.json'), `${JSON.stringify({ total, equalButForTheOrderOfKeys: keyOrder, askedAgainAfterATimeout: timeouts, counts, refusals: top }, null, 1)}\n`);
