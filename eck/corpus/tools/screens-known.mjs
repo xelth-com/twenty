@@ -35,7 +35,7 @@ export const readWalk = (text) => {
 // what the frontend says of any refusal: which one it was stands in the answers of the page only
 const ANY_REFUSAL = /^(This part is not available on this server yet\.|Dieser Teil ist auf diesem Server noch nicht verfügbar\.|An error occurred\.?)$/;
 // a text of the page itself that says something failed
-const FAILED = /something went wrong|isn't available|not available on this server|could ?n[o']t (?:be )?load|failed to load|an error occurred|you must be authenticated/i;
+const FAILED = /something went wrong|isn't available|not available on this server|could ?n[o']t (?:be )?load|failed to load|an error occurred|you must be authenticated|^error$/i;
 const refusedBy = (state) => state.operations.filter((o) => /refused|error|failed/.test(o.kind) && o.op !== 'TrackAnalytics');
 
 /** What a user of one walk was shown and should not have been: [{ as, at, seen, text, operation? }]. */

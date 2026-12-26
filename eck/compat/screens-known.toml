@@ -42,13 +42,6 @@ operations = [
 ]
 
 [[known]]
-package = "WP-091"
-why = "workflows, reached by an address that is typed or from a run"
-operations = [
-    "GetCoreWorkflows", "GetCoreWorkflow", "GetCoreWorkflowVersions", "GetCoreWorkflowVersion", "GetCoreWorkflowRunInsights",
-]
-
-[[known]]
 package = "WP-099"
 why = "the charts of a dashboard and the sums of its numbers"
 operations = [
@@ -57,33 +50,16 @@ operations = [
 
 [[known]]
 package = "WP-094"
-why = "front components and the pages of applications"
+why = "front components"
 operations = [
-    "GenerateFrontComponentApplicationTokenPair", "FindOneFrontComponent", "FindOneApplication", "FindOneApplicationContent",
-    "FindOneApplicationName", "FindOneApplicationSummary", "FindOneApplicationByUniversalIdentifier", "FindManyApplicationsForStatus",
-    "FindMarketplaceAppDetail", "FindMarketplaceAppContent", "FindInstallApplicationJobStatus", "ApplicationConnectedAccounts",
-    "ApplicationRegistrationTarballUrl",
-]
-
-[[known]]
-package = "WP-094"
-why = "the pictures of applications have the address of the server the state was imported from"
-screens = "^settings-applications"
-seen = ["console"]
-says = "net::ERR_CONNECTION_REFUSED http://localhost:"
-
-[[known]]
-package = "WP-076"
-why = "translations of the data model, the number of records of an object, fields that are mostly empty"
-operations = [
-    "MetadataTranslations", "ObjectRecordCounts", "MostlyEmptyFieldMetadataIds",
+    "GenerateFrontComponentApplicationTokenPair", "FindOneFrontComponent",
 ]
 
 [[known]]
 package = "WP-093"
-why = "agents, the assistant and its settings: hidden, reached by an address that is typed"
+why = "agents and the assistant: hidden, reached by an address that is typed"
 operations = [
-    "GetAiSystemPromptPreview", "GetToolIndex", "FindOneAgent", "GetAgentRunInsights", "GetChatMessages", "OnAgentChatEvent",
+    "FindOneAgent", "GetAgentRunInsights", "GetChatMessages", "OnAgentChatEvent",
 ]
 
 [[known]]
@@ -150,6 +126,12 @@ as = "guest"
 
 [[known]]
 package = "reference"
+why = "a member without the right to agents is refused their list"
+operations = ["FindManyAgents"]
+as = "guest"
+
+[[known]]
+package = "reference"
 why = "a link to confirm an address with a made-up token"
 screens = "^signed-out-verify-email"
 says = "Invalid email verification link."
@@ -162,6 +144,6 @@ seen = ["empty"]
 
 [[known]]
 package = "reference"
-why = "the reader of PDF files is loaded from another host, which the walk closes"
+why = "the reader of PDF files is loaded from another host, which the walk closes; seen on the reference, on ours when WP-078 serves the file"
 screens = "^record-attachment"
 says = "PDF file"
