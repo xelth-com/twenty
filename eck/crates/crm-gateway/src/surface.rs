@@ -19,7 +19,8 @@ use crm_state::viewstate;
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
 
-use crate::{identity, native, release, startup, state};
+use crate::startup::{self, StartupConfig};
+use crate::{identity, native, release, state};
 
 const DECISIONS: &str = include_str!("../../../compat/surface-decisions.toml");
 
@@ -287,7 +288,7 @@ fn metadata_answer(schema: &Schema, config: &StateConfig, kind: OpKind, field: &
         };
     }
     if startup::OWNED.contains(&field) {
-        if let Some(reason) = startup::not_served(field, &BTreeSet::new()) {
+        if let Some(reason) = startup::not_served(field, &StartupConfig::default().empty_answers) {
             return Answer::Refused { reason };
         }
         return match startup::served_in_part(field) {
@@ -447,6 +448,15 @@ pub fn root_fields(endpoint: &str) -> anyhow::Result<Vec<Listed>> {
                         "alone in its document; more than {} records in its scope, a signed picture or a filter the engine does not know is refused by name",
                         crm_exec::SEARCH_SCAN_MAX
                     ),
+                },
+            });
+        }
+        for field in native::record_mail::FIELDS {
+            listed.push(Listed {
+                kind: kind_name(OpKind::Query),
+                field: field.to_owned(),
+                answer: Answer::Partial {
+                    condition: native::record_mail::CONDITION.to_owned(),
                 },
             });
         }

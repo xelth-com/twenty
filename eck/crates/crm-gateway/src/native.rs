@@ -37,6 +37,8 @@ use crate::permissions::Table;
 use crate::snapshot::{served_mark, ModelConfig, Models, WorkspaceSnapshot};
 use crate::state::{Current, StateServing, Unsettled, Wrote};
 
+pub(crate) mod record_mail;
+
 /// The header of a natively answered response.
 pub const SERVED_HEADER: &str = "x-eck-served";
 /// `extensions.code` of a refusal (ARCHITECTURE D4).
@@ -655,7 +657,12 @@ impl Native {
             &current.snapshot.workspace,
             &options,
         ) {
-            Classification::Forward => return read(Verdict::Forward),
+            Classification::Forward => {
+                let mail = self
+                    .answer_record_mail(current, &source, query, operation_name, &variables)
+                    .await;
+                return read(mail.unwrap_or(Verdict::Forward));
+            }
             Classification::Refuse(reason) => {
                 // the same group-by root twice: the reference's own sentence (`validate.dup.root`), `data` empty
                 if let RefuseReason::DuplicateRootField(name) = &reason {

@@ -17,6 +17,7 @@
 #![forbid(unsafe_code)]
 
 mod access;
+mod correspondence;
 pub mod effects;
 mod group_by;
 mod phone;
@@ -28,6 +29,7 @@ mod zones;
 pub use access::{Gate, Gated};
 pub use group_by::GROUP_BY_BYTES_MAX;
 
+pub use correspondence::Correspondence;
 pub use phone::ProductionPhones;
 pub use search::{SearchDefinitions, SearchObject, SEARCH_SCAN_MAX};
 pub use write::{instant_now, instant_of_micros, performs, Caller, WriteSetup, MAX_ATTEMPTS};

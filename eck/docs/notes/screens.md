@@ -89,6 +89,25 @@ there he reads "... no reference server is configured to forward it to (ECK_CRM_
 a `userFriendlyMessage` ("This part is not available on this server yet."), the message stays for the log. For the front components, which do not
 read it, the message itself would have to begin with a sentence for people.
 
+## What was mended (stage 2)
+
+The counts and the list above are the walk before it.
+
+- **A value withheld from the import** is answered as the reference's placeholder (`record-reads-cursors-and-order.md`, 2), a filter through a
+  one-to-many relation is served (there, 4), and `FindOnePet` finds the members of its morph relations.
+- **A refusal** carries the sentence, in German to a German caller, and its message begins with it.
+- **Nothing connected**: the three questions of the start and `MyApplicationPreferences` answer `[]` unless `ECK_CRM_EMPTY_ANSWERS` says otherwise. True while
+  the store holds no connected account and nothing can make one (WP-092), and while no installed application has a menu item, a variable, a
+  connection or a health check of the user's own (WP-094). The packages take the answers out.
+- **The mail and the events of a record** (`getTimelineThreadsFromObjectRecord`, `getTimelineThreadChannelsFromObjectRecord`,
+  `getTimelineCalendarEventsFromObjectRecord`): a total of 0 with the people of the record, whose mail the page subscribes to, where the store holds no live
+  `messageThreadTarget` or `calendarEventTarget` of the record and no `messageParticipant` or `calendarEventParticipant` of its people. Both are looked at although
+  the reference looks at the targets only for a person, a company and an opportunity: participants without a target would be mail it has not linked yet.
+  The people are found as it finds them (`crm-core/src/people.rs`): over at most three plain relations, system objects not passed through, deleted records left
+  out, the caller's rights not asked; it states no order, so they are compared as a set. A record that has some stays refused (WP-092), and so do an API
+  key and a filter by channel. `callRecordingIdForCalendarEvent` is null for an event the store holds no recording of, to a caller who may read recordings.
+  Recordings: `contract/v2.74.0/record-mail`, asked again by `corpus/tools/record-mail.mjs`.
+
 **Refused, and nothing is seen**: `UpdateWorkspace` (the page of general settings sends it by itself when it opens), `GetUsageAnalytics`,
 `FindManyValidationRules`, `FindValidationRulesReadingField` (files of the paid plan upstream), `GetConnectedImapSmtpCaldavAccount`,
 `FindApplicationRegistrationVariables`, `BillingPartnerCode`, `GetMessageThreadChannel`.

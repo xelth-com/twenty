@@ -182,8 +182,9 @@ The tests run on the real filesystem and on the machine's own rules (Windows nam
    show exactly these values; `availableWorkspaces` is the one workspace of the caller, with `loginToken` null (**no login token is ever made by a read**) and
    no sign-up workspaces (the reference lists two workspaces with a login token each); `userVars` is `{}` (the store holds no user variables and no
    connected accounts, so nothing needs reconnecting; the reference lists the caller's accounts that failed). `GetCurrentUser` is not refused because of any of these.
-2. *Part B stays as designed*: refused by name; every empty-answer switch off (`ECK_CRM_EMPTY_ANSWERS` names the operations to answer `[]`:
-   `myConnectedAccounts`, `myMessageChannels`, `myCalendarChannels`, `agentChatChannels`; any other name is a start-up error); `GetAiChatUsage` served
+2. *Part B stays as designed*: refused by name; the empty answers were off until WP-089. Since then `myConnectedAccounts`, `myMessageChannels`,
+   `myCalendarChannels` (until WP-092) and `myApplicationPreferences` (until WP-094) answer `[]`: `ECK_CRM_EMPTY_ANSWERS` names another list, which may hold
+   `agentChatChannels`, or `none`; any other name is a start-up error; `GetAiChatUsage` served
    (`null`, `null`); `FindOneFrontComponent` by twin: **refused** - the stored list of front components holds `applicationVariables` as null where the single
    form (session only) answers `{"WMS_ENGINE_URL": ...}`, the one field of five that differs, and the frontend asks for it.
 3. *The event stream follows the reference*: the comment, the one empty `next`, a comment every 12 s; an unknown stream id answers `false` (also for

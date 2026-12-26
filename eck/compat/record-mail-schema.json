@@ -1,0 +1,105 @@
+{
+  "about": "What the messages and calendar events of a record are made of in v2.74.0 (engine/core-modules/messaging/dtos, engine/core-modules/calendar/dtos): the introspection of /graphql leaves these fields out",
+  "__schema": {
+    "queryType": { "name": "Query" },
+    "types": [
+    { "kind": "OBJECT", "name": "Query", "fields": [
+      {"name":"getTimelineThreadsFromObjectRecord","args":[{"name":"objectNameSingular","type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}},"defaultValue":null},{"name":"recordId","type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"UUID","ofType":null}},"defaultValue":null},{"name":"page","type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"Int","ofType":null}},"defaultValue":null},{"name":"pageSize","type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"Int","ofType":null}},"defaultValue":null},{"name":"channel","type":{"kind":"INPUT_OBJECT","name":"TimelineThreadChannelFilterInput","ofType":null},"defaultValue":null}],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"OBJECT","name":"TimelineThreadsWithTotal","ofType":null}}},
+      {"name":"getTimelineThreadChannelsFromObjectRecord","args":[{"name":"objectNameSingular","type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}},"defaultValue":null},{"name":"recordId","type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"UUID","ofType":null}},"defaultValue":null}],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"LIST","name":null,"ofType":{"kind":"NON_NULL","name":null,"ofType":{"kind":"OBJECT","name":"TimelineThreadChannel","ofType":null}}}}},
+      {"name":"getTimelineCalendarEventsFromObjectRecord","args":[{"name":"objectNameSingular","type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}},"defaultValue":null},{"name":"recordId","type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"UUID","ofType":null}},"defaultValue":null},{"name":"page","type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"Int","ofType":null}},"defaultValue":null},{"name":"pageSize","type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"Int","ofType":null}},"defaultValue":null}],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"OBJECT","name":"TimelineCalendarEventsWithTotal","ofType":null}}}
+    ] },
+    { "kind": "OBJECT", "name": "TimelineThreadsWithTotal", "fields": [
+      {"name":"totalNumberOfThreads","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"Int","ofType":null}}},
+      {"name":"timelineThreads","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"LIST","name":null,"ofType":{"kind":"NON_NULL","name":null,"ofType":{"kind":"OBJECT","name":"TimelineThread","ofType":null}}}}},
+      {"name":"relatedPersonIds","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"LIST","name":null,"ofType":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"UUID","ofType":null}}}}}
+    ] },
+    { "kind": "OBJECT", "name": "TimelineThread", "fields": [
+      {"name":"id","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"UUID","ofType":null}}},
+      {"name":"read","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"Boolean","ofType":null}}},
+      {"name":"visibility","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"ENUM","name":"MessageChannelVisibility","ofType":null}}},
+      {"name":"firstParticipant","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"OBJECT","name":"TimelineThreadParticipant","ofType":null}}},
+      {"name":"lastTwoParticipants","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"LIST","name":null,"ofType":{"kind":"NON_NULL","name":null,"ofType":{"kind":"OBJECT","name":"TimelineThreadParticipant","ofType":null}}}}},
+      {"name":"lastMessageReceivedAt","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"DateTime","ofType":null}}},
+      {"name":"lastMessageBody","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"subject","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"numberOfMessagesInThread","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"Float","ofType":null}}},
+      {"name":"participantCount","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"Float","ofType":null}}},
+      {"name":"lastMessageIsDraft","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"Boolean","ofType":null}}},
+      {"name":"channel","args":[],"type":{"kind":"OBJECT","name":"TimelineThreadChannel","ofType":null}}
+    ] },
+    { "kind": "OBJECT", "name": "TimelineThreadParticipant", "fields": [
+      {"name":"personId","args":[],"type":{"kind":"SCALAR","name":"UUID","ofType":null}},
+      {"name":"workspaceMemberId","args":[],"type":{"kind":"SCALAR","name":"UUID","ofType":null}},
+      {"name":"firstName","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"lastName","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"displayName","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"avatarUrl","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"handle","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}}
+    ] },
+    { "kind": "OBJECT", "name": "TimelineThreadChannel", "fields": [
+      {"name":"type","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"ENUM","name":"MessageChannelType","ofType":null}}},
+      {"name":"provider","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"applicationId","args":[],"type":{"kind":"SCALAR","name":"UUID","ofType":null}},
+      {"name":"conversationStyle","args":[],"type":{"kind":"SCALAR","name":"String","ofType":null}}
+    ] },
+    { "kind": "OBJECT", "name": "TimelineCalendarEventsWithTotal", "fields": [
+      {"name":"totalNumberOfCalendarEvents","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"Int","ofType":null}}},
+      {"name":"timelineCalendarEvents","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"LIST","name":null,"ofType":{"kind":"NON_NULL","name":null,"ofType":{"kind":"OBJECT","name":"TimelineCalendarEvent","ofType":null}}}}},
+      {"name":"relatedPersonIds","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"LIST","name":null,"ofType":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"UUID","ofType":null}}}}}
+    ] },
+    { "kind": "OBJECT", "name": "TimelineCalendarEvent", "fields": [
+      {"name":"id","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"UUID","ofType":null}}},
+      {"name":"title","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"isCanceled","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"Boolean","ofType":null}}},
+      {"name":"isFullDay","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"Boolean","ofType":null}}},
+      {"name":"startsAt","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"DateTime","ofType":null}}},
+      {"name":"endsAt","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"DateTime","ofType":null}}},
+      {"name":"description","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"location","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"conferenceSolution","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"conferenceLink","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"OBJECT","name":"LinksMetadata","ofType":null}}},
+      {"name":"participants","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"LIST","name":null,"ofType":{"kind":"NON_NULL","name":null,"ofType":{"kind":"OBJECT","name":"TimelineCalendarEventParticipant","ofType":null}}}}},
+      {"name":"callRecordings","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"LIST","name":null,"ofType":{"kind":"NON_NULL","name":null,"ofType":{"kind":"OBJECT","name":"TimelineCalendarEventCallRecording","ofType":null}}}}},
+      {"name":"visibility","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"ENUM","name":"CalendarChannelVisibility","ofType":null}}}
+    ] },
+    { "kind": "OBJECT", "name": "TimelineCalendarEventParticipant", "fields": [
+      {"name":"personId","args":[],"type":{"kind":"SCALAR","name":"UUID","ofType":null}},
+      {"name":"workspaceMemberId","args":[],"type":{"kind":"SCALAR","name":"UUID","ofType":null}},
+      {"name":"firstName","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"lastName","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"displayName","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"avatarUrl","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"handle","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}}
+    ] },
+    { "kind": "OBJECT", "name": "TimelineCalendarEventCallRecording", "fields": [
+      {"name":"id","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"UUID","ofType":null}}},
+      {"name":"status","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"ENUM","name":"CallRecordingStatus","ofType":null}}},
+      {"name":"applicationId","args":[],"type":{"kind":"SCALAR","name":"UUID","ofType":null}}
+    ] },
+    { "kind": "OBJECT", "name": "LinksMetadata", "fields": [
+      {"name":"primaryLinkLabel","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"primaryLinkUrl","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"secondaryLinks","args":[],"type":{"kind":"LIST","name":null,"ofType":{"kind":"NON_NULL","name":null,"ofType":{"kind":"OBJECT","name":"LinkMetadata","ofType":null}}}}
+    ] },
+    { "kind": "OBJECT", "name": "LinkMetadata", "fields": [
+      {"name":"label","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}},
+      {"name":"url","args":[],"type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}}}
+    ] },
+    { "kind": "INPUT_OBJECT", "name": "TimelineThreadChannelFilterInput", "inputFields": [
+      {"name":"type","type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"ENUM","name":"MessageChannelType","ofType":null}},"defaultValue":null},
+      {"name":"provider","type":{"kind":"NON_NULL","name":null,"ofType":{"kind":"SCALAR","name":"String","ofType":null}},"defaultValue":null},
+      {"name":"applicationId","type":{"kind":"SCALAR","name":"UUID","ofType":null},"defaultValue":null}
+    ] },
+    {"kind":"ENUM","name":"MessageChannelType","enumValues":[{"name":"EMAIL"},{"name":"SMS"},{"name":"EMAIL_GROUP"},{"name":"APP"}]},
+    {"kind":"ENUM","name":"MessageChannelVisibility","enumValues":[{"name":"NONE"},{"name":"METADATA"},{"name":"SUBJECT"},{"name":"SHARE_EVERYTHING"}]},
+    {"kind":"ENUM","name":"CalendarChannelVisibility","enumValues":[{"name":"NONE"},{"name":"METADATA"},{"name":"SHARE_EVERYTHING"}]},
+    {"kind":"ENUM","name":"CallRecordingStatus","enumValues":[{"name":"COMPLETED"},{"name":"FAILED"},{"name":"JOINING"},{"name":"NOT_RECORDED"},{"name":"PROCESSING"},{"name":"RECORDING"},{"name":"SCHEDULED"}]},
+    {"kind":"SCALAR","name":"String"},
+    {"kind":"SCALAR","name":"Int"},
+    {"kind":"SCALAR","name":"Float"},
+    {"kind":"SCALAR","name":"Boolean"},
+    {"kind":"SCALAR","name":"UUID"},
+    {"kind":"SCALAR","name":"DateTime"}
+    ]
+  }
+}
