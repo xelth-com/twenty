@@ -116,6 +116,7 @@ The counts and the list above are the walk before it.
 - **What is not built is not offered**: `GetCurrentUser` leaves `WORKFLOWS`, `APPLICATIONS` and `AI_SETTINGS` out of the caller's flags (`permissions-enforced.md`,
   `hidden_permission_flags`), so the menu item Workflows, the settings of applications and of the assistant and their pages are gone until WP-091, WP-094 and
   WP-093. The rights themselves stay: a run of a workflow opens at its address. Read from the frontend; the walk has to show it.
+- **What the assistant was used for** (`aiChatUsage`, `aiChatUserCreditsUsage`) is null for whoever holds the tool `AI`; a Guest is refused as the reference refuses him.
 
 **Refused, and nothing is seen**: `UpdateWorkspace` (the page of general settings sends it by itself when it opens), `GetUsageAnalytics`,
 `FindManyValidationRules`, `FindValidationRulesReadingField` (files of the paid plan upstream), `GetConnectedImapSmtpCaldavAccount`,
