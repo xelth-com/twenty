@@ -41,7 +41,9 @@ use crate::{
 
 const EVENT_TABLE: &str = "crm_event";
 
-const CLOSE_TIMEOUT: Duration = Duration::from_secs(300);
+// Every step of the engine's shutdown waits for the disk. On two spinning disks at 100 % one fsync took 19 s and a
+// whole close over 300 s; the same closes with the store in memory took at most half a second.
+const CLOSE_TIMEOUT: Duration = Duration::from_secs(900);
 
 /// Waits until the engine of a dropped store has let go of its directory.
 /// Dropping only starts the shutdown; the engine releases its `LOCK` file as
