@@ -1,4 +1,4 @@
-// WP-064 stage 1: derives the table behind `crates/crm-views/tests/recorded.rs` - every recorded mutation case of
+// WP-064 stage 1: derives the table behind `crates/crm-views/tests/it/recorded.rs` - every recorded mutation case of
 // `contract/v2.59.3/view-writes/` with the stored state it met - into `crates/crm-views/tests/recorded/`:
 //
 //   cases.json  { callers, worlds: { <hash>: { views, rows } }, cases: [ { case, file, caller, op, world } ], events: { <case>: [frame...] } }

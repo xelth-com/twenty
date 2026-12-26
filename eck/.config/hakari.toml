@@ -1,0 +1,24 @@
+# cargo-hakari writes and checks crates/workspace-hack from this: scripts/check-features.sh, docs/notes/build.md.
+hakari-package = "workspace-hack"
+dep-format-version = "4"
+resolver = "2"
+workspace-hack-line-style = "workspace-dotted"
+platforms = ["x86_64-unknown-linux-gnu"]
+
+# Copies lines of the generated crate: counted in, it would take them away there.
+[traversal-excludes]
+workspace-members = ["workspace-hack-pure"]
+
+# The crates that never compile the engine: workspace-hack would bring them tokio and TLS, so they take their features from
+# workspace-hack-pure, which is kept by hand. A new crate of this kind is named here.
+[final-excludes]
+workspace-members = [
+    "crm-auth",
+    "crm-collate",
+    "crm-core",
+    "crm-perm",
+    "crm-port",
+    "crm-search",
+    "crm-state",
+    "crm-views",
+]

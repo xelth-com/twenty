@@ -12,7 +12,7 @@
 //! `crm-auth` ([`LoginTokenConsumption`], [`SessionRotation`], [`SessionRevocation`], and the key's
 //! revocation) are applied with the crate's own `apply_to` on the row read **inside** that
 //! transaction, with every auth write serialised by one lock held from the start of the transaction to
-//! its commit: two exchanges of one login token cannot both win (`tests/auth.rs` races them on the
+//! its commit: two exchanges of one login token cannot both win (`tests/it/auth.rs` races them on the
 //! real store). Names of tables are fixed text; every value, ids and e-mails included, is a bound
 //! value.
 

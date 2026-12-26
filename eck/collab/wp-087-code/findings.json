@@ -1,0 +1,1402 @@
+{
+    "task_id":  "wp-087-code",
+    "findings":  [
+                     {
+                         "id":  "F02-1",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  424
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  792
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  811
+                                           }
+                                       ],
+                         "claim":  "POST /metadata queries never re-read the store state mark after their last store read; newer_than() checks only in-memory self.loaded for (generation, revision) without reading the mark or checking stale, and the held-back branch (rereads == MAX_REREADS) performs no check at all before answering.",
+                         "trigger":  "(1) A POST /metadata query (e.g. navigationMenuItems selecting targetRecordIdentifier) calls self.current() and gets (gen, rev=R, stale=None). (2) mark_state_stale() runs (or a store-level change_model/replace_state has not yet replaced self.loaded). (3) The query runs read() (reading live records via menu.shown -\u003e callers.records) and either gets Ok(None) from newer_than() or exits the held-back branch at line 814 with no check, returning HTTP 200 on stale state or a mixed model.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:424-437",
+                                              "observation":  "newer_than() checks only self.loaded.read().await for matching generation and revision, never calling read_state_mark() or checking stale when loaded matches."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:785-817",
+                                              "observation":  "decide() calls newer_than(\u0026current) at line 792 after read(), and on the rereads == MAX_REREADS branch holds self.writing, calls read(current.clone()).await (which runs menu.shown -\u003e callers.records and texts_of), and breaks out at line 814 with no mark check."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1049-1058",
+                                              "observation":  "mark_state_stale() acquires store.apply_lock (not StateServing::writing) and updates crm_state_mark:current.data.stale without changing generation, revision, or StateServing::loaded."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/settled.rs:77-105",
+                                              "observation":  "By contrast, StateServing::settled() calls read_state_mark() and compares mark.model() == *model (generation, model_revision, and stale)."
+                                          }
+                                      ],
+                         "verification":  "Add a test in model_moves.rs pausing a POST /metadata query (both normal and held-back at MAX_REREADS) inside read(), calling store.mark_state_stale() or rename_in_model(), and asserting the response is refused as stale or retried under the new model.",
+                         "remedy":  "Replace the in-memory-only newer_than check with a read_state_mark() check comparing generation, model_revision, stale (and revision for view writes) after read() on both the normal loop and the held-back branch (line 811), including error exits.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-code-steps-3-to-7c-gemini.md",
+                                        "thread":  "6b9a20f2-f1a8-4021-82b2-1a5fc6cb0286",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:39:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:10+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "cfa3712f94, point 1: newer_than(read, live) also after the held back read",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs a_menu_with_labels_is_never_of_two_states fails without the mend",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:10+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: major",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs a_menu_with_labels_is_never_of_two_states fails without the mend",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  "",
+                                             "severity":  "major"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "judged":  {
+                                        "severity":  "major",
+                                        "evidence":  "crm-gateway/tests/model_moves.rs a_menu_with_labels_is_never_of_two_states fails without the mend",
+                                        "when":  "2026-12-26T01:51:10+01:00",
+                                        "by_model":  "",
+                                        "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                        "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e"
+                                    }
+                     },
+                     {
+                         "id":  "F02-2",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  825
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  910
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  935
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/deleted_records.rs",
+                                               "line":  41
+                                           }
+                                       ],
+                         "claim":  "Native::menu_follows() pre-filters executed.soft_deleted against the request\u0027s pre-commit Current snapshot instead of handing the deleted record ids to remove_items_of(), so a navigation menu item added concurrently between current() and apply() is never removed.",
+                         "trigger":  "(1) deleteThing(id: FIRST) takes current at (gen, rev=R, model_rev=M) where no menu item targets FIRST. (2) createNavigationMenuItems commits R -\u003e R+1 (model_rev stays M) adding an item for FIRST and swaps loaded. (3) deleteThing calls store.apply() with batch.model=(gen, M, false), which succeeds and soft-deletes FIRST. (4) menu_follows() checks current from step 1, sees no item for FIRST, and records_deleted() returns early at line 42, leaving the menu item orphaned.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:825-840",
+                                              "observation":  "menu_follows() calls current.records_in_the_menu(of_request) on the request\u0027s old Current and passes only the intersection with deleted to records_deleted()."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:910,935",
+                                              "observation":  "handle_mutation() calls menu_follows() on both Ok (line 910) and ExecError::AnswerUnread (line 935) using that same pre-commit current."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/deleted_records.rs:41-75",
+                                              "observation":  "records_deleted() returns immediately without spawning remove_items_of() when the passed BTreeSet is empty, even though remove_items_of() acquires writing and reloads self.current()."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/model.rs:148-174",
+                                              "observation":  "navigationMenuItem is in the non-raising list, so creating a menu item does not change model_revision and does not cause apply()\u0027s batch.model check to reject the concurrent delete."
+                                          }
+                                      ],
+                         "verification":  "Pause deleteThing(FIRST) after Taken, commit a createNavigationMenuItems write pointing at FIRST, resume deleteThing, and verify whether the menu item for FIRST is removed once settled.",
+                         "remedy":  "Pass all executed.soft_deleted ids (or (object_id, record_id) pairs if scoping by object) directly to records_deleted() without pre-filtering against the stale Current snapshot, letting remove_items_of() inspect the current menu under the writing lock.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-code-steps-3-to-7c-gemini.md",
+                                        "thread":  "6b9a20f2-f1a8-4021-82b2-1a5fc6cb0286",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:39:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:15+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "point 2: a fresh state before the lock, ids unsifted; the reference goes by record ids at the time the job runs",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs an_item_made_while_its_record_is_deleted_goes_as_well fails without the mend",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:15+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: minor",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs an_item_made_while_its_record_is_deleted_goes_as_well fails without the mend",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  "",
+                                             "severity":  "minor"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "judged":  {
+                                        "severity":  "minor",
+                                        "evidence":  "crm-gateway/tests/model_moves.rs an_item_made_while_its_record_is_deleted_goes_as_well fails without the mend",
+                                        "when":  "2026-12-26T01:51:15+01:00",
+                                        "by_model":  "",
+                                        "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                        "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e"
+                                    }
+                     },
+                     {
+                         "id":  "F02-3",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  368
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/write.rs",
+                                               "line":  398
+                                           }
+                                       ],
+                         "claim":  "A no-op navigation menu mutation reads live records in identify() and then returns HTTP 200 (and post-identify error paths return by_name refusals) without committing or re-reading the state mark.",
+                         "trigger":  "(1) A no-op navigation menu mutation acquires writing and reads current with stale: None. (2) identify() reads target records from the store under current. (3) mark_state_stale() (taking apply_lock, not writing) sets data.stale, or a store-level change_model moves the model. (4) Lines 393-398 return HTTP 200 using current without checking the mark.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:368-373",
+                                              "observation":  "run_view_write() calls identify(\u0026current, \u0026next, \u0026mut effects, callers).await at line 369 (which reads live records via callers.records -\u003e handle_by)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/write.rs:370-398",
+                                              "observation":  "When effects.puts, effects.removes, and effects.hash_moves are all empty, lines 393-398 return StateVerdict::Reply { status: 200, body } with no store write and no read_state_mark() check; post-identify errors at lines 370-391 also return without re-checking the mark."
+                                          }
+                                      ],
+                         "verification":  "Pause a no-op navigation mutation inside callers.records() during identify(), call store.mark_state_stale(), resume, and check that it returns HTTP 200 instead of a stale refusal.",
+                         "remedy":  "Before returning on the no-op branch (line 398) and on post-identify error exits, call read_state_mark() and compare mark.model() == current.model(), retrying the attempt if moved or refusing if stale.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-code-steps-3-to-7c-gemini.md",
+                                        "thread":  "6b9a20f2-f1a8-4021-82b2-1a5fc6cb0286",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:39:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:17+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "point 3",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs a_menu_write_that_changes_nothing_is_answered_by_one_state fails without the mend",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:17+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: minor",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs a_menu_write_that_changes_nothing_is_answered_by_one_state fails without the mend",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  "",
+                                             "severity":  "minor"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "judged":  {
+                                        "severity":  "minor",
+                                        "evidence":  "crm-gateway/tests/model_moves.rs a_menu_write_that_changes_nothing_is_answered_by_one_state fails without the mend",
+                                        "when":  "2026-12-26T01:51:17+01:00",
+                                        "by_model":  "",
+                                        "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                        "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e"
+                                    }
+                     },
+                     {
+                         "id":  "F02-4",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone/state_write.rs",
+                                               "line":  147
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone/state_write.rs",
+                                               "line":  146
+                                           }
+                                       ],
+                         "claim":  "redact() skips JSON parsing when neither literal substring \"secret\" nor \"inviteHash\" appears, allowing JSON-escaped keys (e.g. \"\\u0073ecret\", \"\\u0069nviteHash\") to leak raw Webhook.secret and Workspace.inviteHash values into crm_state_event.",
+                         "trigger":  "Supply a Webhook entity or webhooks root document containing {\"id\":\"w1\",\"\\u0073ecret\":\"s3\"} (or a Workspace entity / currentWorkspace root containing {\"id\":\"ws\",\"\\u0069nviteHash\":\"h1\"}) in StateRows (change_model) or StateImport (replace_state). text.contains(\"secret\") and text.contains(\"inviteHash\") are false, so the unredacted text is inserted into crm_state_event.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone/state_write.rs:146-158",
+                                              "observation":  "redact() returns text.to_owned() before calling serde_json::from_str() when !SECRETS.iter().any(|(_, field)| text.contains(field)), whereas serde_json decodes \\u0073ecret to secret and \\u0069nviteHash to inviteHash."
+                                          }
+                                      ],
+                         "verification":  "Run a unit test calling redact(Some(\"Webhook\"), r#\"{\"id\":\"w\",\"\\u0073ecret\":\"s3\"}\"#) and assert the output does not contain \"s3\".",
+                         "remedy":  "Remove the literal substring fast-path or guard it with \u0026\u0026 !text.contains(\u0027\\\\\u0027) so any JSON document containing backslash escapes is parsed and redacted on its decoded key names.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-code-steps-3-to-7c-gemini.md",
+                                        "thread":  "6b9a20f2-f1a8-4021-82b2-1a5fc6cb0286",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:39:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:18+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "point 7: reachable by no text of ours, our serialiser escapes no letter",
+                                             "evidence":  "crm-store the_log_shows_no_secret",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:18+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: minor",
+                                             "evidence":  "crm-store the_log_shows_no_secret",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  "",
+                                             "severity":  "minor"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "judged":  {
+                                        "severity":  "minor",
+                                        "evidence":  "crm-store the_log_shows_no_secret",
+                                        "when":  "2026-12-26T01:51:18+01:00",
+                                        "by_model":  "",
+                                        "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                        "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e"
+                                    }
+                     },
+                     {
+                         "id":  "F02-5",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-core/src/order.rs",
+                                               "line":  402
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/leaf.rs",
+                                               "line":  161
+                                           }
+                                       ],
+                         "claim":  "order::to_sql_from() wraps the sort expression in (IF {p} = NONE THEN NULL ELSE {p} END) only when term.via.is_some() || (term.leaf.nullable \u0026\u0026 !term.is_id()), leaving absent (NONE) and NULL split into two sort blocks on non-nullable join/scalar fields whose rows contain missing keys or nulls.",
+                         "trigger":  "Two rows on an is_nullable: false relation join column (or scalar field) where record A (higher id) omits the key and record B (lower id) stores null; ordering in any direction splits NONE and NULL instead of tie-breaking by id, breaking cursor pagination.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/order.rs:400-419",
+                                              "observation":  "Line 402 skips the crm_v{index} normalisation column when term.leaf.nullable is false and term.via is None; in the !natural branch, crm_o{index} groups NONE and NULL together while ORDER BY still sorts by raw p, splitting NONE before NULL."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/leaf.rs:161,187",
+                                              "observation":  "KeyKind::Join sets nullable: entry.field.is_nullable (line 161) and KeyKind::Scalar does likewise (line 187)."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-exec/src/write.rs:2059-2061",
+                                              "observation":  "write.rs records that the reference stores empty/null required relations even when metadata says NOT NULL."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/page.rs:283-284",
+                                              "observation":  "keyset_sql() treats NONE and NULL as equal."
+                                          }
+                                      ],
+                         "verification":  "Execute a findMany ordered by a non-nullable relation join column over two rows (one absent, one null) in all four directions and assert id tie-break ordering and lossless cursor paging.",
+                         "remedy":  "Normalise all non-id sort terms unconditionally in to_sql_from() by replacing term.via.is_some() || (term.leaf.nullable \u0026\u0026 !term.is_id()) with !term.is_id().",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-code-steps-3-to-7c-gemini.md",
+                                        "thread":  "6b9a20f2-f1a8-4021-82b2-1a5fc6cb0286",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:39:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:19+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "point 4, for the key of a relation; every other needed field keeps the plain path (one-table-measured.md Q2)",
+                                             "evidence":  "crm-core the_four_placements_in_sql",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:19+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: minor",
+                                             "evidence":  "crm-core the_four_placements_in_sql",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  "",
+                                             "severity":  "minor"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "judged":  {
+                                        "severity":  "minor",
+                                        "evidence":  "crm-core the_four_placements_in_sql",
+                                        "when":  "2026-12-26T01:51:19+01:00",
+                                        "by_model":  "",
+                                        "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                        "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e"
+                                    }
+                     },
+                     {
+                         "id":  "F02-6",
+                         "status":  "wontfix",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1592
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-core/src/model_edit.rs",
+                                               "line":  275
+                                           }
+                                       ],
+                         "claim":  "standalone::level() treats an absent key differently from a null key when after holds an all-null composite, and model_edit::same() disagrees with is_empty() on all-null composites.",
+                         "trigger":  "(a) Update a record with composite price absent vs price: null to after.price = {\"amountMicros\": null, \"currencyCode\": null}: crm_event hides the diff only when price was absent. (b) Apply Rule::Drop { key: \"a\" } to {\"a\": {\"amountMicros\": null, \"currencyCode\": null}}: apply_rules() marks it Edited while level() removes it from before.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1580-1595",
+                                              "observation":  "level() inserts after\u0027s empty value into before only when before.get(key.as_str()).is_none() \u0026\u0026 is_empty(Some(value)); if before holds Value::Null, before is left as null while after holds {\"part\": null, ...}."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-core/src/model_edit.rs:275-292",
+                                              "observation":  "model_edit::same() checks b.get(key).unwrap_or(\u0026Value::Null) == value rather than equating is_empty() values, so Drop on {\"a\": {\"x\": null}} returns Applied::Edited({}) (bumping rev) even though level() strips {\"a\": {\"x\": null}} from before."
+                                          }
+                                      ],
+                         "verification":  "Compare level() outputs for before = {} and before = {\"price\": null} with after = {\"price\": {\"amountMicros\": null, \"currencyCode\": null}}, and compare apply_rules() on Drop of {\"a\": {\"x\": null}} vs {\"a\": null}.",
+                         "remedy":  "Align level() and model_edit::same() on one equivalence rule: either treat Value::Null and absent identically in level() when comparing against is_empty(Some(value)), and decide whether Drop of an all-null composite should be Untouched (using is_empty) or shown as an edit.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-code-steps-3-to-7c-gemini.md",
+                                        "thread":  "6b9a20f2-f1a8-4021-82b2-1a5fc6cb0286",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:39:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:20+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "point 5: null and an all-null composite cannot stand under one key, a composite is stored as an object (canonical_composite)",
+                                             "evidence":  "",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F02-7",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  456
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  482
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  802
+                                           }
+                                       ],
+                         "claim":  "StateServing::current() holds self.loaded.write() across read_workspace(), snapshot_of(), and snapshot.ensure_objects() (which waits on store.apply_lock and runs DDL), and the held-back /metadata path holds self.writing across store/auth/locale reads, stalling concurrent requests during slow writes or DDL.",
+                         "trigger":  "A model change introduces an unseen object (or an Unknown write clears loaded) while a long apply() or change_model() holds store.apply_lock; the first caller of current() blocks on apply_lock while holding loaded.write(), stalling all readers waiting on loaded.read().",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:456-492",
+                                              "observation":  "current() takes self.loaded.write().await at line 456 and keeps it held through read_workspace() (line 460), snapshot_of() (line 472), and snapshot.ensure_objects() (line 482) until line 492."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:789-802",
+                                              "observation":  "StandaloneStore::ensure_object() acquires self.apply_lock.lock().await and runs DEFINE TABLE/FIELD DDL for every unseen table."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:801-815",
+                                              "observation":  "On the held-back branch, self.writing.lock().await is held across read(current.clone()).await (lines 802-814), blocking view writes and remove_items_of() during live store reads, membership lookups, and read_state_locale(). No deadlock cycle was found (writing -\u003e loaded, writing -\u003e apply_lock, loaded -\u003e apply_lock)."
+                                          }
+                                      ],
+                         "verification":  "Hold a write transaction on apply_lock while triggering current() after a model change with an unseen object, and confirm concurrent /graphql reads block at state.rs:437 until apply_lock is released.",
+                         "remedy":  "Run snapshot.ensure_objects() outside self.loaded.write() (it is idempotent and does not mutate loaded). Keep the loaded write lock scoped to loading and installing Loaded.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-code-steps-3-to-7c-gemini.md",
+                                        "thread":  "6b9a20f2-f1a8-4021-82b2-1a5fc6cb0286",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:39:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:21+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "point 6: loading has a lock of its own",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs an_answer_in_hand_does_not_wait_for_a_state_being_loaded fails without the mend; others stood up to 14 s",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:21+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: major",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs an_answer_in_hand_does_not_wait_for_a_state_being_loaded fails without the mend; others stood up to 14 s",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  "",
+                                             "severity":  "major"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "judged":  {
+                                        "severity":  "major",
+                                        "evidence":  "crm-gateway/tests/model_moves.rs an_answer_in_hand_does_not_wait_for_a_state_being_loaded fails without the mend; others stood up to 14 s",
+                                        "when":  "2026-12-26T01:51:21+01:00",
+                                        "by_model":  "",
+                                        "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                        "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e"
+                                    }
+                     },
+                     {
+                         "id":  "F02-8",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/tests/model_moves.rs",
+                                               "line":  512
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/tests/common/mod.rs",
+                                               "line":  null
+                                           }
+                                       ],
+                         "claim":  "The search sub-case of a_rest_read_and_a_search_are_made_again_whole runs against non-searchable objects and asserts only errors == null and taken == 2, so it passes even if SearchDefinitions stays stale across a model change.",
+                         "trigger":  "Keep a stale SearchDefinitions memo across model_revision changes (or return empty edges unconditionally) and run a_rest_read_and_a_search_are_made_again_whole; the search assertions at lines 516-517 still pass.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/tests/common/mod.rs",
+                                              "observation":  "common::add_definitions() sets isSearchable: false and searchFieldMetadataList: [] for every test object."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/tests/model_moves.rs:512-517",
+                                              "observation":  "Lines 512-517 send { search(searchInput: \"w\", limit: 5) { edges { node { recordId } } } } and assert only answer[\"errors\"] == Value::Null and taken == 2, without checking edges are non-empty or match the post-rename model."
+                                          }
+                                      ],
+                         "verification":  "Inspect or stub SearchDefinitions to remain stale across reloads and re-run a_rest_read_and_a_search_are_made_again_whole.",
+                         "remedy":  "Configure thing with isSearchable: true, a TS_VECTOR field, labelIdentifierFieldMetadataId, and searchFieldMetadataList pointing at the renamed field, and assert the returned node.recordId and node.label reflect the post-rename model.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  1,
+                                        "reply":  "handoffs/02-agy-code-steps-3-to-7c-gemini.md",
+                                        "thread":  "6b9a20f2-f1a8-4021-82b2-1a5fc6cb0286",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:39:21+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:23+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "point 8",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs a_rest_read_and_a_search_are_made_again_whole finds two records by the renamed field",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:23+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: minor",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs a_rest_read_and_a_search_are_made_again_whole finds two records by the renamed field",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  "",
+                                             "severity":  "minor"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "judged":  {
+                                        "severity":  "minor",
+                                        "evidence":  "crm-gateway/tests/model_moves.rs a_rest_read_and_a_search_are_made_again_whole finds two records by the renamed field",
+                                        "when":  "2026-12-26T01:51:23+01:00",
+                                        "by_model":  "",
+                                        "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                        "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e"
+                                    }
+                     },
+                     {
+                         "id":  "F03-1",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  424
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  785
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-store/src/standalone.rs",
+                                               "line":  1050
+                                           }
+                                       ],
+                         "claim":  "A /metadata state read served from a pre-stale Current is not remade when the store is marked stale mid-read, because newer_than only consults the in-memory loaded generation/revision and mark_state_stale moves neither.",
+                         "trigger":  "Request takes Current(rev N, fresh); a concurrent forwarded mutation marks state stale (no revision change); the read\u0027s newer_than returns None and the pre-stale outcome is answered.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:424-437",
+                                              "observation":  "newer_than returns None without any store read when loaded gen/rev match; stale is only noticed if a newer Current is fetched for another reason."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-store/src/standalone.rs:1050-1058",
+                                              "observation":  "mark_state_stale only SETs data.stale; revision/generation untouched."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/settled.rs:100-105",
+                                              "observation":  "The record path (is_still) rereads the store mark every attempt, so only the /metadata loop has this hole."
+                                          }
+                                      ],
+                         "verification":  "Hook ReadStage::Made to mark stale, issue a served /metadata query, and check the answer is refused/remade rather than served (RC2).",
+                         "remedy":  "In the /metadata read loop, reread the store mark (or call current() and compare generation, model_revision and stale) after the answer is made, before serving it — the same check settled performs.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-code-steps-3-to-7c-meta.md",
+                                        "thread":  "01a2aee6-55cb-78c2-84b7-9ed0338d05df",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:42:44+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:13+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "point 1",
+                                             "evidence":  "",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:13+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-1",
+                                             "evidence":  "",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-1"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-1"
+                     },
+                     {
+                         "id":  "F03-2",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  801
+                                           }
+                                       ],
+                         "claim":  "The held-back /metadata read (after MAX_REREADS, with view writes held back) answers without any post-read mark check, violating the outermost-entry recheck before answering.",
+                         "trigger":  "Three rereads exhaust; the request takes the writing lock, refreshes, reads its answer (texts, identifiers via store I/O), while a store-level model change or stale mark lands mid-read; the answer is served unchecked.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:801-814",
+                                              "observation":  "Held-back branch: lock, newer_than, read, at(HeldBack), break outcome — no newer_than after the final read, unlike the normal loop at lines 789-800."
+                                          }
+                                      ],
+                         "verification":  "Review the branch and add a post-read newer_than; reproduce with a rename landing during the HeldBack read (test hook).",
+                         "remedy":  "After the held-back read, run newer_than once more (still under the lock); on a newer mark, either serve the refreshed read or refuse by name instead of serving the unchecked outcome.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-code-steps-3-to-7c-meta.md",
+                                        "thread":  "01a2aee6-55cb-78c2-84b7-9ed0338d05df",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:42:44+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:14+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "point 1, the held back read",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs the_last_making_of_a_menu_looks_at_the_store_as_well fails without the mend",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:14+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: major",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs the_last_making_of_a_menu_looks_at_the_store_as_well fails without the mend",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  "",
+                                             "severity":  "major"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "judged":  {
+                                        "severity":  "major",
+                                        "evidence":  "crm-gateway/tests/model_moves.rs the_last_making_of_a_menu_looks_at_the_store_as_well fails without the mend",
+                                        "when":  "2026-12-26T01:51:14+01:00",
+                                        "by_model":  "",
+                                        "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                        "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e"
+                                    }
+                     },
+                     {
+                         "id":  "F03-3",
+                         "status":  "implemented",
+                         "severity":  "major",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  825
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/deleted_records.rs",
+                                               "line":  53
+                                           }
+                                       ],
+                         "claim":  "Background removal of a deleted record\u0027s menu items deletes items created after the delete, and does so inconsistently depending on whether a pre-delete item for that record existed.",
+                         "trigger":  "Request deletes record X; before the spawned removal task reads, a view write creates item I pointing at X; removal reads the newer state and removes I too because it deletes by record id. If no pre-delete item existed, X is absent from the removal set and I survives — same item, different fate.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:825-840",
+                                              "observation":  "menu_follows computes the removal set from the request\u0027s (old) Current, filtered to deleted ids."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state/deleted_records.rs:60-83",
+                                              "observation":  "remove_items_of reads a fresh Current and calls without_items_of(records) which removes all current items of those record ids, regardless of when created."
+                                          }
+                                      ],
+                         "verification":  "Delete a record, create a menu item for it before the removal task runs, and check whether the new item survives in both variants (with/without a pre-existing item).",
+                         "remedy":  "Capture the item ids present at delete time (not just record ids) and remove only those ids; leave items created after the delete alone.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-code-steps-3-to-7c-meta.md",
+                                        "thread":  "01a2aee6-55cb-78c2-84b7-9ed0338d05df",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:42:44+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:16+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "point 2",
+                                             "evidence":  "",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:16+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-2",
+                                             "evidence":  "",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-2"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-2"
+                     },
+                     {
+                         "id":  "F03-4",
+                         "status":  "wontfix",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-views/src/apply.rs",
+                                               "line":  133
+                                           }
+                                       ],
+                         "claim":  "View-update diffs treat absent and null differently: removing a key produces no diff entry while setting it to null does, so diff/updatedFields diverge for the absent-vs-null pair.",
+                         "trigger":  "A view row update that drops key K (absent in after) versus one that sets K to null: the first yields no entry for K, the second yields {before, after:null}.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-views/src/apply.rs:133-148",
+                                              "observation":  "changed() iterates only over after\u0027s keys; keys present in before but absent in after are never compared or reported."
+                                          }
+                                      ],
+                         "verification":  "Call changed() with before {a:1,b:2}, after {} versus after {b:null}, and compare the diffs (RC3); check whether view writes can drop keys to confirm reachability.",
+                         "remedy":  "Iterate the union of before/after keys (minus updatedAt), treating a missing key as null on either side.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-code-steps-3-to-7c-meta.md",
+                                        "thread":  "01a2aee6-55cb-78c2-84b7-9ed0338d05df",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:42:44+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:25+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "rows of the state are written whole with every key, only the internal override key is ever taken out, and that one is not told",
+                                             "evidence":  "",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-5",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  456
+                                           }
+                                       ],
+                         "claim":  "StateServing::current holds the loaded write lock across snapshot.ensure_objects store I/O, blocking every request\u0027s fast-path current()/newer_than() and every commit\u0027s swap() for the duration.",
+                         "trigger":  "Any reload that builds a new snapshot (import, model change): the write guard acquired at line 456 is held through the awaited ensure_objects at line 482 (one store round-trip per object) until the swap at line 486.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:456-492",
+                                              "observation":  "loaded.write() guard spans snapshot build and ensure_objects().await; readers (newer_than read lock, current fast path) and swap() all need the same RwLock."
+                                          }
+                                      ],
+                         "verification":  "Instrument or review lock hold time during a reload with many objects; confirm all gateway requests stall meanwhile.",
+                         "remedy":  "Build the snapshot and run ensure_objects before taking the write lock (or drop to a re-check pattern: prepare outside, then lock only to install if the mark still matches).",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-code-steps-3-to-7c-meta.md",
+                                        "thread":  "01a2aee6-55cb-78c2-84b7-9ed0338d05df",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:42:44+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:22+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "point 6",
+                                             "evidence":  "",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:22+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "same problem as F02-7",
+                                             "evidence":  "",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  "",
+                                             "same_as":  "F02-7"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "same_as":  "F02-7"
+                     },
+                     {
+                         "id":  "F03-6",
+                         "status":  "wontfix",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/proxy.rs",
+                                               "line":  113
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  371
+                                           }
+                                       ],
+                         "claim":  "/graphql answers carrying friendly messages are localised with a second, post-settled Current: locale_of reads the store (mark + member row) after settled\u0027s final mark check, so the locale comes from a later moment than the answer.",
+                         "trigger":  "Any natively answered /graphql verdict containing friendly text: settled checks the mark, then proxy calls native.locale_of which takes a fresh current() and member row before answering.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/proxy.rs:109-127",
+                                              "observation":  "Verdict produced by handle_request (settled inside), then locale_of called on the verdict before responding."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:376-379",
+                                              "observation":  "locale_of takes a fresh state.current() rather than reusing the request\u0027s Current."
+                                          }
+                                      ],
+                         "verification":  "Code inspection suffices; impact is negligible since only the member locale string is read (workspaceMember is a standard object).",
+                         "remedy":  "Thread the request\u0027s Current (or just its locale decision) out of the settled attempt for localisation, or accept and document the second-moment locale.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-code-steps-3-to-7c-meta.md",
+                                        "thread":  "01a2aee6-55cb-78c2-84b7-9ed0338d05df",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:42:44+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:26+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "the language of a message is the member\u0027s own row, no part of the model; a later moment is right for it",
+                                             "evidence":  "",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-7",
+                         "status":  "wontfix",
+                         "severity":  "note",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/native.rs",
+                                               "line":  308
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state/rights.rs",
+                                               "line":  110
+                                           }
+                                       ],
+                         "claim":  "Rights mix a live identity-store lookup with the request\u0027s Current: role_id_of reads the current membership row from the live store while permissions are computed from the Current\u0027s snapshot, so a role reassignment mid-request yields rights from two moments.",
+                         "trigger":  "Membership role reassigned after flags_held/computed read the role id but before/without a state mark change: settled\u0027s mark recheck cannot see the identity-store move.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:308-325",
+                                              "observation":  "role_id_of reads membership_by_id from the live identity store on every call, unversioned by the state mark."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/native.rs:285-292",
+                                              "observation":  "computed_by combines that live role id with current.snapshot.computed()."
+                                          }
+                                      ],
+                         "verification":  "Confirm by design discussion that cross-store (identity vs state) atomicity is out of scope; no code check can close it without versioning memberships.",
+                         "remedy":  "Document the boundary; optionally re-read the role id after the final mark check and refuse on change for sensitive paths.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-code-steps-3-to-7c-meta.md",
+                                        "thread":  "01a2aee6-55cb-78c2-84b7-9ed0338d05df",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:42:44+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:27+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "membership stands in the identity store without a mark; a role changed during a request counts from the next one, as on the reference",
+                                             "evidence":  "",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:57+01:00",
+                                             "status":  "wontfix",
+                                             "by":  "coordinator",
+                                             "note":  "membership stands in the identity store, which has no mark; a role changed while a request runs counts from the next request. Not compared with the reference",
+                                             "evidence":  "",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ]
+                     },
+                     {
+                         "id":  "F03-8",
+                         "status":  "implemented",
+                         "severity":  "minor",
+                         "locations":  [
+                                           {
+                                               "path":  "eck/crates/crm-gateway/tests/model_moves.rs",
+                                               "line":  614
+                                           },
+                                           {
+                                               "path":  "eck/crates/crm-gateway/src/state.rs",
+                                               "line":  466
+                                           }
+                                       ],
+                         "claim":  "The test asserting \u0027only a change of the model builds one\u0027 would pass even if every reload rebuilt the snapshot, because every reload in the test coincides with a model change and the same-model reuse branch is never exercised.",
+                         "trigger":  "Delete the snapshot-reuse branch (state.rs:466-485) so reload always builds: models_built() counts in the test stay 1 then 2, since no test path reloads across a view-only revision bump.",
+                         "evidence":  [
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/tests/model_moves.rs:614-637",
+                                              "observation":  "Asserts models_built()==1 after a rename+delete and ==2 after a second rename; all reloads follow renames."
+                                          },
+                                          {
+                                              "kind":  "read-code",
+                                              "reference":  "eck/crates/crm-gateway/src/state.rs:466-485",
+                                              "observation":  "Reuse branch (same generation+model_revision keeps the Arc) exists but no test reloads with same model and newer revision."
+                                          }
+                                      ],
+                         "verification":  "Disable the reuse branch and run the test; green confirms the gap (RC1).",
+                         "remedy":  "Add a case committing a view-rows-only state change directly in the store (bypassing the gateway swap) followed by a read, asserting models_built() does not increase.",
+                         "supersedes":  [
+
+                                        ],
+                         "superseded_by":  [
+
+                                           ],
+                         "source":  {
+                                        "consult":  2,
+                                        "reply":  "handoffs/03-muse-code-steps-3-to-7c-meta.md",
+                                        "thread":  "01a2aee6-55cb-78c2-84b7-9ed0338d05df",
+                                        "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                        "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92"
+                                    },
+                         "history":  [
+                                         {
+                                             "when":  "2026-12-25T21:42:44+01:00",
+                                             "status":  "proposed",
+                                             "by":  "codex-consult",
+                                             "note":  "",
+                                             "evidence":  "",
+                                             "base_commit":  "27ba4e210f58a36126f5ad00332354331f017f9b",
+                                             "tree_sha256":  "fd51c4c92f90cc70b359bc89f716236f9b60c54e006e4f0b359d0c45fd33de92",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:24+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "point 8",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs the_items_of_a_deleted_record_go_while_the_model_changes counts the models built",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  ""
+                                         },
+                                         {
+                                             "when":  "2026-12-26T01:51:24+01:00",
+                                             "status":  "implemented",
+                                             "by":  "coordinator",
+                                             "note":  "severity judged: minor",
+                                             "evidence":  "crm-gateway/tests/model_moves.rs the_items_of_a_deleted_record_go_while_the_model_changes counts the models built",
+                                             "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                             "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e",
+                                             "by_model":  "",
+                                             "severity":  "minor"
+                                         }
+                                     ],
+                         "reviewer_checks":  [
+
+                                             ],
+                         "judged":  {
+                                        "severity":  "minor",
+                                        "evidence":  "crm-gateway/tests/model_moves.rs the_items_of_a_deleted_record_go_while_the_model_changes counts the models built",
+                                        "when":  "2026-12-26T01:51:24+01:00",
+                                        "by_model":  "",
+                                        "base_commit":  "a5c031ad040ac37f907acc43c6a54647aea2cc53",
+                                        "tree_sha256":  "177071ea2dfaeba6e4337bf1f33c4f19b5a72ce983084de94b6250eff7f7fd0e"
+                                    }
+                     }
+                 ],
+    "ratings":  [
+                    {
+                        "n":  1,
+                        "consult_id":  "91244164-3f2a-4d86-ac2c-c3c215155dfe",
+                        "lineage":  "gemini :: gemini-helium-xhigh [agy]",
+                        "provider":  "gemini",
+                        "model":  "gemini-helium-xhigh",
+                        "engine":  "agy",
+                        "purpose":  "diff-review",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T21:31:54+01:00",
+                        "useful":  "yes",
+                        "note":  "HOLD was right: a read of two states, the wait under the lock",
+                        "when":  "2026-12-26T01:51:48+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "rating_actor"
+                                  },
+                        "telemetry_sent":  1798246308
+                    },
+                    {
+                        "n":  2,
+                        "consult_id":  "ffc44386-c1a6-4f77-bffb-4713fbe3c0c6",
+                        "lineage":  "meta :: muse-spark-1.3-contributor [muse]",
+                        "provider":  "meta",
+                        "model":  "muse-spark-1.3-contributor",
+                        "engine":  "muse",
+                        "purpose":  "diff-review",
+                        "topics":  [
+
+                                   ],
+                        "consult_when":  "2026-12-25T21:30:58+01:00",
+                        "useful":  "yes",
+                        "note":  "HOLD was right: named the held back read as well",
+                        "when":  "2026-12-26T01:51:49+01:00",
+                        "rating_rev":  1,
+                        "judge":  {
+                                      "provider":  "other",
+                                      "model":  "other",
+                                      "source":  "rating_actor"
+                                  },
+                        "telemetry_sent":  1798246309
+                    }
+                ]
+}

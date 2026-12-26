@@ -38,7 +38,7 @@ The whole round is `corpus/round/round.sh <commit>` and then `corpus/round/round
 `ECK_REF_CLONE` at one you may write to, and have the baselines of the round before under `$ECK_W/capture/old`. `vrec2.sh`, `vlive2.sh` and `brall.sh` run
 on their own only after `cp $ECK_TARGET/debug/eck-crm $ECK_RUN/capture/writes/eck-crm-view`.
 
-- `full-check.sh`: tests, clippy, fmt.
+- `full-check.sh`: tests, clippy, fmt, one feature set for every selection of packages, one test program a crate (`docs/notes/build.md`).
 - `round.sh <commit>`: builds, hashes the sources and the binary, imports the clone afresh (`implive.sh`), then runs three lanes.
 - `round-finish.sh`: which cases are served, and `round.json` (`corpus/tools/round-manifest.mjs`).
   The scripts that wait for exit files remove those of an older round first. A report older than the start of the round fails the manifest.

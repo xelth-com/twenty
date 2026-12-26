@@ -6,10 +6,11 @@ license.workspace = true
 repository.workspace = true
 description = "Workspace state as a normalised copy of what the metadata API answers: the schema reader, the normaliser, the reader and the request validation (no I/O)"
 
-# Pure: no I/O, no database engine, no async runtime, and none of the other crates of the workspace but the pure rule `crm-views`.
+# Pure: no I/O, no database engine, no async runtime, and none of the other crates of the workspace but the pure rule `crm-views` (`workspace-hack-pure` is empty: features only).
 [dependencies]
 base64.workspace = true
 serde_json.workspace = true
 graphql-parser.workspace = true
 thiserror.workspace = true
 crm-views = { path = "../crm-views" }
+workspace-hack-pure.workspace = true
